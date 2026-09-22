@@ -1,0 +1,16 @@
+[Unit]
+Description=Proton VPN desktop application for the Hyprland session
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+Wants=nm-applet.service
+After=graphical-session.target dms.service nm-applet.service
+ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/protonvpn-app --start-minimized
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

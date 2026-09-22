@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NetworkManager Secret Agent
+Comment=Provides VPN secrets that the DMS network panel does not handle.
+Exec=/usr/bin/nm-applet
+OnlyShowIn=Hyprland;
+NoDisplay=true
+Terminal=false
+Hidden=true
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,10 @@
+{
+  "source": "vendor/sources/aquamarine-0.15.1.tar.gz",
+  "original_sha256": {
+    "/usr/bin/Hyprland": "ff4d672e5c483b0ba7c24f29fffe8c1ff64914e591e63439ecc57aa2b562ce20",
+    "/usr/lib64/libaquamarine.so.14": "b9eec14a02493fe310475184b998625a798efbef0b7817cc1c50c67c0f039b96",
+    "/usr/lib64/libhyprutils.so.13": "0f5a9d61b060f2b070b5a3f68f08cab2b75150a6655ac85d6987dcc95c5f4f6c"
+  },
+  "fix": "Guard null connector in CDRMBackend::flushAsyncCommitEvents; source v0.15.1, one-line patch.",
+  "scanner_source": "vendor/sources/hyprwayland-scanner-0.4.6.tar.gz"
+}

@@ -1,0 +1,295 @@
+#!/usr/bin/python3
+"""Pinned nwg-displays 0.4.4 with Hyprland 0.56 IPC compatibility."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+
+HOME = Path.home()
+VENDOR = HOME/'.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4'
+sys.path.insert(0, str(VENDOR))
+runtime = Path(os.environ['XDG_RUNTIME_DIR'])/'hypr-productivity'
+runtime.mkdir(mode=0o700, exist_ok=True)
+lock = (runtime/('nwg-displays-'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+'.lock')).open('w')
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:
+    clients=json.loads(sp.check_output(['hyprctl','clients','-j']))
+    for c in clients:
+        if c['class']=='nwg-displays':
+            if c['workspace']['name']=='special:minimized':
+                sp.run([str(HOME/'bin/hypr-window-state'),'restore',c['address']],check=True)
+            else:
+                sp.run(['hyprctl','dispatch','hl.dsp.focus({window='+json.dumps('address:'+c['address'])+'})'],check=True)
+            break
+    raise SystemExit(0)
+
+from nwg_displays import tools
+original_ipc = tools.hyprctl
+
+
+def ipc(command):
+    # Upstream still emits legacy DPMS dispatch syntax in its Lua-capable release.
+    if command.startswith('dispatch dpms '):
+        _, _, action, monitor = command.split(' ', 3)
+        command = 'dispatch hl.dsp.dpms({action='+json.dumps(action)+',monitor='+json.dumps(monitor)+'})'
+    return original_ipc(command)
+
+
+tools.hyprctl = ipc
+original_outputs = tools.list_outputs
+
+
+def outputs():
+    result = original_outputs()
+    # Read the compositor's actual mirroring state instead of parsing a .conf file.
+    monitors = json.loads(ipc('j/monitors all'))
+    for monitor in monitors:
+        name = monitor['name']
+        if name in result:
+            mirror = monitor.get('mirrorOf', 'none')
+            result[name]['mirror'] = '' if mirror == 'none' else mirror
+            display=Gdk.Display.get_default()
+            candidates=[display.get_monitor(i) for i in range(display.get_n_monitors())]
+            matches=[m for m in candidates if (m.get_model() or '').strip()==monitor.get('model','').strip() and monitor.get('model','').strip()]
+            result[name]['monitor']=matches[0] if len(matches)==1 else None
+    return result
+
+
+tools.list_outputs = outputs
+from nwg_displays import __about__
+__about__.__version__ = '0.4.4'
+from nwg_displays import main
+original_vocabulary = main.load_vocabulary
+
+
+def vocabulary():
+    original_vocabulary()
+    portuguese = json.loads((VENDOR/'nwg_displays/langs/pt_BR.json').read_text())
+    main.voc.update(portuguese)
+    main.voc.update({
+        'active':'Ecrã ativo', 'apply':'Aplicar alterações', 'close':'Fechar',
+        'keep':'Manter alterações', 'keep-current-settings':'Manter esta disposição',
+        'restore':'Reverter', 'modes':'Resolução e frequência', 'scale':'Escala',
+        'transform':'Orientação', 'position-x':'Posição X', 'none':'Nenhum',
+        'workspaces':'Espaços de trabalho', 'use-desc':'Identificar pelo modelo',
+        'toggle':'Ativar / desativar', 'refresh':'Frequência (Hz)',
+        'new':'Novo perfil', 'select':'Escolher perfil', 'save':'Guardar perfil',
+        'new-profile':'Novo perfil de ecrãs', 'select-profile':'Escolher perfil',
+        'profile-name':'Nome do perfil:', 'no-profiles':'Ainda não há perfis guardados',
+        'load':'Carregar', 'profile-bound-wallpapers':'Associar fundos ao perfil',
+        'color-management':'Cores', 'color-default':'Predefinido', 'color-wide':'Gama ampla',
+        'custom-mode':'Resolução personalizada', '10-bit-support':'Cor de 10 bits',
+        'scale-filter':'Filtro de escala', 'toggle-tooltip':'Ativar ou desativar este ecrã.',
+        'modes-tooltip':'Resoluções e frequências anunciadas por este ecrã.',
+        'use-desc-tooltip':'Manter a identificação mesmo quando muda a porta da dock.',
+        'workspaces-tooltip':'Escolher em que ecrã ficam os espaços de trabalho.',
+    })
+
+
+main.load_vocabulary = vocabulary
+
+# Refresh confirmed/reverted state and show pending enable/disable changes.
+from gi.repository import Gtk, GLib, Gdk
+original_toggled = main.on_output_toggled
+original_keep = main.keep_current_settings
+original_restore = main.restore_old_settings
+original_motion = main.on_motion_notify_event
+
+
+def motion(widget, event):
+    if event.state & Gdk.ModifierType.BUTTON1_MASK:
+        return original_motion(widget, event)
+
+
+main.on_motion_notify_event = motion
+
+original_load_workspaces = main.load_workspaces_hypr
+main.load_workspaces_hypr = lambda path,num_ws=0: original_load_workspaces(main.workspaces_path,num_ws)
+original_workspace_window = main.create_workspaces_window_hypr
+original_workspace_apply = main.on_workspaces_apply_btn_hypr
+
+
+def workspace_window(*args):
+    original_workspace_window(*args)
+    main.dialog_win.set_title('Espaços de trabalho por ecrã')
+    grid=main.dialog_win.get_child()
+    for child in grid.get_children():
+        row=grid.child_get_property(child,'top-attach')
+        if isinstance(child,Gtk.Label):child.set_text('Espaço de trabalho '+str(row+1))
+        elif isinstance(child,Gtk.ComboBoxText):
+            selected=child.get_active_id()
+            child.prepend('','Sem associação fixa')
+            child.set_active_id(selected or '')
+
+
+def workspace_apply(widget,window,previous):
+    main.workspaces={ws:mon for ws,mon in main.workspaces.items() if mon}
+    notify=main.notify
+    try:
+        main.notify=lambda *_:None
+        original_workspace_apply(widget,window,previous)
+    finally:main.notify=notify
+    ipc('reload config-only')
+    monitors=json.loads(ipc('j/monitors'))
+    existing={w['id'] for w in json.loads(ipc('j/workspaces'))}
+    for ws,mon in main.workspaces.items():
+        target=next((m['name'] for m in monitors if mon in (m['name'],m['description'])),None)
+        if target and int(ws) in existing:
+            ipc('dispatch hl.dsp.workspace.move({workspace='+str(int(ws))+',monitor='+json.dumps(target)+'})')
+
+
+main.create_workspaces_window_hypr=workspace_window
+main.on_workspaces_apply_btn_hypr=workspace_apply
+
+
+def toggle(widget, name):
+    original_toggled(widget, name)
+    for output in main.display_buttons:
+        if output.name == name:
+            output.active = widget.get_active()
+            output.set_name('output' if output.active else 'inactive-output')
+            output.set_label(output.name+('' if output.active else '\nDesligado ao aplicar'))
+    if main.form_apply:
+        main.form_apply.set_sensitive(any(main.outputs_activity.values()))
+
+
+def refresh_state():
+    previous = set(main.outputs_activity)
+    main.create_display_buttons()
+    main.outputs_activity = main.list_outputs_activity()
+    main.profile_manager.set_display_buttons(main.display_buttons)
+    box = main.form_wrapper_box
+    for child in box.get_children():
+        if isinstance(child,Gtk.CheckButton) and child.get_label() in previous-main.outputs_activity.keys():
+            child.destroy()
+    existing = {c.get_label():c for c in box.get_children() if isinstance(c,Gtk.CheckButton) and c.get_label() in main.outputs_activity}
+    for name,active in main.outputs_activity.items():
+        if name in existing:
+            existing[name].set_active(active)
+        else:
+            check = Gtk.CheckButton(label=name,active=active)
+            check.connect('toggled',toggle,name)
+            box.pack_start(check,False,False,3)
+            box.reorder_child(check,1)
+            check.show()
+    return False
+
+
+def keep(*args):
+    original_keep(*args)
+    GLib.timeout_add(400, refresh_state)
+
+
+def restore(*args):
+    original_restore(*args)
+    ipc('reload config-only')
+    for monitor in json.loads(ipc('j/monitors all')):
+        if not monitor.get('disabled'):
+            ipc('dispatch hl.dsp.dpms({action="on",monitor='+json.dumps(monitor['name'])+'})')
+    GLib.timeout_add(500, refresh_state)
+
+
+def polish():
+    translations={'Mirror:':'Espelhar:', 'SDR brightness:':'Brilho SDR:',
+                  'SDR saturation:':'Saturação SDR:', 'Custom mode':'Resolução personalizada',
+                  'DPMS':'Imagem ligada'}
+    def visit(widget):
+        if isinstance(widget,Gtk.Label) and widget.get_text() in translations:
+            widget.set_text(translations[widget.get_text()])
+        if isinstance(widget,Gtk.Container):
+            for child in widget.get_children():visit(child)
+    for window in Gtk.Window.list_toplevels():
+        if not window.get_title():window.set_title('Ecrãs · Definições')
+        visit(window)
+    compact_layout()
+    display = Gdk.Display.get_default()
+    display.connect('monitor-added',lambda *_:GLib.timeout_add(700,refresh_state))
+    display.connect('monitor-removed',lambda *_:GLib.timeout_add(700,refresh_state))
+    return False
+
+
+def compact_layout():
+    """Reuse upstream controls in a layout that fits a scaled laptop display."""
+    window = main.fixed.get_toplevel()
+    def take(widget):
+        parent=widget.get_parent()
+        if parent:parent.remove(widget)
+        return widget
+    def text(value):
+        return Gtk.Label(label=value,xalign=0)
+    root=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10,margin=14)
+    root.pack_start(text('Seleciona um ecrã no mapa. Arrasta para organizar ou ajusta as opções abaixo.'),False,False,0)
+    canvas=Gtk.ScrolledWindow()
+    canvas.set_min_content_height(220)
+    canvas.set_vexpand(True)
+    canvas.add(take(main.fixed))
+    main.fixed.set_size_request(1000,230)
+    root.pack_start(canvas,True,True,0)
+    # Keep the checkbox container used by hotplug updates, split off profiles.
+    active=take(main.form_wrapper_box)
+    profiles=Gtk.Box(spacing=6)
+    for child in list(active.get_children()):
+        if isinstance(child,Gtk.Box):profiles.pack_start(take(child),False,False,0)
+        elif isinstance(child,Gtk.Separator):active.remove(child)
+        elif isinstance(child,Gtk.Label):child.set_text('Ecrãs ligados:')
+    take(main.form_profile_wallpapers)
+    active.set_halign(Gtk.Align.START)
+    root.pack_start(active,False,False,0)
+    selected=take(main.form_description)
+    selected.set_ellipsize(3)
+    root.pack_start(selected,False,False,0)
+    grid=Gtk.Grid(column_spacing=18,row_spacing=7)
+    fields=[('Resolução e frequência',main.form_modes),('Escala',main.form_scale),
+            ('Orientação',main.form_transform),('Espelhar outro ecrã',main.form_mirror),
+            ('Posição horizontal',main.form_x),('Posição vertical',main.form_y)]
+    for i,(title,widget) in enumerate(fields):
+        col=(i%2)*2;row=i//2
+        grid.attach(text(title),col,row,1,1)
+        widget=take(widget);widget.set_hexpand(True)
+        if isinstance(widget,Gtk.SpinButton):widget.set_width_chars(6)
+        grid.attach(widget,col+1,row,1,1)
+    main.form_scale.set_digits(2)
+    root.pack_start(grid,False,False,0)
+    advanced=Gtk.Expander(label='Opções avançadas e perfis')
+    extra=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8)
+    checks=Gtk.Box(spacing=10)
+    for widget in [main.form_use_desc,main.form_dpms,main.form_adaptive_sync,main.form_ten_bit]:
+        checks.pack_start(take(widget),False,False,0)
+    extra.pack_start(checks,False,False,0)
+    colors=Gtk.Box(spacing=8)
+    for title,widget in [('Cores',main.form_color_mode),('Brilho SDR',main.form_sdr_brightness),('Saturação SDR',main.form_sdr_saturation)]:
+        colors.pack_start(text(title),False,False,0);colors.pack_start(take(widget),False,False,0)
+    extra.pack_start(colors,False,False,0)
+    extra.pack_start(profiles,False,False,0)
+    zoom=Gtk.Box(spacing=8)
+    zoom.pack_start(text('Zoom do mapa'),False,False,0)
+    zoom.pack_start(take(main.form_view_scale),False,False,0)
+    extra.pack_start(zoom,False,False,0)
+    advanced.add(extra);root.pack_start(advanced,False,False,0)
+    footer=Gtk.Box(spacing=10)
+    footer.pack_start(take(main.form_workspaces),False,False,0)
+    settings=Gtk.Button(label='Mais definições')
+    settings.connect('clicked',lambda *_:sp.Popen([str(HOME/'bin/hypr-settings')]))
+    footer.pack_start(settings,False,False,0)
+    footer.pack_end(take(main.form_apply),False,False,0)
+    footer.pack_end(take(main.form_close),False,False,0)
+    main.form_apply.get_style_context().add_class('suggested-action')
+    root.pack_end(footer,False,False,0)
+    window.remove(window.get_child())
+    window.add(root)
+    window.set_title('Ecrãs · Definições')
+    root.show_all()
+
+
+main.on_output_toggled = toggle
+main.keep_current_settings = keep
+main.restore_old_settings = restore
+GLib.idle_add(polish)
+if len(sys.argv)==1:
+    config = Path(os.environ.get('XDG_CONFIG_HOME', HOME/'.config'))/'hypr/displays'
+    config.mkdir(parents=True, exist_ok=True)
+    sys.argv += ['-m', str(config/'monitors.conf'), '-w', str(config/'workspaces.conf'), '-n', '10']
+main.main()

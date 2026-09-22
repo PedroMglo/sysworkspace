@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+"""Restore Proton's native tray registration after Waybar restarts."""
+import json
+import dbus
+
+try:
+    bus = dbus.SessionBus()
+    watcher = bus.get_object('org.kde.StatusNotifierWatcher', '/StatusNotifierWatcher')
+    registered = dbus.Interface(watcher, 'org.freedesktop.DBus.Properties').Get(
+        'org.kde.StatusNotifierWatcher', 'RegisteredStatusNotifierItems', timeout=2)
+    for name in bus.list_names():
+        if not name.startswith('org.kde.StatusNotifierItem-proton.vpn.app.gtk-'):
+            continue
+        owner = bus.get_name_owner(name)
+        if not any(str(item).split('/')[0] in (name, owner) for item in registered):
+            dbus.Interface(watcher, 'org.kde.StatusNotifierWatcher').RegisterStatusNotifierItem(name, timeout=2)
+except dbus.DBusException:
+    pass  # The next bar tick retries if the app or watcher is still starting.
+print(json.dumps({'text': ''}))

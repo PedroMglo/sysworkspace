@@ -1,0 +1,14 @@
+[Default Applications]
+inode/directory=org.gnome.Nautilus.desktop;
+application/pdf=okularApplication_pdf.desktop;
+image/png=org.gnome.Loupe.desktop;
+image/jpeg=org.gnome.Loupe.desktop;
+image/webp=org.gnome.Loupe.desktop;
+image/avif=org.gnome.Loupe.desktop;
+image/gif=org.gnome.Loupe.desktop;
+image/svg+xml=org.gnome.Loupe.desktop;
+application/zip=org.kde.ark.desktop;
+application/x-tar=org.kde.ark.desktop;
+application/x-compressed-tar=org.kde.ark.desktop;
+application/x-7z-compressed=org.kde.ark.desktop;
+# Desktop-specific: GNOME's MIME preferences remain unchanged.

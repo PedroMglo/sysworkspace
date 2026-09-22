@@ -1,0 +1,88 @@
+#!/usr/bin/python3
+"""Visual MRU window selection; ephemeral, no title history, no shell evaluation."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess as sp
+import sys
+
+def output(args):
+    return sp.check_output(args, text=True, timeout=3)
+
+def clean(text):
+    return ''.join(c if c.isprintable() else ' ' for c in text)[:150]
+
+runtime = Path(os.environ['XDG_RUNTIME_DIR']) / 'hypr-productivity'
+runtime.mkdir(mode=0o700, exist_ok=True)
+with (runtime / 'window-switcher.lock').open('w') as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(0)
+    windows = [w for w in json.loads(output(['hyprctl', 'clients', '-j']))
+               if w.get('mapped') and w.get('workspace', {}).get('id', -1) > 0]
+    windows.sort(key=lambda w: w.get('focusHistoryID', 999999))
+    original = json.loads(output(['hyprctl', 'activewindow', '-j'])).get('address')
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'list'
+    if mode not in ('list', 'forward', 'reverse', 'workspaces'):
+        raise SystemExit('Unknown selector mode')
+    if not windows and mode != 'workspaces':
+        raise SystemExit(0)
+    index = len(windows)-1 if mode == 'reverse' else min(1, len(windows)-1)
+    if mode == 'list':
+        index = 0
+    rows = [f"{w['workspace']['id']:>2}  ·  {clean(w['class'])}  —  {clean(w.get('title', ''))}" for w in windows]
+    hint = 'Tab: avançar · Shift+Tab: recuar · largar Alt: escolher · Esc: cancelar' if mode != 'list' else 'Todos os workspaces · pesquisar ou escolher · Enter: abrir · Esc: cancelar'
+    if mode == 'workspaces':
+        labels = ['Código / IDE', 'Terminal / Infraestrutura', 'Browser / Documentação',
+                  'Dados / SQL', 'AI / Workloads', 'Comunicação', 'Multimédia',
+                  'Utilitários', 'Temporário', 'Secundário']
+        active = json.loads(output(['hyprctl', 'activeworkspace', '-j']))['id']
+        ids = sorted(set(range(1, 11)) | {w['workspace']['id'] for w in windows})
+        rows = []
+        for workspace in ids:
+            members = [w for w in windows if w['workspace']['id'] == workspace]
+            label = labels[workspace-1] if workspace <= 10 else 'Workspace'
+            apps = ', '.join(sorted({clean(w['class']) for w in members})) or 'vazio'
+            marker = '●' if workspace == active else '○'
+            rows.append(f'{marker} {workspace:>2}  {label}  ·  {len(members)} janelas  ·  {apps}')
+        index = ids.index(active) if active in ids else 0
+        hint = '↑ ↓ ou rato: navegar · Enter: abrir · Esc: voltar · escrever: filtrar'
+    args = ['rofi', '-no-config', '-theme', str(Path.home()/'.config/rofi/window-switcher.rasi'),
+            '-dmenu', '-no-custom', '-format', 'i', '-no-sort', '-i', '-p', 'Workspaces' if mode == 'workspaces' else 'Janelas',
+            '-mesg', hint, '-selected-row', str(index),
+            '-kb-row-down', 'Down,Control+n,Alt+Tab',
+            '-kb-row-up', 'Up,Control+p,Alt+Shift+Tab,Alt+ISO_Left_Tab',
+            '-kb-cancel', 'Escape,Alt+Escape,Alt+Shift+Escape,Control+g',
+            '-kb-accept-custom', '', '-kb-accept-custom-alt', '']
+    if mode == 'workspaces':
+        args += ['-theme-str', 'listview { lines: 10; } entry { placeholder: "Procurar workspace…"; }']
+    if mode in ('forward', 'reverse'):
+        args += ['-kb-accept-entry', '!Alt_L,!Alt_R,!Shift+Alt_L,!Shift+Alt_R,Return,KP_Enter']
+    process = sp.Popen(args, stdin=sp.PIPE, stdout=sp.PIPE, text=True)
+    def cancel(*_):
+        process.terminate()
+        raise SystemExit(0)
+    signal.signal(signal.SIGTERM, cancel)
+    try:
+        selected, _ = process.communicate('\n'.join(rows))
+        address = original
+        if process.returncode == 0 and selected.strip().isdigit():
+            choice = int(selected.strip())
+            if mode == 'workspaces' and 0 <= choice < len(ids):
+                sp.run(['hyprctl', 'dispatch', f'hl.dsp.focus({{workspace={ids[choice]}}})'],
+                       stdout=sp.DEVNULL, check=True)
+                raise SystemExit(0)
+            if 0 <= choice < len(windows):
+                address = windows[choice]['address']
+        # A layer-shell popup can otherwise restore the window under the mouse,
+        # not the keyboard-focused window. Esc must reliably restore that focus.
+        current = json.loads(output(['hyprctl', 'clients', '-j']))
+        if address and any(w['address'] == address for w in current):
+            expr = 'hl.dsp.focus({window=' + json.dumps('address:'+address) + '})'
+            sp.run(['hyprctl', 'dispatch', expr], stdout=sp.DEVNULL, check=False)
+    finally:
+        if process.poll() is None:
+            process.terminate()

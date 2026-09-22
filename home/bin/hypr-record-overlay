@@ -1,0 +1,197 @@
+#!/usr/bin/python3
+"""Small layer-shell recording menu and interactive region border."""
+import importlib.machinery, importlib.util
+import json, os, subprocess as sp, sys
+from pathlib import Path
+# GTK layer-shell must interpose Wayland symbols before GTK loads.
+if not os.environ.pop('HYPR_RECORD_LAYER_READY', None):
+    env=os.environ.copy();env['HYPR_RECORD_LAYER_READY']='1'
+    env['LD_PRELOAD']='/usr/lib64/libgtk4-layer-shell.so.0'+(':'+env['LD_PRELOAD'] if env.get('LD_PRELOAD') else '')
+    os.execve(sys.executable,[sys.executable,*sys.argv],env)
+preload=os.environ.get('LD_PRELOAD','').split(':')
+preload=[x for x in preload if x!='/usr/lib64/libgtk4-layer-shell.so.0']
+if preload:os.environ['LD_PRELOAD']=':'.join(preload)
+else:os.environ.pop('LD_PRELOAD',None)
+os.environ['GSK_RENDERER']='opengl'
+os.environ['GDK_DISABLE']='vulkan'
+import gi
+gi.require_version('Gtk','4.0')
+gi.require_version('Gtk4LayerShell','1.0')
+from gi.repository import Gtk,Gdk,GLib,Gio,Gtk4LayerShell as Layer
+import cairo
+HOME=Path.home()
+loader=importlib.machinery.SourceFileLoader('recorder',str(HOME/'bin/hypr-record'))
+spec=importlib.util.spec_from_loader(loader.name,loader)
+rec=importlib.util.module_from_spec(spec);loader.exec_module(rec)
+
+def label(text): return Gtk.Label(label=text,xalign=0,wrap=True)
+
+class Overlay(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id='org.local.HyprRecordOverlay',flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.connect('command-line',self.command_line)
+        self.ready=False; self.frame=None; self.menu=None; self.state=None
+        self.dragging=False;self.pending=False;self.desired=None;self.syncing=False;self.rows={};self.count=0
+    def command_line(self,app,cmd):
+        if not self.ready:
+            self.ready=True;self.hold()
+            provider=Gtk.CssProvider();provider.load_from_data(b'window.record-frame {background: transparent;} window.record-menu {background:#182332;color:#e2e9f4;border:1px solid #5277a3;border-radius:14px;} .record-title {font-size:19px;font-weight:bold;color:#ff838a;} .record-hint {font-size:12px;color:#aab8ce;} .record-stop {background:#923c4a;color:white;}')
+            Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(),provider,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme',True)
+            self.tick();GLib.timeout_add(250,self.tick)
+        if '--menu' in cmd.get_arguments() and self.state:self.show_menu()
+        return 0
+    def monitor(self,name):
+        monitors=Gdk.Display.get_default().get_monitors()
+        return next((monitors.get_item(i) for i in range(monitors.get_n_items()) if monitors.get_item(i).get_connector()==name),monitors.get_item(0))
+    def layer(self,namespace,monitor):
+        win=Gtk.ApplicationWindow(application=self)
+        Layer.init_for_window(win);Layer.set_namespace(win,namespace);Layer.set_monitor(win,monitor)
+        Layer.set_layer(win,Layer.Layer.OVERLAY);Layer.set_exclusive_zone(win,-1)
+        Layer.set_keyboard_mode(win,Layer.KeyboardMode.NONE)
+        return win
+    def create_frame(self):
+        self.frame=self.layer('hypr-record-frame',self.monitor(self.state['monitor']['name']))
+        self.frame.add_css_class('record-frame')
+        Layer.set_keyboard_mode(self.frame,Layer.KeyboardMode.ON_DEMAND)
+        for edge in (Layer.Edge.TOP,Layer.Edge.BOTTOM,Layer.Edge.LEFT,Layer.Edge.RIGHT):Layer.set_anchor(self.frame,edge,True)
+        self.area=Gtk.DrawingArea();self.area.set_draw_func(self.draw);self.frame.set_child(self.area)
+        drag=Gtk.GestureDrag();drag.connect('drag-begin',self.drag_begin);drag.connect('drag-update',self.drag_update);drag.connect('drag-end',self.drag_end);self.area.add_controller(drag)
+        motion=Gtk.EventControllerMotion();motion.connect('motion',self.motion);self.area.add_controller(motion)
+        self.frame.present();GLib.idle_add(self.redraw)
+    def rect(self): return self.preview if self.dragging else self.state['region']
+    def ring(self):
+        x,y,w,h=map(int,self.rect());m=self.state['monitor'];mh=round(m['height']/m['scale'])
+        # All interactive pixels are outside the recorded area.
+        label_y=y-29 if y>=30 else y+h+7
+        if label_y+23>mh:label_y=max(0,y-29)
+        tag=(x,label_y,min(w,250),23)
+        return x,y,w,h,tag
+    def handles(self):
+        x,y,w,h,_=self.ring();m=self.state['monitor']
+        mw,mh=round(m['width']/m['scale']),round(m['height']/m['scale'])
+        return [(max(0,min(mw-7,cx)),max(0,min(mh-7,cy))) for cx,cy in [(x-7,y-7),(x+w,y-7),(x-7,y+h),(x+w,y+h)]]
+    def redraw(self):
+        if not self.frame or not self.state:return False
+        self.area.queue_draw()
+        surface=self.frame.get_surface()
+        if surface:
+            x,y,w,h,tag=self.ring()
+            region=cairo.Region(cairo.RectangleInt(x-7,y-7,w+14,h+14))
+            region.subtract(cairo.Region(cairo.RectangleInt(x,y,w,h)))
+            region.union(cairo.Region(cairo.RectangleInt(*tag)))
+            for cx,cy in self.handles():region.union(cairo.Region(cairo.RectangleInt(cx,cy,7,7)))
+            surface.set_input_region(region)
+        return False
+    def draw(self,area,cr,width,height):
+        if not self.state:return
+        x,y,w,h,tag=self.ring()
+        cr.set_source_rgba(1,.27,.36,.95);cr.set_line_width(3)
+        cr.rectangle(x-2,y-2,w+4,h+4);cr.stroke()
+        for cx,cy in self.handles():cr.rectangle(cx,cy,7,7)
+        cr.fill();tx,ty,tw,th=tag
+        cr.set_source_rgba(.12,.16,.23,.97);cr.rectangle(tx,ty,tw,th);cr.fill()
+        cr.set_source_rgb(1,.65,.68);cr.set_font_size(12);cr.move_to(tx+7,ty+16)
+        cr.show_text(f'REC  {w} x {h}  |  arrastar')
+    def hit(self,px,py):
+        x,y,w,h,tag=self.ring()
+        for name,cx,cy in [('nw',x,y),('ne',x+w,y),('sw',x,y+h),('se',x+w,y+h)]:
+            if abs(px-cx)<=14 and abs(py-cy)<=14:return name
+        return 'move'
+    def motion(self,controller,x,y):
+        self.area.set_cursor_from_name({'nw':'nw-resize','ne':'ne-resize','sw':'sw-resize','se':'se-resize','move':'move'}[self.hit(x,y)])
+    def drag_begin(self,gesture,x,y):
+        self.drag_kind=self.hit(x,y);self.origin=list(self.state['region']);self.preview=list(self.origin);self.dragging=True
+    def drag_update(self,gesture,dx,dy):
+        x,y,w,h=self.origin;dx,dy=round(dx),round(dy);m=self.state['monitor'];mw,mh=round(m['width']/m['scale']),round(m['height']/m['scale'])
+        if self.drag_kind=='move':x=max(0,min(mw-w,x+dx));y=max(0,min(mh-h,y+dy))
+        else:
+            right,bottom=x+w,y+h
+            if 'w' in self.drag_kind:x=max(0,min(right-64,x+dx))
+            if 'n' in self.drag_kind:y=max(0,min(bottom-64,y+dy))
+            if 'e' in self.drag_kind:right=max(x+64,min(mw,right+dx))
+            if 's' in self.drag_kind:bottom=max(y+64,min(mh,bottom+dy))
+            w,h=right-x,bottom-y
+        self.preview=[x,y,w,h];self.desired=list(self.preview);self.redraw();self.apply_region()
+    def drag_end(self,gesture,dx,dy):
+        self.drag_update(gesture,dx,dy);self.dragging=False
+    def apply_region(self):
+        if not self.desired or self.pending:return
+        rect=self.desired;self.desired=None
+        self.action(['resize','--geometry',','.join(map(str,rect))])
+    def action(self,args):
+        if self.pending:return
+        self.pending=True
+        p=sp.Popen([str(HOME/'bin/hypr-record'),*args],stdout=sp.DEVNULL,stderr=sp.PIPE,text=True)
+        def done():
+            if p.poll() is None:return True
+            self.pending=False;error=p.stderr.read().strip();p.stderr.close()
+            if error and p.returncode:
+                if self.menu:self.error.set_label(error)
+                else:rec.notify(error)
+                self.desired=None
+            self.tick();self.apply_region();return False
+        GLib.timeout_add(50,done)
+    def show_menu(self):
+        if self.menu:
+            self.menu.set_visible(not self.menu.get_visible());return
+        monitors=json.loads(rec.command(['hyprctl','monitors','-j']));pointer=json.loads(rec.command(['hyprctl','cursorpos','-j']))
+        m=next((m for m in monitors if m['x']<=pointer['x']<m['x']+m['width']/m['scale'] and m['y']<=pointer['y']<m['y']+m['height']/m['scale']),monitors[0])
+        self.menu=self.layer('hypr-record-menu',self.monitor(m['name']));self.menu.add_css_class('record-menu');self.menu.set_default_size(400,-1)
+        Layer.set_keyboard_mode(self.menu,Layer.KeyboardMode.ON_DEMAND)
+        Layer.set_anchor(self.menu,Layer.Edge.TOP,True);Layer.set_anchor(self.menu,Layer.Edge.LEFT,True)
+        Layer.set_margin(self.menu,Layer.Edge.TOP,48)
+        Layer.set_margin(self.menu,Layer.Edge.LEFT,max(8,min(round(m['width']/m['scale'])-408,pointer['x']-m['x']-200)))
+        box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
+        for edge in ['top','bottom','start','end']:getattr(box,'set_margin_'+edge)(16)
+        self.menu.set_child(box);head=Gtk.Box(spacing=12)
+        self.title=label('● REC');self.title.add_css_class('record-title');self.title.set_hexpand(True);head.append(self.title)
+        close=Gtk.Button(icon_name='window-close-symbolic');close.connect('clicked',lambda *_:self.menu.set_visible(False));head.append(close);box.append(head)
+        for kind,title in [('system','Som do computador'),('mic','Microfone')]:
+            row=Gtk.Box(spacing=10);name=label(title);name.set_hexpand(True);row.append(name)
+            switch=Gtk.Switch(valign=Gtk.Align.CENTER);row.append(switch);box.append(row)
+            dropdown=Gtk.DropDown.new_from_strings([]);box.append(dropdown)
+            self.rows[kind]={'switch':switch,'dropdown':dropdown,'devices':[]}
+            switch.connect('notify::active',self.audio_changed,kind);dropdown.connect('notify::selected',self.audio_changed,kind)
+        mute=Gtk.Button(label='Desligar todo o áudio');mute.connect('clicked',lambda *_:self.action(['mute']));box.append(mute)
+        self.info=label('');self.info.add_css_class('record-hint');box.append(self.info)
+        self.error=label('');box.append(self.error)
+        stop=Gtk.Button(label='■ Terminar e guardar');stop.add_css_class('record-stop');stop.connect('clicked',lambda *_:self.action(['stop']));box.append(stop)
+        keys=Gtk.EventControllerKey();keys.connect('key-pressed',lambda _,key,*args:self.menu.set_visible(False) or True if key==Gdk.KEY_Escape else False);self.menu.add_controller(keys)
+        self.refresh_devices();self.tick();self.menu.present()
+    def refresh_devices(self):
+        self.syncing=True
+        try:
+            devices=rec.devices()
+            for kind,row in self.rows.items():
+                items=devices[kind]
+                selected=self.state['audio'][kind]['source']
+                if selected and not any(x['name']==selected for x in items):items.append({'name':selected,'label':'Dispositivo desligado'})
+                if items!=row['devices']:
+                    row['devices']=items;row['dropdown'].set_model(Gtk.StringList.new([x['label'][:46] for x in items] or ['Sem dispositivos']))
+                row['dropdown'].set_selected(next((i for i,x in enumerate(items) if x['name']==selected),0))
+        except Exception as error:self.error.set_label(str(error))
+        finally:self.syncing=False
+    def audio_changed(self,widget,prop,kind):
+        if self.syncing or self.pending:return
+        row=self.rows[kind];index=row['dropdown'].get_selected()
+        if index<len(row['devices']):self.action(['audio',kind,'on' if row['switch'].get_active() else 'off','--source',row['devices'][index]['name']])
+    def tick(self):
+        self.state=rec.current();self.count+=1
+        if not self.state:
+            self.quit();return False
+        if self.state.get('region') and not self.frame:self.create_frame()
+        if self.frame:self.redraw()
+        if self.menu and self.menu.get_visible():
+            if self.count%20==0 and not self.pending:self.refresh_devices()
+            self.syncing=True
+            self.title.set_label('● REC  '+rec.duration(self.state))
+            for kind,row in self.rows.items():
+                if not self.pending:row['switch'].set_active(self.state['audio'][kind]['enabled'])
+                row['switch'].set_sensitive(not self.pending);row['dropdown'].set_sensitive(not self.pending)
+            text=self.state['target']
+            if self.state.get('region'):text+='\nArrasta a moldura para mover; os cantos para redimensionar. O vídeo mantém a resolução inicial.'
+            self.info.set_label(text);self.syncing=False
+        return True
+
+if __name__=='__main__':Overlay().run(sys.argv)

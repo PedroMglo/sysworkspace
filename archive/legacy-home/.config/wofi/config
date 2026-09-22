@@ -1,0 +1,15 @@
+show=drun
+width=620
+height=460
+location=center
+allow_images=true
+image_size=24
+gtk_dark=true
+insensitive=true
+prompt=Procurar aplicações…
+term=wezterm
+normal_window=false
+key_expand=Tab
+close_on_focus_loss=true
+no_actions=true
+single_click=true

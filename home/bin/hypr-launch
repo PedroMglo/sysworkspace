@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+"""Launch in an application service and report startup failures."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+if len(sys.argv)<2:
+    raise SystemExit('Uso: hypr-launch programa [argumentos]')
+command=sys.argv[1:]
+unit='hypr-app-'+uuid.uuid4().hex[:12]
+name=Path(command[0]).name
+logdir=Path.home()/'.local/state/hyprland-setup/logs'
+logdir.mkdir(parents=True,exist_ok=True)
+args=['systemd-run','--user','--quiet','--collect','--service-type=exec','--slice=app-graphical.slice','--unit='+unit,
+      '--working-directory='+os.getcwd(), '--property=ExitType=cgroup']
+# Pass variable names, preserving launch overrides without writing secrets to disk.
+args += ['--setenv='+key for key in os.environ if key not in {'INVOCATION_ID','JOURNAL_STREAM','NOTIFY_SOCKET','LISTEN_PID','LISTEN_FDS','LISTEN_FDNAMES'}]
+result=subprocess.run([*args,'--',*command],capture_output=True,text=True)
+if result.returncode:
+    error=result.stderr.strip()[-1200:]
+    with (logdir/'app-launch.log').open('a') as log:log.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {name}: {error}\n')
+    subprocess.run(['notify-send','Não foi possível abrir '+name,error[:240] or 'Consulta o registo de abertura de aplicações.'])
+    raise SystemExit(result.returncode)

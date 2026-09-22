@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ecrãs
+Comment=Disposição, resolução, escala e espelhamento dos ecrãs
+Exec=@HOME@/bin/hypr-displays open
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;HardwareSettings;
+OnlyShowIn=Hyprland;
+StartupWMClass=nwg-displays
+Keywords=monitor;display;ecrã;escala;resolução;

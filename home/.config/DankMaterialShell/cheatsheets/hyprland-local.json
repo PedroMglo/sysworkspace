@@ -1,0 +1,321 @@
+{
+  "title": "Hyprland · atalhos deste ambiente",
+  "provider": "hyprland-local",
+  "binds": {
+    "Aplicações e descoberta": [
+      {
+        "key": "Super",
+        "desc": "Abrir ou fechar a vista geral",
+        "subcat": "Descoberta"
+      },
+      {
+        "key": "Super+Space",
+        "desc": "Pesquisar aplicações e ficheiros",
+        "subcat": "Descoberta"
+      },
+      {
+        "key": "Super+R",
+        "desc": "Executar um comando",
+        "subcat": "Descoberta"
+      },
+      {
+        "key": "Super+Return",
+        "desc": "Abrir WezTerm",
+        "subcat": "Aplicações"
+      },
+      {
+        "key": "Super+Shift+Return",
+        "desc": "Abrir WezTerm",
+        "subcat": "Aplicações"
+      },
+      {
+        "key": "Super+E",
+        "desc": "Abrir Ficheiros (Nautilus)",
+        "subcat": "Aplicações"
+      },
+      {
+        "key": "Super+Shift+E",
+        "desc": "Abrir Yazi",
+        "subcat": "Aplicações"
+      },
+      {
+        "key": "Super+B",
+        "desc": "Abrir Brave",
+        "subcat": "Aplicações"
+      },
+      {
+        "key": "Super+F1 / Super+?",
+        "desc": "Mostrar esta ajuda",
+        "subcat": "Ajuda"
+      },
+      {
+        "key": "Super+Shift+Space",
+        "desc": "Alternar teclado PT/US",
+        "subcat": "Entrada"
+      }
+    ],
+    "Janelas": [
+      {
+        "key": "Alt+Tab",
+        "desc": "Abrir a vista de janelas e workspaces",
+        "subcat": "Selecção"
+      },
+      {
+        "key": "Super+Q / Alt+F4",
+        "desc": "Fechar a janela activa",
+        "subcat": "Controlo"
+      },
+      {
+        "key": "Super+W",
+        "desc": "Abrir o menu da janela activa",
+        "subcat": "Controlo"
+      },
+      {
+        "key": "Super+H",
+        "desc": "Minimizar a janela activa",
+        "subcat": "Controlo"
+      },
+      {
+        "key": "Super+Shift+H",
+        "desc": "Restaurar a última janela minimizada",
+        "subcat": "Controlo"
+      },
+      {
+        "key": "Super+F",
+        "desc": "Alternar ecrã inteiro",
+        "subcat": "Geometria"
+      },
+      {
+        "key": "Super+Shift+F",
+        "desc": "Alternar maximização",
+        "subcat": "Geometria"
+      },
+      {
+        "key": "Super+V",
+        "desc": "Alternar janela flutuante",
+        "subcat": "Geometria"
+      },
+      {
+        "key": "Super+Shift+P",
+        "desc": "Alternar pseudo-tiling",
+        "subcat": "Geometria"
+      },
+      {
+        "key": "Super+Setas",
+        "desc": "Mudar o foco entre janelas",
+        "subcat": "Navegação"
+      },
+      {
+        "key": "Super+Shift+Setas",
+        "desc": "Mover a janela",
+        "subcat": "Navegação"
+      },
+      {
+        "key": "Super+Ctrl+Setas",
+        "desc": "Redimensionar; ←/→ ajusta master ou largura 33/50/66/100%",
+        "subcat": "Geometria"
+      },
+      {
+        "key": "Super+arrastar esquerdo",
+        "desc": "Mover a janela com o rato",
+        "subcat": "Rato"
+      },
+      {
+        "key": "Super+arrastar direito",
+        "desc": "Redimensionar a janela com o rato",
+        "subcat": "Rato"
+      }
+    ],
+    "Workspaces e layouts": [
+      {
+        "key": "Super+1…0",
+        "desc": "Mudar para os workspaces 1…10",
+        "subcat": "Workspaces"
+      },
+      {
+        "key": "Super+Shift+1…0",
+        "desc": "Enviar a janela sem a seguir",
+        "subcat": "Workspaces"
+      },
+      {
+        "key": "Super+M",
+        "desc": "Escolher layout só deste workspace",
+        "subcat": "Layouts"
+      },
+      {
+        "key": "Super+Shift+M",
+        "desc": "Promover ou trocar com a janela master",
+        "subcat": "Layouts"
+      },
+      {
+        "key": "Super+J",
+        "desc": "Orientação (Master/Dwindle) ou encaixar todas as colunas no ecrã (Scrolling)",
+        "subcat": "Layouts"
+      },
+      {
+        "key": "Super+G",
+        "desc": "Agrupar ou desagrupar janelas",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Super+Tab",
+        "desc": "Abrir ou fechar a vista geral",
+        "subcat": "Visão geral"
+      },
+      {
+        "key": "Super+Shift+Tab",
+        "desc": "Janela anterior do grupo",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Super+S",
+        "desc": "Mostrar o terminal especial",
+        "subcat": "Especial"
+      },
+      {
+        "key": "Super+Shift+S",
+        "desc": "Enviar a janela para o terminal especial",
+        "subcat": "Especial"
+      },
+      {
+        "key": "Super+Shift+J",
+        "desc": "Trocar split / posição / coluna",
+        "subcat": "Layouts"
+      },
+      {
+        "key": "Super+PgUp / PgDn",
+        "desc": "Tab anterior/seguinte; sem grupo, janela/coluna",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Super+Shift+PgUp / PgDn",
+        "desc": "Reordenar a tab",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Super+Alt+Setas",
+        "desc": "Juntar à janela ou grupo nesta direção",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Super+Shift+G",
+        "desc": "Retirar só a tab atual do grupo",
+        "subcat": "Grupos"
+      },
+      {
+        "key": "Arrastar para a barra de tabs",
+        "desc": "Adicionar janela; arrastar uma tab para fora retira-a",
+        "subcat": "Rato"
+      },
+      {
+        "key": "Botão do meio na tab",
+        "desc": "Fechar apenas essa tab",
+        "subcat": "Rato"
+      }
+    ],
+    "Sistema e multimédia": [
+      {
+        "key": "Super+C",
+        "desc": "Abrir o histórico do clipboard",
+        "subcat": "Clipboard"
+      },
+      {
+        "key": "Super+Shift+C",
+        "desc": "Limpar o histórico do clipboard",
+        "subcat": "Clipboard"
+      },
+      {
+        "key": "Super+N",
+        "desc": "Abrir notificações",
+        "subcat": "Notificações"
+      },
+      {
+        "key": "Super+Shift+N",
+        "desc": "Alternar Não incomodar",
+        "subcat": "Notificações"
+      },
+      {
+        "key": "Super+P",
+        "desc": "Abrir as definições de ecrãs",
+        "subcat": "Definições"
+      },
+      {
+        "key": "Super+L",
+        "desc": "Bloquear a sessão e desligar os ecrãs",
+        "subcat": "Sessão"
+      },
+      {
+        "key": "Super+Escape",
+        "desc": "Abrir o menu de sessão e energia",
+        "subcat": "Sessão"
+      },
+      {
+        "key": "Super+Shift+R",
+        "desc": "Validar e recarregar o Hyprland",
+        "subcat": "Manutenção"
+      },
+      {
+        "key": "Volume / mute / mic mute",
+        "desc": "Controlar o áudio com OSD",
+        "subcat": "Multimédia"
+      },
+      {
+        "key": "Brilho + / -",
+        "desc": "Controlar o brilho do portátil com OSD",
+        "subcat": "Multimédia"
+      },
+      {
+        "key": "Play / pausa / anterior / seguinte",
+        "desc": "Controlar o leitor multimédia",
+        "subcat": "Multimédia"
+      }
+    ],
+    "Capturas e gravação": [
+      {
+        "key": "Print",
+        "desc": "Capturar o monitor",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Shift+Print",
+        "desc": "Capturar uma região",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Alt+Print",
+        "desc": "Capturar a janela activa",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Ctrl+Print",
+        "desc": "Capturar todos os monitores",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Super+Print",
+        "desc": "Capturar região e anotar",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Super+Shift+Print",
+        "desc": "Guardar e copiar uma região",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Super+Ctrl+S",
+        "desc": "Abrir o menu de capturas",
+        "subcat": "Captura"
+      },
+      {
+        "key": "Super+Ctrl+R",
+        "desc": "Preparar ou terminar uma gravação",
+        "subcat": "Gravação"
+      },
+      {
+        "key": "Super+Ctrl+Shift+R",
+        "desc": "Abrir os controlos da gravação",
+        "subcat": "Gravação"
+      }
+    ]
+  }
+}

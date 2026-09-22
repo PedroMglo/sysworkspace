@@ -1,0 +1,45 @@
+[
+  {
+    "path": "vendor/rpms/wf-recorder-0.6.0-2.fc44.x86_64.rpm",
+    "sha256": "1edea791f7fa6b4608ffc2c0d2af187b9b525f8a2ae9693dec1a7cd04e61ab8a",
+    "upstream": "https://github.com/ammen99/wf-recorder",
+    "kind": "rpm"
+  },
+  {
+    "path": "vendor/rpms/hyprland-guiutils-0.2.2-2.fc44.x86_64.rpm",
+    "sha256": "56d76c9a7987da3dee2507a714d24f5cba4d923e28b80d2ba9c3ced94bd2e96e",
+    "upstream": "https://github.com/hyprwm/hyprland-guiutils",
+    "kind": "rpm"
+  },
+  {
+    "path": "vendor/sources/aquamarine-0.15.1.tar.gz",
+    "sha256": "2f9de98c0bd1b7b1b09c576e390a2fef436449762fb334163c414f0c300296f2",
+    "upstream": "https://github.com/hyprwm/aquamarine/archive/refs/tags/v0.15.1.tar.gz",
+    "kind": "source"
+  },
+  {
+    "path": "openlogi-v0.8.3-linux-amd64.rpm",
+    "sha256": "778fa4969bbc948a755ec2f994d7eecd4585dab5fc7ad128bd48242ec30e3748",
+    "upstream": "https://github.com/AprilNEA/OpenLogi/releases/download/v0.8.3/openlogi-v0.8.3-linux-amd64.rpm",
+    "kind": "remote-rpm",
+    "group": "optional"
+  },
+  {
+    "path": "vendor/sources/hyprwayland-scanner-0.4.6.tar.gz",
+    "sha256": "05f55fd1a20d8ca81b5030980fdb7c87147749230145bdb3745af2741d617f5c",
+    "kind": "source",
+    "upstream": "https://github.com/hyprwm/hyprwayland-scanner/archive/refs/tags/v0.4.6.tar.gz"
+  },
+  {
+    "path": "packages/keys/RPM-GPG-KEY-rpmfusion-free-fedora-44",
+    "kind": "public-key",
+    "sha256": "10fc0a3e1a0307e8088357a31a9c5e4e3d9f9e0b01db2b03b5790d949a47f3b3",
+    "upstream": "Existing Fedora installation: /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-44"
+  },
+  {
+    "path": "packages/keys/RPM-GPG-KEY-terra44",
+    "kind": "public-key",
+    "sha256": "77e2f7e36fe522c4c14d509741cadf83308b67b69800cf1ddc9ff8539925f468",
+    "upstream": "Existing Fedora installation: /etc/pki/rpm-gpg/RPM-GPG-KEY-terra44"
+  }
+]

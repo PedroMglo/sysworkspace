@@ -1,0 +1,652 @@
+[
+  {
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 2,
+    "margin-top": 6,
+    "margin-left": 8,
+    "margin-right": 8,
+    "modules-left": [
+      "custom/overview",
+      "custom/launcher",
+      "ext/workspaces",
+      "hyprland/window",
+      "custom/window-menu",
+      "custom/window-minimize",
+      "custom/window-maximize",
+      "custom/window-close"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/recording",
+      "custom/docker",
+      "group/telemetry",
+      "tray",
+      "network#ethernet",
+      "custom/proton",
+      "custom/tailscale",
+      "bluetooth",
+      "custom/displays",
+      "custom/peripherals",
+      "pulseaudio",
+      "pulseaudio#microphone",
+      "hyprland/language",
+      "battery",
+      "custom/notification",
+      "custom/power"
+    ],
+    "custom/launcher": {
+      "format": "Apps",
+      "tooltip-format": "Procurar aplicações · Super+Space",
+      "on-click": "wofi --show drun",
+      "on-click-right": "@HOME@/bin/hypr-ux desktop"
+    },
+    "custom/window-close": {
+      "format": "×",
+      "tooltip-format": "Fechar a janela ativa · Super+Q",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.close()) end'"
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 30,
+      "separate-outputs": true,
+      "icon": true,
+      "icon-size": 18,
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-ux window\")) end'"
+    },
+    "clock": {
+      "format": "{:%a, %d %b  ·  %H:%M}",
+      "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+      "on-click": "gnome-calendar"
+    },
+    "cpu": {
+      "format": " {usage}%",
+      "interval": 5,
+      "on-click": "kitty btop",
+      "tooltip": true
+    },
+    "memory": {
+      "format": " {used:0.1f}G",
+      "interval": 10,
+      "tooltip-format": "{used:0.1f} / {total:0.1f} GiB",
+      "on-click": "kitty btop"
+    },
+    "custom/gpu": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py gpu",
+      "return-type": "json",
+      "interval": 20,
+      "on-click": "kitty --hold nvidia-smi"
+    },
+    "hyprland/language": {
+      "format": "{}",
+      "format-pt": "PT",
+      "format-en": "US",
+      "on-click": "hyprctl switchxkblayout all next",
+      "tooltip-format": "Teclado PT/US · Super+Shift+Space"
+    },
+    "pulseaudio": {
+      "format": "{icon} {volume}%",
+      "format-muted": "󰝟",
+      "format-icons": {
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
+      "on-click": "pavucontrol",
+      "on-click-right": "@HOME@/bin/hypr-feedback mute",
+      "scroll-step": 3,
+      "on-scroll-up": "@HOME@/bin/hypr-feedback volume-up",
+      "on-scroll-down": "@HOME@/bin/hypr-feedback volume-down"
+    },
+    "pulseaudio#microphone": {
+      "format": "{format_source}",
+      "format-source": "󰍬",
+      "format-source-muted": "󰍭",
+      "tooltip-format": "Microfone · {source_volume}%",
+      "on-click": "@HOME@/bin/hypr-feedback mic",
+      "on-click-right": "pavucontrol --tab=4"
+    },
+    "network": {
+      "interface": "wlp195s0",
+      "format-wifi": "󰖩 {signalStrength}%",
+      "format-ethernet": "󰈀 LAN",
+      "format-disconnected": "󰖪",
+      "tooltip-format": "{ifname} · {essid}\n{ipaddr} · {bandwidthDownBytes} ↓ / {bandwidthUpBytes} ↑",
+      "on-click": "@HOME@/bin/hypr-network",
+      "on-click-right": "nm-connection-editor",
+      "interval": 10
+    },
+    "bluetooth": {
+      "format": "󰂯",
+      "format-disabled": "󰂲",
+      "format-connected": "󰂱 {num_connections}",
+      "tooltip-format": "{status}",
+      "tooltip-format-connected": "{device_enumerate}",
+      "on-click": "blueman-manager"
+    },
+    "power-profiles-daemon": {
+      "format": "{icon}",
+      "format-icons": {
+        "default": "󰗑",
+        "performance": "󱐋",
+        "balanced": "󰗑",
+        "power-saver": "󰌪"
+      },
+      "tooltip-format": "Perfil: {profile}\nClique: escolher perfil conscientemente",
+      "on-click": "hypr-desktop power"
+    },
+    "battery": {
+      "bat": "BAT0",
+      "format": "{icon} {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-plugged": "󰚥 {capacity}%",
+      "format-icons": [
+        "󰁺",
+        "󰁼",
+        "󰁾",
+        "󰂀",
+        "󰁹"
+      ],
+      "states": {
+        "warning": 20,
+        "critical": 10
+      },
+      "tooltip-format": "{timeTo} · {power:0.1f} W",
+      "interval": 30,
+      "on-click": "@HOME@/bin/hypr-ux profiles"
+    },
+    "tray": {
+      "icon-size": 17,
+      "spacing": 10
+    },
+    "custom/notification": {
+      "exec": "swaync-client -swb",
+      "return-type": "json",
+      "format": "{icon}",
+      "format-icons": {
+        "notification": "󱅫",
+        "none": "󰂚",
+        "dnd-notification": "󰂛",
+        "dnd-none": "󰂛",
+        "inhibited-notification": "󰂛",
+        "inhibited-none": "󰂛",
+        "dnd-inhibited-notification": "󰂛",
+        "dnd-inhibited-none": "󰂛"
+      },
+      "on-click": "@HOME@/bin/hypr-control-center toggle",
+      "on-click-right": "swaync-client -d -sw",
+      "tooltip": true,
+      "tooltip-format": "Controlos rápidos e notificações · Super+N\nBotão direito: não incomodar"
+    },
+    "custom/power": {
+      "format": "⏻",
+      "on-click": "@HOME@/bin/hypr-ux power",
+      "tooltip-format": "Sessão e energia",
+      "on-click-right": "@HOME@/bin/hypr-desktop lock"
+    },
+    "output": [
+      "!eDP-1",
+      "*"
+    ],
+    "name": "wide",
+    "custom/proton": {
+      "exec": "@HOME@/bin/hypr-proton-tray",
+      "return-type": "json",
+      "interval": 20,
+      "hide-empty-text": true
+    },
+    "custom/tailscale": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py tailscale",
+      "return-type": "json",
+      "interval": 20,
+      "on-click": "@HOME@/bin/hypr-ux tailscale"
+    },
+    "custom/temperature": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py temperature",
+      "return-type": "json",
+      "interval": 15,
+      "on-click": "kitty btop"
+    },
+    "network#ethernet": {
+      "interface": "eth0",
+      "format-ethernet": "󰈀 LAN",
+      "format-disconnected": "",
+      "format-linked": "󰈀 ligação",
+      "on-click": "nm-connection-editor",
+      "tooltip-format": "Ethernet da dock · {ipaddr}\n{bandwidthDownBytes} ↓ / {bandwidthUpBytes} ↑"
+    },
+    "custom/overview": {
+      "format": "◫",
+      "tooltip-format": "Overview · Super\nBotão direito: menu do desktop",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})) end; hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-overview\"))'",
+      "on-click-right": "@HOME@/bin/hypr-ux desktop"
+    },
+    "custom/window-menu": {
+      "format": "⋯",
+      "tooltip-format": "Gerir a janela ativa · Super+W\nMover, redimensionar, floating, enviar para workspace",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-ux window\")) end'",
+      "on-click-right": "@HOME@/bin/hypr-ux layout"
+    },
+    "custom/window-maximize": {
+      "format": "□",
+      "tooltip-format": "Maximizar / restaurar · Super+Shift+F",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.fullscreen({mode=\"maximized\",action=\"toggle\"})) end'",
+      "on-click-right": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.fullscreen({mode=\"fullscreen\",action=\"toggle\"})) end'"
+    },
+    "group/telemetry": {
+      "orientation": "horizontal",
+      "drawer": {
+        "transition-duration": 150,
+        "children-class": "telemetry",
+        "transition-left-to-right": false
+      },
+      "modules": [
+        "custom/performance",
+        "cpu",
+        "memory",
+        "custom/temperature",
+        "custom/gpu"
+      ]
+    },
+    "custom/performance": {
+      "format": "◴",
+      "tooltip-format": "Desempenho · passar o rato para detalhes\nClique: monitor do sistema",
+      "on-click": "kitty btop"
+    },
+    "ext/workspaces": {
+      "format": "{icon}",
+      "all-outputs": false,
+      "sort-by-coordinates": true,
+      "sort-by-name": false,
+      "ignore-hidden": true,
+      "on-click": "activate",
+      "on-scroll-up": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.focus({workspace=\"m-1\"})) end'",
+      "on-scroll-down": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.focus({workspace=\"m+1\"})) end'",
+      "format-icons": {
+        "1 · Código": "1",
+        "1 · Código ●": "1·",
+        "2 · Infra": "2",
+        "2 · Infra ●": "2·",
+        "3 · Documentação": "3",
+        "3 · Documentação ●": "3·",
+        "4 · Dados": "4",
+        "4 · Dados ●": "4·",
+        "5 · AI": "5",
+        "5 · AI ●": "5·",
+        "6 · Comunicação": "6",
+        "6 · Comunicação ●": "6·",
+        "7 · Multimédia": "7",
+        "7 · Multimédia ●": "7·",
+        "8 · Utilitários": "8",
+        "8 · Utilitários ●": "8·",
+        "9 · Temporário": "9",
+        "9 · Temporário ●": "9·",
+        "10 · Secundário": "10",
+        "10 · Secundário ●": "10·",
+        "default": "○"
+      }
+    },
+    "custom/peripherals": {
+      "exec": "@HOME@/.config/hypr/scripts/peripherals.py",
+      "return-type": "json",
+      "interval": 60,
+      "on-click": "@HOME@/bin/hypr-ux devices"
+    },
+    "custom/window-minimize": {
+      "format": "−",
+      "tooltip-format": "Minimizar janela · Super+H",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-window-state minimize\")) end'"
+    },
+    "custom/recording": {
+      "exec": "@HOME@/bin/hypr-record status",
+      "return-type": "json",
+      "interval": 1,
+      "hide-empty-text": true,
+      "on-click": "@HOME@/bin/hypr-record controls",
+      "on-click-right": "@HOME@/bin/hypr-record stop"
+    },
+    "custom/docker": {
+      "exec": "@HOME@/bin/hypr-docker status",
+      "return-type": "json",
+      "interval": 10,
+      "on-click": "@HOME@/bin/hypr-docker open",
+      "tooltip": true
+    },
+    "custom/displays": {
+      "exec": "@HOME@/bin/hypr-displays status",
+      "return-type": "json",
+      "signal": 8,
+      "exec-on-event": false,
+      "on-click": "@HOME@/bin/hypr-displays open",
+      "tooltip": true
+    }
+  },
+  {
+    "layer": "top",
+    "custom/window-close": {
+      "format": "×",
+      "tooltip-format": "Fechar a janela ativa · Super+Q",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.close()) end'"
+    },
+    "position": "top",
+    "height": 36,
+    "spacing": 2,
+    "margin-top": 6,
+    "margin-left": 8,
+    "margin-right": 8,
+    "modules-left": [
+      "custom/overview",
+      "custom/launcher",
+      "ext/workspaces",
+      "hyprland/window",
+      "custom/window-menu",
+      "custom/window-minimize",
+      "custom/window-maximize",
+      "custom/window-close"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/recording",
+      "custom/docker",
+      "tray",
+      "network#ethernet",
+      "custom/proton",
+      "custom/tailscale",
+      "bluetooth",
+      "custom/displays",
+      "custom/peripherals",
+      "pulseaudio",
+      "pulseaudio#microphone",
+      "hyprland/language",
+      "battery",
+      "custom/notification",
+      "custom/power"
+    ],
+    "custom/launcher": {
+      "format": "Apps",
+      "tooltip-format": "Procurar aplicações · Super+Space",
+      "on-click": "wofi --show drun",
+      "on-click-right": "@HOME@/bin/hypr-ux desktop"
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 15,
+      "separate-outputs": true,
+      "icon": true,
+      "icon-size": 18,
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-ux window\")) end'"
+    },
+    "clock": {
+      "format": "{:%d %b · %H:%M}",
+      "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+      "on-click": "gnome-calendar"
+    },
+    "cpu": {
+      "format": " {usage}%",
+      "interval": 5,
+      "on-click": "kitty btop",
+      "tooltip": true
+    },
+    "memory": {
+      "format": " {used:0.1f}G",
+      "interval": 10,
+      "tooltip-format": "{used:0.1f} / {total:0.1f} GiB",
+      "on-click": "kitty btop"
+    },
+    "custom/gpu": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py gpu",
+      "return-type": "json",
+      "interval": 20,
+      "on-click": "kitty --hold nvidia-smi"
+    },
+    "hyprland/language": {
+      "format": "{}",
+      "format-pt": "PT",
+      "format-en": "US",
+      "on-click": "hyprctl switchxkblayout all next",
+      "tooltip-format": "Teclado PT/US · Super+Shift+Space"
+    },
+    "pulseaudio": {
+      "format": "{icon} {volume}%",
+      "format-muted": "󰝟",
+      "format-icons": {
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
+      "on-click": "pavucontrol",
+      "on-click-right": "@HOME@/bin/hypr-feedback mute",
+      "scroll-step": 3,
+      "on-scroll-up": "@HOME@/bin/hypr-feedback volume-up",
+      "on-scroll-down": "@HOME@/bin/hypr-feedback volume-down"
+    },
+    "pulseaudio#microphone": {
+      "format": "{format_source}",
+      "format-source": "󰍬",
+      "format-source-muted": "󰍭",
+      "tooltip-format": "Microfone · {source_volume}%",
+      "on-click": "@HOME@/bin/hypr-feedback mic",
+      "on-click-right": "pavucontrol --tab=4"
+    },
+    "network": {
+      "interface": "wlp195s0",
+      "format-wifi": "󰖩 {signalStrength}%",
+      "format-ethernet": "󰈀 LAN",
+      "format-disconnected": "󰖪",
+      "tooltip-format": "{ifname} · {essid}\n{ipaddr} · {bandwidthDownBytes} ↓ / {bandwidthUpBytes} ↑",
+      "on-click": "@HOME@/bin/hypr-network",
+      "on-click-right": "nm-connection-editor",
+      "interval": 10
+    },
+    "bluetooth": {
+      "format": "󰂯",
+      "format-disabled": "󰂲",
+      "format-connected": "󰂱 {num_connections}",
+      "tooltip-format": "{status}",
+      "tooltip-format-connected": "{device_enumerate}",
+      "on-click": "blueman-manager"
+    },
+    "power-profiles-daemon": {
+      "format": "{icon}",
+      "format-icons": {
+        "default": "󰗑",
+        "performance": "󱐋",
+        "balanced": "󰗑",
+        "power-saver": "󰌪"
+      },
+      "tooltip-format": "Perfil: {profile}\nClique: escolher perfil conscientemente",
+      "on-click": "hypr-desktop power"
+    },
+    "battery": {
+      "bat": "BAT0",
+      "format": "{icon} {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-plugged": "󰚥 {capacity}%",
+      "format-icons": [
+        "󰁺",
+        "󰁼",
+        "󰁾",
+        "󰂀",
+        "󰁹"
+      ],
+      "states": {
+        "warning": 20,
+        "critical": 10
+      },
+      "tooltip-format": "{timeTo} · {power:0.1f} W",
+      "interval": 30,
+      "on-click": "@HOME@/bin/hypr-ux profiles"
+    },
+    "tray": {
+      "icon-size": 17,
+      "spacing": 10
+    },
+    "custom/notification": {
+      "exec": "swaync-client -swb",
+      "return-type": "json",
+      "format": "{icon}",
+      "format-icons": {
+        "notification": "󱅫",
+        "none": "󰂚",
+        "dnd-notification": "󰂛",
+        "dnd-none": "󰂛",
+        "inhibited-notification": "󰂛",
+        "inhibited-none": "󰂛",
+        "dnd-inhibited-notification": "󰂛",
+        "dnd-inhibited-none": "󰂛"
+      },
+      "on-click": "@HOME@/bin/hypr-control-center toggle",
+      "on-click-right": "swaync-client -d -sw",
+      "tooltip": true,
+      "tooltip-format": "Controlos rápidos e notificações · Super+N\nBotão direito: não incomodar"
+    },
+    "custom/power": {
+      "format": "⏻",
+      "on-click": "@HOME@/bin/hypr-ux power",
+      "tooltip-format": "Sessão e energia",
+      "on-click-right": "@HOME@/bin/hypr-desktop lock"
+    },
+    "output": "eDP-1",
+    "name": "laptop",
+    "custom/proton": {
+      "exec": "@HOME@/bin/hypr-proton-tray",
+      "return-type": "json",
+      "interval": 20,
+      "hide-empty-text": true
+    },
+    "custom/tailscale": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py tailscale",
+      "return-type": "json",
+      "interval": 20,
+      "on-click": "@HOME@/bin/hypr-ux tailscale"
+    },
+    "custom/temperature": {
+      "exec": "@HOME@/.config/hypr/scripts/status.py temperature",
+      "return-type": "json",
+      "interval": 15,
+      "on-click": "kitty btop"
+    },
+    "network#ethernet": {
+      "interface": "eth0",
+      "format-ethernet": "󰈀 LAN",
+      "format-disconnected": "",
+      "format-linked": "󰈀 ligação",
+      "on-click": "nm-connection-editor",
+      "tooltip-format": "Ethernet da dock · {ipaddr}\n{bandwidthDownBytes} ↓ / {bandwidthUpBytes} ↑"
+    },
+    "custom/overview": {
+      "format": "◫",
+      "tooltip-format": "Overview · Super\nBotão direito: menu do desktop",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})) end; hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-overview\"))'",
+      "on-click-right": "@HOME@/bin/hypr-ux desktop"
+    },
+    "custom/window-menu": {
+      "format": "⋯",
+      "tooltip-format": "Gerir a janela ativa · Super+W\nMover, redimensionar, floating, enviar para workspace",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-ux window\")) end'",
+      "on-click-right": "@HOME@/bin/hypr-ux layout"
+    },
+    "custom/window-maximize": {
+      "format": "□",
+      "tooltip-format": "Maximizar / restaurar · Super+Shift+F",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.fullscreen({mode=\"maximized\",action=\"toggle\"})) end'",
+      "on-click-right": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.window.fullscreen({mode=\"fullscreen\",action=\"toggle\"})) end'"
+    },
+    "group/telemetry": {
+      "orientation": "horizontal",
+      "drawer": {
+        "transition-duration": 150,
+        "children-class": "telemetry",
+        "transition-left-to-right": false
+      },
+      "modules": [
+        "custom/performance",
+        "cpu",
+        "memory",
+        "custom/temperature",
+        "custom/gpu"
+      ]
+    },
+    "custom/performance": {
+      "format": "◴",
+      "tooltip-format": "Desempenho · passar o rato para detalhes\nClique: monitor do sistema",
+      "on-click": "kitty btop"
+    },
+    "ext/workspaces": {
+      "format": "{icon}",
+      "all-outputs": false,
+      "sort-by-coordinates": true,
+      "sort-by-name": false,
+      "ignore-hidden": true,
+      "on-click": "activate",
+      "on-scroll-up": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.focus({workspace=\"m-1\"})) end'",
+      "on-scroll-down": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.focus({workspace=\"m+1\"})) end'",
+      "format-icons": {
+        "1 · Código": "1",
+        "1 · Código ●": "1·",
+        "2 · Infra": "2",
+        "2 · Infra ●": "2·",
+        "3 · Documentação": "3",
+        "3 · Documentação ●": "3·",
+        "4 · Dados": "4",
+        "4 · Dados ●": "4·",
+        "5 · AI": "5",
+        "5 · AI ●": "5·",
+        "6 · Comunicação": "6",
+        "6 · Comunicação ●": "6·",
+        "7 · Multimédia": "7",
+        "7 · Multimédia ●": "7·",
+        "8 · Utilitários": "8",
+        "8 · Utilitários ●": "8·",
+        "9 · Temporário": "9",
+        "9 · Temporário ●": "9·",
+        "10 · Secundário": "10",
+        "10 · Secundário ●": "10·",
+        "default": "○"
+      }
+    },
+    "custom/peripherals": {
+      "exec": "@HOME@/.config/hypr/scripts/peripherals.py",
+      "return-type": "json",
+      "interval": 60,
+      "on-click": "@HOME@/bin/hypr-ux devices"
+    },
+    "custom/window-minimize": {
+      "format": "−",
+      "tooltip-format": "Minimizar janela · Super+H",
+      "on-click": "hyprctl eval 'local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})); hl.dispatch(hl.dsp.exec_cmd(\"@HOME@/bin/hypr-window-state minimize\")) end'"
+    },
+    "custom/recording": {
+      "exec": "@HOME@/bin/hypr-record status",
+      "return-type": "json",
+      "interval": 1,
+      "hide-empty-text": true,
+      "on-click": "@HOME@/bin/hypr-record controls",
+      "on-click-right": "@HOME@/bin/hypr-record stop"
+    },
+    "custom/docker": {
+      "exec": "@HOME@/bin/hypr-docker status",
+      "return-type": "json",
+      "interval": 10,
+      "on-click": "@HOME@/bin/hypr-docker open",
+      "tooltip": true
+    },
+    "custom/displays": {
+      "exec": "@HOME@/bin/hypr-displays status",
+      "return-type": "json",
+      "signal": 8,
+      "exec-on-event": false,
+      "on-click": "@HOME@/bin/hypr-displays open",
+      "tooltip": true
+    }
+  }
+]

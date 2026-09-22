@@ -1,0 +1,948 @@
+{
+  "schema": 1,
+  "template_home": "@HOME@",
+  "files": [
+    {
+      "target": ".config/hypr/TILING.md",
+      "source": "home/.config/hypr/TILING.md",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/animations.lua",
+      "source": "home/.config/hypr/animations.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/appearance.lua",
+      "source": "home/.config/hypr/appearance.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/autostart.lua",
+      "source": "home/.config/hypr/autostart.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/desktop-preferences.json",
+      "source": "home/.config/hypr/desktop-preferences.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/desktop-preferences.lua",
+      "source": "home/.config/hypr/desktop-preferences.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/display-profiles.json",
+      "source": "home/.config/hypr/display-profiles.json",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/displays/monitors.conf",
+      "source": "home/.config/hypr/displays/monitors.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/displays/monitors.lua",
+      "source": "home/.config/hypr/displays/monitors.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/displays/workspaces.conf",
+      "source": "home/.config/hypr/displays/workspaces.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/displays/workspaces.lua",
+      "source": "home/.config/hypr/displays/workspaces.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/dms/colors.lua",
+      "source": "home/.config/hypr/dms/colors.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/dms/cursor.lua",
+      "source": "home/.config/hypr/dms/cursor.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/dms/layout.lua",
+      "source": "home/.config/hypr/dms/layout.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/dms/outputs.lua",
+      "source": "home/.config/hypr/dms/outputs.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/dms/windowrules.lua",
+      "source": "home/.config/hypr/dms/windowrules.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/env.lua",
+      "source": "home/.config/hypr/env.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/hypridle.conf",
+      "source": "home/.config/hypr/hypridle.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/hyprland.lua",
+      "source": "home/.config/hypr/hyprland.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/hyprlock.conf",
+      "source": "home/.config/hypr/hyprlock.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/hyprpaper.conf",
+      "source": "home/.config/hypr/hyprpaper.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/input.lua",
+      "source": "home/.config/hypr/input.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/keybinds.lua",
+      "source": "home/.config/hypr/keybinds.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/monitors.conf",
+      "source": "home/.config/hypr/monitors.conf",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/monitors.lua",
+      "source": "home/.config/hypr/monitors.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/scripts/peripherals.py",
+      "source": "home/.config/hypr/scripts/peripherals.py",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/scripts/status.py",
+      "source": "home/.config/hypr/scripts/status.py",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/scripts/validate-portals.py",
+      "source": "home/.config/hypr/scripts/validate-portals.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/colors.css",
+      "source": "home/.config/hypr/theme/colors.css",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/colors.lua",
+      "source": "home/.config/hypr/theme/colors.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/kitty.conf",
+      "source": "home/.config/hypr/theme/kitty.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/lock-colors.conf",
+      "source": "home/.config/hypr/theme/lock-colors.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/lock-wallpaper.conf",
+      "source": "home/.config/hypr/theme/lock-wallpaper.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/palette.json",
+      "source": "home/.config/hypr/theme/palette.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/ux.css",
+      "source": "home/.config/hypr/theme/ux.css",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/theme/wezterm.lua",
+      "source": "home/.config/hypr/theme/wezterm.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/tiling.lua",
+      "source": "home/.config/hypr/tiling.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/windowrules.lua",
+      "source": "home/.config/hypr/windowrules.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/workspace-state",
+      "source": "home/.config/hypr/workspace-state",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/workspaces.conf",
+      "source": "home/.config/hypr/workspaces.conf",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/workspaces.lua",
+      "source": "home/.config/hypr/workspaces.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/ActionButton.qml",
+      "source": "home/.config/quickshell/spatial/ActionButton.qml",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/DesktopStyle.qml",
+      "source": "home/.config/quickshell/spatial/DesktopStyle.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/MinimizedDock.qml",
+      "source": "home/.config/quickshell/spatial/MinimizedDock.qml",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/OverviewView.qml",
+      "source": "home/.config/quickshell/spatial/OverviewView.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/WorkspaceCard.qml",
+      "source": "home/.config/quickshell/spatial/WorkspaceCard.qml",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/shell.qml",
+      "source": "home/.config/quickshell/spatial/shell.qml",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/settings.json",
+      "source": "home/.config/DankMaterialShell/settings.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugin_settings.json",
+      "source": "home/.config/DankMaterialShell/plugin_settings.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/monitors.json",
+      "source": "home/.config/DankMaterialShell/monitors.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/clsettings.json",
+      "source": "home/.config/DankMaterialShell/clsettings.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/.firstlaunch",
+      "source": "home/.config/DankMaterialShell/.firstlaunch",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/cheatsheets/hyprland-local.json",
+      "source": "home/.config/DankMaterialShell/cheatsheets/hyprland-local.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
+      "source": "home/.config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/uwsm/env-hyprland",
+      "source": "home/.config/uwsm/env-hyprland",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/xdg-desktop-portal/hyprland-portals.conf",
+      "source": "home/.config/xdg-desktop-portal/hyprland-portals.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hyprland-mimeapps.list",
+      "source": "home/.config/hyprland-mimeapps.list",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/wayland-sessions/hyprland.desktop",
+      "source": "home/.local/share/wayland-sessions/hyprland.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/wezterm/colors/dank-theme.toml",
+      "source": "home/.config/wezterm/colors/dank-theme.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/wezterm/wezterm.lua",
+      "source": "home/.config/wezterm/wezterm.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/kitty/dank-tabs.conf",
+      "source": "home/.config/kitty/dank-tabs.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/kitty/dank-theme.conf",
+      "source": "home/.config/kitty/dank-theme.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/kitty/kitty.conf",
+      "source": "home/.config/kitty/kitty.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/openlogi/config.toml",
+      "source": "home/.config/openlogi/config.toml",
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".local/state/DankMaterialShell/session.json",
+      "source": "home/.local/state/DankMaterialShell/session.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "wallpaperPath",
+        "wallpaperPathLight",
+        "wallpaperPathDark",
+        "isLightMode",
+        "perMonitorWallpaper",
+        "monitorWallpapers",
+        "hyprlandOutputSettings",
+        "activeDisplayProfile",
+        "activeDisplayProfileModes",
+        "configVersion"
+      ]
+    },
+    {
+      "target": ".local/share/applications/local-hypr-settings.desktop",
+      "source": "home/.local/share/applications/local-hypr-settings.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/applications/local-hypr-displays.desktop",
+      "source": "home/.local/share/applications/local-hypr-displays.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/applications/solaar.desktop",
+      "source": "home/.local/share/applications/solaar.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/applications/swappy.desktop",
+      "source": "home/.local/share/applications/swappy.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/autostart/nm-applet.desktop",
+      "source": "home/.config/autostart/nm-applet.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/autostart/proton.vpn.app.gtk.desktop",
+      "source": "home/.config/autostart/proton.vpn.app.gtk.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/autostart/blueman.desktop",
+      "source": "home/.config/autostart/blueman.desktop",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".config/systemd/user/hypr-overview.service",
+      "source": "home/.config/systemd/user/hypr-overview.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/nm-applet.service",
+      "source": "home/.config/systemd/user/nm-applet.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/protonvpn-app.service",
+      "source": "home/.config/systemd/user/protonvpn-app.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/udiskie.service",
+      "source": "home/.config/systemd/user/udiskie.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/openlogi-agent.service",
+      "source": "home/.config/systemd/user/openlogi-agent.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/dms.service.d/10-hyprland.conf",
+      "source": "home/.config/systemd/user/dms.service.d/10-hyprland.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/dsearch.service.d/10-hyprland-session.conf",
+      "source": "home/.config/systemd/user/dsearch.service.d/10-hyprland-session.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/fumon.service.d/10-notifications.conf",
+      "source": "home/.config/systemd/user/fumon.service.d/10-notifications.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/openlogi-agent.service.d/session-lifetime.conf",
+      "source": "home/.config/systemd/user/openlogi-agent.service.d/session-lifetime.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/org.freedesktop.IBus.session.generic.service.d/10-hyprland.conf",
+      "source": "home/.config/systemd/user/org.freedesktop.IBus.session.generic.service.d/10-hyprland.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/xdg-desktop-portal-hyprland.service.d/appearance.conf",
+      "source": "home/.config/systemd/user/xdg-desktop-portal-hyprland.service.d/appearance.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/hyprpolkitagent.service.d/hyprland-only.conf",
+      "source": "home/.config/systemd/user/hyprpolkitagent.service.d/hyprland-only.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/swaync.service.d/hyprland-only.conf",
+      "source": "home/.config/systemd/user/swaync.service.d/hyprland-only.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-control-center",
+      "source": "home/bin/hypr-control-center",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-desktop",
+      "source": "home/bin/hypr-desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-displays",
+      "source": "home/bin/hypr-displays",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-docker",
+      "source": "home/bin/hypr-docker",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-feedback",
+      "source": "home/bin/hypr-feedback",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-input-test",
+      "source": "home/bin/hypr-input-test",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-launch",
+      "source": "home/bin/hypr-launch",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-network",
+      "source": "home/bin/hypr-network",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-overview",
+      "source": "home/bin/hypr-overview",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-peripherals-start",
+      "source": "home/bin/hypr-peripherals-start",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-proton-tray",
+      "source": "home/bin/hypr-proton-tray",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-record",
+      "source": "home/bin/hypr-record",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-record-controls",
+      "source": "home/bin/hypr-record-controls",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-record-overlay",
+      "source": "home/bin/hypr-record-overlay",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-settings",
+      "source": "home/bin/hypr-settings",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-solaar",
+      "source": "home/bin/hypr-solaar",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-theme",
+      "source": "home/bin/hypr-theme",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-ux",
+      "source": "home/bin/hypr-ux",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-wallpaper",
+      "source": "home/bin/hypr-wallpaper",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-window-state",
+      "source": "home/bin/hypr-window-state",
+      "mode": "0o700",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-window-switcher",
+      "source": "home/bin/hypr-window-switcher",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-workspace-enter",
+      "source": "home/bin/hypr-workspace-enter",
+      "mode": "0o700",
+      "capture": true
+    },
+    {
+      "target": "bin/hypr-workspaces",
+      "source": "home/bin/hypr-workspaces",
+      "mode": "0o700",
+      "capture": true
+    },
+    {
+      "target": "bin/hyprland-aquamarine-fixed",
+      "source": "home/bin/hyprland-aquamarine-fixed",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/nvidia-run",
+      "source": "home/bin/nvidia-run",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/performance-run",
+      "source": "home/bin/performance-run",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": "bin/nwg-displays",
+      "source": "home/bin/nwg-displays",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/.envrc",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/.envrc",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/LICENSE",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/LICENSE",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/README.md",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/README.md",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/flake.lock",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/flake.lock",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/flake.nix",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/flake.nix",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/install.sh",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/install.sh",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg-displays.desktop",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg-displays.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg-displays.svg",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg-displays.svg",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/__about__.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/__about__.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/__init__.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/__init__.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/cs_CZ.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/cs_CZ.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/en_US.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/en_US.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/pl_PL.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/pl_PL.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/pt_BR.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/pt_BR.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/ru_RU.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/ru_RU.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/tr_TR.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/tr_TR.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/zh_CN.json",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/langs/zh_CN.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/main.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/main.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/profiles.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/profiles.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/resources/main.glade",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/resources/main.glade",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/resources/style.css",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/resources/style.css",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/scripts/apply_profile_json.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/scripts/apply_profile_json.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/scripts/toggle_profile_wallpapers.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/scripts/toggle_profile_wallpapers.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/settings_applier/__init__.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/settings_applier/__init__.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/settings_applier/settings_applier.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/settings_applier/settings_applier.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/tools.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/tools.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/wallpaper_manager/__init__.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/wallpaper_manager/__init__.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/wallpaper_manager/wallpaper_manager.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/nwg_displays/wallpaper_manager/wallpaper_manager.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/setup.py",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/setup.py",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/uninstall.sh",
+      "source": "home/.local/share/hyprland-ux/vendor/nwg-displays-0.4.4/nwg-displays-0.4.4/uninstall.sh",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/TILING-VALIDATION.md",
+      "source": "home/.config/hypr/TILING-VALIDATION.md",
+      "mode": "0o644",
+      "capture": true
+    }
+  ],
+  "symlinks": [
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/dms.service",
+      "link": "/usr/lib/systemd/user/dms.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/dsearch.service",
+      "link": "/usr/lib/systemd/user/dsearch.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/org.freedesktop.IBus.session.generic.service",
+      "link": "/usr/lib/systemd/user/org.freedesktop.IBus.session.generic.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/hypr-overview.service",
+      "link": "../hypr-overview.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/openlogi-agent.service",
+      "link": "../openlogi-agent.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/protonvpn-app.service",
+      "link": "../protonvpn-app.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/udiskie.service",
+      "link": "../udiskie.service"
+    },
+    {
+      "target": ".config/systemd/user/dms.service.wants/nm-applet.service",
+      "link": "../nm-applet.service"
+    },
+    {
+      "target": ".config/systemd/user/hyprpolkitagent.service",
+      "link": "/dev/null"
+    },
+    {
+      "target": ".config/systemd/user/swaync.service",
+      "link": "/dev/null"
+    },
+    {
+      "target": ".local/share/hyprland-ux/vendor/wf-recorder/usr/bin/wf-recorder",
+      "link": "/usr/bin/wf-recorder"
+    },
+    {
+      "target": "bin/hyprland-dialog",
+      "link": "/usr/bin/hyprland-dialog"
+    },
+    {
+      "target": "bin/hyprland-donate-screen",
+      "link": "/usr/bin/hyprland-donate-screen"
+    },
+    {
+      "target": "bin/hyprland-run",
+      "link": "/usr/bin/hyprland-run"
+    },
+    {
+      "target": "bin/hyprland-update-screen",
+      "link": "/usr/bin/hyprland-update-screen"
+    },
+    {
+      "target": "bin/hyprland-welcome",
+      "link": "/usr/bin/hyprland-welcome"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+-- Configure this machine through DMS display settings.

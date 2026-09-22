@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Use Fedora switcheroo-control's current NVIDIA environment, not a fixed GPU index."""
+import os
+import re
+import subprocess
+import sys
+if len(sys.argv) < 2:
+    raise SystemExit("Uso: nvidia-run <aplicação> [argumentos...]")
+listing = subprocess.check_output(["switcherooctl", "list"], text=True)
+for block in re.split(r"(?=Device:)", listing):
+    match = re.search(r"Device:\s*(\d+)", block)
+    if match and "NVIDIA" in block:
+        os.execvp("switcherooctl", ["switcherooctl", "launch", "-g", match[1], *sys.argv[1:]])
+raise SystemExit("NVIDIA não detetada pelo switcheroo-control; não foi alterada a GPU do compositor.")

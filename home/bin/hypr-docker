@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Read-only Docker bar status and reusable LazyDocker window."""
+import fcntl
+import html
+import json
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import time
+HOME=Path.home()
+ROOT=Path(os.environ['XDG_RUNTIME_DIR'])/'hypr-productivity'
+ROOT.mkdir(mode=0o700,exist_ok=True)
+DOCKER='/usr/local/bin/docker'
+CLASS='hypr-docker'
+
+def run(args,timeout=5):
+    p=sp.run(args,text=True,capture_output=True,timeout=timeout)
+    if p.returncode:raise RuntimeError(p.stderr.strip() or 'Não foi possível executar '+args[0])
+    return p.stdout.strip()
+
+def query(kind):return json.loads(run(['hyprctl',kind,'-j']))
+
+def status():
+    cache=ROOT/'docker-status.json'
+    with (ROOT/'docker-status.lock').open('w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        try:
+            if time.time()-cache.stat().st_mtime<4:
+                print(cache.read_text());return
+        except OSError:pass
+        try:
+            context=run([DOCKER,'context','show'])
+            lines=run([DOCKER,'ps','--all','--format','{{json .}}'])
+            containers=[json.loads(line) for line in lines.splitlines() if line]
+            containers.sort(key=lambda c:(c['State']!='running',c['Names']))
+            running=sum(c['State']=='running' for c in containers)
+            attention=any(c['State'] in ('restarting','dead') or (c['State']=='running' and '(unhealthy)' in c['Status']) for c in containers)
+            rows=[f'Docker · {context}',f'{running} em execução · {len(containers)-running} parados ou em pausa','']
+            for c in containers[:25]:rows.append(('● ' if c['State']=='running' else '○ ')+c['Names']+' · '+c['Status'])
+            if len(containers)>25:rows.append(f'… mais {len(containers)-25} containers')
+            rows+=['','Clique: gerir containers no LazyDocker','Logs · CPU/memória · iniciar/parar/reiniciar','q: fechar o gestor']
+            value={'text':f' {running}/{len(containers)}','tooltip':html.escape('\n'.join(rows)),'class':'warning' if attention else 'connected'}
+        except (OSError,RuntimeError,ValueError,sp.SubprocessError) as error:
+            value={'text':' !','tooltip':html.escape('Docker indisponível\n'+str(error)[:240]+'\nClique: abrir o gestor'),'class':'disconnected'}
+        encoded=json.dumps(value,ensure_ascii=False)
+        cache.write_text(encoded);print(encoded)
+
+def open_manager():
+    with (ROOT/'docker-window.lock').open('w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        existing=next((c for c in query('clients') if c['class']==CLASS),None)
+        if existing:
+            selector=json.dumps('address:'+existing['address'])
+            if existing['workspace']['name']=='special:minimized':
+                run([str(HOME/'bin/hypr-window-state'),'restore',existing['address']])
+            else:run(['hyprctl','dispatch',f'hl.dsp.focus({{window={selector}}})'])
+            return
+        # A click on either bar opens the manager on that monitor.
+        run(['hyprctl','eval','local m=hl.get_monitor_at_cursor(); if m then hl.dispatch(hl.dsp.focus({monitor=m})) end'])
+        logpath=HOME/'.local/state/hyprland-setup/logs/docker-manager.log'
+        logpath.parent.mkdir(parents=True,exist_ok=True)
+        with logpath.open('w') as log:
+            child=sp.Popen(['wezterm','start','--always-new-process','--class',CLASS,'--cwd',str(HOME),'--',str(HOME/'.local/bin/lazydocker')],stdout=log,stderr=log,start_new_session=True)
+        for _ in range(35):
+            created=next((c for c in query('clients') if c['class']==CLASS),None)
+            if created:
+                selector=json.dumps('address:'+created['address'])
+                run(['hyprctl','dispatch',f'hl.dsp.focus({{window={selector}}})'])
+                return
+            if child.poll() is not None:raise RuntimeError('O gestor não abriu. Consulta '+str(logpath))
+            time.sleep(.1)
+        raise RuntimeError('O gestor está a demorar a abrir. Consulta '+str(logpath))
+
+if __name__=='__main__':
+    try:
+        if len(sys.argv)>1 and sys.argv[1]=='status':status()
+        else:open_manager()
+    except (OSError,RuntimeError,ValueError,sp.SubprocessError) as error:
+        print(str(error),file=sys.stderr)
+        sp.run(['notify-send','Docker',str(error)],check=False)
+        raise SystemExit(1)

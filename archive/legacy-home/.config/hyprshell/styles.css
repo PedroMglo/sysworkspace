@@ -1,0 +1,14 @@
+@import url("../hypr/theme/colors.css");
+:root {
+    --border-color: @border;
+    --border-color-active: @accent;
+    --bg-color: @background;
+    --bg-color-hover: @surface_alt;
+    --border-radius: 10px;
+    --border-size: 2px;
+    --border-style: solid;
+    --text-color: @foreground;
+    --window-padding: 4px;
+    --bg-window-color: @surface;
+}
+* { font-family: "Adwaita Sans"; }

@@ -1,0 +1,203 @@
+#!/usr/bin/python3
+"""On-demand desktop settings and links to system utilities."""
+import copy
+import importlib.machinery
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import time
+
+HOME = Path.home()
+os.environ['GSK_RENDERER'] = 'opengl'
+os.environ['GDK_DISABLE'] = 'vulkan'
+import gi
+gi.require_version('Gtk', '4.0')
+gi.require_version('Gdk', '4.0')
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango
+loader = importlib.machinery.SourceFileLoader('displays', str(HOME/'bin/hypr-displays'))
+spec = importlib.util.spec_from_loader(loader.name, loader)
+d = importlib.util.module_from_spec(spec)
+loader.exec_module(d)
+
+
+def label(text, style=None):
+    widget = Gtk.Label(label=text, xalign=0, wrap=True)
+    if style: widget.add_css_class(style)
+    return widget
+
+
+def button(text, callback, style=None):
+    widget = Gtk.Button(label=text)
+    widget.connect('clicked', lambda *_: callback())
+    if style: widget.add_css_class(style)
+    return widget
+
+
+def dropdown(options, selected=0):
+    widget = Gtk.DropDown.new_from_strings(options)
+    widget.set_selected(selected)
+    widget.set_hexpand(True)
+    return widget
+
+
+class Settings(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id='org.local.HyprSettings')
+        self.connect('activate', self.activate)
+        self.win = None
+        self.token = None
+        self.dirty = False
+        self.rects = []
+        self.dragging = None
+
+    def activate(self, *_):
+        if self.win:
+            self.win.present()
+            # Hyprland deliberately ignores unsolicited activation. This is an
+            # explicit user request, including a shortcut while the panel exists.
+            try:
+                clients=json.loads(d.run(['hyprctl','clients','-j']))
+                window=next((c for c in clients if c['class']=='org.local.HyprSettings'),None)
+                if window:
+                    if window['workspace']['name']=='special:minimized':
+                        d.run([str(HOME/'bin/hypr-window-state'),'restore',window['address']])
+                    else:
+                        d.run(['hyprctl','dispatch','hl.dsp.focus({window='+d.lua('address:'+window['address'])+'})'])
+            except Exception as e:
+                print(e, file=sys.stderr)
+            return
+        Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', True)
+        css = Gtk.CssProvider()
+        css.load_from_path(str(HOME/'.config/hypr/theme/ux.css'))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.win = Gtk.ApplicationWindow(application=self, title='Definições · Hyprland')
+        self.win.set_default_size(900, 740)
+        # The upstream display manager owns its confirmation dialog.
+        header = Gtk.HeaderBar()
+        stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        switcher = Gtk.StackSwitcher(stack=stack)
+        header.set_title_widget(switcher)
+        self.win.set_titlebar(header)
+        self.win.set_child(stack)
+        self.pages = {}
+        for key, title in [('displays', 'Ecrãs'), ('desktop', 'Ambiente'), ('system', 'Sistema')]:
+            scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            page.add_css_class('page')
+            scroll.set_child(page)
+            stack.add_titled(scroll, key, title)
+            self.pages[key] = page
+        self.build_display_links()
+        self.build_desktop()
+        self.build_system()
+        
+        self.win.present()
+
+    def build_display_links(self):
+        page=self.pages['displays']
+        page.append(label('Ecrãs e espaços de trabalho', 'heading'))
+        page.append(label('Configura a disposição, resolução, escala, orientação e espelhamento no gestor de ecrãs.', 'muted'))
+        page.append(button('Configurar ecrãs',lambda:self.launch([str(HOME/'bin/nwg-displays')]),'primary'))
+        page.append(label('Super+P e o ícone de monitor da barra abrem diretamente este gestor. Seleciona um ecrã no mapa, ajusta as opções e escolhe Aplicar alterações.', 'muted'))
+        page.append(label('ECRÃ PREFERIDO', 'section'))
+        page.append(label('Ecrã que recebe o foco ao entrar na sessão. As aplicações abertas depois acompanham o ecrã em que estás a trabalhar.', 'muted'))
+        monitors=d.monitors()
+        active=[m for m in monitors if not m.get('disabled') and m.get('mirrorOf','none')=='none']
+        saved=d.read(HOME/'.config/hypr/primary-output.json').get('description','')
+        selected=next((i for i,m in enumerate(active) if m['description']==saved),0)
+        self.primary_choices=active
+        self.primary_select=dropdown([m['name']+' · '+m.get('model',m['name']).strip() for m in active],selected)
+        page.append(self.primary_select)
+        page.append(button('Guardar ecrã preferido',self.save_primary))
+        self.primary_message=label('','muted');page.append(self.primary_message)
+        page.append(label('ESPAÇOS INDEPENDENTES', 'section'))
+        page.append(label('Cada ecrã mantém as suas janelas e espaços. No gestor, o botão Espaços de trabalho permite associar os espaços 1–10 a cada ecrã. O espelhamento mostra a mesma imagem.', 'muted'))
+
+    def save_primary(self):
+        try:
+            monitor=self.primary_choices[self.primary_select.get_selected()]
+            d.write(HOME/'.config/hypr/primary-output.json',{'description':monitor['description'],'name':monitor['name']})
+            self.primary_message.set_label('Ecrã preferido guardado para o próximo início de sessão.')
+        except Exception as e:self.primary_message.set_label(str(e))
+
+    def launch(self, args):
+        sp.Popen(args, start_new_session=True, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+
+    def build_desktop(self):
+        page=self.pages['desktop']
+        page.append(label('Conforto e fluidez', 'heading'))
+        page.append(label('Controlos do ambiente Hyprland, com uma aparência consistente e legível.', 'muted'))
+        prefs=d.read(HOME/'.config/hypr/desktop-preferences.json', {'animations':True,'shadows':True,'compact':False})
+        self.preferences={}
+        for key,title in [('animations','Animações suaves'),('shadows','Sombras das janelas'),('compact','Espaçamento compacto')]:
+            row=Gtk.Box(spacing=12);row.add_css_class('card')
+            text=label(title);text.set_hexpand(True);row.append(text)
+            toggle=Gtk.Switch(active=prefs.get(key,False),valign=Gtk.Align.CENTER)
+            row.append(toggle);page.append(row);self.preferences[key]=toggle
+        page.append(button('Aplicar aparência', self.save_desktop,'primary'))
+        self.desktop_message=label('','muted');page.append(self.desktop_message)
+        page.append(label('PERSONALIZAR', 'section'))
+        for title,args in [
+            ('Wallpaper e cores',[str(HOME/'bin/hypr-ux'),'appearance']),
+            ('Atalhos de teclado',[str(HOME/'bin/hypr-ux'),'help']),
+            ('Espaços de trabalho',[str(HOME/'bin/hypr-overview')]),
+            ('Capturas e gravações',[str(HOME/'bin/hypr-record'),'controls'])]:
+            page.append(button(title,lambda args=args:self.launch(args)))
+
+    def save_desktop(self):
+        try:
+            p={k:w.get_active() for k,w in self.preferences.items()}
+            inner,outer=(2,4) if p['compact'] else (4,8)
+            code='hl.config({animations={enabled='+d.lua(p['animations'])+'},decoration={shadow={enabled='+d.lua(p['shadows'])+'}},general={gaps_in='+str(inner)+',gaps_out='+str(outer)+'}})\n'
+            d.run(['hyprctl','eval',code])
+            path=HOME/'.config/hypr/desktop-preferences.lua'
+            tmp=path.with_suffix('.tmp');tmp.write_text('-- Managed by the desktop settings panel.\n'+code);tmp.replace(path)
+            d.write(HOME/'.config/hypr/desktop-preferences.json',p)
+            self.desktop_message.set_label('Aparência aplicada e guardada.')
+        except Exception as e:self.desktop_message.set_label(str(e))
+
+    def build_system(self):
+        page=self.pages['system']
+        page.append(label('Um sistema equilibrado', 'heading'))
+        page.append(label('Escolhe o consumo adequado e acede às definições que usas no dia a dia.', 'muted'))
+        row=Gtk.Box(spacing=8)
+        self.power=dropdown(['Equilibrado','Poupança de energia','Desempenho máximo'])
+        try:self.power.set_selected(['balanced','power-saver','performance'].index(d.run(['powerprofilesctl','get'])))
+        except Exception:pass
+        row.append(self.power);row.append(button('Aplicar perfil',self.save_power))
+        page.append(row)
+        self.power_message=label('O perfil equilibrado ajusta o desempenho à carga. A frequência de cada ecrã pode ser escolhida no separador Ecrãs.','muted')
+        page.append(self.power_message)
+        page.append(label('LIGAÇÕES E DISPOSITIVOS','section'))
+        for title,args in [
+            ('Wi-Fi e ligações de rede',[str(HOME/'bin/hypr-network')]),
+            ('Bluetooth',['dms','ipc','call','settings','focusOrToggleWith','bluetooth']),
+            ('Som, microfone e volumes das aplicações',['pavucontrol']),
+            ('Periféricos e baterias',[str(HOME/'bin/hypr-ux'),'devices']),
+            ('Monitor do sistema',['flatpak','run','io.missioncenter.MissionCenter'])]:
+            page.append(button(title,lambda args=args:self.launch(args)))
+        page.append(label('ESTADO DO SISTEMA','section'))
+        self.health=label('Consulta os recursos e serviços quando precisares.','muted');page.append(self.health)
+        page.append(button('Verificar agora',self.check_health))
+
+    def save_power(self):
+        try:
+            profile=['balanced','power-saver','performance'][self.power.get_selected()]
+            d.run(['powerprofilesctl','set',profile])
+            self.power_message.set_label('Perfil aplicado: '+['Equilibrado','Poupança','Desempenho'][self.power.get_selected()]+'.')
+        except Exception as e:self.power_message.set_label(str(e))
+
+    def check_health(self):
+        try:
+            mem={k:int(v.split()[0]) for k,v in (line.split(':',1) for line in Path('/proc/meminfo').read_text().splitlines())}
+            failed=d.run(['systemctl','--user','--failed','--no-legend','--plain'])
+            errors=d.run(['hyprctl','configerrors'])
+            self.health.set_label(f"Memória disponível: {mem['MemAvailable']/1048576:.1f} / {mem['MemTotal']/1048576:.1f} GiB\n"+('Serviços: '+failed if failed else 'Serviços do utilizador: sem falhas')+'\n'+('Configuração: '+errors if errors else 'Configuração Hyprland: sem erros'))
+        except Exception as e:self.health.set_label(str(e))
+
+
+if __name__=='__main__':
+    Settings().run([sys.argv[0]])

@@ -1,0 +1,50 @@
+@import url("../hypr/theme/colors.css");
+* { font-family: "Adwaita Sans", "Symbols Nerd Font Mono"; font-size: 13px; }
+:root { --border-radius: 14px; --notification-icon-size: 42px; --notification-app-icon-size: 18px; --mpris-album-art-icon-size: 56px; }
+.control-center { background: #121b29; color: #edf3fb; border: 1px solid #354962; border-radius: 22px; padding: 16px; }
+.control-center .widget { margin: 0 0 10px 0; padding: 0; border-radius: 14px; }
+.widget-title { color: #edf3fb; padding: 3px 2px; }
+.widget-title > label { font-size: 20px; font-weight: 700; }
+.widget-title > button { font-size: 11px; padding: 5px 10px; min-height: 20px; }
+.widget-label { color: #9fb4d0; margin-top: -6px; }
+.widget-label > label { font-size: 12px; }
+button { background: #233247; color: #edf3fb; border: 1px solid #364c66; border-radius: 11px; box-shadow: none; text-shadow: none; transition: background 100ms; }
+button:hover { background: #304865; border-color: #7195bc; }
+button:focus-visible { outline: 2px solid #acd0ff; outline-offset: 1px; }
+.widget-buttons-grid flowboxchild { padding: 0; margin: 0; }
+.widget-buttons-grid flowboxchild > button { min-height: 38px; padding: 5px 9px; margin: 3px; border-radius: 12px; font-weight: 600; }
+.widget-buttons-grid flowboxchild > button.toggle:checked { background: #693f4c; color: #ffe6eb; border-color: #bf748b; }
+.widget-slider, .widget-backlight { background: #1d2b3e; border: 1px solid #2c4059; border-radius: 14px; padding: 7px 12px; }
+.widget-slider label, .widget-backlight label { color: #bcd0e9; font-size: 12px; }
+scale { min-height: 22px; margin: 0; padding: 4px 0; }
+scale trough { background: #34465c; min-height: 6px; border-radius: 6px; }
+scale highlight { background: #9dc7fb; min-height: 6px; border-radius: 6px; }
+scale slider { background: #e6f1ff; min-width: 18px; min-height: 18px; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: none; }
+.widget-dnd { background: #1b283a; padding: 9px 12px; color: #bdcce1; }
+.widget-dnd label { font-size: 13px; }
+switch { background: #35465e; border: 0; border-radius: 15px; }
+switch:checked { background: #759ecf; }
+switch slider { background: #edf3fb; min-width: 20px; min-height: 20px; margin: 2px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; }
+.widget-mpris { padding: 0; }
+.widget-mpris .widget-mpris-player { background: #1d2b3e; border: 1px solid #2c4059; border-radius: 14px; margin: 0; }
+.widget-mpris .widget-mpris-player .mpris-overlay { padding: 10px; }
+.widget-mpris .widget-mpris-title { font-size: 13px; font-weight: 600; }
+.widget-mpris .widget-mpris-subtitle { font-size: 11px; color: #b2c3da; }
+.notification-row .notification-background { padding: 4px 0; }
+.notification-row .notification-background .notification { background: #1d2b3e; color: #edf3fb; border: 1px solid #2c4059; border-radius: 14px; }
+.notification-content { padding: 10px; }
+.summary { color: #edf3fb; font-size: 13px; font-weight: 650; }
+.body { color: #b4c4d9; font-size: 12px; }
+.notification-action { background: #263b54; color: #edf3fb; border-radius: 9px; }
+.notification-group { background: transparent; }
+.close-button { min-width: 22px; min-height: 22px; border-radius: 50%; }
+.control-center .widget-slider, .control-center .widget-backlight { padding: 9px 12px; }
+.control-center .widget-dnd { padding: 9px 12px; }
+.control-center .widget-title { padding: 4px 2px; }
+.control-center .widget { margin-bottom: 6px; }
+.control-center .widget-slider, .control-center .widget-backlight { padding: 6px 12px; }
+:root { --mpris-album-art-icon-size: 44px; }
+.widget-mpris .widget-mpris-player .mpris-overlay { padding: 8px; }
+.control-center-list-placeholder { color: #91a7c2; }
+.control-center-list-placeholder image { -gtk-icon-size: 48px; }
+.control-center-list-placeholder label { font-size: 12px; }

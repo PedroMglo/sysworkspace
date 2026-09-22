@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Swappy
+Comment=Annotate an image
+TryExec=swappy
+Exec=swappy -f %f
+Icon=swappy
+Terminal=false
+NoDisplay=true
+Categories=Graphics;
+MimeType=image/png;image/jpeg;

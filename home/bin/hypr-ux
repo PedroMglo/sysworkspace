@@ -1,0 +1,353 @@
+#!/usr/bin/python3
+"""On-demand desktop controls. No daemon, shell evaluation, root or network changes."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+# This on-demand GTK panel must not enumerate every Vulkan GPU on each open.
+# EGL uses the compositor's AMD device. Do not pass this override to apps.
+CHILD_ENV = os.environ.copy()
+os.environ['GSK_RENDERER'] = 'opengl'
+os.environ['GDK_DISABLE'] = 'vulkan'
+import gi
+gi.require_version('Gtk', '4.0')
+from gi.repository import Gtk, Gdk, GLib, Gio
+
+HOME = Path.home()
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'desktop'
+if MODE == 'recording':
+    os.execv(str(HOME/'bin/hypr-record'), [str(HOME/'bin/hypr-record'), 'controls'])
+RUNTIME = Path(os.environ['XDG_RUNTIME_DIR']) / 'hypr-productivity'
+RUNTIME.mkdir(mode=0o700, exist_ok=True)
+LOCK = (RUNTIME/'ux-panel.lock').open('w')
+try: fcntl.flock(LOCK, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError: raise SystemExit(0)
+def run(args): return sp.run(args, capture_output=True, text=True, timeout=5)
+def query(kind): return json.loads(run(['hyprctl',kind,'-j']).stdout)
+TARGET = sys.argv[2] if len(sys.argv)>2 and MODE in ('window','layout') else query('activewindow').get('address')
+TARGET = TARGET if TARGET and re.fullmatch(r'0x[0-9a-f]+', TARGET) else None
+TARGET_WINDOW = next((w for w in query('clients') if w['address']==TARGET),None)
+if len(sys.argv)>2 and TARGET_WINDOW and MODE in ('window','layout'):
+    run(['hyprctl','dispatch','hl.dsp.focus({window='+json.dumps('address:'+TARGET)+'})'])
+TARGET_WORKSPACE = (TARGET_WINDOW['workspace'] if TARGET_WINDOW else query('activeworkspace'))['id']
+TILING = 'require("@HOME@/.config/hypr/tiling")'
+def dispatch(expr): return run(['hyprctl','dispatch',expr])
+def launch(args): sp.Popen(args, env=CHILD_ENV, start_new_session=True, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+def label(text, cls=None):
+    item = Gtk.Label(label=text, xalign=0, wrap=True)
+    if cls: item.add_css_class(cls)
+    return item
+
+def panel_size(width, height, monitors, target_monitor):
+    active = [m for m in monitors if not m.get('disabled', False)]
+    monitor = next((m for m in active if m['id'] == target_monitor), None)
+    monitor = monitor or next((m for m in active if m.get('focused')), None)
+    monitor = monitor or next(iter(active), None)
+    if not monitor: return width, height
+    w, h = monitor['width'], monitor['height']
+    if monitor.get('transform', 0) % 2: w, h = h, w
+    scale = monitor.get('scale', 1)
+    left, top, right, bottom = monitor.get('reserved', [0, 0, 0, 0])
+    # Logical pixels; leave room for GTK decorations, the border and a margin.
+    return min(width, max(1, int(w / scale - left - right - 80))), min(height, max(1, int(h / scale - top - bottom - 80)))
+
+SHORTCUTS = {
+ 'JANELAS': [('Super+Q / Alt+F4','Fechar'),('Super+F / Shift+F','Fullscreen / maximizar'),('Super+V','Floating / tiling'),('Super+setas','Mudar foco'),('Super+Shift+setas','Mover'),('Super+Ctrl+setas','Redimensionar'),('Alt+Tab','Overview com previews'),('Super+S','Terminal rápido')],
+ 'ECRÃS': [('Super+P','Definições de ecrãs'),('Super+Shift+P','Pseudo tiling')],
+ 'WORKSPACES': [('Super','Overview visual'),('Super+1…0','Workspace 1…10'),('Super+Shift+1…0','Enviar janela'),('3 dedos ↔','Navegar workspaces'),('Super+M','Escolher layout')],
+ 'APLICAÇÕES': [('Super+Space','Procurar aplicações'),('Super+Enter','Terminal'),('Super+E','Ficheiros'),('Super+B','Browser'),('Super+C','Clipboard'),('Super+R','Executar comando')],
+ 'SISTEMA': [('Super+N','Controlos e notificações'),('Super+Shift+N','Não incomodar'),('Super+L','Bloquear'),('Super+Escape','Sessão e energia'),('Super+Shift+Space','Teclado PT/US'),('Super+F1 / Super+?','Esta ajuda')],
+ 'MULTIMÉDIA': [('Volume ± / Mute','Volume com OSD'),('Mic mute','Microfone com OSD'),('Brilho ±','Painel interno com OSD'),('Play / Pause / Next','Controlo de reprodução')],
+ 'CAPTURAS': [('Print / Super+Ctrl+S','Menu de captura'),('Super+Ctrl+R','Iniciar / terminar gravação'),('Super+Ctrl+Shift+R','Opções de gravação'),('Shift+Print','Região → clipboard'),('Alt+Print','Janela → clipboard'),('Ctrl+Print','Ecrãs → clipboard'),('Super+Print','Região com anotação'),('Super+Shift+Print','Região → ficheiro')],
+}
+
+class Controls(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id='org.local.HyprUX', flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.connect('activate', self.activate)
+
+    def activate(self, *_):
+        settings = Gtk.Settings.get_default()
+        settings.set_property('gtk-application-prefer-dark-theme', True)
+        settings.set_property('gtk-cursor-theme-name', 'Adwaita')
+        settings.set_property('gtk-cursor-theme-size', 24)
+        provider = Gtk.CssProvider()
+        provider.load_from_path(str(HOME/'.config/hypr/theme/ux.css'))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.win = Gtk.ApplicationWindow(application=self, title='Desktop · Controlos')
+        width,height={'help':(1000,810),'desktop':(740,760),'window':(740,960),'layout':(740,820)}.get(MODE,(740,620))
+        width,height=panel_size(width,height,query('monitors'),(TARGET_WINDOW or {}).get('monitor'))
+        self.win.set_default_size(width,height)
+        header = Gtk.HeaderBar()
+        header.set_show_title_buttons(True)
+        self.win.set_titlebar(header)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.box.add_css_class('page')
+        scroll.set_child(self.box); self.win.set_child(scroll)
+        keys = Gtk.EventControllerKey()
+        keys.connect('key-pressed', self.key)
+        self.win.add_controller(keys)
+        getattr(self, MODE if MODE in ('help','desktop','window','power','layout','screenshot','recording','appearance','profiles','tailscale','clipboard','devices','pairing') else 'desktop')()
+        self.win.present()
+
+    def key(self, controller, key, code, mods):
+        if key == Gdk.KEY_Escape: self.win.close(); return True
+        return False
+
+    def heading(self, title, subtitle):
+        self.win.set_title(title+' · Hyprland')
+        self.box.append(label(title,'heading'))
+        self.box.append(label(subtitle,'muted'))
+
+    def button(self, title, callback, parent=None, icon=None, css=None):
+        btn = Gtk.Button()
+        row = Gtk.Box(spacing=12)
+        if icon:
+            image = Gtk.Image.new_from_icon_name(icon); image.set_pixel_size(22); row.append(image)
+        row.append(label(title)); btn.set_child(row)
+        btn.connect('clicked', lambda *_:callback())
+        if css: btn.add_css_class(css)
+        (parent or self.box).append(btn)
+        return btn
+
+    def execute(self, args):
+        self.win.set_visible(False)
+        def later():
+            # A child panel can start before this process exits; release first.
+            fcntl.flock(LOCK, fcntl.LOCK_UN)
+            launch(args); self.quit(); return False
+        GLib.timeout_add(180,later)
+
+    def panel(self, mode):
+        args=[str(HOME/'bin/hypr-ux'),mode]
+        if mode in ('window','layout') and TARGET:args.append(TARGET)
+        self.execute(args)
+
+    def help(self):
+        self.heading('O teu desktop, num relance','Rato para descobrir. Teclado para acelerar. Esc fecha esta ajuda.')
+        grid = Gtk.Grid(column_spacing=12,row_spacing=12,column_homogeneous=True)
+        self.box.append(grid)
+        for i,(name,items) in enumerate(SHORTCUTS.items()):
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=6); box.add_css_class('card')
+            box.append(label(name,'section'))
+            for key,description in items:
+                row=Gtk.Box(spacing=12)
+                desc=label(description);desc.set_hexpand(True)
+                shortcut=label(key,'shortcut');shortcut.set_xalign(1)
+                row.append(desc);row.append(shortcut);box.append(row)
+            grid.attach(box,i%2,i//2,1,1)
+
+    def desktop(self):
+        self.heading('Desktop','As ações essenciais, sem precisar de decorar atalhos.')
+        for title,icon,args in [
+            ('Definições · ecrãs, ambiente e sistema','preferences-system',[str(HOME/'bin/hypr-settings')]),
+            ('Overview · ver janelas e workspaces','view-grid-symbolic',[str(HOME/'bin/hypr-overview')]),
+            ('Aplicações · pesquisar e abrir','view-app-grid-symbolic',['dms','ipc','call','spotlight','toggle']),
+            ('Novo terminal','utilities-terminal',['wezterm','start','--always-new-process']),
+            ('Ficheiros','system-file-manager',['nautilus','--new-window']),
+            ('Controlos rápidos e notificações','preferences-system',[str(HOME/'bin/hypr-control-center'),'toggle']),
+            ('Periféricos e baterias','input-mouse',[str(HOME/'bin/hypr-ux'),'devices']),
+            ('Capturar ecrã','applets-screenshooter',[str(HOME/'bin/hypr-ux'),'screenshot']),
+            ('Gravar ecrã','media-record-symbolic',[str(HOME/'bin/hypr-ux'),'recording']),
+            ('Clipboard','edit-paste',[str(HOME/'bin/hypr-ux'),'clipboard']),
+            ('Aparência e wallpaper','preferences-desktop-wallpaper',[str(HOME/'bin/hypr-ux'),'appearance']),
+            ('Atalhos e ajuda','help-browser',[str(HOME/'bin/hypr-ux'),'help']),
+            ('Bloquear','system-lock-screen',[str(HOME/'bin/hypr-desktop'),'lock']),
+            ('Sessão e energia','system-shutdown',[str(HOME/'bin/hypr-ux'),'power'])]:
+            self.button(title,lambda a=args:self.execute(a),icon=icon)
+
+    def window_action(self, expr):
+        if not TARGET:return
+        self.win.set_visible(False)
+        def later():
+            # The selected window may have closed while the menu was open.
+            # Never fall through to an action on a different application.
+            if not any(w['address']==TARGET for w in query('clients')):
+                self.quit(); return False
+            dispatch('hl.dsp.focus({window='+json.dumps('address:'+TARGET)+'})')
+            if query('activewindow').get('address')!=TARGET:
+                launch(['notify-send','Janelas','A janela selecionada não pode receber foco. Fecha primeiro o seu diálogo.'])
+                self.quit(); return False
+            result=dispatch(expr)
+            if result.returncode or result.stdout.strip() not in ('','ok'):
+                launch(['notify-send','Janelas','Não foi possível aplicar esta ação.'])
+            self.quit(); return False
+        GLib.timeout_add(100,later)
+
+    def window(self):
+        self.heading('Gerir janela','Ações aplicadas à janela que estava ativa antes de abrir este menu.')
+        self.button('Escolher layout deste workspace',lambda:self.panel('layout'))
+        self.box.append(label('Rato: mantém Super (tecla Windows) + botão esquerdo para arrastar. Super + botão direito ou arrastar uma borda redimensiona. Larga sobre outra janela para reorganizar.','muted'))
+        if not TARGET:self.box.append(label('Seleciona primeiro uma janela para ver as suas ações.'));return
+        self.box.append(label((TARGET_WINDOW or {}).get('title','Janela selecionada'),'section'))
+        layout=next((w.get('tiledLayout') for w in query('workspaces') if w['id']==TARGET_WORKSPACE),None)
+        self.button('Minimizar',lambda:self.execute([str(HOME/'bin/hypr-window-state'),'minimize',TARGET]))
+        for name,expr in [('Maximizar / restaurar','hl.dsp.window.fullscreen({mode="maximized",action="toggle"})'),('Ecrã completo / restaurar','hl.dsp.window.fullscreen({mode="fullscreen",action="toggle"})'),('Flutuante / tiling','hl.dsp.window.float({action="toggle"})'),('Fechar janela','hl.dsp.window.close()')]:
+            self.button(name,lambda x=expr:self.window_action(x),css='danger' if name.startswith('Fechar') else None)
+        self.box.append(label('MOVER / ORGANIZAR','section'))
+        row=Gtk.Box(spacing=8); self.box.append(row)
+        floating=next((w.get('floating',False) for w in query('clients') if w['address']==TARGET),False)
+        for name,direction,x,y in [('←','left',-100,0),('↓','down',0,80),('↑','up',0,-80),('→','right',100,0)]:
+            expr=f'hl.dsp.window.move({{x={x},y={y},relative=true}})' if floating else 'hl.dsp.window.move({direction="'+direction+'"})'
+            self.button(name,lambda expr=expr:self.window_action(expr),row)
+        self.box.append(label('TAMANHO','section'))
+        row=Gtk.Box(spacing=8); self.box.append(row)
+        if layout=='master' and not floating:
+            self.button('Principal −',lambda:self.window_action('hl.dsp.layout("mfact -0.05")'),row)
+            self.button('Principal +',lambda:self.window_action('hl.dsp.layout("mfact +0.05")'),row)
+            self.button('Tornar esta janela principal',lambda:self.window_action('hl.dsp.layout("swapwithmaster master")'),row)
+            self.box.append(label('Principal ao centro mantém as laterais simétricas. Para divisões e tamanhos mais livres, escolhe Divisões livres no seletor de layout.','muted'))
+        elif layout=='scrolling' and not floating:
+            self.button('Coluna mais estreita',lambda:self.window_action('hl.dsp.layout("colresize -conf")'),row)
+            self.button('Coluna mais larga',lambda:self.window_action('hl.dsp.layout("colresize +conf")'),row)
+        else:
+            for name,x,y in [('Largura −' if floating else 'Divisão ←',-80,0),('Largura +' if floating else 'Divisão →',80,0),('Altura −' if floating else 'Divisão ↑',0,-60),('Altura +' if floating else 'Divisão ↓',0,60)]:
+                self.button(name,lambda x=x,y=y:self.window_action(f'hl.dsp.window.resize({{x={x},y={y},relative=true}})'),row)
+        self.box.append(label('ENVIAR PARA WORKSPACE','section'))
+        row=Gtk.Box(spacing=4); self.box.append(row)
+        for i in range(1,11): self.button(str(i),lambda n=i:self.window_action(f'hl.dsp.window.move({{workspace={n},follow=false}})'),row)
+        self.box.append(label('TABS / GRUPOS','section'))
+        row=Gtk.Box(spacing=8); self.box.append(row)
+        for name,expr in [('Criar / desfazer grupo','hl.dsp.group.toggle()'),('Retirar tab','hl.dsp.window.move({out_of_group=true})'),('Tab anterior','hl.dsp.group.prev()'),('Tab seguinte','hl.dsp.group.next()')]:
+            self.button(name,lambda expr=expr:self.window_action(expr),row)
+        self.box.append(label('Para agrupar com o rato: cria um grupo e larga outra janela na barra de tabs. Clique escolhe uma tab; botão do meio fecha só essa tab.','muted'))
+        self.box.append(label('Também podes arrastar a barra de título das apps que a têm, ou usar Super+arrastar. Arrastar as bordas redimensiona.','muted'))
+
+    def layout(self):
+        self.heading('Organizar o trabalho','Escolhe o layout apenas deste workspace. Super+Ctrl+←/→ ajusta a largura; Super+J muda a orientação ou encaixa as colunas no ecrã.')
+        self.button('Divisões livres · IDE ao lado de terminal + documentos',lambda:self.set_layout('dwindle'))
+        self.button('Principal à esquerda · IDE grande + auxiliares',lambda:self.set_layout('master','left'))
+        self.button('Principal ao centro · terminal | IDE | browser',lambda:self.set_layout('master','center'))
+        self.button('Colunas deslizantes · web, pesquisa e terminais',lambda:self.set_layout('scrolling'))
+        self.button('Uma janela de cada vez · multimédia e concentração',lambda:self.set_layout('monocle'))
+        row=Gtk.Box(spacing=8); self.box.append(row)
+        for text,value in [('33%',0.333),('50%',0.5),('66%',0.667),('100%',1.0)]:
+            self.button('Coluna '+text,lambda value=value:self.column_width(value),row)
+        self.button('Encaixar todas as colunas no ecrã · Super+J',self.fit_columns)
+        self.box.append(label('Colunas deslizantes podem estender-se para fora do ecrã. Encaixar todas ajusta as larguras atuais; Principal ao centro mantém todas visíveis ao abrir mais janelas.','muted'))
+        self.box.append(label('As escolhas são temporárias: recarregar a configuração repõe o layout habitual de cada workspace.','muted'))
+        self.box.append(label('No layout principal, a primeira janela é a principal. Super+Shift+M torna a janela ativa principal.','muted'))
+
+    def set_layout(self, name, orientation=None):
+        expr=f'{TILING}.select({json.dumps(name)},{json.dumps(orientation) if orientation else "nil"},{TARGET_WORKSPACE})'
+        result=run(['hyprctl','eval',expr])
+        if result.returncode or result.stdout.strip() not in ('','ok'):
+            self.box.append(label('Não foi possível aplicar o layout.')); return
+        self.win.close()
+
+    def column_width(self, value):
+        self.scrolling_action(f'colresize {value}')
+
+    def fit_columns(self):
+        self.scrolling_action('fit all')
+
+    def scrolling_action(self, message):
+        ws=next((w for w in query('workspaces') if w['id']==TARGET_WORKSPACE),{})
+        if ws.get('tiledLayout')!='scrolling':
+            self.box.append(label('Escolhe primeiro Colunas deslizantes.')); return
+        self.window_action(f'hl.dsp.layout({json.dumps(message)})')
+
+    def power(self):
+        self.heading('Sessão e energia','As ações que podem interromper trabalho exigem confirmação.')
+        self.button('Bloquear ecrã',lambda:self.execute([str(HOME/'bin/hypr-desktop'),'lock']),icon='system-lock-screen')
+        self.button('Escolher perfil de energia',lambda:self.panel('profiles'),icon='power-profile-balanced-symbolic')
+        protected='MOSAIC' in run(['systemd-inhibit','--list','--no-pager']).stdout
+        if protected:self.box.append(label('Workload MOSAIC protegido: suspender, terminar sessão e desligar estão indisponíveis enquanto o inhibitor estiver ativo.','muted'))
+        for title,action in [('Suspender','suspend'),('Terminar Hyprland','logout'),('Reiniciar','reboot'),('Desligar','poweroff')]:
+            btn=self.button(title,lambda a=action,t=title:self.confirm_power(a,t),icon='system-shutdown')
+            btn.set_sensitive(not protected)
+
+    def confirm_power(self, action, title):
+        dialog=Gtk.MessageDialog(transient_for=self.win,modal=True,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.NONE,text=title+'?',secondary_text='Guarda o trabalho. Nunca serão ignorados inhibitors do sistema.')
+        dialog.add_button('Cancelar',Gtk.ResponseType.CANCEL);dialog.add_button('Confirmar',Gtk.ResponseType.ACCEPT)
+        dialog.set_default_response(Gtk.ResponseType.CANCEL)
+        def answer(d,response):
+            d.close()
+            if response!=Gtk.ResponseType.ACCEPT:return
+            if 'MOSAIC' in run(['systemd-inhibit','--list','--no-pager']).stdout:return
+            if action=='logout':dispatch('hl.dsp.exit()')
+            else:
+                result=run(['systemctl','--check-inhibitors=yes',action])
+                if result.returncode:launch(['notify-send','Energia','Ação impedida; nenhum inhibitor foi ignorado.'])
+            self.win.close()
+        dialog.connect('response',answer);dialog.present()
+
+    def profiles(self):
+        current=run(['powerprofilesctl','get']).stdout.strip()
+        self.heading('Energia','Perfil atual: '+current+'. Escolha explícita, sem alterar limites térmicos.')
+        for title,value in [('Equilibrado · utilização normal','balanced'),('Económico · maior autonomia','power-saver'),('Performance · workloads exigentes','performance')]:
+            def select(v=value):
+                run(['powerprofilesctl','set',v]);launch(['notify-send','Energia','Perfil: '+v]);self.win.close()
+            self.button(title,select,css='primary' if current==value else None)
+
+    def screenshot(self):
+        self.heading('Capturar ecrã','Copiar, guardar ou anotar. Esc cancela a seleção de uma região.')
+        for title,mode,action in [('Monitor atual → clipboard','monitor','copy'),('Selecionar região → clipboard','region','copy'),('Janela anterior → clipboard','window','copy'),('Todos os ecrãs → clipboard','all','copy'),('Selecionar região e anotar','region','annotate'),('Selecionar região e guardar','region','save')]:
+            def capture(m=mode,a=action):
+                if TARGET:dispatch('hl.dsp.focus({window='+json.dumps('address:'+TARGET)+'})')
+                self.execute([str(HOME/'bin/hypr-desktop'),'screenshot',m,a])
+            self.button(title,capture,icon='applets-screenshooter')
+
+    def devices(self):
+        self.heading('Periféricos','OpenLogi configura os Logitech. Solaar fica reservado ao emparelhamento, sem concorrência.')
+        sys.path.insert(0,str(HOME/'.config/hypr/scripts'))
+        from peripherals import batteries,summary
+        try:self.box.append(label(summary(batteries())))
+        except Exception:self.box.append(label('Não foi possível consultar todas as baterias.'))
+        for title,args in [('Configurar Logitech · OpenLogi',['openlogi-desktop']),
+                           ('Emparelhar com receiver · Solaar',[str(HOME/'bin/hypr-ux'),'pairing']),
+                           ('Bluetooth · ligações e dispositivos',['dms','ipc','call','settings','focusOrToggleWith','bluetooth']),
+                           ('Áudio · outputs, inputs e aplicações',['pavucontrol']),
+                           ('Discos e ficheiros',['nautilus','--new-window']),
+                           ('Teste físico de rato e teclas especiais',[str(HOME/'bin/hypr-input-test')])]:
+            self.button(title,lambda a=args:self.execute(a))
+
+    def pairing(self):
+        self.heading('Emparelhar Logitech','Os emparelhamentos existentes não serão apagados.')
+        self.box.append(label('Solaar e OpenLogi não devem controlar os mesmos dispositivos ao mesmo tempo. Ao continuar, o OpenLogi será pausado e o Solaar aberto. Fecha o Solaar através de Sair no seu ícone de tray quando terminares; o OpenLogi retoma depois. Movimento e teclado mantêm o suporte normal do kernel. Não é necessário fazer isto para dispositivos já ligados.'))
+        self.button('Continuar · abrir Solaar para emparelhar',lambda:self.execute([str(HOME/'bin/hypr-solaar'),'--pair-run']),icon='input-mouse')
+        self.button('Cancelar',self.win.close)
+
+    def tailscale(self):
+        self.heading('Tailscale','Estado apenas de leitura. Não altera DNS, rotas ou ligação.')
+        state=json.loads(run(['tailscale','status','--json']).stdout)
+        peers=list((state.get('Peer') or {}).values())
+        self.box.append(label('Serviço: '+state.get('BackendState','desconhecido')))
+        self.box.append(label('Este computador: '+('online' if state.get('Self',{}).get('Online') else 'offline')))
+        self.box.append(label(f'{sum(bool(p.get("Online")) for p in peers)} de {len(peers)} peers online'))
+        for p in peers:
+            self.box.append(label(('● ' if p.get('Online') else '○ ')+p.get('HostName','Peer')))
+
+    def appearance(self):
+        self.heading('Aparência','Paleta Slate · Adwaita Sans · JetBrains Mono · Papirus · cursor Adwaita.')
+        self.button('Escolher wallpaper…',self.choose_wallpaper,icon='preferences-desktop-wallpaper')
+        self.button('Editar a paleta partilhada',lambda:self.execute(['code',str(HOME/'.config/hypr/theme/palette.json')]),icon='applications-graphics')
+        self.button('Aplicar paleta e recarregar componentes',self.reload_theme,icon='view-refresh')
+        self.box.append(label('A aparência é local a Hyprland. Não modifica libadwaita à força nem muda as preferências do GNOME.','muted'))
+
+    def reload_theme(self):
+        result=run([str(HOME/'bin/hypr-theme')])
+        if result.returncode:
+            self.box.append(label('Paleta inválida; nenhuma cor foi aplicada.'));return
+        run(['hyprctl','reload','config-only']);run(['pkill','-USR2','-x','waybar'])
+        run(['swaync-client','-rs']);run([str(HOME/'bin/hyprshell'),'socat','"Reload"'])
+        launch(['notify-send','Aparência','Paleta aplicada. Terminais já abertos podem precisar de recarregar a configuração.'])
+
+    def choose_wallpaper(self):
+        dialog=Gtk.FileDialog(title='Escolher wallpaper')
+        dialog.set_initial_folder(Gio.File.new_for_path('/usr/share/backgrounds'))
+        def selected(d,result):
+            try:
+                path=d.open_finish(result).get_path()
+                if path:self.execute([str(HOME/'bin/hypr-wallpaper'),path])
+            except GLib.Error:pass
+        dialog.open(self.win,None,selected)
+
+    def clipboard(self):
+        self.execute(['dms','ipc','call','clipboard','toggle'])
+
+Controls().run([])

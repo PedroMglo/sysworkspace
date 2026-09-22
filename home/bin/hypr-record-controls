@@ -1,0 +1,286 @@
+#!/usr/bin/python3
+"""Persistent, single-instance controls for the session screen recorder."""
+import importlib.util
+from importlib.machinery import SourceFileLoader
+import os
+from pathlib import Path
+import subprocess as sp
+
+CHILD_ENV = os.environ.copy()
+os.environ['GSK_RENDERER'] = 'opengl'
+os.environ['GDK_DISABLE'] = 'vulkan'
+import gi
+gi.require_version('Gtk', '4.0')
+from gi.repository import Gtk, Gdk, GLib, Gio, Pango
+
+HOME = Path.home()
+loader = SourceFileLoader('recorder', str(HOME / 'bin/hypr-record'))
+spec = importlib.util.spec_from_loader(loader.name, loader)
+rec = importlib.util.module_from_spec(spec)
+loader.exec_module(rec)
+
+
+def label(text, style=None):
+    item = Gtk.Label(label=text, xalign=0, wrap=True)
+    if style:
+        item.add_css_class(style)
+    return item
+
+
+class Recorder(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id='org.local.HyprRecording')
+        self.connect('activate', self.activate)
+        self.win = None
+        self.syncing = False
+        self.pending = False
+        self.starting = False
+        self.last_pid = None
+        self.rows = {}
+        self.refresh_tick = 0
+
+    def activate(self, *_):
+        if self.win:
+            self.refresh_devices()
+            self.win.present()
+            return
+        Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', True)
+        provider = Gtk.CssProvider()
+        provider.load_from_path(str(HOME / '.config/hypr/theme/ux.css'))
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.win = Gtk.ApplicationWindow(application=self, title='Gravação · Hyprland')
+        self.win.set_default_size(620, 760)
+        header = Gtk.HeaderBar(show_title_buttons=True)
+        self.win.set_titlebar(header)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        outer.add_css_class('page')
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        scroll.set_child(box)
+        self.win.set_child(outer)
+        outer.append(label('Gravar ecrã', 'heading'))
+        self.summary = label('Escolhe o que queres captar.', 'muted')
+        outer.append(self.summary)
+        self.timer = label('00:00', 'heading')
+        outer.append(self.timer)
+        outer.append(scroll)
+        self.target = Gtk.DropDown.new_from_strings([])
+        self.targets = []
+        try:
+            monitors = rec.command(['hyprctl', 'monitors', '-j'])
+            import json
+            monitors = json.loads(monitors)
+            monitors.sort(key=lambda m: not m['focused'])
+            self.targets = [(m['name'], 'Monitor · ' + m['name']) for m in monitors] + [('region', 'Selecionar região com o rato')]
+        except Exception as error:
+            self.targets = [('region', 'Selecionar região com o rato')]
+        self.target.set_model(Gtk.StringList.new([x[1] for x in self.targets]))
+        box.append(label('IMAGEM', 'section'))
+        box.append(self.target)
+        box.append(label('ÁUDIO DA GRAVAÇÃO', 'section'))
+        box.append(label('Liga ou desliga cada fonte a qualquer momento. As alterações aplicam-se apenas ao vídeo.', 'muted'))
+        for kind, title, icon in [('system', 'Som do computador', 'audio-speakers-symbolic'), ('mic', 'Microfone', 'audio-input-microphone-symbolic')]:
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            card.add_css_class('card')
+            row = Gtk.Box(spacing=12)
+            row.append(Gtk.Image.new_from_icon_name(icon))
+            name = label(title)
+            name.set_hexpand(True)
+            row.append(name)
+            switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            row.append(switch)
+            card.append(row)
+            dropdown = Gtk.DropDown.new_from_strings([])
+            dropdown.set_hexpand(True)
+            card.append(dropdown)
+            self.rows[kind] = {'switch': switch, 'dropdown': dropdown, 'devices': []}
+            switch.connect('notify::active', self.audio_changed, kind)
+            dropdown.connect('notify::selected', self.audio_changed, kind)
+            box.append(card)
+        actions = Gtk.Box(spacing=8, homogeneous=True)
+        self.mute = Gtk.Button(label='Desligar todo o áudio')
+        self.mute.connect('clicked', self.mute_all)
+        actions.append(self.mute)
+        refresh = Gtk.Button(label='Atualizar dispositivos')
+        refresh.connect('clicked', lambda *_: self.refresh_devices())
+        actions.append(refresh)
+        box.append(actions)
+        self.error = label('', 'danger')
+        outer.append(self.error)
+        self.start = Gtk.Button(label='Iniciar gravação')
+        self.start.add_css_class('primary')
+        self.start.connect('clicked', self.start_recording)
+        outer.append(self.start)
+        self.stop = Gtk.Button(label='Terminar e guardar vídeo')
+        self.stop.add_css_class('danger')
+        self.stop.connect('clicked', lambda *_: self.action(['stop']))
+        outer.append(self.stop)
+        hide = Gtk.Button(label='Ocultar controlos')
+        hide.connect('clicked', lambda *_: self.win.close())
+        outer.append(hide)
+        outer.append(label('Super+Ctrl+Shift+R ou clique em ● REC reabre os controlos. Super+Ctrl+R termina a gravação.', 'muted'))
+        files = Gtk.Box(spacing=8, homogeneous=True)
+        self.open_last = Gtk.Button(label='Abrir último vídeo')
+        self.open_last.connect('clicked', lambda *_: self.open_file(rec.read(rec.LAST).get('file')))
+        files.append(self.open_last)
+        folder = Gtk.Button(label='Pasta das gravações')
+        folder.connect('clicked', lambda *_: self.open_file(str(Path(rec.command(['xdg-user-dir', 'VIDEOS'])) / 'Screencasts')))
+        files.append(folder)
+        outer.append(files)
+        self.file_label = label('', 'muted')
+        self.file_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        self.file_label.set_wrap(False)
+        outer.append(self.file_label)
+        keys = Gtk.EventControllerKey()
+        keys.connect('key-pressed', lambda _, key, *args: self.win.close() or True if key == Gdk.KEY_Escape else False)
+        self.win.add_controller(keys)
+        self.refresh_devices()
+        self.update()
+        GLib.timeout_add(500, self.update)
+        self.win.present()
+
+    def open_file(self, path):
+        if path:
+            sp.Popen(['xdg-open', path], env=CHILD_ENV, start_new_session=True, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
+
+    def selected_source(self, kind):
+        row = self.rows[kind]
+        i = row['dropdown'].get_selected()
+        return row['devices'][i]['name'] if i < len(row['devices']) else ''
+
+    def refresh_devices(self):
+        self.syncing = True
+        try:
+            sources = rec.devices()
+            state = rec.current()
+            for kind, row in self.rows.items():
+                selected = state.get('audio', {}).get(kind, {}).get('source') if state else self.selected_source(kind)
+                changed = row['devices'] != sources[kind]
+                row['devices'] = sources[kind]
+                if changed: row['dropdown'].set_model(Gtk.StringList.new([x['label'] for x in sources[kind]] or ['Nenhum dispositivo disponível']))
+                i = next((i for i, x in enumerate(sources[kind]) if x['name'] == selected), next((i for i, x in enumerate(sources[kind]) if x['default']), 0))
+                row['dropdown'].set_selected(i)
+                row['switch'].set_sensitive(bool(sources[kind]))
+                row['dropdown'].set_sensitive(bool(sources[kind]))
+            self.error.set_label('')
+        except Exception as error:
+            self.error.set_label(str(error))
+        finally:
+            self.syncing = False
+
+    def action(self, args):
+        if self.pending:
+            return
+        self.pending = True
+        self.error.set_label('')
+        p = sp.Popen([str(HOME / 'bin/hypr-record'), *args], env=CHILD_ENV, stdout=sp.DEVNULL, stderr=sp.PIPE, text=True)
+        def check():
+            if p.poll() is None:
+                return True
+            self.pending = False
+            error = p.stderr.read().strip()
+            p.stderr.close()
+            if p.returncode:
+                self.error.set_label(error or 'Não foi possível aplicar esta ação.')
+            self.update()
+            return False
+        GLib.timeout_add(100, check)
+
+    def audio_changed(self, _, __, kind):
+        if self.syncing or self.pending or self.starting:
+            return
+        if rec.current():
+            enabled = self.rows[kind]['switch'].get_active()
+            self.action(['audio', kind, 'on' if enabled else 'off', '--source', self.selected_source(kind)])
+
+    def mute_all(self, *_):
+        if rec.current():
+            self.action(['mute'])
+        else:
+            self.syncing = True
+            for row in self.rows.values():
+                row['switch'].set_active(False)
+            self.syncing = False
+
+    def start_recording(self, *_):
+        if self.starting or rec.current():
+            return
+        target = self.targets[self.target.get_selected()][0]
+        args = ['region'] if target == 'region' else ['monitor', '--monitor', target]
+        for kind, row in self.rows.items():
+            if row['switch'].get_active():
+                args.append('--' + kind)
+            if self.selected_source(kind):
+                args += ['--' + kind + '-source', self.selected_source(kind)]
+        self.starting = True
+        self.win.set_visible(False)
+        self.error.set_label('')
+        def launch():
+            logpath = HOME / '.local/state/hyprland-setup/logs/record-controls.log'
+            with logpath.open('w') as log:
+                p = sp.Popen([str(HOME / 'bin/hypr-record'), *args], env=CHILD_ENV, start_new_session=True, stdout=log, stderr=log)
+            def ready():
+                if rec.current():
+                    self.starting = False
+                    # The compact overlay owns live controls; release this GTK window.
+                    self.quit()
+                    return False
+                if p.poll() is not None:
+                    self.starting = False
+                    if p.returncode:
+                        self.error.set_label(logpath.read_text().strip() or 'Não foi possível iniciar a gravação.')
+                    self.win.present()
+                    return False
+                return True
+            GLib.timeout_add(150, ready)
+            return False
+        GLib.timeout_add(250, launch)
+
+    def update(self):
+        self.refresh_tick += 1
+        if self.refresh_tick % 10 == 0 and self.win.get_visible() and not self.pending and not self.starting:
+            self.refresh_devices()
+        state = rec.current()
+        active = bool(state)
+        self.start.set_visible(not active)
+        self.start.set_sensitive(not self.pending and not self.starting)
+        self.stop.set_visible(active)
+        self.stop.set_sensitive(not self.pending)
+        self.target.set_sensitive(not active and not self.starting)
+        self.mute.set_sensitive(not self.pending and not self.starting)
+        for row in self.rows.values():
+            row['switch'].set_sensitive(bool(row['devices']) and not self.pending and not self.starting)
+            row['dropdown'].set_sensitive(bool(row['devices']) and not self.pending and not self.starting)
+        if state:
+            self.timer.set_label('● ' + rec.duration(state))
+            try:
+                size = Path(state['file']).stat().st_size / 1024 / 1024
+            except OSError:
+                size = 0
+            self.summary.set_label(f'{state.get("target", "Ecrã")} · {rec.audio_label(state)} · {size:.1f} MB')
+            self.file_label.set_label(Path(state['file']).name)
+            if not self.pending:
+                self.syncing = True
+                for kind, row in self.rows.items():
+                    channel = state.get('audio', {}).get(kind, {})
+                    row['switch'].set_active(channel.get('enabled', False))
+                    index = next((i for i, x in enumerate(row['devices']) if x['name'] == channel.get('source')), None)
+                    if index is not None:
+                        row['dropdown'].set_selected(index)
+                self.syncing = False
+            self.last_pid = state['pid']
+        elif not self.starting:
+            self.timer.set_label('00:00')
+            self.summary.set_label('Pronto para gravar · o áudio pode ser alterado durante o vídeo.')
+            last = rec.read(rec.LAST).get('file', '')
+            self.file_label.set_label(Path(last).name if last else '')
+            if self.last_pid:
+                self.last_pid = None
+                self.win.present()
+        self.open_last.set_sensitive(bool(rec.read(rec.LAST).get('file')))
+        return True
+
+
+if __name__ == '__main__':
+    app = Recorder()
+    app.run()

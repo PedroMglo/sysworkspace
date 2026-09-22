@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+/build/
+/dist/
+/local/
+*.log
+*.bak
+*.swp
+.env
+.env.*
+!*.example
+credentials*
+*token.json
+id_rsa*
+id_ed25519*

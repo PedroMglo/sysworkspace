@@ -1,0 +1,38 @@
+@import url("../hypr/theme/colors.css");
+* { font-family: "Adwaita Sans", "Symbols Nerd Font Mono"; font-size: 13px; border: none; min-height: 0; }
+window#waybar { background: @background; color: @foreground; border: 1px solid @border; border-radius: 10px; }
+tooltip { background: @surface; border: 1px solid @border; border-radius: 8px; }
+tooltip label { color: @foreground; padding: 8px; }
+#workspaces button { color: @muted; padding: 0 8px; margin: 4px 2px; border-radius: 6px; border-bottom: 2px solid @border; transition: background 100ms; }
+#workspaces button.empty { color: #667487; border-color: transparent; }
+#workspaces button.active { background: @surface_alt; color: @foreground; border-color: @accent; font-weight: bold; }
+#workspaces button.urgent { background: @error; color: @background; }
+#workspaces button:hover { background: @surface_alt; box-shadow: none; text-shadow: none; }
+#custom-overview, #custom-launcher { padding: 0 12px; font-weight: 600; color: @accent; }
+#custom-overview { font-size: 22px; }
+#window { color: @muted; padding: 0 12px; }
+#custom-window-menu, #custom-window-minimize, #custom-window-maximize, #custom-window-close { padding: 0 10px; font-size: 18px; color: @muted; }
+#custom-window-close:hover { color: @error; }
+#clock { padding: 0 16px; font-weight: 600; }
+#tray, #network, #bluetooth, #pulseaudio, #language, #battery, #custom-proton, #custom-tailscale, #custom-notification, #custom-power, #custom-performance { padding: 0 8px; }
+#custom-proton, #custom-tailscale { color: @success; font-size: 12px; }
+#custom-proton.warning, #custom-proton.disconnected, #custom-tailscale.disconnected, #battery.warning { color: @warning; }
+#network.disconnected, #battery.critical { color: @error; }
+#language, #cpu, #memory, #custom-temperature, #custom-gpu { font-size: 11px; color: @muted; padding: 0 6px; }
+#custom-notification, #custom-power { font-size: 18px; }
+#custom-power { padding-right: 12px; }
+#custom-peripherals { padding: 0 8px; color: @muted; }
+#custom-peripherals.warning { color: @warning; }
+#custom-peripherals:hover { background: @surface_alt; border-radius: 6px; }
+#pulseaudio.muted { color: @warning; }
+#custom-overview:hover, #custom-launcher:hover, #window:hover, #custom-window-menu:hover, #custom-window-minimize:hover, #custom-window-maximize:hover, #custom-window-close:hover, #clock:hover, #network:hover, #bluetooth:hover, #pulseaudio:hover, #language:hover, #battery:hover, #custom-proton:hover, #custom-tailscale:hover, #custom-notification:hover, #custom-power:hover, #custom-performance:hover { background: @surface_alt; border-radius: 6px; }
+
+#custom-recording { color: @error; padding: 0 12px; font-weight: bold; }
+#custom-recording:hover { background: @surface_alt; border-radius: 6px; }
+
+#custom-docker { color: @accent; padding: 0 8px; }
+#custom-docker.warning { color: @warning; }
+#custom-docker.disconnected { color: @error; }
+#custom-docker:hover { background: @surface_alt; border-radius: 6px; }
+#custom-displays { padding: 0 8px; color: @accent; }
+#custom-displays:hover { background: @surface_alt; border-radius: 6px; }

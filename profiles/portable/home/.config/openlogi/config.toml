@@ -1,0 +1,6 @@
+schema_version = 7
+[app_settings]
+launch_at_login = true
+capture_mouse_events = true
+smooth_scroll = false
+# Pair/configure your devices using OpenLogi. See docs/HARDWARE.md.

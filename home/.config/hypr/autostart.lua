@@ -1,0 +1,2 @@
+-- UWSM owns the session lifecycle. Desktop daemons are user services bound to
+-- graphical-session.target, so a config reload cannot duplicate them.

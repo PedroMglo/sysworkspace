@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Definições do Hyprland
+Comment=Ecrãs, aparência, energia e dispositivos
+Exec=@HOME@/bin/hypr-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;
+OnlyShowIn=Hyprland;
+StartupWMClass=org.local.HyprSettings
+Keywords=monitor;display;ecrã;escala;resolução;energia;

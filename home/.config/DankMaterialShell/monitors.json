@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "configurations": [
+    {
+      "id": "external-only",
+      "name": "Apenas monitor externo",
+      "outputs": {
+        "desc:AOC AG456UCZD ATYR49A000058": {
+          "mode": "3440x1440@240.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false
+        },
+        "desc:Samsung Display Corp. ATNA33AA08-0": {
+          "mode": "2880x1800@60.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 2.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": true
+        }
+      }
+    },
+    {
+      "id": "laptop-only",
+      "name": "Apenas portátil",
+      "outputs": {
+        "desc:AOC AG456UCZD ATYR49A000058": {
+          "mode": "3440x1440@240.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": true
+        },
+        "desc:Samsung Display Corp. ATNA33AA08-0": {
+          "mode": "2880x1800@60.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 2.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "id": "extended",
+      "name": "Estender — portátil à esquerda",
+      "outputs": {
+        "desc:AOC AG456UCZD ATYR49A000058": {
+          "mode": "3440x1440@240.001",
+          "position": { "x": 1440, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false
+        },
+        "desc:Samsung Display Corp. ATNA33AA08-0": {
+          "mode": "2880x1800@60.001",
+          "position": { "x": 0, "y": 270 },
+          "scale": 2.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "id": "mirror",
+      "name": "Duplicar ecrãs — 1080p",
+      "outputs": {
+        "desc:AOC AG456UCZD ATYR49A000058": {
+          "mode": "1920x1080@60.000",
+          "position": { "x": 0, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": { "mirror": "eDP-1" }
+        },
+        "desc:Samsung Display Corp. ATNA33AA08-0": {
+          "mode": "1920x1080@60.000",
+          "position": { "x": 0, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false
+        }
+      }
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming — externo com VRR",
+      "outputs": {
+        "desc:AOC AG456UCZD ATYR49A000058": {
+          "mode": "3440x1440@240.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 1.0,
+          "transform": "Normal",
+          "vrr": true,
+          "disabled": false,
+          "hyprland": { "vrrFullscreenOnly": true }
+        },
+        "desc:Samsung Display Corp. ATNA33AA08-0": {
+          "mode": "2880x1800@60.001",
+          "position": { "x": 0, "y": 0 },
+          "scale": 2.0,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": true
+        }
+      }
+    }
+  ]
+}

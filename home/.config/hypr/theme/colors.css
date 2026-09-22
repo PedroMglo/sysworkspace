@@ -1,0 +1,11 @@
+@define-color background #151a21;
+@define-color surface #1d242e;
+@define-color surface_alt #293342;
+@define-color foreground #e4e9f0;
+@define-color muted #a0adbf;
+@define-color border #374353;
+@define-color accent #94b9df;
+@define-color accent_secondary #a9a7d6;
+@define-color success #95bda2;
+@define-color warning #d5b681;
+@define-color error #db929b;

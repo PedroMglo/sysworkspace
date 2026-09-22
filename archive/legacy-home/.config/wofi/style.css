@@ -1,0 +1,11 @@
+@import url("@HOME@/.config/hypr/theme/colors.css");
+* { font-family: "Adwaita Sans"; font-size: 15px; }
+window { background: @background; color: @foreground; border: 1px solid @border; border-radius: 12px; }
+#outer-box { padding: 16px; }
+#input { margin-bottom: 12px; padding: 12px; background: @surface; color: @foreground; border: 1px solid @border; border-radius: 8px; box-shadow: none; }
+#input:focus { border-color: @accent; }
+#entry { padding: 12px; border-radius: 8px; }
+#entry:hover { background: @surface; }
+#entry:selected { background: @surface_alt; }
+#text:selected { color: @foreground; }
+#img { margin-right: 12px; }

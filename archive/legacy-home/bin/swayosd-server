@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$HOME/.local/share/hyprland-ux/vendor/swayosd/usr/bin/swayosd-server" "$@"

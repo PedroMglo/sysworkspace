@@ -1,0 +1,24 @@
+{
+  "wallpaperPath": "/usr/share/backgrounds/gnome/adwaita-d.jxl",
+  "wallpaperPathLight": "/usr/share/backgrounds/gnome/adwaita-d.jxl",
+  "wallpaperPathDark": "/usr/share/backgrounds/gnome/adwaita-d.jxl",
+  "hyprlandOutputSettings": {
+    "desc:Samsung Display Corp. ATNA33AA08-0": {
+      "disabled": true
+    }
+  },
+  "activeDisplayProfile": {
+    "hyprland": "external-only"
+  },
+  "activeDisplayProfileModes": {
+    "hyprland": {
+      "desc:AOC AG456UCZD ATYR49A000058": {
+        "mode": "3440x1440@240.001"
+      },
+      "desc:Samsung Display Corp. ATNA33AA08-0": {
+        "mode": "2880x1800@60.001"
+      }
+    }
+  },
+  "configVersion": 4
+}

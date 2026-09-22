@@ -1,0 +1,12 @@
+* text=auto
+*.py text eol=lf
+*.lua text eol=lf
+*.qml text eol=lf
+*.sh text eol=lf
+*.rpm binary
+*.gz binary
+# Preserve the captured upstream/current files byte-for-byte apart from HOME.
+home/** -whitespace
+archive/** -whitespace
+packages/repos/** -whitespace
+patches/*.patch -whitespace

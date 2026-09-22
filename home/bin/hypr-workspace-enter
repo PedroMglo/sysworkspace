@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""Enter an overview selection on its screen after the input layer is gone."""
+import json
+import os
+import re
+import subprocess as sp
+import sys
+import time
+
+
+def query(kind):
+    return json.loads(sp.check_output(['hyprctl', kind, '-j'], text=True, timeout=3))
+
+
+def dispatch(expr):
+    result = sp.check_output(['hyprctl', 'dispatch', expr], text=True, timeout=3).strip()
+    if result != 'ok':
+        raise RuntimeError(result)
+
+
+def main():
+    if 'Hyprland' not in os.environ.get('XDG_CURRENT_DESKTOP', ''):
+        raise RuntimeError('Esta ação pertence à sessão Hyprland.')
+    kind, target, screen = sys.argv[1:]
+    if kind == 'window':
+        if not re.fullmatch(r'0x[0-9a-fA-F]+', target):
+            raise RuntimeError('Janela inválida.')
+        window = next((w for w in query('clients') if w['address'] == target), None)
+        if not window:
+            raise RuntimeError('A janela já foi fechada.')
+        workspace = window['workspace']['id']
+    elif kind == 'workspace':
+        workspace = int(target)
+    else:
+        raise RuntimeError('Destino inválido.')
+    if workspace < 1 or workspace > 2147483647:
+        raise RuntimeError('Seleciona um workspace normal.')
+    if screen not in {m['name'] for m in query('monitors')}:
+        raise RuntimeError('O ecrã de destino foi desligado.')
+
+    # Layer teardown and focus happen on different connections. Wait for the
+    # compositor's acknowledgement instead of racing an arbitrary 90 ms timer.
+    deadline = time.monotonic() + 1.5
+    while any(layer.get('namespace') == 'hypr-work-overview'
+              for monitor in query('layers').values()
+              for layers in monitor['levels'].values() for layer in layers):
+        if time.monotonic() >= deadline:
+            raise RuntimeError('A vista geral continua aberta. Fecha-a e volta a entrar.')
+        time.sleep(.025)
+
+    space = next((w for w in query('workspaces') if w['id'] == workspace), None)
+    if not space:
+        raise RuntimeError('O workspace já não existe.')
+    if space['monitor'] != screen:
+        dispatch(f'hl.dsp.workspace.move({{workspace={workspace},monitor={json.dumps(screen)}}})')
+    dispatch(f'hl.dsp.focus({{workspace={workspace}}})')
+    if kind == 'window':
+        dispatch(f'hl.dsp.focus({{window={json.dumps("address:" + target)}}})')
+    # Workspace label/rule hooks run after the dispatch; verify the settled
+    # result as well, so a delayed rule cannot silently send it back.
+    time.sleep(.2)
+    active = query('activeworkspace')
+    if active['id'] != workspace or active['monitor'] != screen:
+        raise RuntimeError('Não foi possível ativar o workspace no ecrã escolhido.')
+    if kind == 'window' and query('activewindow').get('address') != target:
+        raise RuntimeError('O workspace abriu, mas a janela não recebeu o foco.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        sp.run(['notify-send', 'Entrar no workspace', str(error)], check=False)
+        raise SystemExit(1)

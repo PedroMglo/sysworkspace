@@ -1,0 +1,3 @@
+#!/bin/sh
+# Pinned upstream stable binary, isolated from compositor plugins and GNOME.
+exec "$HOME/.local/share/hyprland-ux/vendor/hyprshell-4.10.8/hyprshell" --system-data-dir "$HOME/.local/share/hyprland-ux/vendor/hyprshell-4.10.8/share" "$@"

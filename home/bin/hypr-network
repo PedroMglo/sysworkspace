@@ -1,0 +1,4 @@
+#!/bin/sh
+# Reuse the installed GNOME Wi-Fi panel; scope its desktop guard to this app.
+# NetworkManager/nm-applet, routes, DNS and the session environment are untouched.
+exec env XDG_CURRENT_DESKTOP=GNOME gnome-control-center wifi

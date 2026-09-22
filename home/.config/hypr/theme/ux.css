@@ -1,0 +1,17 @@
+@import url("colors.css");
+window { background: @background; color: @foreground; font-family: "Adwaita Sans"; font-size: 14px; }
+headerbar { background: @surface; box-shadow: none; border-bottom: 1px solid @border; }
+.page { padding: 20px; }
+.heading { font-size: 23px; font-weight: 650; }
+.muted { color: @muted; }
+.section { font-size: 12px; font-weight: bold; color: @accent; letter-spacing: 1px; margin-top: 12px; }
+button { background: @surface; color: @foreground; border: 1px solid @border; border-radius: 8px; padding: 10px 12px; box-shadow: none; transition: background 100ms; }
+button:hover { background: @surface_alt; }
+button:active { background: @border; }
+button:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+button:disabled { opacity: 0.4; }
+button.danger { color: @error; }
+button.primary { background: @surface_alt; border-color: @accent; }
+.card { background: @surface; border: 1px solid @border; border-radius: 10px; padding: 12px; }
+.shortcut { color: @accent; font-family: "JetBrains Mono"; font-size: 12px; }
+entry { background: @surface; color: @foreground; border-radius: 8px; padding: 12px; }

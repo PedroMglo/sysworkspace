@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+"""Restore pre-UX configuration; never signal session/workload/VPN processes."""
+from pathlib import Path
+import os
+import shutil
+import signal
+import subprocess as sp
+import sys
+import time
+
+BACKUP = '.local/state/hyprland-setup/backups/ux-20260920-183545'
+CONFIGS = ('hypr','waybar','wofi','rofi','swaync','kitty','wezterm','hyprshell','swayosd','quickshell/overview')
+
+def stop_ux_helpers(home):
+    binaries = {(home/'.local/share/hyprland-ux/vendor/hyprshell-4.10.8/hyprshell').resolve(),
+                (home/'.local/share/hyprland-ux/vendor/swayosd/usr/bin/swayosd-server').resolve()}
+    qs=(home/'.local/share/hyprland-ux/vendor/quickshell/usr/bin/quickshell').resolve()
+    for process in Path('/proc').iterdir():
+        if not process.name.isdigit(): continue
+        try:
+            if process.stat().st_uid != os.getuid(): continue
+            executable=(process/'exe').resolve()
+            is_our_overview=executable==qs and str(home/'.config/quickshell/overview') in (process/'cmdline').read_bytes().decode(errors='replace').split('\0')
+            if executable in binaries or is_our_overview:
+                os.kill(int(process.name), signal.SIGTERM)
+        except (OSError, ProcessLookupError): pass
+
+def restore(home, apply=False):
+    base=home/BACKUP
+    if not (base/'config/hypr/hyprland.lua').is_file():
+        raise SystemExit('Backup UX não encontrado; nenhuma alteração feita.')
+    print('Repõe as configurações anteriores à fase UX, incluindo terminais e helpers antigos.\n'
+          'Arquiva primeiro o estado atual. Não para o supervisor, workloads, VPN, GNOME ou discos.\n'
+          'Não remove software. Apenas Hyprshell, SwayOSD e o overview Quickshell desta instalação são encerrados.\n'
+          'Sem --apply: nenhuma alteração.')
+    if not apply:return None
+    archive=home/'.local/state/hyprland-setup/backups'/('before-ux-rollback-'+str(time.time_ns()))
+    archive.mkdir(parents=True,mode=0o700)
+    mappings=[(home/'.config'/n,base/'config'/n) for n in CONFIGS]
+    mappings += [(home/'bin'/n,base/'bin'/n) for n in ('hypr-desktop','hypr-window-switcher')]
+    mappings += [(home/n,base/n) for n in ('HYPRLAND-SETUP.md','HYPRLAND-KEYBINDS.md','HYPRLAND-UX.md')]
+    for target, original in mappings:
+        if target.exists() or target.is_symlink():
+            dest=archive/target.relative_to(home);dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.move(str(target),str(dest))
+        if original.is_dir():
+            shutil.copytree(original,target,symlinks=True)
+        elif original.exists():
+            target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(original,target)
+    stop_ux_helpers(home)
+    if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+        for args in (['hyprctl','reload','config-only'],['pkill','-USR2','-u',str(os.getuid()),'-x','waybar'],
+                     ['swaync-client','-R'],['swaync-client','-rs']):
+            sp.run(args,check=False,stdout=sp.DEVNULL)
+    print(f'Configuração pré-UX reposta. Estado substituído recuperável em {archive}.\n'
+          'Terminais e wallpaper retomam integralmente a configuração anterior na próxima abertura/sessão.\n'
+          'Não faças logout enquanto o MOSAIC estiver a trabalhar.')
+    return archive
+
+if __name__=='__main__':
+    if any(a!='--apply' for a in sys.argv[1:]):raise SystemExit('Uso: hyprland-ux-rollback [--apply]')
+    restore(Path.home(),'--apply' in sys.argv)

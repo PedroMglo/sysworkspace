@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+"""Restore the baseline; archive replaced files, never delete user data."""
+from pathlib import Path
+import os
+import shutil
+import subprocess as sp
+import sys
+import time
+
+home = Path.home()
+base = home / ".local/state/hyprland-setup/backups/20260920-165343"
+if not (base / "config/hypr/hyprland.lua").is_file():
+    raise SystemExit("Backup original não encontrado; nenhuma alteração feita.")
+if "--apply" not in sys.argv:
+    print("Rollback seguro: hyprland-rollback --apply\nRepõe Hyprland, Kitty, .zshrc, ações Thunar e argv.json do VS Code; arquiva ficheiros substituídos.\nPara apenas os auxiliares gráficos desta configuração. Não termina aplicações de trabalho, não remove pacotes nem desmonta discos.\nPreserva Proton/Advanced Kill Switch, Tailscale e a correção runtime do AI bridge. GNOME continua disponível no GDM.")
+    raise SystemExit(0)
+archive = home / ".local/state/hyprland-setup" / ("before-rollback-" + time.strftime("%Y%m%d-%H%M%S"))
+if "MOSAIC" in sp.run(["systemd-inhibit", "--list", "--no-pager"], capture_output=True, text=True).stdout:
+    raise SystemExit("Rollback integral adiado: MOSAIC ativo. Para reverter só UX sem parar o supervisor, usa hyprland-ux-rollback.")
+archive.mkdir(mode=0o700)
+sp.run(["pkill", "-u", str(os.getuid()), "-f", "^/usr/bin/python3 @HOME@/.config/hypr/scripts/session.py$"], check=False)
+for _ in range(100):
+    if sp.run(["pgrep", "-u", str(os.getuid()), "-f", "^/usr/bin/python3 @HOME@/.config/hypr/scripts/session.py$"], stdout=sp.DEVNULL).returncode:
+        break
+    time.sleep(0.1)
+else:
+    raise SystemExit("Os auxiliares ainda estão a terminar; não foram movidas configurações. Tenta novamente.")
+for name in ["hypr", "kitty", "waybar", "wofi", "swaync", "rofi"]:
+    target = home / ".config" / name
+    if target.exists():
+        shutil.move(str(target), str(archive / name))
+    original = base / "config" / name
+    if original.exists():
+        shutil.copytree(original, target, symlinks=True)
+for relative in [".config/xdg-desktop-portal/hyprland-portals.conf", ".config/hyprland-mimeapps.list", ".config/autostart/blueman.desktop", ".config/autostart/nm-applet.desktop", ".config/systemd/user/swaync.service.d/hyprland-only.conf", ".config/systemd/user/hyprpolkitagent.service.d/hyprland-only.conf", ".config/systemd/user/xdg-desktop-portal-hyprland.service.d/appearance.conf"]:
+    target = home / relative
+    if target.exists():
+        destination = archive / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(target), destination)
+for relative, saved in [(".config/Thunar/uca.xml", "config/Thunar/uca.xml"), (".vscode/argv.json", "vscode/argv.json")]:
+    original = base / saved
+    if original.is_file():
+        target = home / relative
+        destination = archive / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            shutil.copy2(target, destination)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(original, target)
+shutil.copy2(home / ".zshrc", archive / "zshrc")
+shutil.copy2(base / "zshrc", home / ".zshrc")
+sp.run(["systemctl", "--user", "daemon-reload"], check=False)
+if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+    sp.run(["hyprctl", "reload", "config-only"], check=False)
+    # Original starter config used US; keep the user's GNOME layout usable now.
+    sp.run(["hyprctl", "eval", 'hl.config({input={kb_layout="pt,us",kb_options="grp:win_space_toggle"}})'], check=False)
+print(f"Configuração reposta. Estado anterior arquivado em {archive}.\nPortals retomam a seleção original no próximo login. Pacotes adicionados foram mantidos.\nO teclado original era US; a correção PT/US fica ativa apenas até sair desta sessão.")
