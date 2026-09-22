@@ -75,7 +75,13 @@
     "switcheroo-control",
     "ffmpeg",
     "ffmpeg-libs",
-    "x264-libs"
+    "x264-libs",
+    "python3-dbus",
+    "gstreamer1",
+    "gstreamer1-plugins-base",
+    "gnome-menus",
+    "xorg-x11-server-Xwayland",
+    "pavucontrol"
   ],
   "optional": [
     "openlogi",
@@ -86,7 +92,7 @@
     "okular",
     "ark",
     "loupe",
-    "pavucontrol"
+    "tailscale"
   ],
   "installed": [
     {
@@ -480,18 +486,8 @@
       "group": "optional"
     },
     {
-      "name": "pavucontrol",
-      "evra": "0:6.2-1.fc44.x86_64",
-      "group": "optional"
-    },
-    {
       "name": "google-noto-sans-vf-fonts",
       "evra": "0:20251201-2.fc44.noarch",
-      "group": "core"
-    },
-    {
-      "name": "power-profiles-daemon",
-      "evra": "0:0.30-3.fc44.x86_64",
       "group": "core"
     },
     {
@@ -513,6 +509,51 @@
       "name": "x264-libs",
       "evra": "0:0.165-5.20250608gitb35605ac.fc44.x86_64",
       "group": "core"
+    },
+    {
+      "name": "python3-dbus",
+      "evra": "0:1.4.0-9.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "power-profiles-daemon",
+      "evra": "0:0.30-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gstreamer1",
+      "evra": "0:1.28.7-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gstreamer1",
+      "evra": "0:1.28.7-1.fc44.i686",
+      "group": "core"
+    },
+    {
+      "name": "gstreamer1-plugins-base",
+      "evra": "0:1.28.7-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gnome-menus",
+      "evra": "0:3.38.1-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "xorg-x11-server-Xwayland",
+      "evra": "0:24.1.13-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "pavucontrol",
+      "evra": "0:6.2-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "tailscale",
+      "evra": "0:1.102.4-1.x86_64",
+      "group": "optional"
     }
   ],
   "build": [

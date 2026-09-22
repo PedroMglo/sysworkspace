@@ -20,6 +20,7 @@ sessão separada; não se substitui o GDM nem se removem os seus pacotes.
 | WezTerm, Kitty e periféricos OpenLogi | `home/.config/{wezterm,kitty,openlogi}/` |
 | Pacotes, versões, origens e assets com SHA-256 | `manifests/`, `packages/`, `vendor/` |
 | Correção Aquamarine e receita de compilação | `patches/`, `scripts/build-aquamarine.py` |
+| Aparência GTK partilhada e integração Proton/Tailscale | [`system-reference/`](system-reference/README.md), apenas referência |
 
 O perfil `original` reproduz o portátil e o AOC ultrawide, incluindo os
 periféricos existentes. `portable` mantém a experiência, mas usa deteção
@@ -28,7 +29,8 @@ genérica de monitores e não aplica identificadores dos periféricos originais.
 ## Restaurar num Fedora 44
 
 Executar como utilizador normal, numa sessão GNOME/TTY, **antes de entrar no
-Hyprland**. O Python já faz parte do Fedora; instalar Git se necessário.
+Hyprland**. O Python já faz parte do Fedora; instalar Git e GitHub CLI (`gh`)
+se necessário e autenticar o acesso ao repositório privado.
 
 ```sh
 gh repo clone PedroMglo/fedora-hyprland

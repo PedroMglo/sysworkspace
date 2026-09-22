@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+case "${2:-}" in
+    up|vpn-up|connectivity-change|dhcp4-change|dhcp6-change)
+        /usr/local/sbin/proton-tailscale-routing apply
+        ;;
+esac
+
+exit 0

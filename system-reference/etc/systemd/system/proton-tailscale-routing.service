@@ -1,0 +1,16 @@
+[Unit]
+Description=Route Tailscale control traffic through Proton VPN
+Documentation=file:/usr/local/share/doc/proton-tailscale-routing/README.md
+Wants=NetworkManager.service
+After=NetworkManager.service
+Before=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/proton-tailscale-routing apply
+ExecReload=/usr/local/sbin/proton-tailscale-routing apply
+ExecStop=/usr/local/sbin/proton-tailscale-routing remove
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

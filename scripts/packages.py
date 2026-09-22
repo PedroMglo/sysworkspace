@@ -59,7 +59,10 @@ def main():
                         raise SystemExit('Downloaded asset checksum mismatch')
                     temp.replace(f)
             local_rpms.append(str(f))
-    commands.append(['sudo', 'dnf', 'install', *sorted(set(specs)), *local_rpms])
+    # The original system excludes Terra's Proton packages: mixing providers
+    # previously left the VPN client without its native platform library.
+    provider_options = ['--setopt=terra.excludepkgs=proton-vpn-*,python3-proton-*'] if a.optional else []
+    commands.append(['sudo', 'dnf', 'install', *provider_options, *sorted(set(specs)), *local_rpms])
     for cmd in commands:
         print(shlex.join(cmd), flush=True)
         if a.apply:

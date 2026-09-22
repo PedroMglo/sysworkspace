@@ -25,6 +25,11 @@ def digest(data):
 
 
 def safe_path(root, relative):
+    # A target nested below a symlink can escape even when root itself is not
+    # a symlink (for example /tmp/alias/user). Check the entire ancestry.
+    for parent in (root, *root.parents):
+        if parent.is_symlink():
+            raise ValueError(f'Refusing symlink ancestor: {parent}')
     path = Path(relative)
     if path.is_absolute() or '..' in path.parts or not path.parts:
         raise ValueError(f'Unsafe relative path: {relative}')
@@ -95,7 +100,17 @@ def items(home, profile):
             override = ROOT / 'profiles' / profile / 'home' / relative
             if override.is_file():
                 source = override
-            content = source.read_text().replace('@HOME@', str(home)).encode()
+            text = source.read_text().replace('@HOME@', str(home))
+            if 'json_keys' in entry and path.is_file() and not path.is_symlink():
+                # Configure only the selected settings; keep application-owned
+                # state that is intentionally excluded from version control.
+                current = json.loads(path.read_text())
+                settings = json.loads(text)
+                if not isinstance(current, dict) or not isinstance(settings, dict):
+                    raise ValueError(f'Expected a JSON object: {path}')
+                current.update({key: settings[key] for key in entry['json_keys'] if key in settings})
+                text = json.dumps(current, ensure_ascii=False, indent=2) + '\n'
+            content = text.encode()
             wanted = {'type': 'file', 'sha256': digest(content), 'mode': int(entry['mode'], 8)}
         result.append((relative, path, state(path), wanted, content))
     return result

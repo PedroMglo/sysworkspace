@@ -4,6 +4,7 @@ O conjunto exportado é uma lista explícita de ficheiros. Não contém `.ssh`,
 `.gnupg`, keyrings, tokens GitHub, cookies/perfis de browsers, redes Wi-Fi,
 credenciais Proton, dados VS Code, notebooks, clipboard, notas DMS ou logs.
 Do estado DMS só se preservam wallpaper, modo visual e perfis de saída.
+O instalador conserva os restantes campos de estado já existentes no destino.
 O wallpaper é um asset do pacote `gnome-backgrounds`, não uma imagem pessoal.
 
 O perfil original inclui números de série/identificadores dos ecrãs e periféricos,
@@ -29,6 +30,11 @@ Repositórios RPM: Fedora, COPR `lionheartp/Hyprland`, `avengemedia/dms` (inclui
 `danklinux`), `wezfurlong/wezterm-nightly`, Terra (Yazi/fontes) e RPM Fusion Free
 (codecs de gravação). Opcionais: Brave, Proton e VS Code.
 As configurações mantêm `gpgcheck=1`; não se desativa a verificação de assinaturas.
+
+O repositório Tailscale também está incluído como opcional. O inventário em
+`system-reference/` contém apenas scripts/unidades de routing e uma referência
+de exclusão de pacotes, sem dados de rede privados. O manifesto de aparência
+partilhada contém oito valores GSettings, sem copiar a base dconf do utilizador.
 
 Referências de instalação:
 [DMS](https://danklinux.com/docs/dankmaterialshell/installation),

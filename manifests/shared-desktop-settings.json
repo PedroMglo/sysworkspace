@@ -1,0 +1,42 @@
+[
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "color-scheme",
+    "gvariant": "'prefer-dark'"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "gtk-theme",
+    "gvariant": "'adw-gtk3-dark'"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "icon-theme",
+    "gvariant": "'Papirus-Dark'"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "cursor-theme",
+    "gvariant": "'Adwaita'"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "cursor-size",
+    "gvariant": "24"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "font-name",
+    "gvariant": "'Adwaita Sans 11'"
+  },
+  {
+    "schema": "org.gnome.desktop.interface",
+    "key": "monospace-font-name",
+    "gvariant": "'Adwaita Mono 11'"
+  },
+  {
+    "schema": "org.gnome.desktop.wm.preferences",
+    "key": "button-layout",
+    "gvariant": "'appmenu:close'"
+  }
+]

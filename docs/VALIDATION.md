@@ -19,12 +19,18 @@ Validações do repositório:
 - Ambos os perfis instalados em HOME temporário passaram no `Hyprland
   --verify-config` real (`config ok`), com os caminhos já convertidos.
 - Scanner adicional de segredos antes de publicar.
+- Onze testes de restauração, incluindo ancestrais symlink, preservação do estado
+  DMS não gerido, JSON inválido e recusa de rollback quando o backup foi corrompido.
+- Receita Aquamarine completa compilada para `/tmp`, incluindo o scanner,
+  patch, edição ELF, remoção de RPATH e execução do binário com `--version`.
+  Hashes dos três binários/bibliotecas do sistema permaneceram iguais.
 
 Limites: estes testes não são uma reinstalação real de Fedora. Não foi formatado
 o computador, feito logout, substituída a sessão ativa ou instalado o manifesto
-de pacotes sobre um sistema limpo. A receita nova de compilação Aquamarine exige
-um ensaio integral com as dependências de build; o patch e a biblioteca anterior
-já tinham ensaios isolados, distintos desta receita.
+de pacotes sobre um sistema limpo. A compilação usou os headers/bibliotecas e
+patchelf locais já extraídos da reparação anterior, através de CMake/pkg-config
+e PATH. Fica por validar a instalação das dependências num Fedora limpo e o
+arranque gráfico do novo binário. O build de teste não foi ativado na sessão.
 
 Após restauração numa máquina real, verificar:
 

@@ -28,10 +28,19 @@ Se o Fedora novo tiver `ffmpeg-free` em conflito, o DNF poderá pedir uma troca
 de pacotes. Rever essa transação separadamente; o instalador não usa
 `--allowerasing` nem remove componentes GNOME automaticamente.
 
-`--optional` inclui Brave, VS Code, Proton, OpenLogi e aplicações associadas aos
+`--optional` inclui Brave, VS Code, Proton, Tailscale, OpenLogi e aplicações associadas aos
 atalhos/MIMEs. É recomendado para reproduzir o ambiente completo. Sem ele, essas
 ações e serviços podem não funcionar até se instalarem as aplicações.
 Não são importados logins, ligações VPN nem segredos das aplicações.
+
+As definições GTK partilhadas com GNOME e a integração de routing Proton/Tailscale
+estão inventariadas em [system-reference](../system-reference/README.md).
+Não são aplicadas pelos instaladores: configurá-las separadamente quando forem
+necessárias na máquina de destino. A transação opcional de pacotes exclui Proton
+no Terra, como na instalação original, para usar os pacotes do repositório Proton.
+Esta exclusão de uma transação não substitui a configuração persistente descrita
+no inventário. As dependências transitivas e de compilação são resolvidas pelo DNF;
+`--locked` fixa os pacotes de execução explicitamente inventariados.
 
 Os RPMs pequenos de wf-recorder e hyprland-guiutils estão preservados em `vendor/`.
 Passam a ser instalados pelo DNF, com resolução de dependências; os caminhos
@@ -57,6 +66,11 @@ são reescritos. Antes da primeira alteração, os originais são guardados em
 `~/.local/state/hyprland-setup/backups/repo-*/`; o ficheiro `transaction.json`
 regista conteúdo, permissões, links e ficheiros que não existiam. Falhas de escrita
 tentam repor imediatamente as alterações já aplicadas.
+
+O estado JSON do DMS é atualizado apenas nas chaves visuais e de monitores
+selecionadas pelo manifesto; outros campos existentes permanecem no destino e
+não são capturados para o Git. Um JSON inválido causa paragem antes das escritas.
+Links simbólicos em qualquer ancestral do diretório de destino são recusados.
 
 São restaurados apenas os links systemd do ambiente, sem `--now`. Não se inicia
 um segundo shell/painel durante a instalação. A supressão Blueman é limitada ao
@@ -90,6 +104,17 @@ força. Sem correspondência, avaliar se a versão nova já corrige o problema.
 O script recusa substituir um build local existente. Não modifica bibliotecas
 do sistema, não define `LD_LIBRARY_PATH` global e não reinicia o compositor.
 O ensaio físico após logout/login desta correção continua pendente.
+
+Para testar a compilação sem alterar o build selecionado pela sessão:
+
+```sh
+python3 scripts/build-aquamarine.py --apply --jobs 2 --output-dir /tmp/hyprland-build-test
+/tmp/hyprland-build-test/Hyprland --version
+```
+
+Usar um destino que ainda não exista. O comando não inicia uma sessão gráfica.
+Foi validado com as dependências locais já extraídas da reparação original;
+isso não constitui um ensaio de instalação desses pacotes num Fedora limpo.
 
 ## Rollback dos ficheiros
 

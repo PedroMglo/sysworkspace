@@ -22,6 +22,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply', action='store_true')
     p.add_argument('--jobs', type=int, default=2)
+    p.add_argument('--output-dir', type=Path, help='Build elsewhere for validation; the session launcher will not use it')
     a = p.parse_args()
     manifest = json.loads((ROOT / 'manifests/aquamarine.json').read_text())
     for name, checksum in manifest['original_sha256'].items():
@@ -32,13 +33,17 @@ def main():
     if sha(archive) != asset['sha256']:
         raise SystemExit('Source archive checksum mismatch')
     print('Exact system hashes match. Source archive verified.')
-    target = Path.home() / '.local/lib/hyprland-aquamarine-0.15.1'
+    default_target = Path.home() / '.local/lib/hyprland-aquamarine-0.15.1'
+    target = a.output_dir.absolute() if a.output_dir else default_target
     if not a.apply:
         print('Would build the patched source, patch a COPY of /usr/bin/Hyprland and install into', target)
         print('First install build dependencies: python3 scripts/packages.py --build-deps --locked --apply')
         return
     if a.jobs < 1:
         p.error('--jobs must be positive')
+    missing = [tool for tool in ('cmake', 'ninja', 'patch', 'patchelf') if not shutil.which(tool)]
+    if missing:
+        p.error('Missing build tools: ' + ', '.join(missing) + '; install --build-deps first')
     if target.exists():
         raise SystemExit('Target already exists; preserve/remove that local build deliberately before rebuilding: ' + str(target))
     cache = Path.home() / '.cache/fedora-hyprland'
@@ -80,7 +85,10 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(stage, target)
     print('Installed local guarded build:', target)
-    print('No running compositor changed. The existing launcher selects this build on the next login.')
+    if target == default_target:
+        print('No running compositor changed. The existing launcher selects this build on the next login.')
+    else:
+        print('Validation output only; the session launcher is unchanged and does not use this directory.')
 
 
 if __name__ == '__main__':
