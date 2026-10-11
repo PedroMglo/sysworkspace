@@ -51,6 +51,12 @@
       "capture": true
     },
     {
+      "target": ".config/hypr/conf/plugins.lua",
+      "source": "home/.config/hypr/conf/plugins.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/hypr/dms/binds.lua",
       "source": "home/.config/hypr/dms/binds.lua",
       "mode": "0o644",
@@ -297,6 +303,12 @@
       "capture": true
     },
     {
+      "target": ".config/systemd/user/wayland-wm@hyprland.desktop.service.d/20-hypr-plugins.conf",
+      "source": "home/.config/systemd/user/wayland-wm@hyprland.desktop.service.d/20-hypr-plugins.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/autostart/blueman.desktop",
       "source": "home/.config/autostart/blueman.desktop",
       "mode": "0o644",
@@ -492,6 +504,12 @@
       "capture": true
     },
     {
+      "target": ".local/bin/hypr-plugins-build",
+      "source": "home/.local/bin/hypr-plugins-build",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
       "target": ".local/share/applications/cockpit-local.desktop",
       "source": "home/.local/share/applications/cockpit-local.desktop",
       "mode": "0o644",
@@ -528,8 +546,8 @@
       "capture": true
     },
     {
-      "target": ".local/src/hypr-csd/hypr-csd.c",
-      "source": "home/.local/src/hypr-csd/hypr-csd.c",
+      "target": ".local/src/hypr-desktop/main.cpp",
+      "source": "home/.local/src/hypr-desktop/main.cpp",
       "mode": "0o644",
       "capture": true
     }

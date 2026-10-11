@@ -21,7 +21,8 @@ na tag `v1-ambiente-antigo`.
 | Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
 | Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `system/root/`, `manifests/system.json` |
 | Pacotes | repositórios, chaves, lista e versões capturadas | `packages/`, `manifests/packages.json` |
-| Extras | hypr-csd (botão fechar em apps GTK3), wallpapers | `home/.local/src/`, `assets/` |
+| Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |
+| Extras | wallpapers | `assets/` |
 
 ## Reconstruir num Fedora 44 acabado de instalar
 
@@ -36,7 +37,7 @@ python3 scripts/packages.py --optional --apply      # repos + pacotes
 
 python3 scripts/manage.py plan  --profile original  # ou --profile portable
 python3 scripts/manage.py apply --profile original  # HOME, com backup
-scripts/post-install.sh                             # hypr-csd, wallpapers
+scripts/post-install.sh                             # plugins Hyprland, wallpapers
 
 python3 scripts/system.py plan                      # /etc
 python3 scripts/system.py apply                     # um sudo, com backup

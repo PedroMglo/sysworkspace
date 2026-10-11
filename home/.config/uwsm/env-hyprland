@@ -13,12 +13,9 @@ export XDG_MENU_PREFIX=gnome-
 export GSK_RENDERER=gl
 export GDK_DISABLE=vulkan
 
-# GTK3: o Hyprland anuncia decorações do servidor mas não desenha barras, por isso
-# janelas GTK3 sem barra própria ficavam sem botão de fechar. O módulo hypr-csd
-# (~/.local/src/hypr-csd) acrescenta-lhes uma barra GTK nativa com o X.
-# Fica em GTK_PATH/3.0.0 para que apps GTK2 o ignorem.
-export GTK_PATH="$HOME/.local/lib/gtk"
-export GTK_MODULES=hypr-csd
+# Barras de título: o Hyprland força decorações do servidor e não as desenha. O plugin
+# hyprbars desenha-as (com minimizar/maximizar/fechar) em todas as janelas sem barra própria,
+# incluindo GTK3 sem headerbar — ver ~/.config/hypr/conf/plugins.lua.
 
 # Qt: qt6ct com as cores dinâmicas do DMS (DankMatugen), estilo Breeze e ícones Papirus.
 export QT_QPA_PLATFORMTHEME=qt6ct

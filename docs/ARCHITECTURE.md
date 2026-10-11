@@ -38,8 +38,23 @@ arrastar janelas entre workspaces, roda do rato, criar workspace novo.
 
 ## Integrações
 
-- **hypr-csd**: módulo GTK3 (`~/.local/src/hypr-csd`) que adiciona o botão fechar
-  às apps sem decorações; compilado por `post-install.sh`.
+- **Barras de título / minimizar**: o Hyprland força decorações do servidor
+  (SSD) mas não as desenha, por isso apps Qt (KeePassXC), WezTerm e GTK3 ficavam
+  sem barra (sem minimizar nem arrastar). Dois plugins resolvem isto:
+  - `hyprbars` (oficial, `hyprwm/hyprland-plugins` no commit fixado pelo
+    `hyprpm.toml` para a versão instalada): barra com título e botões
+    minimizar/maximizar/fechar, cores do DMS, duplo clique maximiza.
+  - `hypr-desktop` (`~/.local/src/hypr-desktop/main.cpp`): pedidos de
+    minimizar das apps → `special:minimized` (volta com urgência/ativação);
+    marca com a tag `csd` as janelas que desenham a própria barra (GTK4,
+    Chromium…) para o `hyprbars:no_bar` evitar barras duplas.
+  - `hypr-plugins-build` compila ambos para `~/.local/lib/hyprland/`; corre
+    como `ExecStartPre` da sessão (drop-in `20-hypr-plugins.conf`) e só
+    recompila quando o Hyprland/devel/gcc ou a fonte mudam.
+  - `conf/plugins.lua` declara `hl.plugin.load()` **sempre** que o `.so`
+    existe: a lista é declarativa e reavaliada a cada reload; declarar
+    condicionalmente ("se ainda não estiver carregado") cria um ciclo
+    carregar/descarregar que rebenta o Hyprland (→ safe mode).
 - **Proton VPN**: `protonvpn-app-session` arranca a app no tray só após rede e
   portal; o kill switch avançado convive com Tailscale via
   `proton-tailscale-routing` (regras `ip rule` antes da tabela da Proton).

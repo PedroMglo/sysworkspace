@@ -12,23 +12,15 @@ config.default_prog = { '/bin/zsh', '-l' }
 ---------------------------------------------------------------------------
 -- JANELA / DECORAÇÕES
 --
--- Barra integrada:
---   - podes arrastar a janela com o rato pela tab bar
---   - minimizar / maximizar / fechar
---   - resize normal pelas bordas/cantos
+-- Barra de título desenhada pelo Hyprland (plugin hyprbars, ver ~/.config/hypr/conf/plugins.lua):
+--   - arrastar a janela pela barra; duplo clique maximiza
+--   - botões minimizar / maximizar / fechar, título e cores do tema DMS
+--   - resize normal pelas bordas/cantos; SUPER + botão esquerdo também move
+-- 'TITLE|RESIZE' (o valor por omissão) pede decorações ao servidor. Não usar
+-- 'INTEGRATED_BUTTONS': no Wayland o WezTerm não arrasta a janela pela tab bar.
 ---------------------------------------------------------------------------
 
-config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
-
-config.integrated_title_button_style = 'Gnome'
-config.integrated_title_button_alignment = 'Right'
-config.integrated_title_button_color = 'Auto'
-
-config.integrated_title_buttons = {
-  'Hide',
-  'Maximize',
-  'Close',
-}
+config.window_decorations = 'TITLE|RESIZE'
 
 ---------------------------------------------------------------------------
 -- FONT
@@ -109,10 +101,11 @@ config.hide_mouse_cursor_when_typing = true
 
 config.enable_tab_bar = true
 
--- Mantemos sempre a barra visível porque é também a nossa title bar.
-config.hide_tab_bar_if_only_one_tab = false
+-- A barra de título é separada; com uma só tab escondemos a tab bar (uma barra, não duas).
+-- Nova tab: CTRL + SHIFT + T (a tab bar reaparece logo).
+config.hide_tab_bar_if_only_one_tab = true
 
--- Retro tab bar funciona muito bem com os botões Gnome integrados.
+-- Retro tab bar: compacta e coerente com o tema.
 config.use_fancy_tab_bar = false
 
 config.tab_bar_at_bottom = false
@@ -796,6 +789,10 @@ if (os.getenv('XDG_CURRENT_DESKTOP') or ''):find('Hyprland', 1, true) then
     config.color_scheme = nil
     config.window_frame.active_titlebar_bg = bg
     config.window_frame.inactive_titlebar_bg = bg
+    config.window_frame.active_titlebar_fg = fg
+    config.window_frame.inactive_titlebar_fg = muted
+    config.window_frame.active_titlebar_border_bottom = bg
+    config.window_frame.inactive_titlebar_border_bottom = bg
     config.command_palette_bg_color = accent_bg
     config.command_palette_fg_color = fg
     config.char_select_bg_color = accent_bg

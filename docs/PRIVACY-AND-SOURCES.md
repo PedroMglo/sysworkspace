@@ -23,7 +23,9 @@ Antes de publicação pública, sanitizar também o histórico Git, não só a �
 
 As licenças originais dos terceiros mantêm-se. Este snapshot privado não concede
 uma nova licença geral sobre esses projetos ou sobre o código pessoal.
-Os binários GPU/Hyprland não estão no Git; o hypr-csd é compilado localmente.
+Os binários GPU/Hyprland não estão no Git; os plugins `hypr-desktop` (código próprio) e
+`hyprbars` ([hyprwm/hyprland-plugins](https://github.com/hyprwm/hyprland-plugins), BSD-3-Clause,
+obtido no commit fixado pelo upstream) são compilados localmente.
 
 Repositórios RPM: Fedora, COPR `lionheartp/Hyprland`, `avengemedia/dms`,
 `avengemedia/danklinux` (greeter), `wezfurlong/wezterm-nightly`, Terra (Yazi/fontes) e RPM Fusion Free

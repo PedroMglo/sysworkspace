@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Compila os plugins do Hyprland para ~/.local/lib/hyprland/ (carregados por conf/plugins.lua):
+#   - hypr-desktop: código local (~/.local/src/hypr-desktop) — minimizar + tag "csd".
+#   - hyprbars:     hyprwm/hyprland-plugins, no commit que o hyprpm.toml do upstream fixa
+#                   para o commit exato do Hyprland instalado.
+# Corre antes de cada sessão (drop-in do UWSM). Só recompila quando o Hyprland, os headers
+# ou as fontes mudam (stamp); senão termina logo. Uso: hypr-plugins-build [--force]
+# Se um build falhar, o .so antigo é apagado: nunca se carrega um plugin de outra versão.
+set -uo pipefail
+
+OUT="$HOME/.local/lib/hyprland"
+SRC_DESKTOP="$HOME/.local/src/hypr-desktop/main.cpp"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-plugins/hyprland-plugins"
+UPSTREAM="https://github.com/hyprwm/hyprland-plugins"
+FORCE=0; [[ "${1:-}" == "--force" ]] && FORCE=1
+mkdir -p "$OUT"
+
+log() { echo "hypr-plugins-build: $*" >&2; }
+
+if ! rpm -q hyprland-devel gcc-c++ >/dev/null 2>&1; then
+    log "faltam hyprland-devel e/ou gcc-c++"; rm -f "$OUT"/libhypr-desktop.so "$OUT"/hyprbars.so; exit 1
+fi
+if [[ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' hyprland)" != "$(rpm -q --qf '%{VERSION}-%{RELEASE}' hyprland-devel)" ]]; then
+    log "hyprland e hyprland-devel com versões diferentes"; rm -f "$OUT"/libhypr-desktop.so "$OUT"/hyprbars.so; exit 1
+fi
+
+BASE="$(rpm -q hyprland hyprland-devel gcc-c++ | tr '\n' ' ')"
+HL_COMMIT="$(Hyprland --version 2>/dev/null | sed -n 's/.* at commit \([0-9a-f]\{40\}\).*/\1/p' | head -1)"
+CXXFLAGS=(-O2 -shared -fPIC -std=c++2b --no-gnu-unique)
+PKGS="pixman-1 libdrm hyprland libinput libudev wayland-server xkbcommon"
+
+# ---- hypr-desktop
+stamp="$BASE $(sha256sum "$SRC_DESKTOP" | cut -d' ' -f1)"
+if [[ $FORCE == 1 || "$(cat "$OUT/libhypr-desktop.so.stamp" 2>/dev/null)" != "$stamp" ]]; then
+    log "a compilar hypr-desktop"
+    # shellcheck disable=SC2046
+    if g++ "${CXXFLAGS[@]}" $(pkg-config --cflags $PKGS) "$SRC_DESKTOP" -o "$OUT/libhypr-desktop.so.new"; then
+        mv -f "$OUT/libhypr-desktop.so.new" "$OUT/libhypr-desktop.so"; echo "$stamp" > "$OUT/libhypr-desktop.so.stamp"
+    else
+        log "falhou hypr-desktop"; rm -f "$OUT/libhypr-desktop.so"*
+    fi
+fi
+
+# ---- hyprbars (commit fixado pelo upstream para este Hyprland)
+pin_for() { # hyprpm.toml: ["<commit hyprland>", "<commit plugins>"]
+    git -C "$CACHE" show origin/main:hyprpm.toml 2>/dev/null |
+        sed -n "s/.*\[\"$1\", *\"\([0-9a-f]\{40\}\)\"\].*/\1/p" | head -1
+}
+PIN=""
+if [[ -n "$HL_COMMIT" && -d "$CACHE/.git" ]]; then PIN="$(pin_for "$HL_COMMIT")"; fi
+stamp_bars="$BASE $PIN"
+if [[ $FORCE == 1 || -z "$PIN" || "$(cat "$OUT/hyprbars.so.stamp" 2>/dev/null)" != "$stamp_bars" ]]; then
+    # Só aqui se usa a rede (atualização do Hyprland ou primeira instalação).
+    if [[ -d "$CACHE/.git" ]]; then timeout 60 git -C "$CACHE" fetch -q origin main 2>/dev/null
+    else mkdir -p "$(dirname "$CACHE")"; timeout 120 git clone -q "$UPSTREAM" "$CACHE" 2>/dev/null; fi
+    PIN="$( [[ -n "$HL_COMMIT" ]] && pin_for "$HL_COMMIT")"
+    stamp_bars="$BASE $PIN"
+    if [[ -z "$PIN" ]]; then
+        log "sem commit do hyprland-plugins para o Hyprland $HL_COMMIT (sem rede ou versão nova demais)"
+        [[ "$(cat "$OUT/hyprbars.so.stamp" 2>/dev/null)" == "$BASE "* ]] || rm -f "$OUT/hyprbars.so"*
+    elif [[ $FORCE == 1 || "$(cat "$OUT/hyprbars.so.stamp" 2>/dev/null)" != "$stamp_bars" ]]; then
+        log "a compilar hyprbars @ ${PIN:0:7}"
+        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+        git -C "$CACHE" archive "$PIN" hyprbars | tar -x -C "$tmp"
+        # shellcheck disable=SC2046
+        if (cd "$tmp/hyprbars" && g++ "${CXXFLAGS[@]}" -w $(pkg-config --cflags $PKGS) main.cpp barDeco.cpp BarPassElement.cpp -o "$OUT/hyprbars.so.new"); then
+            mv -f "$OUT/hyprbars.so.new" "$OUT/hyprbars.so"; echo "$stamp_bars" > "$OUT/hyprbars.so.stamp"
+        else
+            log "falhou hyprbars"; rm -f "$OUT/hyprbars.so"*
+        fi
+    fi
+fi
+exit 0

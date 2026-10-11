@@ -1,7 +1,7 @@
 {
   "fedora": 44,
   "architecture": "x86_64",
-  "captured": "2026-10-11",
+  "captured": "2026-10-12",
   "core": [
     "hyprland",
     "hyprland-uwsm",
@@ -92,7 +92,8 @@
     "wf-recorder",
     "hyprland-guiutils",
     "hyprpicker",
-    "gcc",
+    "hyprland-devel",
+    "gcc-c++",
     "cockpit",
     "cockpit-selinux",
     "cockpit-files",
@@ -564,7 +565,12 @@
       "group": "core"
     },
     {
-      "name": "gcc",
+      "name": "hyprland-devel",
+      "evra": "0:0.56.2-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gcc-c++",
       "evra": "0:16.2.1-2.fc44.x86_64",
       "group": "core"
     },

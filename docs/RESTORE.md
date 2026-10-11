@@ -35,7 +35,7 @@ scripts/post-install.sh
 Antes da primeira escrita os originais vão para
 `~/.local/state/hyprland-setup/backups/repo-*/` (`transaction.json` regista tudo).
 Do `session.json` do DMS só se gerem wallpaper, modo claro/escuro e luz noturna.
-São criados os links systemd (sem `--now`). `post-install.sh` compila o hypr-csd,
+São criados os links systemd (sem `--now`). `post-install.sh` compila os plugins Hyprland (hypr-desktop + hyprbars, precisa de rede),
 copia os wallpapers para `~/Pictures/Wallpapers` sem sobrescrever e cria
 `~/Documents/Rede`.
 

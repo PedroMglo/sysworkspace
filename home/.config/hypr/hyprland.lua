@@ -1,6 +1,6 @@
 -- Hyprland 0.56 (Lua) · Fedora 44 · sessão uwsm · frontend DankMaterialShell
 --
---   conf/  configuração própria (editar aqui)
+--   conf/  configuração própria (editar aqui; conf/plugins.lua carrega hypr-desktop e hyprbars)
 --   dms/   gerado pelo DMS (cores, gaps, cursor, atalhos e regras feitos na UI)
 --
 -- Variáveis de ambiente da sessão: ~/.config/uwsm/env-hyprland
@@ -12,6 +12,7 @@ require("conf.look")
 require("conf.workspaces")
 require("conf.rules")
 require("conf.binds")
+require("conf.plugins")
 
 -- DankMaterialShell: carregado no fim para que as definições feitas na UI prevaleçam.
 require("dms.colors")

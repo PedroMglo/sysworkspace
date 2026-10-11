@@ -39,8 +39,14 @@ json.dump(m, open('manifests/packages.json', 'w'), indent=2, ensure_ascii=False)
 PY
 ```
 
+Plugins: depois de atualizar o Hyprland são recompilados automaticamente no
+próximo login (`hypr-plugins-build`, `ExecStartPre`). Forçar à mão com
+`~/.local/bin/hypr-plugins-build --force` e `hyprctl plugin list`. O hyprbars só
+compila quando o `hyprpm.toml` do upstream já tem pin para o commit novo do
+Hyprland; até lá a sessão funciona sem barras (o `.so` antigo é apagado, não há crash).
+
 Depois de atualizar Hyprland/DMS/Quickshell validar: `hyprctl configerrors`,
-overview (`Super+Tab`), Alt+Tab, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
+overview (`Super+Tab`), Alt+Tab, barras de título/minimizar, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
 
 ## Voltar a uma versão anterior
 
