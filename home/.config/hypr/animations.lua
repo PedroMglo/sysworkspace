@@ -1,8 +1,0 @@
-hl.config({ animations = { enabled = true } })
-hl.curve("productive", { type = "bezier", points = { {0.2, 0.8}, {0.2, 1} } })
-hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "productive" })
-hl.animation({ leaf = "windows", enabled = true, speed = 2.2, bezier = "productive", style = "popin 96%" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "productive", style = "slide" })
-hl.animation({ leaf = "fade", enabled = true, speed = 1.5, bezier = "productive" })
-hl.animation({ leaf = "layers", enabled = true, speed = 1.5, bezier = "productive", style = "fade" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.7, bezier = "productive", style = "fade" })

@@ -774,12 +774,38 @@ wezterm.on('update-right-status', function(window, pane)
   )
 end)
 
--- Hyprland palette only: GNOME keeps the existing appearance and behavior.
+-- Hyprland: cores dinâmicas do DMS (geradas a partir do papel de parede).
+-- O WezTerm recarrega sozinho quando o DMS regenera o tema. No GNOME fica como estava.
 if (os.getenv('XDG_CURRENT_DESKTOP') or ''):find('Hyprland', 1, true) then
-  config.colors = dofile(os.getenv('HOME') .. '/.config/hypr/theme/wezterm.lua')
-  config.window_background_opacity = 1.0
-  config.window_padding = { left = 12, right = 12, top = 12, bottom = 12 }
-  config.window_frame.active_titlebar_bg = '#1d242e'
-  config.window_frame.inactive_titlebar_bg = '#151a21'
+  local dank = os.getenv('HOME') .. '/.config/wezterm/colors/dank-theme.toml'
+  local ok, colors = pcall(wezterm.color.load_scheme, dank)
+  if ok and colors then
+    wezterm.add_to_config_reload_watch_list(dank)
+    local bg, fg = colors.background, colors.foreground
+    local accent, accent_bg = colors.cursor_bg, colors.selection_bg
+    local muted = wezterm.color.parse(fg):darken(0.35)
+    colors.tab_bar = {
+      background = bg,
+      active_tab = { bg_color = accent_bg, fg_color = fg, intensity = 'Bold' },
+      inactive_tab = { bg_color = bg, fg_color = muted },
+      inactive_tab_hover = { bg_color = wezterm.color.parse(bg):lighten(0.06), fg_color = fg },
+      new_tab = { bg_color = bg, fg_color = muted },
+      new_tab_hover = { bg_color = accent_bg, fg_color = fg },
+    }
+    config.colors = colors
+    config.color_scheme = nil
+    config.window_frame.active_titlebar_bg = bg
+    config.window_frame.inactive_titlebar_bg = bg
+    config.command_palette_bg_color = accent_bg
+    config.command_palette_fg_color = fg
+    config.char_select_bg_color = accent_bg
+    config.char_select_fg_color = fg
+    config.inactive_pane_hsb = { saturation = 0.9, brightness = 0.75 }
+    config.visual_bell = { fade_in_duration_ms = 60, fade_out_duration_ms = 120 }
+    config.colors.visual_bell = accent_bg
+    config.colors.split = accent
+  end
+  config.window_background_opacity = 0.94
+  config.window_padding = { left = 12, right = 12, top = 10, bottom = 10 }
 end
 return config

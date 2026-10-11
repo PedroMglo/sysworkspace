@@ -1,0 +1,27 @@
+#!/usr/bin/bash
+# Exporta para /run/netmap (leitura para utilizadores) o estado de rede que
+# exige root: nftables, firewalld completo, WireGuard (sem chaves privadas)
+# e portas à escuta com o processo. Usado pelo comando "rede".
+set -u
+umask 022
+out=/run/netmap
+tmp=$(mktemp -d /run/netmap.XXXXXX)
+/usr/sbin/nft list ruleset           > "$tmp/nft.txt"        2>&1
+/usr/sbin/nft list tables            > "$tmp/nft-tables.txt" 2>&1
+/usr/bin/wg show all                 > "$tmp/wg.txt"         2>&1
+/usr/sbin/ss -H -ltnup               > "$tmp/ss.txt"         2>&1
+{
+  echo "default-zone: $(/usr/bin/firewall-cmd --get-default-zone)"
+  /usr/bin/firewall-cmd --get-active-zones
+  echo
+  for z in $(/usr/bin/firewall-cmd --get-active-zones | grep -v '^\s' | awk '{print $1}'); do
+    /usr/bin/firewall-cmd --zone="$z" --list-all; echo
+  done
+  /usr/bin/firewall-cmd --list-all-policies
+  echo
+  echo "direct:"; /usr/bin/firewall-cmd --direct --get-all-rules
+} > "$tmp/firewalld.txt" 2>&1
+date -Is > "$tmp/timestamp"
+chmod 0755 "$tmp"; chmod 0644 "$tmp"/*
+rm -rf "$out.old"; [ -d "$out" ] && mv "$out" "$out.old"
+mv "$tmp" "$out"; rm -rf "$out.old"

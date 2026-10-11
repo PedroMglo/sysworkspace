@@ -17,7 +17,6 @@ def main():
     p.add_argument('--apply', action='store_true')
     p.add_argument('--locked', action='store_true', help='Require the captured package versions; fail if unavailable')
     p.add_argument('--optional', action='store_true', help='Also install work apps, Proton and OpenLogi (no account data)')
-    p.add_argument('--build-deps', action='store_true', help='Include Aquamarine build dependencies')
     a = p.parse_args()
     manifest = json.loads((ROOT / 'manifests/packages.json').read_text())
     if a.apply:
@@ -28,8 +27,6 @@ def main():
     versions = {v['name']: v['evra'] for v in manifest['installed'] if v['evra'].endswith(('.x86_64', '.noarch'))}
     specs = [name + '-' + versions[name] if a.locked and name in versions else name
              for name in names if name != 'openlogi']
-    if a.build_deps:
-        specs += manifest['build']
     repos = sorted((ROOT / 'packages/repos').glob('*.repo'))
     if a.optional:
         repos += sorted((ROOT / 'packages/optional-repos').glob('*.repo'))

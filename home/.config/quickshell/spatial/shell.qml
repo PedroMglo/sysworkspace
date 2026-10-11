@@ -1,146 +1,310 @@
 //@ pragma IconTheme Papirus-Dark
+//@ pragma Env QS_NO_RELOAD_POPUP=1
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import Quickshell.Wayland
 
+// Vista geral 3D dos workspaces (estilo GNOME + coverflow).
+// Abre com SUPER+Tab ou 3 dedos para cima; um painel por ecrã, cada um com os seus workspaces.
 ShellRoot {
-    id:root
-    property bool opened:false
-    property string screenName:""
-    property int selectedId:1
-    property string selectedAddress:""
-    property string lastAction:"loaded"
-    property string message:""
-    property var dragLayer:null
-    property var dragItem:null
-    property var actionQueue:[]
-    property string actionError:""
-    DesktopStyle { id: style }
-    readonly property var desktopStyle: style
-    readonly property var colors: style.colors
-    property real reveal: opened ? 1 : 0
-    Behavior on reveal { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    readonly property var spaces:Hyprland.workspaces.values.filter(w=>w.id>0).sort((a,b)=>a.id-b.id)
-    readonly property int selectedIndex:Math.max(0,spaces.findIndex(w=>w.id===selectedId))
-    readonly property var selectedSpace:spaces[selectedIndex] || null
-    readonly property var selectedWindow:Hyprland.toplevels.values.find(w=>addressOf(w)===selectedAddress) || null
-    readonly property var minimized:Hyprland.toplevels.values.filter(w=>w.workspace && w.workspace.name==="special:minimized")
-    property var lastWheel:({x:0,y:0})
-    property real lastScroll:0
-    property real scrollAmount:0
-    function addressOf(w) {return w ? "0x"+w.address.replace(/^0x/,"") : "";}
-    function iconFor(w) {
-        const entry=DesktopEntries.heuristicLookup(w && w.wayland?w.wayland.appId:"");
-        return Quickshell.iconPath(entry?entry.icon:"application-x-executable");
+    id: root
+
+    property bool opened: false
+    property bool mapped: false
+    property bool armed: false
+    property real progress: 0
+    property string pendingWindow: ""
+    property string lastAction: "loaded"
+    property var views: []
+    property real rounding: 10
+    // Canto superior esquerdo abre a vista (como no GNOME). Pôr false para desligar.
+    property bool hotCorner: true
+    property real borderSize: 2
+
+    readonly property var theme: themeItem
+    readonly property var minimized: Hyprland.toplevels.values.filter(t => t.workspace && t.workspace.name === "special:minimized")
+
+    Theme { id: themeItem }
+
+    NumberAnimation {
+        id: anim
+        target: root
+        property: "progress"
+        onFinished: root.settle()
     }
-    function setMessage(text) {message=text;messageTimer.restart();}
-    Timer {id:messageTimer;interval:3500;onTriggered:root.message=""}
-    function close(reason) {cancelDrag();lastAction=reason||"close";opened=false;}
-    function toggle() {
-        if(opened){close("toggle");return;}
-        Hyprland.refreshMonitors();Hyprland.refreshWorkspaces();Hyprland.refreshToplevels();
-        screenName=Hyprland.focusedMonitor?Hyprland.focusedMonitor.name:Quickshell.screens[0].name;
-        selectedId=Hyprland.focusedWorkspace?Hyprland.focusedWorkspace.id:(spaces[0]?spaces[0].id:1);
-        selectedAddress="";message="";lastAction="opened";opened=true;
+
+    // Só arranca a animação quando as pré-visualizações do workspace atual têm imagem,
+    // para o zoom começar exatamente igual ao ecrã real.
+    Timer { id: armTimeout; interval: 160; onTriggered: root.arm() }
+    Timer {
+        interval: 8; repeat: true
+        running: root.opened && root.mapped && !root.armed
+        onTriggered: if (root.views.every(v => v.readyNow())) root.arm()
     }
-    function selectWorkspace(id) {selectedId=id;selectedAddress="";lastAction="selected-workspace";}
-    function step(direction) {
-        if(!spaces.length)return;
-        const i=(selectedIndex+direction+spaces.length)%spaces.length;
-        selectWorkspace(spaces[i].id);
-    }
-    function wheel(event) {
-        const now=Date.now();
-        if(now-lastScroll>400)scrollAmount=0;
-        lastWheel={x:event.angleDelta.x,y:event.angleDelta.y};
-        const delta=-event.angleDelta.x || -event.angleDelta.y;
-        scrollAmount+=delta;
-        if(Math.abs(scrollAmount)>=60 && now-lastScroll>160) {
-            step(scrollAmount>0?1:-1);scrollAmount=0;lastScroll=now;
-        }
-        event.accepted=true;
-    }
-    property string pendingFocus:""
-    Timer {id:enterDelay;interval:180;onTriggered:{Hyprland.dispatch(root.pendingFocus);root.pendingFocus="";}}
-    function enterWorkspace(id) {pendingFocus="hl.dsp.focus({workspace="+id+"})";close("enter-workspace");enterDelay.restart();}
-    function enterWindow(address) {pendingFocus="hl.dsp.focus({window="+JSON.stringify("address:"+address)+"})";close("enter-window");enterDelay.restart();}
-    function manageWindow(address) {
-        close("manage-window");
-        Quickshell.execDetached([Quickshell.env("HOME")+"/bin/hypr-ux","window",address]);
-    }
-    function enqueue(command) {const q=actionQueue.slice();q.push(command);actionQueue=q;runNext();}
-    function runNext() {
-        if(actionProcess.running || !actionQueue.length)return;
-        const q=actionQueue.slice();actionProcess.command=q.shift();actionQueue=q;actionError="";actionProcess.running=true;
-    }
+    Timer { id: refreshDebounce; interval: 80; onTriggered: Hyprland.refreshToplevels() }
+
+    // Arredondamento e borda reais do Hyprland (o DMS pode alterá-los).
     Process {
-        id:actionProcess
-        stdout:StdioCollector {id:actionOutput}
-        stderr:StdioCollector {onStreamFinished:root.actionError=text.trim();}
-        onExited:(code,status)=>{
-            if(code!==0)root.setMessage(root.actionError||"Não foi possível concluir a ação.");
-            if(code===0 && actionProcess.command[0].endsWith("hypr-workspaces") && actionProcess.command[1]==="create")root.selectedId=Number(actionOutput.text.trim());
-            refreshDelay.restart();Qt.callLater(()=>root.runNext());
-        }
-    }
-    Timer {id:refreshDelay;interval:160;onTriggered:{Hyprland.refreshWorkspaces();Hyprland.refreshToplevels();}}
-    function minimizeWindow(address) {
-        enqueue([Quickshell.env("HOME")+"/bin/hypr-window-state","minimize",address]);
-        selectedAddress="";lastAction="minimize";setMessage("Janela minimizada · disponível na barra inferior.");
-    }
-    function restoreWindow(address) {
-        const cmd=[Quickshell.env("HOME")+"/bin/hypr-window-state","restore",address];
-        if(opened)cmd.push(String(selectedSpace.id),"--no-focus");
-        enqueue(cmd);lastAction="restore";
-    }
-    function moveWindow(address,id) {
-        enqueue([Quickshell.env("HOME")+"/bin/hypr-window-state","move",address,String(id)]);
-        selectedAddress="";lastAction="move";setMessage("Janela enviada para o workspace "+id+".");
-    }
-    function manageWorkspace(action,id) {
-        const cmd=[Quickshell.env("HOME")+"/bin/hypr-workspaces",action];
-        if(id!==undefined)cmd.push(String(id));
-        enqueue(cmd);lastAction="workspace-"+action;
-    }
-    function launch(entry) {
-        if(selectedSpace)Hyprland.dispatch("hl.dsp.focus({workspace="+selectedSpace.id+"})");
-        const command=entry.runInTerminal?["wezterm","start","--always-new-process","--"].concat(entry.command):entry.command;
-        close("launch");
-        Quickshell.execDetached({command:[Quickshell.env("HOME")+"/bin/hypr-launch"].concat(command),workingDirectory:entry.workingDirectory||Quickshell.env("HOME")});
-    }
-    function beginDrag(address,title,icon,x,y) {
-        if(!dragItem)return;
-        dragItem.address=address;dragItem.title=title;dragItem.icon=icon;dragItem.x=x-90;dragItem.y=y-24;dragItem.dragging=true;
-    }
-    function updateDrag(x,y){if(dragItem){dragItem.x=x-90;dragItem.y=y-24;}}
-    function endDrag(){if(dragItem){dragItem.Drag.drop();dragItem.dragging=false;}}
-    function cancelDrag(){if(dragItem){dragItem.Drag.cancel();dragItem.dragging=false;}}
-    Connections {
-        target:Hyprland
-        function onRawEvent(event) {
-            if(event.name==="minimize") {
-                const parts=event.data.split(",");
-                if(parts[1]==="1")root.minimizeWindow("0x"+parts[0].replace(/^0x/,""));
+        id: decoProc
+        running: true
+        command: ["sh", "-c", "hyprctl -j getoption decoration:rounding; hyprctl -j getoption general:border_size"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const vals = text.split(/\n(?=\{)/).map(s => { try { return JSON.parse(s).int; } catch (e) { return undefined; } });
+                if (vals[0] !== undefined) root.rounding = vals[0];
+                if (vals[1] !== undefined) root.borderSize = vals[1];
             }
         }
     }
-    IpcHandler {
-        target:"overview"
-        function toggle():void{root.toggle();}
-        function close():void{root.close("ipc");}
-        function visible():bool{return root.opened;}
-        function lastAction():string{return root.lastAction;}
-        function next():void{if(!root.opened)root.toggle();root.step(1);}
-        function previous():void{if(!root.opened)root.toggle();root.step(-1);}
-        function restoreLast():void{if(root.minimized.length)root.restoreWindow(root.addressOf(root.minimized[root.minimized.length-1]));}
-        function state():string{return JSON.stringify({opened:root.opened,selected:root.selectedSpace?root.selectedSpace.id:0,selectedAddress:root.selectedAddress,minimized:root.minimized.map(w=>root.addressOf(w)),action:root.lastAction,wheel:root.lastWheel});}
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded") decoProc.running = true;
+            switch (event.name) {
+            case "openwindow": case "closewindow": case "movewindowv2": case "changefloatingmode":
+            case "fullscreen": case "workspacev2": case "moveworkspacev2": case "pin":
+            case "activewindowv2":
+                refreshDebounce.restart();
+            }
+        }
     }
-    LazyLoader {
-        active: root.opened || root.reveal > 0
-        OverviewView { controller: root }
+
+    function open() {
+        if (opened) return;
+        Hyprland.refreshMonitors();
+        Hyprland.refreshWorkspaces();
+        Hyprland.refreshToplevels();
+        anim.stop();
+        progress = 0;
+        armed = false;
+        pendingWindow = "";
+        lastAction = "open";
+        opened = true;
+        mapped = true;
+        armTimeout.restart();
+    }
+    function arm() {
+        if (!opened || armed) return;
+        armed = true;
+        armTimeout.stop();
+        animate(1, 400, Easing.OutQuart);
+    }
+    function close() {
+        if (!opened) return;
+        opened = false;
+        lastAction = "close";
+        if (!armed) { progress = 0; settle(); return; }
+        animate(0, Math.max(180, 360 * progress), Easing.InOutCubic);
+    }
+    function animate(to, ms, curve) {
+        anim.stop();
+        anim.from = progress;
+        anim.to = to;
+        anim.duration = ms;
+        anim.easing.type = curve;
+        anim.start();
+    }
+    function settle() {
+        if (opened || progress > 0.001) return;
+        mapped = false;
+        armed = false;
+        if (pendingWindow) { focusWindow(pendingWindow); pendingWindow = ""; }
+    }
+    function toggle() { opened ? close() : open(); }
+
+    // ── Hyprland (config em Lua: os dispatchers são expressões hl.dsp.*) ─────────
+    function q(v) { return JSON.stringify(String(v)); }
+    function wsArg(ws) { return typeof ws === "number" ? String(ws) : q(ws); }
+    function addr(t) { return "0x" + String(t.address).replace(/^0x/, ""); }
+    function dispatch(expr) { Hyprland.dispatch(expr); }
+    function focusWorkspace(ws) { dispatch(`hl.dsp.focus({ workspace = ${wsArg(ws)} })`); }
+    function focusMonitor(name) { dispatch(`hl.dsp.focus({ monitor = ${q(name)} })`); }
+    function focusWindow(a) { dispatch(`hl.dsp.focus({ window = ${q("address:" + a)} })`); }
+    function closeWindow(a) { dispatch(`hl.dsp.window.close({ window = ${q("address:" + a)} })`); refreshDebounce.restart(); }
+    function moveWindow(a, ws) {
+        dispatch(`hl.dsp.window.move({ workspace = ${wsArg(ws)}, follow = false, window = ${q("address:" + a)} })`);
+        refreshDebounce.restart();
+    }
+    function toggleFloat(a) {
+        dispatch(`hl.dsp.window.float({ action = "toggle", window = ${q("address:" + a)} })`);
+        refreshDebounce.restart();
+    }
+    // Workspaces fixos (conf/workspaces.lua): o Lua do Hyprland escolhe o número e guarda-os.
+    Component {
+        id: luaCallComp
+        Process {
+            id: lp
+            property var done: null
+            running: true
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    if (lp.done) lp.done(text.trim());
+                    lp.destroy();
+                }
+            }
+        }
+    }
+    function lua(code, done) {
+        luaCallComp.createObject(root, { command: ["hyprctl", "repl", code], done: done || null });
+    }
+    function addWorkspace(monitor, done) {
+        lua(`return spatial.add(${q(monitor)})`, out => {
+            const id = parseInt(out);
+            Hyprland.refreshWorkspaces();
+            if (id > 0 && done) done(id);
+        });
+    }
+    function removeWorkspace(id) {
+        lua(`return spatial.remove(${Number(id)})`, () => {
+            Hyprland.refreshWorkspaces();
+            refreshDebounce.restart();
+        });
+    }
+    function newWorkspace(monitor) { addWorkspace(monitor, id => focusWorkspace(id)); }
+    function moveToNewWorkspace(a, monitor) { addWorkspace(monitor, id => moveWindow(a, id)); }
+    function enterWindow(a) { focusWindow(a); pendingWindow = a; close(); }
+    function search(text) {
+        close();
+        Quickshell.execDetached(text ? ["dms", "ipc", "call", "spotlight", "openQuery", text]
+                                     : ["dms", "ipc", "call", "spotlight", "open"]);
+    }
+    function iconFor(t) {
+        const id = (t && t.wayland && t.wayland.appId) || (t && t.lastIpcObject && t.lastIpcObject.class) || "";
+        const entry = id ? DesktopEntries.heuristicLookup(id) : null;
+        return Quickshell.iconPath((entry && entry.icon) || id, "application-x-executable");
+    }
+
+    Variants {
+        model: Quickshell.screens
+        OverviewWindow {
+            required property var modelData
+            screen: modelData
+            controller: root
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        HotCorner {
+            required property var modelData
+            screen: modelData
+            controller: root
+        }
+    }
+
+    // ── Alt+Tab ──────────────────────────────────────────────────────────────────
+    QtObject {
+        id: switcherState
+        property bool open: false
+        property bool shown: false
+        property var items: []
+        property int index: 0
+        property string monitor: ""
+    }
+    readonly property var switcher: switcherState
+    // Um Alt+Tab rápido muda logo de janela sem mostrar o painel (como no GNOME).
+    Timer { id: switchShow; interval: 110; onTriggered: if (switcherState.open) switcherState.shown = true }
+
+    function switchItems() {
+        const hist = t => {
+            const o = t.lastIpcObject;
+            return o && o.focusHistoryID !== undefined ? o.focusHistoryID : 999;
+        };
+        return Hyprland.toplevels.values
+            .filter(t => t.workspace && (t.workspace.id > 0 || t.workspace.name === "special:minimized"))
+            .sort((a, b) => hist(a) - hist(b));
+    }
+    function switchStep(dir) {
+        const s = switcherState;
+        if (!s.open) {
+            if (opened) close();
+            const items = switchItems();
+            if (items.length === 0) return;
+            s.items = items;
+            s.monitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+            s.index = items[0] === Hyprland.activeToplevel ? 0 : (dir > 0 ? -1 : 0);
+            s.open = true;
+            switchShow.restart();
+        }
+        const n = s.items.length;
+        s.index = ((s.index + dir) % n + n) % n;
+    }
+    function switchReset() {
+        switcherState.open = false;
+        switcherState.shown = false;
+        switchShow.stop();
+    }
+    function switchCommit() {
+        const s = switcherState;
+        if (!s.open) return;
+        const t = s.items[s.index];
+        switchReset();
+        if (!t || !Hyprland.toplevels.values.includes(t)) return;
+        const a = addr(t);
+        if (t.workspace && t.workspace.name === "special:minimized") {
+            const mon = Hyprland.focusedMonitor;
+            if (mon && mon.activeWorkspace) moveWindow(a, mon.activeWorkspace.id);
+        }
+        focusWindow(a);
+        dispatch("hl.dsp.window.bring_to_top()");
+    }
+    Connections {
+        target: Hyprland.toplevels
+        function onValuesChanged() {
+            const s = switcherState;
+            if (!s.open) return;
+            const live = Hyprland.toplevels.values;
+            const cur = s.items[s.index];
+            s.items = s.items.filter(t => live.includes(t));
+            if (s.items.length === 0) { root.switchReset(); return; }
+            const i = s.items.indexOf(cur);
+            s.index = i >= 0 ? i : Math.min(s.index, s.items.length - 1);
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Switcher {
+            required property var modelData
+            screen: modelData
+            monName: modelData.name
+            controller: root
+        }
+    }
+
+    GlobalShortcut { appid: "spatial"; name: "switch-next"; description: "Alt+Tab: janela seguinte"; onPressed: root.switchStep(1) }
+    GlobalShortcut { appid: "spatial"; name: "switch-prev"; description: "Alt+Tab: janela anterior"; onPressed: root.switchStep(-1) }
+    GlobalShortcut { appid: "spatial"; name: "switch-commit"; description: "Alt+Tab: escolher"; onPressed: root.switchCommit() }
+    GlobalShortcut { appid: "spatial"; name: "switch-cancel"; description: "Alt+Tab: cancelar"; onPressed: root.switchReset() }
+    GlobalShortcut { appid: "spatial"; name: "toggle"; description: "Vista geral 3D"; onPressed: root.toggle() }
+    GlobalShortcut { appid: "spatial"; name: "open"; description: "Abrir a vista geral"; onPressed: root.open() }
+    GlobalShortcut { appid: "spatial"; name: "close"; description: "Fechar a vista geral"; onPressed: root.close() }
+
+    IpcHandler {
+        target: "overview"
+        function toggle(): void { root.toggle(); }
+        function open(): void { root.open(); }
+        function close(): void { root.close(); }
+        function switchNext(): void { root.switchStep(1); }
+        function switchPrev(): void { root.switchStep(-1); }
+        function switchCommit(): void { root.switchCommit(); }
+        function switchCancel(): void { root.switchReset(); }
+        function switchState(): string {
+            const s = switcherState;
+            return JSON.stringify({ open: s.open, shown: s.shown, index: s.index, monitor: s.monitor,
+                                    items: s.items.map(t => (t.lastIpcObject && t.lastIpcObject.class) + ":" + root.addr(t)) });
+        }
+        function isOpen(): bool { return root.opened; }
+        function state(): string {
+            try { return root.stateJson(); } catch (e) { return "error: " + e + "\n" + e.stack; }
+        }
+    }
+    function stateJson() {
+        {
+            return JSON.stringify({ opened: root.opened, mapped: root.mapped, armed: root.armed,
+                progress: root.progress, action: root.lastAction, views: root.views.map(v => v.debugState()) });
+        }
     }
 }

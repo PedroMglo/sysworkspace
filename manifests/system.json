@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "groups": {
+    "session": {
+      "default": true,
+      "description": "Ecrã de login DMS (greetd) no lugar do GDM; restore-gdm desfaz",
+      "disable": [
+        "gdm.service"
+      ],
+      "enable": [
+        "greetd.service"
+      ]
+    },
+    "power": {
+      "default": true,
+      "description": "NVIDIA em s2idle, tuned desligado (conflito com power-profiles-daemon), módulo SELinux",
+      "selinux": [
+        "system/selinux/local-powerprofiles.te"
+      ],
+      "disable": [
+        "tuned.service"
+      ]
+    },
+    "network": {
+      "default": true,
+      "description": "Proton+Tailscale, firewall, LLMNR off, Cockpit local, exportador netmap-dump",
+      "enable": [
+        "proton-tailscale-routing.service",
+        "cockpit.socket"
+      ],
+      "restart": [
+        "systemd-resolved.service"
+      ],
+      "reload_firewall": true
+    },
+    "ollama": {
+      "default": true,
+      "requires_unit": "ollama.service",
+      "description": "Ollama só em localhost (afinação; o ai-local define OLLAMA_HOST)",
+      "restart": [
+        "ollama.service"
+      ]
+    },
+    "yubikey": {
+      "default": false,
+      "description": "MANUAL: perfil authselect com pam_u2f. Requer registar a chave (pamu2fcfg) antes; ver docs/SYSTEM.md"
+    }
+  },
+  "files": [
+    {
+      "path": "/etc/greetd/config.toml",
+      "mode": "0o644",
+      "group": "session"
+    },
+    {
+      "path": "/etc/greetd/dms-hypr.lua",
+      "mode": "0o644",
+      "group": "session"
+    },
+    {
+      "path": "/etc/pam.d/greetd",
+      "mode": "0o644",
+      "group": "session"
+    },
+    {
+      "path": "/etc/systemd/system/greetd.service.d/10-dms-hypr.conf",
+      "mode": "0o644",
+      "group": "session"
+    },
+    {
+      "path": "/usr/local/sbin/dms-greeter-ensure-config",
+      "mode": "0o755",
+      "group": "session"
+    },
+    {
+      "path": "/usr/local/sbin/restore-gdm",
+      "mode": "0o755",
+      "group": "session"
+    },
+    {
+      "path": "/etc/modprobe.d/nvidia-s0ix.conf",
+      "mode": "0o644",
+      "group": "power"
+    },
+    {
+      "path": "/usr/local/sbin/proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network"
+    },
+    {
+      "path": "/etc/systemd/system/proton-tailscale-routing.service",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network"
+    },
+    {
+      "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/firewalld/zones/tailscale.xml",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/usr/local/sbin/netmap-dump",
+      "mode": "0o755",
+      "group": "network"
+    },
+    {
+      "path": "/etc/systemd/system/netmap-dump.service",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/polkit-1/rules.d/50-netmap-dump.rules",
+      "mode": "0o644",
+      "group": "network"
+    },
+    {
+      "path": "/etc/systemd/system/ollama.service.d/override.conf",
+      "mode": "0o644",
+      "group": "ollama"
+    },
+    {
+      "path": "/etc/authselect/custom/vfoc-yubikey/password-auth",
+      "mode": "0o644",
+      "group": "yubikey"
+    },
+    {
+      "path": "/etc/pam.d/sudo-yubikey",
+      "mode": "0o644",
+      "group": "yubikey"
+    },
+    {
+      "path": "/etc/pam.d/sudo-password",
+      "mode": "0o644",
+      "group": "yubikey"
+    },
+    {
+      "path": "/etc/sudoers.d/90-yubikey-auth",
+      "mode": "0o440",
+      "group": "yubikey"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ligações de Rede (avançado)
+GenericName=Editor de ligações NetworkManager
+Comment=Perfis, VPNs, gateways, DNS e rotas de cada ligação
+Keywords=network;rede;vpn;wifi;dns;rotas;networkmanager;
+Icon=preferences-system-network
+Exec=nm-connection-editor
+Categories=Network;

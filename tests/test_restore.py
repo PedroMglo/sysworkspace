@@ -30,18 +30,20 @@ class RestoreTests(unittest.TestCase):
         unrelated.write_text('GNOME/unrelated app stays unchanged')
         backup = manage.apply(self.home, 'original')
         self.assertIsNotNone(backup)
-        self.assertIn(str(self.home), config.read_text())
-        self.assertNotIn('@HOME@', config.read_text())
+        self.assertIn('require("conf.monitors")', config.read_text())
+        qt = (self.home / '.config/qt6ct/qt6ct.conf').read_text()
+        self.assertIn(str(self.home), qt)
+        self.assertNotIn('@HOME@', qt)
         self.assertIsNone(manage.apply(self.home, 'original'))
         manage.rollback(self.home, backup)
         self.assertEqual(config.read_text(), 'existing user config\n')
         self.assertEqual(config.stat().st_mode & 0o777, 0o600)
         self.assertTrue(unrelated.exists())
-        self.assertFalse((self.home / 'bin/hypr-ux').exists())
+        self.assertFalse((self.home / '.local/bin/rede').exists())
 
     def test_rollback_refuses_to_lose_later_edits(self):
         backup = manage.apply(self.home, 'original')
-        config = self.home / '.config/hypr/input.lua'
+        config = self.home / '.config/hypr/conf/input.lua'
         config.write_text('new user change')
         with self.assertRaisesRegex(ValueError, 'Changed after installation'):
             manage.rollback(self.home, backup)
@@ -56,7 +58,7 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(list(outside.iterdir()), [])
 
     def test_existing_symlink_restored_without_modifying_its_target(self):
-        config = self.home / '.config/hypr/input.lua'
+        config = self.home / '.config/hypr/conf/input.lua'
         config.parent.mkdir(parents=True)
         outside = Path(self.temp.name) / 'outside.lua'
         outside.write_text('external original')
@@ -69,12 +71,12 @@ class RestoreTests(unittest.TestCase):
 
     def test_portable_profile_does_not_disable_unknown_displays(self):
         manage.apply(self.home, 'portable')
-        config = (self.home / '.config/hypr/hyprland.lua').read_text()
-        self.assertNotIn('Samsung', config)
-        self.assertNotIn('external_connected', config)
-        self.assertIn('position="auto"', config)
-        outputs = (self.home / '.config/hypr/dms/outputs.lua').read_text()
-        self.assertNotIn('disabled = true', outputs)
+        monitors = (self.home / '.config/hypr/conf/monitors.lua').read_text()
+        self.assertNotIn('AOC AG456UCZD', monitors)
+        self.assertNotIn('2880x1800', monitors)
+        self.assertIn('mode = "preferred"', monitors)
+        original = (Path(manage.ROOT) / 'home/.config/hypr/conf/monitors.lua').read_text()
+        self.assertIn('AOC AG456UCZD', original)
         self.assertNotIn('serial:', (self.home / '.config/openlogi/config.toml').read_text())
         session = json.loads((self.home / '.local/state/DankMaterialShell/session.json').read_text())
         self.assertNotIn('vpnLastConnected', session)
@@ -101,7 +103,7 @@ class RestoreTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, 'simulated disk failure'):
                 manage.apply(self.home, 'original')
         self.assertFalse((self.home / '.config/hypr/hyprland.lua').exists())
-        self.assertFalse((self.home / 'bin/hypr-ux').exists())
+        self.assertFalse((self.home / '.local/bin/rede').exists())
 
 
 if __name__ == '__main__':

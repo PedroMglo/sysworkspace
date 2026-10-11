@@ -1,0 +1,9 @@
+[Unit]
+Description=Mapa da Rede: atualizar documentação, histórico e alertas de segurança
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rede vigiar
+Nice=10
+IOSchedulingClass=idle

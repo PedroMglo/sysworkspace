@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Blueman Applet
-Exec=blueman-applet
-NotShowIn=Hyprland;
-NoDisplay=true
+Hidden=true
+X-GNOME-Autostart-enabled=false
+Comment=DMS is the BlueZ UI and pairing agent in Hyprland.

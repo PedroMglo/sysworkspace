@@ -1,47 +1,27 @@
-# Estado de validação
+# Validação
 
-O ambiente exportado foi usado na sessão real em Fedora 44 / Hyprland 0.56.2.
-A avaliação de tiling e as limitações conhecidas estão em
-[TILING-VALIDATION](../home/.config/hypr/TILING-VALIDATION.md). Os screenshots,
-logs, títulos de janelas e dados das aplicações ficaram apenas no computador.
+Automático (`check.py` + `unittest`, também no CI):
 
-O utilizador confirmou arrasto pelo rato e menu OpenLogi junto ao ponteiro sem
-reorganizar janelas. Logout/login foi explicitamente adiado.
+- JSON/TOML/Python válidos; nenhum `/home/pmglo` em `home/`, `profiles/`, `system/`.
+- Todos os ficheiros dos manifestos existem; hashes dos assets em `manifests/assets.json`.
+- Instalação completa num HOME temporário, idempotente, com rollback de conteúdo,
+  permissões e links; recusa de symlinks em ancestrais e de backups corrompidos.
+- Perfil portable sem o AOC, sem modo fixo do painel e sem números de série.
+- `system.py`: fontes presentes, modos válidos, `@USER@` substituído, cópia de
+  segurança antes de cada `install`, grupo `yubikey` nunca aplicado por defeito.
 
-Validações do repositório:
+Verificado no sistema real (11-10-2026): `manage.py capture` e `system.py plan`
+sem diferenças face ao repositório; `packages.py --locked --optional` resolve
+todas as versões; gitleaks sem fugas.
 
-- JSON/TOML/Python, manifesto, templates de HOME e hashes de assets.
-- Instalação completa em HOME temporário, segunda aplicação sem alterações.
-- Rollback de conteúdo, permissões e links, mantendo ficheiros não geridos.
-- Recusa de sobrescrever edições posteriores e caminhos que escapem por symlinks.
-- Recuperação após falha de escrita simulada.
-- Perfil portátil sem regras que desliguem saídas do hardware original.
-- Ambos os perfis instalados em HOME temporário passaram no `Hyprland
-  --verify-config` real (`config ok`), com os caminhos já convertidos.
-- Scanner adicional de segredos antes de publicar.
-- Onze testes de restauração, incluindo ancestrais symlink, preservação do estado
-  DMS não gerido, JSON inválido e recusa de rollback quando o backup foi corrompido.
-- Receita Aquamarine completa compilada para `/tmp`, incluindo o scanner,
-  patch, edição ELF, remoção de RPATH e execução do binário com `--version`.
-  Hashes dos três binários/bibliotecas do sistema permaneceram iguais.
+Não validado: reinstalação completa num Fedora limpo.
 
-Limites: estes testes não são uma reinstalação real de Fedora. Não foi formatado
-o computador, feito logout, substituída a sessão ativa ou instalado o manifesto
-de pacotes sobre um sistema limpo. A compilação usou os headers/bibliotecas e
-patchelf locais já extraídos da reparação anterior, através de CMake/pkg-config
-e PATH. Fica por validar a instalação das dependências num Fedora limpo e o
-arranque gráfico do novo binário. O build de teste não foi ativado na sessão.
-
-Após restauração numa máquina real, verificar:
+Após restaurar:
 
 ```sh
 hyprctl configerrors
-hyprctl monitors all
-systemctl --user status dms hypr-overview
-systemctl --user --failed
-journalctl --user -b -p warning
+systemctl --user --failed; systemctl --failed
+journalctl -b -p warning --no-pager | tail -50
+rede
+cat /sys/bus/pci/devices/0000:c4:00.0/power/runtime_status   # NVIDIA: suspended
 ```
-
-Testar login, aplicações, 1–6 janelas, drag/resize, groups, PiP, floating/fullscreen,
-overview, clipboard, bloqueio/desbloqueio, captura/gravação e partilha por portal.
-Hotplug e suspensão devem ser ensaiados quando não houver trabalho por guardar.

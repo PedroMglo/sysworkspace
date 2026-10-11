@@ -1,6 +1,5 @@
 # Referência histórica, sem instalação
 
-`legacy-home` preserva configurações e wrappers de componentes substituídos pelo
-DMS/overview atual. Não faz parte de `manifests/files.json` e não é instalado.
-Os scripts antigos de rollback dependem de backups que só existem no computador
-original. Para restaurar este repositório usar `scripts/manage.py`.
+`legacy-home` preserva configurações de componentes anteriores ao DMS. Não faz
+parte de nenhum manifesto. O ambiente de 23-09-2026 (Aquamarine corrigido,
+`~/bin/hypr-*`, overview antigo) está completo na tag `v1-ambiente-antigo`.

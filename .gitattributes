@@ -10,3 +10,4 @@ home/** -whitespace
 archive/** -whitespace
 packages/repos/** -whitespace
 patches/*.patch -whitespace
+*.jpg binary

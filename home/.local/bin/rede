@@ -1,0 +1,707 @@
+#!/usr/bin/python3 -sP
+"""rede — mapa central da rede deste PC (Proton VPN + Tailscale + firewall + routing).
+
+  rede            painel: verificações + todas as camadas resumidas
+  rede tudo       painel + detalhe completo (tabelas de routing, regras nftables)
+  rede doc        guarda um snapshot Markdown e mostra o que mudou desde o anterior
+  rede diff       diferenças entre os dois últimos snapshots
+  rede vigiar     (timer) atualiza ~/Documents/Rede/atual.md, guarda histórico
+                  quando a configuração muda e notifica problemas de segurança
+  rede ip         mostra também o IP público (faz um pedido a ipinfo.io)
+  rede abrir      abre ~/Documents/Rede/atual.md
+
+Opções: --pager (abre em less), --md (saída Markdown), --pausa (espera Enter no fim).
+O que só o root vê (nftables, portas com processo) vem de /run/netmap,
+atualizado pelo serviço netmap-dump (permitido sem palavra-passe via polkit).
+"""
+import datetime
+import difflib
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+DOCS = HOME / "Documents" / "Rede"
+HIST = DOCS / "historico"
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "rede"
+NETMAP = Path("/run/netmap")
+PROTON_SETTINGS = HOME / ".config/Proton/VPN/settings.json"
+PROTON_TABLE = "245447468"
+PROTON_FWMARK = "0xea13b2c"
+TS_MARK = "0x80000/0xff0000"
+KEEP_SNAPSHOTS = 60
+
+PHYS_EXCL = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale", "docker", "br-", "veth", "virbr", "ipv6leak")
+
+
+def run(*cmd, timeout=8):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.stdout.strip()
+    except Exception:
+        return ""
+
+
+def run_json(*cmd):
+    try:
+        return json.loads(run(*cmd) or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def is_physical(dev):
+    return Path(f"/sys/class/net/{dev}/device").exists() and not dev.startswith(PHYS_EXCL)
+
+
+def iface_role(dev):
+    if dev == "lo":
+        return "loopback"
+    if dev.startswith("pvpnks"):
+        return "Proton — kill switch (interface fictícia que bloqueia tudo sem VPN)"
+    if dev.startswith("ipv6leak"):
+        return "Proton — proteção contra fugas IPv6"
+    if dev.startswith("proton") or dev.startswith("wg"):
+        return "Proton — túnel VPN"
+    if dev.startswith("tailscale"):
+        return "Tailscale — rede privada (tailnet)"
+    if dev == "docker0" or dev.startswith("br-"):
+        return "Docker — rede de contentores"
+    if dev.startswith("veth"):
+        return "Docker — contentor"
+    if dev.startswith("wl"):
+        return "Wi-Fi (físico)"
+    if dev.startswith("en") or dev.startswith("eth"):
+        return "Ethernet (físico)"
+    return ""
+
+
+def rule_owner(r):
+    txt = r["text"]
+    pr = r["priority"]
+    if TS_MARK in txt and pr in (5190, 5200):
+        return "proton-tailscale-routing (personalizado): tráfego de controlo da Tailscale via Proton"
+    if TS_MARK in txt:
+        return "Tailscale: o tráfego próprio da Tailscale não entra na tailnet"
+    if "lookup 52" in txt:
+        return "Tailscale: tabela 52 (destinos 100.x da tailnet)"
+    if PROTON_FWMARK in txt or PROTON_TABLE in txt:
+        return f"Proton: tudo o que não é do túnel vai para a tabela {PROTON_TABLE} (VPN)"
+    if "suppress_prefixlength 0" in txt:
+        return "Proton: rotas específicas de main primeiro (LAN), ignora o default de main"
+    if "lookup local" in txt:
+        return "kernel: endereços locais"
+    if "lookup main" in txt:
+        return "kernel: tabela main"
+    if "lookup default" in txt:
+        return "kernel: tabela default"
+    return ""
+
+
+# --------------------------------------------------------------------------- recolha
+def refresh_root_dump():
+    run("systemctl", "start", "--no-ask-password", "netmap-dump.service", timeout=20)
+
+
+def read_netmap(name):
+    p = NETMAP / name
+    return p.read_text() if p.exists() else ""
+
+
+def collect(public_ip=False):
+    refresh_root_dump()
+    d = {"when": datetime.datetime.now().astimezone()}
+    d["netmap_ts"] = read_netmap("timestamp").strip()
+    d["addrs"] = run_json("ip", "-j", "addr") or []
+    d["rules4"] = rules("-4")
+    d["rules6"] = rules("-6")
+    d["routes"] = {
+        "main (IPv4)": run("ip", "-4", "route", "show", "table", "main"),
+        f"{PROTON_TABLE} (Proton)": run("ip", "-4", "route", "show", "table", PROTON_TABLE),
+        "52 (Tailscale)": run("ip", "-4", "route", "show", "table", "52"),
+        "main (IPv6)": run("ip", "-6", "route", "show", "table", "main"),
+    }
+    d["nm_active"] = [l.split(":") for l in run("nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "con", "show", "--active").splitlines()]
+    d["nm_all"] = [l.split(":") for l in run("nmcli", "-t", "-f", "NAME,TYPE", "con", "show").splitlines()]
+    d["dns"] = dns_links()
+    d["proton"] = proton_info(d["nm_active"])
+    d["ts"] = tailscale_info()
+    d["fw"] = firewalld_info()
+    d["nft"] = nft_info(read_netmap("nft.txt"))
+    d["ports"] = ports_info(read_netmap("ss.txt"), d["fw"])
+    d["services"] = {u: run("systemctl", "is-active", u) for u in (
+        "firewalld", "NetworkManager", "systemd-resolved", "tailscaled",
+        "proton-tailscale-routing", "me.proton.vpn.split_tunneling", "cockpit.socket", "docker")}
+    d["cockpit"] = [l for l in run("ss", "-H", "-ltn", "sport", "= :9090").splitlines()]
+    if public_ip:
+        d["public"] = run_json("curl", "-s", "-m", "6", "https://ipinfo.io/json") or {}
+    d["checks"] = checks(d)
+    return d
+
+
+def rules(fam):
+    out = []
+    for line in run("ip", fam, "rule").splitlines():
+        m = re.match(r"(\d+):\s+(.*)", line)
+        if m:
+            out.append({"priority": int(m.group(1)), "text": m.group(2).strip()})
+    return out
+
+
+def dns_links():
+    links, cur = [], None
+    for line in run("resolvectl", "status", "--no-pager").splitlines():
+        m = re.match(r"Link \d+ \((.+)\)", line)
+        if m:
+            cur = {"dev": m.group(1), "servers": "", "default": False, "domains": ""}
+            links.append(cur)
+            continue
+        if not cur:
+            continue
+        line = line.strip()
+        if line.startswith("DNS Servers:"):
+            cur["servers"] = line.split(":", 1)[1].strip()
+        elif line.startswith("Default Route:"):
+            cur["default"] = line.endswith("yes")
+        elif line.startswith("DNS Domain:"):
+            cur["domains"] = line.split(":", 1)[1].strip()
+    return [l for l in links if l["servers"] or l["default"]]
+
+
+def proton_info(active):
+    p = {"settings": {}, "vpn": None, "ks": None}
+    try:
+        p["settings"] = json.loads(PROTON_SETTINGS.read_text())
+    except Exception:
+        pass
+    for a in active:
+        name, typ, dev = (a + ["", "", ""])[:3]
+        if typ == "vpn" and "proton" in name.lower():
+            p["vpn"] = name
+        if name.startswith("pvpn-killswitch"):
+            p["ks"] = name
+        if name.startswith("pvpn-ipv6leak"):
+            p["ipv6leak"] = name
+    p["tunnel_up"] = Path("/sys/class/net/proton0").exists()
+    p["table_default"] = run("ip", "-4", "route", "show", "table", PROTON_TABLE, "default")
+    p["dns"] = run("nmcli", "-g", "ipv4.dns", "con", "show", p["vpn"]) if p["vpn"] else ""
+    return p
+
+
+def tailscale_info():
+    st = run_json("tailscale", "status", "--json") or {}
+    prefs = run_json("tailscale", "debug", "prefs") or {}
+    peers = []
+    for pe in (st.get("Peer") or {}).values():
+        peers.append({
+            "name": pe.get("HostName"), "os": pe.get("OS"), "online": pe.get("Online"),
+            "ip": (pe.get("TailscaleIPs") or [""])[0], "relay": pe.get("Relay"),
+            "direct": pe.get("CurAddr") or "", "lastseen": (pe.get("LastSeen") or "")[:16].replace("T", " "),
+            "exitnode": pe.get("ExitNode"),
+        })
+    s = st.get("Self") or {}
+    return {
+        "state": st.get("BackendState", "?"), "host": s.get("HostName"), "ips": s.get("TailscaleIPs") or [],
+        "online": s.get("Online"), "relay": s.get("Relay"), "tailnet": (st.get("CurrentTailnet") or {}).get("Name"),
+        "suffix": st.get("MagicDNSSuffix"), "peers": sorted(peers, key=lambda x: (not x["online"], x["name"] or "")),
+        "prefs": {k: prefs.get(k) for k in ("WantRunning", "CorpDNS", "RouteAll", "ExitNodeID", "ExitNodeAllowLANAccess",
+                                           "ShieldsUp", "RunSSH", "AdvertiseRoutes", "NetfilterMode", "OperatorUser")},
+    }
+
+
+def firewalld_info():
+    fw = {"default": run("firewall-cmd", "--get-default-zone"), "zones": {}, "policies": []}
+    cur = None
+    for line in run("firewall-cmd", "--get-active-zones").splitlines():
+        if not line.startswith(" "):
+            cur = line.split()[0]
+            fw["zones"][cur] = {"interfaces": [], "sources": []}
+        elif cur and ":" in line:
+            k, v = line.strip().split(":", 1)
+            fw["zones"][cur][k] = v.split()
+    for z, info in fw["zones"].items():
+        info.update(parse_list_all(run("firewall-cmd", f"--zone={z}", "--list-all")))
+        info["service_ports"] = {}
+        for s in info.get("services", []):
+            m = re.search(r"^\s*ports:(.*)$", run("firewall-cmd", f"--info-service={s}"), re.M)
+            info["service_ports"][s] = m.group(1).split() if m else []
+    pol, curp = {}, None
+    for line in run("firewall-cmd", "--list-all-policies").splitlines():
+        if line and not line.startswith(" "):
+            curp = line.split()[0]
+            pol[curp] = {"active": "(active)" in line}
+        elif curp and ":" in line:
+            k, v = line.strip().split(":", 1)
+            pol[curp][k] = v.strip()
+    fw["policies"] = pol
+    fw["direct"] = run("firewall-cmd", "--direct", "--get-all-rules")
+    return fw
+
+
+def parse_list_all(txt):
+    info, rich, in_rich = {}, [], False
+    for line in txt.splitlines():
+        s = line.strip()
+        if in_rich and s and line.startswith("\t"):
+            rich.append(s)
+            continue
+        if ":" in s and line.startswith("  "):
+            k, v = s.split(":", 1)
+            in_rich = k == "rich rules"
+            if not in_rich:
+                info[k] = v.split() if k in ("services", "ports", "interfaces", "sources", "protocols", "forward-ports") else v.strip()
+    info["rich rules"] = rich
+    return info
+
+
+def nft_info(txt):
+    tables, cur = [], None
+    for line in txt.splitlines():
+        m = re.match(r"table (\S+) (\S+)", line)
+        if m:
+            cur = {"family": m.group(1), "name": m.group(2), "chains": [], "rules": 0}
+            tables.append(cur)
+            continue
+        m = re.match(r"\s+chain (\S+)", line)
+        if m and cur:
+            cur["chains"].append(m.group(1))
+            continue
+        s = line.strip()
+        if cur and s and not s.startswith(("type ", "policy ", "}", "chain ", "set ", "elements", "flags", "comment")) and not s.endswith("{"):
+            cur["rules"] += 1
+    for t in tables:
+        ch = t["chains"]
+        owners = []
+        if t["name"] == "firewalld":
+            owners.append("firewalld")
+        if any(c.startswith("DOCKER") for c in ch):
+            owners.append("Docker")
+        if any(c.startswith("ts-") for c in ch):
+            owners.append("Tailscale (ts-*)")
+        if any("pvpn" in c.lower() or "proton" in c.lower() for c in ch):
+            owners.append("Proton")
+        t["owner"] = ", ".join(owners) or "kernel/iptables-nft (cadeias base)"
+    return {"tables": tables, "available": bool(txt), "raw": txt}
+
+
+def port_open_in_zone(proto, port, zone):
+    blocked = [rr for rr in zone.get("rich rules", [])
+               if f'port="{port}"' in rr and f'protocol="{proto}"' in rr
+               and re.search(r"\b(reject|drop)\b", rr) and "source address" not in rr]
+    if {f for rr in blocked for f in ("ipv4", "ipv6") if f'family="{f}"' in rr} == {"ipv4", "ipv6"} \
+            or any("family=" not in rr for rr in blocked):
+        return ""
+    for spec in zone.get("ports", []):
+        m = re.match(r"(\d+)(?:-(\d+))?/(\w+)", spec)
+        if m and m.group(3) == proto and int(m.group(1)) <= port <= int(m.group(2) or m.group(1)):
+            return spec
+    for svc, specs in zone.get("service_ports", {}).items():
+        for spec in specs:
+            m = re.match(r"(\d+)(?:-(\d+))?/(\w+)", spec)
+            if m and m.group(3) == proto and int(m.group(1)) <= port <= int(m.group(2) or m.group(1)):
+                return f"serviço {svc}"
+    for rr in zone.get("rich rules", []):
+        if f'port="{port}"' in rr or ("service name=" in rr and port == 22 and 'name="ssh"' in rr):
+            return "regra rica: " + rr
+    return ""
+
+
+def ports_info(ss, fw):
+    seen, out = set(), []
+    for line in ss.splitlines():
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        proto, local = parts[0], parts[4]
+        proc = re.search(r'\(\("([^"]+)"', line)
+        proc = proc.group(1) if proc else "?"
+        addr, _, port = local.rpartition(":")
+        addr = addr.split("%")[0].strip("[]")
+        if not port.isdigit():
+            continue
+        port = int(port)
+        if addr.startswith(("127.", "::1")) or addr.startswith(("224.", "239.", "ff0")):
+            continue
+        if proto == "udp" and port >= 32768:  # portas efémeras de clientes (mDNS, wsdd…)
+            continue
+        key = (proto, port, proc)
+        if key in seen:
+            prev = next(x for x in out if (x["proto"], x["port"], x["proc"]) == key)
+            if addr not in prev["addr"]:
+                prev["addr"] = "várias" if prev["addr"] not in ("0.0.0.0", "::", "*") else prev["addr"]
+            continue
+        seen.add(key)
+        where = []
+        for zname, z in fw["zones"].items():
+            if zname == "docker":
+                continue
+            why = port_open_in_zone(proto, port, z)
+            if why and (addr in ("0.0.0.0", "::", "*") or zone_has_addr(z, addr)):
+                where.append(f"{zname} ({why})")
+        if not where and key in {(x["proto"], x["port"], x["proc"]) for x in out}:
+            continue
+        out.append({"proto": proto, "port": port, "addr": addr, "proc": proc, "open_in": where})
+    return sorted(out, key=lambda x: (not x["open_in"], x["port"]))
+
+
+def zone_has_addr(zone, addr):
+    for dev in zone.get("interfaces", []):
+        if addr in run("ip", "-br", "addr", "show", "dev", dev):
+            return True
+    return False
+
+
+# --------------------------------------------------------------------------- verificações
+def checks(d):
+    c = []
+    ok, warn, bad, info = "ok", "warn", "bad", "info"
+
+    def add(level, title, detail="", key=None):
+        c.append({"level": level, "title": title, "detail": detail, "key": key or title})
+
+    sv = d["services"]
+    add(ok if sv["firewalld"] == "active" else bad, "Firewall (firewalld) ativo", sv["firewalld"], "firewalld")
+    p = d["proton"]
+    ks_mode = {0: "desligado", 1: "normal", 2: "avançado (permanente)"}.get(p["settings"].get("killswitch"), "?")
+    if p["vpn"] and p["tunnel_up"] and "proton0" in p["table_default"]:
+        add(ok, f"Proton VPN ligada — {p['vpn']}", "todo o tráfego sai pelo túnel proton0", "proton")
+    else:
+        add(warn, "Proton VPN desligada", "com o kill switch avançado não há internet até voltar a ligar", "proton")
+    ks_ok = p["settings"].get("killswitch") == 2 and p["ks"] == "pvpn-killswitch-perm"
+    add(ok if ks_ok else bad, f"Kill switch {ks_mode}",
+        "rota default de main → pvpnksintrf1 (bloqueio) se a VPN cair" if ks_ok else f"esperado: avançado; ativo: {p['ks']}", "killswitch")
+    phys6 = [l for l in d["routes"]["main (IPv6)"].splitlines() if l.startswith("default") and any(is_physical(w) for w in l.split())]
+    add(bad if phys6 else ok, "IPv6 sem fugas", "; ".join(phys6) if phys6 else "nenhuma rota IPv6 default pela placa física", "ipv6")
+    leak = [l["dev"] for l in d["dns"] if l["default"] and is_physical(l["dev"])]
+    dflt = [f"{l['dev']} → {l['servers']}" for l in d["dns"] if l["default"]]
+    add(bad if leak else ok, "DNS sem fugas", ("DNS genérico por " + ", ".join(leak)) if leak else ("DNS genérico: " + (", ".join(dflt) or "?")), "dns")
+    ts = d["ts"]
+    if ts["state"] == "Running":
+        on = sum(1 for x in ts["peers"] if x["online"])
+        add(ok, f"Tailscale ligada — {', '.join(ts['ips'][:1])}", f"{on}/{len(ts['peers'])} dispositivos online, relay {ts['relay']}", "tailscale")
+    else:
+        add(warn, f"Tailscale: {ts['state']}", "", "tailscale")
+    ptr = [r for r in d["rules4"] if r["priority"] in (5190, 5200)]
+    add(ok if len(ptr) == 2 else warn, "Tailscale + Proton integradas",
+        "controlo/DERP da Tailscale via túnel Proton (regras 5190/5200)" if len(ptr) == 2 else "faltam regras 5190/5200 (proton-tailscale-routing)", "integration")
+    ck = d["cockpit"]
+    exposed = [l for l in ck if not re.search(r"127\.0\.0\.1:9090|\[::1\]:9090", l)]
+    add(bad if exposed else ok, "Cockpit só local (http://localhost:9090)", "exposto: " + " ".join(exposed) if exposed else "", "cockpit")
+    open_ports = [f"{x['port']}/{x['proto']} {x['proc']}" for x in d["ports"] if x["open_in"]]
+    add(info, f"{len(open_ports)} portas acessíveis a partir de outras redes", ", ".join(open_ports), "ports")
+    if not d["nft"]["available"]:
+        add(warn, "Regras nftables indisponíveis", "o serviço netmap-dump não correu", "nft")
+    return c
+
+
+# --------------------------------------------------------------------------- apresentação
+class Out:
+    def __init__(self, md):
+        self.md, self.lines = md, []
+        tty = sys.stdout.isatty() or "--pager" in sys.argv
+        self.c = (lambda code, s: f"\033[{code}m{s}\033[0m") if (tty and not md) else (lambda code, s: s)
+
+    def h1(self, s):
+        self.lines += [f"# {s}", ""] if self.md else [self.c("1;36", f"━━ {s} " + "━" * max(0, 70 - len(s))), ""]
+
+    def h2(self, s):
+        self.lines += [f"## {s}", ""] if self.md else ["", self.c("1;35", f"▌ {s}")]
+
+    def p(self, s=""):
+        self.lines.append(s)
+
+    def kv(self, k, v):
+        self.lines.append(f"- **{k}:** {v}" if self.md else f"  {self.c('2', k + ':')} {v}")
+
+    def table(self, head, rows):
+        rows = [[str(x) for x in r] for r in rows]
+        if self.md:
+            self.lines.append("| " + " | ".join(head) + " |")
+            self.lines.append("|" + "---|" * len(head))
+            for r in rows:
+                self.lines.append("| " + " | ".join(x.replace("|", "\\|") for x in r) + " |")
+            self.lines.append("")
+            return
+        w = [max(len(h), *(len(r[i]) for r in rows)) if rows else len(h) for i, h in enumerate(head)]
+        w = [min(x, 60) for x in w]
+        self.lines.append("  " + self.c("2", "  ".join(h.ljust(w[i]) for i, h in enumerate(head))))
+        for r in rows:
+            self.lines.append("  " + "  ".join(x[:w[i]].ljust(w[i]) if i < len(r) - 1 else x for i, x in enumerate(r)))
+
+    def code(self, s):
+        if not s:
+            return
+        self.lines += (["```", s, "```", ""] if self.md else ["    " + l for l in s.splitlines()])
+
+    def text(self):
+        return "\n".join(self.lines) + "\n"
+
+
+ICON = {"ok": ("✅", "32"), "warn": ("⚠️ ", "33"), "bad": ("❌", "31"), "info": ("ℹ️ ", "34")}
+
+
+def render(d, md=False, full=False):
+    o = Out(md)
+    o.h1(f"Mapa da rede — {os.uname().nodename} — {d['when']:%Y-%m-%d %H:%M}")
+
+    o.h2("Verificações")
+    for ch in d["checks"]:
+        ic, col = ICON[ch["level"]]
+        det = f" — {ch['detail']}" if ch["detail"] else ""
+        o.p(f"- {ic} **{ch['title']}**{det}" if md else f"  {ic} {o.c(col, ch['title'])}{o.c('2', det)}")
+    if "public" in d:
+        pu = d["public"]
+        o.p("")
+        o.kv("IP público", f"{pu.get('ip', '?')} — {pu.get('city', '')}, {pu.get('country', '')} ({pu.get('org', '')})")
+
+    o.h2("Como o tráfego sai deste PC")
+    o.p("App → regras de routing (ip rule) → tabela escolhida → interface → firewall (nftables) → rede")
+    o.p("")
+    o.table(["Destino", "Caminho"], [
+        ["Internet (normal)", f"regra 32765 → tabela {PROTON_TABLE} → proton0 (Proton) → Wi-Fi"],
+        ["Servidor Proton (endpoint)", "pacotes do túnel (fwmark 0xea13b2c) → rota /32 em main → Wi-Fi"],
+        ["Dispositivos Tailscale 100.x", "regra 5270 → tabela 52 → tailscale0 (encriptado WireGuard)"],
+        ["Controlo/DERP da Tailscale", "regra 5200 → tabela Proton → proton0 (personalizado)"],
+        ["Rede local (LAN)", "regra 32764 → rota específica de main → Wi-Fi"],
+        ["Proton desligada", "default de main → pvpnksintrf1 (kill switch) → bloqueado"],
+    ])
+
+    o.h2("Interfaces")
+    rows = []
+    for a in d["addrs"]:
+        ips = " ".join(f"{x['local']}/{x['prefixlen']}" for x in a.get("addr_info", []) if not x["local"].startswith("fe80"))
+        if a["ifname"] == "lo":
+            continue
+        rows.append([a["ifname"], a.get("operstate", ""), ips or "—", iface_role(a["ifname"])])
+    o.table(["Interface", "Estado", "Endereços", "Função"], rows)
+
+    o.h2("NetworkManager — ligações ativas")
+    o.table(["Ligação", "Tipo", "Dispositivo"], [r[:3] for r in d["nm_active"] if r and r[1] != "loopback"])
+    saved = [r for r in d["nm_all"] if r[0] not in {a[0] for a in d["nm_active"]}]
+    o.kv("Perfis guardados inativos", ", ".join(f"{r[0]} ({r[1].replace('802-11-wireless', 'wifi').replace('802-3-ethernet', 'ethernet')})" for r in saved))
+
+    o.h2("DNS (systemd-resolved)")
+    o.table(["Interface", "Servidores", "DNS genérico", "Domínios"],
+            [[l["dev"], l["servers"], "sim" if l["default"] else "não", l["domains"]] for l in d["dns"]])
+
+    o.h2("Routing — regras (ip rule), por ordem de prioridade")
+    o.table(["Prio", "Regra", "Dono / função"], [[r["priority"], r["text"], rule_owner(r)] for r in d["rules4"]])
+    o.p("")
+    o.kv("IPv6", " | ".join(f"{r['priority']}: {r['text']}" for r in d["rules6"]))
+    if full:
+        for name, txt in d["routes"].items():
+            o.p("")
+            o.kv("Tabela " + name, "")
+            o.code(txt)
+    else:
+        o.p("")
+        for name, txt in d["routes"].items():
+            dflt = [l for l in txt.splitlines() if l.startswith(("default", "unreachable"))]
+            o.kv("Tabela " + name, f"{len(txt.splitlines())} rotas; " + ("; ".join(dflt) or "sem default"))
+
+    p = d["proton"]
+    s = p["settings"]
+    f = s.get("features", {})
+    st = f.get("split_tunneling", {})
+    o.h2("Proton VPN")
+    o.kv("Ligação", f"{p['vpn'] or 'desligada'} (DNS {p['dns'] or '—'})")
+    o.kv("Protocolo", s.get("protocol", "?"))
+    o.kv("Kill switch", {0: "desligado", 1: "normal", 2: "avançado/permanente"}.get(s.get("killswitch"), "?") + f" — perfil NM {p['ks'] or '—'}")
+    o.kv("IPv6", "suporte IPv6 ativo na app" if s.get("ipv6") else "bloqueado pela app (proteção contra fugas)")
+    o.kv("NetShield", {0: "desligado", 1: "malware", 2: "malware + anúncios + trackers"}.get(f.get("netshield"), "?"))
+    o.kv("Split tunneling", ("ativo, modo " + st.get("mode", "?")) if st.get("enabled") else "desligado")
+    o.kv("Port forwarding / VPN Accelerator / NAT moderado",
+         f"{'sim' if f.get('port_forwarding') else 'não'} / {'sim' if f.get('vpn_accelerator') else 'não'} / {'sim' if f.get('moderate_nat') else 'não'}")
+    o.kv("DNS personalizado", ", ".join(s.get("custom_dns", {}).get("ip_list", [])) if s.get("custom_dns", {}).get("enabled") else "não")
+
+    ts = d["ts"]
+    o.h2("Tailscale")
+    o.kv("Estado", f"{ts['state']} — {ts['host']} {' '.join(ts['ips'])} — tailnet {ts['tailnet']} ({ts['suffix']})")
+    pr = ts["prefs"]
+    o.kv("Preferências", f"MagicDNS {'sim' if pr['CorpDNS'] else 'não'}, aceitar rotas {'sim' if pr['RouteAll'] else 'não'}, "
+                         f"exit node {pr['ExitNodeID'] or 'nenhum'}, Tailscale SSH {'sim' if pr['RunSSH'] else 'não'}, "
+                         f"shields-up {'sim' if pr['ShieldsUp'] else 'não'}, netfilter {['off', 'nodivert', 'on'][pr['NetfilterMode']] if isinstance(pr['NetfilterMode'], int) else '?'}, "
+                         f"rotas anunciadas {', '.join(pr['AdvertiseRoutes'] or []) or 'nenhuma'}")
+    o.table(["Dispositivo", "SO", "IP", "Estado", "Ligação"],
+            [[x["name"], x["os"], x["ip"], "online" if x["online"] else f"offline (visto {x['lastseen']})",
+              ("direta " + x["direct"]) if x["direct"] else f"relay {x['relay']}"] for x in ts["peers"]])
+
+    fw = d["fw"]
+    o.h2("Firewall — firewalld (zonas ativas)")
+    for z, i in fw["zones"].items():
+        o.kv(f"Zona {z}{' (predefinida)' if z == fw['default'] else ''}",
+             f"interfaces {' '.join(i.get('interfaces', [])) or '—'}; alvo {i.get('target', '?')}; "
+             f"serviços {' '.join(i.get('services', [])) or '—'}; portas {' '.join(i.get('ports', [])) or '—'}"
+             + (f"; regras ricas: {' ; '.join(i['rich rules'])}" if i.get("rich rules") else ""))
+    act = [k for k, v in fw["policies"].items() if v.get("active")]
+    o.kv("Políticas ativas", ", ".join(act) or "nenhuma")
+    if fw["direct"]:
+        o.kv("Regras diretas", fw["direct"])
+
+    o.h2("Firewall — nftables (todas as tabelas, inclui regras de outras apps)")
+    nf = d["nft"]
+    if nf["available"]:
+        o.table(["Tabela", "Cadeias", "Regras", "Criada por"],
+                [[f"{t['family']} {t['name']}", len(t["chains"]), t["rules"], t["owner"]] for t in nf["tables"]])
+        if full:
+            o.p("")
+            o.kv("Ruleset completo", "")
+            o.code(re.sub(r"counter packets \d+ bytes \d+ ?", "", nf["raw"]).strip())
+    else:
+        o.p("  (indisponível — corre: systemctl start netmap-dump)")
+
+    o.h2("Portas à escuta acessíveis de fora (exclui localhost)")
+    o.table(["Porta", "Processo", "Endereço", "Aberta na firewall"],
+            [[f"{x['port']}/{x['proto']}", x["proc"], x["addr"], "; ".join(x["open_in"]) or "não (bloqueada)"] for x in d["ports"]])
+
+    o.h2("Serviços")
+    o.p("  " + "  ".join(f"{k}={'●' if v == 'active' else '○'}" for k, v in d["services"].items()) if not md else
+        ", ".join(f"`{k}`: {v}" for k, v in d["services"].items()))
+    o.p("")
+    o.p("Ferramentas: Cockpit (http://localhost:9090) · Firewall (firewall-config) · "
+        "Ligações de rede (nm-connection-editor) · `rede tudo` · ~/Documents/Rede/README.md")
+    return o.text()
+
+
+# --------------------------------------------------------------------------- snapshots
+def fingerprint(d):
+    """Partes estáveis da configuração (sem contadores, IPs dinâmicos ou estado online)."""
+    nft = re.sub(r"counter packets \d+ bytes \d+ ?", "", d["nft"]["raw"])
+    nft = re.sub(r"elements = \{[^}]*\}", "elements = {…}", nft, flags=re.S)
+    # interfaces que aparecem/desaparecem com a VPN ou contentores não são "configuração"
+    dyn = re.compile(r'"(proton\d*|veth\w*|br-\w+|docker\d*|pvpn\w*|ipv6leak\w*)"')
+    nft = "\n".join(l for l in nft.splitlines() if not dyn.search(l))
+    # a ordem das tabelas muda quando o firewalld recarrega; ordenar para comparar só conteúdo
+    nft = "\n".join(sorted(re.split(r"\n(?=table )", nft)))
+    fw = json.loads(json.dumps(d["fw"]))
+    for z in fw["zones"].values():
+        z.pop("interfaces", None)
+    p = d["proton"]
+    parts = {
+        "firewalld": json.dumps(fw, sort_keys=True, indent=1),
+        "nftables": nft,
+        "ip rule": "\n".join(sorted({f"{r['priority']}: {r['text'].replace(' proto static', '')}" for r in d["rules4"] + d["rules6"]
+                                      if r["priority"] not in (32764, 32765)})),  # 32764/5: só existem com a Proton ligada
+        "proton": json.dumps({"settings": p["settings"], "killswitch": p["ks"]}, sort_keys=True, indent=1),
+        "tailscale prefs": json.dumps(d["ts"]["prefs"], sort_keys=True, indent=1),
+        "perfis NetworkManager": "\n".join(sorted(f"{r[0]} ({r[1]})" for r in d["nm_all"]
+                                                  if len(r) > 1 and r[1] not in ("vpn", "tun", "bridge", "dummy", "loopback"))),
+        "portas abertas": "\n".join(sorted({f"{x['port']}/{x['proto']} {x['proc']} -> {x['open_in']}" for x in d["ports"] if x["open_in"]})),
+    }
+    return parts
+
+
+def fp_text(parts):
+    return "".join(f"### {k}\n{v}\n" for k, v in parts.items())
+
+
+def save_snapshot(d, quiet=False):
+    DOCS.mkdir(parents=True, exist_ok=True)
+    HIST.mkdir(parents=True, exist_ok=True)
+    STATE.mkdir(parents=True, exist_ok=True)
+    md = render(d, md=True, full=True)
+    (DOCS / "atual.md").write_text(md)
+    fp = fp_text(fingerprint(d))
+    last_fp = STATE / "fingerprint.txt"
+    old = last_fp.read_text() if last_fp.exists() else ""
+    changed = hashlib.sha256(fp.encode()).digest() != hashlib.sha256(old.encode()).digest()
+    diff = []
+    if changed:
+        name = f"{d['when']:%Y-%m-%d_%H%M}"
+        (HIST / f"{name}.md").write_text(md)
+        (HIST / f"{name}.config.txt").write_text(fp)
+        last_fp.write_text(fp)
+        if old:
+            diff = [l for l in difflib.unified_diff(old.splitlines(), fp.splitlines(), "antes", "agora", lineterm="", n=1)]
+            with open(DOCS / "alteracoes.md", "a") as f:
+                f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\n```diff\n" + "\n".join(diff[:300]) + "\n```\n")
+        snaps = sorted(HIST.glob("*.md"))
+        for s in snaps[:-KEEP_SNAPSHOTS]:
+            s.unlink(missing_ok=True)
+            s.with_suffix("").with_suffix(".config.txt").unlink(missing_ok=True)
+    return changed, diff, bool(old)
+
+
+def notify(title, body, urgency="normal"):
+    run("notify-send", "-a", "Rede", "-i", "network-firewall", "-u", urgency, title, body)
+
+
+def cmd_vigiar():
+    d = collect()
+    changed, diff, had_old = save_snapshot(d, quiet=True)
+    state_f = STATE / "checks.json"
+    prev = json.loads(state_f.read_text()) if state_f.exists() else {}
+    cur = {}
+    watched = {"firewalld", "killswitch", "ipv6", "dns", "cockpit", "integration"}
+    for ch in d["checks"]:
+        if ch["key"] not in watched:
+            continue
+        bad_now = ch["level"] in ("bad", "warn")
+        p = prev.get(ch["key"], {})
+        streak = p.get("streak", 0) + 1 if bad_now else 0
+        notified = p.get("notified", False) if bad_now else False
+        if streak >= 2 and not notified:
+            notify("Rede: atenção", f"{ch['title']}\n{ch['detail']}", "critical")
+            notified = True
+        if not bad_now and p.get("notified"):
+            notify("Rede: resolvido", ch["title"])
+        cur[ch["key"]] = {"streak": streak, "notified": notified}
+    state_f.write_text(json.dumps(cur))
+    if changed and had_old:
+        sections = sorted({l[4:] for l in diff if l.startswith("@@") is False and l.startswith("### ")} |
+                          {k for k in fingerprint(d) if any(k in l for l in diff)})
+        notify("Configuração de rede alterada",
+               "Mudou: " + (", ".join(sections) or "ver detalhes") + "\nDetalhes: ~/Documents/Rede/alteracoes.md")
+
+
+def cmd_diff():
+    snaps = sorted(HIST.glob("*.config.txt"))
+    if len(snaps) < 2:
+        print("Ainda não há dois snapshots. Corre: rede doc")
+        return
+    a, b = snaps[-2], snaps[-1]
+    sys.stdout.writelines(difflib.unified_diff(a.read_text().splitlines(True), b.read_text().splitlines(True), a.name, b.name))
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    cmd = args[0] if args else "painel"
+    if cmd in ("-h", "help", "ajuda"):
+        print(__doc__)
+        return
+    if cmd == "vigiar":
+        cmd_vigiar()
+        return
+    if cmd == "diff":
+        cmd_diff()
+        return
+    if cmd == "abrir":
+        if not (DOCS / "atual.md").exists():
+            save_snapshot(collect())
+        subprocess.Popen(["xdg-open", str(DOCS / "atual.md")])
+        return
+    d = collect(public_ip=cmd == "ip")
+    if cmd == "doc":
+        changed, diff, had_old = save_snapshot(d)
+        print(f"Documentação: {DOCS / 'atual.md'}")
+        if not had_old:
+            print(f"Primeiro snapshot guardado em {HIST}")
+        elif changed:
+            print("Alterações desde o snapshot anterior:\n" + "\n".join(diff[:200]))
+        else:
+            print("Sem alterações de configuração desde o último snapshot.")
+        if "--pausa" in sys.argv:
+            input("\nEnter para fechar ")
+        return
+    text = render(d, md="--md" in sys.argv, full=cmd == "tudo")
+    if "--pager" in sys.argv:
+        subprocess.run(["less", "-R", "-S", "+g"], input=text, text=True)
+    else:
+        sys.stdout.write(text)
+
+
+if __name__ == "__main__":
+    main()

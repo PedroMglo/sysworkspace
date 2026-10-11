@@ -1,0 +1,8 @@
+#!/bin/bash
+# Volta ao GDM se o greeter DMS falhar. Num TTY (Ctrl+Alt+F3): sudo restore-gdm
+set -e
+systemctl disable greetd.service || true
+systemctl enable --force gdm.service
+systemctl stop greetd.service || true
+systemctl start gdm.service
+echo "GDM reposto."

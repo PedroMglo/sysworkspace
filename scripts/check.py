@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     count = 0
-    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests']:
+    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system']:
         for path in (ROOT / folder).rglob('*'):
             if not path.is_file() or '__pycache__' in path.parts:
                 continue
@@ -28,17 +28,24 @@ def main():
                 tomllib.loads(text)
             elif path.suffix == '.py' or (text.startswith('#!') and 'python' in text.splitlines()[0]):
                 ast.parse(text, filename=str(path))
-            if folder in ('home', 'profiles'):
+            if folder in ('home', 'profiles', 'system'):
                 assert '/home/pmglo' not in text, str(path)
             count += 1
     for asset in json.loads((ROOT / 'manifests/assets.json').read_text()):
         if asset['kind'] != 'remote-rpm':
             assert hashlib.sha256((ROOT / asset['path']).read_bytes()).hexdigest() == asset['sha256'], asset['path']
+    system = json.loads((ROOT / 'manifests/system.json').read_text())
+    for entry in system['files']:
+        assert entry['group'] in system['groups'], entry['path']
+        assert (ROOT / 'system/root' / entry['path'].lstrip('/')).is_file(), entry['path']
+    for spec in system['groups'].values():
+        for te in spec.get('selinux', []):
+            assert (ROOT / te).is_file(), te
     with tempfile.TemporaryDirectory() as temp:
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)
             assert paths and all('@HOME@' not in str(item[4]) for item in paths)
-    print(f'OK: {count} text files; JSON/TOML/Python, home templates, manifests and asset hashes')
+    print(f'OK: {count} text files; JSON/TOML/Python, home templates, system manifest, manifests and asset hashes')
 
 
 if __name__ == '__main__':

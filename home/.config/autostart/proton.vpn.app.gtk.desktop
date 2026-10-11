@@ -2,7 +2,7 @@
 Type=Application
 Name=Proton VPN
 Comment=Start Proton VPN automatically and connect to the fastest server
-Exec=protonvpn-app --start-minimized
+Exec=@HOME@/.local/bin/protonvpn-app-session --start-minimized
 Terminal=false
 Icon=proton-vpn-logo
 X-GNOME-Autostart-enabled=true

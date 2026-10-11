@@ -1,0 +1,4 @@
+Defaults pam_service=sudo-yubikey
+Defaults pam_login_service=sudo-yubikey
+Defaults pam_askpass_service=sudo-password
+Defaults timestamp_timeout=0

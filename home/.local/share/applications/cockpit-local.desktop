@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cockpit
+GenericName=Administração do sistema
+Comment=Painel web local: rede, firewall, serviços, registos, armazenamento, SELinux e atualizações
+Keywords=cockpit;admin;servidor;firewall;rede;logs;serviços;selinux;
+Icon=/usr/share/cockpit/branding/default/apple-touch-icon.png
+Exec=xdg-open http://localhost:9090
+Categories=System;

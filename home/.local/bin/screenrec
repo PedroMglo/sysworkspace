@@ -1,0 +1,39 @@
+#!/usr/bin/bash
+# screenrec toggle|start|stop — grava o ecrã (ou uma área) com wf-recorder.
+#   start: seleciona uma área com o rato; Escape/clique direito grava o ecrã com o cursor.
+set -u
+dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Gravações"
+pidfile="${XDG_RUNTIME_DIR:-/tmp}/screenrec.pid"
+
+running() { [[ -f $pidfile ]] && kill -0 "$(<"$pidfile")" 2>/dev/null; }
+
+stop() {
+    local pid; pid="$(<"$pidfile")"
+    kill -INT "$pid" 2>/dev/null
+    for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+    rm -f "$pidfile"
+    notify-send -a "Gravação" -i media-record "Gravação guardada" "$(ls -t "$dir" | head -1)"
+}
+
+start() {
+    command -v wf-recorder >/dev/null || { notify-send -a "Gravação" -u critical "wf-recorder não está instalado"; exit 1; }
+    mkdir -p "$dir"
+    local geom out
+    geom="$(slurp -d 2>/dev/null)" || geom=""
+    out="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+    if [[ -n $geom ]]; then
+        wf-recorder -g "$geom" -f "$out" >/dev/null 2>&1 &
+    else
+        local mon; mon="$(hyprctl -j monitors | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))')"
+        wf-recorder -o "$mon" -f "$out" >/dev/null 2>&1 &
+    fi
+    echo $! >"$pidfile"
+    notify-send -a "Gravação" -i media-record -t 2000 "A gravar…" "SUPER + SHIFT + R para parar"
+}
+
+case "${1:-toggle}" in
+    start) running || start ;;
+    stop) running && stop ;;
+    toggle) if running; then stop; else start; fi ;;
+    *) echo "uso: screenrec [toggle|start|stop]" >&2; exit 2 ;;
+esac

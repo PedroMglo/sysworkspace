@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Mapa da Rede
+GenericName=Proton VPN, Tailscale, firewall e routing
+Comment=Painel com verificações e todas as camadas de rede deste PC
+Keywords=rede;network;vpn;proton;tailscale;firewall;routing;dns;portas;
+Icon=network-defaultroute
+Exec=wezterm start --class rede -- rede --pager
+Categories=Network;
+Actions=tudo;doc;abrir;
+
+[Desktop Action tudo]
+Name=Detalhe completo (tabelas e regras nftables)
+Exec=wezterm start --class rede -- rede tudo --pager
+
+[Desktop Action doc]
+Name=Guardar snapshot da configuração
+Exec=wezterm start --class rede -- rede doc --pausa
+
+[Desktop Action abrir]
+Name=Abrir documentação (atual.md)
+Exec=rede abrir

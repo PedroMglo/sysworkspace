@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Proton VPN
+Exec=@HOME@/.local/bin/protonvpn-app-session
+Terminal=false
+Type=Application
+Icon=proton-vpn-logo
+StartupWMClass=protonvpn-app
+Comment=Proton VPN GUI client
+Categories=Network;
+X-Desktop-File-Install-Version=0.28

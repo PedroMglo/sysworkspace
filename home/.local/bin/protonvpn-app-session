@@ -1,0 +1,179 @@
+#!/usr/bin/python3 -sP
+"""Proton VPN launcher with fixes for Hyprland and the permanent kill switch.
+
+1. Connectivity check: upstream uses `ip route get 192.0.2.1`, which always
+   succeeds while the permanent kill switch dummy interface owns a default
+   route. The reconnector then never sees "network up" and stays offline.
+   Here, network is only considered up when a physical NIC has a default route.
+2. Retry backoff is capped so reconnection never waits more than 60s.
+3. "Start minimized" only applies to the first activation; upstream hides the
+   window again every time the app is re-activated (launcher, tray, D-Bus).
+4. Windows without a header bar get one, forcing GTK client-side decorations so
+   they have a close button (Hyprland does not draw titlebars).
+5. The tray icon re-registers whenever the bar's StatusNotifierWatcher
+   restarts (upstream registers once and the icon is lost).
+6. With --start-minimized (autostart), wait up to 45s for a physical uplink.
+"""
+import os
+import sys
+import time
+
+_VIRTUAL_PREFIXES = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale",
+                     "docker", "br-", "veth", "virbr", "ipv6leak")
+
+
+def _is_physical(dev: str) -> bool:
+    if dev.startswith(_VIRTUAL_PREFIXES):
+        return False
+    return os.path.exists(f"/sys/class/net/{dev}/device")
+
+
+def _is_up(dev: str) -> bool:
+    try:
+        with open(f"/sys/class/net/{dev}/operstate", encoding="ascii") as f:
+            return f.read().strip() in ("up", "unknown")
+    except OSError:
+        return False
+
+
+def physical_uplink() -> bool:
+    try:
+        with open("/proc/net/route", encoding="ascii") as f:
+            next(f)
+            for line in f:
+                parts = line.split()
+                if len(parts) > 3 and parts[1] == "00000000" and int(parts[3], 16) & 1:
+                    if _is_physical(parts[0]) and _is_up(parts[0]):
+                        return True
+    except (OSError, ValueError, StopIteration):
+        pass
+    try:
+        with open("/proc/net/ipv6_route", encoding="ascii") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 10 and parts[0] == "0" * 32 and parts[1] == "00":
+                    if _is_physical(parts[9]) and _is_up(parts[9]):
+                        return True
+    except (OSError, ValueError):
+        pass
+    return False
+
+
+def _log(msg: str) -> None:
+    print(f"protonvpn-app-session: {msg}", file=sys.stderr, flush=True)
+
+
+def _patch_network_monitor() -> None:
+    from proton.vpn.app.gtk.services.reconnector import network_monitor
+    network_monitor.check_for_network_connectivity = physical_uplink
+
+
+def _patch_reconnector() -> None:
+    from proton.vpn.app.gtk.services.reconnector.reconnector import VPNReconnector
+    original = VPNReconnector._calculate_retry_delay_in_milliseconds
+
+    def capped(self):
+        return min(original(self), 60_000)
+
+    VPNReconnector._calculate_retry_delay_in_milliseconds = capped
+
+
+def _patch_start_minimized() -> None:
+    from proton.vpn.app.gtk.app import App
+    original = App._start_app_minimized.fget
+
+    def first_activation_only(self):
+        if getattr(self, "_pvpn_minimize_consumed", False):
+            return False
+        self._pvpn_minimize_consumed = True
+        return original(self)
+
+    App._start_app_minimized = property(first_activation_only)
+
+
+def _patch_window_decorations() -> None:
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+
+    def ensure_csd(win) -> None:
+        try:
+            if (isinstance(win, Gtk.Window)
+                    and not win.get_realized()
+                    and win.get_decorated()
+                    and win.get_titlebar() is None):
+                win.set_titlebar(Gtk.HeaderBar())
+        except Exception as exc:  # pylint: disable=broad-except
+            _log(f"header bar injection skipped: {exc}")
+
+    orig_present = Gtk.Window.present
+    orig_set_visible = Gtk.Window.set_visible
+
+    def present(self, *args, **kwargs):
+        ensure_csd(self)
+        return orig_present(self, *args, **kwargs)
+
+    def set_visible(self, visible, *args, **kwargs):
+        if visible:
+            ensure_csd(self)
+        return orig_set_visible(self, visible, *args, **kwargs)
+
+    Gtk.Window.present = present
+    Gtk.Window.set_visible = set_visible
+    if hasattr(Gtk.Window, "show"):
+        orig_show = Gtk.Window.show
+
+        def show(self, *args, **kwargs):
+            ensure_csd(self)
+            return orig_show(self, *args, **kwargs)
+
+        Gtk.Window.show = show
+
+
+def _patch_tray_reregister() -> None:
+    """Upstream registers the tray item once. If the bar (StatusNotifierWatcher)
+    restarts or starts after the app, the icon disappears for good. Re-register
+    whenever the watcher gets a new owner."""
+    from proton.vpn.app.gtk.widgets.main import tray_icon
+    sni = tray_icon._StatusNotifierItem  # pylint: disable=protected-access
+    original = sni.__init__
+
+    def init(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        try:
+            self._pvpn_watcher_owner = self.bus.get_name_owner(tray_icon.SNW_BUS_NAME)
+        except Exception:  # pylint: disable=broad-except
+            self._pvpn_watcher_owner = ""
+
+        def on_owner(owner):
+            if owner and owner != self._pvpn_watcher_owner:
+                _log(f"tray watcher is now {owner}; re-registering")
+                self._register_to_watcher()
+            self._pvpn_watcher_owner = owner
+
+        self._pvpn_watch = self.bus.watch_name_owner(tray_icon.SNW_BUS_NAME, on_owner)
+
+    sni.__init__ = init
+
+
+def main() -> int:
+    sys.argv[0] = "protonvpn-app"
+    if "--start-minimized" in sys.argv:
+        deadline = time.monotonic() + 45
+        while not physical_uplink() and time.monotonic() < deadline:
+            time.sleep(1)
+
+    for patch in (_patch_network_monitor, _patch_reconnector,
+                  _patch_start_minimized, _patch_window_decorations,
+                  _patch_tray_reregister):
+        try:
+            patch()
+        except Exception as exc:  # pylint: disable=broad-except
+            _log(f"{patch.__name__} failed: {exc}")
+
+    from proton.vpn.app.gtk.__main__ import main as proton_main
+    return proton_main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

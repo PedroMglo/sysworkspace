@@ -1,35 +1,49 @@
-# Versionar alterações futuras
+# Versionar alterações
 
-O repositório guarda uma cópia revista. As aplicações continuam a escrever nas
-suas localizações normais, sem symlinks para o Git e sem commits automáticos.
+As aplicações escrevem nas localizações normais; o repositório guarda uma cópia
+revista (sem symlinks para o Git, sem commits automáticos).
 
 ```sh
 cd ~/fedora-hyprland
-python3 scripts/manage.py capture
-python3 scripts/manage.py capture --write
-git diff
-python3 scripts/check.py
-python3 -m unittest discover -s tests -v
+python3 scripts/manage.py capture --write     # HOME
+python3 scripts/system.py capture --write     # /etc, /usr/local (sudo)
+git diff                                      # rever sempre
+python3 scripts/check.py && python3 -m unittest discover -s tests
 gitleaks dir . --redact --no-banner
-git add home profiles manifests scripts docs
-git commit -m "Descrever a alteração do ambiente"
-git push
+git add -A && git commit -m "Descrever a alteração" && git push
 ```
 
-`capture` lê apenas os destinos explicitamente autorizados no manifesto, converte
-o HOME em `@HOME@` e filtra o estado DMS: não copia histórico do launcher, última
-VPN, notificações ou notas. **Não é um detetor universal de segredos**; rever
-sempre o diff, mesmo num repositório privado. Gitleaks é uma verificação adicional,
-não uma prova de ausência de informação privada.
+Os commits são assinados com a chave SSH da YubiKey (toque + frase-passe).
 
-Se surgir um ficheiro novo necessário ao ambiente, adicioná-lo explicitamente a
-`manifests/files.json`; não usar uma cópia recursiva de `~/.config`. Rever também
-os overrides de `profiles/portable/home`, pois não são regenerados por `capture`.
-As ligações systemd e fontes de terceiros não são atualizadas automaticamente.
+## Ficheiros novos
 
-Após atualizar pacotes, registar as novas versões em `manifests/packages.json`,
-validar Lua, arrastos, grupos, monitores, DMS e portals. Não alterar hashes da
-correção Aquamarine só para contornar a proteção de ABI.
+- HOME: acrescentar a `manifests/files.json` (`target`, `source`, `mode`, `capture`; `json_keys`
+  para ficheiros de estado). Nunca copiar `~/.config` recursivamente.
+- Sistema: acrescentar a `manifests/system.json` (`path`, `mode`, `group`),
+  criar o ficheiro em `system/root/` e correr `system.py capture --write`.
+  Ficheiros que pertencem a pacotes sem alterações não entram.
+- `profiles/portable/home/` não é regenerado por `capture`: rever à mão.
 
-Antes de restaurar uma versão anterior: `git switch --detach <commit>`, rever
-`manage.py plan`, e só depois aplicar. Não há `git pull` automático durante login.
+## Pacotes
+
+Após `dnf upgrade`, atualizar as versões:
+
+```sh
+python3 - <<'PY'
+import json, subprocess
+m = json.load(open('manifests/packages.json'))
+for e in m['installed']:
+    e['evra'] = subprocess.run(['rpm', '-q', '--qf', '%{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}', e['name']],
+                               capture_output=True, text=True).stdout or e['evra']
+json.dump(m, open('manifests/packages.json', 'w'), indent=2, ensure_ascii=False)
+PY
+```
+
+Depois de atualizar Hyprland/DMS/Quickshell validar: `hyprctl configerrors`,
+overview (`Super+Tab`), Alt+Tab, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
+
+## Voltar a uma versão anterior
+
+`git log`, `git switch --detach <commit>`, `manage.py plan` / `system.py plan`,
+e só depois `apply`. Tags: `v1-ambiente-antigo` (antes da reconstrução),
+`v2-reconstrucao` (estado de 11-10-2026).

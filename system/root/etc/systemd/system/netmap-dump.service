@@ -1,0 +1,7 @@
+[Unit]
+Description=Exportar estado de rede (nftables, firewalld, WireGuard) para /run/netmap
+After=network-online.target firewalld.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/netmap-dump

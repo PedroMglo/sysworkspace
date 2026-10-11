@@ -1,7 +1,7 @@
 {
   "fedora": 44,
   "architecture": "x86_64",
-  "captured": "2026-09-23",
+  "captured": "2026-10-11",
   "core": [
     "hyprland",
     "hyprland-uwsm",
@@ -81,7 +81,30 @@
     "gstreamer1-plugins-base",
     "gnome-menus",
     "xorg-x11-server-Xwayland",
-    "pavucontrol"
+    "pavucontrol",
+    "greetd",
+    "greetd-selinux",
+    "dms-greeter",
+    "qt6ct",
+    "plasma-breeze-qt6",
+    "rsms-inter-vf-fonts",
+    "fira-code-fonts",
+    "wf-recorder",
+    "hyprland-guiutils",
+    "hyprpicker",
+    "gcc",
+    "cockpit",
+    "cockpit-selinux",
+    "cockpit-files",
+    "cockpit-packagekit",
+    "firewall-config",
+    "nm-connection-editor",
+    "firewalld",
+    "pam-u2f",
+    "pamu2fcfg",
+    "checkpolicy",
+    "policycoreutils",
+    "less"
   ],
   "optional": [
     "openlogi",
@@ -147,12 +170,12 @@
     },
     {
       "name": "dms",
-      "evra": "0:1.6.2-1.fc44.x86_64",
+      "evra": "0:1.6.3-1.fc44.x86_64",
       "group": "core"
     },
     {
       "name": "dms-cli",
-      "evra": "0:1.6.2-1.fc44.x86_64",
+      "evra": "0:1.6.3-1.fc44.x86_64",
       "group": "core"
     },
     {
@@ -162,7 +185,7 @@
     },
     {
       "name": "quickshell",
-      "evra": "0:0.3.1-12.git.20260915.c6a5160.fc44.x86_64",
+      "evra": "0:0.3.2-1.git.20261008.4f508be.fc44.x86_64",
       "group": "core"
     },
     {
@@ -192,7 +215,7 @@
     },
     {
       "name": "python3",
-      "evra": "0:3.14.7-1.fc44.x86_64",
+      "evra": "0:3.14.8-1.fc44.x86_64",
       "group": "core"
     },
     {
@@ -208,11 +231,6 @@
     {
       "name": "gtk3",
       "evra": "0:3.24.52-2.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "gtk3",
-      "evra": "0:3.24.52-2.fc44.i686",
       "group": "core"
     },
     {
@@ -266,11 +284,6 @@
       "group": "core"
     },
     {
-      "name": "pipewire",
-      "evra": "0:1.6.9-1.fc44.i686",
-      "group": "core"
-    },
-    {
       "name": "pipewire-pulseaudio",
       "evra": "0:1.6.9-1.fc44.x86_64",
       "group": "core"
@@ -282,7 +295,7 @@
     },
     {
       "name": "wireplumber",
-      "evra": "0:0.5.17-1.fc44.x86_64",
+      "evra": "0:0.5.18-1.fc44.x86_64",
       "group": "core"
     },
     {
@@ -366,11 +379,6 @@
       "group": "core"
     },
     {
-      "name": "fontconfig",
-      "evra": "0:2.17.0-4.fc44.i686",
-      "group": "core"
-    },
-    {
       "name": "adwaita-cursor-theme",
       "evra": "0:50.0-1.fc44.noarch",
       "group": "core"
@@ -417,7 +425,7 @@
     },
     {
       "name": "wezterm",
-      "evra": "0:20260917_114457_b09b56c2-0.x86_64",
+      "evra": "0:20261010_083911_e2a98e1b-0.x86_64",
       "group": "core"
     },
     {
@@ -427,7 +435,7 @@
     },
     {
       "name": "nautilus",
-      "evra": "0:50.3-1.fc44.x86_64",
+      "evra": "0:50.3.1-1.fc44.x86_64",
       "group": "core"
     },
     {
@@ -446,6 +454,181 @@
       "group": "core"
     },
     {
+      "name": "google-noto-sans-vf-fonts",
+      "evra": "0:20251201-2.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "power-profiles-daemon",
+      "evra": "0:0.30-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "switcheroo-control",
+      "evra": "0:3.0-5.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "ffmpeg",
+      "evra": "0:8.1.3-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "ffmpeg-libs",
+      "evra": "0:8.1.3-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "x264-libs",
+      "evra": "0:0.165-5.20250608gitb35605ac.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "python3-dbus",
+      "evra": "0:1.4.0-9.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gstreamer1",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gstreamer1-plugins-base",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gnome-menus",
+      "evra": "0:3.38.1-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "xorg-x11-server-Xwayland",
+      "evra": "0:24.1.14-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "pavucontrol",
+      "evra": "0:6.2-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "greetd",
+      "evra": "0:0.10.3-6.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "greetd-selinux",
+      "evra": "0:0.10.3-6.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "dms-greeter",
+      "evra": "1:1.6.2-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "qt6ct",
+      "evra": "0:0.11-17.20250907git23a985f.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "plasma-breeze-qt6",
+      "evra": "0:6.7.5-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "rsms-inter-vf-fonts",
+      "evra": "0:4.1-3.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "fira-code-fonts",
+      "evra": "0:6.2-12.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "wf-recorder",
+      "evra": "0:0.6.0-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "hyprland-guiutils",
+      "evra": "0:0.2.2-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "hyprpicker",
+      "evra": "0:0.4.7-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "gcc",
+      "evra": "0:16.2.1-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "cockpit",
+      "evra": "0:368-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "cockpit-selinux",
+      "evra": "0:368-1.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "cockpit-files",
+      "evra": "0:45-1.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "cockpit-packagekit",
+      "evra": "0:368-1.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "firewall-config",
+      "evra": "0:2.4.4-1.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "nm-connection-editor",
+      "evra": "0:1.36.0-7.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "firewalld",
+      "evra": "0:2.4.4-1.fc44.noarch",
+      "group": "core"
+    },
+    {
+      "name": "pam-u2f",
+      "evra": "0:1.4.0-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "pamu2fcfg",
+      "evra": "0:1.4.0-3.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "checkpolicy",
+      "evra": "0:3.11-1.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "policycoreutils",
+      "evra": "0:3.11-2.fc44.x86_64",
+      "group": "core"
+    },
+    {
+      "name": "less",
+      "evra": "0:704-4.fc44.x86_64",
+      "group": "core"
+    },
+    {
       "name": "openlogi",
       "evra": "0:0.8.3-1.x86_64",
       "group": "optional"
@@ -457,12 +640,12 @@
     },
     {
       "name": "proton-vpn-gtk-app",
-      "evra": "0:4.18.2-1.fc44.noarch",
+      "evra": "0:4.18.6-1.fc44.noarch",
       "group": "optional"
     },
     {
       "name": "brave-browser",
-      "evra": "0:1.95.104-1.x86_64",
+      "evra": "0:1.97.56-1.x86_64",
       "group": "optional"
     },
     {
@@ -486,95 +669,10 @@
       "group": "optional"
     },
     {
-      "name": "google-noto-sans-vf-fonts",
-      "evra": "0:20251201-2.fc44.noarch",
-      "group": "core"
-    },
-    {
-      "name": "switcheroo-control",
-      "evra": "0:3.0-5.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "ffmpeg",
-      "evra": "0:8.1.2-3.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "ffmpeg-libs",
-      "evra": "0:8.1.2-3.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "x264-libs",
-      "evra": "0:0.165-5.20250608gitb35605ac.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "python3-dbus",
-      "evra": "0:1.4.0-9.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "power-profiles-daemon",
-      "evra": "0:0.30-3.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "gstreamer1",
-      "evra": "0:1.28.7-1.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "gstreamer1",
-      "evra": "0:1.28.7-1.fc44.i686",
-      "group": "core"
-    },
-    {
-      "name": "gstreamer1-plugins-base",
-      "evra": "0:1.28.7-1.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "gnome-menus",
-      "evra": "0:3.38.1-2.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "xorg-x11-server-Xwayland",
-      "evra": "0:24.1.13-1.fc44.x86_64",
-      "group": "core"
-    },
-    {
-      "name": "pavucontrol",
-      "evra": "0:6.2-1.fc44.x86_64",
-      "group": "core"
-    },
-    {
       "name": "tailscale",
-      "evra": "0:1.102.4-1.x86_64",
+      "evra": "0:1.104.1-1.x86_64",
       "group": "optional"
     }
   ],
-  "build": [
-    "gcc-c++",
-    "cmake",
-    "ninja-build",
-    "pkgconf-pkg-config",
-    "patchelf",
-    "patch",
-    "hyprutils-devel",
-    "libseat-devel",
-    "libinput-devel",
-    "wayland-devel",
-    "wayland-protocols-devel",
-    "pixman-devel",
-    "libdrm-devel",
-    "mesa-libgbm-devel",
-    "libglvnd-devel",
-    "systemd-devel",
-    "libdisplay-info-devel",
-    "hwdata-devel",
-    "pugixml-devel"
-  ]
+  "build": []
 }

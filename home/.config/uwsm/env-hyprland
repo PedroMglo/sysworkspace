@@ -1,5 +1,59 @@
-# UWSM derives "hyprland-", but Fedora does not ship a matching XDG menu.
-# Reuse the installed GNOME menu so KService/Open With can enumerate apps.
+# Ambiente da sessão Hyprland (uwsm). Lido por sh ao iniciar a sessão e
+# exportado para o systemd --user, portanto vale para tudo o que é lançado
+# com "uwsm app --" (atalhos, lançador do DMS, autostart).
+
+# ~/.local/bin primeiro (wrappers: protonvpn-app-session, solaar-safe, screenrec…).
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# O uwsm deriva "hyprland-", mas o Fedora não tem esse menu XDG; reutiliza o do GNOME
+# para o "Abrir com" e o KService encontrarem as aplicações.
 export XDG_MENU_PREFIX=gnome-
+
+# GTK4: renderizador GL (o Vulkan no iGPU AMD + NVIDIA híbrido causa falhas).
 export GSK_RENDERER=gl
 export GDK_DISABLE=vulkan
+
+# GTK3: o Hyprland anuncia decorações do servidor mas não desenha barras, por isso
+# janelas GTK3 sem barra própria ficavam sem botão de fechar. O módulo hypr-csd
+# (~/.local/src/hypr-csd) acrescenta-lhes uma barra GTK nativa com o X.
+# Fica em GTK_PATH/3.0.0 para que apps GTK2 o ignorem.
+export GTK_PATH="$HOME/.local/lib/gtk"
+export GTK_MODULES=hypr-csd
+
+# Qt: qt6ct com as cores dinâmicas do DMS (DankMatugen), estilo Breeze e ícones Papirus.
+export QT_QPA_PLATFORMTHEME=qt6ct
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+
+# Cursor igual em GTK, Qt, XWayland e Hyprland.
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=24
+export HYPRCURSOR_SIZE=24
+
+# Electron/Chromium em Wayland nativo (nitidez com escala 2 no portátil).
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+# GPU (ProArt PX13): ecrã interno e USB-C/DP estão na AMD; só o HDMI está na NVIDIA.
+# Sem HDMI ligado ao iniciar sessão, o Hyprland usa só a AMD e a RTX 4060 pode
+# desligar-se (RTD3, ~10 W a menos); jogos/IA continuam a usá-la por offload.
+# HDMI ligado a meio da sessão: terminar sessão e voltar a entrar.
+_igpu= _dgpu= _hdmi=
+for _c in /sys/class/drm/card[0-9]*; do
+    case "${_c##*/}" in *-*) continue ;; esac
+    _drv=$(basename "$(readlink -f "$_c/device/driver")" 2>/dev/null)
+    case "$_drv" in
+        amdgpu) [ -z "$_igpu" ] && _igpu=/dev/dri/${_c##*/} ;;
+        nvidia)
+            [ -z "$_dgpu" ] && _dgpu=/dev/dri/${_c##*/}
+            for _o in "$_c"-*/status; do
+                [ "$(cat "$_o" 2>/dev/null)" = connected ] && _hdmi=1
+            done ;;
+    esac
+done
+if [ -c "$_igpu" ]; then
+    if [ -n "$_hdmi" ] && [ -c "$_dgpu" ]; then
+        export AQ_DRM_DEVICES="$_igpu:$_dgpu"
+    else
+        export AQ_DRM_DEVICES="$_igpu"
+    fi
+fi
+unset _igpu _dgpu _hdmi _c _o _drv

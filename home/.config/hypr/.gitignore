@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.log
+*.bak
+backups/
+clipboard*
+*.db
+*.key
+*.pem
+.env

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Solaar and OpenLogi must not own the Logitech HID++ devices at the same time.
+unit=openlogi-agent.service
+if pgrep -u "$(id -u)" -x solaar >/dev/null; then
+    exec /usr/bin/solaar --window=show
+fi
+active=0
+systemctl --user is-active --quiet "$unit" && active=1
+[ "$active" = 1 ] && systemctl --user stop "$unit"
+/usr/bin/solaar --window=show "$@"
+[ "$active" = 1 ] && systemctl --user start "$unit"
+exit 0

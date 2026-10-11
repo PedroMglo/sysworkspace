@@ -1,45 +1,50 @@
-# Como o ambiente se liga
+# Arquitetura
 
-```mermaid
-flowchart TD
-    Login[Login existente] --> UWSM[UWSM / Hyprland]
-    UWSM --> Lua[Configuração Lua modular]
-    UWSM --> Services[graphical-session.target]
-    Services --> DMS[DMS: painel, launcher, dock, lock, notificações]
-    Services --> Overview[Quickshell: overview spatial]
-    Services --> Support[OpenLogi, udiskie, nm-applet, Proton, IBus]
-    Lua --> Native[Layouts / grupos / regras / atalhos nativos]
-    Lua --> Helpers[Helpers GTK e CLI sob pedido]
-    DMS --> Displays[Perfis ecrãs / dms.outputs]
-    Overview --> Native
-```
+## Sessão
 
-`hyprland.lua` carrega env/input, saídas, appearance/animations, preferências,
-tiling, workspaces, regras de janelas/DMS, atalhos e autostart. `tiling.lua` contém
-os quatro layouts e ações que variam com o layout. Não há plugin de tiling.
-Os nomes dos workspaces atualizam-se por eventos; apps não são movidas por classe.
+`greetd` + `dms-greeter` (Hyprland mínimo `/etc/greetd/dms-hypr.lua`) →
+`uwsm start hyprland.desktop` → `~/.config/uwsm/env-hyprland` deteta a GPU
+(AMD integrada por defeito; NVIDIA fica em runtime suspend) → Hyprland carrega
+`hyprland.lua`. `restore-gdm` (em `/usr/local/sbin`) volta ao GDM se necessário.
 
-`quickshell/spatial` é o overview ativo, com previews enquanto está aberto,
-pesquisa, arrasto entre workspaces, menu de contexto e janelas minimizadas.
-Lê preferências e paleta DMS. Os defaults permitem arrancar antes de o DMS gerar
-a cache de cores; não se versiona a cache inteira.
+Serviços gráficos são unidades systemd do utilizador presas a
+`graphical-session.target`: `dms`, `dsearch`, `spatial-overview`, `udiskie`,
+`openlogi-agent`, `protonvpn-app`. Drop-ins em `systemd/user/*.service.d`
+dão timeouts curtos e reinício controlado; `systemd/user.conf.d/10-timeout.conf`
+evita logouts lentos. `hyprpolkitagent` e `swaync` estão mascarados (o DMS
+fornece agente polkit e notificações).
 
-Serviços systemd usam o ciclo da sessão e `ConditionEnvironment=...Hyprland`.
-DMS é o único dono de notificações/lock/OSD/painel. SwayNC e hyprpolkitagent estão
-mascarados no snapshot para evitar duplicação; a autenticação é fornecida pelo DMS.
-O NetworkManager secret agent é nm-applet; não se reproduzem rotas ou credenciais VPN.
+## Hyprland (`~/.config/hypr`)
 
-`~/bin` contém controlos sob pedido e auxiliares existentes. Instalar o repositório
-não cria nenhum daemon adicional nem watcher Git. Ferramentas antigas (Waybar,
-Wofi, SwayNC, Hyprshell, overview anterior) estão em `archive/legacy-home`, só como
-referência e **não são instaladas/iniciadas**. Os scripts de rollback antigos
-dependem de backups locais históricos e também não são usados pelo instalador novo.
+| Ficheiro | Função |
+| --- | --- |
+| `hyprland.lua` | só `require`s; `conf/` primeiro, `dms/` no fim |
+| `conf/monitors.lua` | portátil + AOC ultrawide, por descrição; perfil portable genérico |
+| `conf/input.lua` | teclado PT/US, touchpad, touch/stylus |
+| `conf/look.lua` | animações, blur, sombras, cantos |
+| `conf/workspaces.lua` | workspaces dinâmicos e persistentes por ecrã (1–5 externo, 6–10 portátil, 11+) |
+| `conf/rules.lua` | regras de janelas (flutuantes, Proton, diálogos, PiP) |
+| `conf/binds.lua` | atalhos com descrição (cábula `Super+F1`) |
+| `dms/*.lua` | gerado pela UI do DMS (cores, gaps, cursor, atalhos, regras) |
 
-Os ficheiros legados `.conf` e alguns módulos de saída permanecem no snapshot para
-preservar a estrutura dos gestores existentes. A cadeia ativa é a de Lua/DMS.
-Não misturar opções hyprlang antigas com a API Lua de Hyprland 0.56.2.
+Apps são lançadas com `uwsm app --` para ficarem em scopes próprios.
 
-Integrações externas opcionais: `hypr-docker` espera a instalação Docker já
-existente (no original, `/usr/local/bin/docker` liga a `/usr/bin/docker`);
-`nvidia-run` precisa de switcheroo-control e de drivers adequados. Instalar este
-ambiente não instala/configura containers, Docker daemon, Tailscale ou drivers.
+## Quickshell `spatial`
+
+`~/.config/quickshell/spatial/` corre como `spatial-overview.service`.
+`Super+Tab` (ou gesto de 3 dedos para cima no touchpad) abre a vista 3D dos workspaces: clicar para ir,
+arrastar janelas entre workspaces, roda do rato, criar workspace novo.
+`Switcher.qml` implementa Alt+Tab com pré-visualizações.
+
+## Integrações
+
+- **hypr-csd**: módulo GTK3 (`~/.local/src/hypr-csd`) que adiciona o botão fechar
+  às apps sem decorações; compilado por `post-install.sh`.
+- **Proton VPN**: `protonvpn-app-session` arranca a app no tray só após rede e
+  portal; o kill switch avançado convive com Tailscale via
+  `proton-tailscale-routing` (regras `ip rule` antes da tabela da Proton).
+- **Rede**: `rede` mostra todas as camadas (NM, rotas/regras, nftables,
+  firewalld, Proton, Tailscale, DNS, portas); `rede-vigiar.timer` alerta mudanças
+  a cada 10 min; `netmap-dump` (root, via polkit) exporta o nftables completo;
+  Cockpit só em `127.0.0.1:9090`.
+- **GPU**: `nvidia-run` e `performance-run` para offload/perfil temporário.

@@ -1,0 +1,8 @@
+module local-powerprofiles 1.0;
+require {
+    type powerprofiles_t;
+    type passwd_file_t;
+    class file { read open getattr };
+}
+# power-profiles-daemon (via asusd) lê /etc/passwd; a política base nega e gera avisos AVC.
+allow powerprofiles_t passwd_file_t:file { read open getattr };

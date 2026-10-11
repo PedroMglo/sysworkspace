@@ -1,0 +1,8 @@
+#!/bin/sh
+# O "dms-greeter sync" reescreve o comando do greetd; repõe a config Hyprland do greeter.
+CFG=/etc/greetd/config.toml
+if ! grep -q -- '-C /etc/greetd/dms-hypr.lua' "$CFG"; then
+    sed -i -E '/^command *= *".*dms-greeter/ s#"[[:space:]]*$# -C /etc/greetd/dms-hypr.lua"#' "$CFG"
+    restorecon -F "$CFG" 2>/dev/null
+fi
+exit 0

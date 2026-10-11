@@ -1,1 +1,0 @@
--- Optional monitor assignments managed by nwg-displays.

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Solaar
 Comment=Emparelhar periféricos Logitech; pausa OpenLogi apenas após confirmação em Hyprland
-Exec=@HOME@/bin/hypr-solaar
+Exec=@HOME@/.local/bin/solaar-safe
 Icon=solaar
 StartupNotify=true
 Terminal=false

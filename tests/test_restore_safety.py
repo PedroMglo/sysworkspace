@@ -53,16 +53,16 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.assertFalse((self.home / 'bin').exists())
 
     def test_corrupt_backup_aborts_entire_rollback(self):
-        target = self.home / '.config/hypr/input.lua'
+        target = self.home / '.config/hypr/conf/input.lua'
         target.parent.mkdir(parents=True)
         target.write_text('original')
         backup = manage.apply(self.home, 'original')
         installed = target.read_bytes()
-        (backup / 'files/.config/hypr/input.lua').write_text('corrupted')
+        (backup / 'files/.config/hypr/conf/input.lua').write_text('corrupted')
         with self.assertRaisesRegex(ValueError, 'Backup checksum mismatch'):
             manage.rollback(self.home, backup)
         self.assertEqual(target.read_bytes(), installed)
-        self.assertTrue((self.home / 'bin/hypr-ux').exists())
+        self.assertTrue((self.home / '.local/bin/rede').exists())
 
 
 if __name__ == '__main__':
