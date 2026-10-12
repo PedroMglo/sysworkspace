@@ -33,12 +33,12 @@
     }
   },
   "acLockTimeout": 600,
-  "acProfileName": "2",
+  "acProfileName": "",
   "acPostLockMonitorTimeout": 60,
   "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 600,
   "batterySuspendTimeout": 900,
-  "batteryProfileName": "1",
+  "batteryProfileName": "",
   "batteryPostLockMonitorTimeout": 60,
   "lockBeforeSuspend": true,
   "launchPrefix": "uwsm app --",
@@ -178,5 +178,52 @@
       "trigger": "qrg"
     }
   },
-  "configVersion": 18
+  "configVersion": 18,
+  "controlCenterWidgets": [
+    {
+      "id": "volumeSlider",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "brightnessSlider",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "wifi",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "bluetooth",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "audioOutput",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "audioInput",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "nightMode",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "darkMode",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "plugin_perfis",
+      "enabled": true,
+      "width": 50
+    }
+  ]
 }

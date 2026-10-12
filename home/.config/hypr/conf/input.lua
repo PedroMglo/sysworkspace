@@ -29,6 +29,4 @@ hl.gesture({ fingers = 3, direction = "down", action = function()
     hl.dispatch(hl.dsp.global("spatial:close"))
 end })
 
--- Ecrã tátil e caneta ficam presos ao ecrã do portátil.
-hl.device({ name = "elan9008:00-04f3:4359", output = "eDP-1" })
-hl.device({ name = "elan9008:00-04f3:4359-stylus", output = "eDP-1" })
+-- Ecrã tátil e caneta: conf/ecras.lua (seguem o painel interno, em conf/monitors.lua).

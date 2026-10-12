@@ -39,6 +39,18 @@
       "capture": true
     },
     {
+      "target": ".config/hypr/conf/ecras.lua",
+      "source": "home/.config/hypr/conf/ecras.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/conf/perfis.lua",
+      "source": "home/.config/hypr/conf/perfis.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/hypr/conf/rules.lua",
       "source": "home/.config/hypr/conf/rules.lua",
       "mode": "0o644",
@@ -219,6 +231,12 @@
       "capture": true
     },
     {
+      "target": ".config/systemd/user/perfil-sessao.service",
+      "source": "home/.config/systemd/user/perfil-sessao.service",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/systemd/user/protonvpn-app.service",
       "source": "home/.config/systemd/user/protonvpn-app.service",
       "mode": "0o644",
@@ -369,12 +387,6 @@
       "capture": true
     },
     {
-      "target": ".config/DankMaterialShell/cheatsheets/hyprland-local.json",
-      "source": "home/.config/DankMaterialShell/cheatsheets/hyprland-local.json",
-      "mode": "0o644",
-      "capture": true
-    },
-    {
       "target": ".config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
       "source": "home/.config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
       "mode": "0o644",
@@ -383,6 +395,18 @@
     {
       "target": ".config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
       "source": "home/.config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
+      "source": "home/.config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/Perfis/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/Perfis/plugin.json",
       "mode": "0o644",
       "capture": true
     },
@@ -492,6 +516,24 @@
       "capture": true
     },
     {
+      "target": ".local/bin/atalhos",
+      "source": "home/.local/bin/atalhos",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/ecras",
+      "source": "home/.local/bin/ecras",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/perfil",
+      "source": "home/.local/bin/perfil",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
       "target": ".local/bin/rede",
       "source": "home/.local/bin/rede",
       "mode": "0o755",
@@ -576,6 +618,10 @@
     {
       "target": ".config/systemd/user/graphical-session.target.wants/openlogi-agent.service",
       "link": "/usr/lib/systemd/user/openlogi-agent.service"
+    },
+    {
+      "target": ".config/systemd/user/graphical-session.target.wants/perfil-sessao.service",
+      "link": "@HOME@/.config/systemd/user/perfil-sessao.service"
     },
     {
       "target": ".config/systemd/user/graphical-session.target.wants/protonvpn-app.service",

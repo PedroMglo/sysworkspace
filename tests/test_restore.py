@@ -71,11 +71,14 @@ class RestoreTests(unittest.TestCase):
 
     def test_portable_profile_does_not_disable_unknown_displays(self):
         manage.apply(self.home, 'portable')
-        monitors = (self.home / '.config/hypr/conf/monitors.lua').read_text()
-        self.assertNotIn('AOC AG456UCZD', monitors)
-        self.assertNotIn('2880x1800', monitors)
-        self.assertIn('mode = "preferred"', monitors)
-        original = (Path(manage.ROOT) / 'home/.config/hypr/conf/monitors.lua').read_text()
+        hypr = self.home / '.config/hypr'
+        for path in [*hypr.rglob('*.lua'), self.home / '.config/DankMaterialShell/monitors.json']:
+            text = path.read_text()
+            self.assertNotIn('AOC AG456UCZD', text, path)
+            self.assertNotIn('2880x1800', text, path)
+            self.assertNotIn('elan9008', text, path)
+        self.assertIn('mode = "preferred"', (hypr / 'conf/ecras.lua').read_text())
+        original = (Path(manage.ROOT) / 'home/.config/hypr/conf/ecras.lua').read_text()
         self.assertIn('AOC AG456UCZD', original)
         self.assertNotIn('serial:', (self.home / '.config/openlogi/config.toml').read_text())
         session = json.loads((self.home / '.local/state/DankMaterialShell/session.json').read_text())

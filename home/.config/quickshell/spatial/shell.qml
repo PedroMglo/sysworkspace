@@ -21,6 +21,17 @@ ShellRoot {
     // Canto superior esquerdo abre a vista (como no GNOME). Pôr false para desligar.
     property bool hotCorner: true
     property real borderSize: 2
+    // Perfil Autonomia (comando "perfil"): pré-visualizações sem captura ao vivo.
+    property bool poupanca: false
+
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr/perfil"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.poupanca = /^perfil\tautonomia$/m.test(text())
+        onLoadFailed: root.poupanca = false
+    }
 
     readonly property var theme: themeItem
     readonly property var minimized: Hyprland.toplevels.values.filter(t => t.workspace && t.workspace.name === "special:minimized")
@@ -334,7 +345,7 @@ ShellRoot {
             return JSON.stringify({ cards: s.cards, previews: s.previews, previewsCreated: s.previewsCreated,
                                     cells: s.cells, cellsCreated: s.cellsCreated, captures: s.captures,
                                     armMs: s.armMs, armedBy: s.armedBy, opened: root.opened, armed: root.armed,
-                                    switcher: switcherState.open });
+                                    switcher: switcherState.open, poupanca: root.poupanca });
         }
         function state(): string {
             try { return root.stateJson(); } catch (e) { return "error: " + e + "\n" + e.stack; }

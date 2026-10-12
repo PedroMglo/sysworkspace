@@ -146,8 +146,8 @@ PanelWindow {
                         id: cap
                         anchors.fill: parent
                         captureSource: sw.visible && sw.controller.capturable(cell.modelData) ? cell.modelData.wayland : null
-                        // Só a selecionada atualiza ao vivo; as outras ficam com uma imagem.
-                        live: cell.selected
+                        // Só a selecionada atualiza ao vivo (nenhuma no perfil Autonomia).
+                        live: cell.selected && !sw.controller.poupanca
                         paintCursor: false
                     }
                     IconImage {

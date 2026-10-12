@@ -13,6 +13,7 @@ require("conf.workspaces")
 require("conf.rules")
 require("conf.binds")
 require("conf.plugins")
+require("conf.perfis")
 
 -- DankMaterialShell: carregado no fim para que as definições feitas na UI prevaleçam.
 require("dms.colors")

@@ -1,0 +1,173 @@
+#!/usr/bin/python3 -sP
+"""perfil — perfis de aparência e energia (aspeto em conf/perfis.lua).
+
+  perfil                  estado
+  perfil --json           estado em JSON (plugin Perfis do Centro de Controlo)
+  perfil equilibrado|autonomia|desempenho|apresentacao
+  perfil voltar           volta ao perfil anterior
+  perfil alternar         Equilibrado → Autonomia; qualquer outro → Equilibrado (Super+Shift+P)
+  perfil arrancar         início de sessão (perfil-sessao.service): sai da Apresentação
+                          e reaplica a energia do perfil
+
+O perfil é o único dono do power-profiles-daemon: a troca automática AC/bateria do DMS
+está desligada (settings.json: acProfileName/batteryProfileName vazios).
+"""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+PERFIS = {
+    "equilibrado": {"nome": "Equilibrado", "energia": "balanced", "aspeto": "normal", "icone": "balance",
+                    "descricao": "Aspeto completo e energia equilibrada"},
+    "autonomia": {"nome": "Autonomia", "energia": "power-saver", "aspeto": "leve", "icone": "battery_saver",
+                  "descricao": "Sem blur nem sombras, animações curtas, energia poupada"},
+    "desempenho": {"nome": "Desempenho", "energia": "performance", "aspeto": "normal", "icone": "speed",
+                   "descricao": "Energia no máximo (ventoinhas mais ativas)"},
+    "apresentacao": {"nome": "Apresentação", "energia": "balanced", "aspeto": "normal", "icone": "co_present",
+                     "descricao": "Não incomodar e sem bloqueio automático até mudares de perfil"},
+}
+PADRAO = "equilibrado"
+
+
+def state_file():
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
+    return Path(base) / "hypr/perfil"
+
+
+def ler():
+    atual, anterior = PADRAO, PADRAO
+    try:
+        for line in state_file().read_text().splitlines():
+            key, _, value = line.partition("\t")
+            if value in PERFIS and key == "perfil":
+                atual = value
+            elif value in PERFIS and key == "anterior":
+                anterior = value
+    except OSError:
+        pass
+    return atual, anterior
+
+
+def gravar(atual, anterior):
+    path = state_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Escrita no próprio ficheiro: o FileView do quickshell/spatial segue o mesmo inode.
+    with open(path, "w") as f:
+        f.write(f"perfil\t{atual}\nanterior\t{anterior}\n")
+
+
+def run(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def energia():
+    out = run("powerprofilesctl", "get")
+    return out.stdout.strip() if out and out.returncode == 0 else "desconhecida"
+
+
+def definir_energia(alvo):
+    out = run("powerprofilesctl", "set", alvo)
+    if (not out or out.returncode != 0) and alvo != "balanced":
+        print(f"perfil: energia {alvo} indisponível; a usar balanced", file=sys.stderr)
+        run("powerprofilesctl", "set", "balanced")
+
+
+def dms(*args, espera=0):
+    """dms ipc call; com espera>0 tenta de novo até o shell responder (início de sessão)."""
+    limite = time.monotonic() + espera
+    while True:
+        out = run("dms", "ipc", "call", *args)
+        if out and out.returncode == 0 and "No running instances" not in out.stdout + out.stderr:
+            return True
+        if time.monotonic() >= limite:
+            print(f"perfil: dms ipc call {' '.join(args)} falhou", file=sys.stderr)
+            return False
+        time.sleep(1)
+
+
+def notificar(perfil):
+    p = PERFIS[perfil]
+    run("notify-send", "-a", "Perfis", "-i", "preferences-system-power", "-t", "2500",
+        f"Perfil: {p['nome']}", p["descricao"])
+
+
+def aplicar(novo):
+    atual, anterior = ler()
+    definir_energia(PERFIS[novo]["energia"])
+    if novo == "apresentacao" and atual != "apresentacao":
+        dms("notifications", "enableDoNotDisturbIndefinitely")
+        dms("inhibit", "enable")
+    elif atual == "apresentacao" and novo != "apresentacao":
+        dms("notifications", "disableDoNotDisturb")
+        dms("inhibit", "disable")
+    gravar(novo, atual if atual != novo else anterior)
+    if PERFIS[novo]["aspeto"] != PERFIS[atual]["aspeto"]:
+        run("hyprctl", "reload")
+    if novo != atual:
+        notificar(novo)
+
+
+def arrancar():
+    """Sessão nova: a Apresentação não sobrevive (o DMS guarda o DND e a inibição em
+    session.json, por isso são desligados aqui) e a energia do perfil é reaposta."""
+    atual, anterior = ler()
+    if atual != "apresentacao":
+        definir_energia(PERFIS[atual]["energia"])
+        return
+    novo = anterior if anterior != "apresentacao" else PADRAO
+    gravar(novo, atual)
+    definir_energia(PERFIS[novo]["energia"])
+    if PERFIS[novo]["aspeto"] != PERFIS[atual]["aspeto"]:
+        run("hyprctl", "reload")
+    if dms("notifications", "disableDoNotDisturb", espera=30):
+        dms("inhibit", "disable")
+
+
+def estado():
+    atual, anterior = ler()
+    return {
+        "perfil": atual,
+        "anterior": anterior,
+        "energia": energia(),
+        "energia_esperada": PERFIS[atual]["energia"],
+        "perfis": [dict(id=k, **v) for k, v in PERFIS.items()],
+    }
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    if not args:
+        e = estado()
+        if "--json" in argv:
+            print(json.dumps(e, ensure_ascii=False))
+            return 0
+        p = PERFIS[e["perfil"]]
+        print(f"Perfil: {p['nome']} — {p['descricao']}")
+        aviso = "" if e["energia"] == e["energia_esperada"] else f" (o perfil pede {e['energia_esperada']})"
+        print(f"Energia: {e['energia']}{aviso}")
+        print("Perfis: " + ", ".join(PERFIS))
+        return 0
+    if args[0] in PERFIS:
+        aplicar(args[0])
+        return 0
+    if args[0] == "alternar":
+        aplicar("autonomia" if ler()[0] == "equilibrado" else "equilibrado")
+        return 0
+    if args[0] == "voltar":
+        aplicar(ler()[1])
+        return 0
+    if args[0] == "arrancar":
+        arrancar()
+        return 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

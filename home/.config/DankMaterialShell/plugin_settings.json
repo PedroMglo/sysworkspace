@@ -1,5 +1,8 @@
 {
   "udiskieMenu": {
     "enabled": true
+  },
+  "perfis": {
+    "enabled": true
   }
 }

@@ -89,7 +89,7 @@ Item {
             anchors.fill: parent
             visible: pv.card.shown
             captureSource: pv.controller.mapped && pv.card.shown && pv.controller.capturable(pv.toplevel) ? pv.toplevel.wayland : null
-            live: pv.card.central
+            live: pv.card.central && !pv.controller.poupanca
             paintCursor: false
         }
         Rectangle {
