@@ -9,7 +9,7 @@ segundo `manifests/system.json`. Tudo o que precisa de root corre num único
 | --- | --- | --- |
 | `session` | greetd + dms-greeter, PAM do greetd, `restore-gdm` | desativa gdm, ativa greetd |
 | `power` | `nvidia-s0ix.conf`, módulo SELinux `local-powerprofiles` | desativa tuned (usa power-profiles-daemon) |
-| `network` | routing Proton+Tailscale, zonas firewalld, LLMNR off, Cockpit localhost, netmap-dump + polkit, repo Proton | ativa routing e cockpit.socket, reload firewalld |
+| `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, repo Proton | ativa routing e cockpit.socket, reload firewalld |
 | `ollama` | Ollama só em `127.0.0.1` | reinicia; ignorado se não existir |
 | `yubikey` | perfil authselect `vfoc-yubikey`, `pam.d/sudo-{yubikey,password}`, `sudoers.d/90-yubikey-auth` | **manual** (`--group yubikey`) |
 

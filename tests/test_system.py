@@ -39,5 +39,24 @@ class SystemManifestTests(unittest.TestCase):
         self.assertNotIn('yubikey', defaults)
 
 
+class FirewallZoneTests(unittest.TestCase):
+    """A zona do Wi-Fi/VPN segue em redes públicas: nada de intervalos de portas abertos."""
+
+    def zone(self):
+        import xml.etree.ElementTree as ET
+        return ET.parse(system.repo_file('/etc/firewalld/zones/FedoraWorkstation.xml')).getroot()
+
+    def test_no_open_ports_on_wifi_zone(self):
+        self.assertEqual(self.zone().findall('port'), [])
+
+    def test_lan_only_services_require_a_source(self):
+        z = self.zone()
+        services = {s.get('name') for s in z.findall('service')}
+        self.assertTrue(services <= {'dhcpv6-client', 'samba-client', 'mdns'}, services)
+        for rule in z.findall('rule'):
+            if rule.find('accept') is not None:
+                self.assertIsNotNone(rule.find('source'), 'accept sem origem')
+
+
 if __name__ == '__main__':
     unittest.main()
