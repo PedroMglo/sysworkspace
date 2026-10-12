@@ -3,7 +3,8 @@
 // 1. Minimizar: o Hyprland ignora o botão "minimizar" das apps (xdg_toplevel.set_minimized
 //    e _NET_WM_STATE_HIDDEN / WM_CHANGE_STATE no XWayland). Estas janelas vão para
 //    special:minimized (o mesmo que SUPER + H) e voltam ao workspace atual quando a app pede
-//    foco (ícone do tray, notificação, launcher).
+//    foco (ícone do tray, notificação, launcher). Minimizar uma janela que já está na vista
+//    dos minimizados esconde a vista (as janelas ficam lá).
 // 2. Barras de título: o Hyprland força decorações do servidor e não as desenha; o hyprbars
 //    desenha-as. Mas as apps que desenham a sua própria barra (GTK com headerbar, libadwaita,
 //    Chromium/Electron...) ficariam com duas. Estas janelas recebem a tag "csd" e uma regra em
@@ -64,13 +65,21 @@ static void onStateChanged(PHLWINDOWREF ref) {
         W->m_xwaylandSurface->m_state.requestsMinimize.reset();
     }
 
-    if (!wants || isMinimized(W))
+    if (!wants)
         return;
 
     g_pEventLoopManager->doLater([ref] {
         const auto W = ref.lock();
-        if (W && W->m_isMapped && !isMinimized(W))
+        if (!W || !W->m_isMapped)
+            return;
+        if (!isMinimized(W)) {
             moveTo(W, MINIMIZED);
+            return;
+        }
+        // Já está na vista dos minimizados: esconder a vista (como SUPER + H lá dentro).
+        const auto MON = W->m_monitor.lock();
+        if (MON && MON == Desktop::focusState()->monitor() && MON->m_activeSpecialWorkspace == W->m_workspace)
+            HyprlandAPI::invokeHyprctlCommand("dispatch", R"(hl.dsp.workspace.toggle_special("minimized"))");
     });
 }
 

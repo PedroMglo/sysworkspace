@@ -139,8 +139,19 @@ hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description =
 hl.bind("SUPER + SHIFT + V", hl.dsp.window.pin(), { description = "Fixar janela flutuante em todos os workspaces" })
 hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Rodar divisão (horizontal/vertical)" })
 hl.bind("SUPER + SHIFT + J", hl.dsp.layout("swapsplit"), { description = "Trocar os lados da divisão" })
-hl.bind("SUPER + H", hl.dsp.window.move({ workspace = "special:minimized", follow = false }), { description = "Minimizar" })
-hl.bind("SUPER + SHIFT + H", hl.dsp.workspace.toggle_special("minimized"), { description = "Ver janelas minimizadas" })
+-- Minimizar. Dentro da vista dos minimizados, esconde a vista (as janelas ficam lá) e volta
+-- ao workspace de trás. Global: também é usada pelo botão do hyprbars via hyprctl dispatch.
+function hypr_minimize()
+    local mon = hl.get_active_monitor()
+    local win = hl.get_active_window()
+    local special = mon and mon.active_special_workspace
+    if special and special.name == "special:minimized" and (not win or win.workspace.name == special.name) then
+        return hl.dsp.workspace.toggle_special("minimized")
+    end
+    return hl.dsp.window.move({ workspace = "special:minimized", follow = false })
+end
+hl.bind("SUPER + H", function() hl.dispatch(hypr_minimize()) end, { description = "Minimizar (na vista dos minimizados: esconder a vista)" })
+hl.bind("SUPER + SHIFT + H", hl.dsp.workspace.toggle_special("minimized"), { description = "Mostrar/esconder a vista das janelas minimizadas" })
 hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:terminal", follow = false }), { description = "Enviar janela para a área suspensa" })
 hl.bind("ALT + Tab", switch_step(1), { description = "Alternar janelas (largar Alt para escolher)" })
 hl.bind("ALT + SHIFT + Tab", switch_step(-1), { description = "Alternar janelas, para trás" })
