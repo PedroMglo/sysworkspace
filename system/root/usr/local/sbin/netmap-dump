@@ -2,26 +2,49 @@
 # Exporta para /run/netmap (leitura para utilizadores) o estado de rede que
 # exige root: nftables, firewalld completo, WireGuard (sem chaves privadas)
 # e portas à escuta com o processo. Usado pelo comando "rede".
+#
+# Cada fonte: <nome> (stdout), <nome>.err (stderr). status.json regista o
+# código de saída e a duração de cada uma, para o "rede" nunca confundir
+# uma mensagem de erro com dados nem um ficheiro antigo com o estado atual.
 set -u
 umask 022
-out=/run/netmap
-tmp=$(mktemp -d /run/netmap.XXXXXX)
-/usr/sbin/nft list ruleset           > "$tmp/nft.txt"        2>&1
-/usr/sbin/nft list tables            > "$tmp/nft-tables.txt" 2>&1
-/usr/bin/wg show all                 > "$tmp/wg.txt"         2>&1
-/usr/sbin/ss -H -ltnup               > "$tmp/ss.txt"         2>&1
-{
-  echo "default-zone: $(/usr/bin/firewall-cmd --get-default-zone)"
-  /usr/bin/firewall-cmd --get-active-zones
-  echo
-  for z in $(/usr/bin/firewall-cmd --get-active-zones | grep -v '^\s' | awk '{print $1}'); do
-    /usr/bin/firewall-cmd --zone="$z" --list-all; echo
+PATH=/usr/sbin:/usr/bin
+
+if [ "${1:-}" = "--firewalld" ]; then
+  rc=0
+  fw() { firewall-cmd "$@" || rc=1; }
+  echo "default-zone: $(fw --get-default-zone)"
+  zones=$(fw --get-active-zones)
+  printf '%s\n\n' "$zones"
+  for z in $(printf '%s\n' "$zones" | grep -v '^[[:space:]]' | awk '{print $1}'); do
+    fw --zone="$z" --list-all; echo
   done
-  /usr/bin/firewall-cmd --list-all-policies
-  echo
-  echo "direct:"; /usr/bin/firewall-cmd --direct --get-all-rules
-} > "$tmp/firewalld.txt" 2>&1
-date -Is > "$tmp/timestamp"
+  fw --list-all-policies; echo
+  echo "direct:"; fw --direct --get-all-rules
+  exit "$rc"
+fi
+
+out=${NETMAP_OUT:-/run/netmap}
+tmp=$(mktemp -d "$out.XXXXXX")
+status=""
+
+cap() {  # cap <ficheiro> <comando...>
+  local name=$1 t0 rc; shift
+  t0=$(date +%s%N)
+  timeout 20 "$@" > "$tmp/$name" 2> "$tmp/$name.err"
+  rc=$?
+  status+="${status:+,}\"$name\":{\"rc\":$rc,\"ms\":$(( ($(date +%s%N) - t0) / 1000000 ))}"
+}
+
+cap nft.txt        nft list ruleset
+cap nft-tables.txt nft list tables
+cap wg.txt         wg show all
+cap ss.txt         ss -H -ltnup
+cap firewalld.txt  "$0" --firewalld
+
+now=$(date -Is)
+printf '%s\n' "$now" > "$tmp/timestamp"
+printf '{"timestamp":"%s","sources":{%s}}\n' "$now" "$status" > "$tmp/status.json"
 chmod 0755 "$tmp"; chmod 0644 "$tmp"/*
 rm -rf "$out.old"; [ -d "$out" ] && mv "$out" "$out.old"
 mv "$tmp" "$out"; rm -rf "$out.old"

@@ -2,7 +2,7 @@
 """rede — mapa central da rede deste PC (Proton VPN + Tailscale + firewall + routing).
 
   rede            painel: verificações + todas as camadas resumidas
-  rede tudo       painel + detalhe completo (tabelas de routing, regras nftables)
+  rede tudo       painel + detalhe completo (tabelas de routing, regras nftables, fontes)
   rede doc        guarda um snapshot Markdown e mostra o que mudou desde o anterior
   rede diff       diferenças entre os dois últimos snapshots
   rede vigiar     (timer) atualiza ~/Documents/Rede/atual.md, guarda histórico
@@ -13,6 +13,11 @@
 Opções: --pager (abre em less), --md (saída Markdown), --pausa (espera Enter no fim).
 O que só o root vê (nftables, portas com processo) vem de /run/netmap,
 atualizado pelo serviço netmap-dump (permitido sem palavra-passe via polkit).
+
+Estados: ✅ confirmado · ❌ problema · ⚠️ aviso · ❔ indisponível. Dados que não chegaram
+(comando em falta, sem permissão, timeout, JSON inválido, dados antigos) nunca contam como
+"sem problemas". As fugas e a integração Proton/Tailscale são testadas com "ip route get"
+(consulta ao kernel, não envia pacotes); as portas são inferidas da configuração do firewalld.
 """
 import datetime
 import difflib
@@ -22,6 +27,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HOME = Path.home()
@@ -29,32 +35,110 @@ DOCS = HOME / "Documents" / "Rede"
 HIST = DOCS / "historico"
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "rede"
 NETMAP = Path("/run/netmap")
+NETMAP_STALE_S = 15 * 60
 PROTON_SETTINGS = HOME / ".config/Proton/VPN/settings.json"
 PROTON_TABLE = "245447468"
 PROTON_FWMARK = "0xea13b2c"
-TS_MARK = "0x80000/0xff0000"
+TS_FWMARK, TS_FWMASK = "0x80000", "0xff0000"
+TS_MARK = f"{TS_FWMARK}/{TS_FWMASK}"
+# Regras que /usr/local/sbin/proton-tailscale-routing cria (tests/test_rede.py confirma que coincidem).
+INTEGRATION_RULES = (
+    {"priority": 5190, "fwmark": TS_FWMARK, "fwmask": TS_FWMASK, "table": "main", "suppress_prefixlen": 0},
+    {"priority": 5200, "fwmark": TS_FWMARK, "fwmask": TS_FWMASK, "table": PROTON_TABLE},
+)
+# Destinos públicos usados só em "ip route get": o kernel diz por onde sairiam, nada é enviado.
+PROBES = (
+    ("v4", "-4", "1.1.1.1", None, "Internet IPv4"),
+    ("v6", "-6", "2606:4700:4700::1111", None, "Internet IPv6"),
+    ("ts4", "-4", "1.1.1.1", TS_FWMARK, "Controlo/DERP Tailscale IPv4"),
+    ("ts6", "-6", "2606:4700:4700::1111", TS_FWMARK, "Controlo/DERP Tailscale IPv6"),
+)
+BLOCK_DEVS = ("pvpnks", "ipv6leak")
 KEEP_SNAPSHOTS = 60
+FP_VERSION = "# rede fingerprint v2"
 
 PHYS_EXCL = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale", "docker", "br-", "veth", "virbr", "ipv6leak")
 
+# Interfaces que aparecem/desaparecem sem mudança de configuração (VPN a ligar, contentores).
+# As regras nftables que as referem ficam numa secção própria do fingerprint, com o nome
+# substituído por um marcador; quando a interface não existe, compara-se com a última vez
+# em que existiu (ligar/desligar a VPN não é "configuração alterada").
+TRANSIENT_IFACES = (
+    (r"proton\d+", "<proton>", "Proton (túnel ligado)"),
+    (r"ipv6leakintrf\d+", "<ipv6leak>", "Proton (proteção IPv6)"),
+    (r"br-[0-9a-f]{12}|docker\d+", "<docker-bridge>", "Docker (redes)"),
+    (r"veth[0-9a-f]+", "<veth>", "Docker (contentores)"),
+)
 
-def run(*cmd, timeout=8):
+
+# --------------------------------------------------------------------------- execução
+class R:
+    """Resultado de uma recolha. `why` vazio = dados válidos (mesmo que vazios)."""
+
+    def __init__(self, name, cmd=(), out="", err="", rc=None, ms=0, why="", note=""):
+        self.name, self.cmd, self.out, self.err = name, tuple(cmd), out, err
+        self.rc, self.ms, self.why, self.note = rc, ms, why, note
+
+    @property
+    def ok(self):
+        return not self.why
+
+
+SOURCES = {}  # nome -> R da recolha atual
+
+
+def _exec(cmd, timeout):
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+def explain_failure(rc, err):
+    first = (err.strip().splitlines() or [""])[0][:160]
+    if re.search(r"permission denied|not permitted|access denied|not authori[sz]ed|authoriz", err, re.I):
+        return "sem permissão" + (f": {first}" if first else "")
+    return f"falhou (código {rc})" + (f": {first}" if first else "")
+
+
+def sh(name, *cmd, timeout=8, ok_rc=(0,)):
+    t0 = time.monotonic()
+    out = err = ""
+    rc, why = None, ""
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        return r.stdout.strip()
-    except Exception:
-        return ""
+        p = _exec(list(cmd), timeout)
+        out, err, rc = (p.stdout or "").strip(), (p.stderr or "").strip(), p.returncode
+        if rc not in ok_rc:
+            why = explain_failure(rc, err)
+    except FileNotFoundError:
+        why = f"comando não instalado ({cmd[0]})"
+    except subprocess.TimeoutExpired:
+        why = f"sem resposta em {timeout}s"
+    except PermissionError:
+        why = "sem permissão"
+    except OSError as e:
+        why = f"erro: {e}"
+    r = R(name, cmd, out, err, rc, int((time.monotonic() - t0) * 1000), why)
+    if name:
+        SOURCES[name] = r
+    return r
 
 
-def run_json(*cmd):
+def sh_json(name, *cmd, **kw):
+    r = sh(name, *cmd, **kw)
+    if not r.ok:
+        return None, r
     try:
-        return json.loads(run(*cmd) or "null")
-    except json.JSONDecodeError:
-        return None
+        return json.loads(r.out), r
+    except json.JSONDecodeError as e:
+        r.why = f"JSON inválido ({e.msg})"
+        return None, r
+
+
+def source(name, why="", note=""):
+    SOURCES[name] = R(name, why=why, note=note)
+    return SOURCES[name]
 
 
 def is_physical(dev):
-    return Path(f"/sys/class/net/{dev}/device").exists() and not dev.startswith(PHYS_EXCL)
+    return bool(dev) and Path(f"/sys/class/net/{dev}/device").exists() and not dev.startswith(PHYS_EXCL)
 
 
 def iface_role(dev):
@@ -101,99 +185,249 @@ def rule_owner(r):
     return ""
 
 
+def fmt_age(s):
+    if s is None:
+        return "?"
+    s = int(s)
+    return f"{s}s" if s < 120 else f"{s // 60} min" if s < 7200 else f"{s // 3600} h"
+
+
 # --------------------------------------------------------------------------- recolha
-def refresh_root_dump():
-    run("systemctl", "start", "--no-ask-password", "netmap-dump.service", timeout=20)
+def load_netmap(refresh=True):
+    """Estado de /run/netmap (exportado como root pelo netmap-dump)."""
+    if refresh:
+        sh("netmap-dump (atualizar)", "systemctl", "start", "--no-ask-password", "netmap-dump.service", timeout=30)
+    status = None
+    try:
+        status = json.loads((NETMAP / "status.json").read_text())
+        if not isinstance(status, dict):
+            status = {"invalid": "não é um objeto"}
+    except FileNotFoundError:
+        status = None
+    except (OSError, json.JSONDecodeError) as e:
+        status = {"invalid": str(e)}
+    ts = None
+    try:
+        ts = datetime.datetime.fromisoformat(str((status or {}).get("timestamp", "")).strip())
+    except ValueError:
+        pass
+    age = (datetime.datetime.now().astimezone() - ts).total_seconds() if ts else None
+    return {"status": status, "ts": ts, "age": age}
 
 
-def read_netmap(name):
-    p = NETMAP / name
-    return p.read_text() if p.exists() else ""
+def netmap_file(nm, name):
+    """Um ficheiro de /run/netmap com o motivo se não for utilizável (falha, antigo, em falta)."""
+    label = f"root: {name}"
+    st = nm["status"]
+    meta = (st or {}).get("sources", {}).get(name) if isinstance((st or {}).get("sources"), dict) else None
+    why, out = "", ""
+    if not NETMAP.is_dir():
+        why = "netmap-dump nunca correu (systemctl start netmap-dump)"
+    elif st is None:
+        why = "netmap-dump sem status.json (versão antiga: aplicar scripts/system.py)"
+    elif "invalid" in st:
+        why = f"status.json inválido ({st['invalid']})"
+    elif meta is None:
+        why = "fonte sem estado no status.json"
+    elif meta.get("rc") != 0:
+        err = ""
+        try:
+            err = (NETMAP / f"{name}.err").read_text().strip().splitlines()[0][:160]
+        except (OSError, IndexError):
+            pass
+        why = f"falhou como root (código {meta.get('rc')})" + (f": {err}" if err else "")
+    elif nm["age"] is None:
+        why = "sem data de recolha"
+    elif nm["age"] > NETMAP_STALE_S:
+        why = f"dados antigos (há {fmt_age(nm['age'])})"
+    if not why:
+        try:
+            out = (NETMAP / name).read_text()
+        except OSError as e:
+            why = f"ilegível ({e.strerror})"
+    r = R(label, ("netmap", name), out, "", (meta or {}).get("rc"), (meta or {}).get("ms", 0), why)
+    SOURCES[label] = r
+    return r
 
 
-def collect(public_ip=False):
-    refresh_root_dump()
+def collect(public_ip=False, refresh=True):
+    SOURCES.clear()
     d = {"when": datetime.datetime.now().astimezone()}
-    d["netmap_ts"] = read_netmap("timestamp").strip()
-    d["addrs"] = run_json("ip", "-j", "addr") or []
-    d["rules4"] = rules("-4")
-    d["rules6"] = rules("-6")
+    nm = load_netmap(refresh)
+    d["netmap"] = {"ts": nm["ts"], "age": nm["age"]}
+    addrs, _ = sh_json("ip addr", "ip", "-j", "addr")
+    d["addrs"] = addrs if isinstance(addrs, list) else []
+    d["rules4"], d["rules4j"] = rules("-4")
+    d["rules6"], d["rules6j"] = rules("-6")
     d["routes"] = {
-        "main (IPv4)": run("ip", "-4", "route", "show", "table", "main"),
-        f"{PROTON_TABLE} (Proton)": run("ip", "-4", "route", "show", "table", PROTON_TABLE),
-        "52 (Tailscale)": run("ip", "-4", "route", "show", "table", "52"),
-        "main (IPv6)": run("ip", "-6", "route", "show", "table", "main"),
+        "main (IPv4)": route_table("-4", "main"),
+        f"{PROTON_TABLE} (Proton)": route_table("-4", PROTON_TABLE),
+        "52 (Tailscale)": route_table("-4", "52"),
+        "main (IPv6)": route_table("-6", "main"),
     }
-    d["nm_active"] = [l.split(":") for l in run("nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "con", "show", "--active").splitlines()]
-    d["nm_all"] = [l.split(":") for l in run("nmcli", "-t", "-f", "NAME,TYPE", "con", "show").splitlines()]
+    d["egress"] = {key: route_get(label, fam, dest, mark) for key, fam, dest, mark, label in PROBES}
+    d["nm_active"], d["nm_all"] = nm_info()
     d["dns"] = dns_links()
     d["proton"] = proton_info(d["nm_active"])
     d["ts"] = tailscale_info()
     d["fw"] = firewalld_info()
-    d["nft"] = nft_info(read_netmap("nft.txt"))
-    d["ports"] = ports_info(read_netmap("ss.txt"), d["fw"])
-    d["services"] = {u: run("systemctl", "is-active", u) for u in (
+    nft = netmap_file(nm, "nft.txt")
+    d["nft"] = nft_info(nft.out) if nft.ok else {"tables": [], "available": False, "raw": "", "why": nft.why}
+    ss = netmap_file(nm, "ss.txt")
+    d["ports"] = ports_info(ss.out, d["fw"], d["addrs"]) if ss.ok and d["fw"] else None
+    d["services"] = {u: service_state(u) for u in (
         "firewalld", "NetworkManager", "systemd-resolved", "tailscaled",
         "proton-tailscale-routing", "me.proton.vpn.split_tunneling", "cockpit.socket", "docker")}
-    d["cockpit"] = [l for l in run("ss", "-H", "-ltn", "sport", "= :9090").splitlines()]
+    ck = sh("ss :9090 (Cockpit)", "ss", "-H", "-ltn", "sport", "= :9090")
+    d["cockpit"] = ck.out.splitlines() if ck.ok else None
     if public_ip:
-        d["public"] = run_json("curl", "-s", "-m", "6", "https://ipinfo.io/json") or {}
+        d["public"], _ = sh_json("IP público", "curl", "-s", "-m", "6", "https://ipinfo.io/json", timeout=10)
+        d["public"] = d["public"] or {}
+    d["sources"] = dict(SOURCES)
     d["checks"] = checks(d)
     return d
 
 
 def rules(fam):
-    out = []
-    for line in run("ip", fam, "rule").splitlines():
-        m = re.match(r"(\d+):\s+(.*)", line)
-        if m:
-            out.append({"priority": int(m.group(1)), "text": m.group(2).strip()})
-    return out
+    """(lista para mostrar, lista JSON para validar) — None se indisponível."""
+    r = sh(f"ip {fam} rule", "ip", fam, "rule")
+    shown = None
+    if r.ok:
+        shown = []
+        for line in r.out.splitlines():
+            m = re.match(r"(\d+):\s+(.*)", line)
+            if m:
+                shown.append({"priority": int(m.group(1)), "text": m.group(2).strip()})
+    j, _ = sh_json(f"ip -j {fam} rule", "ip", "-j", fam, "rule")
+    return shown, (j if isinstance(j, list) else None)
+
+
+def route_table(fam, table):
+    """Texto da tabela; "" se a tabela não existe (válido); None se indisponível."""
+    r = sh(f"ip {fam} route table {table}", "ip", fam, "route", "show", "table", table, ok_rc=(0, 2))
+    if r.ok and r.rc == 2:
+        if "does not exist" in r.err:
+            r.note = "tabela inexistente"
+            return ""
+        r.why = explain_failure(r.rc, r.err)
+    return r.out if r.ok else None
+
+
+def route_get(label, fam, dest, mark=None):
+    """Por onde o kernel enviaria um pacote (policy routing incluído). None se indisponível."""
+    cmd = ["ip", "-j", fam, "route", "get", dest] + (["mark", mark] if mark else [])
+    r = sh(f"route get: {label}", *cmd, ok_rc=(0, 2))
+    if not r.ok:
+        return None
+    if r.rc == 2:
+        if re.search(r"unreachable|prohibit|no route", r.err, re.I):
+            return {"dst": dest, "unreachable": True, "text": r.err}
+        r.why = explain_failure(r.rc, r.err)
+        return None
+    try:
+        j = json.loads(r.out)[0]
+        if not isinstance(j, dict):
+            raise TypeError
+        return j
+    except (json.JSONDecodeError, IndexError, TypeError, KeyError):
+        r.why = "JSON inválido"
+        return None
+
+
+def classify_egress(route):
+    """(tipo, interface): vpn, blocked, physical, tailnet, other ou unknown."""
+    if route is None:
+        return "unknown", ""
+    if route.get("unreachable") or route.get("type") in ("unreachable", "blackhole", "prohibit"):
+        return "blocked", ""
+    dev = route.get("dev") or ""
+    if dev.startswith(BLOCK_DEVS):
+        return "blocked", dev
+    if dev.startswith(("proton", "wg")):
+        return "vpn", dev
+    if dev.startswith("tailscale"):
+        return "tailnet", dev
+    if is_physical(dev):
+        return "physical", dev
+    return "other", dev
+
+
+def egress_text(route):
+    kind, dev = classify_egress(route)
+    return {
+        "vpn": f"{dev} (túnel Proton)",
+        "blocked": f"bloqueado ({dev or 'sem rota'})",
+        "physical": f"{dev} — DIRETO, sem VPN",
+        "tailnet": f"{dev} (Tailscale)",
+        "other": dev or "?",
+        "unknown": "indisponível",
+    }[kind]
+
+
+def nm_info():
+    a = sh("nmcli ligações ativas", "nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "con", "show", "--active")
+    b = sh("nmcli perfis", "nmcli", "-t", "-f", "NAME,TYPE", "con", "show")
+    active = [l.split(":") for l in a.out.splitlines()] if a.ok else None
+    saved = [l.split(":") for l in b.out.splitlines()] if b.ok else None
+    return active, saved
+
+
+def service_state(unit):
+    r = sh(f"systemctl {unit}", "systemctl", "is-active", unit, ok_rc=(0, 1, 2, 3, 4))
+    if r.ok and not r.out:
+        r.why = "sem resposta"
+    return r.out.splitlines()[0] if r.ok else None
 
 
 def dns_links():
-    links, cur = [], None
-    for line in run("resolvectl", "status", "--no-pager").splitlines():
-        m = re.match(r"Link \d+ \((.+)\)", line)
-        if m:
-            cur = {"dev": m.group(1), "servers": "", "default": False, "domains": ""}
-            links.append(cur)
+    data, r = sh_json("resolvectl", "resolvectl", "status", "--json=short")
+    if not r.ok:
+        return None
+    if not isinstance(data, list):
+        r.why = "JSON inesperado"
+        return None
+    links = []
+    for x in data:
+        servers = [s.get("addressString", "") for s in (x.get("servers") or []) if isinstance(s, dict)]
+        if not servers:
             continue
-        if not cur:
-            continue
-        line = line.strip()
-        if line.startswith("DNS Servers:"):
-            cur["servers"] = line.split(":", 1)[1].strip()
-        elif line.startswith("Default Route:"):
-            cur["default"] = line.endswith("yes")
-        elif line.startswith("DNS Domain:"):
-            cur["domains"] = line.split(":", 1)[1].strip()
-    return [l for l in links if l["servers"] or l["default"]]
+        dev = x.get("ifname") or "(global)"
+        names = [("~" if dm.get("routeOnly") else "") + dm.get("name", "") for dm in (x.get("searchDomains") or [])
+                 if isinstance(dm, dict)]
+        reverse = [n for n in names if n.endswith((".in-addr.arpa", ".ip6.arpa"))]
+        doms = " ".join([n for n in names if n not in reverse] + ([f"(+{len(reverse)} zonas reversas)"] if reverse else []))
+        links.append({"dev": dev, "servers": " ".join(servers), "default": bool(x.get("defaultRoute", dev == "(global)")),
+                      "domains": doms})
+    return links
 
 
 def proton_info(active):
-    p = {"settings": {}, "vpn": None, "ks": None}
+    p = {"settings": {}, "vpn": None, "ks": None, "ipv6leak": None}
     try:
         p["settings"] = json.loads(PROTON_SETTINGS.read_text())
-    except Exception:
-        pass
-    for a in active:
-        name, typ, dev = (a + ["", "", ""])[:3]
+        source("Proton settings.json")
+    except FileNotFoundError:
+        source("Proton settings.json", "não existe (Proton VPN não configurada?)")
+    except (OSError, json.JSONDecodeError) as e:
+        source("Proton settings.json", f"ilegível ({e})")
+    for a in active or []:
+        name, typ, _dev = (a + ["", "", ""])[:3]
         if typ == "vpn" and "proton" in name.lower():
             p["vpn"] = name
         if name.startswith("pvpn-killswitch"):
             p["ks"] = name
         if name.startswith("pvpn-ipv6leak"):
             p["ipv6leak"] = name
-    p["tunnel_up"] = Path("/sys/class/net/proton0").exists()
-    p["table_default"] = run("ip", "-4", "route", "show", "table", PROTON_TABLE, "default")
-    p["dns"] = run("nmcli", "-g", "ipv4.dns", "con", "show", p["vpn"]) if p["vpn"] else ""
+    p["dns"] = sh("nmcli DNS da VPN", "nmcli", "-g", "ipv4.dns", "con", "show", p["vpn"]).out if p["vpn"] else ""
     return p
 
 
 def tailscale_info():
-    st = run_json("tailscale", "status", "--json") or {}
-    prefs = run_json("tailscale", "debug", "prefs") or {}
+    st, r = sh_json("tailscale status", "tailscale", "status", "--json")
+    if not r.ok or not isinstance(st, dict):
+        return None
+    prefs, _ = sh_json("tailscale prefs", "tailscale", "debug", "prefs")
+    prefs = prefs if isinstance(prefs, dict) else {}
     peers = []
     for pe in (st.get("Peer") or {}).values():
         peers.append({
@@ -213,31 +447,44 @@ def tailscale_info():
 
 
 def firewalld_info():
-    fw = {"default": run("firewall-cmd", "--get-default-zone"), "zones": {}, "policies": []}
+    dz = sh("firewalld zona predefinida", "firewall-cmd", "--get-default-zone")
+    az = sh("firewalld zonas ativas", "firewall-cmd", "--get-active-zones")
+    if not (dz.ok and az.ok):
+        return None
+    fw = {"default": dz.out, "zones": {}, "policies": {}, "service_ports": {}}
     cur = None
-    for line in run("firewall-cmd", "--get-active-zones").splitlines():
-        if not line.startswith(" "):
+    for line in az.out.splitlines():
+        if not line.startswith((" ", "\t")):
             cur = line.split()[0]
             fw["zones"][cur] = {"interfaces": [], "sources": []}
         elif cur and ":" in line:
             k, v = line.strip().split(":", 1)
             fw["zones"][cur][k] = v.split()
     for z, info in fw["zones"].items():
-        info.update(parse_list_all(run("firewall-cmd", f"--zone={z}", "--list-all")))
-        info["service_ports"] = {}
-        for s in info.get("services", []):
-            m = re.search(r"^\s*ports:(.*)$", run("firewall-cmd", f"--info-service={s}"), re.M)
-            info["service_ports"][s] = m.group(1).split() if m else []
-    pol, curp = {}, None
-    for line in run("firewall-cmd", "--list-all-policies").splitlines():
+        r = sh(f"firewalld zona {z}", "firewall-cmd", f"--zone={z}", "--list-all")
+        if not r.ok:
+            info["why"] = r.why
+            continue
+        info.update(parse_list_all(r.out))
+        wanted = set(info.get("services", []))
+        wanted |= {m.group(1) for rr in info["rich rules"] for m in [re.search(r'service name="([^"]+)"', rr)] if m}
+        for s in wanted - fw["service_ports"].keys():
+            rs = sh(f"firewalld serviço {s}", "firewall-cmd", f"--info-service={s}")
+            m = re.search(r"^\s*ports:(.*)$", rs.out, re.M) if rs.ok else None
+            fw["service_ports"][s] = m.group(1).split() if m else ([] if rs.ok else None)
+        info["service_ports"] = {s: fw["service_ports"].get(s) for s in info.get("services", [])}
+    rp = sh("firewalld políticas", "firewall-cmd", "--list-all-policies")
+    curp = None
+    for line in rp.out.splitlines() if rp.ok else []:
         if line and not line.startswith(" "):
             curp = line.split()[0]
-            pol[curp] = {"active": "(active)" in line}
+            fw["policies"][curp] = {"active": "(active)" in line}
         elif curp and ":" in line:
             k, v = line.strip().split(":", 1)
-            pol[curp][k] = v.strip()
-    fw["policies"] = pol
-    fw["direct"] = run("firewall-cmd", "--direct", "--get-all-rules")
+            fw["policies"][curp][k] = v.strip()
+    fw["policies_ok"] = rp.ok
+    rd = sh("firewalld regras diretas", "firewall-cmd", "--direct", "--get-all-rules")
+    fw["direct"] = rd.out if rd.ok else None
     return fw
 
 
@@ -284,33 +531,70 @@ def nft_info(txt):
         if any("pvpn" in c.lower() or "proton" in c.lower() for c in ch):
             owners.append("Proton")
         t["owner"] = ", ".join(owners) or "kernel/iptables-nft (cadeias base)"
-    return {"tables": tables, "available": bool(txt), "raw": txt}
+    return {"tables": tables, "available": True, "raw": txt, "why": ""}
 
 
-def port_open_in_zone(proto, port, zone):
-    blocked = [rr for rr in zone.get("rich rules", [])
-               if f'port="{port}"' in rr and f'protocol="{proto}"' in rr
-               and re.search(r"\b(reject|drop)\b", rr) and "source address" not in rr]
-    if {f for rr in blocked for f in ("ipv4", "ipv6") if f'family="{f}"' in rr} == {"ipv4", "ipv6"} \
-            or any("family=" not in rr for rr in blocked):
-        return ""
-    for spec in zone.get("ports", []):
+# --------------------------------------------------------------------------- portas (inferência firewalld)
+def match_ports(specs, proto, port):
+    for spec in specs or []:
         m = re.match(r"(\d+)(?:-(\d+))?/(\w+)", spec)
         if m and m.group(3) == proto and int(m.group(1)) <= port <= int(m.group(2) or m.group(1)):
             return spec
-    for svc, specs in zone.get("service_ports", {}).items():
-        for spec in specs:
-            m = re.match(r"(\d+)(?:-(\d+))?/(\w+)", spec)
-            if m and m.group(3) == proto and int(m.group(1)) <= port <= int(m.group(2) or m.group(1)):
-                return f"serviço {svc}"
-    for rr in zone.get("rich rules", []):
-        if f'port="{port}"' in rr or ("service name=" in rr and port == 22 and 'name="ssh"' in rr):
-            return "regra rica: " + rr
     return ""
 
 
-def ports_info(ss, fw):
-    seen, out = set(), []
+def parse_rich(text):
+    def g(pat):
+        m = re.search(pat, text)
+        return m.group(1) if m else None
+    action = next((a for a in ("accept", "reject", "drop") if re.search(rf"\b{a}\b", text)), None)
+    return {"text": text, "family": g(r'family="(ipv4|ipv6)"'), "source": g(r'source (?:NOT )?address="([^"]+)"'),
+            "port": g(r'port port="([^"]+)"'), "proto": g(r'protocol="(\w+)"'), "service": g(r'service name="([^"]+)"'),
+            "action": action}
+
+
+def rich_matches(rr, proto, port, fam, service_ports):
+    if rr["family"] not in (None, fam):
+        return False
+    if rr["port"]:
+        return bool(match_ports([f"{rr['port']}/{rr['proto'] or proto}"], proto, port))
+    if rr["service"]:
+        return bool(match_ports(service_ports.get(rr["service"]) or [], proto, port))
+    return False
+
+
+def zone_verdict(zone, proto, port, fam, service_ports):
+    """(estado, motivo) inferidos da zona: permitido, limitado (só certas origens), bloqueado ou sem regra.
+    Ordem do firewalld: regras ricas de bloqueio, alvo da zona, portas/serviços, regras ricas de aceitação."""
+    rich = [parse_rich(t) for t in zone.get("rich rules", [])]
+    for rr in rich:
+        if rr["action"] in ("reject", "drop") and not rr["source"] and rich_matches(rr, proto, port, fam, service_ports):
+            return "bloqueado", f"regra rica: {rr['text']}"
+    target = zone.get("target", "default")
+    if target == "ACCEPT":
+        return "permitido", "a zona aceita tudo (alvo ACCEPT)"
+    spec = match_ports(zone.get("ports", []), proto, port)
+    if spec:
+        return "permitido", f"porta {spec}"
+    for svc, specs in (zone.get("service_ports") or {}).items():
+        if match_ports(specs, proto, port):
+            return "permitido", f"serviço {svc}"
+    for rr in rich:
+        if rr["action"] == "accept" and rich_matches(rr, proto, port, fam, service_ports):
+            return ("limitado" if rr["source"] else "permitido"), f"regra rica: {rr['text']}"
+    return "sem regra", f"alvo {target}"
+
+
+def listener_families(addr):
+    if addr == "*":
+        return ["ipv4", "ipv6"]
+    return ["ipv6"] if ":" in addr else ["ipv4"]
+
+
+def ports_info(ss, fw, addrs):
+    """Serviços à escuta e o que a configuração do firewalld permite (inferido, não testado)."""
+    addr_dev = {ai.get("local"): a.get("ifname") for a in addrs for ai in a.get("addr_info", [])}
+    rows = {}
     for line in ss.splitlines():
         parts = line.split()
         if len(parts) < 5:
@@ -320,80 +604,220 @@ def ports_info(ss, fw):
         proc = proc.group(1) if proc else "?"
         addr, _, port = local.rpartition(":")
         addr = addr.split("%")[0].strip("[]")
-        if not port.isdigit():
+        if not port.isdigit() or proto not in ("tcp", "udp"):
             continue
         port = int(port)
-        if addr.startswith(("127.", "::1")) or addr.startswith(("224.", "239.", "ff0")):
+        if addr.startswith(("127.", "::1", "::ffff:127.")) or addr.startswith(("224.", "239.", "ff0")):
             continue
         if proto == "udp" and port >= 32768:  # portas efémeras de clientes (mDNS, wsdd…)
             continue
-        key = (proto, port, proc)
-        if key in seen:
-            prev = next(x for x in out if (x["proto"], x["port"], x["proc"]) == key)
-            if addr not in prev["addr"]:
-                prev["addr"] = "várias" if prev["addr"] not in ("0.0.0.0", "::", "*") else prev["addr"]
-            continue
-        seen.add(key)
-        where = []
-        for zname, z in fw["zones"].items():
-            if zname == "docker":
-                continue
-            why = port_open_in_zone(proto, port, z)
-            if why and (addr in ("0.0.0.0", "::", "*") or zone_has_addr(z, addr)):
-                where.append(f"{zname} ({why})")
-        if not where and key in {(x["proto"], x["port"], x["proc"]) for x in out}:
-            continue
-        out.append({"proto": proto, "port": port, "addr": addr, "proc": proc, "open_in": where})
-    return sorted(out, key=lambda x: (not x["open_in"], x["port"]))
+        if addr in ("0.0.0.0", "::", "*"):
+            zones = [z for z, i in fw["zones"].items() if z != "docker" and (i.get("interfaces") or i.get("sources"))]
+        else:
+            dev = addr_dev.get(addr)
+            zones = [z for z, i in fw["zones"].items() if z != "docker" and dev in i.get("interfaces", [])]
+        row = rows.setdefault((proto, port, proc), {"proto": proto, "port": port, "proc": proc, "addrs": [],
+                                                     "families": set(), "verdicts": {}})
+        if addr not in row["addrs"]:
+            row["addrs"].append(addr)
+        for fam in listener_families(addr):
+            row["families"].add(fam)
+            for z in zones:
+                zi = fw["zones"][z]
+                if "why" in zi:
+                    row["verdicts"][(z, fam)] = ("indisponível", zi["why"])
+                else:
+                    row["verdicts"][(z, fam)] = zone_verdict(zi, proto, port, fam, fw["service_ports"])
+    out = []
+    for row in rows.values():
+        row["families"] = sorted(row["families"])
+        row["addr"] = ", ".join(row["addrs"])
+        row["allowed"] = summarize_verdicts(row["verdicts"], ("permitido", "limitado"))
+        row["blocked"] = summarize_verdicts(row["verdicts"], ("bloqueado",))
+        row["unknown"] = summarize_verdicts(row["verdicts"], ("indisponível",))
+        out.append(row)
+    return sorted(out, key=lambda x: (not x["allowed"], x["port"], x["proto"]))
 
 
-def zone_has_addr(zone, addr):
-    for dev in zone.get("interfaces", []):
-        if addr in run("ip", "-br", "addr", "show", "dev", dev):
-            return True
-    return False
+def summarize_verdicts(verdicts, states):
+    """Agrupa por zona; só indica a família quando IPv4 e IPv6 diferem."""
+    by_zone = {}
+    for (z, fam), (st, why) in verdicts.items():
+        by_zone.setdefault(z, {})[fam] = (st, why)
+    out = []
+    for z, fams in sorted(by_zone.items()):
+        hits = {f: v for f, v in fams.items() if v[0] in states}
+        if not hits:
+            continue
+        if len(hits) == len(fams) and len({v for v in hits.values()}) == 1:
+            st, why = next(iter(hits.values()))
+            out.append(f"{z}: {why}" + (" (só algumas origens)" if st == "limitado" else ""))
+        else:
+            for f, (st, why) in sorted(hits.items()):
+                out.append(f"{z} {f.replace('ipv', 'IPv')}: {why}" + (" (só algumas origens)" if st == "limitado" else ""))
+    return out
+
+
+# --------------------------------------------------------------------------- integração Proton + Tailscale
+def rule_matches_mark(r, mark, mask_bits=0xFFFFFFFF):
+    """A regra (ip -j rule) apanha pacotes com esta marca?"""
+    if "fwmark" not in r:
+        hit = True
+    else:
+        rmask = int(r.get("fwmask", "0xffffffff"), 16)
+        hit = (mark & rmask) == (int(r["fwmark"], 16) & rmask)
+    return (not hit) if "not" in r else hit
+
+
+def validate_integration(rules4):
+    """Problemas nas regras que o proton-tailscale-routing cria: conteúdo, duplicados e conflitos."""
+    probs = []
+    allowed_extra = {"src", "protocol"}
+    for exp in INTEGRATION_RULES:
+        found = [r for r in rules4 if r.get("priority") == exp["priority"]]
+        if not found:
+            probs.append(f"falta a regra {exp['priority']}")
+            continue
+        if len(found) > 1:
+            probs.append(f"regra {exp['priority']} duplicada ({len(found)}×)")
+        r = found[0]
+        diffs = [f"{k} {r.get(k, '—')} (esperado {v})" for k, v in exp.items() if r.get(k) != v]
+        if r.get("src", "all") != "all":
+            diffs.append(f"origem {r['src']} (esperado all)")
+        extra = sorted(k for k in r if k not in exp and k not in allowed_extra)
+        if extra:
+            diffs.append("seletores/ações a mais: " + ", ".join(extra))
+        if diffs:
+            probs.append(f"regra {exp['priority']}: " + "; ".join(diffs))
+    first = min(e["priority"] for e in INTEGRATION_RULES)
+    mark = int(TS_FWMARK, 16)
+    for r in rules4:
+        pr = r.get("priority", 0)
+        if pr == 0 or pr >= first:
+            continue
+        if rule_matches_mark(r, mark):
+            desc = " ".join(f"{k} {v}" for k, v in r.items() if k != "priority" and v is not None) or "?"
+            probs.append(f"a regra {pr} ({desc}) vem antes e pode desviar o tráfego da Tailscale")
+    return probs
 
 
 # --------------------------------------------------------------------------- verificações
 def checks(d):
     c = []
-    ok, warn, bad, info = "ok", "warn", "bad", "info"
+    ok, warn, bad, info, unk = "ok", "warn", "bad", "info", "unknown"
+    src = d["sources"]
 
     def add(level, title, detail="", key=None):
         c.append({"level": level, "title": title, "detail": detail, "key": key or title})
 
-    sv = d["services"]
-    add(ok if sv["firewalld"] == "active" else bad, "Firewall (firewalld) ativo", sv["firewalld"], "firewalld")
+    def why(*names):
+        return "indisponível — " + "; ".join(f"{n}: {src[n].why}" for n in names if n in src and not src[n].ok)
+
+    fwd = d["services"]["firewalld"]
+    if fwd is None:
+        add(unk, "Firewall (firewalld)", why("systemctl firewalld"), "firewalld")
+    else:
+        add(ok if fwd == "active" else bad, "Firewall (firewalld) ativo", fwd, "firewalld")
+
     p = d["proton"]
-    ks_mode = {0: "desligado", 1: "normal", 2: "avançado (permanente)"}.get(p["settings"].get("killswitch"), "?")
-    if p["vpn"] and p["tunnel_up"] and "proton0" in p["table_default"]:
-        add(ok, f"Proton VPN ligada — {p['vpn']}", "todo o tráfego sai pelo túnel proton0", "proton")
+    eg = d["egress"]
+    k4, dev4 = classify_egress(eg["v4"])
+    probe4 = "route get: Internet IPv4"
+    if k4 == "vpn":
+        add(ok, f"Proton VPN ligada — {p['vpn'] or dev4}", f"testado: o tráfego IPv4 sai por {dev4}", "proton")
+    elif k4 == "unknown" and d["nm_active"] is None:
+        add(unk, "Proton VPN", why(probe4, "nmcli ligações ativas"), "proton")
     else:
         add(warn, "Proton VPN desligada", "com o kill switch avançado não há internet até voltar a ligar", "proton")
-    ks_ok = p["settings"].get("killswitch") == 2 and p["ks"] == "pvpn-killswitch-perm"
-    add(ok if ks_ok else bad, f"Kill switch {ks_mode}",
-        "rota default de main → pvpnksintrf1 (bloqueio) se a VPN cair" if ks_ok else f"esperado: avançado; ativo: {p['ks']}", "killswitch")
-    phys6 = [l for l in d["routes"]["main (IPv6)"].splitlines() if l.startswith("default") and any(is_physical(w) for w in l.split())]
-    add(bad if phys6 else ok, "IPv6 sem fugas", "; ".join(phys6) if phys6 else "nenhuma rota IPv6 default pela placa física", "ipv6")
-    leak = [l["dev"] for l in d["dns"] if l["default"] and is_physical(l["dev"])]
-    dflt = [f"{l['dev']} → {l['servers']}" for l in d["dns"] if l["default"]]
-    add(bad if leak else ok, "DNS sem fugas", ("DNS genérico por " + ", ".join(leak)) if leak else ("DNS genérico: " + (", ".join(dflt) or "?")), "dns")
+
+    if k4 == "unknown":
+        add(unk, "IPv4 sem fugas", why(probe4), "egress4")
+    elif k4 in ("vpn", "blocked"):
+        add(ok, "IPv4 sem fugas", f"testado: Internet IPv4 → {egress_text(eg['v4'])}", "egress4")
+    elif k4 == "physical":
+        add(bad, "IPv4 sem fugas", f"o tráfego IPv4 sai diretamente por {dev4}, sem VPN", "egress4")
+    else:
+        add(warn, "IPv4 sem fugas", f"o tráfego IPv4 sai por {egress_text(eg['v4'])}", "egress4")
+
+    settings_ok = src.get("Proton settings.json") and src["Proton settings.json"].ok
+    if not settings_ok or d["nm_active"] is None:
+        add(unk, "Kill switch", why("Proton settings.json", "nmcli ligações ativas"), "killswitch")
+    else:
+        ks = p["settings"].get("killswitch")
+        ks_mode = {0: "desligado", 1: "normal", 2: "avançado (permanente)"}.get(ks, "?")
+        ks_ok = ks == 2 and p["ks"] == "pvpn-killswitch-perm"
+        add(ok if ks_ok else bad, f"Kill switch {ks_mode}",
+            "rota default de main → pvpnksintrf1 (bloqueio) se a VPN cair" if ks_ok
+            else f"esperado: avançado com pvpn-killswitch-perm; ativo: {p['ks'] or 'nenhum'}", "killswitch")
+
+    k6, dev6 = classify_egress(eg["v6"])
+    if k6 == "unknown":
+        add(unk, "IPv6 sem fugas", why("route get: Internet IPv6"), "ipv6")
+    elif k6 in ("vpn", "blocked"):
+        add(ok, "IPv6 sem fugas", f"testado: Internet IPv6 → {egress_text(eg['v6'])}", "ipv6")
+    elif k6 == "physical":
+        add(bad, "IPv6 sem fugas", f"o tráfego IPv6 sai diretamente por {dev6}, sem VPN", "ipv6")
+    else:
+        add(warn, "IPv6 sem fugas", f"o tráfego IPv6 sai por {egress_text(eg['v6'])}", "ipv6")
+
+    dns = d["dns"]
+    if dns is None:
+        add(unk, "DNS sem fugas", why("resolvectl"), "dns")
+    else:
+        leak = [l["dev"] for l in dns if l["default"] and is_physical(l["dev"])]
+        dflt = [f"{l['dev']} → {l['servers']}" for l in dns if l["default"]]
+        if leak:
+            add(bad, "DNS sem fugas", "DNS genérico pela placa física: " + ", ".join(leak), "dns")
+        elif not dflt:
+            add(warn, "DNS sem fugas", "nenhum servidor DNS genérico (nomes fora da tailnet não resolvem)", "dns")
+        else:
+            add(ok, "DNS sem fugas", "DNS genérico: " + ", ".join(dflt), "dns")
+
     ts = d["ts"]
-    if ts["state"] == "Running":
+    if ts is None:
+        add(unk, "Tailscale", why("tailscale status"), "tailscale")
+    elif ts["state"] == "Running":
         on = sum(1 for x in ts["peers"] if x["online"])
         add(ok, f"Tailscale ligada — {', '.join(ts['ips'][:1])}", f"{on}/{len(ts['peers'])} dispositivos online, relay {ts['relay']}", "tailscale")
     else:
         add(warn, f"Tailscale: {ts['state']}", "", "tailscale")
-    ptr = [r for r in d["rules4"] if r["priority"] in (5190, 5200)]
-    add(ok if len(ptr) == 2 else warn, "Tailscale + Proton integradas",
-        "controlo/DERP da Tailscale via túnel Proton (regras 5190/5200)" if len(ptr) == 2 else "faltam regras 5190/5200 (proton-tailscale-routing)", "integration")
+
+    t4, tdev4 = classify_egress(eg["ts4"])
+    t6, tdev6 = classify_egress(eg["ts6"])
+    title = "Tailscale + Proton integradas"
+    if d["rules4j"] is None:
+        add(unk, title, why("ip -j -4 rule"), "integration")
+    elif "physical" in (t4, t6):
+        leaks = [f"IPv{v} por {dv}" for v, k, dv in (("4", t4, tdev4), ("6", t6, tdev6)) if k == "physical"]
+        add(bad, title, "o controlo da Tailscale sai sem VPN: " + ", ".join(leaks), "integration")
+    else:
+        probs = validate_integration(d["rules4j"])
+        if probs:
+            add(warn, title, "; ".join(probs), "integration")
+        elif "unknown" in (t4, t6):
+            add(unk, title, "regras 5190/5200 corretas; " + why("route get: Controlo/DERP Tailscale IPv4",
+                                                                 "route get: Controlo/DERP Tailscale IPv6"), "integration")
+        elif k4 == "vpn" and t4 != "vpn":
+            add(warn, title, f"com a VPN ligada o controlo da Tailscale devia usar o túnel; sai por {egress_text(eg['ts4'])}", "integration")
+        else:
+            add(ok, title, f"regras 5190/5200 validadas (marca {TS_MARK}, tabelas main/{PROTON_TABLE}); "
+                           f"testado: controlo IPv4 → {egress_text(eg['ts4'])}, IPv6 → {egress_text(eg['ts6'])}", "integration")
+
     ck = d["cockpit"]
-    exposed = [l for l in ck if not re.search(r"127\.0\.0\.1:9090|\[::1\]:9090", l)]
-    add(bad if exposed else ok, "Cockpit só local (http://localhost:9090)", "exposto: " + " ".join(exposed) if exposed else "", "cockpit")
-    open_ports = [f"{x['port']}/{x['proto']} {x['proc']}" for x in d["ports"] if x["open_in"]]
-    add(info, f"{len(open_ports)} portas acessíveis a partir de outras redes", ", ".join(open_ports), "ports")
+    if ck is None:
+        add(unk, "Cockpit só local", why("ss :9090 (Cockpit)"), "cockpit")
+    else:
+        exposed = [l for l in ck if not re.search(r"127\.0\.0\.1:9090|\[::1\]:9090", l)]
+        add(bad if exposed else ok, "Cockpit só local (http://localhost:9090)",
+            ("exposto: " + " ".join(exposed)) if exposed else ("à escuta só em localhost" if ck else "não está à escuta"), "cockpit")
+
+    if d["ports"] is None:
+        add(unk, "Portas acessíveis de outras redes", why("root: ss.txt", "firewalld zonas ativas"), "ports")
+    else:
+        allowed = [f"{x['port']}/{x['proto']} {x['proc']}" for x in d["ports"] if x["allowed"]]
+        add(info, f"{len(allowed)} serviços à escuta permitidos pela firewall (inferido, não testado)", ", ".join(allowed), "ports")
     if not d["nft"]["available"]:
-        add(warn, "Regras nftables indisponíveis", "o serviço netmap-dump não correu", "nft")
+        add(unk, "Regras nftables", why("root: nft.txt"), "nft")
     return c
 
 
@@ -415,6 +839,9 @@ class Out:
 
     def kv(self, k, v):
         self.lines.append(f"- **{k}:** {v}" if self.md else f"  {self.c('2', k + ':')} {v}")
+
+    def na(self, what):
+        self.p(f"  (indisponível — {what})" if not self.md else f"_(indisponível — {what})_")
 
     def table(self, head, rows):
         rows = [[str(x) for x in r] for r in rows]
@@ -440,12 +867,19 @@ class Out:
         return "\n".join(self.lines) + "\n"
 
 
-ICON = {"ok": ("✅", "32"), "warn": ("⚠️ ", "33"), "bad": ("❌", "31"), "info": ("ℹ️ ", "34")}
+ICON = {"ok": ("✅", "32"), "warn": ("⚠️ ", "33"), "bad": ("❌", "31"), "info": ("ℹ️ ", "34"), "unknown": ("❔", "35")}
 
 
 def render(d, md=False, full=False):
     o = Out(md)
+    src = d["sources"]
     o.h1(f"Mapa da rede — {os.uname().nodename} — {d['when']:%Y-%m-%d %H:%M}")
+    nmap = d["netmap"]
+    o.kv("Recolha", f"{d['when']:%H:%M:%S}; dados root (netmap-dump) " +
+         (f"de há {fmt_age(nmap['age'])}" if nmap["age"] is not None else "sem data"))
+    failed = [r for r in src.values() if not r.ok]
+    if failed:
+        o.kv("Fontes indisponíveis", "; ".join(f"{r.name}: {r.why}" for r in failed))
 
     o.h2("Verificações")
     for ch in d["checks"]:
@@ -460,7 +894,7 @@ def render(d, md=False, full=False):
     o.h2("Como o tráfego sai deste PC")
     o.p("App → regras de routing (ip rule) → tabela escolhida → interface → firewall (nftables) → rede")
     o.p("")
-    o.table(["Destino", "Caminho"], [
+    o.table(["Destino", "Caminho previsto"], [
         ["Internet (normal)", f"regra 32765 → tabela {PROTON_TABLE} → proton0 (Proton) → Wi-Fi"],
         ["Servidor Proton (endpoint)", "pacotes do túnel (fwmark 0xea13b2c) → rota /32 em main → Wi-Fi"],
         ["Dispositivos Tailscale 100.x", "regra 5270 → tabela 52 → tailscale0 (encriptado WireGuard)"],
@@ -468,6 +902,11 @@ def render(d, md=False, full=False):
         ["Rede local (LAN)", "regra 32764 → rota específica de main → Wi-Fi"],
         ["Proton desligada", "default de main → pvpnksintrf1 (kill switch) → bloqueado"],
     ])
+    o.p("")
+    o.kv("Testado agora", "ip route get (o kernel aplica as regras; nenhum pacote é enviado)")
+    o.table(["Tráfego", "Destino de teste", "Sai por"],
+            [[label, dest + (f" (marca {mark})" if mark else ""), egress_text(d["egress"][key])]
+             for key, _fam, dest, mark, label in PROBES])
 
     o.h2("Interfaces")
     rows = []
@@ -476,29 +915,39 @@ def render(d, md=False, full=False):
         if a["ifname"] == "lo":
             continue
         rows.append([a["ifname"], a.get("operstate", ""), ips or "—", iface_role(a["ifname"])])
-    o.table(["Interface", "Estado", "Endereços", "Função"], rows)
+    o.table(["Interface", "Estado", "Endereços", "Função"], rows) if d["addrs"] else o.na("ip addr")
 
     o.h2("NetworkManager — ligações ativas")
-    o.table(["Ligação", "Tipo", "Dispositivo"], [r[:3] for r in d["nm_active"] if r and r[1] != "loopback"])
-    saved = [r for r in d["nm_all"] if r[0] not in {a[0] for a in d["nm_active"]}]
-    o.kv("Perfis guardados inativos", ", ".join(f"{r[0]} ({r[1].replace('802-11-wireless', 'wifi').replace('802-3-ethernet', 'ethernet')})" for r in saved))
+    if d["nm_active"] is None:
+        o.na(src["nmcli ligações ativas"].why)
+    else:
+        o.table(["Ligação", "Tipo", "Dispositivo"], [r[:3] for r in d["nm_active"] if r and len(r) > 1 and r[1] != "loopback"])
+    if d["nm_all"] is not None:
+        saved = [r for r in d["nm_all"] if len(r) > 1 and r[0] not in {a[0] for a in d["nm_active"] or []}]
+        o.kv("Perfis guardados inativos", ", ".join(f"{r[0]} ({r[1].replace('802-11-wireless', 'wifi').replace('802-3-ethernet', 'ethernet')})" for r in saved))
 
     o.h2("DNS (systemd-resolved)")
-    o.table(["Interface", "Servidores", "DNS genérico", "Domínios"],
-            [[l["dev"], l["servers"], "sim" if l["default"] else "não", l["domains"]] for l in d["dns"]])
+    if d["dns"] is None:
+        o.na(src["resolvectl"].why)
+    else:
+        o.table(["Interface", "Servidores", "DNS genérico", "Domínios"],
+                [[l["dev"], l["servers"], "sim" if l["default"] else "não", l["domains"]] for l in d["dns"]])
 
     o.h2("Routing — regras (ip rule), por ordem de prioridade")
-    o.table(["Prio", "Regra", "Dono / função"], [[r["priority"], r["text"], rule_owner(r)] for r in d["rules4"]])
-    o.p("")
-    o.kv("IPv6", " | ".join(f"{r['priority']}: {r['text']}" for r in d["rules6"]))
-    if full:
-        for name, txt in d["routes"].items():
-            o.p("")
-            o.kv("Tabela " + name, "")
-            o.code(txt)
+    if d["rules4"] is None:
+        o.na(src["ip -4 rule"].why)
     else:
-        o.p("")
-        for name, txt in d["routes"].items():
+        o.table(["Prio", "Regra", "Dono / função"], [[r["priority"], r["text"], rule_owner(r)] for r in d["rules4"]])
+    o.p("")
+    o.kv("IPv6", " | ".join(f"{r['priority']}: {r['text']}" for r in d["rules6"]) if d["rules6"] is not None else "indisponível")
+    o.p("")
+    for name, txt in d["routes"].items():
+        if txt is None:
+            o.kv("Tabela " + name, "indisponível")
+        elif full:
+            o.kv("Tabela " + name, "" if txt else "vazia/inexistente")
+            o.code(txt)
+        else:
             dflt = [l for l in txt.splitlines() if l.startswith(("default", "unreachable"))]
             o.kv("Tabela " + name, f"{len(txt.splitlines())} rotas; " + ("; ".join(dflt) or "sem default"))
 
@@ -507,6 +956,8 @@ def render(d, md=False, full=False):
     f = s.get("features", {})
     st = f.get("split_tunneling", {})
     o.h2("Proton VPN")
+    if not src["Proton settings.json"].ok:
+        o.na(src["Proton settings.json"].why)
     o.kv("Ligação", f"{p['vpn'] or 'desligada'} (DNS {p['dns'] or '—'})")
     o.kv("Protocolo", s.get("protocol", "?"))
     o.kv("Kill switch", {0: "desligado", 1: "normal", 2: "avançado/permanente"}.get(s.get("killswitch"), "?") + f" — perfil NM {p['ks'] or '—'}")
@@ -519,27 +970,38 @@ def render(d, md=False, full=False):
 
     ts = d["ts"]
     o.h2("Tailscale")
-    o.kv("Estado", f"{ts['state']} — {ts['host']} {' '.join(ts['ips'])} — tailnet {ts['tailnet']} ({ts['suffix']})")
-    pr = ts["prefs"]
-    o.kv("Preferências", f"MagicDNS {'sim' if pr['CorpDNS'] else 'não'}, aceitar rotas {'sim' if pr['RouteAll'] else 'não'}, "
-                         f"exit node {pr['ExitNodeID'] or 'nenhum'}, Tailscale SSH {'sim' if pr['RunSSH'] else 'não'}, "
-                         f"shields-up {'sim' if pr['ShieldsUp'] else 'não'}, netfilter {['off', 'nodivert', 'on'][pr['NetfilterMode']] if isinstance(pr['NetfilterMode'], int) else '?'}, "
-                         f"rotas anunciadas {', '.join(pr['AdvertiseRoutes'] or []) or 'nenhuma'}")
-    o.table(["Dispositivo", "SO", "IP", "Estado", "Ligação"],
-            [[x["name"], x["os"], x["ip"], "online" if x["online"] else f"offline (visto {x['lastseen']})",
-              ("direta " + x["direct"]) if x["direct"] else f"relay {x['relay']}"] for x in ts["peers"]])
+    if ts is None:
+        o.na(src["tailscale status"].why)
+    else:
+        o.kv("Estado", f"{ts['state']} — {ts['host']} {' '.join(ts['ips'])} — tailnet {ts['tailnet']} ({ts['suffix']})")
+        pr = ts["prefs"]
+        nf_mode = ["off", "nodivert", "on"][pr["NetfilterMode"]] if isinstance(pr["NetfilterMode"], int) and 0 <= pr["NetfilterMode"] <= 2 else "?"
+        o.kv("Preferências", f"MagicDNS {'sim' if pr['CorpDNS'] else 'não'}, aceitar rotas {'sim' if pr['RouteAll'] else 'não'}, "
+                             f"exit node {pr['ExitNodeID'] or 'nenhum'}, Tailscale SSH {'sim' if pr['RunSSH'] else 'não'}, "
+                             f"shields-up {'sim' if pr['ShieldsUp'] else 'não'}, netfilter {nf_mode}, "
+                             f"rotas anunciadas {', '.join(pr['AdvertiseRoutes'] or []) or 'nenhuma'}")
+        o.table(["Dispositivo", "SO", "IP", "Estado", "Ligação"],
+                [[x["name"], x["os"], x["ip"], "online" if x["online"] else f"offline (visto {x['lastseen']})",
+                  ("direta " + x["direct"]) if x["direct"] else f"relay {x['relay']}"] for x in ts["peers"]])
 
     fw = d["fw"]
     o.h2("Firewall — firewalld (zonas ativas)")
-    for z, i in fw["zones"].items():
-        o.kv(f"Zona {z}{' (predefinida)' if z == fw['default'] else ''}",
-             f"interfaces {' '.join(i.get('interfaces', [])) or '—'}; alvo {i.get('target', '?')}; "
-             f"serviços {' '.join(i.get('services', [])) or '—'}; portas {' '.join(i.get('ports', [])) or '—'}"
-             + (f"; regras ricas: {' ; '.join(i['rich rules'])}" if i.get("rich rules") else ""))
-    act = [k for k, v in fw["policies"].items() if v.get("active")]
-    o.kv("Políticas ativas", ", ".join(act) or "nenhuma")
-    if fw["direct"]:
-        o.kv("Regras diretas", fw["direct"])
+    if fw is None:
+        o.na(why_any(src, "firewalld zona predefinida", "firewalld zonas ativas"))
+    else:
+        for z, i in fw["zones"].items():
+            label = f"Zona {z}{' (predefinida)' if z == fw['default'] else ''}"
+            if "why" in i:
+                o.kv(label, f"indisponível — {i['why']}")
+                continue
+            o.kv(label,
+                 f"interfaces {' '.join(i.get('interfaces', [])) or '—'}; alvo {i.get('target', '?')}; "
+                 f"serviços {' '.join(i.get('services', [])) or '—'}; portas {' '.join(i.get('ports', [])) or '—'}"
+                 + (f"; regras ricas: {' ; '.join(i['rich rules'])}" if i.get("rich rules") else ""))
+        act = [k for k, v in fw["policies"].items() if v.get("active")]
+        o.kv("Políticas ativas", (", ".join(act) or "nenhuma") if fw["policies_ok"] else "indisponível")
+        if fw["direct"]:
+            o.kv("Regras diretas", fw["direct"])
 
     o.h2("Firewall — nftables (todas as tabelas, inclui regras de outras apps)")
     nf = d["nft"]
@@ -551,51 +1013,180 @@ def render(d, md=False, full=False):
             o.kv("Ruleset completo", "")
             o.code(re.sub(r"counter packets \d+ bytes \d+ ?", "", nf["raw"]).strip())
     else:
-        o.p("  (indisponível — corre: systemctl start netmap-dump)")
+        o.na(nf["why"])
 
-    o.h2("Portas à escuta acessíveis de fora (exclui localhost)")
-    o.table(["Porta", "Processo", "Endereço", "Aberta na firewall"],
-            [[f"{x['port']}/{x['proto']}", x["proc"], x["addr"], "; ".join(x["open_in"]) or "não (bloqueada)"] for x in d["ports"]])
+    o.h2("Serviços à escuta acessíveis de fora (exclui localhost)")
+    if d["ports"] is None:
+        o.na(why_any(src, "root: ss.txt", "firewalld zonas ativas") or "firewalld indisponível")
+    else:
+        o.table(["Porta", "Família", "Processo", "Endereço", "Firewall (inferido do firewalld)"],
+                [[f"{x['port']}/{x['proto']}", "+".join(f.replace("ipv", "IPv") for f in x["families"]), x["proc"], x["addr"],
+                  "; ".join(x["allowed"]) or ("bloqueado: " + "; ".join(x["blocked"]) if x["blocked"] else
+                                              "indisponível: " + "; ".join(x["unknown"]) if x["unknown"] else
+                                              "sem regra de abertura no firewalld")]
+                 for x in d["ports"]])
+        o.p("")
+        o.p("  Inferido das zonas ativas do firewalld (a zona docker, só de contentores locais, aceita tudo e não é "
+            "listada). Outras tabelas nftables (Tailscale, Docker) também filtram e a acessibilidade não foi testada "
+            "a partir de outra máquina." if not md else
+            "_Inferido das zonas ativas do firewalld (a zona docker, só de contentores locais, aceita tudo e não é "
+            "listada). Outras tabelas nftables (Tailscale, Docker) também filtram e a acessibilidade não foi testada "
+            "a partir de outra máquina._")
 
     o.h2("Serviços")
-    o.p("  " + "  ".join(f"{k}={'●' if v == 'active' else '○'}" for k, v in d["services"].items()) if not md else
-        ", ".join(f"`{k}`: {v}" for k, v in d["services"].items()))
+    o.p("  " + "  ".join(f"{k}={'●' if v == 'active' else '?' if v is None else '○'}" for k, v in d["services"].items()) if not md else
+        ", ".join(f"`{k}`: {v or 'indisponível'}" for k, v in d["services"].items()))
+    if full:
+        o.h2("Fontes de dados")
+        o.table(["Fonte", "Estado", "Código", "Duração"],
+                [[r.name, ("ok" + (f" ({r.note})" if r.note else "")) if r.ok else r.why, "" if r.rc is None else r.rc, f"{r.ms} ms"]
+                 for r in src.values()])
     o.p("")
     o.p("Ferramentas: Cockpit (http://localhost:9090) · Firewall (firewall-config) · "
         "Ligações de rede (nm-connection-editor) · `rede tudo` · ~/Documents/Rede/README.md")
     return o.text()
 
 
+def why_any(src, *names):
+    return "; ".join(f"{n}: {src[n].why}" for n in names if n in src and not src[n].ok)
+
+
 # --------------------------------------------------------------------------- snapshots
+def _compiled_transients():
+    return [(re.compile(rf'"({rx})"'), re.compile(rf"^(?:{rx})$"), ph, role) for rx, ph, role in TRANSIENT_IFACES]
+
+
+SET_BLOCK = re.compile(r"(\n\t+(?:set|map) \S+ \{\n)(.*?)(\n\t+\})", re.S)
+
+
+def canonical_sets(txt):
+    """Elementos de conjuntos são política (allowlists, bloqueios): mantêm-se, ordenados.
+    Só os conjuntos dinâmicos (flags dynamic/timeout, preenchidos pelo tráfego) ficam com um marcador."""
+    def fix(m):
+        body = m.group(2)
+        volatile = re.search(r"^\s*flags .*\b(dynamic|timeout)\b", body, re.M) or re.search(r"^\s*timeout \S+", body, re.M)
+
+        def elems(em):
+            if volatile:
+                return "elements = { …dinâmico… }"
+            items = sorted({x.strip() for x in em.group(1).replace("\n", " ").split(",") if x.strip()})
+            return "elements = { " + ", ".join(items) + " }"
+        body = re.sub(r"elements = \{(.*?)\}", elems, body, flags=re.S)
+        return m.group(1) + body + m.group(3)
+    return SET_BLOCK.sub(fix, txt)
+
+
+def canonical_nft(raw):
+    """(regras estáveis, {papel: regras de interfaces transitórias}) sem contadores nem estado volátil."""
+    txt = re.sub(r"\s*counter packets \d+ bytes \d+", "", raw)
+    txt = re.sub(r"\bpackets \d+ bytes \d+\b", "", txt)
+    txt = re.sub(r"\bused \d+ \w*bytes\b", "", txt)
+    txt = re.sub(r" expires \S+", "", txt)
+    txt = re.sub(r"\s*# handle \d+", "", txt)
+    txt = canonical_sets(txt)
+    trans = _compiled_transients()
+    tables, roles = [], {}
+    for chunk in re.split(r"\n(?=table )", txt.strip()):
+        lines = chunk.splitlines()
+        if not lines:
+            continue
+        head = lines[0].rstrip(" {")
+        chain, keep = "", []
+        for line in lines:
+            m = re.match(r"\s*chain (\S+)", line)
+            if m:
+                chain = m.group(1)
+            role = None
+            for quoted, _bare, ph, name in trans:
+                if quoted.search(line):
+                    role = role or name
+                    line = quoted.sub(f'"{ph}"', line)
+            if role:
+                roles.setdefault(role, {})[f"{head} › {chain}: {line.strip()}"] = None
+            else:
+                keep.append(line.rstrip())
+        tables.append("\n".join(keep))
+    return "\n".join(sorted(tables)), {k: "\n".join(v) for k, v in roles.items()}
+
+
 def fingerprint(d):
-    """Partes estáveis da configuração (sem contadores, IPs dinâmicos ou estado online)."""
-    nft = re.sub(r"counter packets \d+ bytes \d+ ?", "", d["nft"]["raw"])
-    nft = re.sub(r"elements = \{[^}]*\}", "elements = {…}", nft, flags=re.S)
-    # interfaces que aparecem/desaparecem com a VPN ou contentores não são "configuração"
-    dyn = re.compile(r'"(proton\d*|veth\w*|br-\w+|docker\d*|pvpn\w*|ipv6leak\w*)"')
-    nft = "\n".join(l for l in nft.splitlines() if not dyn.search(l))
-    # a ordem das tabelas muda quando o firewalld recarrega; ordenar para comparar só conteúdo
-    nft = "\n".join(sorted(re.split(r"\n(?=table )", nft)))
-    fw = json.loads(json.dumps(d["fw"]))
-    for z in fw["zones"].values():
-        z.pop("interfaces", None)
-    p = d["proton"]
-    parts = {
-        "firewalld": json.dumps(fw, sort_keys=True, indent=1),
-        "nftables": nft,
-        "ip rule": "\n".join(sorted({f"{r['priority']}: {r['text'].replace(' proto static', '')}" for r in d["rules4"] + d["rules6"]
-                                      if r["priority"] not in (32764, 32765)})),  # 32764/5: só existem com a Proton ligada
-        "proton": json.dumps({"settings": p["settings"], "killswitch": p["ks"]}, sort_keys=True, indent=1),
-        "tailscale prefs": json.dumps(d["ts"]["prefs"], sort_keys=True, indent=1),
-        "perfis NetworkManager": "\n".join(sorted(f"{r[0]} ({r[1]})" for r in d["nm_all"]
-                                                  if len(r) > 1 and r[1] not in ("vpn", "tun", "bridge", "dummy", "loopback"))),
-        "portas abertas": "\n".join(sorted({f"{x['port']}/{x['proto']} {x['proc']} -> {x['open_in']}" for x in d["ports"] if x["open_in"]})),
-    }
-    return parts
+    """Partes comparáveis da configuração e as que ficaram por recolher.
+    Devolve (partes, desconhecidas): o save_snapshot mantém o valor anterior das desconhecidas,
+    porque dados em falta não são uma alteração de configuração."""
+    parts, unknown = {}, set()
+    present = {a.get("ifname", "") for a in d["addrs"]}
+    trans = _compiled_transients()
+    if d["nft"]["available"]:
+        main, roles = canonical_nft(d["nft"]["raw"])
+        parts["nftables"] = main
+        for _q, bare, _ph, role in trans:
+            key = f"nftables · {role}"
+            parts[key] = roles.get(role, "")
+            if role not in roles and not any(bare.match(i) for i in present):
+                unknown.add(key)  # interface ausente agora: comparar com a última vez que existiu
+    else:
+        unknown |= {"nftables"} | {f"nftables · {role}" for *_x, role in trans}
+    if d["fw"] is not None:
+        fw = json.loads(json.dumps(d["fw"]))
+        fw.pop("policies_ok", None)
+        for z in fw["zones"].values():
+            z["interfaces"] = [i for i in z.get("interfaces", []) if not any(b.match(i) for _q, b, _p, _r in trans)]
+        parts["firewalld"] = json.dumps(fw, sort_keys=True, indent=1)
+    else:
+        unknown.add("firewalld")
+    if d["rules4"] is not None and d["rules6"] is not None:
+        parts["ip rule"] = "\n".join(sorted({f"{r['priority']}: {r['text'].replace(' proto static', '')}" for r in d["rules4"] + d["rules6"]
+                                             if r["priority"] not in (32764, 32765)}))  # 32764/5: só existem com a Proton ligada
+    else:
+        unknown.add("ip rule")
+    if d["sources"].get("Proton settings.json") and d["sources"]["Proton settings.json"].ok and d["nm_active"] is not None:
+        parts["proton"] = json.dumps({"settings": d["proton"]["settings"], "killswitch": d["proton"]["ks"]}, sort_keys=True, indent=1)
+    else:
+        unknown.add("proton")
+    if d["ts"] is not None:
+        parts["tailscale prefs"] = json.dumps(d["ts"]["prefs"], sort_keys=True, indent=1)
+    else:
+        unknown.add("tailscale prefs")
+    if d["nm_all"] is not None:
+        parts["perfis NetworkManager"] = "\n".join(sorted(f"{r[0]} ({r[1]})" for r in d["nm_all"]
+                                                          if len(r) > 1 and r[1] not in ("vpn", "tun", "bridge", "dummy", "loopback")))
+    else:
+        unknown.add("perfis NetworkManager")
+    if d["ports"] is not None:
+        parts["portas abertas"] = "\n".join(sorted({f"{x['port']}/{x['proto']} {x['proc']} -> {'; '.join(x['allowed'])}"
+                                                    for x in d["ports"] if x["allowed"]}))
+    else:
+        unknown.add("portas abertas")
+    return parts, unknown
+
+
+UNAVAILABLE = "(indisponível)"
+FP_ORDER = ("firewalld", "nftables", "ip rule", "proton", "tailscale prefs", "perfis NetworkManager", "portas abertas")
 
 
 def fp_text(parts):
-    return "".join(f"### {k}\n{v}\n" for k, v in parts.items())
+    keys = [k for k in FP_ORDER if k in parts] + sorted(k for k in parts if k not in FP_ORDER)
+    return FP_VERSION + "\n" + "".join(f"### {k}\n{parts[k].strip()}\n" for k in keys)
+
+
+def parse_fp(txt):
+    parts, cur = {}, None
+    for line in txt.splitlines():
+        if line.startswith("### "):
+            cur = line[4:]
+            parts[cur] = []
+        elif cur is not None:
+            parts[cur].append(line)
+    return {k: "\n".join(v).strip() for k, v in parts.items()}
+
+
+def merge_fingerprint(parts, unknown, old_txt):
+    """Secções sem dados (ou de interfaces ausentes) herdam o valor anterior."""
+    old = parse_fp(old_txt) if old_txt.startswith(FP_VERSION) else {}
+    merged = dict(parts)
+    for k in unknown:
+        merged[k] = old.get(k, merged.get(k) or UNAVAILABLE)
+    return merged
 
 
 def save_snapshot(d, quiet=False):
@@ -604,55 +1195,79 @@ def save_snapshot(d, quiet=False):
     STATE.mkdir(parents=True, exist_ok=True)
     md = render(d, md=True, full=True)
     (DOCS / "atual.md").write_text(md)
-    fp = fp_text(fingerprint(d))
     last_fp = STATE / "fingerprint.txt"
     old = last_fp.read_text() if last_fp.exists() else ""
-    changed = hashlib.sha256(fp.encode()).digest() != hashlib.sha256(old.encode()).digest()
+    parts, unknown = fingerprint(d)
+    fp = fp_text(merge_fingerprint(parts, unknown, old))
+    comparable = old.startswith(FP_VERSION)
+    differs = hashlib.sha256(fp.encode()).digest() != hashlib.sha256(old.encode()).digest()
+    old_parts, new_parts = parse_fp(old), parse_fp(fp)
+    touched = sorted(k for k in old_parts.keys() | new_parts.keys() if old_parts.get(k) != new_parts.get(k)) if comparable else []
+    # uma secção que passa de indisponível/inexistente a conhecida é uma referência nova, não uma alteração
+    sections = [k for k in touched if old_parts.get(k) not in (None, UNAVAILABLE)]
+    baseline = [k for k in touched if k not in sections]
+    changed = differs and (not comparable or bool(sections))
     diff = []
-    if changed:
+    if differs:
         name = f"{d['when']:%Y-%m-%d_%H%M}"
         (HIST / f"{name}.md").write_text(md)
         (HIST / f"{name}.config.txt").write_text(fp)
         last_fp.write_text(fp)
-        if old:
-            diff = [l for l in difflib.unified_diff(old.splitlines(), fp.splitlines(), "antes", "agora", lineterm="", n=1)]
+        if old and comparable and sections:
+            pick = lambda src: fp_text({k: src.get(k, "") for k in sections})
+            diff = [l for l in difflib.unified_diff(pick(old_parts).splitlines(), pick(new_parts).splitlines(),
+                                                    "antes", "agora", lineterm="", n=1)]
             with open(DOCS / "alteracoes.md", "a") as f:
                 f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\n```diff\n" + "\n".join(diff[:300]) + "\n```\n")
+        if old and comparable and baseline:
+            with open(DOCS / "alteracoes.md", "a") as f:
+                f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\nPassaram a ser registadas (referência, não alteração): "
+                        + ", ".join(baseline) + "\n")
+        elif old and not comparable:
+            with open(DOCS / "alteracoes.md", "a") as f:
+                f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\nFormato do registo de configuração atualizado "
+                        "(nftables com conjuntos e interfaces da VPN); novo ponto de comparação.\n")
         snaps = sorted(HIST.glob("*.md"))
         for s in snaps[:-KEEP_SNAPSHOTS]:
             s.unlink(missing_ok=True)
             s.with_suffix("").with_suffix(".config.txt").unlink(missing_ok=True)
-    return changed, diff, bool(old)
+    return changed, diff, bool(old) and comparable, sections
 
 
 def notify(title, body, urgency="normal"):
-    run("notify-send", "-a", "Rede", "-i", "network-firewall", "-u", urgency, title, body)
+    sh(None, "notify-send", "-a", "Rede", "-i", "network-firewall", "-u", urgency, title, body)
+
+
+WATCHED = {"firewalld", "killswitch", "egress4", "ipv6", "dns", "cockpit", "integration"}
 
 
 def cmd_vigiar():
     d = collect()
-    changed, diff, had_old = save_snapshot(d, quiet=True)
+    changed, _diff, had_old, sections = save_snapshot(d, quiet=True)
     state_f = STATE / "checks.json"
-    prev = json.loads(state_f.read_text()) if state_f.exists() else {}
+    try:
+        prev = json.loads(state_f.read_text())
+    except (OSError, json.JSONDecodeError):
+        prev = {}
     cur = {}
-    watched = {"firewalld", "killswitch", "ipv6", "dns", "cockpit", "integration"}
     for ch in d["checks"]:
-        if ch["key"] not in watched:
+        if ch["key"] not in WATCHED:
             continue
-        bad_now = ch["level"] in ("bad", "warn")
+        bad_now = ch["level"] in ("bad", "warn", "unknown")
         p = prev.get(ch["key"], {})
         streak = p.get("streak", 0) + 1 if bad_now else 0
         notified = p.get("notified", False) if bad_now else False
         if streak >= 2 and not notified:
-            notify("Rede: atenção", f"{ch['title']}\n{ch['detail']}", "critical")
+            if ch["level"] == "unknown":
+                notify("Rede: não foi possível verificar", f"{ch['title']}\n{ch['detail']}")
+            else:
+                notify("Rede: atenção", f"{ch['title']}\n{ch['detail']}", "critical")
             notified = True
         if not bad_now and p.get("notified"):
             notify("Rede: resolvido", ch["title"])
         cur[ch["key"]] = {"streak": streak, "notified": notified}
     state_f.write_text(json.dumps(cur))
     if changed and had_old:
-        sections = sorted({l[4:] for l in diff if l.startswith("@@") is False and l.startswith("### ")} |
-                          {k for k in fingerprint(d) if any(k in l for l in diff)})
         notify("Configuração de rede alterada",
                "Mudou: " + (", ".join(sections) or "ver detalhes") + "\nDetalhes: ~/Documents/Rede/alteracoes.md")
 
@@ -685,10 +1300,10 @@ def main():
         return
     d = collect(public_ip=cmd == "ip")
     if cmd == "doc":
-        changed, diff, had_old = save_snapshot(d)
+        changed, diff, had_old, _sections = save_snapshot(d)
         print(f"Documentação: {DOCS / 'atual.md'}")
         if not had_old:
-            print(f"Primeiro snapshot guardado em {HIST}")
+            print(f"Ponto de comparação guardado em {HIST}")
         elif changed:
             print("Alterações desde o snapshot anterior:\n" + "\n".join(diff[:200]))
         else:

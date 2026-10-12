@@ -66,4 +66,15 @@ arrastar janelas entre workspaces, roda do rato, criar workspace novo.
   firewalld, Proton, Tailscale, DNS, portas); `rede-vigiar.timer` alerta mudanças
   a cada 10 min; `netmap-dump` (root, via polkit) exporta o nftables completo;
   Cockpit só em `127.0.0.1:9090`.
+  - Cada fonte é um resultado com código, stderr e duração; se a recolha falha a
+    verificação fica ❔ (nunca ✅) e o motivo aparece em "Fontes indisponíveis".
+  - A saída para a Internet (IPv4/IPv6, normal e com a marca da Tailscale) é
+    **testada** com `ip route get` (sem enviar pacotes), não inferida das rotas.
+  - `netmap-dump` grava `<fonte>` (stdout), `<fonte>.err` e `status.json`
+    (rc, ms, timestamp); o `rede` rejeita fontes falhadas ou com mais de 15 min.
+  - Fingerprint v2 (`~/.local/state/rede/fingerprint.txt`): nftables sem
+    contadores/handles, elementos de conjuntos mantidos (exceto dinâmicos); as
+    regras de `proton*`, `ipv6leakintrf*` e Docker ficam em secções próprias
+    que, com a interface ausente, herdam o último valor. Secções sem dados
+    nunca contam como alteração.
 - **GPU**: `nvidia-run` e `performance-run` para offload/perfil temporário.
