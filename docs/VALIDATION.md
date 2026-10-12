@@ -20,6 +20,17 @@ Automático (`check.py` + `unittest`, também no CI):
   e mudanças de zona das interfaces da VPN, ignora contadores, handles e
   conjuntos dinâmicos e não trata VPN desligada nem fontes em falta como
   alteração; `netmap-dump` sem root regista a falha em vez de a gravar como dados.
+- `desktop-doctor` (`tests/test_desktop_doctor.py`, `/proc`, `/sys` e HOME
+  simulados): fontes ausentes, com timeout ou JSON inválido dão ❔; sessão
+  desatualizada e binários substituídos; plugins por compilar/carregar;
+  componentes não instalados, sem programa, falhados ou a reiniciar; ambiente
+  dos portais; GPU do Hyprland por `AQ_DRM_DEVICES` ou pelo card aberto; NVIDIA
+  acordada por um monitor de GPU vs. handle do Hyprland; dependências de
+  atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
+  permissões e ausência; crashes antes/durante a sessão; JSON sem títulos de
+  janelas e cache 0600; baseline e comparação com relógio simulado.
+- `manage.py`: entradas `json_keys` com os mesmos valores mas outra formatação
+  (o DMS grava sem newline final) não contam como alteração.
 
 Verificado no sistema real (11-10-2026): `manage.py capture` e `system.py plan`
 sem diferenças face ao repositório; `packages.py --locked --optional` resolve
@@ -30,9 +41,16 @@ Não validado: reinstalação completa num Fedora limpo.
 Após restaurar:
 
 ```sh
-hyprctl configerrors
-systemctl --user --failed; systemctl --failed
-journalctl -b -p warning --no-pager | tail -50
+desktop-doctor          # sessão, plugins, componentes, portais, GPU/NVIDIA, drift, crashes
 rede
-cat /sys/bus/pci/devices/0000:c4:00.0/power/runtime_status   # NVIDIA: suspended
+journalctl -b -p warning --no-pager | tail -50
+```
+
+Medir antes/depois de uma alteração de desempenho (mesma sessão, mesmo perfil
+de energia e monitores, sem atualizar componentes entre medições):
+
+```sh
+desktop-doctor baseline 60   # antes
+desktop-doctor baseline 60   # depois
+desktop-doctor comparar
 ```

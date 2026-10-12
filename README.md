@@ -19,6 +19,7 @@ na tag `v1-ambiente-antigo`.
 | Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
 | Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
 | Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
+| Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |
 | Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `system/root/`, `manifests/system.json` |
 | Pacotes | repositórios, chaves, lista e versões capturadas | `packages/`, `manifests/packages.json` |
 | Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |

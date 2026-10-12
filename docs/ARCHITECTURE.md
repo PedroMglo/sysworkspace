@@ -78,3 +78,19 @@ arrastar janelas entre workspaces, roda do rato, criar workspace novo.
     que, com a interface ausente, herdam o último valor. Secções sem dados
     nunca contam como alteração.
 - **GPU**: `nvidia-run` e `performance-run` para offload/perfil temporário.
+- **Saúde** (`desktop-doctor`, lançador "Saúde do Ambiente"): recolha a pedido
+  (~150 ms, coletores em paralelo), sem serviço nem polling; a última saída
+  fica em `~/.cache/desktop-doctor/last.json` (0600, schema 1, sem títulos de
+  janelas) para um futuro widget.
+  - Verifica: Hyprland a correr = instalado, binários da shell substituídos por
+    uma atualização, `configerrors`, plugins compilados e carregados, unidades
+    da sessão (ativadas mas não instaladas, programa em falta, falhadas,
+    reinícios), unidades falhadas, ambiente do systemd para os portais e
+    ScreenCast, GPU que desenha o ambiente, NVIDIA suspensa e quem a acorda,
+    programas usados pelos atalhos/vista/lançadores, HOME e `/etc` face ao
+    repositório (conteúdo e permissões), crashes da sessão e erros do journal.
+  - A NVIDIA é lida só em `/sys` e `/proc/*/fd` (nvidia-smi/NVML acordam-na);
+    o handle EGL do Hyprland em `/dev/nvidia*` não impede a suspensão.
+  - `desktop-doctor baseline [s]` mede CPU/memória por componente, GPU ocupada,
+    tempo da NVIDIA ativa e consumo da bateria; `comparar` avisa se o contexto
+    (versões, perfil de energia, monitores, carregador) mudou.
