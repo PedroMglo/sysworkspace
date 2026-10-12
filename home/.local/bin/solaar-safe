@@ -1,12 +1,50 @@
 #!/bin/sh
-# Solaar and OpenLogi must not own the Logitech HID++ devices at the same time.
+# Solaar e OpenLogi não podem controlar os dispositivos Logitech HID++ ao mesmo tempo:
+# pára o agente enquanto o Solaar está aberto e repõe-no no fim — também se o Solaar falhar
+# ou o processo for interrompido (Ctrl+C, terminal fechado, SIGTERM). Cada passo é verificado.
 unit=openlogi-agent.service
-if pgrep -u "$(id -u)" -x solaar >/dev/null; then
-    exec /usr/bin/solaar --window=show
+SOLAAR=${SOLAAR_BIN:-/usr/bin/solaar}
+
+note() { # nível título corpo
+    notify-send -a Solaar -u "$1" "$2" "$3" 2>/dev/null || true
+    echo "solaar-safe: $2 — $3" >&2
+}
+
+if [ ! -x "$SOLAAR" ]; then
+    note normal "Solaar não instalado" "sudo dnf install solaar (grupo optional)"
+    exit 1
 fi
-active=0
-systemctl --user is-active --quiet "$unit" && active=1
-[ "$active" = 1 ] && systemctl --user stop "$unit"
-/usr/bin/solaar --window=show "$@"
-[ "$active" = 1 ] && systemctl --user start "$unit"
-exit 0
+if pgrep -u "$(id -u)" -x solaar >/dev/null; then
+    exec "$SOLAAR" --window=show
+fi
+
+was_active=0
+systemctl --user is-active --quiet "$unit" && was_active=1
+
+restore() {
+    [ "$was_active" = 1 ] || return 0
+    was_active=0
+    # No logout a sessão já está a fechar: o agente pararia de qualquer forma.
+    systemctl --user is-active --quiet graphical-session.target || return 0
+    systemctl --user start "$unit"
+    if ! systemctl --user is-active --quiet "$unit"; then
+        note critical "OpenLogi não voltou a arrancar" "systemctl --user status $unit"
+        return 1
+    fi
+}
+rc=0
+trap 'rc=$?; restore || rc=1; exit $rc' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+if [ "$was_active" = 1 ]; then
+    systemctl --user stop "$unit"
+    if systemctl --user is-active --quiet "$unit"; then
+        was_active=0
+        note critical "Não foi possível parar o OpenLogi" "O Solaar não abriu para não disputar os dispositivos."
+        exit 1
+    fi
+fi
+
+"$SOLAAR" --window=show "$@"

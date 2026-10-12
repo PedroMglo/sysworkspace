@@ -7,6 +7,7 @@ ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=%h/.local/bin/perfil arrancar
 TimeoutStartSec=60
 

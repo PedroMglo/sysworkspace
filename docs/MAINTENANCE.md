@@ -45,6 +45,14 @@ próximo login (`hypr-plugins-build`, `ExecStartPre`). Forçar à mão com
 compila quando o `hyprpm.toml` do upstream já tem pin para o commit novo do
 Hyprland; até lá a sessão funciona sem barras (o `.so` antigo é apagado, não há crash).
 
+Proton VPN: depois de atualizar `proton-vpn-gtk-app`/`proton-vpn-api-core`
+correr `protonvpn-app-session --check`. Se der 0, acrescentar a versão a
+`TESTED` no script; se der 1 ou 2, ver que correção falhou (o upstream pode ter
+corrigido o problema: remover a correção) antes de reiniciar a app.
+
+Sistema: `system.py history` mostra as transações; se o `desktop-doctor`
+avisar de uma interrompida, `system.py recover`.
+
 Depois de atualizar Hyprland/DMS/Quickshell validar: `desktop-doctor` (indica
 se é preciso reiniciar a sessão e se os plugins carregaram),
 overview (`Super+Tab`), Alt+Tab, barras de título/minimizar, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.

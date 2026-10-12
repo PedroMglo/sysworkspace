@@ -41,6 +41,8 @@ def main():
     for spec in system['groups'].values():
         for te in spec.get('selinux', []):
             assert (ROOT / te).is_file(), te
+        for restart in spec.get('restart', []):
+            assert restart['unit'] and restart['watch'], restart
     with tempfile.TemporaryDirectory() as temp:
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)

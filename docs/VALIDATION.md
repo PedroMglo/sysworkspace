@@ -15,8 +15,22 @@ Automático (`check.py` + `unittest`, também no CI):
 - `perfil` (`tests/test_perfil.py`, energia/DMS/Hyprland simulados): energia de
   cada perfil, reload só quando o aspeto muda, DND e inibição na Apresentação,
   `arrancar` termina a Apresentação e desiste se o DMS não responder.
-- `system.py`: fontes presentes, modos válidos, `@USER@` substituído, cópia de
-  segurança antes de cada `install`, grupo `yubikey` nunca aplicado por defeito.
+- `system.py`: fontes presentes, modos válidos, `@USER@` substituído, grupo
+  `yubikey` nunca aplicado por defeito, transação com sha256 e sem conteúdos no
+  `--dry-run`, ações previstas (`RUN`/`ok`/`MAYBE`) e restarts só com `watch`.
+- `system_root.py` (`tests/test_system_root.py`, raiz e `systemctl`/`semodule`
+  simulados): aplicar, repetir sem alterações e desfazer (conteúdo, modo,
+  dono, symlinks, pastas criadas); falha a meio dos ficheiros e das ações;
+  preflight que não toca em nada; SIGTERM; `kill -9` simulado seguido de
+  `recover`; lock; ficheiros editados depois (`mantido` / `--force`); módulo
+  SELinux novo, anterior (reposto do `semodule -E`) e inalterado; unidades
+  `masked` e paradas repostas; recusa sem root.
+- `protonvpn-app-session` (`tests/test_protonvpn_session.py`, app simulada):
+  cada correção aplica-se e falha sozinha quando o alvo muda; `--check` e
+  códigos de saída; notificação só para reconexão; `status.json` atómico.
+- `solaar-safe` (`tests/test_solaar_safe.py`): agente reposto ao sair, com
+  erro e com SIGTERM; não repõe no logout; Solaar já aberto; agente que não
+  para ou não volta.
 - `rede` (`tests/test_rede.py`, sistema simulado): comandos ausentes, sem
   permissão, com timeout ou com JSON inválido dão ❔ e nunca ✅; o netmap com
   falha root, sem `status.json` ou com mais de 15 min não é usado; regras
@@ -36,7 +50,10 @@ Automático (`check.py` + `unittest`, também no CI):
   acordada por um monitor de GPU vs. handle do Hyprland; dependências de
   atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
   permissões e ausência; crashes antes/durante a sessão; JSON sem títulos de
-  janelas e cache 0600; baseline e comparação com relógio simulado.
+  janelas e cache 0600; baseline e comparação com relógio simulado;
+  transação de sistema interrompida/desfeita; estado da Proton (degradada,
+  atualizada desde o arranque, versão não testada); unidade opcional saltada
+  por condição; plugins desligados em `plugins.off`.
 - `manage.py`: entradas `json_keys` com os mesmos valores mas outra formatação
   (o DMS grava sem newline final) não contam como alteração.
 
@@ -82,3 +99,8 @@ Esperado: `falhas_captura` = 0 e `previews_recriados` = 0 com a vista fechada;
 | Alt+Tab: células / CPU | 66 / 160 % → 12 / 6 % | – → 11 / 7 % |
 
 Os 160 % vinham de capturas de janelas sem área, repetidas sem pausa.
+
+Perfis de energia (APU, `power1_input` do hwmon `amdgpu`, 12-10-2026, em
+repouso / 4 núcleos em carga): Equilibrado 12,6 / 56,4 W; Autonomia
+13,5 / 23,4 W. Em repouso a diferença está no ruído; o limite em carga é o
+que muda.

@@ -66,14 +66,19 @@ python3 scripts/manage.py rollback --backup ~/.local/state/hyprland-setup/backup
 sudo restore-gdm                                   # volta ao GDM
 ```
 
-Ficheiros de sistema substituídos estão em `/var/backups/fedora-hyprland/<data>/`
-(mesma árvore que `/`): copiar de volta com `sudo install`. Edições posteriores
-bloqueiam o rollback do HOME; `--force` só depois de as guardar.
+```sh
+python3 scripts/system.py history                  # transações de /etc
+python3 scripts/system.py rollback                 # desfaz a última (ficheiros e ações)
+python3 scripts/system.py recover                  # se uma instalação ficou a meio
+```
+
+Edições posteriores bloqueiam o rollback do HOME e ficam intactas no de `/etc`;
+`--force` só depois de as guardar. Ver [SYSTEM → recover e rollback](SYSTEM.md#recover-e-rollback).
 
 ## Ensaiar sem tocar na sessão
 
 ```sh
 python3 scripts/manage.py apply --target-home /tmp/demo --profile portable
-python3 scripts/system.py apply --dry-run          # mostra o script root
+python3 scripts/system.py apply --dry-run          # transação (ficheiros, modos, ações) sem conteúdos
 python3 -m unittest discover -s tests -v
 ```
