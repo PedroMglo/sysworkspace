@@ -27,6 +27,21 @@ ShellRoot {
 
     Theme { id: themeItem }
 
+    // Custo da vista e do Alt+Tab: qs -c spatial ipc call overview stats
+    QtObject {
+        id: statsItem
+        property int cards: 0
+        property int previews: 0
+        property int previewsCreated: 0
+        property int cells: 0
+        property int cellsCreated: 0
+        property int captures: 0
+        property double openedAt: 0
+        property int armMs: -1
+        property string armedBy: ""
+    }
+    readonly property var stats: statsItem
+
     NumberAnimation {
         id: anim
         target: root
@@ -35,12 +50,10 @@ ShellRoot {
     }
 
     // Só arranca a animação quando as pré-visualizações do workspace atual têm imagem,
-    // para o zoom começar exatamente igual ao ecrã real.
+    // para o zoom começar exatamente igual ao ecrã real (cada preview avisa quando fica pronta).
     Timer { id: armTimeout; interval: 160; onTriggered: root.arm() }
-    Timer {
-        interval: 8; repeat: true
-        running: root.opened && root.mapped && !root.armed
-        onTriggered: if (root.views.every(v => v.readyNow())) root.arm()
+    function checkArm() {
+        if (opened && mapped && !armed && views.every(v => v.readyNow())) arm();
     }
     Timer { id: refreshDebounce; interval: 80; onTriggered: Hyprland.refreshToplevels() }
 
@@ -81,12 +94,16 @@ ShellRoot {
         armed = false;
         pendingWindow = "";
         lastAction = "open";
+        statsItem.openedAt = Date.now();
         opened = true;
         mapped = true;
         armTimeout.restart();
+        Qt.callLater(checkArm);
     }
     function arm() {
         if (!opened || armed) return;
+        statsItem.armMs = Date.now() - statsItem.openedAt;
+        statsItem.armedBy = armTimeout.running ? "ready" : "timeout";
         armed = true;
         armTimeout.stop();
         animate(1, 400, Easing.OutQuart);
@@ -170,6 +187,12 @@ ShellRoot {
         Quickshell.execDetached(text ? ["dms", "ipc", "call", "spotlight", "openQuery", text]
                                      : ["dms", "ipc", "call", "spotlight", "open"]);
     }
+    // O Quickshell repete sem pausa uma captura cujo buffer não pode ser criado, e o Hyprland
+    // pede um buffer vazio para janelas sem área (ex.: muitas em mosaico) → CPU a 100%.
+    function capturable(t) {
+        const s = t && t.lastIpcObject && t.lastIpcObject.size;
+        return !!(t && t.wayland && s && s[0] >= 4 && s[1] >= 4);
+    }
     function iconFor(t) {
         const id = (t && t.wayland && t.wayland.appId) || (t && t.lastIpcObject && t.lastIpcObject.class) || "";
         const entry = id ? DesktopEntries.heuristicLookup(id) : null;
@@ -202,10 +225,17 @@ ShellRoot {
         property var items: []
         property int index: 0
         property string monitor: ""
+        property bool selectionVisible: false
     }
     readonly property var switcher: switcherState
     // Um Alt+Tab rápido muda logo de janela sem mostrar o painel (como no GNOME).
     Timer { id: switchShow; interval: 110; onTriggered: if (switcherState.open) switcherState.shown = true }
+    // Depois da animação de saída, larga as janelas (podem ser fechadas entretanto).
+    Timer {
+        id: switchClear
+        interval: 300
+        onTriggered: if (!switcherState.open) { switcherState.items = []; switcherState.index = 0; }
+    }
 
     function switchItems() {
         const hist = t => {
@@ -235,6 +265,7 @@ ShellRoot {
         switcherState.open = false;
         switcherState.shown = false;
         switchShow.stop();
+        switchClear.restart();
     }
     function switchCommit() {
         const s = switcherState;
@@ -294,9 +325,17 @@ ShellRoot {
         function switchState(): string {
             const s = switcherState;
             return JSON.stringify({ open: s.open, shown: s.shown, index: s.index, monitor: s.monitor,
+                                    selectionVisible: s.shown ? s.selectionVisible : null,
                                     items: s.items.map(t => (t.lastIpcObject && t.lastIpcObject.class) + ":" + root.addr(t)) });
         }
         function isOpen(): bool { return root.opened; }
+        function stats(): string {
+            const s = statsItem;
+            return JSON.stringify({ cards: s.cards, previews: s.previews, previewsCreated: s.previewsCreated,
+                                    cells: s.cells, cellsCreated: s.cellsCreated, captures: s.captures,
+                                    armMs: s.armMs, armedBy: s.armedBy, opened: root.opened, armed: root.armed,
+                                    switcher: switcherState.open });
+        }
         function state(): string {
             try { return root.stateJson(); } catch (e) { return "error: " + e + "\n" + e.stack; }
         }

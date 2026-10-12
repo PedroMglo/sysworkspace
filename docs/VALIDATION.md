@@ -54,3 +54,23 @@ desktop-doctor baseline 60   # antes
 desktop-doctor baseline 60   # depois
 desktop-doctor comparar
 ```
+
+Vista geral e Alt+Tab com muitas janelas (abre janelas GTK de teste em
+workspaces que não estão à vista e fecha-as no fim):
+
+```sh
+scripts/bench-spatial.py 10 30 60                  # vista fechada; não mexe no ecrã
+scripts/bench-spatial.py --abrir --ecra /tmp/b 30  # abre a vista e o Alt+Tab (~30 s)
+```
+
+Esperado: `falhas_captura` = 0 e `previews_recriados` = 0 com a vista fechada;
+`selecao_visivel` = true. Medido a 12-10-2026 (2 ecrãs; antes → depois):
+
+| | 30 janelas | 60 janelas |
+|---|---|---|
+| Vista fechada: previews | 66 → 3 | 126 → 3 |
+| Vista fechada: CPU com 20 mudanças | 8 % → 1 % | 16 % → 1 % |
+| Vista aberta: CPU | 166 % → 19 % | 164 % → 25 % |
+| Alt+Tab: células / CPU | 66 / 160 % → 12 / 6 % | – → 11 / 7 % |
+
+Os 160 % vinham de capturas de janelas sem área, repetidas sem pausa.

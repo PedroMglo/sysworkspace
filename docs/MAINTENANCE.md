@@ -48,6 +48,9 @@ Hyprland; até lá a sessão funciona sem barras (o `.so` antigo é apagado, nã
 Depois de atualizar Hyprland/DMS/Quickshell validar: `desktop-doctor` (indica
 se é preciso reiniciar a sessão e se os plugins carregaram),
 overview (`Super+Tab`), Alt+Tab, barras de título/minimizar, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
+Depois de atualizar o Quickshell ou o Hyprland, `scripts/bench-spatial.py --abrir 30`
+confirma que a vista não voltou a recriar previews nem a repetir capturas
+(ver `docs/VALIDATION.md`).
 
 ## Voltar a uma versão anterior
 

@@ -29,7 +29,15 @@ Item {
         if (hovered) view.hoveredPreview = pv;
         else if (view.hoveredPreview === pv) view.hoveredPreview = null;
     }
-    Component.onDestruction: if (view.hoveredPreview === pv) view.hoveredPreview = null
+    onReadyChanged: if (ready) Qt.callLater(controller.checkArm)
+    readonly property bool capturing: !!capture.captureSource
+    onCapturingChanged: controller.stats.captures += capturing ? 1 : -1
+    Component.onCompleted: { controller.stats.previews++; controller.stats.previewsCreated++; }
+    Component.onDestruction: {
+        if (controller) controller.stats.previews--;
+        if (controller && capturing) controller.stats.captures--;
+        if (view && view.hoveredPreview === pv) view.hoveredPreview = null;
+    }
     opacity: dragged ? 0.3 : 1
     Behavior on opacity { NumberAnimation { duration: 150 } }
     x: (ipc.at ? ipc.at[0] : 0) - view.monX
@@ -80,8 +88,8 @@ Item {
             id: capture
             anchors.fill: parent
             visible: pv.card.shown
-            captureSource: pv.controller.mapped && pv.card.shown && pv.toplevel.wayland ? pv.toplevel.wayland : null
-            live: pv.card.a < 1.6
+            captureSource: pv.controller.mapped && pv.card.shown && pv.controller.capturable(pv.toplevel) ? pv.toplevel.wayland : null
+            live: pv.card.central
             paintCursor: false
         }
         Rectangle {
