@@ -45,7 +45,8 @@ próximo login (`hypr-plugins-build`, `ExecStartPre`). Forçar à mão com
 compila quando o `hyprpm.toml` do upstream já tem pin para o commit novo do
 Hyprland; até lá a sessão funciona sem barras (o `.so` antigo é apagado, não há crash).
 
-Depois de atualizar Hyprland/DMS/Quickshell validar: `hyprctl configerrors`,
+Depois de atualizar Hyprland/DMS/Quickshell validar: `desktop-doctor` (indica
+se é preciso reiniciar a sessão e se os plugins carregaram),
 overview (`Super+Tab`), Alt+Tab, barras de título/minimizar, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
 
 ## Voltar a uma versão anterior

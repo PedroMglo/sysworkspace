@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Saúde do Ambiente
+GenericName=Desktop doctor: Hyprland, DMS, Quickshell
+Comment=Verificações da sessão, GPU, portais, componentes e diferenças face ao repositório
+Keywords=doctor;saude;diagnostico;hyprland;dms;quickshell;gpu;nvidia;portal;crash;baseline;
+Icon=utilities-system-monitor
+Exec=wezterm start --class desktop-doctor -- desktop-doctor --pausa
+Categories=System;Monitor;
+Actions=tudo;baseline;
+
+[Desktop Action tudo]
+Name=Detalhe completo (versões, monitores, GPU, fontes)
+Exec=wezterm start --class desktop-doctor -- desktop-doctor tudo --pausa
+
+[Desktop Action baseline]
+Name=Medir desempenho (30 s)
+Exec=wezterm start --class desktop-doctor -- desktop-doctor baseline --pausa

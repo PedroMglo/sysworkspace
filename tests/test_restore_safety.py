@@ -43,6 +43,15 @@ class AdditionalRestoreTests(unittest.TestCase):
         manage.rollback(self.home, backup)
         self.assertEqual(target.read_text(), original)
 
+    def test_json_settings_with_other_formatting_are_not_a_change(self):
+        target = self.home / '.local/state/DankMaterialShell/session.json'
+        target.parent.mkdir(parents=True)
+        manage.apply(self.home, 'original')
+        data = json.loads(target.read_text())
+        target.write_text(json.dumps(data, indent=4))  # sem newline final, como o DMS grava
+        self.assertNotIn('.local/state/DankMaterialShell/session.json',
+                         [item[0] for item in manage.plan(self.home, 'original')])
+
     def test_invalid_existing_json_is_not_overwritten(self):
         target = self.home / '.local/state/DankMaterialShell/session.json'
         target.parent.mkdir(parents=True)

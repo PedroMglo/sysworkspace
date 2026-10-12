@@ -104,12 +104,14 @@ def items(home, profile):
             if 'json_keys' in entry and path.is_file() and not path.is_symlink():
                 # Configure only the selected settings; keep application-owned
                 # state that is intentionally excluded from version control.
-                current = json.loads(path.read_text())
+                raw = path.read_text()
+                current = json.loads(raw)
                 settings = json.loads(text)
                 if not isinstance(current, dict) or not isinstance(settings, dict):
                     raise ValueError(f'Expected a JSON object: {path}')
-                current.update({key: settings[key] for key in entry['json_keys'] if key in settings})
-                text = json.dumps(current, ensure_ascii=False, indent=2) + '\n'
+                merged = dict(current, **{key: settings[key] for key in entry['json_keys'] if key in settings})
+                # Same values: keep the application's own formatting (DMS omits the final newline).
+                text = raw if merged == current else json.dumps(merged, ensure_ascii=False, indent=2) + '\n'
             content = text.encode()
             wanted = {'type': 'file', 'sha256': digest(content), 'mode': int(entry['mode'], 8)}
         result.append((relative, path, state(path), wanted, content))

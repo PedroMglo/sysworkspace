@@ -486,6 +486,12 @@
       "capture": true
     },
     {
+      "target": ".local/bin/desktop-doctor",
+      "source": "home/.local/bin/desktop-doctor",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
       "target": ".local/bin/rede",
       "source": "home/.local/bin/rede",
       "mode": "0o755",
@@ -524,6 +530,12 @@
     {
       "target": ".local/share/applications/proton.vpn.app.gtk.desktop",
       "source": "home/.local/share/applications/proton.vpn.app.gtk.desktop",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/applications/desktop-doctor.desktop",
+      "source": "home/.local/share/applications/desktop-doctor.desktop",
       "mode": "0o644",
       "capture": true
     },
