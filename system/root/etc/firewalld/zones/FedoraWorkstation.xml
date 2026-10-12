@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <zone>
   <short>Fedora Workstation</short>
-  <description>Unsolicited incoming network packets are rejected from port 1 to 1024, except for select network services. Incoming packets that are related to outgoing network connections are accepted. Outgoing network connections are allowed.</description>
+  <description>Unsolicited incoming network packets are rejected, except for DHCPv6, Samba client and mDNS; SSH and Syncthing are accepted only from the home LAN. Incoming packets that are related to outgoing network connections are accepted. Outgoing network connections are allowed.</description>
   <service name="dhcpv6-client"/>
   <service name="samba-client"/>
-  <port port="1025-65535" protocol="udp"/>
-  <port port="1025-65535" protocol="tcp"/>
+  <service name="mdns"/>
   <rule family="ipv4">
     <port port="8767" protocol="tcp"/>
     <reject/>
@@ -17,6 +16,11 @@
   <rule family="ipv4">
     <source address="192.168.68.0/22"/>
     <service name="ssh"/>
+    <accept/>
+  </rule>
+  <rule family="ipv4">
+    <source address="192.168.68.0/22"/>
+    <service name="syncthing"/>
     <accept/>
   </rule>
   <rule family="ipv6">

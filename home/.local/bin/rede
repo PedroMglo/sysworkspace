@@ -55,7 +55,7 @@ PROBES = (
 )
 BLOCK_DEVS = ("pvpnks", "ipv6leak")
 KEEP_SNAPSHOTS = 60
-FP_VERSION = "# rede fingerprint v2"
+FP_VERSION = "# rede fingerprint v3"
 
 PHYS_EXCL = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale", "docker", "br-", "veth", "virbr", "ipv6leak")
 
@@ -1078,11 +1078,13 @@ def canonical_sets(txt):
 
 def canonical_nft(raw):
     """(regras estáveis, {papel: regras de interfaces transitórias}) sem contadores nem estado volátil."""
-    txt = re.sub(r"\s*counter packets \d+ bytes \d+", "", raw)
+    # só espaços/tabs: um \s* apanharia a quebra de linha e juntaria regras que começam por "counter"
+    txt = re.sub(r"(?m)^([ \t]*)counter packets \d+ bytes \d+ ?", r"\1", raw)
+    txt = re.sub(r"[ \t]+counter packets \d+ bytes \d+", "", txt)
     txt = re.sub(r"\bpackets \d+ bytes \d+\b", "", txt)
     txt = re.sub(r"\bused \d+ \w*bytes\b", "", txt)
-    txt = re.sub(r" expires \S+", "", txt)
-    txt = re.sub(r"\s*# handle \d+", "", txt)
+    txt = re.sub(r"[ \t]+expires \S+", "", txt)
+    txt = re.sub(r"[ \t]*# handle \d+", "", txt)
     txt = canonical_sets(txt)
     trans = _compiled_transients()
     tables, roles = [], {}
@@ -1226,7 +1228,7 @@ def save_snapshot(d, quiet=False):
         elif old and not comparable:
             with open(DOCS / "alteracoes.md", "a") as f:
                 f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\nFormato do registo de configuração atualizado "
-                        "(nftables com conjuntos e interfaces da VPN); novo ponto de comparação.\n")
+                        f"({FP_VERSION.removeprefix('# rede ')}); novo ponto de comparação.\n")
         snaps = sorted(HIST.glob("*.md"))
         for s in snaps[:-KEEP_SNAPSHOTS]:
             s.unlink(missing_ok=True)

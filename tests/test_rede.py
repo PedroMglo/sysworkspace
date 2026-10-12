@@ -529,6 +529,15 @@ class FingerprintTests(RedeCase):
         b, _ = self.fp(noisy)
         self.assertEqual(a, b)
 
+    def test_rule_starting_with_counter_stays_on_its_own_line(self):
+        nft = NFT.replace("\t\tip saddr @allowlist accept # handle 31",
+                          "\t\tcounter packets 5 bytes 300 jump ts-input # handle 31")
+        a, _ = self.fp(nft)
+        self.assertIn("\n\t\tjump ts-input\n", a["nftables"])
+        self.assertNotRegex(a["nftables"], r"accept[ \t]*jump ts-input")
+        b, _ = self.fp(nft.replace("packets 5 bytes 300", "packets 8 bytes 900"))
+        self.assertEqual(a["nftables"], b["nftables"])
+
     def test_dynamic_set_ignored(self):
         a, _ = self.fp()
         b, _ = self.fp(NFT.replace("198.51.100.7 expires 59s", "203.0.113.5 expires 10s, 203.0.113.6 expires 3s"))
