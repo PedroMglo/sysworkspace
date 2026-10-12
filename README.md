@@ -41,8 +41,8 @@ python3 scripts/manage.py plan  --profile original  # ou --profile portable
 python3 scripts/manage.py apply --profile original  # HOME, com backup
 scripts/post-install.sh                             # plugins Hyprland, wallpapers
 
-python3 scripts/system.py plan                      # /etc
-python3 scripts/system.py apply                     # um sudo, com backup
+python3 scripts/system.py plan                      # /etc (sem sudo)
+python3 scripts/system.py apply                     # um sudo, transação com rollback
 ```
 
 Depois: reiniciar, entrar pelo greeter DMS e fazer os [passos manuais](docs/RESTORE.md#passos-manuais)

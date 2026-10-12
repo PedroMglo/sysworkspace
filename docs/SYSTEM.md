@@ -2,25 +2,72 @@
 
 `scripts/system.py` gere `/etc` e `/usr/local` a partir de `system/root/`
 segundo `manifests/system.json`. Tudo o que precisa de root corre num único
-`sudo` (toque na YubiKey); ficheiros substituídos ficam em
-`/var/backups/fedora-hyprland/<data>`. `@USER@` é substituído pelo utilizador.
+`sudo` (toque na YubiKey) através de `scripts/system_root.py` (só stdlib), numa
+transação com journal. `@USER@` é substituído pelo utilizador.
 
 | Grupo | Conteúdo | Ações |
 | --- | --- | --- |
 | `session` | greetd + dms-greeter, PAM do greetd, `restore-gdm` | desativa gdm, ativa greetd |
 | `power` | `nvidia-s0ix.conf`, módulo SELinux `local-powerprofiles` | desativa tuned (usa power-profiles-daemon) |
-| `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, repo Proton | ativa routing e cockpit.socket, reload firewalld |
-| `ollama` | Ollama só em `127.0.0.1` | reinicia; ignorado se não existir |
+| `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, repo Proton | ativa routing e cockpit.socket; reload firewalld se `/etc/firewalld/` mudar; reinicia resolved se `resolved.conf.d` mudar |
+| `ollama` | Ollama só em `127.0.0.1` | reinicia se o override mudar; ignorado se não existir |
 | `yubikey` | perfil authselect `vfoc-yubikey`, `pam.d/sudo-{yubikey,password}`, `sudoers.d/90-yubikey-auth` | **manual** (`--group yubikey`) |
 
 ```sh
-python3 scripts/system.py plan [--group G]
+python3 scripts/system.py plan [--group G]          # sem sudo
 python3 scripts/system.py apply [--group G] [--dry-run]
+python3 scripts/system.py history                   # sem sudo
+python3 scripts/system.py recover                   # transação interrompida
+python3 scripts/system.py rollback [DIR] [--force]  # desfaz a última (ou DIR)
 python3 scripts/system.py capture [--write]
 ```
 
-`plan` marca `ROOT?` nos ficheiros que só o root lê; `apply` compara com `cmp`
-e só substitui o que difere.
+### plan
+
+Cada ficheiro: `CREATE`, `UPDATE`, `MODE` (modo ou dono diferente; `stat`
+funciona mesmo sem ler o conteúdo), `OK` ou `ROOT?` (conteúdo só legível pelo
+root; o `apply` compara-o). Cada ação: `RUN`, `ok` (já está: unidade já
+ativada/desativada, módulo SELinux com o mesmo sha256) ou `MAYBE` (depende de
+ficheiros `ROOT?`). Reloads e restarts só correm se mudar um ficheiro que
+vigiam (`watch` no manifesto). Se nada mudar, o `apply` nem pede o sudo.
+
+### apply: transação
+
+1. **Preflight** (nada é alterado se falhar): caminhos só em `/etc` e
+   `/usr/local`, sha256 do conteúdo, donos, `visudo -c` nos sudoers, comandos
+   (`systemctl`, `restorecon`, `semodule`), unidades a ativar existentes, `.te`
+   compilado do lado do utilizador (`checkmodule`).
+2. **Journal** em `/var/backups/fedora-hyprland/<data>-<id>/journal.json`
+   (0644, sem conteúdos): estado anterior de cada ficheiro (tipo, modo, dono,
+   symlink, sha256) e de cada ação; cópias dos substituídos em `files/` (0600).
+   É gravado de forma atómica antes de cada passo.
+3. **Ficheiros**: temporário na mesma pasta, dono e modo, `fsync`, `rename`
+   atómico, `restorecon`.
+4. **Ações**: `daemon-reload`, SELinux (o módulo anterior é extraído com
+   `semodule -E` antes de instalar o novo; registo em
+   `/var/lib/fedora-hyprland/selinux/`), disable, enable, firewall, restarts.
+   O estado anterior de cada ação é gravado antes do comando.
+5. Se algo falha (ou Ctrl+C/SIGTERM/SIGHUP), a transação é **desfeita**: ações
+   com estado em ordem inversa (unidades voltam a enabled/disabled/masked e a
+   correr, módulo SELinux reposto ou removido), ficheiros repostos com modo e
+   dono, pastas criadas removidas, reloads repetidos com os ficheiros antigos.
+   Durante o rollback os sinais são ignorados.
+
+`/var/lib/fedora-hyprland/last.json` resume a última transação; o
+`desktop-doctor` avisa se ficou a meio. Um lock impede duas instalações em
+simultâneo.
+
+### recover e rollback
+
+- `recover`: depois de um corte de energia ou `kill -9` o journal fica num
+  estado intermédio e o `apply` recusa-se a continuar; `recover` desfaz o que
+  essa transação chegou a fazer.
+- `rollback`: desfaz uma transação concluída. Ficheiros alterados **depois**
+  dela (sha256/modo diferentes do que escreveu) ficam como estão e aparecem
+  como `mantido`; `--force` repõe-nos também (pode correr-se sobre uma
+  transação já desfeita para repor só esses).
+- Cópias antigas sem `journal.json` (antes de 10-2026) aparecem como `legado`
+  no `history` e restauram-se à mão a partir de `files/`.
 
 ## YubiKey (manual)
 

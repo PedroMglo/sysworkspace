@@ -36,6 +36,8 @@ HOME = Path.home()
 PROC = Path("/proc")
 SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
+SYSTEM_TX = Path("/var/lib/fedora-hyprland/last.json")
+PROTON_STATUS = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "protonvpn-app-session/status.json"
 REPO = Path(os.environ.get("FEDORA_HYPRLAND_REPO", HOME / "fedora-hyprland"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "desktop-doctor"
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "desktop-doctor"
@@ -45,7 +47,7 @@ ICON = {"ok": "✅", "warn": "⚠️", "bad": "❌", "unknown": "❔", "info": "
 VENDORS = {"0x1002": "AMD", "0x10de": "NVIDIA", "0x8086": "Intel"}
 PACKAGES = ("hyprland", "aquamarine", "quickshell", "dms", "uwsm", "xdg-desktop-portal",
             "xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk", "mesa-dri-drivers",
-            "wezterm", "proton-vpn-gnome-desktop", "openlogi")
+            "wezterm", "proton-vpn-gnome-desktop", "proton-vpn-gtk-app", "openlogi")
 CORE_UNITS = ("wayland-wm@hyprland.desktop.service", "xdg-desktop-portal.service",
               "xdg-desktop-portal-hyprland.service", "xdg-desktop-portal-gtk.service")
 UNIT_DIRS = ("graphical-session.target.wants", "timers.target.wants")
@@ -188,7 +190,8 @@ def expected_plugins():
     text = read(HOME / ".config/hypr/conf/plugins.lua")
     m = re.search(r"ipairs\(\{([^}]*)\}\)", text)
     names = re.findall(r'"([\w.-]+\.so)"', m[1]) if m else []
-    return [{"file": n, "name": re.sub(r"^lib|\.so$", "", n),
+    off = set(re.findall(r"^\s*([\w.-]+)", read(HOME / ".config/hypr/plugins.off"), re.M))
+    return [{"file": n, "name": re.sub(r"^lib|\.so$", "", n), "disabled": re.sub(r"^lib|\.so$", "", n) in off,
              "exists": (HOME / ".local/lib/hyprland" / n).is_file()} for n in names]
 
 
@@ -298,7 +301,7 @@ def parse_show(text):
 def collect_units():
     units = managed_units()
     r = sh("systemctl --user show", "systemctl", "--user", "show", "--property",
-           "Id,LoadState,ActiveState,SubState,Result,NRestarts,UnitFileState,ExecStart", *units)
+           "Id,LoadState,ActiveState,SubState,Result,NRestarts,UnitFileState,ExecStart,ConditionResult", *units)
     out = []
     if r.ok:
         for b in parse_show(r.out):
@@ -307,7 +310,8 @@ def collect_units():
             out.append({"unit": b.get("Id", ""), "load": b.get("LoadState", ""), "active": b.get("ActiveState", ""),
                         "sub": b.get("SubState", ""), "result": b.get("Result", ""),
                         "restarts": int(b.get("NRestarts") or 0), "enabled": b.get("UnitFileState", ""),
-                        "exe": exe, "exe_exists": Path(exe).exists() if exe else None})
+                        "exe": exe, "exe_exists": Path(exe).exists() if exe else None,
+                        "condition": b.get("ConditionResult", "")})
     failed = {}
     for scope, args in (("user", ["--user"]), ("system", [])):
         data, rr = sh_json(f"systemctl {scope} --failed", "systemctl", *args, "list-units", "--failed",
@@ -505,6 +509,11 @@ def collect():
                 source(key, f"erro interno: {type(e).__name__}: {e}")
                 d[key] = None
     d["plugins_expected"] = expected_plugins()
+    for key, path in (("system_tx", SYSTEM_TX), ("proton", PROTON_STATUS)):
+        try:
+            d[key] = json.loads(path.read_text())
+        except (OSError, ValueError):
+            d[key] = None
     hypr = next((p for p in procs if p["comm"] == "Hyprland" and p["own"]), None)
     if d.get("crashes") and hypr:
         d["crashes"]["session_start"] = started_at(hypr["pid"])
@@ -560,6 +569,11 @@ def checks(d):
 
     # plugins
     exp, loaded = d.get("plugins_expected") or [], h.get("plugins")
+    off = [p["name"] for p in exp if p.get("disabled")]
+    exp = [p for p in exp if not p.get("disabled")]
+    off_note = f" — desligados em plugins.off: {', '.join(off)}" if off else ""
+    if off and not exp:
+        chk(out, "plugins", "info", "Plugins", off_note.removeprefix(" — "))
     if exp:
         if loaded is None:
             chk(out, "plugins", "unknown", "Plugins", why("hyprctl plugin list"))
@@ -573,7 +587,7 @@ def checks(d):
             elif unloaded:
                 chk(out, "plugins", "bad", "Plugins não carregados", ", ".join(unloaded), "hyprctl reload; hyprctl configerrors")
             else:
-                chk(out, "plugins", "ok", "Plugins", ", ".join(p["name"] for p in exp) + " carregados")
+                chk(out, "plugins", "info" if off else "ok", "Plugins", ", ".join(p["name"] for p in exp) + " carregados" + off_note)
 
     # componentes
     u = d.get("units")
@@ -585,6 +599,8 @@ def checks(d):
             name = x["unit"].removesuffix(".service")
             if x["load"] == "not-found":
                 problems.append((name, "ativado mas não instalado", f"systemctl --user disable {x['unit']}"))
+            elif x.get("condition") == "no" and x["active"] != "active":
+                notes.append(f"{name} não arrancou (condição: opcional ausente)")
             elif x["exe"] and x["exe_exists"] is False:
                 problems.append((name, f"programa ausente ({x['exe']})", f"systemctl --user disable {x['unit']}"))
             elif x["active"] == "failed":
@@ -692,6 +708,47 @@ def checks(d):
                 f"cd {dr['repo']} && python3 scripts/system.py capture (com sudo)")
         else:
             chk(out, "drift_system", "ok", "/etc = repositório", "conteúdo e permissões")
+
+    # última transação do system.py (journal em /var/backups/fedora-hyprland)
+    tx = d.get("system_tx")
+    repo = f"cd {REPO} && python3 scripts/system.py"
+    if tx and tx.get("status") in ("preparing", "files", "actions", "rolling_back", "rollback_incomplete"):
+        chk(out, "system_tx", "bad", "Instalação de /etc ficou a meio",
+            f"{tx.get('dir')} em '{tx.get('status')}' desde {tx.get('updated')}" +
+            (f": {tx['error']}" if tx.get("error") else ""), f"{repo} recover")
+    elif tx and tx.get("status") == "rolled_back":
+        chk(out, "system_tx", "warn", "Última instalação de /etc falhou e foi desfeita",
+            f"{tx.get('error') or 'sem detalhe'} ({tx.get('updated')})", f"{repo} history; corrigir e repetir o apply")
+    elif tx:
+        chk(out, "system_tx", "ok", "Última instalação de /etc", f"{tx.get('status')} em {tx.get('updated')}")
+
+    # launcher do Proton VPN: patches ativos face à versão instalada
+    pv = d.get("proton")
+    installed = ((d.get("versions") or {}).get("packages") or {}).get("proton-vpn-gtk-app")
+    if pv or installed:
+        restart = "systemctl --user restart protonvpn-app"
+        if not pv:
+            chk(out, "proton", "info", "Proton VPN (launcher)", "sem estado: ainda não arrancou pelo protonvpn-app-session", restart)
+        else:
+            bad = [p for p in pv.get("patches", []) if p.get("status") != "aplicado"]
+            recon = [p for p in bad if p.get("impact") == "reconexão"]
+            running = (pv.get("versions") or {}).get("proton-vpn-gtk-app")
+            lst = "; ".join(f"{p['name']}: {p.get('detail') or p['status']}" for p in bad)
+            if recon:
+                chk(out, "proton", "bad", "Proton VPN: reconexão degradada", lst,
+                    "protonvpn-app-session --check; ver docs/ARCHITECTURE.md (Proton VPN)")
+            elif installed and running and not installed.startswith(running + "-"):
+                chk(out, "proton", "warn", "Proton VPN atualizado desde o arranque",
+                    f"a correr {running}, instalado {installed}", "protonvpn-app-session --check; " + restart)
+            elif bad:
+                chk(out, "proton", "warn", "Proton VPN: patches cosméticos inativos", lst, "protonvpn-app-session --check")
+            elif not pv.get("tested"):
+                chk(out, "proton", "warn", "Proton VPN: versão não testada",
+                    ", ".join(f"{k} {v}" for k, v in (pv.get("versions") or {}).items()) + " — patches aplicados",
+                    "verificar a reconexão e acrescentar a versão a TESTED")
+            else:
+                chk(out, "proton", "ok", "Proton VPN (launcher)",
+                    f"{len(pv.get('patches', []))} patches ativos ({running})")
 
     # crashes
     c = d.get("crashes")

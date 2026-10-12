@@ -159,6 +159,8 @@ class DoctorTests(unittest.TestCase):
         for name, value in {"PROC": self.fs.proc, "SYS": self.fs.sys, "HOME": self.fs.home,
                             "OS_RELEASE": self.fs.os_release, "REPO": self.fs.root / "sem-repo",
                             "CACHE": self.fs.root / "cache", "STATE": self.fs.root / "state",
+                            "SYSTEM_TX": self.fs.root / "system-last.json",
+                            "PROTON_STATUS": self.fs.root / "proton-status.json",
                             "_exec": self.fs.exec}.items():
             setattr(self.dd, name, value)
         path = patch.dict(os.environ, {"PATH": str(self.fs.bin), "XDG_CACHE_HOME": str(self.fs.root / "xdg-cache")})
@@ -225,6 +227,13 @@ class DoctorTests(unittest.TestCase):
         d, c = self.run_checks()
         self.assertEqual(c["plugins"]["title"], "Plugins não carregados")
 
+    def test_plugins_off_switch(self):
+        (self.fs.home / ".config/hypr/plugins.off").write_text("# compatibilidade\nhyprbars\n")
+        self.fs.cmd["hyprctl plugin list -j"] = (0, json.dumps([{"name": "hypr-desktop"}]))
+        c = self.run_checks()[1]["plugins"]
+        self.assertEqual(c["level"], "info")
+        self.assertIn("desligados em plugins.off: hyprbars", c["detail"])
+
     # ------------------------------------------------------------------ componentes
     def test_optional_component_not_installed_is_reported_not_retried(self):
         wants = self.fs.home / ".config/systemd/user/graphical-session.target.wants"
@@ -235,6 +244,44 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(c["level"], "warn")
         self.assertIn("ativado mas não instalado", c["detail"])
         self.assertIn("systemctl --user disable openlogi-agent.service", c["fix"])
+
+    def test_optional_component_skipped_by_condition_is_a_note(self):
+        wants = self.fs.home / ".config/systemd/user/graphical-session.target.wants"
+        (wants / "openlogi-agent.service").write_text("")
+        self.fs.units["openlogi-agent.service"] = {"ActiveState": "inactive", "SubState": "dead", "ConditionResult": "no",
+                                                   "ExecStart": "{ path=/usr/bin/openlogi-agent ; argv[]=x ; }"}
+        c = self.run_checks()[1]["components"]
+        self.assertEqual(c["level"], "warn")
+        self.assertIn("openlogi-agent não arrancou (condição: opcional ausente)", c["detail"])
+        self.assertNotIn("disable", c["fix"])
+
+    def proton(self, installed="4.18.6-1.fc44", **status):
+        if installed:
+            self.fs.cmd["rpm -q"] = (0, RPM + f"\nproton-vpn-gtk-app {installed}")
+        base = {"versions": {"proton-vpn-gtk-app": "4.18.6"}, "tested": True,
+                "patches": [{"name": "rede-fisica", "impact": "reconexão", "status": "aplicado"},
+                            {"name": "barra-com-fechar", "impact": "cosmético", "status": "aplicado"}]}
+        base.update(status)
+        (self.fs.root / "proton-status.json").write_text(json.dumps(base))
+        return self.run_checks()[1]["proton"]
+
+    def test_proton_launcher_states(self):
+        self.assertNotIn("proton", self.run_checks()[1])
+        self.assertEqual(self.proton()["level"], "ok")
+        self.assertEqual(self.proton(tested=False)["level"], "warn")
+        c = self.proton(installed="4.19.0-1.fc44")
+        self.assertEqual((c["level"], c["title"]), ("warn", "Proton VPN atualizado desde o arranque"))
+        cosm = [{"name": "rede-fisica", "impact": "reconexão", "status": "aplicado"},
+                {"name": "barra-com-fechar", "impact": "cosmético", "status": "alvo-ausente", "detail": "x"}]
+        self.assertEqual(self.proton(patches=cosm)["level"], "warn")
+        cosm[0].update(status="alvo-ausente", detail="NetworkMonitor._poll_network_state já não usa ...")
+        c = self.proton(patches=cosm)
+        self.assertEqual(c["level"], "bad")
+        self.assertIn("rede-fisica: NetworkMonitor", c["detail"])
+
+    def test_proton_installed_without_status(self):
+        self.fs.cmd["rpm -q"] = (0, RPM + "\nproton-vpn-gtk-app 4.18.6-1.fc44")
+        self.assertEqual(self.run_checks()[1]["proton"]["level"], "info")
 
     def test_failed_unit_and_restarts(self):
         self.fs.units["dms.service"] = {"ActiveState": "failed", "SubState": "failed", "Result": "exit-code"}
@@ -370,6 +417,16 @@ class DoctorTests(unittest.TestCase):
             (base / name).mkdir(parents=True)
             (base / name / "transaction.json").write_text(json.dumps(meta))
         self.assertEqual(self.dd.active_profile(), "portable")
+
+    def test_system_transaction_state(self):
+        self.assertNotIn("system_tx", self.run_checks()[1])
+        last = self.fs.root / "system-last.json"
+        for status, level in (("done", "ok"), ("rolled_back", "warn"), ("files", "bad"), ("rollback_incomplete", "bad")):
+            last.write_text(json.dumps({"status": status, "dir": "/var/backups/fedora-hyprland/x", "updated": "t",
+                                        "error": "falhou"}))
+            c = self.run_checks()[1]["system_tx"]
+            self.assertEqual(c["level"], level, status)
+        self.assertIn("system.py recover", c["fix"])
 
     # ------------------------------------------------------------------ crashes
     def test_crash_in_current_session_warns_older_is_info(self):

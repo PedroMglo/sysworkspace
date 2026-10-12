@@ -21,8 +21,22 @@ local function exists(path)
     return f ~= nil
 end
 
+-- Desligar um plugin sem mexer no repositório (ex.: depois de um upgrade que o parta):
+-- escrever o nome numa linha de ~/.config/hypr/plugins.off ("hyprbars", "hypr-desktop") e
+-- fazer hyprctl reload. É lido em todas as avaliações, por isso a lista continua declarativa.
+local off = {}
+local list = io.open(os.getenv("HOME") .. "/.config/hypr/plugins.off", "r")
+if list then
+    for line in list:lines() do
+        local name = line:match("^%s*([%w._-]+)")
+        if name then off[name] = true end
+    end
+    list:close()
+end
+
 for _, so in ipairs({ "libhypr-desktop.so", "hyprbars.so" }) do
-    if exists(dir .. so) then hl.plugin.load(dir .. so) end
+    local name = so:gsub("^lib", ""):gsub("%.so$", "")
+    if not off[name] and exists(dir .. so) then hl.plugin.load(dir .. so) end
 end
 
 -- Na 1.ª avaliação o hyprbars ainda não está carregado (o Hyprland carrega e reavalia).

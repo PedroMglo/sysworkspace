@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""System files (/etc, /usr/local): preview, capture and install with sudo.
+"""Ficheiros de sistema (/etc, /usr/local): ver, instalar e desfazer com sudo.
 
-plan     compare the repository with the live system (default groups)
-apply    install changed files with a backup in /var/backups/fedora-hyprland,
-         then enable/disable units, load SELinux modules and reload services
-capture  copy live files back into system/root (review git diff afterwards)
+plan              compara repositório e sistema: conteúdo, modo e dono de cada
+                  ficheiro, e que ações (enable/disable, SELinux, reloads) correm
+apply             instala só o que mudou, numa transação com journal; se algo
+                  falha, desfaz ficheiros e ações e repõe o estado anterior
+recover           desfaz uma transação interrompida (energia, kill, terminal)
+rollback [DIR]    desfaz a última transação concluída (ou DIR); ficheiros
+                  alterados depois dela ficam, salvo --force
+history           transações em /var/backups/fedora-hyprland (sem sudo)
+capture           copia o sistema para system/root (rever git diff a seguir)
 
-All root work runs as one generated script under a single `sudo` call.
-Groups with "default": false (yubikey) only run when named with --group.
+O trabalho root corre num único sudo (scripts/system_root.py, só stdlib).
+Grupos com "default": false (yubikey) só correm com --group.
 """
 import argparse
+import base64
 import getpass
+import hashlib
 import json
 import os
 from pathlib import Path
-import shlex
+import pwd
+import grp
 import subprocess
 import sys
 import tempfile
@@ -22,6 +30,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / 'manifests/system.json').read_text())
 USER = os.environ.get('SUDO_USER') or getpass.getuser()
+HELPER = ROOT / 'scripts/system_root.py'
+BACKUPS = Path('/var/backups/fedora-hyprland')
+STATE = Path('/var/lib/fedora-hyprland')
 
 
 def repo_file(path):
@@ -71,15 +82,30 @@ def read_privileged(paths):
         return {}
     script = 'import base64,json,sys,os\nprint(json.dumps({p: base64.b64encode(open(p,"rb").read()).decode() if os.path.exists(p) else None for p in sys.argv[1:]}))'
     out = subprocess.run(['sudo', sys.executable, '-c', script, *paths], capture_output=True, text=True, check=True)
-    import base64
-    return {p: (base64.b64decode(v) if v is not None else None) for p, v in json.loads(next(l for l in out.stdout.splitlines() if l.startswith('{'))).items()}
+    return {p: (base64.b64decode(v) if v is not None else None) for p, v in json.loads(next(line for line in out.stdout.splitlines() if line.startswith('{'))).items()}
 
 
 def files_for(groups):
     return [f for f in MANIFEST['files'] if f['group'] in groups]
 
 
+def owner_ids(entry):
+    user, _, group = entry.get('owner', 'root:root').partition(':')
+    return pwd.getpwnam(user).pw_uid, grp.getgrnam(group or user).gr_gid
+
+
+def meta_ok(path, entry):
+    """Modo e dono veem-se com stat mesmo quando o conteúdo só é legível pelo root;
+    None se nem a pasta é atravessável (firewalld/zones)."""
+    try:
+        st = os.lstat(path)
+    except PermissionError:
+        return None
+    return (st.st_mode & 0o7777, st.st_uid, st.st_gid) == (int(entry['mode'], 8), *owner_ids(entry))
+
+
 def diff(groups, privileged=False):
+    """(estado, entrada, conteúdo atual): CREATE, UPDATE, MODE (modo/dono), OK, ROOT? (conteúdo por ver)."""
     entries = files_for(groups)
     cache = {}
     if privileged:
@@ -88,75 +114,181 @@ def diff(groups, privileged=False):
     changes = []
     for f in entries:
         current = live(f['path'], cache)
-        if current is PermissionError:
-            state = 'ROOT?'
-        elif current is None:
+        if current is None:
             state = 'CREATE'
-        elif current != wanted(f['path']):
+        elif current is not PermissionError and current != wanted(f['path']):
             state = 'UPDATE'
+        elif meta_ok(f['path'], f) is False:
+            state = 'MODE'
+        elif current is PermissionError:
+            state = 'ROOT?'
         else:
             state = 'OK'
         changes.append((state, f, current))
     return changes
 
 
-def plan(groups):
-    for state, f, _ in diff(groups):
-        print(f'{state:7} [{f["group"]}] {f["path"]}')
-    for g in groups:
-        spec = MANIFEST['groups'][g]
-        for key in ('disable', 'enable', 'restart', 'selinux'):
-            if spec.get(key):
-                print(f'{key.upper():7} [{g}] {" ".join(spec[key])}')
-        if spec.get('reload_firewall'):
-            print(f'RELOAD  [{g}] firewalld')
-    print('ROOT? = só legível como root; "apply" compara e só substitui se for diferente.')
+def te_sha(te):
+    return hashlib.sha256((ROOT / te).read_bytes()).hexdigest()
 
 
-def apply(groups, dry=False):
-    q = shlex.quote
-    lines = ['#!/bin/bash', 'set -euo pipefail', 'B=/var/backups/fedora-hyprland/$(date +%Y%m%d-%H%M%S)', 'mkdir -p "$B"']
-    for f in files_for(groups):
-        src = repo_file(f['path'])
-        tmp = '"$B/.new"'
-        lines += [
-            f'sed "s/@USER@/{USER}/g" {q(str(src))} > {tmp}',
-            *([f'visudo -cqf {tmp}'] if f['path'].startswith('/etc/sudoers') else []),
-            f'if ! cmp -s {tmp} {q(f["path"])}; then',
-            f'  [ -e {q(f["path"])} ] && install -D -m 0600 {q(f["path"])} "$B"{q(f["path"])}',
-            f'  install -D -m {f["mode"][2:]} {tmp} {q(f["path"])}',
-            f'  restorecon -F {q(f["path"])} 2>/dev/null || true',
-            f'  echo "instalado {f["path"]}"',
-            'fi', f'rm -f {tmp}']
-    lines.append('systemctl daemon-reload')
+def compile_te(te):
+    with tempfile.TemporaryDirectory() as tmp:
+        name = Path(te).stem
+        subprocess.run(['checkmodule', '-M', '-m', '-o', f'{tmp}/{name}.mod', str(ROOT / te)], check=True, capture_output=True)
+        subprocess.run(['semodule_package', '-o', f'{tmp}/{name}.pp', '-m', f'{tmp}/{name}.mod'], check=True, capture_output=True)
+        return base64.b64encode(Path(tmp, f'{name}.pp').read_bytes()).decode()
+
+
+def actions_for(groups, compile_selinux=True):
+    """Ordem: daemon-reload, depois por grupo SELinux, disable, enable, firewall, restart.
+    watch: a ação só corre se mudar um ficheiro com um destes prefixos (sem watch: sempre;
+    enable/disable/SELinux comparam o estado atual e não repetem o que já está)."""
+    actions = [{'kind': 'daemon-reload', 'group': '*', 'watch': ['/etc/systemd/']}]
     for g in groups:
         spec = MANIFEST['groups'][g]
         for te in spec.get('selinux', []):
-            name = Path(te).stem
-            lines += ['T=$(mktemp -d)',
-                      f'checkmodule -M -m -o "$T/{name}.mod" {q(str(ROOT / te))}',
-                      f'semodule_package -o "$T/{name}.pp" -m "$T/{name}.mod"',
-                      f'semodule -X 300 -i "$T/{name}.pp"', 'rm -rf "$T"']
-        for unit in spec.get('disable', []):
-            lines.append(f'systemctl disable --now {q(unit)} 2>/dev/null || true' if unit != 'gdm.service'
-                         else f'systemctl disable {q(unit)} 2>/dev/null || true')
-        for unit in spec.get('enable', []):
-            lines.append(f'systemctl enable {q(unit)}')
+            a = {'kind': 'selinux', 'group': g, 'name': Path(te).stem, 'te': te, 'te_sha256': te_sha(te)}
+            if compile_selinux:
+                a['pp_b64'] = compile_te(te)
+            actions.append(a)
+        actions += [{'kind': 'disable', 'group': g, 'unit': u, 'now': u != 'gdm.service'} for u in spec.get('disable', [])]
+        actions += [{'kind': 'enable', 'group': g, 'unit': u} for u in spec.get('enable', [])]
         if spec.get('reload_firewall'):
-            lines.append('systemctl is-active -q firewalld && firewall-cmd --reload')
-        for unit in spec.get('restart', []):
-            lines.append(f'systemctl try-restart {q(unit)}')
-    lines.append('echo "Cópia dos ficheiros substituídos: $B"')
-    script = '\n'.join(lines) + '\n'
-    if dry:
-        print(script)
-        return
-    with tempfile.NamedTemporaryFile('w', suffix='.sh', delete=False) as t:
-        t.write(script)
+            actions.append({'kind': 'firewall-reload', 'group': g, 'watch': ['/etc/firewalld/']})
+        actions += [{'kind': 'restart', 'group': g, 'unit': r['unit'], 'watch': r['watch']} for r in spec.get('restart', [])]
+    return actions
+
+
+def transaction(groups, compile_selinux=True):
+    files = []
+    for f in files_for(groups):
+        data = wanted(f['path'])
+        files.append({'path': f['path'], 'group': f['group'], 'mode': f['mode'], 'owner': f.get('owner', 'root:root'),
+                      'sha256': hashlib.sha256(data).hexdigest(), 'content_b64': base64.b64encode(data).decode()})
+    return {'version': 2, 'user': USER, 'groups': groups, 'files': files,
+            'actions': actions_for(groups, compile_selinux)}
+
+
+def unit_state(unit):
+    return subprocess.run(['systemctl', 'is-enabled', unit], capture_output=True, text=True).stdout.strip() or 'not-found'
+
+
+def unit_active(unit):
+    return subprocess.run(['systemctl', 'is-active', '-q', unit]).returncode == 0
+
+
+def predict(groups, changes=None):
+    """Para cada ação: (estado, descrição, motivo). Estados: RUN, MAYBE (depende de ficheiros ROOT?), ok."""
+    changes = changes if changes is not None else diff(groups)
+    out = []
+    for a in actions_for(groups, compile_selinux=False):
+        kind, g = a['kind'], a['group']
+        label = f'{kind} {a.get("unit") or a.get("name") or ""}'.strip()
+        if 'watch' in a:
+            hits = {s for s, f, _ in changes if f['path'].startswith(tuple(a['watch']))}
+            state = 'RUN' if hits & {'CREATE', 'UPDATE', 'MODE'} else 'MAYBE' if 'ROOT?' in hits else 'ok'
+            where = ', '.join(a['watch'])
+            why = {'RUN': f'muda {where}', 'MAYBE': f'só se ficheiros ROOT? em {where} mudarem',
+                   'ok': f'nada muda em {where}'}[state]
+        elif kind == 'enable':
+            now = unit_state(a['unit'])
+            state = 'ok' if now in ('enabled', 'enabled-runtime', 'static', 'alias') else 'RUN'
+            why = now
+        elif kind == 'disable':
+            now = unit_state(a['unit'])
+            active = a['now'] and unit_active(a['unit'])
+            state = 'RUN' if now in ('enabled', 'enabled-runtime') or active else 'ok'
+            why = now + (', ativa' if active else '')
+        else:
+            mark = STATE / 'selinux' / f'{a["name"]}.sha256'
+            try:
+                state, why = ('ok', 'módulo igual ao instalado') if mark.read_text().strip() == a['te_sha256'] \
+                    else ('RUN', '.te mudou desde a última instalação')
+            except OSError:
+                state, why = 'RUN', 'sem registo; instala e passa a registar'
+        out.append((state, g, label, why))
+    return out
+
+
+def last_transaction():
     try:
-        subprocess.run(['sudo', 'bash', t.name], check=True)
+        return json.loads((STATE / 'last.json').read_text())
+    except (OSError, ValueError):
+        return None
+
+
+INTERRUPTED = ('preparing', 'files', 'actions', 'rolling_back', 'rollback_incomplete')
+
+
+def plan(groups):
+    changes = diff(groups)
+    print('Ficheiros')
+    for state, f, _ in changes:
+        extra = f' (quer {f["mode"][2:]} {f.get("owner", "root:root")})' if state == 'MODE' else ''
+        print(f'  {state:7} [{f["group"]}] {f["path"]}{extra}')
+    print('Ações')
+    for state, g, label, why in predict(groups, changes):
+        print(f'  {state:7} [{g}] {label} — {why}')
+    print('ROOT? = só o root lê (modo e dono verificados se a pasta deixar); o apply compara e só troca se diferir.')
+    t = last_transaction()
+    if t:
+        print(f'Última transação: {t.get("dir")} — {t.get("status")} ({t.get("updated")})')
+        if t.get('status') in INTERRUPTED:
+            print('  ATENÇÃO: ficou a meio; correr "python3 scripts/system.py recover" antes do apply.')
+
+
+def nothing_to_do(groups):
+    changes = diff(groups)
+    return all(s == 'OK' for s, _, _ in changes) and all(p[0] == 'ok' for p in predict(groups, changes))
+
+
+def sudo_helper(*args):
+    return subprocess.run(['sudo', sys.executable, str(HELPER), *args]).returncode
+
+
+def apply(groups, dry=False):
+    if dry:
+        tx = transaction(groups, compile_selinux=False)
+        for f in tx['files']:
+            f.pop('content_b64')
+        print(json.dumps(tx, indent=1, ensure_ascii=False))
+        return 0
+    t = last_transaction()
+    if t and t.get('status') in INTERRUPTED:
+        print(f'Transação {t["dir"]} ficou em "{t["status"]}". Correr primeiro: python3 scripts/system.py recover')
+        return 2
+    if nothing_to_do(groups):
+        print('Sem alterações (nada a pedir ao sudo).')
+        return 0
+    fd, name = tempfile.mkstemp(prefix='fh-system-', suffix='.json')
+    try:
+        with os.fdopen(fd, 'w') as stream:
+            json.dump(transaction(groups), stream)
+        return sudo_helper('apply', name)
     finally:
-        os.unlink(t.name)
+        os.unlink(name)
+
+
+def history():
+    try:
+        dirs = sorted(d for d in BACKUPS.iterdir() if d.is_dir())
+    except OSError:
+        dirs = []
+    if not dirs:
+        print('Sem transações.')
+    for d in dirs:
+        try:
+            j = json.loads((d / 'journal.json').read_text())
+        except FileNotFoundError:
+            print(f'{d.name:28} legado (antes do journal; cópias em {d})')
+            continue
+        except (OSError, ValueError) as exc:
+            print(f'{d.name:28} ilegível ({exc})')
+            continue
+        changed = sum(1 for f in j['files'] if f.get('change'))
+        acts = sum(1 for a in j['actions'] if a['status'] in ('done', 'undone', 'reapplied'))
+        print(f'{d.name:28} {j["status"]:20} {changed} ficheiro(s), {acts} ação(ões)  [{", ".join(j.get("groups", []))}]')
 
 
 def capture(groups, write):
@@ -174,19 +306,27 @@ def capture(groups, write):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('action', choices=['plan', 'apply', 'capture'])
+    p.add_argument('action', choices=['plan', 'apply', 'recover', 'rollback', 'history', 'capture'])
+    p.add_argument('dir', nargs='?', help='rollback: transação (nome ou caminho); omissão = última')
     p.add_argument('--group', action='append', help='grupo(s) a usar; omissão = grupos default')
     p.add_argument('--write', action='store_true', help='capture: escrever no repositório')
-    p.add_argument('--dry-run', action='store_true', help='apply: mostrar o script root sem executar')
+    p.add_argument('--dry-run', action='store_true', help='apply: mostrar a transação (sem conteúdos) sem executar')
+    p.add_argument('--force', action='store_true', help='rollback/recover: repor também ficheiros alterados depois')
     a = p.parse_args()
+    if a.action == 'history':
+        return history()
+    if a.action == 'recover':
+        return sudo_helper('recover', *(['--force'] if a.force else []))
+    if a.action == 'rollback':
+        target = a.dir if not a.dir or '/' in a.dir else str(BACKUPS / a.dir)
+        return sudo_helper('rollback', *([target] if target else []), *(['--force'] if a.force else []))
     groups = selected(a.group)
     if a.action == 'plan':
-        plan(groups)
-    elif a.action == 'apply':
-        apply(groups, a.dry_run)
-    else:
-        capture(groups, a.write)
+        return plan(groups)
+    if a.action == 'apply':
+        return apply(groups, a.dry_run)
+    return capture(groups, a.write)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

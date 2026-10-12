@@ -13,10 +13,54 @@
 5. The tray icon re-registers whenever the bar's StatusNotifierWatcher
    restarts (upstream registers once and the icon is lost).
 6. With --start-minimized (autostart), wait up to 45s for a physical uplink.
+
+Each patch checks that its target still exists *and* is still used by the code
+that matters (co_names), so an upstream refactor shows up as "alvo-ausente"
+instead of a silent no-op. The result, with installed versions and whether
+they are in TESTED, goes to $XDG_STATE_HOME/protonvpn-app-session/status.json
+(read by desktop-doctor). A failed "reconexão" patch also raises a critical
+notification: with the permanent kill switch the VPN may stay offline.
+
+Upstream check (ProtonVPN/proton-vpn-gtk-app v4.18.7, latest tag): the
+`ip route get` probe, the per-activation minimize and the one-shot tray
+registration are unchanged, so all patches are still needed.
+
+  protonvpn-app-session --check   apply the patches without starting the app,
+                                  print the JSON status (rc 1 = reconexão
+                                  degradada, 2 = só cosmético)
 """
+import json
 import os
+from pathlib import Path
+import subprocess
 import sys
 import time
+
+APP = "proton-vpn-gtk-app"
+# Versões em que todos os patches foram verificados ao vivo (ver docs/ARCHITECTURE.md).
+TESTED = {APP: ("4.18.6",), "proton-vpn-api-core": ("5.8.7",)}
+PROC_NET = Path("/proc/net")
+SYS_NET = Path("/sys/class/net")
+STATUS = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "protonvpn-app-session/status.json"
+
+
+class TargetMissing(Exception):
+    """O código do Proton mudou: o patch já não tem onde atuar."""
+
+
+def need(obj, *names):
+    for name in names:
+        if not hasattr(obj, name):
+            raise TargetMissing(f"{getattr(obj, '__name__', obj)}.{name} não existe")
+        obj = getattr(obj, name)
+    return obj
+
+
+def uses(func, name):
+    """O patch só tem efeito se o código upstream ainda procurar `name` em tempo de execução."""
+    code = getattr(func, "__code__", None)
+    if code is None or name not in code.co_names:
+        raise TargetMissing(f"{getattr(func, '__qualname__', func)} já não usa {name}")
 
 _VIRTUAL_PREFIXES = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale",
                      "docker", "br-", "veth", "virbr", "ipv6leak")
@@ -25,12 +69,12 @@ _VIRTUAL_PREFIXES = ("lo", "pvpn", "proton", "tun", "tap", "wg", "tailscale",
 def _is_physical(dev: str) -> bool:
     if dev.startswith(_VIRTUAL_PREFIXES):
         return False
-    return os.path.exists(f"/sys/class/net/{dev}/device")
+    return (SYS_NET / dev / "device").exists()
 
 
 def _is_up(dev: str) -> bool:
     try:
-        with open(f"/sys/class/net/{dev}/operstate", encoding="ascii") as f:
+        with open(SYS_NET / dev / "operstate", encoding="ascii") as f:
             return f.read().strip() in ("up", "unknown")
     except OSError:
         return False
@@ -38,7 +82,7 @@ def _is_up(dev: str) -> bool:
 
 def physical_uplink() -> bool:
     try:
-        with open("/proc/net/route", encoding="ascii") as f:
+        with open(PROC_NET / "route", encoding="ascii") as f:
             next(f)
             for line in f:
                 parts = line.split()
@@ -48,7 +92,7 @@ def physical_uplink() -> bool:
     except (OSError, ValueError, StopIteration):
         pass
     try:
-        with open("/proc/net/ipv6_route", encoding="ascii") as f:
+        with open(PROC_NET / "ipv6_route", encoding="ascii") as f:
             for line in f:
                 parts = line.split()
                 if len(parts) == 10 and parts[0] == "0" * 32 and parts[1] == "00":
@@ -65,12 +109,15 @@ def _log(msg: str) -> None:
 
 def _patch_network_monitor() -> None:
     from proton.vpn.app.gtk.services.reconnector import network_monitor
+    need(network_monitor, "check_for_network_connectivity")
+    uses(need(network_monitor, "NetworkMonitor", "_poll_network_state"), "check_for_network_connectivity")
     network_monitor.check_for_network_connectivity = physical_uplink
 
 
 def _patch_reconnector() -> None:
     from proton.vpn.app.gtk.services.reconnector.reconnector import VPNReconnector
-    original = VPNReconnector._calculate_retry_delay_in_milliseconds
+    original = need(VPNReconnector, "_calculate_retry_delay_in_milliseconds")
+    uses(need(VPNReconnector, "schedule_reconnection"), "_calculate_retry_delay_in_milliseconds")
 
     def capped(self):
         return min(original(self), 60_000)
@@ -80,7 +127,10 @@ def _patch_reconnector() -> None:
 
 def _patch_start_minimized() -> None:
     from proton.vpn.app.gtk.app import App
-    original = App._start_app_minimized.fget
+    prop = App.__dict__.get("_start_app_minimized")
+    if not isinstance(prop, property):
+        raise TargetMissing("App._start_app_minimized deixou de ser uma property")
+    original = prop.fget
 
     def first_activation_only(self):
         if getattr(self, "_pvpn_minimize_consumed", False):
@@ -135,7 +185,9 @@ def _patch_tray_reregister() -> None:
     restarts or starts after the app, the icon disappears for good. Re-register
     whenever the watcher gets a new owner."""
     from proton.vpn.app.gtk.widgets.main import tray_icon
-    sni = tray_icon._StatusNotifierItem  # pylint: disable=protected-access
+    need(tray_icon, "SNW_BUS_NAME")
+    sni = need(tray_icon, "_StatusNotifierItem")
+    need(sni, "_register_to_watcher")
     original = sni.__init__
 
     def init(self, *args, **kwargs):
@@ -156,20 +208,88 @@ def _patch_tray_reregister() -> None:
     sni.__init__ = init
 
 
+# (nome, função, impacto): "reconexão" degrada a VPN com o kill switch; "cosmético" não.
+PATCHES = (
+    ("rede-fisica", _patch_network_monitor, "reconexão"),
+    ("espera-max-60s", _patch_reconnector, "reconexão"),
+    ("minimizar-so-no-arranque", _patch_start_minimized, "cosmético"),
+    ("barra-com-fechar", _patch_window_decorations, "cosmético"),
+    ("tray-volta-a-registar", _patch_tray_reregister, "cosmético"),
+)
+
+
+def versions() -> dict:
+    from importlib import metadata
+    out = {}
+    for name in TESTED:
+        try:
+            out[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            out[name] = None
+    return out
+
+
+def apply_patches() -> dict:
+    results = []
+    for name, patch, impact in PATCHES:
+        try:
+            patch()
+            results.append({"name": name, "impact": impact, "status": "aplicado"})
+        except TargetMissing as exc:
+            results.append({"name": name, "impact": impact, "status": "alvo-ausente", "detail": str(exc)})
+        except Exception as exc:  # pylint: disable=broad-except
+            results.append({"name": name, "impact": impact, "status": "erro", "detail": f"{type(exc).__name__}: {exc}"})
+    vers = versions()
+    return {"time": int(time.time()), "pid": os.getpid(), "versions": vers,
+            "tested": all(v is None or v in TESTED[k] for k, v in vers.items()), "patches": results}
+
+
+def degraded(status: dict) -> list:
+    return [p for p in status["patches"] if p["status"] != "aplicado"]
+
+
+def save_status(status: dict) -> None:
+    try:
+        STATUS.parent.mkdir(parents=True, exist_ok=True)
+        tmp = STATUS.with_suffix(".tmp")
+        tmp.write_text(json.dumps(status, ensure_ascii=False, indent=1))
+        tmp.replace(STATUS)
+    except OSError as exc:
+        _log(f"status not saved: {exc}")
+
+
+def report(status: dict) -> None:
+    bad = degraded(status)
+    for p in bad:
+        _log(f"{p['name']} ({p['impact']}) {p['status']}: {p.get('detail', '')}")
+    if not status["tested"]:
+        _log(f"untested versions {status['versions']}; tested: {TESTED}")
+    critical = [p["name"] for p in bad if p["impact"] == "reconexão"]
+    if critical:
+        try:
+            subprocess.Popen(["notify-send", "-u", "critical", "-a", "Proton VPN", "Proton VPN: reconexão degradada",
+                              f"Patches inativos: {', '.join(critical)}. Com o kill switch a VPN pode não voltar "
+                              "sozinha. Ver: desktop-doctor"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+
+
 def main() -> int:
+    if "--check" in sys.argv:
+        status = apply_patches()
+        print(json.dumps(status, ensure_ascii=False, indent=1))
+        bad = degraded(status)
+        return 1 if any(p["impact"] == "reconexão" for p in bad) else 2 if bad else 0
+
     sys.argv[0] = "protonvpn-app"
     if "--start-minimized" in sys.argv:
         deadline = time.monotonic() + 45
         while not physical_uplink() and time.monotonic() < deadline:
             time.sleep(1)
 
-    for patch in (_patch_network_monitor, _patch_reconnector,
-                  _patch_start_minimized, _patch_window_decorations,
-                  _patch_tray_reregister):
-        try:
-            patch()
-        except Exception as exc:  # pylint: disable=broad-except
-            _log(f"{patch.__name__} failed: {exc}")
+    status = apply_patches()
+    save_status(status)
+    report(status)
 
     from proton.vpn.app.gtk.__main__ import main as proton_main
     return proton_main()

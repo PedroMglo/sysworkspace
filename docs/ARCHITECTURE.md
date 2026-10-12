@@ -9,7 +9,10 @@
 
 Serviços gráficos são unidades systemd do utilizador presas a
 `graphical-session.target`: `dms`, `dsearch`, `spatial-overview`, `udiskie`,
-`openlogi-agent`, `protonvpn-app`, `perfil-sessao` (oneshot: `perfil arrancar`). Drop-ins em `systemd/user/*.service.d`
+`openlogi-agent`, `protonvpn-app`, `perfil-sessao` (oneshot com
+`RemainAfterExit`: `perfil arrancar`). As unidades de apps opcionais
+(`protonvpn-app`, `openlogi-agent`) têm `ConditionPathExists` no binário: sem a
+app ficam saltadas em vez de falhadas. Drop-ins em `systemd/user/*.service.d`
 dão timeouts curtos e reinício controlado; `systemd/user.conf.d/10-timeout.conf`
 evita logouts lentos. `hyprpolkitagent` e `swaync` estão mascarados (o DMS
 fornece agente polkit e notificações).
@@ -121,9 +124,31 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
     existe: a lista é declarativa e reavaliada a cada reload; declarar
     condicionalmente ("se ainda não estiver carregado") cria um ciclo
     carregar/descarregar que rebenta o Hyprland (→ safe mode).
+  - Desligar um plugin sem o apagar: nome (`hypr-desktop`, `hyprbars`) numa
+    linha de `~/.config/hypr/plugins.off` e `hyprctl reload` (o `desktop-doctor`
+    deixa de o exigir). O antigo módulo GTK3 `hypr-csd` foi removido: as
+    barras vêm todas do hyprbars.
 - **Proton VPN**: `protonvpn-app-session` arranca a app no tray só após rede e
   portal; o kill switch avançado convive com Tailscale via
   `proton-tailscale-routing` (regras `ip rule` antes da tabela da Proton).
+  - Corrige em memória (sem tocar no pacote) cinco problemas da app; cada
+    correção verifica primeiro que o alvo existe e tem a forma esperada:
+
+    | Correção | Impacto se falhar |
+    | --- | --- |
+    | `rede-fisica`: a interface dummy do kill switch tem rota por defeito, o `ip route get` do upstream dá sempre "há rede" e a app não reconecta quando a rede real volta; só conta uma placa física | reconexão |
+    | `espera-max-60s`: o atraso entre tentativas cresce sem limite (horas) | reconexão |
+    | `minimizar-so-no-arranque`: reabrir pelo menu abria minimizado | cosmético |
+    | `barra-com-fechar`: janela sem botão de fechar | cosmético |
+    | `tray-volta-a-registar`: ícone some quando a shell reinicia | cosmético |
+
+  - Versões testadas em `TESTED` (4.18.6 / api-core 5.8.7); a v4.18.7 upstream
+    não corrige nenhum. Estado em `~/.local/state/protonvpn-app-session/status.json`;
+    falha de reconexão → notificação crítica. `protonvpn-app-session --check`
+    (sem abrir a app): rc 0 tudo aplicado, 1 reconexão degradada, 2 só cosmético.
+- **Solaar** (`solaar-safe`, lançador): para o `openlogi-agent` (disputam o
+  HID++), abre o Solaar e repõe o agente ao sair, mesmo com Ctrl+C/SIGTERM;
+  não repõe durante o logout e avisa se o agente não voltar.
 - **Rede**: `rede` mostra todas as camadas (NM, rotas/regras, nftables,
   firewalld, Proton, Tailscale, DNS, portas); `rede-vigiar.timer` alerta mudanças
   a cada 10 min; `netmap-dump` (root, via polkit) exporta o nftables completo;

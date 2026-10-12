@@ -29,7 +29,12 @@
         "cockpit.socket"
       ],
       "restart": [
-        "systemd-resolved.service"
+        {
+          "unit": "systemd-resolved.service",
+          "watch": [
+            "/etc/systemd/resolved.conf.d/"
+          ]
+        }
       ],
       "reload_firewall": true
     },
@@ -38,7 +43,12 @@
       "requires_unit": "ollama.service",
       "description": "Ollama só em localhost (afinação; o ai-local define OLLAMA_HOST)",
       "restart": [
-        "ollama.service"
+        {
+          "unit": "ollama.service",
+          "watch": [
+            "/etc/systemd/system/ollama.service.d/"
+          ]
+        }
       ]
     },
     "yubikey": {
