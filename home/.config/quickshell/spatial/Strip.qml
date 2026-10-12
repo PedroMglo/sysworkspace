@@ -53,7 +53,7 @@ Item {
 
         Repeater {
             id: chips
-            model: strip.view.spaces
+            model: ScriptModel { values: strip.view.spaces }
             delegate: Item {
                 id: chip
                 required property var modelData
@@ -210,7 +210,7 @@ Item {
             color: Qt.alpha(strip.theme.outline, 0.4)
         }
         Repeater {
-            model: strip.controller.minimized
+            model: ScriptModel { values: strip.controller.minimized }
             delegate: Rectangle {
                 id: mini
                 required property var modelData

@@ -36,6 +36,23 @@ Apps são lançadas com `uwsm app --` para ficarem em scopes próprios.
 arrastar janelas entre workspaces, roda do rato, criar workspace novo.
 `Switcher.qml` implementa Alt+Tab com pré-visualizações.
 
+Custo controlado (medido com `scripts/bench-spatial.py`):
+
+- Cada ecrã só tem cartões dos seus workspaces; `ScriptModel` mantém cartões,
+  previews e chips quando as listas mudam (mudar o foco ou mover uma janela não
+  recria nada; a ordem de empilhamento vai para o `z`).
+- Com a vista fechada só existem previews do workspace ativo de cada ecrã (o
+  zoom de abertura começa já com imagem); ao abrir, os cartões no palco.
+- Captura ao vivo só no cartão central e na janela selecionada do Alt+Tab; as
+  outras ficam com uma imagem. O Alt+Tab só cria células no ecrã onde aparece
+  e só as que cabem; com muitas janelas a fila desliza e a seleção fica à vista.
+- Janelas sem área (ex.: muitas em mosaico) não são capturadas: o Hyprland
+  pediria um buffer vazio e o Quickshell 0.3.2 repete a captura sem pausa.
+- A animação de abertura arranca quando as previews avisam que têm imagem (sem
+  polling; limite de 160 ms).
+- `qs -c spatial ipc call overview stats` mostra cartões, previews, células,
+  capturas e o tempo até a animação arrancar.
+
 ## Integrações
 
 - **Barras de título / minimizar**: o Hyprland força decorações do servidor

@@ -51,10 +51,13 @@ Item {
     readonly property bool shown: present && controller.mapped && a < 3.6 && (p > 0.001 || a < 0.5)
     readonly property bool interactive: central && p > 0.96 && controller.opened
 
-    // Janelas deste workspace (por ordem de empilhamento).
-    readonly property var windows: isNew || !workspace ? [] : workspace.toplevels.values
+    // Previews só existem onde podem ser vistas: com a vista fechada, apenas o workspace
+    // ativo (para o zoom de abertura começar já com imagem); aberta, os cartões no palco.
+    readonly property bool loaded: !isNew && present && !!workspace && (isActive || controller.mapped && a < 3.6)
+    // Janelas deste workspace; a ordem de empilhamento vai para o z de cada preview,
+    // para que mudar o foco não recrie os delegates.
+    readonly property var windows: !loaded ? [] : workspace.toplevels.values
         .filter(t => { const o = t.lastIpcObject || {}; return o.at && o.size && o.mapped !== false && o.hidden !== true; })
-        .sort((x, y) => root.zOf(x) - root.zOf(y))
 
     function zOf(t) {
         const o = t.lastIpcObject || {};
@@ -74,6 +77,9 @@ Item {
                  rect: [Math.round(pos.x), Math.round(pos.y), Math.round(end.x), Math.round(end.y)],
                  windows: windows.map(t => (t.lastIpcObject || {}).class) };
     }
+
+    Component.onCompleted: controller.stats.cards++
+    Component.onDestruction: if (controller) controller.stats.cards--
 
     visible: shown
     width: view.mw
@@ -145,13 +151,12 @@ Item {
 
         Repeater {
             id: previews
-            model: root.windows
+            model: ScriptModel { values: root.windows }
             delegate: WindowPreview {
                 required property var modelData
-                required property int index
                 toplevel: modelData
                 card: root
-                z: hovered ? 900 : index
+                z: hovered ? 10000 : root.zOf(modelData)
             }
         }
 
@@ -267,7 +272,7 @@ Item {
             const src = drop.source;
             if (!src || !src.address) return;
             if (root.isNew) root.controller.moveToNewWorkspace(src.address, root.view.monName);
-            else if (!root.windows.some(t => root.controller.addr(t) === src.address)) root.controller.moveWindow(src.address, root.wsId);
+            else if (!root.workspace.toplevels.values.some(t => root.controller.addr(t) === src.address)) root.controller.moveWindow(src.address, root.wsId);
             drop.accept();
         }
     }

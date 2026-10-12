@@ -313,9 +313,11 @@ PanelWindow {
         }
 
         // ── Carrossel 3D ─────────────────────────────────────────────────────────
+        // Só os workspaces deste ecrã; o ScriptModel mantém os cartões existentes
+        // quando a lista muda (criar/remover workspace não recria os outros).
         Repeater {
             id: cards
-            model: Hyprland.workspaces
+            model: ScriptModel { values: ov.spaces }
             delegate: Card {
                 required property var modelData
                 view: ov
@@ -379,7 +381,7 @@ PanelWindow {
                 ScreencopyView {
                     anchors.fill: parent
                     anchors.margins: 2
-                    captureSource: ghost.dragging && ghost.toplevel ? ghost.toplevel.wayland : null
+                    captureSource: ghost.dragging && ov.controller.capturable(ghost.toplevel) ? ghost.toplevel.wayland : null
                     live: false
                     paintCursor: false
                 }
