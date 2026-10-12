@@ -26,18 +26,23 @@ Os commits são assinados com a chave SSH da YubiKey (toque + frase-passe).
 
 ## Pacotes
 
-Após `dnf upgrade`, atualizar as versões:
+Depois de um `dnf upgrade`:
 
 ```sh
-python3 - <<'PY'
-import json, subprocess
-m = json.load(open('manifests/packages.json'))
-for e in m['installed']:
-    e['evra'] = subprocess.run(['rpm', '-q', '--qf', '%{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}', e['name']],
-                               capture_output=True, text=True).stdout or e['evra']
-json.dump(m, open('manifests/packages.json', 'w'), indent=2, ensure_ascii=False)
-PY
+python3 scripts/packages.py compat --guardar   # stack Hyprland/DMS/Quickshell: capturado vs instalado
+                                               # + configerrors, versão em execução, doctor, atalhos, Proton
+python3 scripts/packages.py capture            # se estiver tudo OK: grava versões e origens
+git diff manifests/                            # rever e fazer commit
 ```
+
+O relatório do `compat` fica em `~/.local/state/hyprland-setup/compat/` (um por
+dia), para comparar com o último upgrade que correu bem.
+
+Pacote novo: acrescentá-lo ao grupo certo em `manifests/packages.json` (`grupos`).
+Comando novo num atalho, lançador, wrapper ou unidade: acrescentar
+`"comando": "pacote"` a `comandos`; `packages.py verificar` (também no CI) falha
+se um comando não tiver pacote declarado, e `verificar --sistema` confirma o dono
+com `rpm -qf`. Apps Flatpak instaladas ou removidas: `packages.py flatpak capture`.
 
 Plugins: depois de atualizar o Hyprland são recompilados automaticamente no
 próximo login (`hypr-plugins-build`, `ExecStartPre`). Forçar à mão com

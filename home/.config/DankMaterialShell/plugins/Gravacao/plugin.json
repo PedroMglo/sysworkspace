@@ -1,0 +1,14 @@
+{
+  "id": "gravacao",
+  "name": "Gravação",
+  "description": "Gravação de ecrã (comando screenrec): indicador na barra só enquanto grava e mosaico no Centro de Controlo.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "widget",
+  "capabilities": ["dankbar-widget", "control-center"],
+  "component": "./GravacaoWidget.qml",
+  "icon": "screen_record",
+  "requires_dms": ">=1.6.0",
+  "requires": ["dms"],
+  "permissions": []
+}

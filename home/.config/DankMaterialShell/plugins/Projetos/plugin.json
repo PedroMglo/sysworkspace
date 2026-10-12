@@ -1,0 +1,14 @@
+{
+  "id": "projetos",
+  "name": "Projetos",
+  "description": "Projetos locais (comando projeto, ~/.config/projetos.toml) no lançador: abrir editor e sessão WezTerm, docs, serviços, estado/logs de unidades e ações com notificação. Trigger \"pj\" ou Super+P.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "launcher",
+  "component": "./ProjetosLauncher.qml",
+  "trigger": "pj",
+  "icon": "folder_open",
+  "requires_dms": ">=1.6.0",
+  "requires": ["dms"],
+  "permissions": []
+}

@@ -80,6 +80,7 @@
         "weather"
       ],
       "rightWidgets": [
+        "gravacao",
         "systemTray",
         "udiskieMenu",
         "clipboard",
@@ -222,6 +223,11 @@
     },
     {
       "id": "plugin_perfis",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "plugin_gravacao",
       "enabled": true,
       "width": 50
     }

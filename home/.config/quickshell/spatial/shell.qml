@@ -18,8 +18,6 @@ ShellRoot {
     property string lastAction: "loaded"
     property var views: []
     property real rounding: 10
-    // Canto superior esquerdo abre a vista (como no GNOME). Pôr false para desligar.
-    property bool hotCorner: true
     property real borderSize: 2
     // Perfil Autonomia (comando "perfil"): pré-visualizações sem captura ao vivo.
     property bool poupanca: false
@@ -31,6 +29,43 @@ ShellRoot {
         onFileChanged: reload()
         onLoaded: root.poupanca = /^perfil\tautonomia$/m.test(text())
         onLoadFailed: root.poupanca = false
+    }
+
+    // Preferências (~/.config/quickshell/spatial.json; botão ⚙ na vista ou "ipc call overview pref").
+    // Valores em falta ou de outro tipo ficam no valor por omissão.
+    property var prefs: ({})
+    readonly property bool hotCorner: typeof prefs.cantoAtivo === "boolean" ? prefs.cantoAtivo : true
+    readonly property int hotCornerDelay: typeof prefs.cantoAtraso === "number" ? Math.max(0, Math.min(1000, prefs.cantoAtraso)) : 0
+    readonly property var motionPref: prefs.movimentoReduzido === true || prefs.movimentoReduzido === false ? prefs.movimentoReduzido : "auto"
+    // "auto": segue o DMS (Definições → Tipografia e movimento → Reduzir movimento, ou animações desligadas).
+    readonly property bool reducedMotion: motionPref === "auto"
+        ? (theme.settings.reduceMotion === true || theme.settings.animationSpeed === 0) : motionPref
+    readonly property string typeSearch: prefs.procura === "aplicacoes" ? "aplicacoes" : "janelas"
+    readonly property bool showHelp: typeof prefs.ajuda === "boolean" ? prefs.ajuda : true
+    readonly property string prefsPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quickshell/spatial.json"
+
+    FileView {
+        id: prefsFile
+        path: root.prefsPath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const d = JSON.parse(text());
+                root.prefs = d && typeof d === "object" && !Array.isArray(d) ? d : {};
+            } catch (e) {
+                console.warn("spatial: " + root.prefsPath + " inválido:", e);
+                root.prefs = {};
+            }
+        }
+        onLoadFailed: root.prefs = {}
+    }
+    function setPref(key, value) {
+        const d = Object.assign({}, prefs);
+        d[key] = value;
+        prefs = d;
+        prefsFile.setText(JSON.stringify(d, null, 2) + "\n");
     }
 
     readonly property var theme: themeItem
@@ -117,13 +152,14 @@ ShellRoot {
         statsItem.armedBy = armTimeout.running ? "ready" : "timeout";
         armed = true;
         armTimeout.stop();
+        if (reducedMotion) { anim.stop(); progress = 1; return; }
         animate(1, 400, Easing.OutQuart);
     }
     function close() {
         if (!opened) return;
         opened = false;
         lastAction = "close";
-        if (!armed) { progress = 0; settle(); return; }
+        if (!armed || reducedMotion) { anim.stop(); progress = 0; settle(); return; }
         animate(0, Math.max(180, 360 * progress), Easing.InOutCubic);
     }
     function animate(to, ms, curve) {
@@ -197,6 +233,49 @@ ShellRoot {
         close();
         Quickshell.execDetached(text ? ["dms", "ipc", "call", "spotlight", "openQuery", text]
                                      : ["dms", "ipc", "call", "spotlight", "open"]);
+    }
+    // Abre uma janela de qualquer workspace ou ecrã; uma minimizada vem para o workspace atual.
+    function openWindow(t) {
+        if (!t || !Hyprland.toplevels.values.includes(t)) return;
+        const a = addr(t);
+        if (t.workspace && t.workspace.name === "special:minimized") {
+            const mon = Hyprland.focusedMonitor;
+            if (mon && mon.activeWorkspace) moveWindow(a, mon.activeWorkspace.id);
+        }
+        enterWindow(a);
+    }
+
+    // ── Pesquisa de janelas (título, classe, app id e nome da aplicação; sem acentos) ──
+    function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    function appName(t) {
+        const o = t.lastIpcObject || {};
+        const id = (t.wayland && t.wayland.appId) || o.class || "";
+        const entry = id ? DesktopEntries.heuristicLookup(id) : null;
+        return (entry && entry.name) || o.class || id;
+    }
+    function searchWindows(query) {
+        const words = norm(query).split(/\s+/).filter(w => w.length);
+        if (!words.length) return [];
+        const multi = Hyprland.monitors.values.length > 1;
+        const out = [];
+        for (const t of Hyprland.toplevels.values) {
+            const ws = t.workspace;
+            if (!ws || !(ws.id > 0 || ws.name === "special:minimized")) continue;
+            const o = t.lastIpcObject || {};
+            const app = appName(t);
+            const hay = norm([t.title, o.class, o.initialClass, t.wayland && t.wayland.appId, app].join(" "));
+            if (!words.every(w => hay.includes(w))) continue;
+            const minimized = ws.name === "special:minimized";
+            const starts = s => norm(s).split(/[\s._-]+/).some(x => x.startsWith(words[0]));
+            out.push({
+                toplevel: t, title: t.title || app, app: app, minimized: minimized,
+                where: minimized ? "minimizada" : "workspace " + (ws.name || ws.id)
+                       + (multi && ws.monitor ? " · " + ws.monitor.name : ""),
+                rank: starts(app + " " + (o.class || "")) ? 0 : starts(t.title) ? 1 : 2,
+                hist: o.focusHistoryID ?? 999
+            });
+        }
+        return out.sort((a, b) => a.rank - b.rank || a.hist - b.hist).slice(0, 8);
     }
     // O Quickshell repete sem pausa uma captura cujo buffer não pode ser criado, e o Hyprland
     // pede um buffer vazio para janelas sem área (ex.: muitas em mosaico) → CPU a 100%.
@@ -340,6 +419,32 @@ ShellRoot {
                                     items: s.items.map(t => (t.lastIpcObject && t.lastIpcObject.class) + ":" + root.addr(t)) });
         }
         function isOpen(): bool { return root.opened; }
+        // Abre a vista com o texto na pesquisa (janelas e aplicações).
+        function procurar(texto: string): void {
+            root.open();
+            const v = root.views.find(x => x.focusedMon) || root.views[0];
+            if (v) v.setQuery(texto);
+        }
+        // Simula uma tecla na vista do ecrã com foco (ex.: "Down", "Shift+Right", "Shift+F10", "Return").
+        function tecla(nome: string): string {
+            const v = root.views.find(x => x.focusedMon) || root.views[0];
+            if (!root.opened) return "vista fechada";
+            return v ? v.testKey(nome) : "sem vista";
+        }
+        function preferencias(): string {
+            return JSON.stringify({ ficheiro: root.prefsPath, cantoAtivo: root.hotCorner, cantoAtraso: root.hotCornerDelay,
+                                    movimentoReduzido: root.motionPref, movimentoReduzidoEfetivo: root.reducedMotion,
+                                    procura: root.typeSearch, ajuda: root.showHelp });
+        }
+        // Valor em JSON: pref cantoAtivo false · pref movimentoReduzido '"auto"' · pref cantoAtraso 200
+        function pref(chave: string, valor: string): string {
+            const validos = ["cantoAtivo", "cantoAtraso", "movimentoReduzido", "procura", "ajuda"];
+            if (!validos.includes(chave)) return "chave desconhecida (válidas: " + validos.join(", ") + ")";
+            let v;
+            try { v = JSON.parse(valor); } catch (e) { v = valor; }
+            root.setPref(chave, v);
+            return preferencias();
+        }
         function stats(): string {
             const s = statsItem;
             return JSON.stringify({ cards: s.cards, previews: s.previews, previewsCreated: s.previewsCreated,

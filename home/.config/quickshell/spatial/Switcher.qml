@@ -68,7 +68,7 @@ PanelWindow {
         width: sw.listW + 36
         height: sw.thumbH + 2 * sw.pad + 52
         opacity: sw.here ? 1 : 0
-        scale: sw.here ? 1 : 0.94
+        scale: sw.here || sw.controller.reducedMotion ? 1 : 0.94
         Behavior on opacity { NumberAnimation { id: fade; duration: sw.here ? 150 : 110; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 

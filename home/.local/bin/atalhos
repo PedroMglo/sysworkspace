@@ -45,15 +45,19 @@ KEYS = {
 # Teclas que não são hl.bind: só valem dentro da vista geral / Alt+Tab (Quickshell spatial).
 EXTRAS = {
     "Vista geral e Alt+Tab": [
-        ("Dentro da vista geral", "← → ↑ ↓ / Tab", "Workspace anterior / seguinte (também a roda do rato)"),
+        ("Dentro da vista geral", "← → / PgUp PgDn", "Workspace anterior / seguinte (também a roda do rato)"),
+        ("Dentro da vista geral", "↑ ↓ / Tab / Shift+Tab", "Escolher uma janela do workspace (depois ← → escolhem a do lado)"),
+        ("Dentro da vista geral", "Ctrl+← →", "Mudar de workspace com uma janela escolhida"),
         ("Dentro da vista geral", "Home / End", "Primeiro workspace / cartão + (novo workspace)"),
-        ("Dentro da vista geral", "Enter", "Entrar na janela sob o rato ou no workspace escolhido"),
-        ("Dentro da vista geral", "Delete / Ctrl+W / clique do meio", "Fechar a janela sob o rato"),
-        ("Dentro da vista geral", "Botão direito numa janela", "Menu da janela"),
+        ("Dentro da vista geral", "Enter", "Entrar na janela escolhida (ou sob o rato) ou no workspace"),
+        ("Dentro da vista geral", "Shift+← →", "Levar a janela escolhida para o workspace ao lado"),
+        ("Dentro da vista geral", "Delete / Ctrl+W / clique do meio", "Fechar a janela escolhida ou sob o rato"),
+        ("Dentro da vista geral", "Shift+F10 / botão direito", "Menu da janela (1–9 move para esse workspace)"),
         ("Dentro da vista geral", "Arrastar uma janela", "Levar para outro workspace"),
-        ("Dentro da vista geral", "Escrever", "Pesquisar no lançador"),
-        ("Dentro da vista geral", "Esc", "Sair da vista geral"),
-        ("Com o rato", "Canto superior esquerdo", "Abrir a vista geral"),
+        ("Dentro da vista geral", "Escrever", "Procurar janelas abertas; o último resultado procura nas aplicações"),
+        ("Dentro da vista geral", "Esc", "Fechar menu / limpar pesquisa / sair da vista geral"),
+        ("Dentro da vista geral", "Botão ⚙", "Preferências: canto ativo, atraso, movimento reduzido, pesquisa, ajuda"),
+        ("Com o rato", "Canto superior esquerdo", "Abrir a vista geral (desliga-se e atrasa-se no ⚙)"),
         ("Com o Alt+Tab aberto", "Largar Alt", "Mudar para a janela escolhida"),
     ],
 }

@@ -16,7 +16,7 @@
     "sha256": "778fa4969bbc948a755ec2f994d7eecd4585dab5fc7ad128bd48242ec30e3748",
     "upstream": "https://github.com/AprilNEA/OpenLogi/releases/download/v0.8.3/openlogi-v0.8.3-linux-amd64.rpm",
     "kind": "remote-rpm",
-    "group": "optional"
+    "group": "perifericos"
   },
   {
     "path": "packages/keys/RPM-GPG-KEY-rpmfusion-free-fedora-44",

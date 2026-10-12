@@ -149,6 +149,7 @@ hl.bind("SUPER + B", app("brave-browser"), { description = "Navegador" })
 hl.bind("XF86Calculator", app("gnome-calculator"), { description = "Calculadora" })
 hl.bind("SUPER + Space", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
 hl.bind("SUPER + R", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
+hl.bind("SUPER + O", dms("spotlight toggleQuery 'pj '"), { description = "Projetos (editor, sessão, docs, ações)" })
 hl.bind("SUPER + C", dms("clipboard toggle"), { description = "Histórico da área de transferência" })
 hl.bind("SUPER + SHIFT + K", dms("color-picker toggle"), { description = "Conta-gotas de cor" })
 hl.bind("CTRL + SHIFT + Escape", dms("processlist focusOrToggle"), { description = "Monitor de processos" })
@@ -279,7 +280,8 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("dms screenshot full"), { description =
 hl.bind("ALT + Print", hl.dsp.exec_cmd("dms screenshot window"), { description = "Captura da janela" })
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("dms screenshot all"), { description = "Captura de todos os ecrãs" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("sh -c 'dms screenshot region --stdout --no-file --no-notify | swappy -f -'"), { description = "Captura de área com anotações" })
-hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrec toggle"), { description = "Gravar ecrã (iniciar/parar)" })
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrec toggle"), { description = "Gravar área ou ecrã (clicar num ecrã grava-o todo) / parar" })
+hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd("screenrec toggle --som"), { description = "Gravar com o som do sistema / parar" })
 
 -- ── Multimédia ───────────────────────────────────────────────────────────────
 -- Funcionam também com o ecrã bloqueado.

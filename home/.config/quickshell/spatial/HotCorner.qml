@@ -5,7 +5,8 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 // Canto ativo (como no GNOME): levar o rato ao canto superior esquerdo abre/fecha a vista.
-// Desliga-se com ecrã inteiro e nos cantos que encostam a outro monitor.
+// Desliga-se com ecrã inteiro e nos cantos que encostam a outro monitor. Preferências
+// cantoAtivo e cantoAtraso (ms que o rato tem de ficar no canto) em spatial.json.
 PanelWindow {
     id: corner
 
@@ -45,12 +46,21 @@ PanelWindow {
         hoverEnabled: true
         onEntered: {
             if (!corner.armed) return;
-            corner.armed = false;
-            if (!corner.controller.opened) corner.controller.focusMonitor(corner.screen.name);
-            corner.controller.toggle();
+            if (corner.controller.hotCornerDelay > 0) delay.restart();
+            else corner.fire();
         }
-        onExited: if (!corner.armed) verify.restart()
+        onExited: {
+            delay.stop();
+            if (!corner.armed) verify.restart();
+        }
     }
+    function fire() {
+        if (!armed) return;
+        armed = false;
+        if (!controller.opened) controller.focusMonitor(screen.name);
+        controller.toggle();
+    }
+    Timer { id: delay; interval: corner.controller.hotCornerDelay; onTriggered: corner.fire() }
     Timer {
         id: verify
         interval: 200

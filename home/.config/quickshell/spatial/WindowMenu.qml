@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 
-// Menu do botão direito sobre uma janela.
+// Menu do botão direito (ou Shift+F10 / tecla Menu) sobre uma janela.
+// Teclado: ↑↓ escolhem, Enter ativa, 1–9 movem para esse workspace, Esc fecha.
 Item {
     id: menu
 
@@ -12,16 +13,38 @@ Item {
     property var preview: null
     readonly property var ipc: preview ? preview.ipc : ({})
     readonly property bool isOpen: preview !== null
+    property int cur: -1
+    readonly property var entries: [eOpen, eFloat, eMin, eNew, eClose]
 
     anchors.fill: parent
     visible: isOpen
 
-    function show(pv, pt) {
+    function show(pv, pt, keyboard) {
         preview = pv;
+        cur = keyboard ? 0 : -1;
         box.x = Math.max(12, Math.min(pt.x, width - box.width - 12));
         box.y = Math.max(12, Math.min(pt.y, height - box.height - 12));
     }
-    function close() { preview = null; }
+    function close() { preview = null; cur = -1; }
+    function keyPressed(e) {
+        const n = entries.length;
+        switch (e.key) {
+        case Qt.Key_Escape: close(); return true;
+        case Qt.Key_Up: case Qt.Key_Backtab: cur = cur < 0 ? n - 1 : (cur + n - 1) % n; return true;
+        case Qt.Key_Down: case Qt.Key_Tab: cur = (cur + 1) % n; return true;
+        case Qt.Key_Home: cur = 0; return true;
+        case Qt.Key_End: cur = n - 1; return true;
+        case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_Space:
+            if (cur >= 0) entries[cur].activated();
+            return true;
+        }
+        const ws = view.spaces.find(w => e.text && (String(w.name) === e.text || String(w.id) === e.text));
+        if (ws && preview && preview.card.wsId !== ws.id) {
+            run(a => controller.moveWindow(a, ws.id));
+            return true;
+        }
+        return false;
+    }
     function run(fn) { const pv = preview; close(); if (pv) fn(pv.address); }
 
     MouseArea {
@@ -46,7 +69,7 @@ Item {
         color: menu.theme.surfaceHigh
         border.width: 1
         border.color: Qt.alpha(menu.theme.outline, 0.25)
-        scale: menu.isOpen ? 1 : 0.92
+        scale: menu.isOpen || menu.controller.reducedMotion ? 1 : 0.92
         transformOrigin: Item.TopLeft
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
@@ -78,25 +101,33 @@ Item {
             }
             Rectangle { width: parent.width; height: 1; color: Qt.alpha(menu.theme.outline, 0.2) }
 
-            MenuEntry { theme: menu.theme; icon: "open_in_new"; label: "Abrir"; onActivated: menu.run(a => menu.controller.enterWindow(a)) }
             MenuEntry {
+                id: eOpen
+                theme: menu.theme; icon: "open_in_new"; label: "Abrir"; current: menu.cur === 0
+                onActivated: menu.run(a => menu.controller.enterWindow(a))
+            }
+            MenuEntry {
+                id: eFloat
                 theme: menu.theme
+                current: menu.cur === 1
                 icon: menu.ipc.floating ? "grid_view" : "picture_in_picture"
                 label: menu.ipc.floating ? "Encaixar na grelha" : "Tornar flutuante"
                 onActivated: menu.run(a => menu.controller.toggleFloat(a))
             }
             MenuEntry {
-                theme: menu.theme; icon: "minimize"; label: "Minimizar"
+                id: eMin
+                theme: menu.theme; icon: "minimize"; label: "Minimizar"; current: menu.cur === 2
                 onActivated: menu.run(a => menu.controller.moveWindow(a, "special:minimized"))
             }
             MenuEntry {
-                theme: menu.theme; icon: "add_to_photos"; label: "Mover para novo workspace"
+                id: eNew
+                theme: menu.theme; icon: "add_to_photos"; label: "Mover para novo workspace"; current: menu.cur === 3
                 onActivated: menu.run(a => menu.controller.moveToNewWorkspace(a, menu.view.monName))
             }
 
             Text {
                 leftPadding: 12; topPadding: 6; bottomPadding: 4
-                text: "Mover para o workspace"
+                text: "Mover para o workspace (tecla 1–9)"
                 color: menu.theme.fgDim
                 font.family: menu.theme.font
                 font.pixelSize: 11
@@ -134,7 +165,8 @@ Item {
             }
             Rectangle { width: parent.width; height: 1; color: Qt.alpha(menu.theme.outline, 0.2) }
             MenuEntry {
-                theme: menu.theme; icon: "close"; label: "Fechar janela"; danger: true
+                id: eClose
+                theme: menu.theme; icon: "close"; label: "Fechar janela"; danger: true; current: menu.cur === 4
                 onActivated: menu.run(a => menu.controller.closeWindow(a))
             }
         }

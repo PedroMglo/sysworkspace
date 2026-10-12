@@ -82,7 +82,14 @@ BASELINE_GROUPS = (
     ("Proton VPN", lambda c, a: "protonvpn" in a),
 )
 TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
+# Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
+LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "nm-connection-editor.desktop",
+             "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
+WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build")
 SHELL_WORDS = {"sh", "bash", "exec", "env", "uwsm", "app", "--", "true", "false", "test", "[", "if", "then", "fi"}
+# Programas que os wrappers chamam: shell (command -v) e Python (shutil.which, run([...]), cmd = [...], execvp).
+SCRIPT_DEP = re.compile(r"""command -v ([\w.-]+)|shutil\.which\(\s*["']([\w.-]+)|"""
+                        r"""(?:\brun|Popen|lancar|\bcmd\s*=)\(?\s*\[\s*["']([\w.-]+)["']|execvp\(\s*["']([\w.-]+)""")
 
 
 # --------------------------------------------------------------------------- execução
@@ -370,12 +377,14 @@ def collect_actions():
         for m in re.finditer(r'command:\s*\[\s*"([^"]+)"', f.read_text(errors="replace")):
             add(m[1], f"quickshell/{f.relative_to(qs)}")
     bins = HOME / ".local/bin"
-    for name in ("screenrec", "rede", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build"):
-        text = read(bins / name)
-        for prog in re.findall(r"command -v ([\w.-]+)", text):
-            add(prog, f".local/bin/{name}")
+    for name in WRAPPERS:
+        for m in SCRIPT_DEP.finditer(read(bins / name)):
+            add(next(g for g in m.groups() if g), f".local/bin/{name}")
+    wez = read(HOME / ".config/wezterm/wezterm.lua")
+    for m in re.finditer(r"\bargs\s*=\s*\{\s*'([^']+)'", wez):
+        add(m[1], "wezterm/launch_menu")
     apps = HOME / ".local/share/applications"
-    for name in ("rede.desktop", "desktop-doctor.desktop"):
+    for name in LAUNCHERS:
         for line in read(apps / name).splitlines():
             if line.startswith("Exec="):
                 for prog in split_commands(line[5:]):

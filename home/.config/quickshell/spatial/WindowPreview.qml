@@ -19,7 +19,11 @@ Item {
     readonly property string address: controller.addr(toplevel)
     readonly property bool focused: Hyprland.activeToplevel === toplevel
     readonly property real px: card.px
-    readonly property bool hovered: mouse.containsMouse && card.interactive
+    // Rato e teclado: o realce do rato só conta enquanto não houver uma janela escolhida
+    // pelo teclado (↑↓/Tab); mexer o rato devolve-lhe o realce.
+    readonly property bool hovered: mouse.containsMouse && card.interactive && view.kbAddress === ""
+    readonly property bool kbSelected: card.central && card.controller.opened && view.kbAddress === address
+    readonly property bool highlighted: hovered || kbSelected
     readonly property bool dragged: view.dragPreview === pv
     readonly property bool ready: !capture.captureSource || capture.hasContent || !capture.visible
     readonly property real rounding: view.rounding
@@ -49,9 +53,9 @@ Item {
     RectangularShadow {
         anchors.fill: parent
         radius: pv.rounding
-        blur: (pv.hovered ? 34 : 18) * pv.px
+        blur: (pv.highlighted ? 34 : 18) * pv.px
         offset.y: 4 * pv.px
-        color: Qt.rgba(0, 0, 0, pv.hovered ? 0.55 : 0.32)
+        color: Qt.rgba(0, 0, 0, pv.highlighted ? 0.55 : 0.32)
         visible: !pv.ipc.fullscreen
     }
     Rectangle {
@@ -59,7 +63,7 @@ Item {
         anchors.margins: -pv.borderSize
         radius: pv.rounding + pv.borderSize
         visible: pv.borderSize > 0 && !pv.ipc.fullscreen
-        color: pv.hovered ? pv.theme.primary : pv.focused ? pv.view.activeBorder : pv.view.inactiveBorder
+        color: pv.highlighted ? pv.theme.primary : pv.focused ? pv.view.activeBorder : pv.view.inactiveBorder
         Behavior on color { ColorAnimation { duration: 140 } }
     }
     Rectangle {
@@ -69,7 +73,7 @@ Item {
         color: "transparent"
         border.width: 3 * pv.px
         border.color: pv.theme.primary
-        opacity: pv.hovered ? 0.7 : 0
+        opacity: pv.highlighted ? 0.7 : 0
         Behavior on opacity { NumberAnimation { duration: 140 } }
     }
 
@@ -95,7 +99,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: pv.theme.primary
-            opacity: pv.hovered ? 0.06 : 0
+            opacity: pv.highlighted ? 0.06 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
         }
     }
@@ -112,7 +116,7 @@ Item {
         color: Qt.alpha(pv.theme.surfaceHighest, 0.94)
         border.width: 1 * pv.px
         border.color: Qt.alpha(pv.theme.outline, 0.3)
-        opacity: pv.hovered && !pv.dragged ? 1 : 0
+        opacity: pv.highlighted && !pv.dragged ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 140 } }
         Row {
@@ -150,8 +154,9 @@ Item {
 
         onPressed: m => { pressPos = Qt.point(m.x, m.y); moved = false; }
         onPositionChanged: m => {
-            if (!(m.buttons & Qt.LeftButton)) return;
             const pt = mapToItem(pv.view.overlay, m.x, m.y);
+            pv.view.pointerMoved(pt);
+            if (!(m.buttons & Qt.LeftButton)) return;
             if (!moved && Math.hypot((m.x - pressPos.x) / pv.px, (m.y - pressPos.y) / pv.px) > 8) {
                 moved = true;
                 pv.view.beginDrag(pv, pt);
@@ -178,7 +183,7 @@ Item {
         color: closeArea.containsMouse ? pv.theme.error : Qt.alpha(pv.theme.surfaceHighest, 0.94)
         border.width: 1 * pv.px
         border.color: Qt.alpha(pv.theme.outline, 0.3)
-        opacity: pv.hovered && !pv.dragged || closeArea.containsMouse ? 1 : 0
+        opacity: pv.highlighted && !pv.dragged || closeArea.containsMouse ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 140 } }
         Behavior on color { ColorAnimation { duration: 120 } }

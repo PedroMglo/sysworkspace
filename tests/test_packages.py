@@ -1,0 +1,171 @@
+"""Testes do scripts/packages.py: grupos, plano DNF, comandos declarados, compat e Flatpak."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load():
+    loader = SourceFileLoader("packages", str(ROOT / "scripts/packages.py"))
+    module = module_from_spec(spec_from_loader("packages", loader))
+    loader.exec_module(module)
+    return module
+
+
+class Args:
+    def __init__(self, grupo=(), todos=False, locked=False):
+        self.grupo, self.todos, self.locked = list(grupo), todos, locked
+
+
+class PackagesTests(unittest.TestCase):
+    def setUp(self):
+        self.mod = load()
+        self.m = self.mod.load()
+
+    def dnf(self, groups, locked=False):
+        commands, fetches = self.mod.plan(self.m, groups, locked)
+        return commands[-1], [c[-1] for c in commands if c[1] == "install"], fetches
+
+    # ── manifesto ──
+
+    def test_manifest_is_consistent(self):
+        g = self.m["grupos"]
+        self.assertTrue(g["desktop-base"]["omissao"])
+        self.assertEqual([k for k, v in g.items() if v.get("omissao")], ["desktop-base"])
+        seen = {}
+        for name, group in g.items():
+            for pkg in group["pacotes"]:
+                self.assertNotIn(pkg, seen, f"{pkg} em {seen.get(pkg)} e {name}")
+                seen[pkg] = name
+            for repo in group.get("repos", []):
+                self.assertTrue((ROOT / "packages/optional-repos" / repo).is_file(), repo)
+        for e in self.m["installed"]:
+            self.assertEqual(seen.get(e["name"]), e["group"], e["name"])
+        for cmd, pkg in self.m["comandos"].items():
+            self.assertTrue(pkg in seen or pkg in self.m["sistema"], f"{cmd} → {pkg} não declarado")
+
+    def test_every_launcher_and_shortcut_command_is_declared(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = self.mod.cmd_verificar(self.m, sistema=False)
+        self.assertEqual(rc, 0, out.getvalue())
+        text = out.getvalue()
+        self.assertRegex(text, r"btop +btop \(desktop-base\) +wezterm/launch_menu")
+        self.assertRegex(text, r"vainfo +libva-utils \(desktop-base\) +\.local/bin/screenrec")
+        self.assertRegex(text, r"openlogi-agent +openlogi \(perifericos\) +systemd/openlogi-agent\.service")
+        self.assertRegex(text, r"screenrec +script do repositório")
+
+    def test_doctor_lists_every_repo_launcher_and_wrapper(self):
+        dd = self.mod.load_doctor()
+        apps = ROOT / "home/.local/share/applications"
+        self.assertEqual(set(dd.LAUNCHERS), {f.name for f in apps.glob("*.desktop")})
+        bins = {f.name for f in (ROOT / "home/.local/bin").iterdir()}
+        self.assertLessEqual(set(dd.WRAPPERS), bins)
+
+    def test_classify_problems(self):
+        scripts = {"rede"}
+        c = self.mod.classify
+        self.assertIsNone(c("%h/.local/bin/rede", self.m, scripts)[3])
+        self.assertIn("não instala", c("@HOME@/.local/bin/outro", self.m, scripts)[3])
+        self.assertIn("sem pacote", c("programa-novo", self.m, scripts)[3])
+        m = json.loads(json.dumps(self.m))
+        m["comandos"]["x"] = "pacote-solto"
+        self.assertIn("nenhum grupo", c("/usr/bin/x", m, scripts)[3])
+        self.assertEqual(c("/usr/bin/quickshell", self.m, scripts)[1:3], ("quickshell", "desktop-base"))
+        self.assertEqual(c("journalctl", self.m, scripts)[2], "sistema")
+
+    def test_rpm_name(self):
+        self.assertEqual(self.mod.rpm_name("vendor/rpms/wf-recorder-0.6.0-2.fc44.x86_64.rpm"), "wf-recorder")
+        self.assertEqual(self.mod.rpm_name("openlogi-v0.8.3-linux-amd64.rpm"), "openlogi")
+        self.assertEqual(self.mod.rpm_name("x264-libs-0.164-1.fc44.x86_64.rpm"), "x264-libs")
+
+    # ── plano ──
+
+    def test_select_groups(self):
+        s = self.mod.select
+        self.assertEqual(s(self.m, [], False), ["desktop-base"])
+        self.assertEqual(s(self.m, ["dev", "rede"], False), ["desktop-base", "rede", "dev"])
+        self.assertEqual(s(self.m, [], True), list(self.m["grupos"]))
+        with self.assertRaises(SystemExit):
+            s(self.m, ["jogos"], False)
+
+    def test_base_plan_has_no_optional_repos_or_packages(self):
+        dnf, repos, fetches = self.dnf(["desktop-base"])
+        self.assertFalse([r for r in repos if "optional" in r or r.endswith(("protonvpn-stable.repo", "vscode.repo"))])
+        for pkg in ("hyprland", "libva-utils", "mesa-va-drivers-freeworld", "btop"):
+            self.assertIn(pkg, dnf)
+        for pkg in ("proton-vpn-gtk-app", "code", "brave-browser", "solaar"):
+            self.assertNotIn(pkg, dnf)
+        self.assertFalse([a for a in dnf if a.startswith("--setopt")])
+        self.assertTrue(any(a.endswith("wf-recorder-0.6.0-2.fc44.x86_64.rpm") for a in dnf))
+        self.assertEqual(fetches, [])
+
+    def test_optional_groups_bring_repos_options_and_assets(self):
+        dnf, repos, _ = self.dnf(["desktop-base", "rede"])
+        self.assertIn("/etc/yum.repos.d/protonvpn-stable.repo", repos)
+        self.assertIn("--setopt=terra.excludepkgs=proton-vpn-*,python3-proton-*", dnf)
+        self.assertNotIn("/etc/yum.repos.d/vscode.repo", repos)
+        dnf, _, fetches = self.dnf(["desktop-base", "perifericos"])
+        self.assertNotIn("openlogi", dnf)  # vem do RPM oficial verificado
+        self.assertTrue(dnf[-1].endswith("openlogi-v0.8.3-linux-amd64.rpm"))
+        self.assertEqual(len(fetches), 1)
+
+    def test_locked_uses_captured_versions(self):
+        dnf, _, _ = self.dnf(["desktop-base"], locked=True)
+        evra = {e["name"]: e["evra"] for e in self.m["installed"]}
+        self.assertIn("hyprland-" + evra["hyprland"], dnf)
+
+    def test_legacy_optional_flag_means_all_groups(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.main(["--optional"]), 0)
+        self.assertIn("# grupos: " + ", ".join(self.m["grupos"]), out.getvalue())
+        self.assertIn("vscode.repo", out.getvalue())
+
+    # ── compat ──
+
+    def test_compat_rows_show_stack_and_changes_only(self):
+        m = json.loads(json.dumps(self.m))
+        now = {e["name"]: e["evra"] for e in m["installed"]}
+        now["hyprland"] = "0:0.57.0-1.fc44.x86_64"
+        now["jq"] = "0:9-1.x86_64"
+        del now["tailscale"]
+        with patch.object(self.mod, "installed_versions", lambda names: {n: now[n] for n in names if n in now}):
+            rows = {r[0]: r for r in self.mod.compat_rows(m)}
+        self.assertEqual(rows["hyprland"][4], "mudou")
+        self.assertEqual(next(iter(rows)), "hyprland")
+        self.assertEqual(rows["jq"][4], "mudou")
+        self.assertEqual(rows["tailscale"][4], "em falta")
+        self.assertEqual(rows["dms"][4], "=")
+        self.assertNotIn("zsh", rows)
+
+    # ── flatpak ──
+
+    def test_flatpak_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "flatpak.json"
+            with patch.object(self.mod, "FLATPAK", f), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(self.mod.flatpak_plan(), [])
+                self.assertIn("opt-in", out.getvalue())
+                f.write_text(json.dumps({"remotes": [
+                    {"nome": "flathub", "url": "https://dl.flathub.org/repo/", "instalacao": "system"},
+                    {"nome": "outro", "url": "https://exemplo/repo", "instalacao": "user"}],
+                    "apps": [{"id": "org.videolan.VLC", "remote": "flathub", "branch": "stable", "instalacao": "system"},
+                             {"id": "a.B", "remote": "flathub", "branch": "beta", "instalacao": "user"}]}))
+                cmds = self.mod.flatpak_plan()
+            self.assertIn("adicionar à mão", out.getvalue())
+        self.assertEqual(cmds[0][-1], "https://dl.flathub.org/repo/flathub.flatpakrepo")
+        self.assertEqual(cmds[1:], [
+            ["flatpak", "install", "--system", "--noninteractive", "flathub", "org.videolan.VLC"],
+            ["flatpak", "install", "--user", "--noninteractive", "flathub", "a.B//beta"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

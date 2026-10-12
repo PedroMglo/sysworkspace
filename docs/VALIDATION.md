@@ -54,6 +54,20 @@ Automático (`check.py` + `unittest`, também no CI):
   transação de sistema interrompida/desfeita; estado da Proton (degradada,
   atualizada desde o arranque, versão não testada); unidade opcional saltada
   por condição; plugins desligados em `plugins.off`.
+- `screenrec` (`tests/test_screenrec.py`, systemd, slurp, vainfo e sysfs
+  simulados): escolha do codificador (iGPU, nunca NVIDIA, AV1, software,
+  forçado), clique num ecrã com escala vs. área arrastada, Esc, unidade
+  transitória e estado, segunda gravação recusada, lock, falha ao arrancar,
+  som com o monitor do sink, estado perdido ou de outra invocação, notificação
+  final e ficheiro vazio removido.
+- `packages.py` (`tests/test_packages.py`): manifesto coerente, todos os
+  comandos dos atalhos, lançadores e wrappers com pacote declarado, grupos (o
+  `desktop-base` sem repos opcionais), `--locked`, `compat` e plano Flatpak.
+- `projeto` (`tests/test_projeto.py`, systemd, WezTerm e Hyprland simulados):
+  config de exemplo válida, erros de config com motivo (também no JSON do
+  lançador), `.envrc` por `direnv exec`, log e resultado de uma ação real,
+  ação duplicada recusada, sessão existente focada ou nova aberta, entradas do
+  fzf e `init` com as pastas de `~/_projects`.
 - `manage.py`: entradas `json_keys` com os mesmos valores mas outra formatação
   (o DMS grava sem newline final) não contam como alteração.
 
@@ -99,6 +113,22 @@ Esperado: `falhas_captura` = 0 e `previews_recriados` = 0 com a vista fechada;
 | Alt+Tab: células / CPU | 66 / 160 % → 12 / 6 % | – → 11 / 7 % |
 
 Os 160 % vinham de capturas de janelas sem área, repetidas sem pausa.
+
+Teclado, pesquisa e preferências da vista, sem teclado virtual (abre a vista):
+
+```sh
+q() { qs -c spatial ipc call overview "$@"; }
+q preferencias                       # valores efetivos (movimentoReduzidoEfetivo segue o DMS)
+q pref cantoAtraso 200; q pref cantoAtraso 0
+q procurar "wez"; q tecla Down; q tecla Escape   # query/results/resIndex
+q tecla Tab; q tecla Shift+F10; q tecla Down; q tecla Escape   # kb e menu
+q tecla Escape                       # fecha a vista
+```
+
+Esperado: `results` com as janelas que correspondem; `kb` com a janela escolhida e
+`menu` com a entrada atual. Para testar Shift+←/→ e Del usar uma janela descartável
+(`zenity --info --title spatial-teste &`); remover depois o workspace vazio criado
+(`hyprctl repl 'return spatial.remove(N)'`).
 
 Perfis de energia (APU, `power1_input` do hwmon `amdgpu`, 12-10-2026, em
 repouso / 4 núcleos em carga): Equilibrado 12,6 / 56,4 W; Autonomia

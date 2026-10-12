@@ -369,6 +369,28 @@ class DoctorTests(unittest.TestCase):
         c = self.run_checks()[1]["actions"]
         self.assertIn("wf-recorder (.local/bin/screenrec)", c["detail"])
 
+    def test_python_wrappers_desktop_entries_and_wezterm_menu_are_checked(self):
+        bin_ = self.fs.home / ".local/bin"
+        bin_.mkdir(parents=True)
+        (bin_ / "screenrec").write_text(
+            "if not shutil.which('slurp'):\n    pass\n"
+            "out = run(['vainfo', '--display', 'drm'])\n"
+            "cmd = [\"wf-recorder\", '-f', path]\n"
+            "subprocess.run(['notify-send', 'x'])\n")
+        apps = self.fs.home / ".local/share/applications"
+        apps.mkdir(parents=True)
+        (apps / "swappy.desktop").write_text("[Desktop Entry]\nExec=leitor-pdf %f\n")
+        (apps / "terceiro.desktop").write_text("[Desktop Entry]\nExec=sh -c '([ -x a ] && b)'\n")
+        wez = self.fs.home / ".config/wezterm"
+        wez.mkdir(parents=True)
+        (wez / "wezterm.lua").write_text("config.launch_menu = {\n  { label = 'Monitor', args = { 'monitor-x' } },\n}\n")
+        detail = self.run_checks()[1]["actions"]["detail"]
+        for prog in ("slurp", "vainfo", "wf-recorder"):
+            self.assertIn(f"{prog} (.local/bin/screenrec)", detail)
+        self.assertIn("leitor-pdf (applications/swappy.desktop)", detail)
+        self.assertNotIn("terceiro", detail)
+        self.assertIn("monitor-x (wezterm/launch_menu)", detail)
+
     # ------------------------------------------------------------------ drift
     def fake_repo(self, home_items, system_files):
         repo = self.fs.root / "repo"
