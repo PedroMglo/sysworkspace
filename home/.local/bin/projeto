@@ -1,0 +1,660 @@
+#!/usr/bin/python3
+"""projeto — projetos locais: editor, sessão de terminal, docs, serviços, unidades e ações.
+
+  projeto                           num terminal: escolher com fzf; fora dele: lista
+  projeto lista [--json]
+  projeto abrir NOME                editor + sessão de terminal
+  projeto terminal NOME             foca a sessão WezTerm do projeto ou abre uma
+  projeto editor NOME
+  projeto docs NOME [ALVO]          documentação e páginas dos serviços (todas ou uma)
+  projeto estado NOME [--logs]      git, sessão, unidades e últimas ações (--logs: segue o journal;
+                                    --janela: numa janela WezTerm própria)
+  projeto acao NOME ACAO [--aqui]   em segundo plano, com notificação (--aqui: neste terminal)
+  projeto escolher                  fzf com todos os projetos e ações, pré-visualiza o estado
+  projeto init                      cria ~/.config/projetos.toml a partir do exemplo
+  projeto verificar                 valida a configuração (pastas, editor, unidades, docs)
+
+A configuração é local (~/.config/projetos.toml) e nunca entra no repositório.
+Sessão = workspace do WezTerm com o nome do projeto, numa janela/processo próprio.
+Não tem relação com os workspaces do Hyprland (1–9, Super+número).
+"""
+import argparse
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+
+HOME = Path.home()
+SELF = os.path.realpath(__file__)
+NOME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+UNIT_RE = re.compile(r'^[A-Za-z0-9:_.@\\-]+\.(service|socket|timer|path|target|mount)$')
+CHAVES = {'nome', 'dir', 'descricao', 'editor', 'docs', 'servicos', 'unidades', 'acoes'}
+APP = 'Projetos'
+
+
+class ErroConfig(Exception):
+    pass
+
+
+def config_path():
+    if os.environ.get('PROJETOS_CONFIG'):
+        return Path(os.environ['PROJETOS_CONFIG'])
+    return Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'projetos.toml'
+
+
+def state_dir(nome=None):
+    base = Path(os.environ.get('XDG_STATE_HOME') or HOME / '.local/state') / 'projetos'
+    return base / nome if nome else base
+
+
+def run(cmd, timeout=10, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, **kw)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, '', f'{cmd[0]}: não encontrado')
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, '', f'{cmd[0]}: sem resposta')
+
+
+# ── configuração ──
+
+def _lista(raw, chave, nome):
+    v = raw.get(chave, [])
+    if not isinstance(v, list) or not all(isinstance(x, str) and x for x in v):
+        raise ErroConfig(f'{nome}: "{chave}" tem de ser uma lista de textos')
+    return v
+
+
+def _projeto(raw, geral, i):
+    if not isinstance(raw, dict):
+        raise ErroConfig(f'projeto #{i}: tem de ser uma tabela [[projeto]]')
+    nome = raw.get('nome')
+    if not isinstance(nome, str) or not NOME_RE.match(nome):
+        raise ErroConfig(f'projeto #{i}: "nome" em falta ou inválido (letras, números, ".", "_" e "-")')
+    extra = sorted(set(raw) - CHAVES)
+    if extra:
+        raise ErroConfig(f'{nome}: chave desconhecida {", ".join(extra)} (válidas: {", ".join(sorted(CHAVES))})')
+    if not isinstance(raw.get('dir'), str) or not raw['dir']:
+        raise ErroConfig(f'{nome}: "dir" em falta')
+    pasta = Path(os.path.expanduser(raw['dir']))
+    if not pasta.is_absolute():
+        raise ErroConfig(f'{nome}: "dir" tem de ser absoluto ou começar por ~')
+    editor = raw.get('editor', geral.get('editor', 'code'))
+    if editor is False:
+        editor = ''
+    if not isinstance(editor, str):
+        raise ErroConfig(f'{nome}: "editor" tem de ser um comando ou false')
+    servicos = _lista(raw, 'servicos', nome)
+    for s in servicos:
+        if not re.match(r'^https?://', s):
+            raise ErroConfig(f'{nome}: serviço "{s}" tem de ser um URL http(s)')
+    unidades = []
+    for u in _lista(raw, 'unidades', nome):
+        escopo, unit = ('sistema', u[8:]) if u.startswith('sistema:') else ('user', u)
+        if not UNIT_RE.match(unit):
+            raise ErroConfig(f'{nome}: unidade "{u}" inválida (ex.: "app.service" ou "sistema:cockpit.socket")')
+        unidades.append({'nome': unit, 'escopo': escopo})
+    acoes = {}
+    raw_acoes = raw.get('acoes', {})
+    if not isinstance(raw_acoes, dict):
+        raise ErroConfig(f'{nome}: "acoes" tem de ser uma tabela [projeto.acoes]')
+    for k, v in raw_acoes.items():
+        if not NOME_RE.match(k):
+            raise ErroConfig(f'{nome}: nome de ação inválido "{k}"')
+        if isinstance(v, str):
+            v = {'cmd': v}
+        if not isinstance(v, dict) or not isinstance(v.get('cmd'), str) or not v['cmd'].strip() \
+                or set(v) - {'cmd', 'terminal'} or not isinstance(v.get('terminal', False), bool):
+            raise ErroConfig(f'{nome}: ação "{k}" tem de ser um comando ou {{ cmd = "...", terminal = true }}')
+        acoes[k] = {'cmd': v['cmd'], 'terminal': v.get('terminal', False)}
+    return {'nome': nome, 'dir': pasta, 'descricao': str(raw.get('descricao', '')), 'editor': editor,
+            'docs': _lista(raw, 'docs', nome), 'servicos': servicos, 'unidades': unidades, 'acoes': acoes}
+
+
+def carregar(path=None):
+    path = path or config_path()
+    if not path.exists():
+        raise ErroConfig(f'{path} não existe: "projeto init" cria-o a partir do exemplo')
+    try:
+        data = tomllib.loads(path.read_text())
+    except tomllib.TOMLDecodeError as e:
+        raise ErroConfig(f'{path}: {e}') from None
+    geral = data.get('geral', {})
+    if not isinstance(geral, dict) or set(geral) - {'editor'}:
+        raise ErroConfig(f'{path}: [geral] só aceita "editor"')
+    extra = sorted(set(data) - {'geral', 'projeto'})
+    if extra:
+        raise ErroConfig(f'{path}: secção desconhecida {", ".join(extra)} (usar [geral] e [[projeto]])')
+    raws = data.get('projeto', [])
+    if not isinstance(raws, list):
+        raise ErroConfig(f'{path}: os projetos são tabelas [[projeto]]')
+    projetos = [_projeto(r, geral, i + 1) for i, r in enumerate(raws)]
+    vistos = set()
+    for p in projetos:
+        if p['nome'] in vistos:
+            raise ErroConfig(f'nome repetido: {p["nome"]}')
+        vistos.add(p['nome'])
+    return projetos
+
+
+def achar(projetos, nome):
+    for p in projetos:
+        if p['nome'] == nome:
+            return p
+    raise ErroConfig(f'projeto desconhecido: {nome} (existem: {", ".join(p["nome"] for p in projetos) or "nenhum"})')
+
+
+def alvos(p):
+    """Docs (caminhos relativos ao projeto ou URLs) e serviços: [(rótulo, alvo)]."""
+    out = []
+    for d in p['docs']:
+        out.append((d, d if '://' in d else str(p['dir'] / os.path.expanduser(d))))
+    out += [(s, s) for s in p['servicos']]
+    return out
+
+
+# ── estado ──
+
+def estados(unidades):
+    """{(escopo, nome): {ActiveState, SubState, LoadState, desde}}."""
+    out = {}
+    for escopo in ('user', 'sistema'):
+        nomes = [u['nome'] for u in unidades if u['escopo'] == escopo]
+        if not nomes:
+            continue
+        r = run(['systemctl', *(['--user'] if escopo == 'user' else []), 'show', '--timestamp=unix',
+                 '-p', 'ActiveState,SubState,LoadState,ActiveEnterTimestamp', '--', *nomes])
+        blocos = r.stdout.strip('\n').split('\n\n') if r.returncode == 0 else []
+        for i, nome in enumerate(nomes):
+            kv = dict(x.split('=', 1) for x in (blocos[i] if i < len(blocos) else '').splitlines() if '=' in x)
+            ts = kv.get('ActiveEnterTimestamp', '').lstrip('@')
+            out[(escopo, nome)] = {'ativo': kv.get('ActiveState', 'desconhecido'), 'sub': kv.get('SubState', ''),
+                                   'carregado': kv.get('LoadState', ''),
+                                   'desde': int(ts) if ts.isdigit() and int(ts) else None}
+    return out
+
+
+def sessoes():
+    """Workspace do WezTerm → pid do processo GUI (cada processo tem o seu socket)."""
+    base = Path(os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}') / 'wezterm'
+    out = {}
+    for sock in sorted(base.glob('gui-sock-*')):
+        pid = sock.name.rsplit('-', 1)[1]
+        if not pid.isdigit() or not Path('/proc', pid).exists():
+            continue
+        r = run(['wezterm', 'cli', '--no-auto-start', 'list', '--format', 'json'], timeout=3,
+                env={**os.environ, 'WEZTERM_UNIX_SOCKET': str(sock)})
+        try:
+            panes = json.loads(r.stdout) if r.returncode == 0 else []
+        except json.JSONDecodeError:
+            panes = []
+        for pane in panes:
+            out.setdefault(pane.get('workspace'), int(pid))
+    return out
+
+
+def ultima(nome, acao):
+    try:
+        return json.loads((state_dir(nome) / f'{acao}.json').read_text())
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def git_resumo(pasta):
+    if not (pasta / '.git').exists():
+        return None
+    r = run(['git', '-C', str(pasta), 'status', '--porcelain=v1', '--branch'])
+    if r.returncode:
+        return None
+    linhas = r.stdout.splitlines()
+    cab = linhas[0][3:] if linhas else ''
+    m = re.search(r'\[(.*)\]', cab)
+    return {'ramo': cab.split('...')[0].split(' ')[0], 'alteracoes': len(linhas) - 1, 'remoto': m[1] if m else ''}
+
+
+def info(p, sess, est):
+    return {
+        'nome': p['nome'], 'dir': str(p['dir']), 'existe': p['dir'].is_dir(), 'descricao': p['descricao'],
+        'editor': p['editor'], 'sessao': sess.get(p['nome']),
+        'alvos': [{'rotulo': r, 'alvo': a} for r, a in alvos(p)],
+        'unidades': [{**u, **est.get((u['escopo'], u['nome']), {})} for u in p['unidades']],
+        'acoes': [{'nome': k, **v, 'ultima': ultima(p['nome'], k)} for k, v in p['acoes'].items()],
+    }
+
+
+def duracao(s):
+    s = int(round(s))
+    return f'{s // 3600}:{s // 60 % 60:02}:{s % 60:02}' if s >= 3600 else f'{s // 60}:{s % 60:02}'
+
+
+def ha(ts):
+    d = time.time() - ts
+    if d < 60:
+        return 'agora'
+    if d < 3600:
+        return f'há {int(d // 60)} min'
+    if d < 86400:
+        return f'há {int(d // 3600)} h'
+    return datetime.datetime.fromtimestamp(ts).strftime('%d/%m %H:%M')
+
+
+# ── lançar ──
+
+def lancar(cmd, cwd=None):
+    # uwsm app: cada app no seu scope (não morre com o DMS nem com o terminal que a lançou).
+    if shutil.which('uwsm') and os.environ.get('WAYLAND_DISPLAY'):
+        cmd = ['uwsm', 'app', '--', *cmd]
+    subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def notificar(titulo, corpo='', urgencia='normal', icone='folder-development'):
+    run(['notify-send', '-a', APP, '-u', urgencia, '-i', icone, titulo, corpo])
+
+
+def falhar(msg, interativo):
+    if interativo:
+        print(msg, file=sys.stderr)
+    else:
+        notificar('Projetos', msg, 'critical', 'dialog-error')
+    return 1
+
+
+def zoxide(pasta):
+    if shutil.which('zoxide'):
+        run(['zoxide', 'add', str(pasta)])
+
+
+def focar(pid):
+    r = run(['hyprctl', 'dispatch', f'hl.dsp.focus({{ window = "pid:{pid}" }})'])
+    return r.returncode == 0 and 'not found' not in r.stdout + r.stderr
+
+
+def wezterm(*args, cwd=None, workspace=None):
+    cmd = ['wezterm', 'start', '--always-new-process']
+    if workspace:
+        cmd += ['--workspace', workspace]
+    if cwd:
+        cmd += ['--cwd', str(cwd)]
+    lancar(cmd + (['--', *args] if args else []))
+
+
+def cmd_terminal(p, inter):
+    sess = sessoes()
+    if p['nome'] in sess and focar(sess[p['nome']]):
+        return 0
+    if not p['dir'].is_dir():
+        return falhar(f'{p["nome"]}: a pasta {p["dir"]} não existe', inter)
+    wezterm(cwd=p['dir'], workspace=p['nome'])
+    zoxide(p['dir'])
+    return 0
+
+
+def cmd_editor(p, inter):
+    if not p['editor']:
+        return falhar(f'{p["nome"]}: sem editor configurado', inter)
+    cmd = shlex.split(p['editor'])
+    if not shutil.which(cmd[0]):
+        return falhar(f'{p["nome"]}: editor "{cmd[0]}" não instalado', inter)
+    if not p['dir'].is_dir():
+        return falhar(f'{p["nome"]}: a pasta {p["dir"]} não existe', inter)
+    lancar([*cmd, str(p['dir'])], cwd=p['dir'])
+    zoxide(p['dir'])
+    return 0
+
+
+def cmd_abrir(p, inter):
+    rc = cmd_editor(p, inter) if p['editor'] else 0
+    return cmd_terminal(p, inter) or rc
+
+
+def cmd_docs(p, alvo, inter):
+    todos = alvos(p)
+    if alvo:
+        todos = [(r, a) for r, a in todos if alvo in (r, a)]
+    if not todos:
+        return falhar(f'{p["nome"]}: ' + (f'"{alvo}" não está em docs/servicos' if alvo else 'sem docs nem serviços'), inter)
+    for rotulo, a in todos:
+        if '://' not in a and not Path(a).exists():
+            falhar(f'{p["nome"]}: {rotulo} não existe', inter)
+            continue
+        lancar(['xdg-open', a])
+    return 0
+
+
+def journal_args(p):
+    return [f'--user-unit={u["nome"]}' if u['escopo'] == 'user' else f'--unit={u["nome"]}' for u in p['unidades']]
+
+
+def cmd_estado(p, logs, como_json=False, janela=False, pausa=False):
+    if janela:
+        wezterm(SELF, 'estado', p['nome'], '--logs', '--pausa', cwd=p['dir'] if p['dir'].is_dir() else None)
+        return 0
+    est = estados(p['unidades'])
+    i = info(p, sessoes(), est)
+    if como_json:
+        print(json.dumps(i, ensure_ascii=False, indent=2))
+        return 0
+    print(f'{p["nome"]}  {p["dir"]}' + ('' if i['existe'] else '  (pasta não existe)'))
+    if p['descricao']:
+        print(f'  {p["descricao"]}')
+    g = git_resumo(p['dir'])
+    if g:
+        print(f'  git: {g["ramo"]} · {g["alteracoes"]} alterações' + (f' · {g["remoto"]}' if g['remoto'] else ''))
+    print('  sessão WezTerm: ' + (f'aberta (pid {i["sessao"]})' if i['sessao'] else 'fechada'))
+    if i['unidades']:
+        print('  unidades:')
+        for u in i['unidades']:
+            ok = u.get('ativo') == 'active'
+            desde = f' desde {datetime.datetime.fromtimestamp(u["desde"]):%d/%m %H:%M}' if ok and u.get('desde') else ''
+            falta = ' (não existe)' if u.get('carregado') == 'not-found' else ''
+            print(f'    {"●" if ok else "○"} {u["nome"]} ({u["escopo"]})  {u.get("ativo")}'
+                  f'{" (" + u["sub"] + ")" if u.get("sub") else ""}{desde}{falta}')
+    if i['acoes']:
+        print('  ações:')
+        for a in i['acoes']:
+            u = a['ultima']
+            res = (f'{"✓" if u["rc"] == 0 else "✗ " + str(u["rc"])} {ha(u["fim"])} ({duracao(u["duracao"])})'
+                   if u else 'nunca correu')
+            print(f'    {a["nome"]:14} {res:24} {a["cmd"]}')
+    if logs and p['unidades']:
+        print()
+        sys.stdout.flush()
+        os.execvp('journalctl', ['journalctl', '-f', '-n', '40', '-o', 'short', *journal_args(p)])
+    if pausa:
+        pausar(p)
+    return 0
+
+
+# ── ações ──
+
+def unit_name(nome, acao):
+    return 'projeto-' + re.sub(r'[^A-Za-z0-9_-]', '_', f'{nome}-{acao}') + '.service'
+
+
+def comando(p, cmd):
+    shell = os.environ.get('SHELL') or '/bin/sh'
+    argv = [shell, '-lc', cmd] if Path(shell).name in ('zsh', 'bash') else ['/bin/sh', '-c', cmd]
+    # .envrc só é aplicado se tiver sido autorizado (direnv allow); senão o direnv recusa e a ação falha.
+    if (p['dir'] / '.envrc').exists() and shutil.which('direnv'):
+        argv = ['direnv', 'exec', str(p['dir']), *argv]
+    return argv
+
+
+def executar(p, acao, eco):
+    """Corre a ação na pasta do projeto, guarda o log e o resultado. Devolve (rc, json)."""
+    a = p['acoes'][acao]
+    d = state_dir(p['nome'])
+    d.mkdir(parents=True, exist_ok=True)
+    log = d / f'{acao}.log'
+    inicio = time.time()
+    with open(log, 'w') as f:
+        f.write(f'$ {a["cmd"]}\n# {p["dir"]} · {datetime.datetime.now():%d/%m/%Y %H:%M:%S}\n\n')
+        f.flush()
+        try:
+            proc = subprocess.Popen(comando(p, a['cmd']), cwd=p['dir'], stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        except OSError as e:
+            f.write(f'{e}\n')
+            rc = 127
+        else:
+            with proc:
+                for linha in proc.stdout:
+                    f.write(linha)
+                    f.flush()
+                    if eco:
+                        sys.stdout.write(linha)
+                        sys.stdout.flush()
+            rc = proc.returncode
+    res = {'rc': rc, 'inicio': inicio, 'fim': time.time(), 'duracao': time.time() - inicio, 'log': str(log)}
+    (d / f'{acao}.json').write_text(json.dumps(res))
+    return rc, res
+
+
+def resumo(log, n=4):
+    try:
+        linhas = [x.rstrip() for x in Path(log).read_text(errors='replace').splitlines()[3:]
+                  if x.strip() and not re.fullmatch(r'[-.=_*~sxFE ]+', x.strip())]
+    except OSError:
+        return ''
+    return '\n'.join(x if len(x) <= 120 else x[:117] + '…' for x in linhas[-n:])
+
+
+def cmd_acao(p, acao, aqui, pausa, inter):
+    if acao not in p['acoes']:
+        return falhar(f'{p["nome"]}: ação desconhecida "{acao}" (existem: {", ".join(p["acoes"]) or "nenhuma"})', inter)
+    if not p['dir'].is_dir():
+        return falhar(f'{p["nome"]}: a pasta {p["dir"]} não existe', inter)
+    a = p['acoes'][acao]
+    if aqui:
+        print(f'\033[1m{p["nome"]} › {acao}\033[0m  $ {a["cmd"]}\n', flush=True)
+        rc, res = executar(p, acao, eco=True)
+        print(f'\n{"✓" if rc == 0 else "✗"} código {rc} · {duracao(res["duracao"])} · log: {res["log"]}')
+        if pausa:
+            pausar(p)
+        return rc
+    if a['terminal']:
+        wezterm(SELF, 'acao', p['nome'], acao, '--aqui', '--pausa', cwd=p['dir'])
+        return 0
+    unit = unit_name(p['nome'], acao)
+    if run(['systemctl', '--user', 'is-active', '--quiet', unit]).returncode == 0:
+        notificar(f'{p["nome"]} › {acao}', 'Já está a correr.', icone='dialog-information')
+        return 1
+    env = [f'--setenv=PROJETOS_CONFIG={os.environ["PROJETOS_CONFIG"]}'] if os.environ.get('PROJETOS_CONFIG') else []
+    r = run(['systemd-run', '--user', '--quiet', '--collect', f'--unit={unit}', f'--working-directory={p["dir"]}',
+             f'--description=projeto {p["nome"]} › {acao}', *env, SELF, '_executar', p['nome'], acao])
+    if r.returncode:
+        return falhar(f'{p["nome"]} › {acao}: não arrancou ({r.stderr.strip()})', inter)
+    if inter:
+        print(f'A correr em segundo plano ({unit}); o resultado chega por notificação.')
+    return 0
+
+
+def cmd_executar(p, acao):
+    """Dentro da unidade systemd: corre, regista no journal e notifica o resultado."""
+    rc, res = executar(p, acao, eco=True)
+    titulo = f'{"✓" if rc == 0 else "✗"} {p["nome"]} › {acao}'
+    corpo = f'{duracao(res["duracao"])} · código {rc}\n{resumo(res["log"])}'
+    # O aviso com botão espera pelo clique; corre à parte para a unidade da ação terminar já.
+    run(['systemd-run', '--user', '--quiet', '--collect', SELF, '_aviso', res['log'], titulo, corpo,
+         'normal' if rc == 0 else 'critical'])
+    return rc
+
+
+def cmd_aviso(log, titulo, corpo, urgencia):
+    r = run(['notify-send', '-a', APP, '-u', urgencia, '-i', 'dialog-information' if urgencia == 'normal'
+             else 'dialog-error', '--action=log=Ver log', '--wait', titulo, corpo], timeout=900)
+    if r.stdout.strip() == 'log':
+        wezterm('less', '-R', '+G', log)
+    return 0
+
+
+def pausar(p):
+    try:
+        x = input('\n[Enter] fechar · [s] shell na pasta do projeto ')
+    except EOFError:
+        return
+    if x.strip().lower() == 's':
+        shell_aqui(p)
+
+
+def shell_aqui(p):
+    os.chdir(p['dir'])
+    zoxide(p['dir'])
+    shell = os.environ.get('SHELL') or '/bin/sh'
+    os.execvp(shell, [shell, '-l'])
+
+
+# ── escolher (fzf) ──
+
+def entradas(projetos):
+    """[(projeto, rótulo, argv)] para o fzf e para o launcher."""
+    out = []
+    for p in projetos:
+        n = p['nome']
+
+        def add(rot, *argv):
+            out.append((n, f'{n} › {rot}', list(argv)))
+        add('shell aqui', '_shell', n)
+        add('abrir (editor + sessão)' if p['editor'] else 'sessão WezTerm', 'abrir', n)
+        if p['editor']:
+            add('sessão WezTerm', 'terminal', n)
+            add('editor', 'editor', n)
+        for rotulo, _ in alvos(p):
+            add(f'abrir {rotulo}', 'docs', n, rotulo)
+        add('estado e logs' if p['unidades'] else 'estado', 'estado', n, '--logs', '--pausa')
+        for k, a in p['acoes'].items():
+            add(f'ação {k}   ({a["cmd"]})', 'acao', n, k, '--aqui', '--pausa')
+    return out
+
+
+def cmd_escolher(projetos):
+    if not shutil.which('fzf'):
+        print('fzf não instalado (grupo dev): dnf install fzf', file=sys.stderr)
+        return 1
+    if not projetos:
+        print(f'Sem projetos em {config_path()}', file=sys.stderr)
+        return 1
+    e = entradas(projetos)
+    linhas = '\n'.join(f'{i}\t{n}\t{rot}' for i, (n, rot, _) in enumerate(e))
+    r = subprocess.run(['fzf', '--delimiter=\t', '--with-nth=3', '--prompt=projeto › ', '--layout=reverse',
+                        '--height=100%', '--preview', f'{shlex.quote(SELF)} estado {{2}}',
+                        '--preview-window=right,55%,wrap', '--header=Sessão = janela WezTerm do projeto '
+                        '(não é um workspace do Hyprland)'],
+                       input=linhas, stdout=subprocess.PIPE, text=True)
+    if r.returncode or not r.stdout.strip():
+        return 0
+    argv = e[int(r.stdout.split('\t', 1)[0])][2]
+    if argv[0] == '_shell':
+        shell_aqui(achar(projetos, argv[1]))
+    return main(argv)
+
+
+# ── init / verificar ──
+
+def cmd_init():
+    path = config_path()
+    if path.exists():
+        print(f'{path} já existe; editar à mão.')
+        return 1
+    exemplo = HOME / '.config/projetos.example.toml'
+    texto = exemplo.read_text() if exemplo.exists() else '[geral]\neditor = "code"\n'
+    extra = []
+    raiz = HOME / '_projects'
+    for d in sorted(raiz.iterdir()) if raiz.is_dir() else []:
+        if d.is_dir() and not d.name.startswith('.') and NOME_RE.match(d.name) and f'"{d.name}"' not in texto:
+            readme = sorted(f.name for f in d.glob('*') if f.is_file() and re.search(r'readme.*\.md$', f.name, re.I))
+            docs = f'docs = ["{readme[0]}"]\n' if readme and '"' not in readme[0] else ''
+            extra.append(f'\n[[projeto]]\nnome = "{d.name}"\ndir = "~/{d.relative_to(HOME)}"\n{docs}')
+    if extra:
+        texto += '\n# Pastas encontradas em ~/_projects (completar ou apagar à vontade):\n' + ''.join(extra)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(texto)
+    print(f'Criado {path} ({len(carregar(path))} projetos). "projeto verificar" valida.')
+    return 0
+
+
+def cmd_verificar(projetos):
+    problemas = 0
+    est = estados([u for p in projetos for u in p['unidades']])
+    largura = max((len(p['nome']) for p in projetos), default=0)
+    for p in projetos:
+        msgs = []
+        if not p['dir'].is_dir():
+            msgs.append(f'pasta {p["dir"]} não existe')
+        if p['editor'] and not shutil.which(shlex.split(p['editor'])[0]):
+            msgs.append(f'editor "{p["editor"]}" não instalado')
+        for u in p['unidades']:
+            if est.get((u['escopo'], u['nome']), {}).get('carregado') == 'not-found':
+                msgs.append(f'unidade {u["nome"]} ({u["escopo"]}) não existe')
+        for rotulo, a in alvos(p):
+            if '://' not in a and not Path(a).exists():
+                msgs.append(f'doc {rotulo} não existe')
+        if (p['dir'] / '.envrc').exists() and not shutil.which('direnv'):
+            msgs.append('.envrc sem direnv instalado')
+        print(f'{"✓" if not msgs else "✗"} {p["nome"]:{largura}} {len(p["acoes"])} ações, {len(p["unidades"])} unidades, '
+              f'{len(alvos(p))} docs/serviços')
+        for m in msgs:
+            print(f'    {m}')
+        problemas += len(msgs)
+    print(f'\n{len(projetos)} projetos, {problemas} problemas ({config_path()})')
+    return 1 if problemas else 0
+
+
+def cmd_lista(projetos, como_json):
+    if como_json:
+        est = estados([u for p in projetos for u in p['unidades']])
+        sess = sessoes()
+        print(json.dumps({'config': str(config_path()), 'projetos': [info(p, sess, est) for p in projetos]},
+                         ensure_ascii=False))
+        return 0
+    largura = max((len(p['nome']) for p in projetos), default=0)
+    for p in projetos:
+        print(f'{p["nome"]:{largura}}  {str(p["dir"]).replace(str(HOME), "~"):34} {p["descricao"]}')
+    return 0
+
+
+def main(argv=None):
+    pa = argparse.ArgumentParser(prog='projeto', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    pa.add_argument('cmd', nargs='?', choices=['lista', 'abrir', 'terminal', 'editor', 'docs', 'estado', 'acao',
+                                               'escolher', 'init', 'verificar', '_executar', '_aviso'])
+    pa.add_argument('args', nargs='*')
+    pa.add_argument('--json', action='store_true')
+    pa.add_argument('--logs', action='store_true')
+    pa.add_argument('--aqui', action='store_true')
+    pa.add_argument('--pausa', action='store_true')
+    pa.add_argument('--janela', action='store_true')
+    a = pa.parse_args(argv)
+    inter = sys.stdin.isatty()
+    if a.cmd == '_aviso':
+        return cmd_aviso(*a.args[:4])
+    if a.cmd == 'init':
+        return cmd_init()
+    try:
+        projetos = carregar()
+    except ErroConfig as e:
+        if a.cmd == 'lista' and a.json:
+            print(json.dumps({'config': str(config_path()), 'erro': str(e), 'projetos': []}, ensure_ascii=False))
+            return 2
+        falhar(str(e), inter or a.cmd in (None, 'lista', 'verificar', 'estado'))
+        return 2
+    cmd = a.cmd or ('escolher' if inter and shutil.which('fzf') else 'lista')
+    if cmd == 'lista':
+        return cmd_lista(projetos, a.json)
+    if cmd == 'escolher':
+        return cmd_escolher(projetos)
+    if cmd == 'verificar':
+        return cmd_verificar(projetos)
+    precisa = {'acao': 2, '_executar': 2}.get(cmd, 1)
+    if len(a.args) < precisa:
+        pa.error(f'{cmd}: falta ' + ('NOME ACAO' if precisa == 2 else 'NOME'))
+    try:
+        p = achar(projetos, a.args[0])
+    except ErroConfig as e:
+        return falhar(str(e), inter)
+    if cmd == 'abrir':
+        return cmd_abrir(p, inter)
+    if cmd == 'terminal':
+        return cmd_terminal(p, inter)
+    if cmd == 'editor':
+        return cmd_editor(p, inter)
+    if cmd == 'docs':
+        return cmd_docs(p, a.args[1] if len(a.args) > 1 else None, inter)
+    if cmd == 'estado':
+        return cmd_estado(p, a.logs, a.json, a.janela, a.pausa)
+    if cmd == 'acao':
+        return cmd_acao(p, a.args[1], a.aqui, a.pausa, inter)
+    if cmd == '_executar':
+        return cmd_executar(p, a.args[1])
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -4,5 +4,11 @@
   },
   "perfis": {
     "enabled": true
+  },
+  "gravacao": {
+    "enabled": true
+  },
+  "projetos": {
+    "enabled": true
   }
 }

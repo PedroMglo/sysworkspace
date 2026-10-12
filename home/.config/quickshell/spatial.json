@@ -1,0 +1,7 @@
+{
+  "cantoAtivo": true,
+  "cantoAtraso": 0,
+  "movimentoReduzido": "auto",
+  "procura": "janelas",
+  "ajuda": true
+}

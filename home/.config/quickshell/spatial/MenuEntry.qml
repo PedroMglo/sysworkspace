@@ -6,12 +6,13 @@ Rectangle {
     property string icon: ""
     property string label: ""
     property bool danger: false
+    property bool current: false
     signal activated()
 
     width: parent ? parent.width : 240
     height: 38
     radius: 10
-    color: area.containsMouse ? Qt.alpha(danger ? theme.error : theme.primary, 0.16) : "transparent"
+    color: area.containsMouse || current ? Qt.alpha(danger ? theme.error : theme.primary, 0.16) : "transparent"
     Behavior on color { ColorAnimation { duration: 100 } }
 
     Row {

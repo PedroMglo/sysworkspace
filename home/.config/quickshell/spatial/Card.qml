@@ -26,7 +26,7 @@ Item {
     // Posição relativa à seleção, animada quando a vista está aberta.
     property real o: slot - view.selIndex
     Behavior on o {
-        enabled: root.controller.armed && root.present
+        enabled: root.controller.armed && root.present && !root.controller.reducedMotion
         NumberAnimation { duration: 460; easing.type: Easing.OutQuint }
     }
     readonly property real a: Math.abs(o)
@@ -62,6 +62,16 @@ Item {
     function zOf(t) {
         const o = t.lastIpcObject || {};
         return (o.fullscreen ? 3000 : 0) + (o.pinned ? 2000 : 0) + (o.floating ? 1000 : 0) + (500 - (o.focusHistoryID ?? 400));
+    }
+    // Pré-visualizações por ordem de leitura (linhas de cima para baixo, depois da esquerda
+    // para a direita): ordem do Tab na vista.
+    function previewItems() {
+        const list = [];
+        for (let i = 0; i < previews.count; i++) {
+            const pv = previews.itemAt(i);
+            if (pv && pv.width > 0) list.push(pv);
+        }
+        return list.sort((a, b) => Math.abs(a.y - b.y) > 40 ? a.y - b.y : a.x - b.x);
     }
     function previewsReady() {
         for (let i = 0; i < previews.count; i++) {
@@ -156,7 +166,7 @@ Item {
                 required property var modelData
                 toplevel: modelData
                 card: root
-                z: hovered ? 10000 : root.zOf(modelData)
+                z: highlighted ? 10000 : root.zOf(modelData)
             }
         }
 

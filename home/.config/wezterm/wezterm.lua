@@ -425,6 +425,22 @@ config.keys = {
   },
 
   -------------------------------------------------------------------------
+  -- PROJETOS (~/.config/projetos.toml, comando "projeto")
+  --
+  -- fzf com shell na pasta, sessão, editor, docs, estado/logs e ações.
+  -- A sessão de um projeto é uma janela WezTerm própria com um workspace do
+  -- mesmo nome; workspaces do WezTerm não são os do Hyprland (Super+1..9).
+  -------------------------------------------------------------------------
+
+  {
+    key = 'g',
+    mods = 'LEADER',
+    action = act.SpawnCommandInNewTab {
+      args = { 'projeto', 'escolher' },
+    },
+  },
+
+  -------------------------------------------------------------------------
   -- LAUNCHER GLOBAL
   --
   -- Pesquisa tabs, workspaces, comandos e launch menu.
@@ -605,6 +621,11 @@ config.key_tables = {
 ---------------------------------------------------------------------------
 
 config.launch_menu = {
+
+  {
+    label = 'Projetos (fzf)',
+    args = { 'projeto', 'escolher' },
+  },
 
   {
     label = 'System Monitor - btop',

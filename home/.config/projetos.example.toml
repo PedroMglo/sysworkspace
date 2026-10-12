@@ -1,0 +1,47 @@
+# Projetos locais para o comando "projeto", o launcher do DMS (Super+P ou "pj" no
+# lançador) e o seletor do WezTerm (Ctrl+Space p).
+#
+# Copiar para ~/.config/projetos.toml ("projeto init" faz isso) e editar. Esse
+# ficheiro é local: o repositório não o captura nem o instala.
+# "projeto verificar" valida pastas, editor, unidades e docs.
+#
+# Sessão = workspace do WezTerm com o nome do projeto, numa janela própria.
+# "projeto terminal" foca essa janela se já existir. Não tem relação com os
+# workspaces do Hyprland (1–9, Super+número).
+
+[geral]
+editor = "code"            # comando; recebe a pasta do projeto como último argumento
+
+[[projeto]]
+nome = "fedora-hyprland"
+dir = "~/fedora-hyprland"
+descricao = "Hyprland, DMS e sistema"
+docs = ["README.md", "docs/ARCHITECTURE.md", "https://github.com/PedroMglo/fedora-hyprland"]
+servicos = ["http://localhost:9090"]                 # Cockpit
+unidades = ["dms.service", "sistema:cockpit.socket"] # "sistema:" = unidade do sistema; sem prefixo = do utilizador
+
+[projeto.acoes]
+# Correm na pasta do projeto, em segundo plano, com notificação do resultado
+# (o botão "Ver log" abre o log completo). Com terminal = true correm numa janela
+# WezTerm e ficam à espera de Enter. Se a pasta tiver um .envrc autorizado
+# (direnv allow), o ambiente é aplicado.
+testes = "python3 -m unittest discover -s tests"
+check = "python3 scripts/check.py && python3 scripts/packages.py verificar"
+plano = "python3 scripts/manage.py plan && python3 scripts/system.py plan"
+git = { cmd = "git status -sb && git log --oneline -15", terminal = true }
+
+# Modelo:
+#
+# [[projeto]]
+# nome = "dados"                         # letras, números, ".", "_" e "-"
+# dir = "~/_projects/dados"
+# descricao = "Pipeline de dados"
+# editor = "code"                        # false = sem editor
+# docs = ["docs/modelo.md", "http://localhost:8888/lab"]
+# servicos = ["http://localhost:3000"]
+# unidades = ["jupyterlab.service", "sistema:postgresql.service"]
+#
+# [projeto.acoes]
+# validar-sql = "sqlfluff lint sql/"
+# testes = "pytest -q"
+# build = { cmd = "make build", terminal = true }

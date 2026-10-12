@@ -84,6 +84,44 @@ subgrupos dos comentários `-- ── Nome ──` / `-- · Nome`) e abre o moda
 arrastar janelas entre workspaces, roda do rato, criar workspace novo.
 `Switcher.qml` implementa Alt+Tab com pré-visualizações.
 
+Teclado na vista (a linha de ajuda no fundo muda com o contexto):
+
+| Tecla | Ação |
+|---|---|
+| ←/→, PgUp/PgDn, Home/End | workspace; com uma janela escolhida, ←/→ escolhem a janela ao lado (Ctrl+←/→ muda sempre de workspace) |
+| ↑/↓, Tab/Shift+Tab | escolhem janelas do cartão central (setas: a mais próxima nesse sentido; Tab: ordem de leitura) |
+| Enter | entra na janela escolhida (ou no workspace) |
+| Shift+←/→ | leva a janela escolhida para o workspace ao lado (depois do último cria um) e segue-a |
+| Del, Ctrl+W | fecha a janela escolhida; a seleção passa para a vizinha |
+| Shift+F10, tecla Menu | menu da janela: ↑↓ e Enter, 1–9 movem para esse workspace |
+| Escrever | procura janelas abertas em todos os workspaces, ecrãs e minimizadas (título, classe, nome da app, sem acentos); o último resultado procura nas aplicações (lançador do DMS) |
+| Esc | fecha o menu → limpa a pesquisa → fecha a vista |
+
+O realce do teclado e o do rato não se misturam: escolher pelo teclado esconde
+o hover, e só um movimento real do rato (> 3 px) o devolve; cartões a deslizar por
+baixo do cursor parado não contam.
+
+Preferências (botão ⚙ no canto superior direito da vista) em
+`~/.config/quickshell/spatial.json`, fora da pasta da config para não recarregar o
+Quickshell; valores inválidos voltam ao valor por omissão e as alterações à mão
+aplicam-se logo:
+
+| Chave | Valores | Efeito |
+|---|---|---|
+| `cantoAtivo` | `true`/`false` | canto superior esquerdo abre a vista |
+| `cantoAtraso` | 0–1000 ms | tempo que o rato tem de ficar no canto (evita aberturas por engano) |
+| `movimentoReduzido` | `"auto"`/`true`/`false` | sem zoom nem deslize (fade de 120 ms) na vista, Alt+Tab e menus; `auto` segue o DMS (Reduzir movimento ou animações desligadas) |
+| `procura` | `"janelas"`/`"aplicacoes"` | o que escrever na vista faz |
+| `ajuda` | `true`/`false` | linha de ajuda no fundo |
+
+IPC (`qs -c spatial ipc call overview …`): `preferencias`, `pref <chave> <json>`,
+`procurar <texto>` e `tecla <nome>` (ex.: `Down`, `Shift+Right`, `Shift+F10`; só com a
+vista aberta) devolvem o estado, para testar sem teclado virtual.
+
+Recarregar: o Quickshell recarrega sozinho quando um QML muda, mas um ficheiro QML
+**novo** (tipo novo) e mudanças só no `shell.qml` logo a seguir ao arranque pedem
+`systemctl --user restart spatial-overview`.
+
 Custo controlado (medido com `scripts/bench-spatial.py`):
 
 - Cada ecrã só tem cartões dos seus workspaces; `ScriptModel` mantém cartões,
@@ -165,6 +203,51 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
     que, com a interface ausente, herdam o último valor. Secções sem dados
     nunca contam como alteração.
 - **GPU**: `nvidia-run` e `performance-run` para offload/perfil temporário.
+- **Gravação de ecrã** (`screenrec`, plugin `Gravacao` na barra e no Centro de
+  Controlo): `Super+Shift+R` grava (clicar num ecrã grava-o inteiro, arrastar
+  grava uma área, Esc cancela), `Super+Shift+Alt+R` grava com o som do sistema;
+  a mesma tecla para. Ficheiros em `$(xdg-user-dir VIDEOS)/Gravações`; no fim, notificação
+  com "Abrir" e "Mostrar na pasta".
+  - O `wf-recorder` corre em `screenrec.service` (`systemd-run --user`): o
+    systemd impede duas gravações, para com SIGINT (o MP4 fica fechado) e corre
+    `screenrec _terminou` também quando a gravação falha ou a sessão termina.
+    O estado só conta enquanto a `InvocationID` da unidade for a mesma.
+  - Codificador: H.264 por VA-API na GPU integrada → AV1 por VA-API →
+    libx264, sempre 4:2:0 (o 4:4:4 por omissão do wf-recorder não abre em
+    browsers nem telemóveis). A NVIDIA nunca é usada. O H.264 por hardware
+    precisa do `mesa-va-drivers-freeworld` (RPM Fusion; grupo `desktop-base`).
+    `screenrec codec` diz qual e porquê.
+  - Medido no eDP-1 a 60 fps, 15 s (APU em repouso: 6,7–6,9 W):
+
+    | Codificador | CPU | APU | Tamanho |
+    | --- | --- | --- | --- |
+    | libx264 | ~363 % | 13,6 W | 12,1 MB/min |
+    | av1_vaapi | 2 % | 10,1 W | 13,0 MB/min |
+    | h264_vaapi | 2 % | 10,8 W | 12,0 MB/min |
+
+- **Projetos** (`projeto`, `~/.config/projetos.toml`; exemplo em
+  `projetos.example.toml`, `projeto init` cria-o com as pastas de `~/_projects`):
+  cada projeto tem pasta, editor, docs/serviços, unidades systemd e ações.
+  - Entradas: `Super+O` (lançador do DMS com `pj `; sem texto um item por
+    projeto, com texto também sessão, editor, docs, estado e ações), `Ctrl+Space g`
+    no WezTerm ou `projeto` num terminal (fzf com pré-visualização do estado).
+  - **Sessão** = uma janela WezTerm própria (`wezterm start --always-new-process
+    --workspace NOME`). Se já existe, é focada: o `projeto` pergunta a cada
+    `gui-sock-PID` em `$XDG_RUNTIME_DIR/wezterm` que workspaces tem e foca o
+    PID no Hyprland. O `--always-new-process` mantém-se (uma falha não fecha
+    todas as janelas; ~140 MB por processo). Os workspaces do WezTerm são
+    separadores agrupados dentro do terminal (`Ctrl+Space o`), não os
+    workspaces do Hyprland (`Super+1..9`).
+  - **Ações** em segundo plano correm em `projeto-NOME-ACAO.service`
+    (`systemd-run --user`, uma de cada vez), com `$SHELL -lc` e o `.envrc`
+    autorizado (`direnv exec`); log e resultado (rc, duração) em
+    `~/.local/state/projetos/NOME/`. No fim, notificação com o resumo e
+    "Ver log". `terminal = true` corre a ação numa janela; no fzf correm
+    sempre à vista. `projeto estado NOME --logs` junta git, sessão, unidades,
+    últimas ações e o journal das unidades.
+  - `projeto verificar` valida pastas, editores, docs e unidades; a config é
+    validada à leitura (chaves, nomes, URLs, unidades) e os erros aparecem no
+    lançador.
 - **Saúde** (`desktop-doctor`, lançador "Saúde do Ambiente"): recolha a pedido
   (~150 ms, coletores em paralelo), sem serviço nem polling; a última saída
   fica em `~/.cache/desktop-doctor/last.json` (0600, schema 1, sem títulos de

@@ -1,0 +1,103 @@
+{
+  "capturado": "2026-10-12",
+  "nota": "Só IDs e remotes; os dados das apps (~/.var/app) e de contas nunca entram.",
+  "remotes": [
+    {
+      "nome": "flathub",
+      "url": "https://dl.flathub.org/repo/",
+      "instalacao": "system"
+    }
+  ],
+  "apps": [
+    {
+      "id": "com.github.tchx84.Flatseal",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "com.mattjakeman.ExtensionManager",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "com.spotify.Client",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "com.stremio.Stremio",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "eu.betterbird.Betterbird",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "io.github.flattool.Warehouse",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "io.github.mfat.sshpilot",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "io.missioncenter.MissionCenter",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "io.podman_desktop.PodmanDesktop",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "md.obsidian.Obsidian",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "me.iepure.devtoolbox",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "net.codelogistics.webapps",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "org.gnome.World.PikaBackup",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "org.localsend.localsend_app",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    },
+    {
+      "id": "org.videolan.VLC",
+      "remote": "flathub",
+      "branch": "stable",
+      "instalacao": "system"
+    }
+  ]
+}

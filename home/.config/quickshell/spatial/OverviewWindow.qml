@@ -34,6 +34,16 @@ PanelWindow {
     readonly property int activeId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
     property int selId: -1
     property bool onNew: false
+    // Janela escolhida pelo teclado no cartão central (↑↓/Tab); o rato devolve o realce ao hover.
+    property string kbAddress: ""
+    property point lastPointer: Qt.point(-1, -1)
+    property bool carrying: false
+    // Pesquisa de janelas: o texto escrito na vista; o último resultado é "procurar nas aplicações".
+    property string query: ""
+    property int resIndex: 0
+    readonly property var results: query && controller.opened ? controller.searchWindows(query) : []
+    readonly property int resCur: Math.max(0, Math.min(resIndex, results.length))
+    property bool prefsOpen: false
     readonly property int selIndex: {
         if (onNew) return spaces.length;
         const i = spaces.findIndex(w => w.id === selId);
@@ -81,6 +91,10 @@ PanelWindow {
         function onOpenedChanged() {
             menu.close();
             ov.cancelDrag();
+            ov.kbAddress = "";
+            ov.query = "";
+            ov.prefsOpen = false;
+            ov.lastPointer = Qt.point(-1, -1);
             if (ov.controller.opened) {
                 ov.onNew = false;
                 ov.selId = ov.activeId;
@@ -110,12 +124,17 @@ PanelWindow {
             if (c && c.present) list.push(c.debugState());
         }
         list.push(newCard.debugState());
+        const kb = kbAddress ? targetPreview() : null;
         return { monitor: monName, focused: focusedMon, active: activeId, selected: selIndex, onNew: onNew,
-                 spaces: spaces.map(w => w.id), cards: list, chips: strip.debugState() };
+                 spaces: spaces.map(w => w.id), cards: list, chips: strip.debugState(),
+                 kb: kbAddress ? { address: kbAddress, window: kb ? kb.ipc.class + ": " + kb.toplevel.title : null } : null,
+                 query: query, results: results.map(r => r.app + ": " + r.title), resIndex: query ? resCur : null,
+                 menu: menu.isOpen ? menu.cur : null, prefs: prefsOpen };
     }
 
     // ── Navegação ────────────────────────────────────────────────────────────────
     function select(i) {
+        if (!carrying) kbAddress = "";
         i = Math.max(0, Math.min(spaces.length, i));
         if (i >= spaces.length) { onNew = true; return; }
         onNew = false;
@@ -155,41 +174,194 @@ PanelWindow {
         event.accepted = true;
     }
 
-    function key(e) {
-        if (menu.visible) {
-            if (e.key === Qt.Key_Escape) { menu.close(); e.accepted = true; }
+    // ── Janelas pelo teclado ─────────────────────────────────────────────────────
+    function centralCard() { return onNew ? null : cards.itemAt(selIndex); }
+    function windowList() { const c = centralCard(); return c ? c.previewItems() : []; }
+    function targetPreview() {
+        if (kbAddress) return windowList().find(pv => pv.address === kbAddress) || null;
+        return hoveredPreview;
+    }
+    // Só um movimento real do rato tira o realce ao teclado (cartões a deslizar por baixo
+    // de um cursor parado também geram eventos de hover, com a mesma posição).
+    function pointerMoved(pt) {
+        if (lastPointer.x < 0) { lastPointer = pt; return; }
+        if (Math.abs(pt.x - lastPointer.x) + Math.abs(pt.y - lastPointer.y) < 3) return;
+        lastPointer = pt;
+        if (kbAddress) kbAddress = "";
+    }
+    // dir: next/prev (ordem de leitura) ou left/right/up/down (a mais próxima nesse sentido).
+    function pickWindow(dir) {
+        const list = windowList();
+        if (!list.length) return false;
+        const cur = list.find(pv => pv.address === kbAddress);
+        if (!cur) {
+            const first = list.find(pv => pv.focused) || (dir === "prev" ? list[list.length - 1] : list[0]);
+            kbAddress = first.address;
+            return true;
+        }
+        if (dir === "next" || dir === "prev") {
+            const i = list.indexOf(cur) + (dir === "next" ? 1 : -1);
+            kbAddress = list[(i + list.length) % list.length].address;
+            return true;
+        }
+        const cx = cur.x + cur.width / 2, cy = cur.y + cur.height / 2;
+        let best = null, bestCost = Infinity;
+        for (const pv of list) {
+            if (pv === cur) continue;
+            const dx = pv.x + pv.width / 2 - cx, dy = pv.y + pv.height / 2 - cy;
+            const main = dir === "left" ? -dx : dir === "right" ? dx : dir === "up" ? -dy : dy;
+            const side = dir === "left" || dir === "right" ? Math.abs(dy) : Math.abs(dx);
+            if (main <= 1) continue;
+            if (main + 2 * side < bestCost) { bestCost = main + 2 * side; best = pv; }
+        }
+        if (best) kbAddress = best.address;
+        return !!best;
+    }
+    // Shift+←→: leva a janela para o workspace ao lado (depois do último cria um) e segue-a.
+    function carryWindow(pv, dir) {
+        const i = selIndex + dir;
+        if (!pv || i < 0) return;
+        const a = pv.address;
+        kbAddress = a;
+        if (i >= spaces.length) {
+            controller.addWorkspace(monName, id => {
+                controller.moveWindow(a, id);
+                onNew = false;
+                selId = id;
+                controller.focusWorkspace(id);
+            });
             return;
         }
+        controller.moveWindow(a, spaces[i].id);
+        carrying = true;
+        select(i);
+        carrying = false;
+    }
+    function closeTarget(pv) {
+        if (!pv) return;
+        if (kbAddress === pv.address) {
+            const list = windowList(), i = list.indexOf(pv);
+            const next = list[i + 1] || list[i - 1];
+            kbAddress = next ? next.address : "";
+        }
+        controller.closeWindow(pv.address);
+    }
+    function openMenuFor(pv) {
+        if (!pv) {
+            if (!pickWindow("next")) return;
+            pv = targetPreview();
+        }
+        kbAddress = pv.address;
+        menu.show(pv, pv.mapToItem(overlay, pv.width / 2, pv.height / 2), true);
+    }
+
+    function key(e) {
+        if (prefsOpen) {
+            if (e.key === Qt.Key_Escape) prefsOpen = false;
+            e.accepted = true;
+            return;
+        }
+        if (menu.visible) {
+            menu.keyPressed(e);
+            e.accepted = true;
+            return;
+        }
+        if (query) return searchKey(e);
+        const shift = e.modifiers & Qt.ShiftModifier;
+        const ctrl = e.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+        const t = targetPreview();
         switch (e.key) {
         case Qt.Key_Escape: controller.close(); break;
-        case Qt.Key_Left: case Qt.Key_Up: case Qt.Key_Backtab: step(-1); break;
-        case Qt.Key_Right: case Qt.Key_Down: case Qt.Key_Tab: step(1); break;
+        case Qt.Key_Left: case Qt.Key_Right: {
+            const dir = e.key === Qt.Key_Left ? -1 : 1;
+            if (shift) carryWindow(t, dir);
+            else if (ctrl || !kbAddress || !pickWindow(dir < 0 ? "left" : "right")) step(dir);
+            break;
+        }
+        case Qt.Key_Up: pickWindow("up"); break;
+        case Qt.Key_Down: pickWindow("down"); break;
+        case Qt.Key_Tab: pickWindow("next"); break;
+        case Qt.Key_Backtab: pickWindow("prev"); break;
+        case Qt.Key_PageUp: step(-1); break;
+        case Qt.Key_PageDown: step(1); break;
         case Qt.Key_Home: select(0); break;
         case Qt.Key_End: select(spaces.length); break;
         case Qt.Key_Return: case Qt.Key_Enter:
-            if (hoveredPreview) controller.enterWindow(hoveredPreview.address); else enter();
+            if (t) controller.enterWindow(t.address); else enter();
             break;
-        case Qt.Key_Delete:
-            if (hoveredPreview) controller.closeWindow(hoveredPreview.address);
+        case Qt.Key_Delete: closeTarget(t); break;
+        case Qt.Key_Menu: openMenuFor(t); break;
+        case Qt.Key_F10:
+            if (!shift) return;
+            openMenuFor(t);
             break;
         case Qt.Key_W: case Qt.Key_Q:
-            if (e.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
-                if (hoveredPreview) controller.closeWindow(hoveredPreview.address);
-                break;
-            }
-            return key2(e);
+            if (ctrl) { closeTarget(t); break; }
+            return typed(e);
         default:
-            return key2(e);
+            return typed(e);
         }
         e.accepted = true;
     }
-    // Texto escrito na vista geral vai para a pesquisa do lançador (como no GNOME).
-    function key2(e) {
-        if (e.text && /\S/.test(e.text) && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
-            controller.search(e.text);
-            e.accepted = true;
-        }
+    function printable(e) {
+        return !!e.text && /^[^\x00-\x1f\x7f]+$/.test(e.text)
+            && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
     }
+    // Texto escrito na vista procura janelas abertas (com "procurar nas aplicações" no fim);
+    // com procura = "aplicacoes" vai logo para o lançador do DMS.
+    function typed(e) {
+        if (!printable(e) || !/\S/.test(e.text)) return;
+        if (controller.typeSearch === "aplicacoes") controller.search(e.text);
+        else setQuery(e.text);
+        e.accepted = true;
+    }
+    function setQuery(text) {
+        menu.close();
+        prefsOpen = false;
+        kbAddress = "";
+        query = text;
+        resIndex = 0;
+    }
+    function searchKey(e) {
+        const n = results.length + 1;
+        const ctrl = e.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+        switch (e.key) {
+        case Qt.Key_Escape: setQuery(""); break;
+        case Qt.Key_Backspace: setQuery(ctrl ? query.replace(/\S+\s*$/, "") : query.slice(0, -1)); break;
+        case Qt.Key_Up: case Qt.Key_Backtab: resIndex = (resCur + n - 1) % n; break;
+        case Qt.Key_Down: case Qt.Key_Tab: resIndex = (resCur + 1) % n; break;
+        case Qt.Key_Return: case Qt.Key_Enter: openResult(resCur); break;
+        case Qt.Key_U:
+            if (ctrl) { setQuery(""); break; }
+            // fallthrough: "u" escrito
+        default:
+            if (!printable(e)) return;
+            query += e.text;
+            resIndex = 0;
+        }
+        e.accepted = true;
+    }
+    function openResult(i) {
+        if (i >= results.length) controller.search(query);
+        else controller.openWindow(results[i].toplevel);
+    }
+    // Diagnóstico (ipc call overview tecla "Shift+Right"): mesma lógica que o teclado real.
+    function testKey(name) {
+        const parts = String(name).split("+");
+        const k = parts.pop();
+        let mods = 0;
+        for (const m of parts)
+            mods |= ({ Shift: Qt.ShiftModifier, Ctrl: Qt.ControlModifier, Alt: Qt.AltModifier, Super: Qt.MetaModifier })[m] || 0;
+        const code = k.length === 1 ? Qt["Key_" + k.toUpperCase()] : Qt["Key_" + k];
+        if (code === undefined) return "tecla desconhecida: " + k;
+        const ev = { key: code, modifiers: mods, text: k.length === 1 ? k : k === "Space" ? " " : "", accepted: false };
+        key(ev);
+        return JSON.stringify(Object.assign({ aceite: ev.accepted }, debugState(), { cards: undefined, chips: undefined }));
+    }
+    readonly property string helpText: menu.isOpen ? "↑↓ escolhem  ·  Enter ativa  ·  1–9 move para esse workspace  ·  Esc fecha o menu"
+        : query ? "↑↓ escolhem  ·  Enter abre  ·  Backspace apaga  ·  Esc limpa a pesquisa"
+        : kbAddress ? "Enter entra  ·  ←↑↓→ e Tab escolhem  ·  Shift+←→ leva a janela para o workspace ao lado  ·  Del fecha  ·  Shift+F10 opções  ·  Esc sai"
+        : "Clique entra  ·  + cria, × remove workspace  ·  Arrasta janelas entre workspaces  ·  Botão do meio fecha  ·  Botão direito: opções  ·  ←→ workspaces  ·  ↑↓ e Tab janelas  ·  Escreve para procurar  ·  Esc sai"
 
     // ── Arrastar janelas entre workspaces ────────────────────────────────────────
     property var dragPreview: null
@@ -221,12 +393,14 @@ PanelWindow {
         ghost.dragging = false;
         dragPreview = null;
     }
-    function openMenu(preview, pt) { menu.show(preview, pt); }
+    function openMenu(preview, pt) { menu.show(preview, pt, false); }
 
     Item {
         id: content
         anchors.fill: parent
         opacity: ov.controller.armed ? 1 : 0
+        // Com movimento reduzido a vista não faz zoom nem desliza: aparece com um fade curto.
+        Behavior on opacity { enabled: ov.controller.reducedMotion; NumberAnimation { duration: 120 } }
 
         // ── Fundo: papel de parede desfocado e escurecido ────────────────────────
         Item {
@@ -278,7 +452,7 @@ PanelWindow {
             Keys.onPressed: e => ov.key(e)
         }
 
-        // ── Pesquisa (passa para o lançador do DMS) ──────────────────────────────
+        // ── Pesquisa: janelas abertas + "procurar nas aplicações" (lançador do DMS) ─
         Rectangle {
             id: searchPill
             anchors.horizontalCenter: parent.horizontalCenter
@@ -287,20 +461,36 @@ PanelWindow {
             width: Math.min(560, parent.width * 0.42)
             height: 44
             radius: 22
-            color: searchHover.containsMouse ? Qt.alpha(ov.theme.surfaceHighest, 0.92) : Qt.alpha(ov.theme.surfaceHigh, 0.82)
-            border.width: 1
-            border.color: Qt.alpha(ov.theme.outline, 0.35)
+            color: searchHover.containsMouse || ov.query ? Qt.alpha(ov.theme.surfaceHighest, 0.92) : Qt.alpha(ov.theme.surfaceHigh, 0.82)
+            border.width: ov.query ? 2 : 1
+            border.color: ov.query ? Qt.alpha(ov.theme.primary, 0.7) : Qt.alpha(ov.theme.outline, 0.35)
             Behavior on color { ColorAnimation { duration: 140 } }
             Row {
                 anchors.centerIn: parent
+                width: Math.min(implicitWidth, parent.width - 40)
                 spacing: 10
-                Icon { theme: ov.theme; name: "search"; size: 20; color: ov.theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+                Icon { theme: ov.theme; name: "search"; size: 20; color: ov.query ? ov.theme.primary : ov.theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Escreve para procurar aplicações"
-                    color: ov.theme.fgDim
+                    width: Math.min(implicitWidth, searchPill.width - 80)
+                    elide: Text.ElideLeft
+                    text: ov.query || (ov.controller.typeSearch === "aplicacoes" ? "Escreve para procurar aplicações"
+                                                                                : "Escreve para procurar janelas e aplicações")
+                    color: ov.query ? ov.theme.fg : ov.theme.fgDim
                     font.family: ov.theme.font
                     font.pixelSize: 14
+                }
+                Rectangle {
+                    visible: !!ov.query
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 2; height: 18
+                    color: ov.theme.primary
+                    SequentialAnimation on opacity {
+                        running: !!ov.query && !ov.controller.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0; duration: 500; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 1; duration: 500; easing.type: Easing.InOutQuad }
+                    }
                 }
             }
             MouseArea {
@@ -308,9 +498,126 @@ PanelWindow {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: ov.controller.search("")
+                onClicked: ov.controller.search(ov.query)
             }
         }
+
+        // Resultados: janelas que correspondem (Enter/clique abre; minimizada vem para aqui).
+        Rectangle {
+            id: resultsPanel
+            z: 15000
+            visible: !!ov.query
+            anchors.horizontalCenter: searchPill.horizontalCenter
+            anchors.top: searchPill.bottom
+            anchors.topMargin: 8
+            width: searchPill.width
+            height: resCol.implicitHeight + 12
+            radius: 16
+            color: Qt.alpha(ov.theme.surfaceHigh, 0.96)
+            border.width: 1
+            border.color: Qt.alpha(ov.theme.outline, 0.3)
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: e => e.accepted = true }
+            Column {
+                id: resCol
+                x: 6; y: 6
+                width: parent.width - 12
+                Text {
+                    visible: ov.results.length === 0
+                    width: parent.width
+                    leftPadding: 14; topPadding: 8; bottomPadding: 8
+                    text: "Nenhuma janela aberta corresponde"
+                    color: ov.theme.fgDim
+                    font.family: ov.theme.font
+                    font.pixelSize: 12
+                }
+                Repeater {
+                    model: ov.results.length + 1
+                    delegate: Rectangle {
+                        id: row
+                        required property int index
+                        readonly property bool apps: index === ov.results.length
+                        readonly property var r: apps ? null : ov.results[index]
+                        readonly property bool cur: ov.resCur === index
+                        width: resCol.width
+                        height: 46
+                        radius: 10
+                        color: cur ? Qt.alpha(ov.theme.primary, 0.18) : rowArea.containsMouse ? Qt.alpha(ov.theme.fg, 0.06) : "transparent"
+                        Row {
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            Item {
+                                width: 28; height: 28
+                                anchors.verticalCenter: parent.verticalCenter
+                                Image {
+                                    anchors.fill: parent
+                                    visible: !row.apps
+                                    source: row.r ? ov.controller.iconFor(row.r.toplevel) : ""
+                                    sourceSize: Qt.size(56, 56)
+                                    asynchronous: true
+                                }
+                                Icon {
+                                    anchors.fill: parent
+                                    visible: row.apps
+                                    theme: ov.theme; name: "apps"; size: 22; color: ov.theme.primary
+                                }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: row.width - 70
+                                Text {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: row.apps ? "Procurar «" + ov.query + "» nas aplicações" : row.r.title
+                                    color: ov.theme.fg
+                                    font.family: ov.theme.font
+                                    font.pixelSize: 13
+                                }
+                                Text {
+                                    visible: !row.apps
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: row.r ? row.r.app + "  ·  " + row.r.where : ""
+                                    color: ov.theme.fgDim
+                                    font.family: ov.theme.font
+                                    font.pixelSize: 11
+                                }
+                            }
+                        }
+                        MouseArea {
+                            id: rowArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: ov.openResult(row.index)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Preferências (⚙) ─────────────────────────────────────────────────────
+        Rectangle {
+            id: prefsButton
+            z: 16000
+            anchors.right: parent.right
+            anchors.rightMargin: 22
+            y: searchPill.y
+            opacity: ov.p
+            width: 44; height: 44; radius: 22
+            color: prefsHover.containsMouse || ov.prefsOpen ? Qt.alpha(ov.theme.surfaceHighest, 0.92) : Qt.alpha(ov.theme.surfaceHigh, 0.82)
+            border.width: 1
+            border.color: Qt.alpha(ov.theme.outline, 0.35)
+            Icon { anchors.centerIn: parent; theme: ov.theme; name: "settings"; size: 20; color: ov.prefsOpen ? ov.theme.primary : ov.theme.fgDim }
+            MouseArea {
+                id: prefsHover
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { menu.close(); ov.prefsOpen = !ov.prefsOpen; }
+            }
+        }
+        Prefs { z: 15500; view: ov }
 
         // ── Carrossel 3D ─────────────────────────────────────────────────────────
         // Só os workspaces deste ecrã; o ScriptModel mantém os cartões existentes
@@ -345,8 +652,11 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
+            visible: ov.controller.showHelp
+            width: Math.min(implicitWidth, parent.width - 40)
+            elide: Text.ElideRight
             opacity: ov.p * 0.85
-            text: "Clique entra  ·  + cria workspace, × remove  ·  Arrasta janelas entre workspaces  ·  Clique do meio ou Ctrl+W fecha  ·  Botão direito: opções  ·  Roda/setas navegam  ·  Escreve para procurar  ·  Esc sai"
+            text: ov.helpText
             color: ov.theme.fgDim
             font.family: ov.theme.font
             font.pixelSize: 12

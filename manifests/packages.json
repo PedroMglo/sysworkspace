@@ -1,683 +1,848 @@
 {
   "fedora": 44,
   "architecture": "x86_64",
-  "captured": "2026-10-12",
-  "core": [
-    "hyprland",
-    "hyprland-uwsm",
-    "aquamarine",
-    "hyprutils",
-    "hyprlang",
-    "hyprgraphics",
-    "hyprwire",
-    "hyprtoolkit",
-    "hyprcursor",
-    "uwsm",
-    "dms",
-    "dms-cli",
-    "danksearch",
-    "quickshell",
-    "xdg-desktop-portal",
-    "xdg-desktop-portal-hyprland",
-    "xdg-desktop-portal-gtk",
-    "gnome-keyring",
-    "gnome-keyring-pam",
-    "python3",
-    "python3-gobject",
-    "python3-cairo",
-    "gtk3",
-    "gtk4",
-    "libadwaita",
-    "gtk-layer-shell",
-    "gtk4-layer-shell",
-    "qt6-qtwayland",
-    "qt6-qtdeclarative",
-    "qt6-qtsvg",
-    "qt6-qt5compat",
-    "qt6-qtwayland-adwaita-decoration",
-    "pipewire",
-    "pipewire-pulseaudio",
-    "pipewire-utils",
-    "wireplumber",
-    "pulseaudio-utils",
-    "grim",
-    "slurp",
-    "swappy",
-    "wl-clipboard",
-    "brightnessctl",
-    "playerctl",
-    "libnotify",
-    "network-manager-applet",
-    "udiskie",
-    "matugen",
-    "wlr-randr",
-    "xdg-utils",
-    "xdg-user-dirs",
-    "procps-ng",
-    "fontconfig",
-    "adwaita-cursor-theme",
-    "adwaita-icon-theme",
-    "adwaita-sans-fonts",
-    "adwaita-mono-fonts",
-    "jetbrains-mono-fonts",
-    "nerdfontssymbolsonly-nerd-fonts",
-    "papirus-icon-theme-dark",
-    "adw-gtk3-theme",
-    "gnome-backgrounds",
-    "wezterm",
-    "zsh",
-    "nautilus",
-    "gnome-control-center",
-    "gnome-calculator",
-    "yazi",
-    "google-noto-sans-vf-fonts",
-    "power-profiles-daemon",
-    "switcheroo-control",
-    "ffmpeg",
-    "ffmpeg-libs",
-    "x264-libs",
-    "python3-dbus",
-    "gstreamer1",
-    "gstreamer1-plugins-base",
-    "gnome-menus",
-    "xorg-x11-server-Xwayland",
-    "pavucontrol",
-    "greetd",
-    "greetd-selinux",
-    "dms-greeter",
-    "qt6ct",
-    "plasma-breeze-qt6",
-    "rsms-inter-vf-fonts",
-    "fira-code-fonts",
-    "wf-recorder",
-    "hyprland-guiutils",
-    "hyprpicker",
-    "hyprland-devel",
-    "gcc-c++",
-    "cockpit",
-    "cockpit-selinux",
-    "cockpit-files",
-    "cockpit-packagekit",
-    "firewall-config",
-    "nm-connection-editor",
-    "firewalld",
-    "pam-u2f",
-    "pamu2fcfg",
-    "checkpolicy",
-    "policycoreutils",
-    "less"
+  "captured": "2026-10-13",
+  "grupos": {
+    "desktop-base": {
+      "descricao": "Hyprland, DMS, Quickshell, portais, áudio, temas, terminal e ferramentas dos atalhos",
+      "omissao": true,
+      "pacotes": [
+        "hyprland",
+        "hyprland-uwsm",
+        "aquamarine",
+        "hyprutils",
+        "hyprlang",
+        "hyprgraphics",
+        "hyprwire",
+        "hyprtoolkit",
+        "hyprcursor",
+        "uwsm",
+        "dms",
+        "dms-cli",
+        "danksearch",
+        "quickshell",
+        "xdg-desktop-portal",
+        "xdg-desktop-portal-hyprland",
+        "xdg-desktop-portal-gtk",
+        "gnome-keyring",
+        "gnome-keyring-pam",
+        "python3",
+        "python3-gobject",
+        "python3-cairo",
+        "gtk3",
+        "gtk4",
+        "libadwaita",
+        "gtk-layer-shell",
+        "gtk4-layer-shell",
+        "qt6-qtwayland",
+        "qt6-qtdeclarative",
+        "qt6-qtsvg",
+        "qt6-qt5compat",
+        "qt6-qtwayland-adwaita-decoration",
+        "pipewire",
+        "pipewire-pulseaudio",
+        "pipewire-utils",
+        "wireplumber",
+        "pulseaudio-utils",
+        "grim",
+        "slurp",
+        "swappy",
+        "wl-clipboard",
+        "brightnessctl",
+        "playerctl",
+        "libnotify",
+        "network-manager-applet",
+        "udiskie",
+        "matugen",
+        "wlr-randr",
+        "xdg-utils",
+        "xdg-user-dirs",
+        "procps-ng",
+        "fontconfig",
+        "adwaita-cursor-theme",
+        "adwaita-icon-theme",
+        "adwaita-sans-fonts",
+        "adwaita-mono-fonts",
+        "jetbrains-mono-fonts",
+        "nerdfontssymbolsonly-nerd-fonts",
+        "papirus-icon-theme-dark",
+        "adw-gtk3-theme",
+        "gnome-backgrounds",
+        "wezterm",
+        "wezterm-common",
+        "zsh",
+        "nautilus",
+        "gnome-control-center",
+        "gnome-calculator",
+        "yazi",
+        "google-noto-sans-vf-fonts",
+        "power-profiles-daemon",
+        "switcheroo-control",
+        "ffmpeg",
+        "ffmpeg-libs",
+        "x264-libs",
+        "python3-dbus",
+        "gstreamer1",
+        "gstreamer1-plugins-base",
+        "gnome-menus",
+        "xorg-x11-server-Xwayland",
+        "pavucontrol",
+        "greetd",
+        "greetd-selinux",
+        "dms-greeter",
+        "qt6ct",
+        "plasma-breeze-qt6",
+        "rsms-inter-vf-fonts",
+        "fira-code-fonts",
+        "wf-recorder",
+        "hyprland-guiutils",
+        "hyprpicker",
+        "hyprland-devel",
+        "gcc-c++",
+        "cockpit",
+        "cockpit-selinux",
+        "cockpit-files",
+        "cockpit-packagekit",
+        "firewall-config",
+        "nm-connection-editor",
+        "firewalld",
+        "pam-u2f",
+        "pamu2fcfg",
+        "checkpolicy",
+        "policycoreutils",
+        "less",
+        "libva-utils",
+        "mesa-va-drivers-freeworld",
+        "btop"
+      ]
+    },
+    "rede": {
+      "descricao": "Proton VPN (kill switch avançado, rede) e Tailscale",
+      "omissao": false,
+      "pacotes": [
+        "proton-vpn-gtk-app",
+        "tailscale"
+      ],
+      "repos": [
+        "protonvpn-stable.repo",
+        "tailscale.repo"
+      ],
+      "dnf": [
+        "--setopt=terra.excludepkgs=proton-vpn-*,python3-proton-*"
+      ]
+    },
+    "perifericos": {
+      "descricao": "Logitech: Solaar (solaar-safe) e OpenLogi (release oficial verificado por SHA-256)",
+      "omissao": false,
+      "pacotes": [
+        "solaar",
+        "openlogi"
+      ]
+    },
+    "apps": {
+      "descricao": "Aplicações de trabalho: Brave, Okular, Ark e Loupe",
+      "omissao": false,
+      "pacotes": [
+        "brave-browser",
+        "okular",
+        "ark",
+        "loupe"
+      ],
+      "repos": [
+        "brave-browser.repo"
+      ]
+    },
+    "dev": {
+      "descricao": "Desenvolvimento: VS Code, Git, GitHub CLI e ferramentas de terminal (fzf, zoxide, direnv, ripgrep, fd, jq)",
+      "omissao": false,
+      "pacotes": [
+        "code",
+        "git",
+        "git-core",
+        "gh",
+        "fzf",
+        "zoxide",
+        "direnv",
+        "ripgrep",
+        "fd-find",
+        "jq"
+      ],
+      "repos": [
+        "vscode.repo"
+      ]
+    }
+  },
+  "sistema": [
+    "bash",
+    "coreutils",
+    "glib2",
+    "iproute",
+    "less",
+    "systemd",
+    "util-linux"
   ],
-  "optional": [
-    "openlogi",
-    "solaar",
-    "proton-vpn-gtk-app",
-    "brave-browser",
-    "code",
-    "okular",
-    "ark",
-    "loupe",
-    "tailscale"
-  ],
+  "comandos": {
+    "bash": "bash",
+    "brave-browser": "brave-browser",
+    "btop": "btop",
+    "direnv": "direnv",
+    "dms": "dms-cli",
+    "fzf": "fzf",
+    "gdbus": "glib2",
+    "git": "git-core",
+    "gnome-calculator": "gnome-calculator",
+    "hyprctl": "hyprland",
+    "ip": "iproute",
+    "journalctl": "systemd",
+    "less": "less",
+    "nautilus": "nautilus",
+    "nm-connection-editor": "nm-connection-editor",
+    "notify-send": "libnotify",
+    "openlogi-agent": "openlogi",
+    "pactl": "pulseaudio-utils",
+    "quickshell": "quickshell",
+    "sh": "bash",
+    "slurp": "slurp",
+    "swappy": "swappy",
+    "switcherooctl": "switcheroo-control",
+    "systemctl": "systemd",
+    "systemd-run": "systemd",
+    "udiskie": "udiskie",
+    "uwsm": "uwsm",
+    "vainfo": "libva-utils",
+    "wezterm": "wezterm-common",
+    "wf-recorder": "wf-recorder",
+    "xdg-open": "xdg-utils",
+    "xdg-user-dir": "xdg-user-dirs",
+    "yazi": "yazi",
+    "zoxide": "zoxide",
+    "zsh": "zsh"
+  },
   "installed": [
     {
       "name": "hyprland",
       "evra": "0:0.56.2-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprland-uwsm",
       "evra": "0:0.56.2-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "aquamarine",
       "evra": "0:0.15.1-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprutils",
       "evra": "0:0.14.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprlang",
       "evra": "0:0.6.8-4.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprgraphics",
       "evra": "0:0.5.1-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprwire",
       "evra": "0:0.3.1-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprtoolkit",
       "evra": "0:0.6.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprcursor",
       "evra": "0:0.1.13-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "uwsm",
       "evra": "0:0.27.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "dms",
       "evra": "0:1.6.3-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "dms-cli",
       "evra": "0:1.6.3-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "danksearch",
       "evra": "0:1.6.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "quickshell",
       "evra": "0:0.3.2-1.git.20261008.4f508be.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xdg-desktop-portal",
       "evra": "0:1.22.1-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xdg-desktop-portal-hyprland",
       "evra": "1:1.4.1-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xdg-desktop-portal-gtk",
       "evra": "0:1.15.3-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-keyring",
       "evra": "0:50.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-keyring-pam",
       "evra": "0:50.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "python3",
       "evra": "0:3.14.8-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "python3-gobject",
       "evra": "0:3.56.3-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "python3-cairo",
       "evra": "0:1.28.0-5.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gtk3",
       "evra": "0:3.24.52-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gtk4",
       "evra": "0:4.22.5-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "libadwaita",
       "evra": "0:1.9.4-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gtk-layer-shell",
       "evra": "0:0.10.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gtk4-layer-shell",
       "evra": "0:1.3.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6-qtwayland",
       "evra": "0:6.11.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6-qtdeclarative",
       "evra": "0:6.11.2-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6-qtsvg",
       "evra": "0:6.11.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6-qt5compat",
       "evra": "0:6.11.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6-qtwayland-adwaita-decoration",
       "evra": "0:6.11.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pipewire",
       "evra": "0:1.6.9-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pipewire-pulseaudio",
       "evra": "0:1.6.9-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pipewire-utils",
       "evra": "0:1.6.9-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "wireplumber",
       "evra": "0:0.5.18-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pulseaudio-utils",
       "evra": "0:17.0-9.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "grim",
       "evra": "0:1.5.0-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "slurp",
       "evra": "0:1.5.0-6.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "swappy",
       "evra": "0:1.5.1-8.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "wl-clipboard",
       "evra": "0:2.2.1^git20251124.e808203-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "brightnessctl",
       "evra": "0:0.5.1-16.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "playerctl",
       "evra": "0:2.4.1-12.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "libnotify",
       "evra": "0:0.8.8-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "network-manager-applet",
       "evra": "0:1.36.0-7.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "udiskie",
       "evra": "0:2.7.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "matugen",
       "evra": "0:4.2.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "wlr-randr",
       "evra": "0:0.5.0-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xdg-utils",
       "evra": "0:1.2.1-5.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xdg-user-dirs",
       "evra": "0:0.18-11.fc43.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "procps-ng",
       "evra": "0:4.0.6-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "fontconfig",
       "evra": "0:2.17.0-4.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "adwaita-cursor-theme",
       "evra": "0:50.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "adwaita-icon-theme",
       "evra": "0:50.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "adwaita-sans-fonts",
       "evra": "0:50.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "adwaita-mono-fonts",
       "evra": "0:50.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "jetbrains-mono-fonts",
       "evra": "0:2.304-10.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "nerdfontssymbolsonly-nerd-fonts",
       "evra": "0:3.5.1-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "papirus-icon-theme-dark",
       "evra": "0:20250501-2.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "adw-gtk3-theme",
       "evra": "0:6.4-3.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-backgrounds",
       "evra": "0:50.0-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "wezterm",
       "evra": "0:20261010_083911_e2a98e1b-0.x86_64",
-      "group": "core"
+      "group": "desktop-base"
+    },
+    {
+      "name": "wezterm-common",
+      "evra": "0:20261010_083911_e2a98e1b-0.x86_64",
+      "group": "desktop-base"
     },
     {
       "name": "zsh",
       "evra": "0:5.9-21.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "nautilus",
       "evra": "0:50.3.1-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-control-center",
       "evra": "0:50.4-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-calculator",
       "evra": "0:50.0-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "yazi",
       "evra": "0:26.9.1-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "google-noto-sans-vf-fonts",
       "evra": "0:20251201-2.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "power-profiles-daemon",
       "evra": "0:0.30-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "switcheroo-control",
       "evra": "0:3.0-5.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "ffmpeg",
       "evra": "0:8.1.3-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "ffmpeg-libs",
       "evra": "0:8.1.3-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "x264-libs",
       "evra": "0:0.165-5.20250608gitb35605ac.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "python3-dbus",
       "evra": "0:1.4.0-9.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gstreamer1",
       "evra": "0:1.28.8-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gstreamer1-plugins-base",
       "evra": "0:1.28.8-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gnome-menus",
       "evra": "0:3.38.1-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "xorg-x11-server-Xwayland",
       "evra": "0:24.1.14-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pavucontrol",
       "evra": "0:6.2-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "greetd",
       "evra": "0:0.10.3-6.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "greetd-selinux",
       "evra": "0:0.10.3-6.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "dms-greeter",
       "evra": "1:1.6.2-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "qt6ct",
       "evra": "0:0.11-17.20250907git23a985f.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "plasma-breeze-qt6",
       "evra": "0:6.7.5-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "rsms-inter-vf-fonts",
       "evra": "0:4.1-3.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "fira-code-fonts",
       "evra": "0:6.2-12.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "wf-recorder",
       "evra": "0:0.6.0-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprland-guiutils",
       "evra": "0:0.2.2-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprpicker",
       "evra": "0:0.4.7-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "hyprland-devel",
       "evra": "0:0.56.2-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "gcc-c++",
       "evra": "0:16.2.1-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "cockpit",
       "evra": "0:368-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "cockpit-selinux",
       "evra": "0:368-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "cockpit-files",
       "evra": "0:45-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "cockpit-packagekit",
       "evra": "0:368-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "firewall-config",
       "evra": "0:2.4.4-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "nm-connection-editor",
       "evra": "0:1.36.0-7.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "firewalld",
       "evra": "0:2.4.4-1.fc44.noarch",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pam-u2f",
       "evra": "0:1.4.0-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "pamu2fcfg",
       "evra": "0:1.4.0-3.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "checkpolicy",
       "evra": "0:3.11-1.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "policycoreutils",
       "evra": "0:3.11-2.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
       "name": "less",
       "evra": "0:704-4.fc44.x86_64",
-      "group": "core"
+      "group": "desktop-base"
     },
     {
-      "name": "openlogi",
-      "evra": "0:0.8.3-1.x86_64",
-      "group": "optional"
+      "name": "libva-utils",
+      "evra": "0:2.23.0-2.fc44.x86_64",
+      "group": "desktop-base"
     },
     {
-      "name": "solaar",
-      "evra": "0:1.1.20-1.fc44.noarch",
-      "group": "optional"
+      "name": "mesa-va-drivers-freeworld",
+      "evra": "0:26.2.4-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "btop",
+      "evra": "0:1.4.7-1.fc44.x86_64",
+      "group": "desktop-base"
     },
     {
       "name": "proton-vpn-gtk-app",
       "evra": "0:4.18.6-1.fc44.noarch",
-      "group": "optional"
-    },
-    {
-      "name": "brave-browser",
-      "evra": "0:1.97.56-1.x86_64",
-      "group": "optional"
-    },
-    {
-      "name": "code",
-      "evra": "0:1.131.0-1785237908.el8.x86_64",
-      "group": "optional"
-    },
-    {
-      "name": "okular",
-      "evra": "0:26.08.1-1.fc44.x86_64",
-      "group": "optional"
-    },
-    {
-      "name": "ark",
-      "evra": "0:26.08.1-1.fc44.x86_64",
-      "group": "optional"
-    },
-    {
-      "name": "loupe",
-      "evra": "0:50.0-1.fc44.x86_64",
-      "group": "optional"
+      "group": "rede"
     },
     {
       "name": "tailscale",
       "evra": "0:1.104.1-1.x86_64",
-      "group": "optional"
+      "group": "rede"
+    },
+    {
+      "name": "solaar",
+      "evra": "0:1.1.20-1.fc44.noarch",
+      "group": "perifericos"
+    },
+    {
+      "name": "openlogi",
+      "evra": "0:0.8.3-1.x86_64",
+      "group": "perifericos"
+    },
+    {
+      "name": "brave-browser",
+      "evra": "0:1.97.56-1.x86_64",
+      "group": "apps"
+    },
+    {
+      "name": "okular",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "apps"
+    },
+    {
+      "name": "ark",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "apps"
+    },
+    {
+      "name": "loupe",
+      "evra": "0:50.0-1.fc44.x86_64",
+      "group": "apps"
+    },
+    {
+      "name": "code",
+      "evra": "0:1.131.0-1785237908.el8.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "git",
+      "evra": "0:2.56.0-1.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "git-core",
+      "evra": "0:2.56.0-1.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "gh",
+      "evra": "0:2.97.0-2.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "fzf",
+      "evra": "0:0.74.4-1.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "zoxide",
+      "evra": "0:0.9.8-2.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "direnv",
+      "evra": "0:2.37.1-6.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "ripgrep",
+      "evra": "0:15.2.0-1.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "fd-find",
+      "evra": "0:10.4.2-4.fc44.x86_64",
+      "group": "dev"
+    },
+    {
+      "name": "jq",
+      "evra": "0:1.8.1-3.fc44.x86_64",
+      "group": "dev"
     }
   ],
   "build": []

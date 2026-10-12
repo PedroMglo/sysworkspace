@@ -10,16 +10,32 @@ substitui `@HOME@`; não exige o nome `pmglo`.
 ## 1. Pacotes
 
 ```sh
-python3 scripts/packages.py --optional             # plano
-python3 scripts/packages.py --optional --apply     # repos, chaves e DNF
+python3 scripts/packages.py grupos                 # o que cada grupo traz
+python3 scripts/packages.py plan --todos           # plano (ou só alguns: --grupo rede --grupo dev)
+python3 scripts/packages.py apply --todos          # repos, chaves e DNF
+python3 scripts/packages.py verificar --sistema    # cada comando dos atalhos tem o pacote certo
 ```
 
-Instala repositórios (COPR Hyprland/DMS/danklinux/WezTerm, Terra, RPM Fusion Free;
-opcionais Brave, Proton, Tailscale, VS Code) com `gpgcheck=1`, e os pacotes de
-`manifests/packages.json`. `--locked` exige as versões capturadas (falha se já
-não existirem: COPRs nightly mudam depressa). Nada é removido; o DNF mostra a
-transação. A Proton vem do repositório oficial (Terra excluído para `proton-*`).
-OpenLogi 0.8.3 é descarregado do release oficial e verificado por SHA-256.
+`manifests/packages.json` divide os pacotes em grupos; `desktop-base` entra sempre:
+
+| Grupo | Conteúdo | Repositórios próprios |
+|---|---|---|
+| `desktop-base` | Hyprland, DMS/Quickshell, WezTerm, portais, áudio, captura e gravação, VA-API | COPR Hyprland/DMS/danklinux/WezTerm, Terra, RPM Fusion Free |
+| `rede` | Proton VPN, Tailscale | Proton (Terra excluído para `proton-*`), Tailscale |
+| `perifericos` | Solaar, OpenLogi | — (OpenLogi 0.8.3 do release oficial, verificado por SHA-256) |
+| `apps` | Brave, Okular, Ark, Loupe | Brave |
+| `dev` | VS Code, git, gh, fzf, zoxide, direnv, ripgrep, fd, jq | VS Code |
+
+Todos os repositórios usam `gpgcheck=1`. `--locked` exige as versões capturadas
+(falha se já não existirem: COPRs nightly mudam depressa). Nada é removido; o DNF
+mostra a transação. `--optional` continua a funcionar (= `--todos`).
+
+Apps Flatpak (opt-in; só IDs e remotes, nunca dados de `~/.var/app`):
+
+```sh
+python3 scripts/packages.py flatpak plan           # remote Flathub + flatpak install
+python3 scripts/packages.py flatpak apply
+```
 
 ## 2. HOME
 

@@ -16,13 +16,15 @@ na tag `v1-ambiente-antigo`.
 | Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `home/.config/hypr/conf/` |
 | Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `home/.local/bin/perfil`, `conf/perfis.lua` |
 | DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `home/.config/DankMaterialShell/`, `hypr/dms/` |
-| Overview 3D e Alt+Tab | Quickshell `spatial` (clicar, arrastar, roda do rato) | `home/.config/quickshell/spatial/` |
+| Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `home/.config/quickshell/spatial/`, `spatial.json` |
 | Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
 | Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
+| Gravação | `screenrec` (H.264/AV1 por VA-API na iGPU), `Super+Shift+R`, plugin Gravação na barra | `home/.local/bin/screenrec`, `plugins/Gravacao` |
+| Projetos | `projeto`: sessão WezTerm, editor, docs, estado e ações por projeto; `Super+O`, `Ctrl+Space g` | `home/.local/bin/projeto`, `plugins/Projetos` |
 | Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
 | Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |
 | Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `system/root/`, `manifests/system.json` |
-| Pacotes | repositórios, chaves, lista e versões capturadas | `packages/`, `manifests/packages.json` |
+| Pacotes | repositórios, chaves, grupos, comando → pacote, versões capturadas, apps Flatpak | `packages/`, `manifests/packages.json`, `manifests/flatpak.json` |
 | Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |
 | Extras | wallpapers | `assets/` |
 
@@ -34,8 +36,10 @@ Correr como utilizador normal (GNOME ou TTY). Cada passo tem `plan`/pré-visuali
 gh repo clone PedroMglo/fedora-hyprland && cd fedora-hyprland
 python3 scripts/check.py
 
-python3 scripts/packages.py --optional              # rever
-python3 scripts/packages.py --optional --apply      # repos + pacotes
+python3 scripts/packages.py grupos                  # desktop-base, rede, perifericos, apps, dev
+python3 scripts/packages.py plan  --todos           # rever (ou --grupo rede --grupo dev)
+python3 scripts/packages.py apply --todos           # repos + pacotes
+python3 scripts/packages.py flatpak plan            # opcional: apps Flatpak
 
 python3 scripts/manage.py plan  --profile original  # ou --profile portable
 python3 scripts/manage.py apply --profile original  # HOME, com backup

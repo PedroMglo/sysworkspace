@@ -147,6 +147,12 @@
       "capture": true
     },
     {
+      "target": ".config/quickshell/spatial.json",
+      "source": "home/.config/quickshell/spatial.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/quickshell/spatial/Card.qml",
       "source": "home/.config/quickshell/spatial/Card.qml",
       "mode": "0o644",
@@ -173,6 +179,12 @@
     {
       "target": ".config/quickshell/spatial/OverviewWindow.qml",
       "source": "home/.config/quickshell/spatial/OverviewWindow.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/quickshell/spatial/Prefs.qml",
+      "source": "home/.config/quickshell/spatial/Prefs.qml",
       "mode": "0o644",
       "capture": true
     },
@@ -399,6 +411,30 @@
       "capture": true
     },
     {
+      "target": ".config/DankMaterialShell/plugins/Gravacao/GravacaoWidget.qml",
+      "source": "home/.config/DankMaterialShell/plugins/Gravacao/GravacaoWidget.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/Gravacao/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/Gravacao/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/Projetos/ProjetosLauncher.qml",
+      "source": "home/.config/DankMaterialShell/plugins/Projetos/ProjetosLauncher.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/Projetos/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/Projetos/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
       "source": "home/.config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
       "mode": "0o644",
@@ -434,6 +470,12 @@
     {
       "target": ".config/qt6ct/qt6ct.conf",
       "source": "home/.config/qt6ct/qt6ct.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/projetos.example.toml",
+      "source": "home/.config/projetos.example.toml",
       "mode": "0o644",
       "capture": true
     },
@@ -542,6 +584,12 @@
     {
       "target": ".local/bin/screenrec",
       "source": "home/.local/bin/screenrec",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/projeto",
+      "source": "home/.local/bin/projeto",
       "mode": "0o755",
       "capture": true
     },
