@@ -1,0 +1,14 @@
+{
+  "id": "perfis",
+  "name": "Perfis",
+  "description": "Perfil de aparência e energia (comando perfil) e modo dos ecrãs (comando ecras).",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "widget",
+  "capabilities": ["control-center"],
+  "component": "./PerfisWidget.qml",
+  "icon": "tune",
+  "requires_dms": ">=1.6.0",
+  "requires": ["dms"],
+  "permissions": []
+}

@@ -9,7 +9,7 @@
 
 Serviços gráficos são unidades systemd do utilizador presas a
 `graphical-session.target`: `dms`, `dsearch`, `spatial-overview`, `udiskie`,
-`openlogi-agent`, `protonvpn-app`. Drop-ins em `systemd/user/*.service.d`
+`openlogi-agent`, `protonvpn-app`, `perfil-sessao` (oneshot: `perfil arrancar`). Drop-ins em `systemd/user/*.service.d`
 dão timeouts curtos e reinício controlado; `systemd/user.conf.d/10-timeout.conf`
 evita logouts lentos. `hyprpolkitagent` e `swaync` estão mascarados (o DMS
 fornece agente polkit e notificações).
@@ -19,15 +19,60 @@ fornece agente polkit e notificações).
 | Ficheiro | Função |
 | --- | --- |
 | `hyprland.lua` | só `require`s; `conf/` primeiro, `dms/` no fim |
-| `conf/monitors.lua` | portátil + AOC ultrawide, por descrição; perfil portable genérico |
-| `conf/input.lua` | teclado PT/US, touchpad, touch/stylus |
+| `conf/ecras.lua` | só dados: painel interno, monitores conhecidos (por descrição), toque/caneta; portable genérico |
+| `conf/monitors.lua` | dono dos ecrãs: papéis, modos, tampa, hotplug, refresh; API Lua `ecras` |
+| `conf/input.lua` | teclado PT/US, touchpad |
 | `conf/look.lua` | animações, blur, sombras, cantos |
-| `conf/workspaces.lua` | workspaces dinâmicos e persistentes por ecrã (1–5 externo, 6–10 portátil, 11+) |
+| `conf/workspaces.lua` | workspaces dinâmicos e persistentes por papel (1–5 principal, 6–10 secundário, 11+) |
 | `conf/rules.lua` | regras de janelas (flutuantes, Proton, diálogos, PiP) |
-| `conf/binds.lua` | atalhos com descrição (cábula `Super+F1`) |
+| `conf/binds.lua` | atalhos com descrição, por categorias `-- ── Nome ──` (cábula `Super+F1`) |
+| `conf/perfis.lua` | aspeto do perfil ativo (Autonomia: sem blur/sombras, animações curtas) |
 | `dms/*.lua` | gerado pela UI do DMS (cores, gaps, cursor, atalhos, regras) |
 
 Apps são lançadas com `uwsm app --` para ficarem em scopes próprios.
+
+### Ecrãs (`conf/monitors.lua` + `ecras`)
+
+- O Lua é o único dono dos ecrãs: o `monitors.json` do DMS fica vazio e o
+  `builtin_display_profiles` não é usado. O greeter tem configuração própria
+  fixa (`/etc/greetd/dms-hypr.lua`).
+- Papéis: `interno` (eDP) e o melhor `externo` (conhecidos primeiro). Os
+  workspaces 1–5 vão para o externo, 6–10 para o interno; sem externo, tudo no
+  interno. As regras mudam em `ecras.ao_mudar` (após cada aplicação).
+- Modos (`ecras auto|externo|interno|espelho`, `Super+P`): os modos manuais
+  pedem confirmação (notificação de 15 s, reverte sozinho). Tampa fechada com
+  externo = só o externo; ligar/desligar um monitor volta a `auto`. O modo vive
+  em `$XDG_RUNTIME_DIR/hypr/<instância>/ecras` (morre com a sessão); o refresh
+  escolhido (`ecras refresh HZ [MONITOR]`) fica em `~/.local/state/hypr/ecras-refresh`.
+- Só contam conectores das placas em `AQ_DRM_DEVICES`: um HDMI ligado à
+  NVIDIA aparece como indisponível (aviso no `ecras` e no Centro de Controlo).
+- Toque e caneta seguem o painel interno e são desligados quando este se apaga.
+
+### Perfis (`perfil`, `conf/perfis.lua`)
+
+| Perfil | Energia | Aspeto | Extra |
+| --- | --- | --- | --- |
+| Equilibrado | balanced | completo | — |
+| Autonomia | power-saver | sem blur/sombras, animações curtas; vista/Alt+Tab sem captura ao vivo | — |
+| Desempenho | performance | completo | — |
+| Apresentação | balanced | completo | não incomodar + sem bloqueio automático |
+
+- O perfil é o único dono do power-profiles-daemon: `acProfileName` e
+  `batteryProfileName` do DMS estão vazios (sem troca automática AC/bateria).
+- Estado em `~/.local/state/hypr/perfil`; o Hyprland relê-o em cada reload e a
+  vista geral segue-o com um `FileView`. Mudar de aspeto faz `hyprctl reload`.
+- `perfil-sessao.service` reaplica a energia no login e termina uma
+  Apresentação que ficou da sessão anterior (o DMS guarda o DND e a inibição).
+- `Super+Shift+P` alterna Equilibrado ↔ Autonomia. Centro de Controlo →
+  **Perfis** (plugin `plugins/Perfis`): perfis, energia real, modos dos ecrãs,
+  refresh do externo e o aviso do HDMI.
+
+### Cábula (`atalhos`)
+
+`Super+F1` corre `atalhos`, que lê os módulos do `hyprland.lua`, gera
+`~/.config/DankMaterialShell/cheatsheets/hyprland-local.json` (categorias e
+subgrupos dos comentários `-- ── Nome ──` / `-- · Nome`) e abre o modal do DMS.
+`atalhos --verificar` lista atalhos sem descrição, repetidos ou fora de categoria.
 
 ## Quickshell `spatial`
 

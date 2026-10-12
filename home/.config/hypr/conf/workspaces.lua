@@ -1,17 +1,50 @@
 -- Workspaces dinâmicos (como no GNOME): os normais só existem enquanto têm janelas
 -- e desaparecem quando ficam vazios; os criados à mão (ver "Workspaces fixos" abaixo)
 -- ficam até os removeres.
--- Atalhos diretos: 1–5 abrem no monitor externo, 6–10 no portátil; os extra
--- (11, 12, …) nascem no ecrã onde estás. Sem monitor externo, tudo fica no
--- portátil; ao ligar a dock, voltam ao monitor certo.
-local AOC = "desc:AOC AG456UCZD ATYR49A000058"
+-- Atalhos diretos: 1–5 abrem no monitor "externo", 6–10 no "interno" (papéis em
+-- conf/monitors.lua); os extra (11, 12, …) nascem no ecrã onde estás. Com um só ecrã
+-- ativo fica tudo nele; quando o outro volta, os seus workspaces regressam a ele.
+local homes = { a = nil, b = nil }  -- conectores dos ecrãs de 1–5 e de 6–10
+local home_rules = {}
 
-for i = 1, 10 do
-    hl.workspace_rule({
-        workspace = tostring(i),
-        monitor = i <= 5 and AOC or "eDP-1",
-        default = (i == 1 or i == 6),
-    })
+local function compute_homes()
+    local p = ecras.papeis()
+    local ext = p.externo and p.externo.name
+    local int = p.interno and p.interno.name
+    -- Antes de os monitores existirem (arranque), usa o que o sysfs diz.
+    if not ext and not int then int = ecras.interno() end
+    return ext or int, int or ext
+end
+
+local function apply_home_rules()
+    local a, b = compute_homes()
+    if a == homes.a and b == homes.b and #home_rules > 0 then return false end
+    homes.a, homes.b = a, b
+    for _, r in ipairs(home_rules) do r:set_enabled(false) end
+    home_rules = {}
+    for i = 1, 10 do
+        home_rules[i] = hl.workspace_rule({
+            workspace = tostring(i),
+            monitor = (i <= 5 and a or b) or "",
+            default = (i == 1 or i == 6),
+        })
+    end
+    return true
+end
+
+local function restore_workspaces()
+    for _, ws in ipairs(hl.get_workspaces()) do
+        local home = (ws.id >= 1 and ws.id <= 5 and homes.a) or (ws.id >= 6 and ws.id <= 10 and homes.b) or nil
+        if home and ws.monitor and ws.monitor.name ~= home and hl.get_monitor(home) then
+            hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(ws.id), monitor = home }))
+        end
+    end
+end
+
+apply_home_rules()
+ecras.ao_mudar[#ecras.ao_mudar + 1] = function()
+    apply_home_rules()
+    restore_workspaces()
 end
 
 -- Workspaces fixos: os criados no "+" da vista geral (SUPER + Tab) ou com SUPER + T
@@ -21,15 +54,10 @@ end
 local STATE = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr/workspaces-fixos"
 local fixed = {}
 
-local function selector(mon)
-    if mon.name:match("^eDP") then return mon.name end
-    return "desc:" .. mon.description
-end
-
 -- Monitor a que as regras acima prendem o workspace (nil para 11, 12, …).
 local function home(id)
-    if id >= 1 and id <= 5 then return AOC end
-    if id >= 6 and id <= 10 then return "eDP-1" end
+    if id >= 1 and id <= 5 then return homes.a end
+    if id >= 6 and id <= 10 then return homes.b end
 end
 
 local function save()
@@ -68,7 +96,7 @@ spatial = {}
 function spatial.add(name)
     local mon = name and hl.get_monitor(name) or hl.get_active_monitor()
     if not mon then return 0 end
-    local sel = selector(mon)
+    local sel = ecras.seletor(mon)
     local used, top = {}, 0
     for _, w in ipairs(hl.get_workspaces()) do
         if w.id > 0 then used[w.id] = true end
@@ -76,7 +104,7 @@ function spatial.add(name)
     for _, id in ipairs(ids_on(mon.name)) do top = math.max(top, id) end
     for id in pairs(fixed) do used[id] = true end
     local id = top + 1
-    while used[id] or (home(id) and home(id) ~= sel) do id = id + 1 end
+    while used[id] or (home(id) and home(id) ~= mon.name) do id = id + 1 end
     pin(id, sel)
     save()
     return id

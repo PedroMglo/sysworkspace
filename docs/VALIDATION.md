@@ -6,7 +6,15 @@ Automático (`check.py` + `unittest`, também no CI):
 - Todos os ficheiros dos manifestos existem; hashes dos assets em `manifests/assets.json`.
 - Instalação completa num HOME temporário, idempotente, com rollback de conteúdo,
   permissões e links; recusa de symlinks em ancestrais e de backups corrompidos.
-- Perfil portable sem o AOC, sem modo fixo do painel e sem números de série.
+- Perfil portable sem o AOC, sem modo fixo do painel, sem toque/caneta e sem números de série.
+- `atalhos` (`tests/test_atalhos.py`): categorias e subgrupos, binds em várias
+  linhas, atalhos sem descrição, repetidos ou fora de categoria; a config real
+  passa `--verificar` sem problemas.
+- `ecras` (`tests/test_ecras.py`, Hyprland simulado): estado, modos com
+  confirmação, reversão sem resposta ou com timeout, refresh e aviso de HDMI.
+- `perfil` (`tests/test_perfil.py`, energia/DMS/Hyprland simulados): energia de
+  cada perfil, reload só quando o aspeto muda, DND e inibição na Apresentação,
+  `arrancar` termina a Apresentação e desiste se o DMS não responder.
 - `system.py`: fontes presentes, modos válidos, `@USER@` substituído, cópia de
   segurança antes de cada `install`, grupo `yubikey` nunca aplicado por defeito.
 - `rede` (`tests/test_rede.py`, sistema simulado): comandos ausentes, sem

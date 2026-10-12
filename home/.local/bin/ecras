@@ -1,0 +1,142 @@
+#!/usr/bin/python3 -sP
+"""ecras — modos de ecrã e refresh, com reversão automática (conf/monitors.lua).
+
+  ecras                       estado
+  ecras --json                estado em JSON (para o plugin Perfis)
+  ecras auto|externo|interno|espelho
+                              muda o modo; fora do auto pede confirmação e reverte em 15 s
+  ecras refresh HZ [MONITOR]  refresh do monitor externo (ou do indicado); 0 = valor base
+  --sem-confirmar             não pede confirmação (scripts)
+"""
+import json
+import re
+import subprocess
+import sys
+import time
+
+MODOS = {
+    "auto": "Portátil e externos (com a tampa fechada, só os externos)",
+    "externo": "Só os monitores externos",
+    "interno": "Só o ecrã do portátil",
+    "espelho": "Externos a mostrar o ecrã do portátil",
+}
+SEGUNDOS = 15
+
+
+def lua(code):
+    out = subprocess.run(["hyprctl", "repl", code], capture_output=True, text=True, timeout=10)
+    text = out.stdout.strip()
+    if out.returncode != 0 or text.startswith("error"):
+        raise RuntimeError(text or out.stderr.strip() or "hyprctl falhou")
+    return text
+
+
+def estado():
+    return json.loads(lua("return ecras.estado()"))
+
+
+def call(fn, *args):
+    quoted = ", ".join(json.dumps(a) if isinstance(a, str) else str(a) for a in args)
+    result = lua(f"return ecras.{fn}({quoted})")
+    if result != "ok":
+        raise RuntimeError(result)
+
+
+def notify(body, urgency="normal"):
+    subprocess.run(["notify-send", "-a", "Ecrãs", "-i", "video-display", "-u", urgency, "-t", "4000",
+                    "Ecrãs", body], check=False)
+
+
+def confirmar(texto):
+    """Notificação com Manter/Reverter. Devolve True só se o utilizador escolher Manter a tempo."""
+    proc = subprocess.Popen(
+        ["notify-send", "-p", "--wait", "-a", "Ecrãs", "-i", "video-display", "-u", "critical",
+         "-t", str(SEGUNDOS * 1000), "-A", "manter=Manter", "-A", "reverter=Reverter",
+         "Manter esta configuração?", f"{texto}\nReverte sozinho em {SEGUNDOS} s."],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    nid = None
+    try:
+        out, _ = proc.communicate(timeout=SEGUNDOS + 1)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        out, _ = proc.communicate()
+        lines = out.split()
+        nid = lines[0] if lines and lines[0].isdigit() else None
+        if nid:
+            subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
+                            "--object-path", "/org/freedesktop/Notifications",
+                            "--method", "org.freedesktop.Notifications.CloseNotification", nid],
+                           capture_output=True, check=False)
+        return False
+    return "manter" in out.split()
+
+
+def aplicar(descricao, fazer, desfazer, confirmar_):
+    fazer()
+    if not confirmar_:
+        return 0
+    time.sleep(1.5)
+    if confirmar(descricao):
+        return 0
+    desfazer()
+    notify("Configuração anterior reposta.")
+    print("revertido")
+    return 3
+
+
+def mostrar(e):
+    print(f"Modo: {e['modo']}" + (f" (efetivo: {e['efetivo']})" if e["efetivo"] != e["modo"] else ""))
+    print(f"Tampa: {e['tampa']} · painel interno: {'ligado' if e['painel'] else 'desligado'}")
+    for m in e["monitores"]:
+        rates = ", ".join(str(r) for r in m["refresh_disponiveis"])
+        extra = " (escolhido)" if m["refresh_escolhido"] else ""
+        print(f"  {m['papel']:<8} {m['nome']:<8} {m['rotulo']}: {m['modo']}{extra}")
+        if len(m["refresh_disponiveis"]) > 1:
+            print(f"           refresh disponível: {rates} Hz")
+    for x in e["indisponiveis"]:
+        print(f"  ! {x} está ligado mas a placa não foi aberta nesta sessão: termina a sessão e volta a entrar.")
+
+
+def externo(e, nome=None):
+    for m in e["monitores"]:
+        if (nome and m["nome"] == nome) or (not nome and m["papel"] == "externo"):
+            return m
+    return None
+
+
+def main(argv):
+    confirma = "--sem-confirmar" not in argv
+    args = [a for a in argv if not a.startswith("--")]
+    try:
+        e = estado()
+        if not args:
+            if "--json" in argv:
+                print(json.dumps(e, ensure_ascii=False))
+            else:
+                mostrar(e)
+            return 0
+        if args[0] in MODOS:
+            novo, antigo = args[0], e["modo"]
+            if novo == antigo:
+                return 0
+            return aplicar(MODOS[novo], lambda: call("modo", novo), lambda: call("modo", antigo),
+                           confirma and novo != "auto")
+        if args[0] == "refresh" and len(args) >= 2 and re.fullmatch(r"\d+(\.\d+)?", args[1]):
+            m = externo(e, args[2] if len(args) > 2 else None)
+            if not m:
+                print("Sem monitor externo ativo.", file=sys.stderr)
+                return 2
+            antigo = m["refresh"] if m["refresh_escolhido"] else 0
+            valor = float(args[1])
+            texto = f"{m['rotulo']} a {args[1]} Hz" if valor else f"{m['rotulo']} no refresh base"
+            return aplicar(texto, lambda: call("refresh", m["nome"], valor),
+                           lambda: call("refresh", m["nome"], antigo), confirma)
+    except (RuntimeError, OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as err:
+        print(f"ecras: {err}", file=sys.stderr)
+        return 1
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

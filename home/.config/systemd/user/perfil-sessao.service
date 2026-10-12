@@ -1,0 +1,14 @@
+[Unit]
+Description=Perfil (~/.local/bin/perfil): energia e fim da Apresentação no início da sessão
+PartOf=graphical-session.target
+After=graphical-session.target dms.service power-profiles-daemon.service
+Requisite=graphical-session.target
+ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/perfil arrancar
+TimeoutStartSec=60
+
+[Install]
+WantedBy=graphical-session.target

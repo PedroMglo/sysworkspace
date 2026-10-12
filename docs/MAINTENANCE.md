@@ -48,6 +48,14 @@ Hyprland; até lá a sessão funciona sem barras (o `.so` antigo é apagado, nã
 Depois de atualizar Hyprland/DMS/Quickshell validar: `desktop-doctor` (indica
 se é preciso reiniciar a sessão e se os plugins carregaram),
 overview (`Super+Tab`), Alt+Tab, barras de título/minimizar, workspaces dinâmicos, greeter, bloqueio, VPN e `rede`.
+Ecrãs: `ecras` (estado), `Super+P`, tampa e `ecras refresh`. Perfis: `perfil`,
+`Super+Shift+P` e Centro de Controlo → Perfis. Atalhos: `atalhos --verificar`
+depois de mexer em `conf/*.lua` (a cábula é gerada, não versionada).
+
+Monitor novo fixo: acrescentar a `conhecidos` em `conf/ecras.lua` (descrição de
+`hyprctl monitors`, modo, posição, escala). A cábula muda sozinha com o
+`binds.lua`; um atalho novo precisa de `description` e de ficar sob um
+cabeçalho `-- ── Categoria ──`.
 Depois de atualizar o Quickshell ou o Hyprland, `scripts/bench-spatial.py --abrir 30`
 confirma que a vista não voltou a recriar previews nem a repetir capturas
 (ver `docs/VALIDATION.md`).
