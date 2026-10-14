@@ -2,3 +2,5 @@
 # Do not modify this file manually, use dnf5 config-manager instead.
 [terra]
 excludepkgs=proton-vpn-*,python3-proton-*
+[cuda-fedora44-x86_64]
+excludepkgs=nvidia-driver*,cuda-drivers*,nvidia-modprobe,nvidia-persistenced,nvidia-settings,nvidia-libXNVCtrl*,nvidia-xconfig,nvidia-open,nvidia-imex,nvidia-kmod-common,libnvidia-fbc,kmod-nvidia-*-dkms,nvidia-fs*,nvidia-gds*,xorg-x11-nvidia*

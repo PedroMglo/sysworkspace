@@ -4,7 +4,12 @@
 
 Fedora **44 x86_64** instalado (Workstation/GNOME serve de base), rede, utilizador
 com sudo, Git e `gh` autenticado. Drivers NVIDIA (RPM Fusion/akmod) instalam-se à
-parte. O instalador do HOME só escreve os destinos de `manifests/files.json` e
+parte. Se o repo CUDA da NVIDIA estiver ativo, o grupo `network` exclui dele os
+pacotes do driver (lista do [RPM Fusion](https://rpmfusion.org/Howto/CUDA)) para não
+colidirem com o `xorg-x11-drv-nvidia`; se o driver já veio do repo CUDA, reinstalar
+`nvidia-settings nvidia-persistenced nvidia-modprobe` e remover `nvidia-driver-common`
+e `nvidia-libXNVCtrl` numa só transação (`dnf do --action=reinstall … --action=remove …`)
+e confirmar `systemctl is-enabled nvidia-powerd`. O instalador do HOME só escreve os destinos de `manifests/files.json` e
 substitui `@HOME@`; não exige o nome `pmglo`.
 
 ## 1. Pacotes
