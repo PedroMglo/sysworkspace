@@ -73,6 +73,50 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), installed)
         self.assertTrue((self.home / '.local/bin/rede').exists())
 
+    def test_selected_ini_keys_preserve_kde_state_and_rollback(self):
+        target = self.home / '.config/kdeglobals'
+        target.parent.mkdir(parents=True)
+        original = ('[General]\nTerminalApplication=konsole\nfixed=Mono,10\n\n'
+                    '[Colors:View]\nBackgroundNormal=1,2,3\n\n[KFileDialog Settings]\nShow hidden files=true\n')
+        target.write_text(original)
+        target.chmod(0o600)
+        backup = manage.apply(self.home, 'original')
+        merged = target.read_text()
+        entries = manage.ini_entries(merged)
+        self.assertEqual(entries[('General', 'TerminalApplication')], 'abrir-terminal')
+        self.assertEqual(entries[('General', 'fixed')], 'Mono,10')
+        self.assertEqual(entries[('Colors:View', 'BackgroundNormal')], '1,2,3')
+        self.assertEqual(entries[('KFileDialog Settings', 'Show hidden files')], 'true')
+        self.assertEqual(entries[('UiSettings', 'ColorScheme')], 'DankMatugen')
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        self.assertIsNone(manage.apply(self.home, 'original'))
+        manage.rollback(self.home, backup)
+        self.assertEqual(target.read_text(), original)
+
+    def test_ini_rewritten_by_the_application_is_not_a_change(self):
+        target = self.home / '.config/dolphinrc'
+        manage.apply(self.home, 'original')
+        # O Dolphin grava outra ordem, junta estado de janela e apaga comentários.
+        entries = manage.ini_entries(target.read_text())
+        groups = {}
+        for (group, key), value in sorted(entries.items(), reverse=True):
+            groups.setdefault(group, []).append(f'{key}={value}')
+        groups.setdefault('MainWindow', []).append('State=AAAA')
+        target.write_text('\n\n'.join(f'[{g}]\n' + '\n'.join(lines) for g, lines in groups.items()) + '\n')
+        self.assertNotIn('.config/dolphinrc', [item[0] for item in manage.plan(self.home, 'original')])
+
+    def test_ini_merge_places_keys_inside_their_group(self):
+        current = '[A]\nx=1\n\n[B]\ny=2\ny=3\n'
+        merged = manage.ini_merge(current, '# comentário\n[A]\nz=9\n[B]\ny=5\n[C]\nw=0\n')
+        self.assertEqual(merged, '[A]\nx=1\nz=9\n\n[B]\ny=5\n\n[C]\nw=0\n')
+        with self.assertRaisesRegex(ValueError, 'outside a group'):
+            manage.ini_entries('solta=1\n')
+
+    def test_ini_capture_keeps_comments_and_drops_keys_reset_to_default(self):
+        settings = '# Só estas chaves.\n[General]\nA=1\nB=2\n'
+        live = '[Window]\nW=9\n\n[General]\nA=7\n'
+        self.assertEqual(manage.ini_capture(live, settings), '# Só estas chaves.\n[General]\nA=7\n')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -18,7 +18,8 @@ Os commits são assinados com a chave SSH da YubiKey (toque + frase-passe).
 ## Ficheiros novos
 
 - HOME: acrescentar a `manifests/files.json` (`target`, `source`, `mode`, `capture`; `json_keys`
-  para ficheiros de estado). Nunca copiar `~/.config` recursivamente.
+  para ficheiros de estado JSON, `ini_keys` para rc do KDE/INI que a app reescreve: o repositório
+  guarda só as chaves geridas, o resto do ficheiro fica). Nunca copiar `~/.config` recursivamente.
 - Sistema: acrescentar a `manifests/system.json` (`path`, `mode`, `group`),
   criar o ficheiro em `system/root/` e correr `system.py capture --write`.
   Ficheiros que pertencem a pacotes sem alterações não entram.

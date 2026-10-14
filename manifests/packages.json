@@ -1,10 +1,10 @@
 {
   "fedora": 44,
   "architecture": "x86_64",
-  "captured": "2026-10-13",
+  "captured": "2026-10-14",
   "grupos": {
     "desktop-base": {
-      "descricao": "Hyprland, DMS, Quickshell, portais, áudio, temas, terminal e ferramentas dos atalhos",
+      "descricao": "Hyprland, DMS, Quickshell, portais, áudio, temas, terminal, ficheiros (Dolphin, Yazi) e ferramentas dos atalhos",
       "omissao": true,
       "pacotes": [
         "hyprland",
@@ -71,7 +71,25 @@
         "wezterm",
         "wezterm-common",
         "zsh",
-        "nautilus",
+        "dolphin",
+        "dolphin-plugins",
+        "kio-extras",
+        "kio-admin",
+        "ffmpegthumbs",
+        "kdegraphics-thumbnailers",
+        "kf6-kimageformats",
+        "qt6-qtimageformats",
+        "konsole",
+        "xdg-desktop-portal-kde",
+        "kdialog",
+        "ImageMagick",
+        "ImageMagick-heic",
+        "poppler-utils",
+        "ghostscript",
+        "perl-Image-ExifTool",
+        "file",
+        "7zip",
+        "ffmpegthumbnailer",
         "gnome-control-center",
         "gnome-calculator",
         "yazi",
@@ -185,21 +203,33 @@
     "bash": "bash",
     "brave-browser": "brave-browser",
     "btop": "btop",
+    "code": "code",
     "direnv": "direnv",
     "dms": "dms-cli",
+    "dolphin": "dolphin",
+    "exiftool": "perl-Image-ExifTool",
+    "ffmpeg": "ffmpeg",
+    "file": "file",
     "fzf": "fzf",
     "gdbus": "glib2",
     "git": "git-core",
     "gnome-calculator": "gnome-calculator",
+    "gs": "ghostscript",
     "hyprctl": "hyprland",
     "ip": "iproute",
     "journalctl": "systemd",
+    "jq": "jq",
+    "kdialog": "kdialog",
     "less": "less",
-    "nautilus": "nautilus",
+    "magick": "ImageMagick",
     "nm-connection-editor": "nm-connection-editor",
     "notify-send": "libnotify",
     "openlogi-agent": "openlogi",
     "pactl": "pulseaudio-utils",
+    "pdfseparate": "poppler-utils",
+    "pdftoppm": "poppler-utils",
+    "pdftotext": "poppler-utils",
+    "pdfunite": "poppler-utils",
     "quickshell": "quickshell",
     "sh": "bash",
     "slurp": "slurp",
@@ -212,6 +242,8 @@
     "vainfo": "libva-utils",
     "wezterm": "wezterm-common",
     "wf-recorder": "wf-recorder",
+    "wl-copy": "wl-clipboard",
+    "xdg-mime": "xdg-utils",
     "xdg-open": "xdg-utils",
     "xdg-user-dir": "xdg-user-dirs",
     "yazi": "yazi",
@@ -540,8 +572,98 @@
       "group": "desktop-base"
     },
     {
-      "name": "nautilus",
-      "evra": "0:50.3.1-1.fc44.x86_64",
+      "name": "dolphin",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "dolphin-plugins",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "kio-extras",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "kio-admin",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "ffmpegthumbs",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "kdegraphics-thumbnailers",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "kf6-kimageformats",
+      "evra": "0:6.31.0-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "qt6-qtimageformats",
+      "evra": "0:6.11.2-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "konsole",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "xdg-desktop-portal-kde",
+      "evra": "0:6.7.5-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "kdialog",
+      "evra": "0:26.08.1-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "ImageMagick",
+      "evra": "1:7.1.2.32-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "ImageMagick-heic",
+      "evra": "1:7.1.2.32-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "poppler-utils",
+      "evra": "0:26.01.0-3.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "ghostscript",
+      "evra": "0:10.06.0-2.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "perl-Image-ExifTool",
+      "evra": "0:13.50-1.fc44.noarch",
+      "group": "desktop-base"
+    },
+    {
+      "name": "file",
+      "evra": "0:5.46-10.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "7zip",
+      "evra": "0:26.04-1.fc44.x86_64",
+      "group": "desktop-base"
+    },
+    {
+      "name": "ffmpegthumbnailer",
+      "evra": "0:2.3.0-2.fc44.x86_64",
       "group": "desktop-base"
     },
     {

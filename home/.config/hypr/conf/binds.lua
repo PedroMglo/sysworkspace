@@ -143,7 +143,7 @@ end
 
 -- ── Aplicações e pesquisa ────────────────────────────────────────────────────
 hl.bind("SUPER + Return", app("wezterm start --always-new-process"), { description = "Terminal" })
-hl.bind("SUPER + E", app("nautilus --new-window"), { description = "Ficheiros" })
+hl.bind("SUPER + E", app("dolphin --new-window"), { description = "Ficheiros (Dolphin)" })
 hl.bind("SUPER + SHIFT + E", app("wezterm start --always-new-process -- yazi"), { description = "Ficheiros no terminal (yazi)" })
 hl.bind("SUPER + B", app("brave-browser"), { description = "Navegador" })
 hl.bind("XF86Calculator", app("gnome-calculator"), { description = "Calculadora" })

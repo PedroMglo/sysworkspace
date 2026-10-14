@@ -7,7 +7,7 @@ ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/udiskie --automount --smart-tray --no-notify --file-manager nautilus
+ExecStart=/usr/bin/udiskie --automount --smart-tray --no-notify --file-manager dolphin
 Restart=on-failure
 RestartSec=3
 

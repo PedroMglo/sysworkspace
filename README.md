@@ -20,6 +20,7 @@ na tag `v1-ambiente-antigo`.
 | Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
 | Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
 | Gravação | `screenrec` (H.264/AV1 por VA-API na iGPU), `Super+Shift+R`, plugin Gravação na barra | `home/.local/bin/screenrec`, `plugins/Gravacao` |
+| Ficheiros | Dolphin (cores do DMS, ações no botão direito, pesquisa com ripgrep, terminal F4), diálogo de ficheiros KDE para todas as apps, Yazi no terminal com as mesmas ações (`ficheiros`), `Super+E` | `home/.local/bin/ficheiros`, `.local/share/kio/servicemenus/`, `.config/yazi/` |
 | Projetos | `projeto`: sessão WezTerm, editor, docs, estado e ações por projeto; `Super+O`, `Ctrl+Space g` | `home/.local/bin/projeto`, `plugins/Projetos` |
 | Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
 | Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |

@@ -20,7 +20,7 @@ python3 scripts/packages.py verificar --sistema    # cada comando dos atalhos te
 
 | Grupo | Conteúdo | Repositórios próprios |
 |---|---|---|
-| `desktop-base` | Hyprland, DMS/Quickshell, WezTerm, portais, áudio, captura e gravação, VA-API | COPR Hyprland/DMS/danklinux/WezTerm, Terra, RPM Fusion Free |
+| `desktop-base` | Hyprland, DMS/Quickshell, WezTerm, portais, áudio, captura e gravação, VA-API, Dolphin/Yazi e as ferramentas das ações (ImageMagick, poppler, ghostscript, exiftool) | COPR Hyprland/DMS/danklinux/WezTerm, Terra, RPM Fusion Free |
 | `rede` | Proton VPN, Tailscale | Proton (Terra excluído para `proton-*`), Tailscale |
 | `perifericos` | Solaar, OpenLogi | — (OpenLogi 0.8.3 do release oficial, verificado por SHA-256) |
 | `apps` | Brave, Okular, Ark, Loupe | Brave |
@@ -52,8 +52,9 @@ Antes da primeira escrita os originais vão para
 `~/.local/state/hyprland-setup/backups/repo-*/` (`transaction.json` regista tudo).
 Do `session.json` do DMS só se gerem wallpaper, modo claro/escuro e luz noturna.
 São criados os links systemd (sem `--now`). `post-install.sh` compila os plugins Hyprland (hypr-desktop + hyprbars, precisa de rede),
-copia os wallpapers para `~/Pictures/Wallpapers` sem sobrescrever e cria
-`~/Documents/Rede`.
+copia os wallpapers para `~/Pictures/Wallpapers` sem sobrescrever, cria
+`~/Documents/Rede` e corre `ficheiros preparar` (vista Detalhes do Dolphin e
+locais Projetos/Xiaomi Cloud; os locais só entram depois de o Dolphin abrir uma vez).
 
 ## 3. Sistema
 
@@ -73,7 +74,7 @@ Troca o GDM pelo greetd: o próximo arranque abre o greeter DMS.
 4. **Tailscale**: `sudo tailscale up`; confirmar `rede` → secção Tailscale.
 5. **Cockpit**: `http://localhost:9090` (utilizador Linux, chave ou palavra-passe).
 6. **Periféricos**: emparelhar Bluetooth; OpenLogi/Solaar leem a configuração restaurada.
-7. Verificar com `rede`, `hyprctl configerrors` e `systemctl --user --failed`.
+7. Verificar com `rede`, `hyprctl configerrors`, `systemctl --user --failed` e `ficheiros verificar`.
 
 ## Rollback
 

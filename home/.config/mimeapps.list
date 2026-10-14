@@ -1,0 +1,6 @@
+# Só estas chaves são geridas (manage.py ini_keys); o resto são escolhas do utilizador.
+[Default Applications]
+inode/directory=org.kde.dolphin.desktop
+
+[Added Associations]
+inode/directory=org.kde.dolphin.desktop;

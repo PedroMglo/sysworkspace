@@ -1,0 +1,20 @@
+# Só estas chaves são geridas (manage.py ini_keys); janelas, separadores e
+# painéis são estado do Dolphin. Valores iguais ao padrão não entram: o
+# Dolphin apaga-os ao gravar. Vista por omissão: ver "ficheiros preparar".
+[General]
+BrowseThroughArchives=true
+DynamicView=true
+GlobalViewProps=false
+ShowFullPathInTitlebar=true
+
+[ContentDisplay]
+DirectorySizeMode=ContentSize
+
+[ContextMenu]
+ShowCopyMoveMenu=true
+
+[PreviewSettings]
+Plugins=audiothumbnail,comicbookthumbnail,directorythumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,ffmpegthumbs,gsthumbnail,imagethumbnail,jpegthumbnail,kraorathumbnail,mobithumbnail,opendocumentthumbnail,rawthumbnail,svgthumbnail,textthumbnail
+
+[VersionControl]
+enabledPlugins=Git

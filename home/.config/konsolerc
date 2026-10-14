@@ -1,0 +1,4 @@
+# Só estas chaves são geridas (manage.py ini_keys). O painel de terminal do
+# Dolphin (F4) usa o perfil por omissão do Konsole.
+[Desktop Entry]
+DefaultProfile=Dank.profile

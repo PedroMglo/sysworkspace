@@ -1,0 +1,538 @@
+#!/usr/bin/python3
+"""ficheiros — ações do menu de contexto do Dolphin e preparação do gestor de ficheiros.
+
+  ficheiros acao ACAO FICHEIRO...   corre uma ação (chamada pelos menus do Dolphin)
+  ficheiros acoes                   lista as ações e as ferramentas que usam
+  ficheiros escolher FICHEIRO...    escolhe com o fzf uma ação válida para estes ficheiros (Yazi: F)
+  ficheiros preparar                vista Detalhes por omissão e locais (Projetos, Xiaomi Cloud)
+  ficheiros verificar               gestor por omissão, diálogo de ficheiros, terminal, menus
+
+As ações nunca substituem ficheiros: o resultado fica ao lado do original com
+um nome livre ("foto (2).png"). Exceção explícita: JSON → "Validar e formatar" reescreve
+o próprio ficheiro, só se for JSON válido. Progresso e resultados chegam por
+notificação; perguntas e erros longos por kdialog.
+"""
+import argparse
+import configparser
+import hashlib
+import json
+import mimetypes
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import uuid
+from xml.sax.saxutils import escape
+
+HOME = Path.home()
+APP = 'Ficheiros'
+SELF = Path(__file__).resolve()
+MENUS = HOME / '.local/share/kio/servicemenus'
+VISTA_GLOBAL = HOME / '.local/share/dolphin/view_properties/global'
+VISTA_ATTR = 'user.kde.fm.viewproperties#1'
+VISTA_DETALHES = ('[Dolphin]\nVersion=4\nViewMode=1\n'
+                  'VisibleRoles=Details_text,Details_size,Details_modificationtime,CustomizedDetails\n')
+LOCAIS = HOME / '.local/share/user-places.xbel'
+LOCAIS_EXTRA = [  # (url, título, ícone)
+    ('file://' + str(HOME / '_projects'), 'Projetos', 'folder-development'),
+    ('sftp://storage-cloud/srv/cloud', 'Xiaomi Cloud', 'folder-cloud'),
+]
+
+
+class Falha(Exception):
+    pass
+
+
+# --- utilitários -------------------------------------------------------------
+
+def run(cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, '', f'{cmd[0]}: não instalado')
+
+
+def notificar(titulo, corpo='', icone='system-file-manager', urgencia='normal', substituir=None):
+    cmd = ['notify-send', '-p', '-a', APP, '-i', icone, '-u', urgencia]
+    if substituir:
+        cmd += ['-r', str(substituir)]
+    r = run(cmd + [titulo, corpo])
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def perguntar(texto, valor=''):
+    r = run(['kdialog', '--title', APP, '--inputbox', texto, valor])
+    if r.returncode != 0:
+        raise Falha('cancelado')
+    return r.stdout.strip()
+
+
+def mostrar(titulo, texto):
+    run(['kdialog', '--title', f'{APP} — {titulo}', '--msgbox', texto])
+
+
+def chave_natural(path):
+    natural = [int(p) if p.isdigit() else p.casefold() for p in re.split(r'(\d+)', path.stem)]
+    return natural, path.suffix.casefold()
+
+
+def livre(pasta, nome, ext=''):
+    """Primeiro caminho inexistente: "nome.ext", "nome (2).ext", ..."""
+    alvo = pasta / f'{nome}{ext}'
+    n = 2
+    while alvo.exists() or alvo.is_symlink():
+        alvo = pasta / f'{nome} ({n}){ext}'
+        n += 1
+    return alvo
+
+
+def produzir(alvo, comando):
+    """Gera para um temporário escondido e só no fim dá o nome final (nada fica a meio)."""
+    temp = alvo.with_name(f'.{alvo.stem}.parcial-{uuid.uuid4().hex[:8]}{alvo.suffix}')
+    try:
+        r = run(comando(temp))
+        if r.returncode != 0 or not temp.exists():
+            raise Falha(erro(r))
+        final = livre(alvo.parent, alvo.stem, alvo.suffix) if alvo.exists() else alvo
+        os.rename(temp, final)
+        return final
+    finally:
+        if temp.exists():
+            temp.unlink()
+
+
+def produzir_pasta(alvo, comando):
+    alvo.mkdir()
+    r = run(comando(alvo))
+    if r.returncode != 0 or not any(alvo.iterdir()):
+        shutil.rmtree(alvo, ignore_errors=True)
+        raise Falha(erro(r))
+    return alvo
+
+
+def erro(r):
+    linhas = [x for x in (r.stderr or r.stdout or '').strip().splitlines() if x.strip()]
+    return '\n'.join(linhas[-4:]) or f'código {r.returncode}'
+
+
+def tamanho(n):
+    for unidade in ('B', 'KB', 'MB', 'GB'):
+        if n < 1024 or unidade == 'GB':
+            return f'{n:.0f} {unidade}' if unidade == 'B' else f'{n:.1f} {unidade}'
+        n /= 1024
+
+
+def ffmpeg(*args):
+    return ['nice', '-n', '10', 'ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-y', *args]
+
+
+# --- ações -------------------------------------------------------------------
+# Cada ação recebe a lista de caminhos e devolve (resumo, [resultados]).
+
+def por_ficheiro(sufixo, ext, comando, mesmo_formato=()):
+    """Um resultado por ficheiro; quem já está no formato de destino é saltado."""
+    def acao(paths):
+        alvos = [p for p in paths if p.suffix.casefold() not in mesmo_formato]
+        if not alvos:
+            return f'Já estava(m) em {ext.lstrip(".").upper()} (nada criado)', []
+        feitos = [produzir(livre(p.parent, p.stem + sufixo, ext or p.suffix), lambda t, p=p: comando(p, t))
+                  for p in alvos]
+        saltados = len(paths) - len(alvos)
+        return f'{len(feitos)} criado(s)' + (f', {saltados} já no formato' if saltados else ''), feitos
+    return acao
+
+
+def magick(*opcoes):
+    return lambda src, out: ['magick', f'{src}[0]', '-auto-orient', *opcoes, str(out)]
+
+
+def img_redimensionar(paths):
+    lado = perguntar('Lado maior em píxeis (só reduz, mantém a proporção):', '1920')
+    if not lado.isdigit() or not 16 <= int(lado) <= 20000:
+        raise Falha(f'Tamanho inválido: {lado}')
+    return por_ficheiro(f' ({lado}px)', None, magick('-resize', f'{lado}x{lado}>'))(paths)
+
+
+def img_pdf(paths):
+    paths = sorted(paths, key=chave_natural)
+    nome = paths[0].stem if len(paths) == 1 else f'{paths[0].stem} (+{len(paths) - 1})'
+    alvo = livre(paths[0].parent, nome, '.pdf')
+    feito = produzir(alvo, lambda t: ['magick', *map(str, paths), '-auto-orient', '-quality', '92', str(t)])
+    return f'{len(paths)} imagem(ns) num PDF', [feito]
+
+
+def img_copiar(paths):
+    tipo = mimetypes.guess_type(paths[0].name)[0] or 'image/png'
+    with paths[0].open('rb') as entrada:
+        r = subprocess.run(['wl-copy', '--type', tipo], stdin=entrada, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Falha(erro(r))
+    return 'Imagem copiada para a área de transferência', []
+
+
+def img_fundo(paths):
+    r = run(['dms', 'ipc', 'call', 'wallpaper', 'set', str(paths[0])])
+    if r.returncode != 0:
+        raise Falha(erro(r))
+    return 'Papel de parede alterado', [paths[0]]
+
+
+def pdf_comprimir(paths):
+    feitos, poupado = [], 0
+    for p in paths:
+        alvo = livre(p.parent, p.stem + ' (comprimido)', '.pdf')
+        feito = produzir(alvo, lambda t, p=p: [
+            'nice', '-n', '10', 'gs', '-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=pdfwrite',
+            '-dCompatibilityLevel=1.7', '-dPDFSETTINGS=/ebook', '-dDetectDuplicateImages=true',
+            f'-sOutputFile={t}', str(p)])
+        if feito.stat().st_size >= p.stat().st_size:
+            feito.unlink()
+            continue
+        poupado += p.stat().st_size - feito.stat().st_size
+        feitos.append(feito)
+    if not feitos:
+        return 'Já estavam otimizados (nada criado)', []
+    return f'{len(feitos)} comprimido(s), menos {tamanho(poupado)}', feitos
+
+
+def pdf_juntar(paths):
+    if len(paths) < 2:
+        raise Falha('Seleciona pelo menos dois PDFs (a ordem é a dos nomes).')
+    paths = sorted(paths, key=chave_natural)
+    alvo = livre(paths[0].parent, f'{paths[0].stem} (+{len(paths) - 1})', '.pdf')
+    return f'{len(paths)} PDFs juntos', [produzir(alvo, lambda t: ['pdfunite', *map(str, paths), str(t)])]
+
+
+def pdf_separar(paths):
+    feitos = [produzir_pasta(livre(p.parent, p.stem + ' (páginas)'),
+                             lambda d, p=p: ['pdfseparate', str(p), str(d / f'{p.stem}-%03d.pdf')]) for p in paths]
+    return 'Uma página por ficheiro', feitos
+
+
+def pdf_imagens(paths):
+    feitos = [produzir_pasta(livre(p.parent, p.stem + ' (imagens)'),
+                             lambda d, p=p: ['pdftoppm', '-r', '150', '-png', str(p), str(d / p.stem)]) for p in paths]
+    return 'Páginas em PNG (150 ppp)', feitos
+
+
+VIDEO_1080 = "scale='if(gte(iw,ih),min(1920,iw),-2)':'if(gte(iw,ih),-2,min(1920,ih))'"
+
+
+def video_gif(paths):
+    filtro = 'fps=12,scale=640:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer'
+    return por_ficheiro('', '.gif', lambda s, t: ffmpeg('-i', str(s), '-vf', filtro, '-loop', '0', str(t)))(paths)
+
+
+def checksum(paths):
+    linhas = []
+    for p in paths:
+        h = hashlib.sha256()
+        with p.open('rb') as f:
+            for bloco in iter(lambda: f.read(1 << 20), b''):
+                h.update(bloco)
+        linhas.append(f'{h.hexdigest()}  {p.name}')
+    texto = '\n'.join(linhas)
+    subprocess.run(['wl-copy'], input=texto, text=True, capture_output=True)
+    mostrar('SHA-256 (copiado)', texto)
+    return 'SHA-256 copiado para a área de transferência', []
+
+
+def json_formatar(paths):
+    feitos = []
+    for p in paths:
+        r = run(['jq', '--indent', '2', '.', str(p)])
+        if r.returncode != 0:
+            raise Falha(f'{p.name}: JSON inválido\n{erro(r)}')
+        if r.stdout != p.read_text(errors='replace'):
+            temp = p.with_name(f'.{p.name}.parcial-{uuid.uuid4().hex[:8]}')
+            temp.write_text(r.stdout)
+            shutil.copymode(p, temp)
+            os.replace(temp, p)
+            feitos.append(p)
+    return f'{len(feitos)} formatado(s), {len(paths) - len(feitos)} já estava(m)', feitos
+
+
+def pasta(p):
+    return p if p.is_dir() else p.parent
+
+
+def abrir_code(paths):
+    for p in paths:
+        subprocess.Popen(['code', str(pasta(p))], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return None, []
+
+
+def abrir_yazi(paths):
+    subprocess.Popen(['wezterm', 'start', '--always-new-process', '--cwd', str(pasta(paths[0])), '--', 'yazi'],
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return None, []
+
+
+def abrir_projeto(paths):
+    alvo = pasta(paths[0]).resolve()
+    r = run(['projeto', 'lista', '--json'])
+    if r.returncode != 0:
+        raise Falha(erro(r))
+    for projeto in json.loads(r.stdout).get('projetos', []):
+        raiz = Path(os.path.expanduser(projeto.get('dir', ''))).resolve()
+        if alvo == raiz or raiz in alvo.parents:
+            subprocess.Popen(['projeto', 'abrir', projeto['nome']], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return None, []
+    raise Falha(f'{alvo.name} não está em ~/.config/projetos.toml (projeto init / editar a lista).')
+
+
+def executar_terminal(paths):
+    p = paths[0]
+    with p.open('rb') as f:
+        shebang = f.readline(256).decode(errors='replace')
+    if os.access(p, os.X_OK):
+        comando = [str(p)]
+    elif shebang.startswith('#!') or p.suffix == '.sh':
+        # Script sem permissão de execução: usa o interpretador da 1.ª linha, sem mudar permissões.
+        comando = [*(shebang[2:].split() if shebang.startswith('#!') else ['bash']), str(p)]
+    else:
+        raise Falha(f'{p.name} não é executável (Propriedades → Permissões).')
+    subprocess.Popen(['abrir-terminal', '-e', *comando], cwd=p.parent, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return None, []
+
+
+def enviar_cloud(paths):
+    # Um terminal para todos, um envio de cada vez (o cloud-upload mostra o progresso).
+    subprocess.Popen(['abrir-terminal', '-e', 'sh', '-c', 'for f; do cloud-upload "$f" || exit; done', 'sh',
+                      *map(str, paths)], cwd=paths[0].parent, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return None, []
+
+
+# id: (título, ícone, ferramentas, função)
+ACOES = {
+    'img-png': ('Converter para PNG', 'image-png', ['magick'], por_ficheiro('', '.png', magick(), {'.png'})),
+    'img-jpg': ('Converter para JPG', 'image-jpeg', ['magick'],
+                por_ficheiro('', '.jpg', magick('-background', 'white', '-flatten', '-quality', '90'),
+                             {'.jpg', '.jpeg'})),
+    'img-webp': ('Converter para WebP', 'image-x-generic', ['magick'], por_ficheiro('', '.webp', magick('-quality', '85'), {'.webp'})),
+    'img-avif': ('Converter para AVIF', 'image-x-generic', ['magick'], por_ficheiro('', '.avif', magick('-quality', '60'), {'.avif'})),
+    'img-redimensionar': ('Redimensionar…', 'transform-scale', ['magick', 'kdialog'], img_redimensionar),
+    'img-limpar': ('Remover metadados (GPS, câmara)', 'edit-clear', ['exiftool'], por_ficheiro(
+        ' (sem metadados)', None,
+        lambda s, t: ['exiftool', '-q', '-all=', '-tagsfromfile', '@', '-Orientation', '-o', str(t), str(s)])),
+    'img-pdf': ('Juntar num PDF', 'application-pdf', ['magick'], img_pdf),
+    'img-copiar': ('Copiar imagem', 'edit-copy', ['wl-copy'], img_copiar),
+    'img-fundo': ('Definir como papel de parede', 'preferences-desktop-wallpaper', ['dms'], img_fundo),
+    'pdf-comprimir': ('Comprimir', 'archive-insert', ['gs'], pdf_comprimir),
+    'pdf-juntar': ('Juntar (ordem dos nomes)', 'merge', ['pdfunite'], pdf_juntar),
+    'pdf-separar': ('Separar páginas', 'split', ['pdfseparate'], pdf_separar),
+    'pdf-imagens': ('Páginas para PNG', 'image-png', ['pdftoppm'], pdf_imagens),
+    'pdf-texto': ('Extrair texto', 'text-plain', ['pdftotext'],
+                  por_ficheiro('', '.txt', lambda s, t: ['pdftotext', '-layout', str(s), str(t)])),
+    'video-mp4': ('Converter para MP4 (H.264)', 'video-mp4', ['ffmpeg'], por_ficheiro('', '.mp4', lambda s, t: ffmpeg(
+        '-i', str(s), '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(t)))),
+    'video-comprimir': ('Comprimir (≤1080p)', 'archive-insert', ['ffmpeg'], por_ficheiro(
+        ' (comprimido)', '.mp4', lambda s, t: ffmpeg(
+            '-i', str(s), '-vf', VIDEO_1080, '-c:v', 'libx264', '-crf', '27', '-preset', 'slow',
+            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(t)))),
+    'video-audio': ('Extrair áudio (MP3)', 'audio-x-generic', ['ffmpeg'], por_ficheiro(
+        '', '.mp3', lambda s, t: ffmpeg('-i', str(s), '-vn', '-c:a', 'libmp3lame', '-q:a', '2', str(t)))),
+    'video-gif': ('Criar GIF (640px, 12 fps)', 'image-gif', ['ffmpeg'], video_gif),
+    'audio-mp3': ('Converter para MP3', 'audio-x-generic', ['ffmpeg'], por_ficheiro(
+        '', '.mp3', lambda s, t: ffmpeg('-i', str(s), '-vn', '-c:a', 'libmp3lame', '-q:a', '2', str(t)), {'.mp3'})),
+    'audio-opus': ('Converter para Opus', 'audio-x-generic', ['ffmpeg'], por_ficheiro(
+        '', '.opus', lambda s, t: ffmpeg('-i', str(s), '-vn', '-c:a', 'libopus', '-b:a', '128k', str(t)),
+        {'.opus'})),
+    'json-formatar': ('Validar e formatar', 'code-context', ['jq'], json_formatar),
+    'checksum': ('SHA-256', 'document-encrypted', ['wl-copy', 'kdialog'], checksum),
+    'enviar-cloud': ('Enviar para a Xiaomi Cloud', 'folder-cloud', ['cloud-upload', 'wezterm'], enviar_cloud),
+    'executar-terminal': ('Executar no terminal', 'utilities-terminal', ['wezterm'], executar_terminal),
+    'abrir-code': ('Abrir no VS Code', 'com.visualstudio.code', ['code'], abrir_code),
+    'abrir-yazi': ('Abrir no Yazi', 'utilities-terminal', ['yazi', 'wezterm'], abrir_yazi),
+    'abrir-projeto': ('Abrir projeto (editor + sessão)', 'folder-development', ['projeto'], abrir_projeto),
+}
+
+
+def correr_acao(nome, args):
+    if nome not in ACOES:
+        raise SystemExit(f'ficheiros: ação desconhecida: {nome} (ver "ficheiros acoes")')
+    titulo, icone, ferramentas, funcao = ACOES[nome]
+    paths = [Path(a.removeprefix('file://')).absolute() for a in args]
+    em_falta = [f for f in ferramentas if not shutil.which(f)]
+    if not paths or em_falta or not all(p.exists() for p in paths):
+        motivo = f'falta {", ".join(em_falta)}' if em_falta else 'sem ficheiros válidos'
+        notificar(f'{titulo}: impossível', motivo, 'dialog-error', 'critical')
+        return 1
+    aviso = None
+    if funcao not in (abrir_code, abrir_yazi, abrir_projeto, executar_terminal, enviar_cloud, img_copiar, checksum):
+        aviso = notificar(titulo, f'A processar {len(paths)} ficheiro(s)…', icone)
+    try:
+        resumo, feitos = funcao(paths)
+    except Falha as falha:
+        if str(falha) == 'cancelado':
+            return 0
+        notificar(f'{titulo}: falhou', str(falha), 'dialog-error', 'critical', aviso)
+        return 1
+    if resumo:
+        nomes = ', '.join(p.name for p in feitos[:4]) + (' …' if len(feitos) > 4 else '')
+        notificar(titulo, f'{resumo}\n{nomes}'.strip(), icone, substituir=aviso)
+    return 0
+
+
+# --- escolher (Yazi e terminal) ----------------------------------------------------
+
+def tipos(paths):
+    """Tipo MIME de cada caminho, com os nomes do shared-mime-info (como o Dolphin)."""
+    ficheiros = [p for p in paths if not p.is_dir()]
+    saida = run(['file', '-b', '-L', '--mime-type', '--', *map(str, ficheiros)]).stdout.split('\n') if ficheiros else []
+    detetados = dict(zip(ficheiros, saida))
+    normal = {'text/x-shellscript': 'application/x-shellscript'}
+
+    def tipo(p):
+        if p.is_dir():
+            return 'inode/directory'
+        mime = detetados.get(p, '')
+        return 'application/x-shellscript' if p.suffix == '.sh' and mime.startswith('text/') else normal.get(mime, mime)
+    return [tipo(p) for p in paths]
+
+
+def aceita(padroes, mime):
+    for padrao in padroes:
+        if padrao == 'all/allfiles' and mime != 'inode/directory':
+            return True
+        if padrao == mime or (padrao.endswith('/*') and mime.startswith(padrao[:-1])):
+            return True
+    return False
+
+
+def acoes_para(paths):
+    """Ações dos menus do Dolphin em que todos os ficheiros encaixam, pela ordem dos menus."""
+    mimes = tipos(paths)
+    validas = []
+    # As ações genéricas (todos os ficheiros) ficam no fim da lista.
+    for menu in sorted(MENUS.glob('ficheiros-*.desktop'), key=lambda m: (m.name == 'ficheiros-ficheiro.desktop', m.name)):
+        entrada = configparser.ConfigParser(interpolation=None)
+        entrada.optionxform = str
+        entrada.read(menu)
+        padroes = [m for m in entrada.get('Desktop Entry', 'MimeType', fallback='').split(';') if m]
+        if mimes and all(aceita(padroes, m) for m in mimes):
+            validas += [a for a in entrada.get('Desktop Entry', 'Actions', fallback='').split(';') if a in ACOES]
+    return list(dict.fromkeys(validas))
+
+
+def escolher(args):
+    paths = [Path(a).absolute() for a in args]
+    if not paths or not all(p.exists() for p in paths):
+        print('ficheiros: escolhe ficheiros existentes', file=sys.stderr)
+        return 1
+    if not shutil.which('fzf'):
+        print('ficheiros escolher: falta o fzf (grupo dev)', file=sys.stderr)
+        return 1
+    validas = acoes_para(paths)
+    if not validas:
+        print('Nenhuma ação para esta seleção.', file=sys.stderr)
+        return 1
+    linhas = '\n'.join(f'{a}\t{ACOES[a][0]}' for a in validas)
+    titulo = paths[0].name if len(paths) == 1 else f'{len(paths)} ficheiros'
+    r = subprocess.run(['fzf', '--delimiter=\t', '--with-nth=2', '--height=50%', '--reverse',
+                        f'--prompt={titulo} › '], input=linhas, stdout=subprocess.PIPE, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        return 0
+    return correr_acao(r.stdout.split('\t', 1)[0], [str(p) for p in paths])
+
+
+# --- preparar / verificar ------------------------------------------------------
+
+def preparar():
+    """Idempotente; não toca no que o utilizador já escolheu no Dolphin."""
+    VISTA_GLOBAL.mkdir(parents=True, exist_ok=True)
+    try:
+        atual = os.getxattr(VISTA_GLOBAL, VISTA_ATTR).decode()
+    except OSError:
+        atual = ''
+    if 'ViewMode=' not in atual:
+        os.setxattr(VISTA_GLOBAL, VISTA_ATTR, VISTA_DETALHES.encode())
+        print('Dolphin: vista Detalhes (nome, tamanho, data) por omissão')
+    if LOCAIS.is_file():
+        texto = LOCAIS.read_text()
+        novos = ''.join(local_xbel(*local) for local in LOCAIS_EXTRA if f'href="{escape(local[0])}"' not in texto)
+        if novos:
+            # Antes de "Rede"/fim: os locais aparecem pela ordem do ficheiro.
+            marca = texto.find('<bookmark href="remote:/"')
+            marca = texto.rfind('\n', 0, marca if marca >= 0 else texto.rindex('</xbel>')) + 1
+            LOCAIS.write_text(texto[:marca] + novos + texto[marca:])
+            print('Locais acrescentados:', ', '.join(t for u, t, _ in LOCAIS_EXTRA if u in novos))
+    else:
+        print('Locais: abrir o Dolphin uma vez e voltar a correr "ficheiros preparar"')
+    return 0
+
+
+def local_xbel(url, titulo, icone):
+    return (f' <bookmark href="{escape(url)}">\n  <title>{escape(titulo)}</title>\n  <info>\n'
+            f'   <metadata owner="http://freedesktop.org">\n    <bookmark:icon name="{icone}"/>\n   </metadata>\n'
+            f'   <metadata owner="http://www.kde.org">\n    <ID>ficheiros/{uuid.uuid4().hex[:12]}</ID>\n'
+            f'    <isSystemItem>false</isSystemItem>\n   </metadata>\n  </info>\n </bookmark>\n')
+
+
+def verificar():
+    problemas = []
+
+    def ver(ok, texto):
+        print(('  OK  ' if ok else '  !!  ') + texto)
+        if not ok:
+            problemas.append(texto)
+
+    pasta_padrao = run(['xdg-mime', 'query', 'default', 'inode/directory']).stdout.strip()
+    ver(pasta_padrao == 'org.kde.dolphin.desktop', f'pastas abrem no Dolphin ({pasta_padrao or "nada"})')
+    portais = configparser.ConfigParser()
+    portais.read(HOME / '.config/xdg-desktop-portal/hyprland-portals.conf')
+    escolha = portais.get('preferred', 'org.freedesktop.impl.portal.FileChooser', fallback='')
+    escolha = escolha.split(';')[0].strip()
+    ver(escolha == 'kde', f'diálogo de ficheiros KDE no portal ({escolha or "padrão"})')
+    kde = configparser.ConfigParser(interpolation=None, strict=False)
+    kde.read(HOME / '.config/kdeglobals')
+    terminal = kde.get('General', 'TerminalApplication', fallback='')
+    ver(terminal == 'abrir-terminal' and bool(shutil.which('abrir-terminal')), f'terminal das apps KDE ({terminal or "Konsole"})')
+    ver(kde.get('UiSettings', 'ColorScheme', fallback='') == 'DankMatugen'
+        and (HOME / '.local/share/color-schemes/DankMatugen.colors').is_file(), 'cores DankMatugen nas apps KDE')
+    ver((HOME / '.local/share/konsole/Dank.colorscheme').is_file(), 'cores do painel de terminal (F4) geradas pelo DMS')
+    try:
+        vista = 'ViewMode=1' in os.getxattr(VISTA_GLOBAL, VISTA_ATTR).decode()
+    except OSError:
+        vista = False
+    ver(vista, 'vista Detalhes por omissão (ficheiros preparar)')
+    locais = LOCAIS.read_text() if LOCAIS.is_file() else ''
+    ver(all(f'href="{escape(u)}"' in locais for u, _, _ in LOCAIS_EXTRA), 'locais Projetos e Xiaomi Cloud (ficheiros preparar)')
+    menus = sorted(MENUS.glob('ficheiros-*.desktop'))
+    ver(bool(menus) and all(os.access(m, os.X_OK) for m in menus), f'{len(menus)} menus de ações executáveis')
+    usadas = {a for m in menus for a in re.findall(r'^Exec=ficheiros acao (\S+)', m.read_text(), re.M)}
+    ver(usadas <= set(ACOES), 'menus só usam ações conhecidas' + (f' (desconhecidas: {usadas - set(ACOES)})' if usadas - set(ACOES) else ''))
+    faltam = sorted({f for a in usadas & set(ACOES) for f in ACOES[a][2] if not shutil.which(f)})
+    ver(not faltam, 'ferramentas das ações' + (f' (faltam: {", ".join(faltam)})' if faltam else ''))
+    print(f'{len(problemas)} problema(s)')
+    return 1 if problemas else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog='ficheiros', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('comando', choices=['acao', 'acoes', 'escolher', 'preparar', 'verificar'])
+    parser.add_argument('args', nargs='*')
+    args = parser.parse_args(argv)
+    if args.comando == 'acao':
+        if not args.args:
+            parser.error('acao precisa de ACAO e FICHEIRO...')
+        return correr_acao(args.args[0], args.args[1:])
+    if args.comando == 'escolher':
+        return escolher(args.args)
+    if args.comando == 'acoes':
+        for nome, (titulo, _, ferramentas, _) in ACOES.items():
+            falta = [f for f in ferramentas if not shutil.which(f)]
+            print(f'{nome:18} {titulo:36} {", ".join(ferramentas)}' + (f'  [falta {", ".join(falta)}]' if falta else ''))
+        return 0
+    return preparar() if args.comando == 'preparar' else verificar()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

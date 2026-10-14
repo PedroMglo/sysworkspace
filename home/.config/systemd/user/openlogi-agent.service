@@ -1,8 +1,6 @@
 [Unit]
 Description=OpenLogi background agent (Logitech HID++ device control)
 After=graphical-session.target
-# Opcional (grupo "perifericos" em packages.json): sem o pacote a unidade é saltada, sem tentativas
-ConditionPathExists=/usr/bin/openlogi-agent
 
 [Service]
 Type=simple

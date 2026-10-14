@@ -1,0 +1,29 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=video/*;
+Actions=video-mp4;video-comprimir;video-audio;video-gif;
+X-KDE-Protocols=file
+Icon=video-x-generic
+X-KDE-Submenu=Vídeo
+X-KDE-Priority=TopLevel
+
+[Desktop Action video-mp4]
+Name=Converter para MP4 (H.264)
+Icon=video-mp4
+Exec=ficheiros acao video-mp4 %F
+
+[Desktop Action video-comprimir]
+Name=Comprimir (≤1080p)
+Icon=archive-insert
+Exec=ficheiros acao video-comprimir %F
+
+[Desktop Action video-audio]
+Name=Extrair áudio (MP3)
+Icon=audio-x-generic
+Exec=ficheiros acao video-audio %F
+
+[Desktop Action video-gif]
+Name=Criar GIF (640px, 12 fps)
+Icon=image-gif
+Exec=ficheiros acao video-gif %F

@@ -1,0 +1,14 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=application/json;
+Actions=json-formatar;
+X-KDE-Protocols=file
+Icon=application-json
+X-KDE-Submenu=JSON
+X-KDE-Priority=TopLevel
+
+[Desktop Action json-formatar]
+Name=Validar e formatar
+Icon=code-context
+Exec=ficheiros acao json-formatar %F

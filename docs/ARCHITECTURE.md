@@ -248,6 +248,35 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   - `projeto verificar` valida pastas, editores, docs e unidades; a config é
     validada à leitura (chaves, nomes, URLs, unidades) e os erros aparecem no
     lançador.
+- **Ficheiros** (Dolphin + Yazi; o Nautilus foi removido): `Super+E` abre o
+  Dolphin, que é também o gestor de pastas por omissão (`mimeapps.list` e
+  `hyprland-mimeapps.list`, que o `xdg-mime` lê primeiro no Hyprland).
+  - Configuração KDE em fragmentos `ini_keys` (`kdeglobals`, `dolphinrc`,
+    `konsolerc`, `kservicemenurc`, `baloofilerc`): só as chaves geridas; janelas,
+    separadores e o resto do estado ficam com o Dolphin. Cores: o DMS gera o
+    esquema `DankMatugen` (kdeglobals) e o do painel de terminal F4
+    (`matugen/templates/konsole.colorscheme` → perfil `Dank` do Konsole).
+  - Vista Detalhes por omissão, locais Projetos e Xiaomi Cloud (`sftp://storage-cloud`):
+    `ficheiros preparar` (idempotente, não muda o que se escolheu no Dolphin).
+    Baloo desligado; Ctrl+F procura conteúdo com ripgrep
+    (`kio_filenamesearch/kio-filenamesearch-grep`: respeita `.gitignore`, ignora `.git/`).
+  - Botão direito → submenus Imagem, PDF, Vídeo, Áudio, JSON, Pasta e Ficheiro
+    (`kio/servicemenus/ficheiros-*.desktop`, executáveis). Todos chamam
+    `ficheiros acao ID ficheiros…`: converter/redimensionar/limpar metadados, papel de parede,
+    juntar/separar/comprimir PDF, vídeo para MP4/GIF/MP3, áudio, JSON,
+    checksum, terminal, VS Code, Yazi, projeto, Xiaomi Cloud. Nunca substituem o
+    original (nome livre ao lado; exceção: JSON → "Validar e formatar", só se for válido);
+    progresso e erros por notificação, perguntas por kdialog.
+  - Diálogo de ficheiros KDE em todas as apps (portal `FileChooser=kde`; as Qt
+    já pedem o portal via qt6ct). O terminal das apps KDE (Shift+F4,
+    Terminal=true) é `abrir-terminal` → WezTerm.
+  - Yazi (`yy` no terminal): `F` mostra as mesmas ações num fzf
+    (`ficheiros escolher`, filtradas pelo tipo MIME como no Dolphin), `E` mostra
+    no Dolphin, `C` abre no VS Code, `g p`/`g r` projetos/este repositório.
+    Sem tema próprio: usa as cores ANSI do WezTerm (paleta do DMS).
+  - `ficheiros verificar` confirma predefinições, portal, cores, menus e
+    ferramentas; o `desktop-doctor` e o `packages.py verificar` contam as
+    ferramentas das ações (exceto o script pessoal `cloud-upload`).
 - **Saúde** (`desktop-doctor`, lançador "Saúde do Ambiente"): recolha a pedido
   (~150 ms, coletores em paralelo), sem serviço nem polling; a última saída
   fica em `~/.cache/desktop-doctor/last.json` (0600, schema 1, sem títulos de

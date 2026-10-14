@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pesquisa de conteúdo do Dolphin (substitui a do kio-extras). Diferenças: todos
+# os núcleos (NVMe), maiúsculas inteligentes, respeita .gitignore (salta
+# node_modules, .venv, build...) e ignora .git/. Contrato: --check sai com 127
+# sem ripgrep; --run escreve caminhos separados por \0.
+set -ef
+case $1 in
+    --check)
+        rg --version 2>/dev/null | grep -q ripgrep || exit 127 ;;
+    --run)
+        case $PWD in
+            /dev|/dev/*|/proc|/proc/*|/sys|/sys/*) echo "Pasta inválida: $PWD" >&2; exit 1 ;;
+        esac
+        exec rg --files-with-matches --null --no-messages --line-buffered -L -S \
+            --hidden --glob '!.git/' --glob '!/proc/' --glob '!/sys/' --glob '!/dev/' \
+            -e "$2" . ;;
+    *)
+        echo "Argumento inválido: $1" >&2; exit 1 ;;
+esac

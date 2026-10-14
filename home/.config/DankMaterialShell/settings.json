@@ -8,6 +8,58 @@
   "blurEnabled": true,
   "foregroundLayerTransparency": 0.96,
   "controlCenterShowMicPercent": true,
+  "controlCenterWidgets": [
+    {
+      "id": "volumeSlider",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "brightnessSlider",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "wifi",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "bluetooth",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "audioOutput",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "audioInput",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "nightMode",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "darkMode",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "plugin_perfis",
+      "enabled": true,
+      "width": 50
+    },
+    {
+      "id": "plugin_gravacao",
+      "enabled": true,
+      "width": 50
+    }
+  ],
   "showWorkspaceIndex": true,
   "workspaceScrolling": true,
   "showWorkspaceApps": true,
@@ -33,12 +85,10 @@
     }
   },
   "acLockTimeout": 600,
-  "acProfileName": "",
   "acPostLockMonitorTimeout": 60,
   "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 600,
   "batterySuspendTimeout": 900,
-  "batteryProfileName": "",
   "batteryPostLockMonitorTimeout": 60,
   "lockBeforeSuspend": true,
   "launchPrefix": "uwsm app --",
@@ -179,57 +229,5 @@
       "trigger": "qrg"
     }
   },
-  "configVersion": 18,
-  "controlCenterWidgets": [
-    {
-      "id": "volumeSlider",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "brightnessSlider",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "wifi",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "bluetooth",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "audioOutput",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "audioInput",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "nightMode",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "darkMode",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "plugin_perfis",
-      "enabled": true,
-      "width": 50
-    },
-    {
-      "id": "plugin_gravacao",
-      "enabled": true,
-      "width": 50
-    }
-  ]
+  "configVersion": 18
 }
