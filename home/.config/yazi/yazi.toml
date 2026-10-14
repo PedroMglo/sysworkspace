@@ -1,0 +1,23 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+# Só o que muda em relação aos predefinidos do Yazi; o resto vem do próprio Yazi.
+# As cores seguem o terminal (WezTerm com a paleta do DMS), sem tema próprio.
+
+[mgr]
+ratio     = [1, 3, 4]
+sort_by   = "natural"
+linemode  = "size"
+scrolloff = 8
+
+[opener]
+dolphin = [{ run = "dolphin --select %s1", desc = "Mostrar no Dolphin", orphan = true, for = "linux" }]
+code    = [{ run = "code %s", desc = "VS Code", orphan = true, for = "linux" }]
+acoes   = [{ run = "ficheiros escolher %s", desc = "Ações (as do Dolphin)", block = true, for = "linux" }]
+
+[open]
+prepend_rules = [
+	{ mime = "folder/*", use = ["dolphin", "code", "acoes"] },
+	{ mime = "text/*", use = ["edit", "code", "acoes", "dolphin"] },
+	{ mime = "application/{json,ndjson,javascript,toml,xml,yaml,x-shellscript}", use = ["edit", "code", "acoes", "dolphin"] },
+	{ mime = "{image,video,audio}/*", use = ["open", "acoes", "dolphin"] },
+	{ mime = "application/pdf", use = ["open", "acoes", "dolphin"] },
+]

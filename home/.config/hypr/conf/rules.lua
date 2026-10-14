@@ -6,7 +6,7 @@ hl.window_rule({ name = "modal-dialogs", match = { modal = true }, float = true,
 -- Utilitários pequenos: flutuam com o tamanho natural.
 hl.window_rule({
     name = "float-small",
-    match = { class = "^(org.gnome.Calculator|com.yubico.yubioath|org.gnome.FileRoller|swappy|hyprland-share-picker|proton.vpn.app.gtk|org.gnome.Characters|nwg-look)$" },
+    match = { class = "^(org.gnome.Calculator|com.yubico.yubioath|org.gnome.FileRoller|swappy|hyprland-share-picker|proton.vpn.app.gtk|org.gnome.Characters|nwg-look|org.kde.kdialog|kdialog)$" },
     float = true,
     center = true,
 })
@@ -18,6 +18,25 @@ hl.window_rule({
     float = true,
     center = true,
     size = "960 680",
+})
+
+-- Diálogo "Abrir/Guardar" do portal KDE (apps Flatpak, Brave, Electron): flutua grande.
+hl.window_rule({
+    name = "portal-ficheiros",
+    match = { class = "^(org.freedesktop.impl.portal.desktop.kde|xdg-desktop-portal-kde)$" },
+    float = true,
+    center = true,
+    size = "monitor_w*0.6 monitor_h*0.7",
+})
+
+-- Progresso de cópias do Dolphin/KIO (sem Plasma não há kuiserver): flutua num canto,
+-- sem roubar o foco. O título começa "Progress Dialog" e passa a "N% of …".
+hl.window_rule({
+    name = "kio-progresso",
+    match = { class = "^org.kde.dolphin$", initial_title = "^Progress Dialog$" },
+    float = true,
+    no_initial_focus = true,
+    move = "(monitor_w-window_w-24) (monitor_h-window_h-24)",
 })
 
 -- Mapa da Rede (comando "rede" no wezterm): janela flutuante grande e centrada.

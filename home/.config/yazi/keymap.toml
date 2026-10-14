@@ -1,0 +1,27 @@
+#:schema https://yazi-rs.github.io/schemas/keymap.json
+# Acrescenta aos atalhos predefinidos do Yazi (prepend: estes ganham).
+
+[[mgr.prepend_keymap]]
+on   = ["g", "p"]
+run  = "cd ~/_projects"
+desc = "Ir para os projetos"
+
+[[mgr.prepend_keymap]]
+on   = ["g", "r"]
+run  = "cd ~/fedora-hyprland"
+desc = "Ir para o repositório do sistema"
+
+[[mgr.prepend_keymap]]
+on   = "E"
+run  = "shell --orphan -- dolphin --select %h"
+desc = "Mostrar no Dolphin"
+
+[[mgr.prepend_keymap]]
+on   = "C"
+run  = "shell --orphan -- code ."
+desc = "Abrir esta pasta no VS Code"
+
+[[mgr.prepend_keymap]]
+on   = "F"
+run  = "shell --block -- ficheiros escolher %s"
+desc = "Ações dos ficheiros (converter, comprimir, PDF…)"

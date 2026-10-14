@@ -1,0 +1,10 @@
+# Templates do utilizador que o DMS corre a cada mudança de tema
+# (runUserMatugenTemplates). O DMS procura o texto literal das secções
+# (sem TOML): nunca as escrever em comentários, ou a geração do tema falha.
+[config]
+
+[templates]
+
+[templates.konsole]
+input_path = '~/.config/matugen/templates/konsole.colorscheme'
+output_path = '~/.local/share/konsole/Dank.colorscheme'

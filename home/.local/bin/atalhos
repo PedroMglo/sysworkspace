@@ -42,7 +42,7 @@ KEYS = {
     "XF86AudioPrev": "Anterior", "XF86ScreenSaver": "Bloquear", "XF86Calculator": "Calculadora",
 }
 
-# Teclas que não são hl.bind: só valem dentro da vista geral / Alt+Tab (Quickshell spatial).
+# Teclas que não são hl.bind: só valem dentro de uma aplicação (vista geral, Dolphin, Yazi).
 EXTRAS = {
     "Vista geral e Alt+Tab": [
         ("Dentro da vista geral", "← → / PgUp PgDn", "Workspace anterior / seguinte (também a roda do rato)"),
@@ -59,6 +59,33 @@ EXTRAS = {
         ("Dentro da vista geral", "Botão ⚙", "Preferências: canto ativo, atraso, movimento reduzido, pesquisa, ajuda"),
         ("Com o rato", "Canto superior esquerdo", "Abrir a vista geral (desliga-se e atrasa-se no ⚙)"),
         ("Com o Alt+Tab aberto", "Largar Alt", "Mudar para a janela escolhida"),
+    ],
+    "Ficheiros (Dolphin)": [
+        ("Vistas", "F3", "Dividir em dois painéis (Shift+F5 / Shift+F6 copiam / movem para o outro)"),
+        ("Vistas", "Ctrl+1 / Ctrl+2 / Ctrl+3", "Ícones / compacta / detalhes (fica guardado por pasta)"),
+        ("Vistas", "Ctrl+H", "Mostrar / esconder ficheiros ocultos"),
+        ("Vistas", "F9 / F11", "Painel de locais / painel de informação"),
+        ("Terminal", "F4", "Terminal embutido na pasta atual (segue a navegação)"),
+        ("Terminal", "Shift+F4", "Abrir o WezTerm na pasta atual"),
+        ("Procurar", "Ctrl+I", "Filtrar a pasta atual pelo nome"),
+        ("Procurar", "Ctrl+F", "Procurar nomes e conteúdo (ripgrep, respeita .gitignore)"),
+        ("Navegar", "Ctrl+L", "Escrever o caminho (aceita sftp://, ~ e completa com Tab)"),
+        ("Navegar", "Alt+← → ↑", "Recuar / avançar / pasta acima"),
+        ("Separadores", "Ctrl+T / Ctrl+W / Ctrl+Shift+T", "Novo / fechar / reabrir o último fechado"),
+        ("Ficheiros", "F2 / F10", "Mudar o nome / nova pasta"),
+        ("Ficheiros", "Botão direito", "Submenus Imagem, PDF, Vídeo, Áudio, Pasta e Ficheiro (ficheiros acoes)"),
+    ],
+    "Ficheiros no terminal (Yazi)": [
+        ("Abrir", "yy", "Yazi no terminal; ao sair, o terminal fica na última pasta"),
+        ("Ações", "F", "Mesmas ações do botão direito do Dolphin (converter, comprimir, PDF…)"),
+        ("Ações", "E / C", "Mostrar no Dolphin / abrir a pasta no VS Code"),
+        ("Ações", "o / O", "Abrir / escolher com que aplicação abrir"),
+        ("Saltar", "z / Z", "Procurar com fzf / pasta frequente (zoxide)"),
+        ("Saltar", "g p / g r / g d / g h", "Projetos / repositório do sistema / Transferências / casa"),
+        ("Procurar", "s / S / /", "Nome (fd) / conteúdo (ripgrep) / nesta pasta"),
+        ("Ficheiros", "Espaço / y / x / p", "Selecionar / copiar / cortar / colar"),
+        ("Ficheiros", "a / r / d", "Criar (termina em / para pasta) / mudar o nome / lixo"),
+        ("Ajuda", "~", "Todas as teclas"),
     ],
 }
 

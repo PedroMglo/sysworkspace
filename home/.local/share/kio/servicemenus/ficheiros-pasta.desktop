@@ -1,0 +1,24 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=abrir-code;abrir-yazi;abrir-projeto;
+X-KDE-Protocols=file
+Icon=folder-open
+X-KDE-Submenu=Pasta
+X-KDE-Priority=TopLevel
+
+[Desktop Action abrir-code]
+Name=Abrir no VS Code
+Icon=com.visualstudio.code
+Exec=ficheiros acao abrir-code %F
+
+[Desktop Action abrir-yazi]
+Name=Abrir no Yazi
+Icon=utilities-terminal
+Exec=ficheiros acao abrir-yazi %F
+
+[Desktop Action abrir-projeto]
+Name=Abrir projeto (editor + sessão)
+Icon=folder-development
+Exec=ficheiros acao abrir-projeto %F

@@ -1,0 +1,7 @@
+# Ações do menu de contexto (Dolphin e diálogo de ficheiros KDE).
+[Show]
+forgetfileitemaction=false
+hidefileitemaction=true
+kactivitymanagerd_fileitem_linking_plugin=false
+runInKonsole=false
+tagsfileitemaction=false

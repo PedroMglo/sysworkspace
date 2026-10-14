@@ -652,6 +652,151 @@
       "source": "home/.local/src/hypr-desktop/main.cpp",
       "mode": "0o644",
       "capture": true
+    },
+    {
+      "target": ".config/kdeglobals",
+      "source": "home/.config/kdeglobals",
+      "mode": "0o600",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/dolphinrc",
+      "source": "home/.config/dolphinrc",
+      "mode": "0o600",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/kservicemenurc",
+      "source": "home/.config/kservicemenurc",
+      "mode": "0o600",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/baloofilerc",
+      "source": "home/.config/baloofilerc",
+      "mode": "0o600",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/konsolerc",
+      "source": "home/.config/konsolerc",
+      "mode": "0o600",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/matugen/config.toml",
+      "source": "home/.config/matugen/config.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/matugen/templates/konsole.colorscheme",
+      "source": "home/.config/matugen/templates/konsole.colorscheme",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/share/konsole/Dank.profile",
+      "source": "home/.local/share/konsole/Dank.profile",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/abrir-terminal",
+      "source": "home/.local/bin/abrir-terminal",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/ficheiros",
+      "source": "home/.local/bin/ficheiros",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio_filenamesearch/kio-filenamesearch-grep",
+      "source": "home/.local/share/kio_filenamesearch/kio-filenamesearch-grep",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-audio.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-audio.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-executavel.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-executavel.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-ficheiro.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-ficheiro.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-imagem.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-imagem.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-json.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-json.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-pasta.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-pasta.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-pdf.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-pdf.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/share/kio/servicemenus/ficheiros-video.desktop",
+      "source": "home/.local/share/kio/servicemenus/ficheiros-video.desktop",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/mimeapps.list",
+      "source": "home/.config/mimeapps.list",
+      "mode": "0o644",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/hyprland-mimeapps.list",
+      "source": "home/.config/hyprland-mimeapps.list",
+      "mode": "0o644",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".config/yazi/yazi.toml",
+      "source": "home/.config/yazi/yazi.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/yazi/keymap.toml",
+      "source": "home/.config/yazi/keymap.toml",
+      "mode": "0o644",
+      "capture": true
     }
   ],
   "symlinks": [

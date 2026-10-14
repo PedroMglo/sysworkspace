@@ -1,0 +1,54 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=image/*;
+Actions=img-png;img-jpg;img-webp;img-avif;img-redimensionar;img-limpar;img-pdf;img-copiar;img-fundo;
+X-KDE-Protocols=file
+Icon=image-x-generic
+X-KDE-Submenu=Imagem
+X-KDE-Priority=TopLevel
+
+[Desktop Action img-png]
+Name=Converter para PNG
+Icon=image-png
+Exec=ficheiros acao img-png %F
+
+[Desktop Action img-jpg]
+Name=Converter para JPG
+Icon=image-jpeg
+Exec=ficheiros acao img-jpg %F
+
+[Desktop Action img-webp]
+Name=Converter para WebP
+Icon=image-x-generic
+Exec=ficheiros acao img-webp %F
+
+[Desktop Action img-avif]
+Name=Converter para AVIF
+Icon=image-x-generic
+Exec=ficheiros acao img-avif %F
+
+[Desktop Action img-redimensionar]
+Name=Redimensionar…
+Icon=transform-scale
+Exec=ficheiros acao img-redimensionar %F
+
+[Desktop Action img-limpar]
+Name=Remover metadados (GPS, câmara)
+Icon=edit-clear
+Exec=ficheiros acao img-limpar %F
+
+[Desktop Action img-pdf]
+Name=Juntar num PDF
+Icon=application-pdf
+Exec=ficheiros acao img-pdf %F
+
+[Desktop Action img-copiar]
+Name=Copiar imagem
+Icon=edit-copy
+Exec=ficheiros acao img-copiar %F
+
+[Desktop Action img-fundo]
+Name=Definir como papel de parede
+Icon=preferences-desktop-wallpaper
+Exec=ficheiros acao img-fundo %F

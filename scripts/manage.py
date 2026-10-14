@@ -18,10 +18,78 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/files.json'
+INI_GROUP = re.compile(r'\[(.+)\]')
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def ini_lines(text):
+    """Yield (group, key, line) for a KDE-style INI file; key is None for non-entries."""
+    group = ''
+    for line in text.splitlines():
+        stripped = line.strip()
+        header = INI_GROUP.fullmatch(stripped)
+        if header:
+            group = header.group(1)
+            yield group, None, line
+        elif '=' in stripped and not stripped.startswith(('#', ';')):
+            yield group, stripped.split('=', 1)[0].strip(), line
+        else:
+            yield group, None, line
+
+
+def ini_entries(text):
+    entries = {}
+    for group, key, line in ini_lines(text):
+        if key is not None:
+            if not group:
+                raise ValueError(f'INI key outside a group: {key}')
+            entries[(group, key)] = line.split('=', 1)[1].strip()
+    return entries
+
+
+def ini_merge(current, settings):
+    """Set only the managed keys; every other line (application state) keeps its place."""
+    wanted = ini_entries(settings)
+    written, merged = set(), []
+    for group, key, line in ini_lines(current):
+        if (group, key) in wanted:
+            if (group, key) in written:
+                continue
+            line = f'{key}={wanted[(group, key)]}'
+            written.add((group, key))
+        merged.append(line)
+    missing = [item for item in wanted if item not in written]
+    for group in dict.fromkeys(name for name, _ in missing):
+        lines = [f'{key}={wanted[(name, key)]}' for name, key in missing if name == group]
+        header = next((i for i, line in enumerate(merged) if line.strip() == f'[{group}]'), None)
+        if header is None:
+            if merged and merged[-1].strip():
+                merged.append('')
+            merged += [f'[{group}]', *lines]
+            continue
+        end = header + 1
+        while end < len(merged) and not INI_GROUP.fullmatch(merged[end].strip()):
+            end += 1
+        while end > header + 1 and not merged[end - 1].strip():
+            end -= 1
+        merged[end:end] = lines
+    return '\n'.join(merged) + '\n'
+
+
+def ini_capture(current, settings):
+    """Rewrite the reviewed fragment with live values; keys the application dropped (default) go."""
+    live = ini_entries(current)
+    captured = []
+    for group, key, line in ini_lines(settings):
+        if key is not None:
+            if (group, key) not in live:
+                continue
+            line = f'{key}={live[(group, key)]}'
+        captured.append(line)
+    return '\n'.join(captured) + '\n'
 
 
 def safe_path(root, relative):
@@ -112,6 +180,12 @@ def items(home, profile):
                 merged = dict(current, **{key: settings[key] for key in entry['json_keys'] if key in settings})
                 # Same values: keep the application's own formatting (DMS omits the final newline).
                 text = raw if merged == current else json.dumps(merged, ensure_ascii=False, indent=2) + '\n'
+            elif entry.get('ini_keys') and path.is_file() and not path.is_symlink():
+                # KDE applications rewrite their rc files with window state, so
+                # only the reviewed keys are configured (same idea as json_keys).
+                raw = path.read_text()
+                merged = ini_merge(raw, text)
+                text = raw if ini_entries(merged) == ini_entries(raw) else merged
             content = text.encode()
             wanted = {'type': 'file', 'sha256': digest(content), 'mode': int(entry['mode'], 8)}
         result.append((relative, path, state(path), wanted, content))
@@ -218,8 +292,10 @@ def capture(home, write=False):
         if 'json_keys' in entry:
             data = json.loads(text)
             text = json.dumps({k: data[k] for k in entry['json_keys'] if k in data}, ensure_ascii=False, indent=2) + '\n'
-        text = text.replace(str(home), '@HOME@')
         source = safe_path(ROOT, entry['source'])
+        if entry.get('ini_keys'):
+            text = ini_capture(text, source.read_text().replace('@HOME@', str(home)))
+        text = text.replace(str(home), '@HOME@')
         if text != source.read_text():
             updates.append((source, text))
     for path, text in updates:

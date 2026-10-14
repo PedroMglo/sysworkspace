@@ -1,0 +1,19 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=audio/*;
+Actions=audio-mp3;audio-opus;
+X-KDE-Protocols=file
+Icon=audio-x-generic
+X-KDE-Submenu=Áudio
+X-KDE-Priority=TopLevel
+
+[Desktop Action audio-mp3]
+Name=Converter para MP3
+Icon=audio-x-generic
+Exec=ficheiros acao audio-mp3 %F
+
+[Desktop Action audio-opus]
+Name=Converter para Opus
+Icon=audio-x-generic
+Exec=ficheiros acao audio-opus %F

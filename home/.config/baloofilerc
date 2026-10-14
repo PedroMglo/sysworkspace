@@ -1,0 +1,3 @@
+# Sem indexador Baloo: esconde "Modificado hoje"/pesquisas guardadas vazias no Dolphin.
+[Basic Settings]
+Indexing-Enabled=false

@@ -1,0 +1,19 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=all/allfiles;
+Actions=checksum;enviar-cloud;
+X-KDE-Protocols=file
+Icon=document-properties
+X-KDE-Submenu=Ficheiro
+X-KDE-Priority=TopLevel
+
+[Desktop Action checksum]
+Name=SHA-256
+Icon=document-encrypted
+Exec=ficheiros acao checksum %F
+
+[Desktop Action enviar-cloud]
+Name=Enviar para a Xiaomi Cloud
+Icon=folder-cloud
+Exec=ficheiros acao enviar-cloud %F

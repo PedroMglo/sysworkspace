@@ -1,0 +1,34 @@
+# Gerido pelo repositório fedora-hyprland; ações em ~/.local/bin/ficheiros.
+[Desktop Entry]
+Type=Service
+MimeType=application/pdf;
+Actions=pdf-comprimir;pdf-juntar;pdf-separar;pdf-imagens;pdf-texto;
+X-KDE-Protocols=file
+Icon=application-pdf
+X-KDE-Submenu=PDF
+X-KDE-Priority=TopLevel
+
+[Desktop Action pdf-comprimir]
+Name=Comprimir
+Icon=archive-insert
+Exec=ficheiros acao pdf-comprimir %F
+
+[Desktop Action pdf-juntar]
+Name=Juntar (ordem dos nomes)
+Icon=merge
+Exec=ficheiros acao pdf-juntar %F
+
+[Desktop Action pdf-separar]
+Name=Separar páginas
+Icon=split
+Exec=ficheiros acao pdf-separar %F
+
+[Desktop Action pdf-imagens]
+Name=Páginas para PNG
+Icon=image-png
+Exec=ficheiros acao pdf-imagens %F
+
+[Desktop Action pdf-texto]
+Name=Extrair texto
+Icon=text-plain
+Exec=ficheiros acao pdf-texto %F

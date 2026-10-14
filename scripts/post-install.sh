@@ -1,6 +1,6 @@
 #!/bin/bash
 # Passos do utilizador depois de "manage.py apply": compila os plugins do Hyprland,
-# copia os wallpapers e recarrega o systemd do utilizador. Não usa sudo.
+# copia os wallpapers, prepara o Dolphin e recarrega o systemd do utilizador. Não usa sudo.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -13,5 +13,9 @@ mkdir -p "$HOME/Pictures/Wallpapers"
 cp -n "$ROOT"/assets/wallpapers/*.jpg "$HOME/Pictures/Wallpapers/"
 
 mkdir -p "$HOME/Documents/Rede"
+
+echo "== Dolphin: vista Detalhes e locais (ficheiros preparar)"
+"$HOME/.local/bin/ficheiros" preparar
+kbuildsycoca6 >/dev/null 2>&1 || true
 systemctl --user daemon-reload
 echo "OK. Termina a sessão e escolhe \"Hyprland (uwsm-managed)\" no ecrã de login."

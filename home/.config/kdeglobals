@@ -1,0 +1,12 @@
+# Só estas chaves são geridas (manage.py ini_keys); o resto é estado das apps KDE.
+[General]
+TerminalApplication=abrir-terminal
+
+[Icons]
+Theme=Papirus-Dark
+
+[KDE]
+SingleClick=false
+
+[UiSettings]
+ColorScheme=DankMatugen

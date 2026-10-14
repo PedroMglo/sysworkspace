@@ -85,7 +85,12 @@ TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
 # Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
 LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "nm-connection-editor.desktop",
              "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
-WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build")
+WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
+            "ficheiros", "abrir-terminal")
+# Ferramentas de cada ação do `ficheiros` (menus do Dolphin, F no Yazi): ACOES = {'id': (nome, ícone, [ferramentas], …)}.
+ACOES_DEP = re.compile(r"^\s+'[\w-]+': \('[^']*', '[^']*', \[([^\]]*)\]", re.M)
+# Scripts pessoais fora do repositório; a ação que os usa diz o que falta (ficheiros verificar).
+PESSOAIS = {"cloud-upload"}
 SHELL_WORDS = {"sh", "bash", "exec", "env", "uwsm", "app", "--", "true", "false", "test", "[", "if", "then", "fi"}
 # Programas que os wrappers chamam: shell (command -v) e Python (shutil.which, run([...]), cmd = [...], execvp).
 SCRIPT_DEP = re.compile(r"""command -v ([\w.-]+)|shutil\.which\(\s*["']([\w.-]+)|"""
@@ -380,6 +385,9 @@ def collect_actions():
     for name in WRAPPERS:
         for m in SCRIPT_DEP.finditer(read(bins / name)):
             add(next(g for g in m.groups() if g), f".local/bin/{name}")
+    for m in ACOES_DEP.finditer(read(bins / "ficheiros")):
+        for prog in set(re.findall(r"'([\w.-]+)'", m[1])) - PESSOAIS:
+            add(prog, ".local/bin/ficheiros")
     wez = read(HOME / ".config/wezterm/wezterm.lua")
     for m in re.finditer(r"\bargs\s*=\s*\{\s*'([^']+)'", wez):
         add(m[1], "wezterm/launch_menu")

@@ -69,7 +69,14 @@ Automático (`check.py` + `unittest`, também no CI):
   ação duplicada recusada, sessão existente focada ou nova aberta, entradas do
   fzf e `init` com as pastas de `~/_projects`.
 - `manage.py`: entradas `json_keys` com os mesmos valores mas outra formatação
-  (o DMS grava sem newline final) não contam como alteração.
+  (o DMS grava sem newline final) não contam como alteração; `ini_keys` junta
+  só as chaves geridas, mantém o resto do rc e captura só essas chaves.
+- `ficheiros` (`tests/test_ficheiros.py`, ferramentas reais quando existem):
+  nomes livres e ordem natural, conversões de imagem/JSON reais, menus ↔
+  ações (executáveis, registados no manifesto), template matugen que o DMS
+  aceita, `preparar` idempotente sem estragar a vista escolhida, pesquisa com
+  ripgrep, terminal pelo shebang, ações por tipo MIME e fzf do Yazi, config do
+  Yazi válida.
 
 Verificado no sistema real (11-10-2026): `manage.py capture` e `system.py plan`
 sem diferenças face ao repositório; `packages.py --locked --optional` resolve

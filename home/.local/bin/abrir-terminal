@@ -1,0 +1,11 @@
+#!/bin/bash
+# Terminal das apps KDE (kdeglobals TerminalApplication): Dolphin Shift+F4,
+# "Abrir terminal aqui" e programas com Terminal=true. Abre o WezTerm na pasta
+# atual; com "-e COMANDO" corre-o e mantém a janela até Enter.
+set -u
+if [[ ${1-} == -e ]]; then
+    shift
+    exec wezterm start --always-new-process --cwd "$PWD" -- bash -c \
+        '"$@"; s=$?; printf "\n[terminou com código %s — Enter fecha]" "$s"; read -r' abrir-terminal "$@"
+fi
+exec wezterm start --always-new-process --cwd "$PWD" "$@"
