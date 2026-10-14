@@ -11,6 +11,7 @@ ASUS ProArt PX13: AMD Radeon integrada + NVIDIA dedicada, painel 2880×1800.
 | HDMI | ligado à NVIDIA: o Hyprland só usa a AMD (`AQ_DRM_DEVICES`), por isso fica indisponível; usar USB-C/DP |
 | Toque e caneta | ELAN9008, presos ao painel e desligados quando ele se apaga |
 | GPU | `env-hyprland` escolhe a AMD; NVIDIA em runtime suspend, `nvidia-run` para offload |
+| Driver NVIDIA | só do RPM Fusion (akmod); o repo CUDA serve apenas o toolkit (driver excluído em `repos.override.d`); `nvidia-powerd` ativo |
 | Suspensão | `nvidia-s0ix.conf` (s2idle com a NVIDIA) |
 | Energia | power-profiles-daemon (tuned desativado) controlado só pelo `perfil`; `performance-run` temporário |
 | Teclado PT/US | `Super+Shift+Space`; atalhos de workspace usam códigos físicos |

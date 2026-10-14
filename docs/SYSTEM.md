@@ -9,7 +9,7 @@ transação com journal. `@USER@` é substituído pelo utilizador.
 | --- | --- | --- |
 | `session` | greetd + dms-greeter, PAM do greetd, `restore-gdm` | desativa gdm, ativa greetd |
 | `power` | `nvidia-s0ix.conf`, módulo SELinux `local-powerprofiles` | desativa tuned (usa power-profiles-daemon) |
-| `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, repo Proton | ativa routing e cockpit.socket; reload firewalld se `/etc/firewalld/` mudar; reinicia resolved se `resolved.conf.d` mudar |
+| `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, exclusões dnf (Proton fora do Terra, driver NVIDIA fora do repo CUDA) | ativa routing e cockpit.socket; reload firewalld se `/etc/firewalld/` mudar; reinicia resolved se `resolved.conf.d` mudar |
 | `ollama` | Ollama só em `127.0.0.1` | reinicia se o override mudar; ignorado se não existir |
 | `yubikey` | perfil authselect `vfoc-yubikey`, `pam.d/sudo-{yubikey,password}`, `sudoers.d/90-yubikey-auth` | **manual** (`--group yubikey`) |
 
