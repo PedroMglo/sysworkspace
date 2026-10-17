@@ -4,6 +4,24 @@ Este repositório gere o estado reproduzível da estação Fedora. Hyprland e DM
 são uma das suas camadas. As aplicações continuam a escrever nos caminhos
 normais do sistema; o Git guarda cópias revistas e manifestos explícitos.
 
+## Regra permanente entre sessões
+
+Cada intervenção persistente no anfitrião Fedora e na configuração global da
+conta deve atualizar as fontes/manifestos ou o procedimento revisto neste
+repositório e concluir com um commit focado. A regra aplica-se em qualquer sessão
+ou diretório. Preservar trabalho de outras sessões; push/PR seguem a autorização
+existente e merge exige pedido. Hooks e assinatura YubiKey permanecem ativos.
+
+Os projetos e ambientes gerem o seu código, dependências, lockfiles, venv, uv
+sync, Poetry, npm local, Conda, devcontainers, Compose e dados. Não os capturar,
+alterar ou promover a requisitos globais através de sysworkspace. Quando uma
+tarefa de projeto exige uma alteração deliberada no anfitrião, registar aqui
+apenas essa integração global. Diagnóstico sem mudanças não exige commit.
+
+As instruções globais, contexto, skill e perfil de agente estão documentados em
+`docs/CODEX.md` e têm fontes selecionadas em `home/`. A memória privada completa
+do Codex e as credenciais permanecem locais.
+
 ## Onde fazer alterações
 
 - Pacotes/grupos/comandos: `manifests/packages.json`; origens em `packages/`.

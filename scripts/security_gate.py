@@ -14,9 +14,19 @@ import security_setup
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run(*command):
+def run(*command, env=None):
     print('+ ' + ' '.join(map(str, command)), flush=True)
-    subprocess.run(list(map(str, command)), cwd=ROOT, check=True)
+    subprocess.run(list(map(str, command)), cwd=ROOT, check=True, env=env)
+
+
+def isolated_git_environment():
+    # Hooks export repository-local variables (absolute GIT_DIR in worktrees).
+    # Temporary test repos must discover their own Git directory and index.
+    variables = subprocess.check_output(['git', 'rev-parse', '--local-env-vars'], cwd=ROOT, text=True)
+    env = os.environ.copy()
+    for name in variables.splitlines():
+        env.pop(name, None)
+    return env
 
 
 def scanner(name):
@@ -99,8 +109,9 @@ def main():
         return 0
     code()
     if args.stage == 'push':
-        run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests')
-        run(sys.executable, 'scripts/bench_restore.py', '--samples', '3')
+        env = isolated_git_environment()
+        run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', env=env)
+        run(sys.executable, 'scripts/bench_restore.py', '--samples', '3', env=env)
     return 0
 
 
