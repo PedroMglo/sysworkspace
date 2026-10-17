@@ -132,6 +132,7 @@
       "rightWidgets": [
         "gravacao",
         "systemTray",
+        "keepassTray",
         "udiskieMenu",
         "clipboard",
         "notificationButton",

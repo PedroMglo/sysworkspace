@@ -9,13 +9,17 @@
         "yubikey-manager",
         "ykpers",
         "libsecret",
-        "seahorse"
+        "seahorse",
+        "python3-pynacl"
       ],
       "targets": [
         ".config/keepassxc/keepassxc.ini",
         ".config/autostart/org.keepassxc.KeePassXC.desktop",
         ".local/bin/keepassxc-tray-ready",
-        ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf"
+        ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
+        ".local/bin/keepassxc-barra",
+        ".config/DankMaterialShell/plugins/KeePassTray/plugin.json",
+        ".config/DankMaterialShell/plugins/KeePassTray/KeePassTray.qml"
       ],
       "manual": [
         "Restaurar o cofre a partir de armazenamento privado e abri-lo uma vez para guardar o caminho e a seleção da YubiKey.",

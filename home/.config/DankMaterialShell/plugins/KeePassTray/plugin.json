@@ -1,0 +1,14 @@
+{
+  "id": "keepassTray",
+  "name": "Cofre KeePassXC",
+  "description": "Menu do cofre com desbloqueio no diálogo nativo e abertura explícita da aplicação.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "widget",
+  "capabilities": ["dankbar-widget"],
+  "component": "./KeePassTray.qml",
+  "icon": "key",
+  "requires_dms": ">=1.6.0",
+  "requires": ["keepassxc", "python3"],
+  "permissions": []
+}

@@ -390,7 +390,14 @@
       "target": ".config/DankMaterialShell/plugin_settings.json",
       "source": "home/.config/DankMaterialShell/plugin_settings.json",
       "mode": "0o644",
-      "capture": true
+      "capture": true,
+      "json_keys": [
+        "udiskieMenu",
+        "perfis",
+        "gravacao",
+        "projetos",
+        "keepassTray"
+      ]
     },
     {
       "target": ".config/DankMaterialShell/.firstlaunch",
@@ -911,6 +918,30 @@
     {
       "target": ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
       "source": "home/.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/dispositivos-barra",
+      "source": "home/.local/bin/dispositivos-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/keepassxc-barra",
+      "source": "home/.local/bin/keepassxc-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/KeePassTray/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/KeePassTray/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/KeePassTray/KeePassTray.qml",
+      "source": "home/.config/DankMaterialShell/plugins/KeePassTray/KeePassTray.qml",
       "mode": "0o644",
       "capture": true
     }
