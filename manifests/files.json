@@ -397,7 +397,8 @@
         "gravacao",
         "projetos",
         "atalhosLegiveis",
-        "relogioVisivel"
+        "relogioVisivel",
+        "audioPrivacy"
       ]
     },
     {
@@ -950,6 +951,24 @@
       "target": ".local/bin/dispositivos-barra",
       "source": "home/.local/bin/dispositivos-barra",
       "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/audio-barra",
+      "source": "home/.local/bin/audio-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
+      "source": "home/.config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
+      "mode": "0o644",
       "capture": true
     }
   ],

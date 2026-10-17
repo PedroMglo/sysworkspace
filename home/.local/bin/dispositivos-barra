@@ -1,21 +1,29 @@
 #!/usr/bin/python3 -sP
-"""Read external-storage identity and filesystem usage for the native DMS view."""
+"""External-storage identity, usage and explicit actions for the native DMS view."""
 import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
 
-def run(args):
-    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=35)
+def run(args, timeout=35):
+    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=timeout)
 
 
-def volumes(node):
-    yield node
+def volumes(node, parents=()):
+    yield node, parents
     for child in node.get('children', []):
-        yield from volumes(child)
+        yield from volumes(child, (*parents, node['path']))
+
+
+def disk_sequence(device):
+    try:
+        return (Path('/sys/class/block') / Path(device).name / 'diskseq').read_text().strip()
+    except OSError:
+        return ''
 
 
 def usage(mounts):
@@ -65,7 +73,7 @@ def storage(nodes):
         if disk['type'] != 'disk' or not (disk.get('tran') == 'usb' or disk.get('hotplug') or disk.get('rm')):
             continue
         parts = []
-        for part in volumes(disk):
+        for part, parents in volumes(disk):
             if part.get('type') not in ('disk', 'part', 'crypt', 'lvm'):
                 continue
             if part is disk and disk.get('children'):
@@ -75,6 +83,7 @@ def storage(nodes):
             fs = part.get('fstype') or ''
             label = part.get('label') or ''
             parts.append({'device': part['path'], 'name': label or Path(part['path']).name,
+                          'parents': list(parents),
                           'size': part.get('size', 0), 'fs': fs, 'mounts': mounts,
                           'usage': usage(mounts),
                           'encrypted': fs == 'crypto_LUKS',
@@ -83,6 +92,7 @@ def storage(nodes):
         if not name or name in ('USB Disk 2.0', 'Disk 2.0', 'Generic MassStorageClass'):
             name = usb_name(disk['path']) or name
         result.append({'device': disk['path'],
+                       'diskseq': disk_sequence(disk['path']),
                        'name': name or Path(disk['path']).name,
                        'size': disk.get('size', 0), 'empty': not disk.get('size'), 'volumes': parts})
     return result
@@ -91,15 +101,87 @@ def storage(nodes):
 def inventory():
     data = json.loads(run(['lsblk', '--json', '--tree', '--bytes', '--output',
                           'PATH,TYPE,TRAN,RM,HOTPLUG,SIZE,FSTYPE,LABEL,MOUNTPOINTS,VENDOR,MODEL']).stdout)
-    return {'storage': storage(data['blockdevices'])}
+    return {'storage': storage(data['blockdevices']), 'diskManager': bool(shutil.which('gnome-disks'))}
+
+
+def current_volume(device, sequence):
+    for disk in inventory()['storage']:
+        part = next((v for v in disk['volumes'] if v['device'] == device), None)
+        if part:
+            if not sequence or disk['diskseq'] != sequence:
+                break
+            return disk, part
+    raise ValueError('O dispositivo foi desligado ou mudou. Atualiza a lista antes de continuar.')
+
+
+def mount_location(part):
+    """Prefer the filesystem root over a bind mount of a project subdirectory."""
+    mounts = part['mounts']
+    if not mounts:
+        raise ValueError('O volume não está montado.')
+    try:
+        records = json.loads(run(['findmnt', '--json', '--list', '--source', part['device'],
+                                  '--output', 'TARGET,FSROOT']).stdout)['filesystems']
+        roots = [r['target'] for r in records if r.get('fsroot') == '/' and r['target'] in mounts]
+        if roots:
+            return roots[0]
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError):
+        pass
+    return next((m for m in mounts if m.startswith(('/run/media/', '/media/', '/mnt/'))), mounts[0])
+
+
+def launch(args):
+    subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+
+
+def act(action, device, sequence):
+    disk, part = current_volume(device, sequence)
+    if action == 'open':
+        launch(['dolphin', mount_location(part)])
+    elif action == 'mount-open':
+        if part['mounts']:
+            return act('open', device, sequence)
+        if not part['fs']:
+            raise ValueError('Sistema de ficheiros não reconhecido. Usa «Ver no Discos» para consultar o dispositivo.')
+        # udiskie owns the native authentication dialog, including LUKS factors.
+        run(['udiskie-mount', '--recursive', device], timeout=120)
+        disk, part = current_volume(device, sequence)
+        if not part['mounts']:
+            part = next((v for v in disk['volumes'] if device in v['parents'] and v['mounts']), part)
+        launch(['dolphin', mount_location(part)])
+    elif action == 'unmount':
+        if not part['mounts']:
+            raise ValueError('O volume já está desmontado.')
+        run(['udisksctl', 'unmount', '--block-device', device], timeout=120)
+    elif action == 'remove':
+        for volume in reversed(disk['volumes']):
+            if volume['mounts']:
+                current_volume(device, sequence)
+                run(['udisksctl', 'unmount', '--block-device', volume['device']], timeout=120)
+        current_volume(device, sequence)
+        run(['udisksctl', 'power-off', '--block-device', disk['device']], timeout=120)
+    elif action == 'inspect':
+        if not shutil.which('gnome-disks'):
+            raise ValueError('O utilitário Discos não está instalado. Usa o menu udiskie no botão direito do ícone.')
+        launch(['gnome-disks', '--block-device', device])
+    else:
+        raise ValueError('Ação desconhecida.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', default='list', choices=['list'])
-    parser.parse_args()
+    parser.add_argument('action', nargs='?', default='list', choices=['list', 'open', 'mount-open', 'unmount', 'remove', 'inspect'])
+    parser.add_argument('device', nargs='?')
+    parser.add_argument('--diskseq', default='')
+    args = parser.parse_args()
     try:
-        print(json.dumps(inventory(), ensure_ascii=False))
+        if args.action == 'list':
+            result = inventory()
+        else:
+            act(args.action, args.device, args.diskseq)
+            result = {'ok': True}
+        print(json.dumps(result, ensure_ascii=False))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
         print(json.dumps({'error': detail}, ensure_ascii=False))

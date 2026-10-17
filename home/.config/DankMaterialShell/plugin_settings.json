@@ -16,5 +16,8 @@
   },
   "relogioVisivel": {
     "enabled": true
+  },
+  "audioPrivacy": {
+    "enabled": true
   }
 }

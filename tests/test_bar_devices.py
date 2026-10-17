@@ -2,6 +2,8 @@
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
+import json
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -68,6 +70,81 @@ class DeviceTests(unittest.TestCase):
             ids = root / 'usb.ids'
             ids.write_text('1234  Example vendor\n\t5678  USB pen\n9999  Next vendor\n')
             self.assertEqual(self.mod.usb_name('/dev/sda', sysfs, ids), 'Example vendor USB pen')
+
+    @staticmethod
+    def disk(mounted=True, sequence='42', fs='ext4'):
+        return {'device': '/dev/sda', 'diskseq': sequence, 'volumes': [
+            {'device': '/dev/sda1', 'parents': ['/dev/sda'], 'fs': fs,
+             'mounts': ['/home/user/project', '/mnt/ssd'] if mounted else []}]}
+
+    def test_open_uses_filesystem_root_instead_of_bind_subdirectory(self):
+        mounts = {'filesystems': [{'target': '/home/user/project', 'fsroot': '/project'},
+                                  {'target': '/mnt/ssd', 'fsroot': '/'}]}
+        result = subprocess.CompletedProcess([], 0, json.dumps(mounts), '')
+        with patch.object(self.mod, 'inventory', return_value={'storage': [self.disk()]}), \
+                patch.object(self.mod, 'run', return_value=result), patch.object(self.mod, 'launch') as launch:
+            self.mod.act('open', '/dev/sda1', '42')
+        launch.assert_called_once_with(['dolphin', '/mnt/ssd'])
+
+    def test_recycled_device_name_is_rejected_before_any_action(self):
+        with patch.object(self.mod, 'inventory', return_value={'storage': [self.disk(sequence='43')]}), \
+                patch.object(self.mod, 'run') as run, patch.object(self.mod, 'launch') as launch:
+            with self.assertRaises(ValueError):
+                self.mod.act('open', '/dev/sda1', '42')
+            run.assert_not_called()
+            launch.assert_not_called()
+
+    def test_unplugged_device_is_rejected(self):
+        with patch.object(self.mod, 'inventory', return_value={'storage': []}), \
+                patch.object(self.mod, 'launch') as launch:
+            with self.assertRaises(ValueError):
+                self.mod.act('inspect', '/dev/sda1', '42')
+            launch.assert_not_called()
+
+    def test_mount_opens_only_after_success_and_revalidation(self):
+        before = {'storage': [self.disk(mounted=False)]}
+        after = {'storage': [self.disk()]}
+        with patch.object(self.mod, 'inventory', side_effect=[before, after]), \
+                patch.object(self.mod, 'run') as run, patch.object(self.mod, 'mount_location', return_value='/mnt/ssd'), \
+                patch.object(self.mod, 'launch') as launch:
+            self.mod.act('mount-open', '/dev/sda1', '42')
+        run.assert_called_once_with(['udiskie-mount', '--recursive', '/dev/sda1'], timeout=120)
+        launch.assert_called_once_with(['dolphin', '/mnt/ssd'])
+
+    def test_mount_failure_does_not_open_file_manager(self):
+        with patch.object(self.mod, 'inventory', return_value={'storage': [self.disk(mounted=False)]}), \
+                patch.object(self.mod, 'run', side_effect=subprocess.CalledProcessError(1, 'mount')), \
+                patch.object(self.mod, 'launch') as launch:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.mod.act('mount-open', '/dev/sda1', '42')
+            launch.assert_not_called()
+
+    def test_unlock_opens_the_mounted_cleartext_child(self):
+        before = {'storage': [self.disk(mounted=False, fs='crypto_LUKS')]}
+        after = {'storage': [self.disk(mounted=False, fs='crypto_LUKS')]}
+        after['storage'][0]['volumes'].append({'device': '/dev/mapper/unlocked', 'fs': 'ext4',
+                                             'parents': ['/dev/sda', '/dev/sda1'], 'mounts': ['/mnt/unlocked']})
+        with patch.object(self.mod, 'inventory', side_effect=[before, after]), \
+                patch.object(self.mod, 'run'), patch.object(self.mod, 'mount_location', return_value='/mnt/unlocked') as location, \
+                patch.object(self.mod, 'launch') as launch:
+            self.mod.act('mount-open', '/dev/sda1', '42')
+        self.assertEqual(location.call_args.args[0]['device'], '/dev/mapper/unlocked')
+        launch.assert_called_once_with(['dolphin', '/mnt/unlocked'])
+
+    def test_unknown_filesystem_cannot_be_mounted(self):
+        with patch.object(self.mod, 'inventory', return_value={'storage': [self.disk(mounted=False, fs='')]}), \
+                patch.object(self.mod, 'run') as run:
+            with self.assertRaises(ValueError):
+                self.mod.act('mount-open', '/dev/sda1', '42')
+            run.assert_not_called()
+
+    def test_busy_volume_prevents_power_off(self):
+        with patch.object(self.mod, 'inventory', return_value={'storage': [self.disk()]}), \
+                patch.object(self.mod, 'run', side_effect=subprocess.CalledProcessError(1, 'unmount')) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.mod.act('remove', '/dev/sda1', '42')
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0], ['udisksctl', 'unmount', '--block-device', '/dev/sda1'])
 
 
 if __name__ == '__main__':

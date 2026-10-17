@@ -122,7 +122,11 @@
       "leftWidgets": [
         "launcherButton",
         "workspaceSwitcher",
-        "focusedWindow"
+        "focusedWindow",
+        {
+          "id": "privacyIndicator",
+          "enabled": true
+        }
       ],
       "centerWidgets": [
         "music",
@@ -229,5 +233,6 @@
       "trigger": "qrg"
     }
   },
-  "configVersion": 18
+  "configVersion": 18,
+  "privacyShowMicIcon": true
 }

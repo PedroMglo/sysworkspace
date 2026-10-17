@@ -1,0 +1,47 @@
+#!/usr/bin/python3 -sP
+"""Move current recording streams to an explicitly selected existing input."""
+import argparse
+import json
+import subprocess
+import sys
+
+
+def run(args):
+    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=10)
+
+
+def route_input(name):
+    sources = json.loads(run(['pactl', '--format=json', 'list', 'sources']).stdout)
+    target = next((source for source in sources if source['name'] == name), None)
+    if target is None or name.endswith('.monitor'):
+        raise ValueError('A entrada selecionada já não está disponível.')
+    streams = json.loads(run(['pactl', '--format=json', 'list', 'source-outputs']).stdout)
+    monitors = {source['index'] for source in sources if source['name'].endswith('.monitor')}
+    moved = 0
+    for stream in streams:
+        properties = stream.get('properties', {})
+        app = properties.get('application.name', '').lower()
+        if any(word in app for word in ('cava', 'loopback', 'monitor', 'system')):
+            continue
+        if stream['source'] == target['index'] or stream['source'] in monitors:
+            continue
+        run(['pactl', 'move-source-output', str(stream['index']), name])
+        moved += 1
+    return {'ok': True, 'moved': moved}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('input_name')
+    args = parser.parse_args()
+    try:
+        print(json.dumps(route_input(args.input_name), ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
+        print(json.dumps({'error': detail}, ensure_ascii=False))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
