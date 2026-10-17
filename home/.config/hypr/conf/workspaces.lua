@@ -162,7 +162,7 @@ hl.workspace_rule({
     gaps_out = 48,
 })
 
--- Janelas minimizadas (SUPER + H); o dock do DMS restaura-as com um clique.
+-- Janelas minimizadas: a área mantém a disposição das janelas e o acesso ao dock.
 hl.workspace_rule({ workspace = "special:minimized", gaps_out = 48 })
 
 -- Janela maximizada (SUPER + SHIFT + F) ocupa a área toda.

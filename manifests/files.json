@@ -390,7 +390,16 @@
       "target": ".config/DankMaterialShell/plugin_settings.json",
       "source": "home/.config/DankMaterialShell/plugin_settings.json",
       "mode": "0o644",
-      "capture": true
+      "capture": true,
+      "json_keys": [
+        "udiskieMenu",
+        "perfis",
+        "gravacao",
+        "projetos",
+        "atalhosLegiveis",
+        "relogioVisivel",
+        "audioPrivacy"
+      ]
     },
     {
       "target": ".config/DankMaterialShell/.firstlaunch",
@@ -947,6 +956,60 @@
     {
       "target": ".config/systemd/user/dms.service.d/30-local-ui.conf",
       "source": "home/.config/systemd/user/dms.service.d/30-local-ui.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
+      "source": "home/.config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/dispositivos-barra",
+      "source": "home/.local/bin/dispositivos-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/hypr/conf/minimized.lua",
+      "source": "home/.config/hypr/conf/minimized.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/audio-barra",
+      "source": "home/.local/bin/audio-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
+      "source": "home/.config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
       "mode": "0o644",
       "capture": true
     }

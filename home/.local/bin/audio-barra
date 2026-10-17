@@ -1,0 +1,153 @@
+#!/usr/bin/python3 -sP
+"""Select a microphone while preserving playback across Bluetooth profile changes."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def run(args):
+    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=10)
+
+
+def listing(kind):
+    return json.loads(run(['pactl', '--format=json', 'list', kind]).stdout)
+
+
+def compatible_profile(card):
+    # Observed locally: LC3-SWB on WF-1000XM6 left both audio clocks stalled.
+    # Match the model, never a private address; leave other devices/codecs alone.
+    if card.get('properties', {}).get('device.description') != 'WF-1000XM6':
+        return None
+    for name, profile in card.get('profiles', {}).items():
+        if ((name.endswith('-msbc') or 'MSBC' in profile.get('description', '').upper())
+                and profile.get('available') not in (False, 'no')):
+            return name
+    return None
+
+
+def playback_snapshot():
+    sinks = {sink['index']: sink['name'] for sink in listing('sinks')}
+    streams = []
+    for stream in listing('sink-inputs'):
+        if stream['sink'] in sinks:
+            streams.append((stream['index'], stream.get('client'), sinks[stream['sink']]))
+    return run(['pactl', 'get-default-sink']).stdout.strip(), streams
+
+
+def restore_playback(snapshot):
+    """Resolve fresh sink IDs; retain per-app outputs, mute and volumes."""
+    default, saved_streams = snapshot
+    sinks = {sink['index']: sink['name'] for sink in listing('sinks')}
+    available = set(sinks.values())
+    warnings = []
+    if default in available:
+        if run(['pactl', 'get-default-sink']).stdout.strip() != default:
+            run(['pactl', 'set-default-sink', default])
+    else:
+        warnings.append('A saída anterior deixou de estar disponível.')
+    saved = {index: (client, name) for index, client, name in saved_streams}
+    for stream in listing('sink-inputs'):
+        previous = saved.get(stream['index'])
+        if previous is None or previous[0] != stream.get('client'):
+            continue
+        name = previous[1]
+        if name not in available:
+            warnings.append('A saída anterior de uma aplicação deixou de estar disponível.')
+            continue
+        if sinks.get(stream['sink']) == name:
+            continue
+        try:
+            run(['pactl', 'move-sink-input', str(stream['index']), name])
+        except subprocess.CalledProcessError:
+            # A tab may close during the operation; report only a surviving stream.
+            if any(s['index'] == stream['index'] for s in listing('sink-inputs')):
+                warnings.append('Não foi possível repor a saída de uma aplicação.')
+    return warnings
+
+
+def route_input(name):
+    sources = listing('sources')
+    target = next((source for source in sources if source['name'] == name), None)
+    if target is None or name.endswith('.monitor'):
+        raise ValueError('A entrada selecionada já não está disponível.')
+    streams = listing('source-outputs')
+    monitors = {source['index'] for source in sources if source['name'].endswith('.monitor')}
+    captures = {}
+    for stream in streams:
+        app = stream.get('properties', {}).get('application.name', '').lower()
+        if stream['source'] not in monitors and not any(
+                word in app for word in ('cava', 'loopback', 'monitor', 'system')):
+            captures[stream['index']] = stream.get('client')
+    bluetooth = name.startswith('bluez_input.') or any(
+        source['name'].startswith('bluez_input.') and any(
+            stream['source'] == source['index'] for stream in streams)
+        for source in sources)
+    snapshot = playback_snapshot() if bluetooth else None
+    moved = 0
+    warnings = []
+    try:
+        for card in listing('cards') if bluetooth else []:
+            if (str(card['index']) != str(target.get('card'))
+                    and card['name'] != target.get('properties', {}).get('device.name')):
+                continue
+            profile = compatible_profile(card)
+            if profile and card.get('active_profile') != profile:
+                run(['pactl', 'set-card-profile', card['name'], profile])
+                # The source loopback has a stable name while physical nodes change.
+                time.sleep(0.5)
+        # Refresh: changing a profile may replace the selected source and its ID.
+        sources = listing('sources')
+        target = next((source for source in sources if source['name'] == name), None)
+        if target is None:
+            raise ValueError('O microfone desligou-se durante a troca.')
+        monitors.update(source['index'] for source in sources if source['name'].endswith('.monitor'))
+        run(['pactl', 'set-default-source', name])
+        for stream in listing('source-outputs'):
+            if stream['index'] not in captures or captures[stream['index']] != stream.get('client'):
+                continue
+            if stream['source'] == target['index'] or stream['source'] in monitors:
+                continue
+            run(['pactl', 'move-source-output', str(stream['index']), name])
+            moved += 1
+    finally:
+        if snapshot:
+            # WirePlumber restores the previous headset to A2DP after 2 seconds.
+            # Cover that transition too, then re-resolve names rather than old IDs.
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                time.sleep(0.2)
+                if snapshot[0] in {s['name'] for s in listing('sinks')}:
+                    warnings = restore_playback(snapshot)
+            warnings = restore_playback(snapshot)
+    result = {'ok': True, 'moved': moved}
+    if warnings:
+        result['warning'] = ' '.join(dict.fromkeys(warnings))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('input_name')
+    args = parser.parse_args()
+    try:
+        lock_path = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')) / 'audio-barra.lock'
+        with lock_path.open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError('Já está em curso uma troca de microfone.') from error
+            print(json.dumps(route_input(args.input_name), ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        detail = (error.stderr or str(error)).strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
+        print(json.dumps({'error': detail}, ensure_ascii=False))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

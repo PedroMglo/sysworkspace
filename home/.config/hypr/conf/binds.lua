@@ -121,32 +121,18 @@ local function remove_workspace()
     if cur then spatial.remove(cur.id) end
 end
 
--- Minimizar. Dentro da vista dos minimizados, esconde a vista (as janelas ficam lá) e volta
--- ao workspace de trás. Global: também é usada pelo botão do hyprbars via hyprctl dispatch.
-function hypr_minimize()
-    local mon = hl.get_active_monitor()
-    local win = hl.get_active_window()
-    local special = mon and mon.active_special_workspace
-    if special and special.name == "special:minimized" and (not win or win.workspace.name == special.name) then
-        return hl.dsp.workspace.toggle_special("minimized")
-    end
-    return hl.dsp.window.move({ workspace = "special:minimized", follow = false })
-end
-
-local function minimize()
-    hl.dispatch(hypr_minimize())
-end
+minimized = require("conf.minimized")
 
 local function switch_cancel()
     switch_end("cancel")
 end
 
 -- ── Aplicações e pesquisa ────────────────────────────────────────────────────
-hl.bind("SUPER + Return", app("wezterm start --always-new-process"), { description = "Terminal" })
-hl.bind("SUPER + E", app("dolphin --new-window"), { description = "Ficheiros (Dolphin)" })
-hl.bind("SUPER + SHIFT + E", app("wezterm start --always-new-process -- yazi"), { description = "Ficheiros no terminal (yazi)" })
-hl.bind("SUPER + B", app("brave-browser"), { description = "Navegador" })
-hl.bind("XF86Calculator", app("gnome-calculator"), { description = "Calculadora" })
+hl.bind("SUPER + Return", app("wezterm start --always-new-process"), { description = "Abrir um terminal" })
+hl.bind("SUPER + E", app("dolphin --new-window"), { description = "Abrir o gestor de ficheiros" })
+hl.bind("SUPER + SHIFT + E", app("wezterm start --always-new-process -- yazi"), { description = "Abrir o gestor de ficheiros no terminal" })
+hl.bind("SUPER + B", app("brave-browser"), { description = "Abrir o navegador" })
+hl.bind("XF86Calculator", app("gnome-calculator"), { description = "Abrir a calculadora" })
 hl.bind("SUPER + Space", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
 hl.bind("SUPER + R", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
 hl.bind("SUPER + O", dms("spotlight toggleQuery 'pj '"), { description = "Projetos (editor, sessão, docs, ações)" })
@@ -154,7 +140,7 @@ hl.bind("SUPER + C", dms("clipboard toggle"), { description = "Histórico da ár
 hl.bind("SUPER + SHIFT + K", dms("color-picker toggle"), { description = "Conta-gotas de cor" })
 hl.bind("CTRL + SHIFT + Escape", dms("processlist focusOrToggle"), { description = "Monitor de processos" })
 hl.bind("SUPER + F1", hl.dsp.exec_cmd("atalhos"), { description = "Mostrar atalhos" })
-hl.bind("SUPER + SHIFT + code:20", hl.dsp.exec_cmd("atalhos"), { description = "Mostrar atalhos (SUPER + ? no teclado PT)" })
+hl.bind("SUPER + SHIFT + code:20", hl.dsp.exec_cmd("atalhos"), { description = "Mostrar a cábula de atalhos" })
 
 -- ── Sessão e sistema ─────────────────────────────────────────────────────────
 hl.bind("SUPER + A", dms("control-center toggle"), { description = "Centro de controlo (rede, som, VPN, perfis)" })
@@ -173,16 +159,28 @@ hl.bind("SUPER + SHIFT + Q", hl.dsp.window.kill(), { description = "Forçar o fe
 hl.bind("SUPER + mouse:274", close_under_cursor, { description = "Fechar a janela sob o cursor" })
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Ecrã inteiro" })
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Maximizar" })
-hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description = "Flutuar / mosaico" })
-hl.bind("SUPER + SHIFT + V", hl.dsp.window.pin(), { description = "Fixar janela flutuante em todos os workspaces" })
+hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description = "Alternar entre janela livre e janela em mosaico" })
+hl.bind("SUPER + SHIFT + V", hl.dsp.window.pin(), { description = "Manter a janela flutuante visível em todos os workspaces" })
 hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Rodar divisão (horizontal/vertical)" })
 hl.bind("SUPER + SHIFT + J", hl.dsp.layout("swapsplit"), { description = "Trocar os lados da divisão" })
 
 -- · Minimizar e área suspensa
-hl.bind("SUPER + H", minimize, { description = "Minimizar (na vista dos minimizados: esconder a vista)" })
-hl.bind("SUPER + SHIFT + H", hl.dsp.workspace.toggle_special("minimized"), { description = "Mostrar/esconder a vista das janelas minimizadas" })
-hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("terminal"), { description = "Terminal suspenso (mostrar/esconder)" })
-hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:terminal", follow = false }), { description = "Enviar janela para a área suspensa" })
+hl.bind("SUPER + H", minimized.toggle_window, { description = "Minimizar a janela; dentro da área, recuperá-la para o workspace atual" })
+hl.bind("SUPER + SHIFT + H", minimized.toggle, { description = "Entrar ou sair da área de janelas minimizadas" })
+hl.bind("SUPER + CTRL + H", minimized.restore_last, { description = "Recuperar a janela da área aberta ou a última janela minimizada" })
+hl.bind("SUPER + CTRL + SHIFT + H", minimized.restore_all, { description = "Recuperar todas as janelas minimizadas para o workspace atual" })
+local minimized_escape
+minimized_escape = hl.bind("Escape", minimized.hide, { description = "Sair da área de minimizadas, mantendo as janelas guardadas" })
+local function sync_minimized_escape()
+    local active = minimized.visible() and not minimized.overview_open
+    minimized_escape:set_enabled(active)
+end
+minimized.sync_escape = sync_minimized_escape
+hl.on("workspace.special_active", sync_minimized_escape)
+hl.on("monitor.focused", sync_minimized_escape)
+sync_minimized_escape()
+hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("terminal"), { description = "Mostrar/esconder a área suspensa" })
+hl.bind("SUPER + CTRL + S", hl.dsp.window.move({ workspace = "special:terminal", follow = false }), { description = "Guardar a janela na área suspensa" })
 
 -- · Foco, posição e tamanho
 hl.bind("SUPER + left", hl.dsp.focus({ direction = "left" }), { description = "Focar à esquerda" })
@@ -193,10 +191,10 @@ hl.bind("SUPER + SHIFT + left", hl.dsp.window.move({ direction = "left" }), { de
 hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ direction = "right" }), { description = "Mover janela para a direita" })
 hl.bind("SUPER + SHIFT + up", hl.dsp.window.move({ direction = "up" }), { description = "Mover janela para cima" })
 hl.bind("SUPER + SHIFT + down", hl.dsp.window.move({ direction = "down" }), { description = "Mover janela para baixo" })
-hl.bind("SUPER + CTRL + left", hl.dsp.window.resize({ x = -60, y = 0, relative = true }), { repeating = true, description = "Encolher na horizontal" })
-hl.bind("SUPER + CTRL + right", hl.dsp.window.resize({ x = 60, y = 0, relative = true }), { repeating = true, description = "Alargar na horizontal" })
-hl.bind("SUPER + CTRL + up", hl.dsp.window.resize({ x = 0, y = -60, relative = true }), { repeating = true, description = "Encolher na vertical" })
-hl.bind("SUPER + CTRL + down", hl.dsp.window.resize({ x = 0, y = 60, relative = true }), { repeating = true, description = "Alargar na vertical" })
+hl.bind("SUPER + CTRL + left", hl.dsp.window.resize({ x = -60, y = 0, relative = true }), { repeating = true, description = "Diminuir a largura da janela" })
+hl.bind("SUPER + CTRL + right", hl.dsp.window.resize({ x = 60, y = 0, relative = true }), { repeating = true, description = "Aumentar a largura da janela" })
+hl.bind("SUPER + CTRL + up", hl.dsp.window.resize({ x = 0, y = -60, relative = true }), { repeating = true, description = "Diminuir a altura da janela" })
+hl.bind("SUPER + CTRL + down", hl.dsp.window.resize({ x = 0, y = 60, relative = true }), { repeating = true, description = "Aumentar a altura da janela" })
 
 -- · Grupos (separadores)
 hl.bind("SUPER + G", hl.dsp.group.toggle(), { description = "Criar/desfazer grupo com separadores" })
@@ -214,13 +212,13 @@ hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description
 
 -- ── Vista geral e Alt+Tab ────────────────────────────────────────────────────
 hl.bind("SUPER + Tab", hl.dsp.global("spatial:toggle"), { description = "Vista geral 3D dos workspaces" })
-hl.bind("ALT + Tab", switch_step(1), { description = "Alternar janelas (largar Alt para escolher)" })
+hl.bind("ALT + Tab", switch_step(1), { description = "Alternar entre janelas abertas" })
 hl.bind("ALT + SHIFT + Tab", switch_step(-1), { description = "Alternar janelas, para trás" })
 -- Só ativos enquanto o Alt+Tab está aberto.
 switch_extra = {
-    hl.bind("ALT + right", switch_step(1), { description = "Alt+Tab aberto: janela seguinte" }),
-    hl.bind("ALT + left", switch_step(-1), { description = "Alt+Tab aberto: janela anterior" }),
-    hl.bind("ALT + Escape", switch_cancel, { description = "Alt+Tab aberto: cancelar" }),
+    hl.bind("ALT + right", switch_step(1), { description = "Selecionar a janela seguinte" }),
+    hl.bind("ALT + left", switch_step(-1), { description = "Selecionar a janela anterior" }),
+    hl.bind("ALT + Escape", switch_cancel, { description = "Cancelar a troca de janela" }),
 }
 for _, b in ipairs(switch_extra) do b:set_enabled(false) end
 
@@ -266,7 +264,7 @@ hl.bind("SUPER + SHIFT + Next", step(1, { move = true, create = true }), { descr
 hl.bind("SUPER + mouse_down", step(1), { description = "Workspace seguinte (roda do rato)" })
 hl.bind("SUPER + mouse_up", step(-1), { description = "Workspace anterior (roda do rato)" })
 -- code:49 é a tecla à esquerda do 1 (\ no PT, ` no US); o PT não tem a tecla "grave".
-hl.bind("SUPER + code:49", hl.dsp.focus({ workspace = "previous" }), { description = "Voltar ao workspace anterior (tecla à esquerda do 1)" })
+hl.bind("SUPER + code:49", hl.dsp.focus({ workspace = "previous" }), { description = "Voltar ao workspace anterior" })
 
 -- · Criar e remover
 hl.bind("SUPER + T", new_workspace, { description = "Novo workspace (fica até o removeres)" })
@@ -276,11 +274,16 @@ hl.bind("SUPER + CTRL + Q", close_workspace, { description = "Fechar o workspace
 
 -- ── Capturas e gravação ──────────────────────────────────────────────────────
 hl.bind("Print", hl.dsp.exec_cmd("dms screenshot region"), { description = "Captura de uma área" })
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("dms screenshot region"), { description = "Capturar uma área do ecrã" })
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("dms screenshot full"), { description = "Captura do ecrã" })
+hl.bind("SUPER + CTRL + SHIFT + S", hl.dsp.exec_cmd("dms screenshot full"), { description = "Capturar o ecrã atual inteiro" })
 hl.bind("ALT + Print", hl.dsp.exec_cmd("dms screenshot window"), { description = "Captura da janela" })
+hl.bind("SUPER + ALT + SHIFT + S", hl.dsp.exec_cmd("dms screenshot window"), { description = "Capturar apenas a janela focada" })
 hl.bind("CTRL + Print", hl.dsp.exec_cmd("dms screenshot all"), { description = "Captura de todos os ecrãs" })
+hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("dms screenshot all"), { description = "Capturar todos os ecrãs numa imagem" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("sh -c 'dms screenshot region --stdout --no-file --no-notify | swappy -f -'"), { description = "Captura de área com anotações" })
-hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrec toggle"), { description = "Gravar área ou ecrã (clicar num ecrã grava-o todo) / parar" })
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("sh -c 'dms screenshot region --stdout --no-file --no-notify | swappy -f -'"), { description = "Capturar uma área e acrescentar anotações" })
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("screenrec toggle"), { description = "Iniciar ou parar a gravação do ecrã" })
 hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd("screenrec toggle --som"), { description = "Gravar com o som do sistema / parar" })
 
 -- ── Multimédia ───────────────────────────────────────────────────────────────

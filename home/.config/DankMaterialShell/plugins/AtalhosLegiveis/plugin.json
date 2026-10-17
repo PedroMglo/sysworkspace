@@ -1,0 +1,12 @@
+{
+  "id": "atalhosLegiveis",
+  "name": "Cábula legível",
+  "description": "Mostra as descrições completas na cábula de atalhos.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "daemon",
+  "component": "./AtalhosLegiveis.qml",
+  "icon": "keyboard",
+  "requires_dms": ">=1.6.0",
+  "permissions": []
+}

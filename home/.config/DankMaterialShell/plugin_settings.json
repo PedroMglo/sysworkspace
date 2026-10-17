@@ -10,5 +10,14 @@
   },
   "projetos": {
     "enabled": true
+  },
+  "atalhosLegiveis": {
+    "enabled": true
+  },
+  "relogioVisivel": {
+    "enabled": true
+  },
+  "audioPrivacy": {
+    "enabled": true
   }
 }

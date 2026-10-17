@@ -1,14 +1,19 @@
 {
   "id": "udiskieMenu",
-  "name": "Dispositivos removíveis",
-  "description": "Abre o menu real do udiskie com um clique esquerdo.",
-  "version": "1.0.0",
+  "name": "Discos e periféricos",
+  "description": "Vista nativa com espaço usado e livre; clique abre o volume e botão direito mostra as suas ações.",
+  "version": "2.2.0",
   "author": "Local Hyprland setup",
   "type": "widget",
-  "capabilities": ["dankbar-widget"],
+  "capabilities": [
+    "dankbar-widget"
+  ],
   "component": "./UdiskieMenuWidget.qml",
   "icon": "usb",
   "requires_dms": ">=1.6.0",
-  "requires": ["dms", "udiskie"],
+  "requires": [
+    "dms",
+    "udiskie"
+  ],
   "permissions": []
 }

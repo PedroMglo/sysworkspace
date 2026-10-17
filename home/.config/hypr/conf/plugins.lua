@@ -92,7 +92,7 @@ hl.plugin.hyprbars.add_button({
 })
 hl.plugin.hyprbars.add_button({
     bg_color = btn_bg, fg_color = btn_fg, size = 18, icon = "󰖰",
-    action = [[hyprctl dispatch 'hypr_minimize()']], -- conf/binds.lua
+    action = [[hyprctl eval 'minimized.send()']], -- conf/minimized.lua
 })
 
 -- Sem barra nas janelas que já desenham a sua (tag do hypr-desktop) e nas que não devem ter.
