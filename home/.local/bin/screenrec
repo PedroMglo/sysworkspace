@@ -19,6 +19,8 @@ Codificador: H.264 por VAAPI na GPU integrada (a NVIDIA nunca é usada) → AV1 
 VAAPI → libx264; SCREENREC_CODEC=h264_vaapi|av1_vaapi|libx264 força um deles.
 Sempre 4:2:0: o 4:4:4 que o wf-recorder usa por omissão com o libx264 não abre em
 browsers nem em telemóveis.
+Grava a 30 fps, na resolução de origem. H.264 por VAAPI usa CQP 18;
+H.264 por software usa CRF 18 para preservar melhor texto e interfaces.
 """
 import contextlib
 import fcntl
@@ -212,6 +214,10 @@ def escolher_codec():
     else:
         motivo += f"sem codificador VAAPI em {node}; usa 3–4 núcleos"
     args = ["-c", nome] + (["-d", node] if nome.endswith("_vaapi") else ["-x", "yuv420p"])
+    if nome == "h264_vaapi":
+        args += ["-p", "rc_mode=CQP", "-p", "qp=18"]
+    elif nome == "libx264":
+        args += ["-p", "crf=18"]
     return {"codec": nome, "nome": CODEC_NOME[nome], "motivo": motivo, "args": args, "disponiveis": disp}
 
 
@@ -310,7 +316,7 @@ def start(ecra=False, som=False):
                "-p", f"ExecStopPost={SELF} _terminou"]
         for e in env:
             cmd += ["-E", e]
-        cmd += ["--", "wf-recorder", *alvo["args"], "-f", str(out), *codec["args"], *audio]
+        cmd += ["--", "wf-recorder", *alvo["args"], "-r", "30", "-f", str(out), *codec["args"], *audio]
         r = run(cmd)
         if r.returncode != 0:
             notify("A gravação não arrancou", r.stderr.strip()[-300:], urgency="critical", icon="dialog-error")

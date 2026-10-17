@@ -148,7 +148,8 @@ class ScreenrecTests(unittest.TestCase):
         self.use(FakeSys())
         c = self.mod.escolher_codec()
         self.assertEqual(c["codec"], "h264_vaapi")
-        self.assertEqual(c["args"], ["-c", "h264_vaapi", "-d", "/dev/dri/renderD129"])
+        self.assertEqual(c["args"], ["-c", "h264_vaapi", "-d", "/dev/dri/renderD129",
+                                    "-p", "rc_mode=CQP", "-p", "qp=18"])
         self.assertEqual(c["disponiveis"], ["h264_vaapi", "av1_vaapi", "libx264"])
 
     def test_codec_av1_then_libx264_with_420(self):
@@ -158,7 +159,7 @@ class ScreenrecTests(unittest.TestCase):
         self.assertIn("mesa-va-drivers-freeworld", c["motivo"])
         self.use(FakeSys(vainfo=""))
         c = self.mod.escolher_codec()
-        self.assertEqual(c["args"], ["-c", "libx264", "-x", "yuv420p"])
+        self.assertEqual(c["args"], ["-c", "libx264", "-x", "yuv420p", "-p", "crf=18"])
 
     def test_codec_only_nvidia_or_no_vainfo_uses_software(self):
         self.mod.SYS_DRM = self.sysfs(amd=False, nvidia=True, base="sys-nv")
@@ -207,10 +208,11 @@ class ScreenrecTests(unittest.TestCase):
         self.assertIn(f"ExecStopPost={self.mod.SELF} _terminou", cmd)
         wf = cmd[cmd.index("--") + 1:]
         out = self.root / "home/Vídeos/Gravações"
-        self.assertEqual(wf[:4], ["wf-recorder", "-o", "eDP-1", "-f"])
-        self.assertTrue(wf[4].startswith(str(out)))
-        self.assertEqual(wf[5:], ["-c", "h264_vaapi", "-d", "/dev/dri/renderD129"])
-        self.assertIn(f"SCREENREC_FICHEIRO={wf[4]}", cmd)
+        self.assertEqual(wf[:6], ["wf-recorder", "-o", "eDP-1", "-r", "30", "-f"])
+        self.assertTrue(wf[6].startswith(str(out)))
+        self.assertEqual(wf[7:], ["-c", "h264_vaapi", "-d", "/dev/dri/renderD129",
+                                 "-p", "rc_mode=CQP", "-p", "qp=18"])
+        self.assertIn(f"SCREENREC_FICHEIRO={wf[6]}", cmd)
         st = self.state()
         self.assertEqual((st["gravando"], st["invocacao"], st["codec"]), (True, "inv1", "h264_vaapi"))
         self.assertEqual(fake.notes[-1][-2], "A gravar…")

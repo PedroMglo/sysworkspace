@@ -228,6 +228,12 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
     browsers nem telemóveis). A NVIDIA nunca é usada. O H.264 por hardware
     precisa do `mesa-va-drivers-freeworld` (RPM Fusion; grupo `desktop-base`).
     `screenrec codec` diz qual e porquê.
+  - A gravação usa 30 fps constantes à resolução de origem, H.264 VAAPI com
+    CQP/QP 18 ou libx264 com CRF 18 e 4:2:0. Estes ajustes locais foram adotados
+    nas fontes em 17/10/2026 para preservar a qualidade de texto/interfaces.
+    Não garantem menor consumo num ecrã parado: o modo constante pode produzir
+    mais frames do que a gravação variável guiada por alterações. Nos jogos,
+    30 fps de gravação também não reproduzem a fluidez de um ecrã de 240 Hz.
   - Medido no eDP-1 a 60 fps, 15 s (APU em repouso: 6,7–6,9 W):
 
     | Codificador | CPU | APU | Tamanho |
