@@ -54,6 +54,34 @@
     "yubikey": {
       "default": false,
       "description": "MANUAL: perfil authselect com pam_u2f. Requer registar a chave (pamu2fcfg) antes; ver docs/SYSTEM.md"
+    },
+    "performance": {
+      "default": false,
+      "description": "Afinação sysctl atual da máquina; selecionar após rever RAM, workloads e perfil",
+      "restart": [
+        {
+          "unit": "systemd-sysctl.service",
+          "watch": [
+            "/etc/sysctl.d/99-"
+          ]
+        }
+      ]
+    },
+    "journald": {
+      "default": true,
+      "description": "Limites de disco e retenção atuais do journal",
+      "restart": [
+        {
+          "unit": "systemd-journald.service",
+          "watch": [
+            "/etc/systemd/journald.conf.d/60-storage-limits.conf"
+          ]
+        }
+      ]
+    },
+    "peripheral-rules": {
+      "default": false,
+      "description": "Regras udev da máquina original; OpenLogi, powercap e dock Ugreen. Recarregar udev/reiniciar após aplicar."
     }
   },
   "files": [
@@ -171,6 +199,36 @@
       "path": "/etc/sudoers.d/90-yubikey-auth",
       "mode": "0o440",
       "group": "yubikey"
+    },
+    {
+      "path": "/etc/sysctl.d/99-swappiness.conf",
+      "mode": "0o644",
+      "group": "performance"
+    },
+    {
+      "path": "/etc/sysctl.d/99-sys-config-performance.conf",
+      "mode": "0o644",
+      "group": "performance"
+    },
+    {
+      "path": "/etc/systemd/journald.conf.d/60-storage-limits.conf",
+      "mode": "0o644",
+      "group": "journald"
+    },
+    {
+      "path": "/etc/udev/rules.d/70-openlogi.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules"
+    },
+    {
+      "path": "/etc/udev/rules.d/99-powercap.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules"
+    },
+    {
+      "path": "/etc/udev/rules.d/99-ugreen-pcie-power.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules"
     }
   ]
 }

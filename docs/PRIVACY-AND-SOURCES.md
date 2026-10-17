@@ -5,6 +5,11 @@ O conjunto exportado é uma lista explícita de ficheiros. Não contém `.ssh`,
 credenciais Proton, dados VS Code, notebooks, clipboard, notas DMS ou logs.
 Do estado DMS só se preservam wallpaper, modo visual e perfis de saída.
 O instalador conserva os restantes campos de estado já existentes no destino.
+KeePassXC usa um fragmento INI de preferências: não exporta identidades privadas
+KeeShare, cofres, backups dos cofres, ficheiros de chave ou cache da YubiKey.
+Os inventários da estação guardam apenas metadados e hashes dos ficheiros já
+geridos, em `local/snapshots/` (ignorados pelo Git, permissões `0600`). A descoberta
+de configurações regista nomes, nunca copia o seu conteúdo automaticamente.
 Os wallpapers em `assets/` são versões convertidas dos fundos GNOME/Fedora.
 `system/` não contém `/etc/u2f_mappings`, chaves WireGuard, estado Tailscale
 nem perfis NetworkManager; as zonas firewalld e regras de routing não têm segredos.

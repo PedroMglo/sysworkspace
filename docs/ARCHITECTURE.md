@@ -1,5 +1,15 @@
 # Arquitetura
 
+## Gestão da estação Fedora
+
+`scripts/workstation.py` coordena os gestores `manage.py` (HOME), `packages.py`
+(DNF/Flatpak) e `system.py` (ficheiros/ações privilegiados). Mantém os respetivos
+planos e transações e exige camadas explícitas para aplicar. O inventário global
+e os snapshots locais observam pacotes, unidades e cobertura dos ficheiros sem
+transformar o estado observado em configuração desejada automaticamente.
+`manifests/applications.json` relaciona apps com os manifestos existentes.
+Ver [WORKSTATION](WORKSTATION.md).
+
 ## Sessão
 
 `greetd` + `dms-greeter` (Hyprland mínimo `/etc/greetd/dms-hypr.lua`) →

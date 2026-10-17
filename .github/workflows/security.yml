@@ -1,0 +1,50 @@
+name: Security
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scanners:
+    name: Secrets, code and workflow policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install locked scanners
+        run: |
+          python -m venv .venv/security
+          .venv/security/bin/python -m pip install --require-hashes -r requirements/security.txt
+          python scripts/security_setup.py
+      - name: Scan versioned files and complete reachable history
+        run: |
+          .venv/security/bin/python scripts/security_gate.py ci
+          .venv/security/bin/python -m unittest discover -s tests -p test_security.py -v
+  dependencies:
+    name: Locked security dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install and audit locked scanner dependencies
+        run: |
+          python -m venv .venv/security
+          .venv/security/bin/python -m pip install --require-hashes -r requirements/security.txt
+          .venv/security/bin/python scripts/security_gate.py audit

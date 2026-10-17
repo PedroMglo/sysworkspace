@@ -34,6 +34,9 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+from urllib.parse import urlsplit
+
+import manage
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -58,7 +61,8 @@ def select(m, wanted, todos):
     unknown = [g for g in wanted if g not in m['grupos']]
     if unknown:
         raise SystemExit(f'Grupo desconhecido: {", ".join(unknown)} (existem: {", ".join(m["grupos"])})')
-    return [g for g, v in m['grupos'].items() if todos or v.get('omissao') or g in wanted]
+    return [g for g, v in m['grupos'].items()
+            if v.get('omissao') or g in wanted or (todos and not v.get('manual'))]
 
 
 def rpm_name(filename):
@@ -104,6 +108,8 @@ def plan(m, groups, locked):
     commands += [['sudo', 'install', '-m', '0644', str(f), '/etc/yum.repos.d/' + f.name] for f in repos]
     local_rpms, fetches = [], []
     for asset in assets:
+        # A manifest cannot escape the repository/cache through absolute paths or '..'.
+        manage.safe_path(ROOT, asset['path'])
         if asset['kind'] == 'public-key':
             if hashlib.sha256((ROOT / asset['path']).read_bytes()).hexdigest() != asset['sha256']:
                 raise SystemExit('Public key checksum mismatch: ' + asset['path'])
@@ -113,7 +119,7 @@ def plan(m, groups, locked):
                 raise SystemExit('Asset checksum mismatch: ' + str(f))
             local_rpms.append(str(f))
         elif asset['kind'] == 'remote-rpm' and asset.get('group') in groups:
-            f = Path.home() / '.cache/fedora-hyprland' / asset['path']
+            f = manage.safe_path(Path.home(), '.cache/sysworkspace/' + asset['path'])
             fetches.append((asset, f))
             local_rpms.append(str(f))
     options = sorted({o for g in groups for o in m['grupos'][g].get('dnf', [])})
@@ -122,11 +128,16 @@ def plan(m, groups, locked):
 
 
 def fetch(asset, f):
+    url = urlsplit(asset['upstream'])
+    if (url.scheme != 'https' or url.hostname != 'github.com' or url.username or url.password
+            or '/releases/download/' not in url.path):
+        raise ValueError('Remote RPMs require a reviewed public HTTPS GitHub release URL')
     f.parent.mkdir(parents=True, exist_ok=True)
     if f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() == asset['sha256']:
         return
     temp = f.with_suffix('.download')
-    urllib.request.urlretrieve(asset['upstream'], temp)
+    # URL is constrained above; the complete download must also match the reviewed SHA-256.
+    urllib.request.urlretrieve(asset['upstream'], temp)  # nosec B310
     if hashlib.sha256(temp.read_bytes()).hexdigest() != asset['sha256']:
         temp.unlink()
         raise SystemExit('Downloaded asset checksum mismatch')

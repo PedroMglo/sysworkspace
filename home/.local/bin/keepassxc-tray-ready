@@ -1,0 +1,36 @@
+#!/usr/bin/python3 -sP
+"""Wait for a StatusNotifier host before KeePassXC starts minimized in Hyprland."""
+import os
+import subprocess
+import sys
+import time
+
+
+def wait_tray(timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            result = subprocess.run([
+                'busctl', '--user', '--timeout=1', 'get-property',
+                'org.kde.StatusNotifierWatcher', '/StatusNotifierWatcher',
+                'org.kde.StatusNotifierWatcher', 'IsStatusNotifierHostRegistered',
+            ], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            result = None
+        if result is not None and result.returncode == 0 and result.stdout.strip() == 'b true':
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def main():
+    if 'Hyprland' not in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':'):
+        return 0
+    if wait_tray():
+        return 0
+    print('KeePassXC: StatusNotifier tray is not ready; check dms.service.', file=sys.stderr)
+    return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

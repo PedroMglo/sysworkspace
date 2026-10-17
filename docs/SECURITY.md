@@ -1,0 +1,97 @@
+# Segurança do código e da publicação
+
+## Ativar num clone
+
+Executar como utilizador normal no repositório. O ambiente é local ao clone e
+as ferramentas nativas suportadas são Linux x86_64. ShellCheck vem do gestor
+de pacotes assinado do sistema (`sudo dnf install ShellCheck` em Fedora; já
+disponível no runner Ubuntu usado pela CI).
+
+```sh
+python3 -m venv .venv/security
+.venv/security/bin/python -m pip install --require-hashes -r requirements/security.txt
+python3 scripts/security_setup.py
+.venv/security/bin/pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+`security_setup.py` descarrega apenas releases HTTPS oficiais de Gitleaks e
+actionlint. Verifica SHA-256 do arquivo e do executável, lê apenas o membro
+regular esperado sem extrair caminhos, e instala em `.cache/security-bin/`.
+Os hashes do executável são novamente verificados antes de cada execução.
+`python3 scripts/security_setup.py --check` verifica o cache sem rede.
+
+Os hooks falham se faltarem ferramentas; instalar as dependências documentadas
+e repetir o comando Git. A instalação preserva hooks existentes através do
+mecanismo do pre-commit. O ambiente `.venv/`, caches, relatórios e snapshots de
+`local/` estão excluídos do Git.
+
+## O que bloqueia cada fase
+
+| Fase | Verificações |
+| --- | --- |
+| Commit | Política sobre os blobs no índice Git, Gitleaks sobre as alterações preparadas, estrutura/manifestos e erros de Python |
+| Push | Política sobre ficheiros versionados, Gitleaks no histórico alcançável, Ruff, Bandit, actionlint, zizmor, ShellCheck, testes e orçamentos de performance |
+| PR/push no GitHub | Restauro/testes isolados em Python 3.12 e 3.14, os mesmos scanners, auditoria das dependências fixadas e medições de performance |
+| Semanal/manual | Scanners de segurança e auditoria com a base pública de vulnerabilidades atualizada |
+
+Executar as mesmas verificações manualmente:
+
+```sh
+.venv/security/bin/python scripts/security_gate.py push
+.venv/security/bin/python scripts/security_gate.py audit
+python3 scripts/bench_restore.py --samples 5 --output local/performance/manual.json
+```
+
+O Gitleaks usa redação total nos relatórios e não aceita comentários de bypass.
+A política impede caminhos privados, cofres KeePass, identidades KeeShare e
+chaves privadas; os erros mostram o nome do ficheiro e a regra. Só lê ficheiros
+versionados; não pesquisa diretórios privados do computador. O hook de commit
+analisa o índice mesmo que o ficheiro no disco entretanto tenha sido limpo.
+
+Há uma exceção na regra genérica do Gitleaks apenas para linhas TSV completas
+de três dependências Fedora (`libyubikey`, `stoken-libs`, `volume_key-libs`).
+Um teste de integração confirma que outra linha com um segredo simulado no
+mesmo inventário continua a bloquear a publicação.
+
+Os repositórios RPM exigem `gpgcheck=1` e transporte HTTPS ou chaves públicas
+locais. Os assets exigem SHA-256 e caminhos sem traversal. Todos os pacotes
+pedidos explicitamente no inventário publicado têm uma decisão de cobertura.
+Bandit bloqueia findings de severidade média/alta e confiança alta; exceções
+pontuais de diretórios públicos/URLs verificadas incluem a razão junto do código.
+Ruff verifica erros em todo o Python (incluindo wrappers sem extensão) e regras
+adicionais nos novos gestores; Bandit também analisa esses wrappers.
+
+Os workflows usam actions fixadas por SHA completo, token apenas de leitura,
+checkout sem credenciais persistentes, timeouts e cancelamento de execuções
+substituídas. Não recebem segredos. Valores de eventos chegam ao shell por `env`.
+A política bloqueia eventos privilegiados e aumento de permissões nestes workflows.
+
+## Performance e limites de cobertura
+
+O ensaio mede restauro, idempotência e rollback de um HOME temporário, mais a
+comparação de 5000 pacotes simulados. Limites absolutos: restauro 5 s/128 MiB;
+diff 1 s/128 MiB. Na PR também compara o restauro com o SHA imutável da base:
+falha se ficar mais de 2× e mais de 100 ms lento. O diff só tem comparação se já
+existir na base. Só as métricas são publicadas como artifact por sete dias.
+Desempenho GPU/Hyprland e alterações reais do sistema continuam a exigir ensaios
+locais adequados ao hardware.
+
+A auditoria online cobre o lockfile das ferramentas de segurança. O código dos
+gestores usa a biblioteca padrão; pacotes RPM, extensões, ferramentas observadas
+e aplicações autenticadas exigem os seus mecanismos de atualização e revisão.
+Os inventários não são uma promessa de ausência de vulnerabilidades no sistema.
+
+## Atualizar validadores
+
+1. Rever releases oficiais, ajustar `requirements/security.in` e regenerar o
+   lock com hashes: `uv pip compile requirements/security.in --generate-hashes
+   --python-version 3.12 --output-file requirements/security.txt`.
+2. Rever a origem e ambos os hashes em `requirements/native-tools.json` quando
+   houver atualização de Gitleaks/actionlint. Não aceitar binários sem checksum.
+3. Reinstalar as ferramentas, correr os gates e rever o diff numa PR.
+
+Dependabot propõe atualizações semanais de actions e Python. Conferir sempre
+o lock gerado e os hashes; a CI rejeita resoluções incompletas. `CODEOWNERS`
+identifica o proprietário para revisão. Exigir checks/revisões no servidor
+depende das regras e funcionalidades disponíveis no repositório; esta PR não
+altera essas regras nem permite merge automático.

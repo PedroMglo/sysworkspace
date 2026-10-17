@@ -5,11 +5,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import sys
 import tempfile
 import tomllib
 
 import manage
+import packages
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +43,17 @@ def main():
             assert (ROOT / te).is_file(), te
         for restart in spec.get('restart', []):
             assert restart['unit'] and restart['watch'], restart
+    application_manifest = json.loads((ROOT / 'manifests/applications.json').read_text())
+    assert application_manifest['schema'] == 1
+    known_packages = set(packages.owners(packages.load())) | set(packages.load()['sistema'])
+    files = json.loads((ROOT / 'manifests/files.json').read_text())
+    known_targets = {entry['target'] for entry in files['files'] + files['symlinks']}
+    seen_apps = set()
+    for app in application_manifest['applications']:
+        assert app['id'] not in seen_apps, app['id']
+        seen_apps.add(app['id'])
+        assert set(app['packages']) <= known_packages, app['id']
+        assert set(app['targets']) <= known_targets, app['id']
     with tempfile.TemporaryDirectory() as temp:
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)

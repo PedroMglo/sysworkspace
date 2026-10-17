@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KeePassXC
+Comment=Iniciar recolhido no ícone da barra da sessão
+Exec=/usr/bin/keepassxc --minimized
+TryExec=/usr/bin/keepassxc
+Icon=keepassxc
+Terminal=false
+X-GNOME-Autostart-enabled=true

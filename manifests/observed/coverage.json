@@ -1,0 +1,1841 @@
+{
+  "schema": 1,
+  "captured": "2026-10-17",
+  "platform": {
+    "id": "fedora",
+    "version": "44",
+    "architecture": "x86_64"
+  },
+  "requested_packages": [
+    {
+      "name": "7zip-standalone",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "ImageMagick-heic",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "aajohan-comfortaa-fonts",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "adw-gtk3-theme",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "aircrack-ng",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "akmod-nvidia",
+      "kind": "managed",
+      "reason": "hardware-nvidia"
+    },
+    {
+      "name": "anaconda-install-env-deps",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "anaconda-live",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "android-tools",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "aria2",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "ark",
+      "kind": "managed",
+      "reason": "apps"
+    },
+    {
+      "name": "arp-scan",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "asusctl",
+      "kind": "managed",
+      "reason": "hardware-asus"
+    },
+    {
+      "name": "asusctl-rog-gui",
+      "kind": "managed",
+      "reason": "hardware-asus"
+    },
+    {
+      "name": "atuin",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "autoconf",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "automake",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "borgbackup",
+      "kind": "managed",
+      "reason": "backup"
+    },
+    {
+      "name": "brave-browser",
+      "kind": "managed",
+      "reason": "apps"
+    },
+    {
+      "name": "brightnessctl",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "btop",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "cmake",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "cockpit",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "cockpit-files",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "cockpit-selinux",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "code",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "containerd.io",
+      "kind": "managed",
+      "reason": "docker"
+    },
+    {
+      "name": "cuda-toolkit-13-3",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
+    },
+    {
+      "name": "danksearch",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "dbeaver-ce",
+      "kind": "manual-source",
+      "reason": "RPM instalado por ficheiro (@commandline); falta uma origem e checksum reproduzíveis antes de automatizar."
+    },
+    {
+      "name": "dconf-editor",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "ddcutil",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "dgop",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "direnv",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "distrobox",
+      "kind": "managed",
+      "reason": "virtualizacao"
+    },
+    {
+      "name": "dms",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "dms-greeter",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "dnf5",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "dnf5-plugin-automatic",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "docker-buildx-plugin",
+      "kind": "managed",
+      "reason": "docker"
+    },
+    {
+      "name": "docker-ce",
+      "kind": "managed",
+      "reason": "docker"
+    },
+    {
+      "name": "docker-ce-cli",
+      "kind": "managed",
+      "reason": "docker"
+    },
+    {
+      "name": "docker-compose-plugin",
+      "kind": "managed",
+      "reason": "docker"
+    },
+    {
+      "name": "docker-sbx",
+      "kind": "manual-source",
+      "reason": "RPM instalado por ficheiro (@commandline); falta uma origem e checksum reproduzíveis antes de automatizar."
+    },
+    {
+      "name": "dolphin",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "dolphin-plugins",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "dpkg",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "dracut-live",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "du-dust",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "duf",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "duperemove",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "erofs-utils",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "extundelete",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "eza",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "fastfetch",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "fd-find",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "ffmpeg",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "ffmpegthumbnailer",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "ffmpegthumbs",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "filesystem",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "fio",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "fira-code-fonts",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "firefox",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "firewall-config",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "fping",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "fzf",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "gamescope",
+      "kind": "managed",
+      "reason": "jogos"
+    },
+    {
+      "name": "gcc-c++",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "gcc15",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "gcc15-c++",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "gh",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "git-delta",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "git-filter-repo",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "gnome-extensions-app",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "gnome-shell-extension-appindicator",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "gnome-software-rpm-ostree",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "gnome-tweaks",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "gparted",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "graphviz",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "greetd",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "greetd-selinux",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "grim",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "grub2-efi-ia32-modules",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "grub2-efi-x64-modules",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "grubby",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "gvfs-nfs",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "hashcat",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "hcxtools",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "hostapd",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "htop",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "hwloc",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "hyprland",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "hyprland-devel",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "hyprland-guiutils",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "hyprpolkitagent",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "isomd5sum",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "iwd",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "java-25-openjdk-devel",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "java-latest-openjdk",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "jetbrains-mono-fonts-all",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "kdegraphics-thumbnailers",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "kdialog",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "keepassxc",
+      "kind": "managed",
+      "reason": "seguranca"
+    },
+    {
+      "name": "kernel",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kernel-core",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kernel-devel",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kernel-modules",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kernel-modules-core",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kernel-modules-extra",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "kio-admin",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "kio-extras",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "kmod-nvidia-7.2.10-200.fc44.x86_64",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
+    },
+    {
+      "name": "kmod-nvidia-7.2.9-200.fc44.x86_64",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
+    },
+    {
+      "name": "kmod-nvidia-7.2.9-201.fc44.x86_64",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
+    },
+    {
+      "name": "konsole",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "lame",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "libappindicator-gtk3",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "libpcap-devel",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "libva-utils",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "libvirt",
+      "kind": "managed",
+      "reason": "virtualizacao"
+    },
+    {
+      "name": "livesys-scripts",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "lm_sensors",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "macchanger",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "mangohud",
+      "kind": "managed",
+      "reason": "jogos"
+    },
+    {
+      "name": "matugen",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "mediainfo",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "mediawriter",
+      "kind": "managed",
+      "reason": "apps-extra"
+    },
+    {
+      "name": "mesa-va-drivers-freeworld",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "mint-themes",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "mint-themes-gtk3",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "mint-themes-gtk4",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "mint-y-icons",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "mint-y-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "ncdu",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "neovim",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "nerdfontssymbolsonly-nerd-fonts",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "network-manager-applet",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "nmap",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "numactl",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "nvidia-container-toolkit",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
+    },
+    {
+      "name": "nvidia-settings",
+      "kind": "managed",
+      "reason": "hardware-nvidia"
+    },
+    {
+      "name": "nvtop",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "onedrive",
+      "kind": "managed",
+      "reason": "backup"
+    },
+    {
+      "name": "openlogi",
+      "kind": "managed",
+      "reason": "perifericos"
+    },
+    {
+      "name": "pam-u2f",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "pamu2fcfg",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "papirus-icon-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "pavucontrol",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "perf",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "perl-Image-ExifTool",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "pipx",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "plasma-breeze-qt6",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "podman-compose",
+      "kind": "managed",
+      "reason": "virtualizacao"
+    },
+    {
+      "name": "poetry",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "postgresql",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "power-profiles-daemon",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "procs",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "proton-vpn-cli",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "proton-vpn-gnome-desktop",
+      "kind": "managed",
+      "reason": "gnome"
+    },
+    {
+      "name": "protonvpn-stable-release",
+      "kind": "repository-provider",
+      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "python3-devel",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "python3-pip",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "python3-virtualenv",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "qt6-qtimageformats",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "qt6ct",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "quickshell",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "radare2",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "rclone",
+      "kind": "managed",
+      "reason": "backup"
+    },
+    {
+      "name": "reaver",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "restic",
+      "kind": "managed",
+      "reason": "backup"
+    },
+    {
+      "name": "ripgrep",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "rpmfusion-free-release",
+      "kind": "repository-provider",
+      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "rpmfusion-nonfree-release",
+      "kind": "repository-provider",
+      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "rsms-inter-vf-fonts",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "ruff",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "seahorse",
+      "kind": "managed",
+      "reason": "seguranca"
+    },
+    {
+      "name": "sleuthkit",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "slurp",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "solaar",
+      "kind": "managed",
+      "reason": "perifericos"
+    },
+    {
+      "name": "starship",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "steam",
+      "kind": "managed",
+      "reason": "jogos"
+    },
+    {
+      "name": "swappy",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "syncthing",
+      "kind": "managed",
+      "reason": "backup"
+    },
+    {
+      "name": "systemd-oomd-defaults",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."
+    },
+    {
+      "name": "tailscale",
+      "kind": "managed",
+      "reason": "rede"
+    },
+    {
+      "name": "terra-release",
+      "kind": "repository-provider",
+      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "testdisk",
+      "kind": "managed",
+      "reason": "forense"
+    },
+    {
+      "name": "texlive-amsmath",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-babel",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-babel-portuges",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-booktabs",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-caption",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-cmextra",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-ec",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-float",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-geometry",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-latex",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-multirow",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-natbib",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "texlive-tools",
+      "kind": "managed",
+      "reason": "tex"
+    },
+    {
+      "name": "transmission-cli",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "trash-cli",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "tumbler-extras",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "tuned",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "udiskie",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "udisks2-btrfs",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "unrar",
+      "kind": "managed",
+      "reason": "armazenamento"
+    },
+    {
+      "name": "uv",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "virt-manager",
+      "kind": "managed",
+      "reason": "virtualizacao"
+    },
+    {
+      "name": "virt-viewer",
+      "kind": "managed",
+      "reason": "virtualizacao"
+    },
+    {
+      "name": "vulkan-tools",
+      "kind": "managed",
+      "reason": "diagnostico"
+    },
+    {
+      "name": "wezterm",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "wf-recorder",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "wireshark-cli",
+      "kind": "managed",
+      "reason": "rede-extra"
+    },
+    {
+      "name": "wlrctl",
+      "kind": "managed",
+      "reason": "manutencao"
+    },
+    {
+      "name": "xdg-desktop-portal-hyprland",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "xdg-desktop-portal-kde",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "xorg-x11-drv-nvidia-cuda",
+      "kind": "managed",
+      "reason": "hardware-nvidia"
+    },
+    {
+      "name": "xorg-x11-drv-nvidia-libs",
+      "kind": "managed",
+      "reason": "hardware-nvidia"
+    },
+    {
+      "name": "yaru-gtk3-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "yaru-gtk4-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "yaru-icon-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "yaru-theme",
+      "kind": "managed",
+      "reason": "temas-extra"
+    },
+    {
+      "name": "yazi",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "yq",
+      "kind": "managed",
+      "reason": "dev-extra"
+    },
+    {
+      "name": "yubikey-manager",
+      "kind": "managed",
+      "reason": "seguranca"
+    },
+    {
+      "name": "zoxide",
+      "kind": "managed",
+      "reason": "dev"
+    },
+    {
+      "name": "zsh",
+      "kind": "managed",
+      "reason": "desktop-base"
+    },
+    {
+      "name": "zsh-autosuggestions",
+      "kind": "managed",
+      "reason": "shell"
+    },
+    {
+      "name": "zsh-syntax-highlighting",
+      "kind": "managed",
+      "reason": "shell"
+    }
+  ],
+  "configurations": [
+    {
+      "name": ".gsd-keyboard.settings-ported",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "BraveSoftware",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "Code",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "DankMaterialShell",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "GitHub",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "JOPDF",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "Proton",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "QtProject.conf",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "Terminal",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "Thunar",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "Yubico",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "abrt",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "arkrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "atuin",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "autostart",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "baloofileinformationrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "baloofilerc",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "bruno",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "btop",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "cava",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "connections.db",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "containers",
+      "kind": "workloads",
+      "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."
+    },
+    {
+      "name": "cosmic",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "cosmic-initial-setup-done",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "crossnote",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "danksearch",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "dconf",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "dgop",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "dolphinrc",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "enchant",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "environment.d",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "evolution",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "gnome-boxes",
+      "kind": "workloads",
+      "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."
+    },
+    {
+      "name": "gnome-initial-setup-done",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "gnome-xdg-terminals.list",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "go",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "goa-1.0",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "gtk-3.0",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "gtk-4.0",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "htop",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "hypr",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "hyprland-mimeapps.list",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "hyprshell",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "ibus",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "imsettings",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "jadx",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "kdeglobals",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "keepassxc",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "kiorc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "kitty",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "konsolerc",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "kservicemenurc",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "ktrashrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "lazydocker",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "libreoffice",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "libvirt",
+      "kind": "workloads",
+      "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."
+    },
+    {
+      "name": "matplotlib",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "matugen",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "menus",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "mimeapps.list",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "monitors.xml",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "mozilla",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "nemo",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "nemo-compare.conf",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "nvim",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "nwg-displays",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "okularpartrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "okularrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "openlogi",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "org.gnome.Ptyxis",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "pavucontrol.ini",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "pdfarranger",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "phtland",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "projetos.example.toml",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "projetos.toml",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "pulse",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "pypoetry",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "qt5ct",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "qt6ct",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "quickshell",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "rclone",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "rofi",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "rog",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "sealert.conf",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "session",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "solaar",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "swaync",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "swayosd",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "systemd",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "trashrc",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "user-dirs.dirs",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "user-dirs.locale",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
+      "name": "uwsm",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "virt-viewer",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "warp-terminal",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "waybar",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "wezterm",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "wofi",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "xarchiver",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "xdg-desktop-portal",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "xdg-terminals.list",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "xfce4",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
+      "name": "yazi",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "yelp",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    }
+  ],
+  "local_programs": [
+    "@",
+    "__pycache__",
+    "abrir-terminal",
+    "actionlint",
+    "atalhos",
+    "bandit",
+    "bandit-baseline",
+    "bandit-config-generator",
+    "beszel-agent-start-when-docked",
+    "black",
+    "blackd",
+    "bruno.AppImage",
+    "catt",
+    "claude",
+    "cloud-sftp",
+    "cloud-upload",
+    "cloud-upload-battery-guard",
+    "codex",
+    "copilot",
+    "coverage",
+    "coverage-3.14",
+    "coverage3",
+    "cygdb",
+    "cython",
+    "cythonize",
+    "datasets-cli",
+    "debugpy",
+    "debugpy-adapter",
+    "deepeval",
+    "desktop-doctor",
+    "detect-secrets",
+    "detect-secrets-hook",
+    "dotenv",
+    "ecras",
+    "f2py",
+    "fastapi",
+    "fastavro",
+    "ficheiros",
+    "fonttools",
+    "get_gprof",
+    "get_objgraph",
+    "gguf-convert-endian",
+    "gguf-dump",
+    "gguf-editor-gui",
+    "gguf-new-metadata",
+    "gguf-set-metadata",
+    "gitleaks",
+    "gptcache_server",
+    "graphify",
+    "graphify-mcp",
+    "hf",
+    "huggingface-cli",
+    "hypr-plugins-build",
+    "icalendar",
+    "identify-cli",
+    "instructor",
+    "ipython",
+    "ipython3",
+    "jlpm",
+    "jsondiff",
+    "jsonpatch",
+    "jsonpointer",
+    "jsonschema",
+    "jupyter",
+    "jupyter-console",
+    "jupyter-dejavu",
+    "jupyter-events",
+    "jupyter-execute",
+    "jupyter-kernel",
+    "jupyter-kernelspec",
+    "jupyter-lab",
+    "jupyter-labextension",
+    "jupyter-labhub",
+    "jupyter-migrate",
+    "jupyter-nbconvert",
+    "jupyter-notebook",
+    "jupyter-run",
+    "jupyter-server",
+    "jupyter-troubleshoot",
+    "jupyter-trust",
+    "keepassxc-remember-yubikey",
+    "keepassxc-use-yubikey",
+    "keepassxc-yubikey-check",
+    "lazydocker",
+    "markdown-it",
+    "nodeenv",
+    "numpy-config",
+    "nvidia-run",
+    "onnxruntime_test",
+    "perfil",
+    "performance-run",
+    "pip",
+    "pip-audit",
+    "pip3",
+    "pip3.14",
+    "pre-commit",
+    "projeto",
+    "protonvpn-app-session",
+    "py.test",
+    "pybabel",
+    "pyfiglet",
+    "pyftmerge",
+    "pyftsubset",
+    "pygmentize",
+    "pyjson5",
+    "pysemgrep",
+    "pytest",
+    "python3.11",
+    "python3.13",
+    "ragas",
+    "rede",
+    "ruff",
+    "screenrec",
+    "semgrep",
+    "send2trash",
+    "shellcheck",
+    "solaar-safe",
+    "symbiont",
+    "tabulate",
+    "tesy-ssd",
+    "tiny-agents",
+    "tqdm",
+    "transformers",
+    "trivy",
+    "ttx",
+    "typer",
+    "undill",
+    "uv",
+    "uvicorn",
+    "uvx",
+    "watchfiles",
+    "websockets",
+    "wheel",
+    "wsdump"
+  ],
+  "home_bin": [],
+  "application_launchers": [
+    "The Blood of Dawnwalker.desktop",
+    "brave-gdgdolknljifmbajffiaipbnajgbdiek-Default.desktop",
+    "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default.desktop",
+    "bruno.desktop",
+    "cockpit-local.desktop",
+    "com.yubico.yubioath.desktop",
+    "desktop-doctor.desktop",
+    "jupyter-notebook.desktop",
+    "jupyterlab.desktop",
+    "mimeapps.list",
+    "mimeinfo.cache",
+    "nm-connection-editor.desktop",
+    "proton.vpn.app.gtk.desktop",
+    "rede.desktop",
+    "solaar.desktop",
+    "start-tor-browser.desktop",
+    "swappy.desktop",
+    "wine"
+  ],
+  "note": "File contents, accounts, paths inside private app data and service environments are excluded. Installed dependencies and service states are observations, not automatic enable/install instructions."
+}

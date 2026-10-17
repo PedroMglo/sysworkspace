@@ -1,0 +1,3 @@
+# Ugreen TB5 dock: workaround for delayed PCIe enumeration on ASUS HN7306WV.
+# Only the observed AMD USB4 PCIe root port is affected.
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:01.2", ATTR{vendor}=="0x1022", ATTR{device}=="0x150a", ATTR{power/control}="on"

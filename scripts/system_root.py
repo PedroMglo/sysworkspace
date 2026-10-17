@@ -122,7 +122,8 @@ def make_parents(env, directory):
         current = current.parent
     for d in reversed(created):
         d.mkdir(mode=0o755)
-        os.chmod(d, 0o755)
+        # Directory traversal/read only; managed file modes are checked separately.
+        os.chmod(d, 0o755)  # nosec B103
     return ['/' + str(d.relative_to(env.root)) for d in created]  # mais funda primeiro
 
 
@@ -490,7 +491,8 @@ def begin(env, tx, wanted):
     base = env.p(BACKUPS)
     base.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix=stamp + '-', dir=base))
-    os.chmod(directory, 0o755)
+    # Public journal metadata; original file copies retain restricted modes.
+    os.chmod(directory, 0o755)  # nosec B103
     files = []
     for f in tx['files']:
         want = wanted[f['path']]

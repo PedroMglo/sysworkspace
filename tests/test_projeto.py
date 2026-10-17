@@ -57,7 +57,7 @@ class Config(Base):
     def test_example_is_valid_and_its_docs_exist(self):
         projetos = self.m.carregar(EXEMPLO)
         self.assertTrue(projetos)
-        repo = self.m.achar(projetos, "fedora-hyprland")
+        repo = self.m.achar(projetos, "sysworkspace")
         for rotulo, _ in self.m.alvos(repo):
             if "://" not in rotulo:
                 self.assertTrue((ROOT / rotulo).exists(), rotulo)
@@ -255,7 +255,7 @@ class Escolher(Base):
         home = self.t / "home"
         (home / ".config").mkdir(parents=True)
         (home / ".config/projetos.example.toml").write_text(EXEMPLO.read_text())
-        for d in ("app", "notas", "fedora-hyprland", ".cache", "com espaço"):
+        for d in ("app", "notas", "sysworkspace", ".cache", "com espaço"):
             (home / "_projects" / d).mkdir(parents=True)
         (home / "_projects/ficheiro.txt").touch()
         (home / "_projects/notas/00_README.md").touch()
@@ -264,7 +264,7 @@ class Escolher(Base):
             self.assertEqual(self.m.cmd_init(), 0)
             self.assertEqual(self.m.cmd_init(), 1)
         nomes = [p["nome"] for p in self.m.carregar(self.t / "cfg/projetos.toml")]
-        self.assertEqual(nomes, ["fedora-hyprland", "app", "notas"])
+        self.assertEqual(nomes, ["sysworkspace", "app", "notas"])
         projetos = self.m.carregar(self.t / "cfg/projetos.toml")
         self.assertEqual(self.m.achar(projetos, "notas")["docs"], ["00_README.md"])
         self.assertEqual(self.m.achar(projetos, "app")["docs"], [])

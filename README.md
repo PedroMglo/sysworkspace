@@ -1,8 +1,25 @@
-# Fedora Hyprland
+# sysworkspace
 
-Ambiente pessoal **Hyprland + DankMaterialShell** sobre Fedora, versionado para
-reconstruir o sistema desde um Hyprland cru até ao estado atual e controlar
-futuras alterações com Git.
+Configuração pessoal do **Fedora**, incluindo aplicações, pacotes, serviços,
+preferências e o desktop **Hyprland + DankMaterialShell**. Os manifestos descrevem
+o estado a restaurar; o inventário mostra o que existe na máquina e o que ainda
+precisa de ser adotado. As alterações continuam a ser revistas com Git.
+
+## Gerir a estação
+
+```sh
+python3 scripts/workstation.py status                 # diferenças vs manifestos
+python3 scripts/workstation.py inventory              # cobertura do sistema
+python3 scripts/workstation.py discover               # pacotes/configs/scripts fora da gestão
+python3 scripts/workstation.py apps                   # catálogo e passos por aplicação
+python3 scripts/workstation.py snapshot               # estado local antes de uma alteração
+python3 scripts/workstation.py plan --todos           # pré-visualizar a reconstrução
+```
+
+Os snapshots ficam em `local/snapshots/`, fora do Git. `diff ANTES.json DEPOIS.json`
+mostra pacotes adicionados/removidos/atualizados, estados de unidades systemd e
+ficheiros geridos. Ver [gestão da estação](docs/WORKSTATION.md) para adotar apps,
+capturar configurações e executar cada camada do restauro.
 
 Base registada (11-10-2026): **Fedora 44 x86_64 · Hyprland 0.56.2 (config Lua) ·
 DMS 1.6.3 · Quickshell 0.3.2 · greetd + dms-greeter · ASUS ProArt PX13
@@ -26,6 +43,8 @@ na tag `v1-ambiente-antigo`.
 | Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |
 | Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `system/root/`, `manifests/system.json` |
 | Pacotes | repositórios, chaves, grupos, comando → pacote, versões capturadas, apps Flatpak | `packages/`, `manifests/packages.json`, `manifests/flatpak.json` |
+| Estação | inventário RPM/Flatpak/systemd, cobertura, snapshots, comparação e comandos por camada | `scripts/workstation.py`, `manifests/applications.json` |
+| Aplicações adicionais | segurança/YubiKey, shell, desenvolvimento, virtualização, backups e diagnóstico | grupos opcionais em `manifests/packages.json` |
 | Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |
 | Extras | wallpapers | `assets/` |
 
@@ -34,10 +53,10 @@ na tag `v1-ambiente-antigo`.
 Correr como utilizador normal (GNOME ou TTY). Cada passo tem `plan`/pré-visualização.
 
 ```sh
-gh repo clone PedroMglo/fedora-hyprland && cd fedora-hyprland
+gh repo clone PedroMglo/sysworkspace && cd sysworkspace
 python3 scripts/check.py
 
-python3 scripts/packages.py grupos                  # desktop-base, rede, perifericos, apps, dev
+python3 scripts/packages.py grupos                  # desktop-base e grupos opcionais
 python3 scripts/packages.py plan  --todos           # rever (ou --grupo rede --grupo dev)
 python3 scripts/packages.py apply --todos           # repos + pacotes
 python3 scripts/packages.py flatpak plan            # opcional: apps Flatpak
@@ -64,16 +83,27 @@ git commit -am "…" && git push
 
 Ver [MAINTENANCE](docs/MAINTENANCE.md).
 
+## Hooks e CI
+
+Ativar os hooks de commit e push seguindo [Segurança](docs/SECURITY.md).
+Validam segredos, políticas, código, workflows, restauro e performance.
+As Actions repetem as verificações em PR/push e auditam dependências semanalmente;
+as versões dos validadores e actions estão fixadas com hashes.
+
 ## Documentação
 
 [Arquitetura](docs/ARCHITECTURE.md) · [Sistema](docs/SYSTEM.md) ·
+[Gestão da estação](docs/WORKSTATION.md) ·
 [Restauro](docs/RESTORE.md) · [Manutenção](docs/MAINTENANCE.md) ·
-[Validação](docs/VALIDATION.md) · [Hardware](docs/HARDWARE.md) ·
+[Validação](docs/VALIDATION.md) · [Segurança](docs/SECURITY.md) · [Hardware](docs/HARDWARE.md) ·
 [Privacidade](docs/PRIVACY-AND-SOURCES.md) · Atalhos: `Super+F1` na sessão.
 
 ## Fora do âmbito
 
-Não é uma imagem de disco: não inclui projetos, documentos, browsers,
-credenciais (Proton, Tailscale, Wi-Fi), chaves SSH/GPG, `/etc/u2f_mappings`,
-containers, drivers NVIDIA nem os projetos `ai-local`, beszel e syncthing.
+Não é uma imagem de disco: não inclui projetos, documentos, perfis de browsers,
+cofres KeePass, identidades KeeShare, credenciais (Proton, Tailscale, Wi-Fi),
+chaves SSH/GPG, `/etc/u2f_mappings`, dados de containers/VMs, caches de drivers
+nem os projetos e estados de `ai-local`, beszel e Syncthing. Grupos ASUS/NVIDIA
+exigem seleção explícita e revisão de hardware/assinatura. O inventário de
+serviços observa o estado; a sua ativação só é restaurada onde há manifesto.
 Repositório privado: o perfil `original` contém identificadores de hardware.
