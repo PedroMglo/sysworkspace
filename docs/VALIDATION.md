@@ -4,6 +4,10 @@ Automático (`check.py` + `unittest`, também no CI):
 
 - JSON/TOML/Python válidos; nenhum `/home/pmglo` em `home/`, `profiles/`, `system/`.
 - Todos os ficheiros dos manifestos existem; hashes dos assets em `manifests/assets.json`.
+- `dms-session-local` e auditoria de definições: patches exatos/idempotentes,
+  cópia de cache que acompanha todo o pacote, classificação de todas as entradas,
+  erros de loaders/limites e exclusão de conteúdos privados. Quando há Quickshell,
+  teste Qt offscreen reproduz a falha de reativação e verifica a correção.
 - Instalação completa num HOME temporário, idempotente, com rollback de conteúdo,
   permissões e links; recusa de symlinks em ancestrais e de backups corrompidos.
 - Perfil portable sem o AOC, sem modo fixo do painel, sem toque/caneta e sem números de série.
@@ -81,6 +85,10 @@ Automático (`check.py` + `unittest`, também no CI):
 Verificado no sistema real (11-10-2026): `manage.py capture` e `system.py plan`
 sem diferenças face ao repositório; `packages.py --locked --optional` resolve
 todas as versões; gitleaks sem fugas.
+
+Auditoria live do DMS em 17-10-2026: 612 entradas, 42 páginas, duas correções e
+677 valores sintéticos de persistência. Evidência e limites por opção em
+[DMS-SETTINGS](DMS-SETTINGS.md).
 
 Não validado: reinstalação completa num Fedora limpo.
 

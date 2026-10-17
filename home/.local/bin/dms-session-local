@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Apply reviewed DMS UI fixes in a cache copy, preserving the packaged files."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+
+SOURCE = Path('/usr/share/quickshell/dms')
+WIDGET = Path('Modules/DankBar/WidgetHost.qml')
+EDITOR = Path('Modules/Settings/WidgetsTab.qml')
+OLD = '''    Binding {
+        target: root.item
+        when: root.item && !root.widgetEnabled
+        property: "visible"
+        value: false
+        restoreMode: Binding.RestoreBinding
+    }
+
+'''
+NEW = '''    // sysworkspace: the section delegate already hides disabled widgets.
+    // Binding the child too can capture inherited false and keep it hidden on re-enable.
+'''
+EDITOR_OLD = '''                        sourceComponent: IslandHomeLayoutEditor {
+                            settingKey: ""
+                        }'''
+EDITOR_NEW = EDITOR_OLD.replace('                            settingKey:',
+                               '                            barId: widgetsTab.selectedBarId\n                            settingKey:')
+
+
+def patched_widget(text):
+    if text.count(NEW) == 1 and OLD not in text:
+        return text, 'already-patched'
+    if text.count(OLD) != 1:
+        raise ValueError('WidgetHost changed; review the visibility fix for this DMS version')
+    return text.replace(OLD, NEW, 1), 'patched'
+
+
+def patched_editor(text):
+    if text.count(EDITOR_NEW) == 1 and EDITOR_OLD not in text:
+        return text, 'upstream-fixed'
+    if text.count(EDITOR_OLD) != 1:
+        raise ValueError('WidgetsTab changed; review the Island editor barId fix for this DMS version')
+    return text.replace(EDITOR_OLD, EDITOR_NEW, 1), 'patched'
+
+
+def fixes(source):
+    return {WIDGET: patched_widget((source / WIDGET).read_text()),
+            EDITOR: patched_editor((source / EDITOR).read_text())}
+
+
+def prepare(source, cache):
+    """Content keyed copies also refresh when an unrelated packaged QML file changes."""
+    patched = fixes(source)
+    fingerprint = hashlib.sha256()
+    for text, _ in patched.values():
+        fingerprint.update(text.encode())
+    for path in sorted(source.rglob('*')):
+        if path.is_file():
+            fingerprint.update(str(path.relative_to(source)).encode())
+            fingerprint.update(path.read_bytes())
+    target = cache / fingerprint.hexdigest()[:20]
+    if not (target / 'shell.qml').is_file():
+        cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with tempfile.TemporaryDirectory(dir=cache, prefix='.build-') as temp:
+            staged = Path(temp) / 'shell'
+            shutil.copytree(source, staged)
+            for relative, (text, _) in patched.items():
+                (staged / relative).write_text(text)
+            # Only the user service starts this helper; concurrent starts can share a copy.
+            if not target.exists():
+                staged.rename(target)
+    return target, {str(path): status for path, (_, status) in patched.items()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='validate the patch without starting DMS')
+    args = parser.parse_args()
+    try:
+        patched = fixes(SOURCE)
+        if args.check:
+            print(json.dumps({'fixes': {str(path): status for path, (_, status) in patched.items()}, 'source': str(SOURCE)}))
+            return 0
+        cache = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'DankMaterialShell/sysworkspace'
+        target, _ = prepare(SOURCE, cache)
+    except (OSError, ValueError) as error:
+        print(f'DMS local UI fix unavailable: {error}', file=sys.stderr)
+        if args.check:
+            return 1
+        # Keep the desktop available after an unsupported package update.
+        os.execv('/usr/bin/dms', ['dms', 'run', '--session'])
+    os.execv('/usr/bin/dms', ['dms', '--config', str(target), 'run', '--session'])
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
