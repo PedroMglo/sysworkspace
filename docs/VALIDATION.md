@@ -255,3 +255,20 @@ que muda.
   de fecho/descarga. A suite completa passou com 402 testes (41 do painel IA),
   juntamente com `check.py`, Ruff e Bandit.
 - Fontes e helper aplicados com backup; a interface passa a versão IPC 7.
+
+## Verificação local de 17/10/2026: apresentação compacta do painel IA
+
+- Interface IPC 8 aplicada com backup e reinício apenas de `dms.service`.
+  Inspeção gráfica dos três separadores, detalhes de sessão/provider/modelo,
+  pesquisa vazia e confirmação de libertação. A altura da vista de sessões
+  acompanhou a lista e encolheu na pesquisa sem resultados.
+- Os sinais dos próprios botões verificaram separadores, filtros de arquivo,
+  expansão/recolha da árvore, detalhes, Voltar, Outros providers e filtros
+  locais. Parar motor pediu confirmação e Cancelar preservou o serviço.
+- Preparar na memória foi acionado nos detalhes de `qwen3:0.6b`, instalado e
+  sem clientes. A linha passou a Na RAM/GPU, com memória e contagens atualizadas.
+  Libertar pediu confirmação, o cancelamento preservou a residência e a
+  confirmação seguinte repôs o estado inicial. Não se abriram conversas.
+- Sem erros QML do painel nos logs nativos após a navegação. `check.py` e os
+  402 testes existentes passaram; não houve mudanças no helper nem nos dados
+  dos providers. Capturas temporárias ficaram fora do repositório.

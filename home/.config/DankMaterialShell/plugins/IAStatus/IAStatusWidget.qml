@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -29,6 +30,7 @@ PluginComponent {
     property bool gotResult: false
     property bool ready: false
     property string lastAction: ""
+    property bool showOtherProviders: false
     readonly property var stats: inventory.summary || {}
     property var localModels: []
     readonly property var visibleModels: localModels.filter(m => modelFilter === 0 || (modelFilter === 1 && m.clients.length > 0) || (modelFilter === 2 && m.loaded) || (modelFilter === 3 && !m.loaded))
@@ -42,7 +44,7 @@ PluginComponent {
     ListModel { id: sessionModel }
     Component.onCompleted: { ready = true; syncSessions(); }
     onTreeChanged: { if (ready) syncSessions(); }
-    popoutWidth: 800
+    popoutWidth: 760
 
     // Keep ancestors when a descendant matches; render each identity once even if metadata cycles.
     function buildTree(sessions, providers, state, query, openProviders, openSessions) {
@@ -131,7 +133,13 @@ PluginComponent {
         const i = Math.min(4, Math.floor(Math.log(bytes) / Math.log(1024)));
         return (bytes / Math.pow(1024, i)).toFixed(i > 1 ? 1 : 0) + " " + units[i];
     }
-    function agentText(row) { return (row.agents_exact ? "" : "≥ ") + row.agents_active + " agentes abertos" + (row.agents_total !== null ? " · " + row.agents_total + " registados" : " · subagentes não publicados"); }
+    function agentText(row) { return (row.agents_exact ? "" : "≥ ") + row.agents_active + (row.agents_active === 1 ? " agente aberto" : " agentes abertos") + (row.agents_total !== null ? " · " + row.agents_total + (row.agents_total === 1 ? " registado" : " registados") : " · subagentes não publicados"); }
+    function renewal(window) {
+        if (window.reset) return "Renova " + new Date(window.reset * 1000).toLocaleString(Qt.locale("pt_PT"), "d MMM, HH:mm");
+        if (!window.reset_label) return "Renovação não publicada";
+        const date = new Date(window.reset_label);
+        return "Renova " + (isNaN(date.getTime()) ? window.reset_label : date.toLocaleDateString(Qt.locale("pt_PT"), "d MMM yyyy"));
+    }
     function toggleProvider(id) { const v = Object.assign({}, openProviders); v[id] = v[id] === false; openProviders = v; }
     function toggleSession(provider, id) { const v = Object.assign({}, openSessions); const k = provider + ":" + id; v[k] = !v[k]; openSessions = v; }
     function refresh() { if (!read.running) read.running = true; }
@@ -222,7 +230,109 @@ PluginComponent {
         function confirm(): string { root.confirm(); return "ok"; }
         function cancel(): string { root.confirmation = null; return "ok"; }
         function click(control: string): string { return root.clickControl(root.panelItem, control) ? "ok" : "Controlo indisponível"; }
-        function status(): string { return JSON.stringify({version: 7, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
+        function modelFilter(state: string): string { root.modelFilter = ({all: 0, sessions: 1, memory: 2, disk: 3})[state] ?? 0; return "ok"; }
+        function status(): string { return JSON.stringify({version: 8, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, modelFilter: root.modelFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
+    }
+    component SmallButton: Rectangle {
+        id: button
+        property string text: ""
+        property string iconName: ""
+        property string tooltipText: ""
+        property bool selected: false
+        property bool accent: false
+        signal clicked()
+        width: buttonRow.implicitWidth + 18
+        height: 28
+        radius: 6
+        color: selected ? Theme.withAlpha(Theme.primary, 0.12) : (buttonMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.07) : "transparent")
+        border.width: activeFocus ? 1 : 0
+        border.color: Theme.primary
+        opacity: enabled ? 1 : 0.4
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: text || tooltipText
+        Keys.onReturnPressed: { if (enabled) clicked(); }
+        Keys.onEnterPressed: { if (enabled) clicked(); }
+        Keys.onSpacePressed: { if (enabled) clicked(); }
+        Row {
+            id: buttonRow
+            anchors.centerIn: parent
+            spacing: 5
+            DankIcon { visible: !!button.iconName; name: button.iconName; size: 16; color: button.selected || button.accent ? Theme.primary : Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
+            StyledText { visible: !!button.text; text: button.text; font.pixelSize: 12; font.weight: button.selected ? Font.Medium : Font.Normal; color: button.selected || button.accent ? Theme.primary : Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
+        }
+        DankTooltipV2 { id: buttonTip }
+        Timer { id: tipDelay; interval: 500; onTriggered: { if (button.tooltipText) buttonTip.show(button.tooltipText, button, 0, 0, "bottom"); } }
+        MouseArea {
+            id: buttonMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onEntered: tipDelay.start()
+            onExited: { tipDelay.stop(); buttonTip.hide(); }
+            onClicked: { buttonTip.hide(); button.clicked(); }
+        }
+    }
+    component IconButton: DankActionButton {
+        buttonSize: 28
+        iconSize: 17
+        opacity: enabled ? 1 : 0.35
+        Accessible.role: Accessible.Button
+        Accessible.name: tooltipText || iconName
+    }
+    component Divider: Rectangle {
+        width: parent.width
+        height: 1
+        color: Theme.withAlpha(Theme.surfaceText, 0.08)
+    }
+    component QuotaBlock: Column {
+        id: block
+        property var quota: ({})
+        property bool expanded: false
+        spacing: 6
+        Flow {
+            width: parent.width
+            spacing: 16
+            Repeater {
+                model: block.quota.windows || []
+                Column {
+                    id: windowBlock
+                    required property var modelData
+                    width: (parent.width - ((block.quota.windows || []).length > 1 ? 16 : 0)) / Math.min(2, (block.quota.windows || []).length)
+                    spacing: 4
+                    Row {
+                        width: parent.width
+                        StyledText { width: parent.width - 62; text: windowBlock.modelData.label; color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
+                        StyledText { width: 62; text: Number(windowBlock.modelData.used).toFixed(1) + "%"; color: windowBlock.modelData.used >= 85 ? Theme.warning : Theme.surfaceText; font.pixelSize: 12; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight }
+                    }
+                    Rectangle {
+                        width: parent.width; height: 4; radius: 2; color: Theme.withAlpha(Theme.surfaceText, 0.08)
+                        Rectangle { width: parent.width * Math.min(1, Math.max(0, windowBlock.modelData.used / 100)); height: parent.height; radius: 2; color: windowBlock.modelData.used >= 85 ? Theme.warning : Theme.primary }
+                    }
+                    StyledText {
+                        width: parent.width
+                        text: root.renewal(windowBlock.modelData)
+                        color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
+                    }
+                    StyledText {
+                        visible: windowBlock.modelData.entitlement !== undefined && windowBlock.modelData.entitlement !== null
+                        width: parent.width
+                        text: windowBlock.modelData.remaining + " / " + windowBlock.modelData.entitlement + " disponíveis" + (windowBlock.modelData.additional ? " · extras permitidos" : "")
+                        color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
+                    }
+                }
+            }
+        }
+        StyledText {
+            width: parent.width; visible: !!block.quota.blocked || (!!block.quota.note && (block.expanded || !(block.quota.windows || []).length))
+            text: block.quota.blocked ? "Utilização incluída bloqueada pelo provider." : (block.quota.note || "")
+            color: block.quota.blocked || block.quota.stale ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
+        }
+        StyledText {
+            width: parent.width; visible: !!block.quota.updated || (block.expanded && !!block.quota.account)
+            text: [(block.expanded && block.quota.account ? "Conta: " + block.quota.account : ""), (block.quota.updated ? (block.quota.stale ? "Desatualizado · " : "Atualizado às ") + new Date(block.quota.updated * 1000).toLocaleTimeString(Qt.locale(), "HH:mm") : "")].filter(Boolean).join(" · ")
+            color: block.quota.stale ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
+        }
     }
     horizontalBarPill: Component {
         Row {
@@ -236,7 +346,9 @@ PluginComponent {
         Item {
             id: panel
             property var parentPopout: null
-            implicitHeight: 720
+            implicitHeight: root.detail || root.tab !== 0 ? 650 : Math.max(340, Math.min(650,
+                header.implicitHeight + feedback.implicitHeight + footer.height + 28
+                + root.tree.reduce((height, entry) => height + (entry.kind === "provider" ? 38 : 80), 0)))
             Connections {
                 target: panel.parentPopout
                 function onShouldBeVisibleChanged() {
@@ -250,131 +362,185 @@ PluginComponent {
             Column {
                 id: header
                 width: parent.width
-                spacing: Theme.spacingS
+                spacing: 10
                 Row {
                     width: parent.width
-                    StyledText { width: parent.width - 120; anchors.verticalCenter: parent.verticalCenter; text: "IA · sessões e consumo"; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeLarge; font.weight: Font.Medium }
-                    DankButton { objectName: "refresh"; width: 120; text: read.running || usageRead.running ? "A atualizar…" : "Atualizar"; iconName: "refresh"; enabled: !read.running && !usageRead.running; onClicked: { root.refresh(); root.refreshUsage(true); } }
+                    Column {
+                        width: parent.width - 38
+                        spacing: 5
+                        StyledText { text: "Inteligência artificial"; color: Theme.surfaceText; font.pixelSize: 18; font.weight: Font.Medium }
+                        StyledText {
+                            text: (root.stats.active_providers || 0) + " / " + (root.stats.installed || 0) + " providers ativos   ·   " + (root.stats.sessions || 0) + " sessões   ·   " + (root.stats.agents || 0) + " agentes" + (root.stats.attention ? "   ·   " + root.stats.attention + " a pedir atenção" : "")
+                            color: Theme.surfaceVariantText; font.pixelSize: 12
+                        }
+                    }
+                    IconButton { objectName: "refresh"; iconName: "refresh"; tooltipText: read.running || usageRead.running ? "A atualizar…" : "Atualizar inventário e quotas"; enabled: !read.running && !usageRead.running; onClicked: { root.refresh(); root.refreshUsage(true); } }
                 }
-                Row {
-                    width: parent.width
-                    spacing: Theme.spacingS
-                    Repeater {
-                        model: [
-                            {value: (root.stats.active_providers || 0) + " / " + (root.stats.installed || 0), label: "providers ativos / instalados"},
-                            {value: (root.stats.sessions || 0) + " sessões", label: (root.stats.working || 0) + " agentes a trabalhar"},
-                            {value: (root.stats.agents || 0) + " agentes", label: (root.stats.attention || 0) + " precisam de atenção"},
-                            {value: root.stats.loaded === null || root.stats.loaded === undefined ? "—" : (root.stats.loaded + " / " + root.stats.models), label: "modelos na memória / em disco"}
-                        ]
-                        Rectangle {
-                            required property var modelData
-                            width: (header.width - Theme.spacingS * 3) / 4
-                            height: 68
-                            radius: Theme.cornerRadius
-                            color: Theme.surfaceContainerHigh
-                            Column {
-                                anchors.fill: parent; anchors.margins: Theme.spacingS; spacing: 3
-                                StyledText { text: modelData.value; color: Theme.primary; font.pixelSize: Theme.fontSizeMedium; font.weight: Font.Medium }
-                                StyledText { width: parent.width; text: modelData.label; color: Theme.surfaceVariantText; wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeSmall }
+                Item {
+                    width: parent.width; height: 37
+                    Divider { anchors.bottom: parent.bottom }
+                    Row {
+                        spacing: 14
+                        Repeater {
+                            model: ["Sessões", "Providers", "Modelos locais"]
+                            SmallButton {
+                                required property string modelData
+                                required property int index
+                                objectName: "tab-" + index
+                                text: modelData
+                                height: 37; radius: 0; accent: root.tab === index
+                                onClicked: { root.tab = index; root.detail = null; root.confirmation = null; root.message = ""; }
+                                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 2; radius: 1; visible: root.tab === index; color: Theme.primary }
                             }
                         }
                     }
                 }
-                DankButtonGroup {
-                    width: parent.width
-                    selectionMode: "single"
-                    model: ["Sessões", "Providers e consumo", "Modelos locais"]
-                    currentIndex: root.tab
-                    onSelectionChanged: (index, selected) => { if (selected) { root.tab = index; root.detail = null; root.confirmation = null; } }
+                Row {
+                    visible: !root.detail && root.tab === 0
+                    width: parent.width; spacing: 12
+                    Row {
+                        id: sessionFilters
+                        spacing: 2
+                        Repeater {
+                            model: ["Todas", "Ativas", "Guardadas", "Arquivadas"]
+                            SmallButton {
+                                required property string modelData
+                                required property int index
+                                objectName: "filter-" + index
+                                text: modelData; selected: root.stateFilter === index
+                                onClicked: root.stateFilter = index
+                            }
+                        }
+                    }
+                    DankTextField {
+                        width: parent.width - sessionFilters.width - parent.spacing; height: 30
+                        cornerRadius: 6; topPadding: 3; bottomPadding: 3; font.pixelSize: 12
+                        leftIconName: "search"; leftIconSize: 16; showClearButton: true
+                        placeholderText: "Pesquisar sessão, projeto, modelo…"
+                        text: root.query; onTextChanged: root.query = text
+                    }
                 }
-                DankButton { visible: !!root.detail; objectName: "back"; text: "Voltar à lista"; iconName: "arrow_back"; onClicked: root.detail = null }
-                StyledText { width: parent.width; visible: root.quotaWarning; text: "Quota perto do limite · " + root.quotaWarningText; color: Theme.warning; wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeSmall }
-                DankButtonGroup {
-                    visible: root.tab === 0 && !root.detail
-                    width: parent.width; selectionMode: "single"; model: ["Todas", "Ativas", "Guardadas", "Arquivadas"]
-                    currentIndex: root.stateFilter
-                    onSelectionChanged: (index, selected) => { if (selected) root.stateFilter = index; }
+                Row {
+                    visible: !!root.detail; width: parent.width; spacing: 8
+                    SmallButton { objectName: "back"; text: "Voltar"; iconName: "arrow_back"; onClicked: root.detail = null }
+                    StyledText { width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter; text: root.detail?.title || ""; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
                 }
-                DankTextField {
-                    width: parent.width; visible: root.tab === 0 && !root.detail
-                    placeholderText: "Pesquisar em todo o histórico: sessão, projeto, modelo…"
-                    text: root.query; onTextChanged: root.query = text
-                }
-                StyledText {
-                    width: parent.width; visible: root.stale || !!root.message || root.inventory.notes.length > 0
-                    text: (root.stale ? "Dados desatualizados. " : "") + (root.message || root.inventory.notes.join(" "))
-                    color: root.failed || root.stale ? Theme.warning : Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText
+            }
+            Loader {
+                anchors.top: header.bottom; anchors.topMargin: 10
+                anchors.bottom: feedback.top; anchors.bottomMargin: 8
+                width: parent.width
+                sourceComponent: root.detail ? details : (root.tab === 1 ? providers : (root.tab === 2 ? models : sessions))
+            }
+            Column {
+                id: feedback
+                anchors.bottom: footer.top; anchors.bottomMargin: 6
+                width: parent.width; spacing: 6
+                Rectangle {
+                    visible: !!root.message
+                    width: parent.width; height: visible ? messageLabel.implicitHeight + 12 : 0; radius: 6
+                    color: Theme.withAlpha(root.failed ? Theme.warning : Theme.primary, 0.07)
+                    StyledText {
+                        id: messageLabel
+                        anchors.left: parent.left; anchors.right: dismissMessage.left; anchors.top: parent.top; anchors.margins: 6
+                        text: root.message; color: root.failed ? Theme.warning : Theme.surfaceVariantText
+                        wrapMode: Text.WrapAnywhere; font.pixelSize: 12; textFormat: Text.PlainText
+                    }
+                    IconButton { id: dismissMessage; anchors.right: parent.right; anchors.top: parent.top; iconName: "close"; tooltipText: "Dispensar mensagem"; enabled: !operation.running; onClicked: root.message = "" }
                 }
                 Rectangle {
-                    width: parent.width; height: visible ? confirmColumn.implicitHeight + Theme.spacingM * 2 : 0
-                    visible: !!root.confirmation; radius: Theme.cornerRadius; color: Theme.withAlpha(Theme.warning, 0.12)
+                    width: parent.width; height: visible ? confirmColumn.implicitHeight + 20 : 0
+                    visible: !!root.confirmation; radius: 8; color: Theme.withAlpha(Theme.warning, 0.10)
                     Column {
                         id: confirmColumn
-                        anchors.fill: parent; anchors.margins: Theme.spacingM; spacing: Theme.spacingS
-                        StyledText { width: parent.width; text: root.confirmation?.title || ""; color: Theme.surfaceText; wrapMode: Text.WordWrap; textFormat: Text.PlainText }
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10; spacing: 8
+                        StyledText { width: parent.width; text: root.confirmation?.title || ""; color: Theme.surfaceText; font.pixelSize: 12; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
                         Row {
-                            spacing: Theme.spacingS
-                            DankButton { objectName: "confirm"; text: "Confirmar"; enabled: !operation.running; onClicked: root.confirm() }
-                            DankButton { objectName: "cancel"; text: "Cancelar"; onClicked: root.confirmation = null }
+                            spacing: 6
+                            SmallButton { objectName: "confirm"; text: "Confirmar"; selected: true; enabled: !operation.running; onClicked: root.confirm() }
+                            SmallButton { objectName: "cancel"; text: "Cancelar"; onClicked: root.confirmation = null }
                         }
                     }
                 }
             }
-            Loader {
-                anchors.top: header.bottom; anchors.topMargin: Theme.spacingS
-                anchors.bottom: footer.top; anchors.bottomMargin: Theme.spacingS
-                width: parent.width
-                sourceComponent: root.detail ? details : (root.tab === 1 ? providers : (root.tab === 2 ? models : sessions))
-            }
-            StyledText {
+            Row {
                 id: footer
-                anchors.bottom: parent.bottom; width: parent.width
-                text: "Monitorização local · ≥ indica contagem mínima · quotas têm a sua própria data de atualização."
-                font.pixelSize: Theme.fontSizeSmall; color: Theme.surfaceVariantText; wrapMode: Text.WordWrap
+                anchors.bottom: parent.bottom; width: parent.width; height: 24; spacing: 6
+                DankIcon { anchors.verticalCenter: parent.verticalCenter; name: root.stale || root.quotaWarning ? "info" : "sync"; size: 14; color: root.stale || root.quotaWarning ? Theme.warning : Theme.surfaceVariantText }
+                StyledText {
+                    width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter
+                    text: root.stale ? "Dados desatualizados · tenta atualizar" : (root.quotaWarning ? root.quotaWarningText : "Atualização automática · " + (root.stats.working || 0) + " agentes a trabalhar")
+                    color: root.stale || root.quotaWarning ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
+                    MouseArea { anchors.fill: parent; enabled: root.quotaWarning; cursorShape: Qt.PointingHandCursor; onClicked: { root.detail = null; root.tab = 1; } }
+                }
+                IconButton { iconName: "help_outline"; buttonSize: 24; iconSize: 15; tooltipText: "≥ indica contagem mínima. As quotas têm a sua própria atualização. Os clientes locais detetados podem estar à espera de input.\n" + (root.inventory.notes || []).join("\n") }
             }
             Component {
                 id: sessions
                 ListView {
                     id: sessionList
-                    clip: true; spacing: Theme.spacingS; model: sessionModel
+                    clip: true; spacing: 2; model: sessionModel
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: DankScrollbar { targetFlickable: sessionList; opacity: _shouldShow ? 1 : 0.35 }
                     Component.onCompleted: root.listItem = sessionList
                     Component.onDestruction: { if (root.listItem === sessionList) root.listItem = null; }
-                    StyledText { anchors.centerIn: parent; visible: sessionList.count === 0; text: "Nenhuma sessão corresponde aos filtros."; color: Theme.surfaceVariantText }
-                    delegate: Rectangle {
+                    StyledText { anchors.centerIn: parent; visible: sessionList.count === 0; text: "Nenhuma sessão corresponde aos filtros."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
+                    delegate: Item {
+                        id: sessionEntry
                         required property string payload
                         readonly property var modelData: JSON.parse(payload)
                         readonly property bool group: modelData.kind === "provider"
                         readonly property var row: modelData.row || {}
-                        width: sessionList.width; height: group ? 48 : 146
-                        radius: Theme.cornerRadius; color: group ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                        readonly property int indent: 8 + (modelData.depth || 0) * 18
+                        width: sessionList.width; height: group ? 36 : 78
+                        Rectangle {
+                            anchors.fill: parent; radius: 6
+                            color: sessionEntry.group ? Theme.withAlpha(Theme.surfaceText, 0.035) : (sessionHover.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.045) : "transparent")
+                        }
                         Row {
-                            visible: group; anchors.fill: parent; anchors.margins: Theme.spacingS; spacing: Theme.spacingS
-                            DankButton { objectName: "tree-" + (modelData.provider?.id || ""); text: modelData.provider?.name || ""; buttonHeight: 34; iconName: modelData.opened ? "expand_more" : "chevron_right"; onClicked: root.toggleProvider(modelData.provider.id) }
-                            StyledText { anchors.verticalCenter: parent.verticalCenter; width: Math.max(0, parent.width - 320); text: modelData.count + " registos no filtro"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                            DankButton { text: "Definições"; buttonHeight: 34; onClicked: root.request("settings", modelData.provider.id, "", "") }
+                            visible: sessionEntry.group
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 2; anchors.rightMargin: 4; spacing: 6
+                            SmallButton { objectName: "tree-" + (sessionEntry.modelData.provider?.id || ""); text: sessionEntry.modelData.provider?.name || ""; iconName: sessionEntry.modelData.opened ? "expand_more" : "chevron_right"; onClicked: root.toggleProvider(sessionEntry.modelData.provider.id) }
+                            StyledText { width: parent.width - 210; anchors.verticalCenter: parent.verticalCenter; text: sessionEntry.modelData.count + (sessionEntry.modelData.count === 1 ? " sessão" : " sessões"); color: Theme.surfaceVariantText; font.pixelSize: 12 }
                         }
+                        IconButton { visible: sessionEntry.group; anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; iconName: "settings"; tooltipText: "Definições de " + (sessionEntry.modelData.provider?.name || ""); onClicked: root.request("settings", sessionEntry.modelData.provider.id, "", "") }
+                        MouseArea {
+                            id: sessionHover
+                            visible: !sessionEntry.group
+                            x: sessionEntry.indent + 23; width: sessionActions.x - x - 8; height: parent.height
+                            hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: root.request("settings", sessionEntry.row.provider, sessionEntry.row.id, "")
+                        }
+                        Rectangle { visible: !sessionEntry.group && (sessionEntry.modelData.depth || 0) > 0; x: sessionEntry.indent - 5; y: 0; width: 1; height: parent.height; color: Theme.withAlpha(Theme.surfaceText, 0.13) }
+                        IconButton {
+                            visible: !sessionEntry.group && sessionEntry.modelData.children > 0
+                            x: sessionEntry.indent - 4; y: 5; buttonSize: 24; iconSize: 16
+                            iconName: sessionEntry.modelData.opened ? "expand_more" : "chevron_right"
+                            tooltipText: sessionEntry.modelData.children + " subagentes · " + (sessionEntry.modelData.opened ? "recolher" : "expandir")
+                            onClicked: root.toggleSession(sessionEntry.row.provider, sessionEntry.row.id)
+                        }
+                        Rectangle { visible: !sessionEntry.group && !sessionEntry.modelData.children; x: sessionEntry.indent + 6; y: 17; width: 6; height: 6; radius: 3; color: root.color(sessionEntry.row.state) }
                         Column {
-                            visible: !group; anchors.fill: parent; anchors.margins: Theme.spacingS; anchors.leftMargin: Theme.spacingS + (modelData.depth || 0) * 16; spacing: 4
+                            visible: !sessionEntry.group
+                            x: sessionEntry.indent + 23; y: 7; width: sessionActions.x - x - 12; spacing: 4
                             Row {
-                                width: parent.width
-                                StyledText { width: parent.width - 210; text: row.name || ""; color: Theme.surfaceText; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                StyledText { width: 210; text: root.labels[row.state] || ""; color: root.color(row.state); horizontalAlignment: Text.AlignRight; font.pixelSize: Theme.fontSizeSmall }
+                                width: parent.width; spacing: 8
+                                StyledText { width: parent.width - stateLabel.width - 8; text: sessionEntry.row.name || ""; color: sessionEntry.modelData.context ? Theme.surfaceVariantText : Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
+                                StyledText { id: stateLabel; text: root.labels[sessionEntry.row.state] || ""; color: root.color(sessionEntry.row.state); font.pixelSize: 12 }
                             }
-                            StyledText { width: parent.width; text: [row.model, root.agentText(row)].filter(Boolean).join(" · "); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight; textFormat: Text.PlainText }
-                            StyledText { width: parent.width; text: row.cwd || "Pasta não publicada pela ferramenta"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideMiddle; textFormat: Text.PlainText }
-                            Row {
-                                spacing: Theme.spacingS
-                                DankButton { objectName: "open-" + row.id; text: root.activeStates.includes(row.state) ? "Abrir" : "Retomar"; iconName: "open_in_new"; buttonHeight: 34; enabled: !operation.running && !row.archived; onClicked: root.request("open", row.provider, row.id, "") }
-                                DankButton { objectName: "settings-" + row.id; text: "Definições"; iconName: "settings"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("settings", row.provider, row.id, "") }
-                                DankButton { objectName: "interrupt-" + row.id; visible: ["working", "attention", "running"].includes(row.state) && (row.provider === "codex" || !!row.process); text: "Interromper"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("interrupt", row.provider, row.id, "Interromper «" + row.name + "»? A conversa é preservada.") }
-                                DankButton { objectName: "archive-" + row.id; visible: row.provider === "codex" && !["working", "attention"].includes(row.state); text: row.archived ? "Restaurar" : "Arquivar"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request(row.archived ? "unarchive" : "archive", row.provider, row.id, (row.archived ? "Restaurar «" : "Arquivar «") + row.name + "»?") }
-                            }
-                            StyledText {
-                                visible: modelData.children > 0; text: (modelData.opened ? "▾ Ocultar " : "▸ Mostrar ") + modelData.children + " subagentes"; color: Theme.primary; font.pixelSize: Theme.fontSizeSmall
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSession(row.provider, row.id) }
-                            }
+                            StyledText { width: parent.width; text: [sessionEntry.row.model, root.agentText(sessionEntry.row)].filter(Boolean).join(" · "); color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
+                            StyledText { width: parent.width; text: sessionEntry.row.cwd || "Projeto não publicado"; color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideMiddle; textFormat: Text.PlainText }
                         }
+                        Row {
+                            id: sessionActions
+                            visible: !sessionEntry.group
+                            anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 2
+                            SmallButton { objectName: "open-" + sessionEntry.row.id; text: root.activeStates.includes(sessionEntry.row.state) ? "Abrir" : "Retomar"; accent: true; enabled: !operation.running && !sessionEntry.row.archived; onClicked: root.request("open", sessionEntry.row.provider, sessionEntry.row.id, "") }
+                            IconButton { objectName: "interrupt-" + sessionEntry.row.id; visible: ["working", "attention", "running"].includes(sessionEntry.row.state) && (sessionEntry.row.provider === "codex" || !!sessionEntry.row.process); iconName: "stop_circle"; tooltipText: "Interromper turno"; enabled: !operation.running; onClicked: root.request("interrupt", sessionEntry.row.provider, sessionEntry.row.id, "Interromper «" + sessionEntry.row.name + "»? A conversa é preservada.") }
+                            IconButton { objectName: "archive-" + sessionEntry.row.id; visible: sessionEntry.row.provider === "codex" && !["working", "attention"].includes(sessionEntry.row.state); iconName: sessionEntry.row.archived ? "unarchive" : "archive"; tooltipText: sessionEntry.row.archived ? "Restaurar sessão" : "Arquivar sessão"; enabled: !operation.running; onClicked: root.request(sessionEntry.row.archived ? "unarchive" : "archive", sessionEntry.row.provider, sessionEntry.row.id, (sessionEntry.row.archived ? "Restaurar «" : "Arquivar «") + sessionEntry.row.name + "»?") }
+                            IconButton { objectName: "settings-" + sessionEntry.row.id; iconName: "more_horiz"; tooltipText: "Detalhes e definições da sessão"; enabled: !operation.running; onClicked: root.request("settings", sessionEntry.row.provider, sessionEntry.row.id, "") }
+                        }
+                        Divider { visible: !sessionEntry.group; anchors.bottom: parent.bottom; x: sessionEntry.indent + 23; width: parent.width - x - 4 }
                     }
                 }
             }
@@ -384,121 +550,137 @@ PluginComponent {
                     contentHeight: providerColumn.implicitHeight; clip: true
                     Column {
                         id: providerColumn
-                        width: parent.width; spacing: Theme.spacingS
+                        width: parent.width; spacing: 8
                         Repeater {
-                            model: root.inventory.providers
+                            model: root.inventory.providers.filter(p => p.installed || root.showOtherProviders)
                             Rectangle {
                                 id: providerCard
                                 required property var modelData
                                 readonly property var quota: root.quotas.providers[modelData.id] || {}
-                                width: providerColumn.width; height: cardColumn.implicitHeight + Theme.spacingM * 2
-                                radius: Theme.cornerRadius; color: Theme.surfaceContainerHigh
+                                width: providerColumn.width; height: providerContents.implicitHeight + 24
+                                radius: 8; color: Theme.withAlpha(Theme.surfaceText, 0.035)
                                 Column {
-                                    id: cardColumn
-                                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Theme.spacingM; spacing: Theme.spacingS
-                                    Row {
-                                        width: parent.width
-                                        StyledText { width: parent.width - 130; text: modelData.name + (providerCard.quota.plan ? " · " + providerCard.quota.plan : ""); color: Theme.surfaceText; font.weight: Font.Medium }
-                                        StyledText { width: 130; text: modelData.installed ? modelData.kind : "Não instalado"; horizontalAlignment: Text.AlignRight; color: modelData.running ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                    }
-                                    StyledText { width: parent.width; text: modelData.active + " sessões abertas · " + (modelData.agents_exact ? "" : "≥ ") + modelData.agents + " agentes" + (modelData.history !== null ? " · " + modelData.history + " no histórico" : ""); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
-                                    StyledText { width: parent.width; text: modelData.detail; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
-                                    Repeater {
-                                        model: providerCard.quota.windows || []
+                                    id: providerContents
+                                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12; spacing: 10
+                                    Item {
+                                        width: parent.width; height: 36
                                         Column {
-                                            required property var modelData
-                                            width: cardColumn.width; spacing: 4
-                                            StyledText { width: parent.width; text: modelData.label + " · " + modelData.used + "% utilizado · " + Math.max(0, 100 - modelData.used) + "% disponível"; color: modelData.used >= 85 ? Theme.warning : Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText }
-                                            Rectangle {
-                                                width: parent.width; height: 5; radius: 3; color: Theme.surfaceContainerHighest
-                                                Rectangle { width: parent.width * Math.min(1, Math.max(0, modelData.used / 100)); height: parent.height; radius: 3; color: modelData.used >= 85 ? Theme.warning : Theme.primary }
+                                            width: parent.width - providerActions.width - 12; spacing: 5
+                                            Row {
+                                                spacing: 7
+                                                Rectangle { width: 6; height: 6; radius: 3; color: providerCard.modelData.running ? Theme.primary : Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
+                                                StyledText { text: providerCard.modelData.name; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium }
+                                                StyledText { text: (providerCard.quota.plan || providerCard.modelData.kind) + " · " + (providerCard.modelData.running ? "ativo" : (providerCard.modelData.installed ? "instalado" : "não instalado")); color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                                             }
-                                            StyledText { visible: !!modelData.reset || !modelData.reset_label; text: modelData.reset ? "Renova a " + new Date(modelData.reset * 1000).toLocaleString(Qt.locale("pt_PT"), "ddd d MMM, HH:mm") : "Renovação não publicada"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                            StyledText { visible: !!modelData.reset_label && !modelData.reset; text: "Renovação: " + (modelData.reset_label || ""); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                            StyledText { visible: modelData.entitlement !== undefined && modelData.entitlement !== null; text: "Disponível: " + modelData.remaining + " / " + modelData.entitlement + (modelData.additional ? " · utilização adicional permitida" : ""); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
+                                            StyledText {
+                                                width: parent.width
+                                                text: providerCard.modelData.active + " sessões · " + (providerCard.modelData.agents_exact ? "" : "≥ ") + providerCard.modelData.agents + " agentes" + (providerCard.modelData.history !== null ? " · " + providerCard.modelData.history + " no histórico" : "")
+                                                color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
+                                            }
+                                        }
+                                        Row {
+                                            id: providerActions
+                                            anchors.right: parent.right; spacing: 3
+                                            SmallButton { objectName: "new-" + providerCard.modelData.id; visible: !["ollama", "lmstudio"].includes(providerCard.modelData.id); text: "Nova sessão"; iconName: "add"; accent: true; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request("new", providerCard.modelData.id, "", "") }
+                                            IconButton { objectName: "usage-" + providerCard.modelData.id; visible: ["codex", "claude", "copilot"].includes(providerCard.modelData.id); iconName: "open_in_new"; tooltipText: "Consumo da conta no browser"; enabled: !operation.running; onClicked: root.request("usage-page", providerCard.modelData.id, "", "") }
+                                            SmallButton { objectName: "service-ollama"; visible: providerCard.modelData.id === "ollama"; text: providerCard.modelData.available ? "Parar motor" : "Iniciar motor"; iconName: "power_settings_new"; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request(providerCard.modelData.available ? "service-stop" : "service-start", "ollama", "", "Parar o Ollama? Os pedidos em curso serão interrompidos e os modelos saem da memória.") }
+                                            IconButton { objectName: "settings-provider-" + providerCard.modelData.id; iconName: "settings"; tooltipText: "Definições de " + providerCard.modelData.name; enabled: !operation.running; onClicked: root.request("settings", providerCard.modelData.id, "", "") }
                                         }
                                     }
-                                    StyledText { width: parent.width; visible: !!providerCard.quota.blocked || !!providerCard.quota.note; text: providerCard.quota.blocked ? "O provider indica que a utilização incluída está bloqueada." : (providerCard.quota.note || ""); color: providerCard.quota.blocked || providerCard.quota.stale ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
-                                    StyledText { visible: !!providerCard.quota.account; text: "Conta GitHub CLI: " + (providerCard.quota.account || ""); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                    StyledText { visible: !!providerCard.quota.updated; text: (providerCard.quota.stale ? "Último valor disponível: " : "Quota atualizada: ") + new Date((providerCard.quota.updated || 0) * 1000).toLocaleTimeString(Qt.locale(), "HH:mm"); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                    StyledText { visible: modelData.id === "ollama"; text: "RAM/GPU dos modelos: " + root.size(root.resources.model_memory) + " · GPU: " + root.size(root.resources.model_vram) + " · sem quota cloud no motor local"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                    Flow {
-                                        width: parent.width; spacing: Theme.spacingS
-                                        DankButton { objectName: "new-" + modelData.id; visible: !["ollama", "lmstudio"].includes(modelData.id); text: "Nova sessão"; iconName: "add"; buttonHeight: 34; enabled: modelData.installed && !operation.running; onClicked: root.request("new", modelData.id, "", "") }
-                                        DankButton { objectName: "settings-provider-" + modelData.id; text: "Definições"; iconName: "settings"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("settings", modelData.id, "", "") }
-                                        DankButton { objectName: "usage-" + modelData.id; visible: ["codex", "claude", "copilot"].includes(modelData.id); text: "Consumo da conta"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("usage-page", modelData.id, "", "") }
-                                        DankButton { objectName: "service-ollama"; visible: modelData.id === "ollama"; text: modelData.available ? "Parar motor" : "Iniciar motor"; buttonHeight: 34; enabled: modelData.installed && !operation.running; onClicked: root.request(modelData.available ? "service-stop" : "service-start", "ollama", "", "Parar o Ollama? Os pedidos em curso serão interrompidos e os modelos saem da memória.") }
+                                    QuotaBlock { width: parent.width; quota: providerCard.quota; visible: !!quota.note || !!quota.blocked || !!quota.updated || (quota.windows || []).length > 0 }
+                                    StyledText {
+                                        visible: providerCard.modelData.id === "ollama"; width: parent.width
+                                        text: (root.stats.loaded ?? "—") + " modelos na memória · " + root.size(root.resources.model_memory) + " RAM/GPU · " + root.size(root.resources.model_vram) + " na GPU · sem quota cloud"
+                                        color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
                                     }
+                                    StyledText { visible: !providerCard.modelData.installed || (!providerCard.quota.note && !(providerCard.quota.windows || []).length && providerCard.modelData.id !== "ollama"); width: parent.width; text: providerCard.modelData.detail; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
                                 }
                             }
+                        }
+                        SmallButton {
+                            objectName: "other-providers"
+                            visible: root.inventory.providers.some(p => !p.installed)
+                            text: root.showOtherProviders ? "Ocultar providers não instalados" : "Outros providers (" + root.inventory.providers.filter(p => !p.installed).length + ")"
+                            iconName: root.showOtherProviders ? "expand_less" : "expand_more"
+                            onClicked: root.showOtherProviders = !root.showOtherProviders
                         }
                     }
                 }
             }
             Component {
                 id: models
-                Column {
-                    spacing: Theme.spacingS
-                    Row {
-                        width: parent.width; spacing: Theme.spacingS
-                        Repeater {
-                            model: [
-                                {value: root.stats.models === null ? "—" : root.localModels.reduce((n, m) => n + m.clients.length, 0), label: "sessões detetadas", icon: "chat"},
-                                {value: root.stats.loaded === null ? "—" : root.stats.loaded, label: "modelos na RAM/GPU", icon: "memory"},
-                                {value: root.stats.models === null ? "—" : root.localModels.filter(m => !m.loaded).length, label: "modelos só em disco", icon: "hard_drive"}
-                            ]
-                            Rectangle {
-                                required property var modelData
-                                width: (parent.width - Theme.spacingS * 2) / 3; height: 54
-                                radius: Theme.cornerRadius; color: Theme.surfaceContainerHigh
-                                Row {
-                                    anchors.centerIn: parent; spacing: Theme.spacingS
-                                    DankIcon { name: modelData.icon; color: Theme.primary; size: 22; anchors.verticalCenter: parent.verticalCenter }
-                                    Column {
-                                        StyledText { text: modelData.value; color: Theme.primary; font.weight: Font.Medium }
-                                        StyledText { text: modelData.label; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                    }
+                Item {
+                    Column {
+                        id: modelToolbar
+                        width: parent.width; spacing: 9
+                        Row {
+                            spacing: 2
+                            Repeater {
+                                model: ["Todos · " + root.localModels.length, "Com sessão · " + root.localModels.filter(m => m.clients.length > 0).length, "Na memória · " + root.localModels.filter(m => m.loaded).length, "Só em disco · " + root.localModels.filter(m => !m.loaded).length]
+                                SmallButton {
+                                    required property string modelData
+                                    required property int index
+                                    objectName: "model-filter-" + index
+                                    text: modelData; selected: root.modelFilter === index
+                                    onClicked: root.modelFilter = index
                                 }
                             }
                         }
+                        Row {
+                            width: parent.width; spacing: 6
+                            StyledText {
+                                width: parent.width - 30; anchors.verticalCenter: parent.verticalCenter
+                                text: (root.stats.loaded ?? "—") + " na memória · " + root.size(root.resources.model_memory) + " (GPU " + root.size(root.resources.model_vram) + ")   ·   " + root.size(root.resources.disk) + " em disco   ·   RAM livre " + root.size(root.resources.ram_available)
+                                color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
+                            }
+                            IconButton { buttonSize: 24; iconSize: 15; iconName: "info_outline"; tooltipText: "Na memória: pronto para executar. Só em disco: instalado, carrega ao conversar.\nSessões: clientes detetados; não indica se o modelo está a gerar agora.\nNomes alternativos do mesmo modelo contam uma única vez." }
+                        }
+                        Divider {}
                     }
-                    StyledText { width: parent.width; text: "RAM livre: " + root.size(root.resources.ram_available) + " · modelos na RAM/GPU: " + root.size(root.resources.model_memory) + " (GPU: " + root.size(root.resources.model_vram) + ") · disco: " + root.size(root.resources.disk); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
-                    DankButtonGroup {
-                        width: parent.width; selectionMode: "single"; model: ["Todos", "Com sessão", "Na memória", "Só em disco"]
-                        currentIndex: root.modelFilter
-                        onSelectionChanged: (index, selected) => { if (selected) root.modelFilter = index; }
-                    }
-                    StyledText { width: parent.width; text: "Na memória = pronto para executar. As sessões indicam clientes detetados; o Ollama não publica se está a gerar neste instante."; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
                     ListView {
                         id: modelList
-                        width: parent.width; height: parent.height - y
-                        model: root.visibleModels; clip: true; spacing: Theme.spacingS
+                        anchors.top: modelToolbar.bottom; anchors.topMargin: 4; anchors.bottom: parent.bottom
+                        width: parent.width; model: root.visibleModels; clip: true; spacing: 0
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.vertical: DankScrollbar { targetFlickable: modelList; opacity: _shouldShow ? 1 : 0.35 }
                         Column {
-                            anchors.centerIn: parent; spacing: Theme.spacingS; visible: modelList.count === 0
-                            StyledText { text: root.stats.models === null ? "Motor local desligado ou indisponível." : "Nenhum modelo corresponde a este filtro."; color: Theme.surfaceVariantText }
-                            DankButton { text: "Gerir Ollama"; onClicked: root.request("settings", "ollama", "", "") }
+                            anchors.centerIn: parent; spacing: 8; visible: modelList.count === 0
+                            StyledText { text: root.stats.models === null ? "Motor local desligado ou indisponível." : "Nenhum modelo corresponde a este filtro."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
+                            SmallButton { text: "Gerir Ollama"; iconName: "settings"; onClicked: root.request("settings", "ollama", "", "") }
                         }
-                        delegate: Rectangle {
+                        delegate: Item {
+                            id: modelEntry
                             required property var modelData
-                            width: modelList.width; height: modelData.aliases.length ? 152 : 132
-                            radius: Theme.cornerRadius; color: Theme.surfaceContainerHigh
+                            width: modelList.width; height: 84
+                            Rectangle { anchors.fill: parent; radius: 6; color: modelHover.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.045) : "transparent" }
+                            MouseArea { id: modelHover; x: 0; width: modelActions.x - 8; height: parent.height; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.request("model-settings", "ollama", modelEntry.modelData.name, "") }
+                            Rectangle { x: 8; y: 18; width: 6; height: 6; radius: 3; color: modelEntry.modelData.loaded ? Theme.primary : Theme.withAlpha(Theme.surfaceText, 0.3) }
                             Column {
-                                anchors.fill: parent; anchors.margins: Theme.spacingS; spacing: 5
+                                x: 25; y: 9; width: modelActions.x - x - 10; spacing: 5
                                 Row {
-                                    width: parent.width
-                                    StyledText { width: parent.width - 155; text: modelData.name; color: Theme.surfaceText; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                    StyledText { width: 155; text: modelData.loaded ? "● Na RAM/GPU" : "○ Só em disco"; color: modelData.loaded ? Theme.primary : Theme.surfaceVariantText; horizontalAlignment: Text.AlignRight; font.pixelSize: Theme.fontSizeSmall }
+                                    width: parent.width; spacing: 8
+                                    StyledText { width: parent.width - residency.width - 8; text: modelEntry.modelData.name; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
+                                    StyledText { id: residency; text: modelEntry.modelData.loaded ? "Na RAM/GPU" : "Só em disco"; color: modelEntry.modelData.loaded ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12 }
                                 }
-                                StyledText { width: parent.width; text: (modelData.clients.length ? modelData.clients.length + " sessões: " + modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "Sem sessões detetadas") + (modelData.embedding && !modelData.chat ? " · Embeddings / vetorização" : " · Conversa"); color: modelData.clients.length ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                StyledText { width: parent.width; text: modelData.loaded ? "Memória: " + root.size(modelData.memory) + " · GPU: " + root.size(modelData.vram) + " · ficheiro: " + root.size(modelData.size) : [root.size(modelData.size) + " já descarregados", modelData.parameters, modelData.quantization].filter(Boolean).join(" · "); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight }
-                                StyledText { visible: modelData.aliases.length > 0; width: parent.width; text: "Mesmo modelo, outros nomes: " + modelData.aliases.join(", "); color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                Row {
-                                    spacing: Theme.spacingS
-                                    DankButton { objectName: "chat-" + modelData.name; visible: modelData.chat; text: modelData.clients.length ? "Abrir conversa" : "Conversar"; iconName: "chat"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("chat", "ollama", modelData.name, "") }
-                                    DankButton { objectName: "memory-" + modelData.name; text: modelData.loaded ? "Libertar memória" : "Preparar na memória"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request(modelData.loaded ? "unload" : "load", "ollama", modelData.name, "Libertar «" + modelData.name + "» da RAM/GPU e fechar os terminais de conversa deste modelo? O ficheiro fica em disco.") }
-                                    DankButton { objectName: "settings-model-" + modelData.name; text: "Detalhes e opções"; iconName: "settings"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("model-settings", "ollama", modelData.name, "") }
+                                StyledText {
+                                    width: parent.width
+                                    text: (modelEntry.modelData.clients.length ? modelEntry.modelData.clients.length + " sessões · " + modelEntry.modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "Sem sessões detetadas") + (modelEntry.modelData.embedding && !modelEntry.modelData.chat ? " · Embeddings" : "")
+                                    color: modelEntry.modelData.clients.length ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText
+                                }
+                                StyledText {
+                                    width: parent.width
+                                    text: (modelEntry.modelData.loaded ? root.size(modelEntry.modelData.memory) + " na memória · GPU " + root.size(modelEntry.modelData.vram) + " · " : "") + root.size(modelEntry.modelData.size) + " em disco" + (modelEntry.modelData.aliases.length ? " · +" + modelEntry.modelData.aliases.length + (modelEntry.modelData.aliases.length === 1 ? " nome" : " nomes") : "")
+                                    color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                                 }
                             }
+                            Row {
+                                id: modelActions
+                                anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 3
+                                SmallButton { objectName: "chat-" + modelEntry.modelData.name; visible: modelEntry.modelData.chat; text: modelEntry.modelData.clients.length ? "Abrir" : "Conversar"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", modelEntry.modelData.name, "") }
+                                SmallButton { objectName: "memory-" + modelEntry.modelData.name; text: modelEntry.modelData.loaded ? "Libertar" : "Preparar"; iconName: modelEntry.modelData.loaded ? "eject" : "memory"; tooltipText: modelEntry.modelData.loaded ? "Libertar memória e fechar conversas deste modelo" : "Preparar na memória · já está instalado"; accent: modelEntry.modelData.loaded; enabled: !operation.running; onClicked: root.request(modelEntry.modelData.loaded ? "unload" : "load", "ollama", modelEntry.modelData.name, "Libertar «" + modelEntry.modelData.name + "» da RAM/GPU e fechar os terminais de conversa deste modelo? O ficheiro fica em disco.") }
+                                IconButton { objectName: "settings-model-" + modelEntry.modelData.name; iconName: "more_horiz"; tooltipText: "Detalhes e opções do modelo"; enabled: !operation.running; onClicked: root.request("model-settings", "ollama", modelEntry.modelData.name, "") }
+                            }
+                            Divider { anchors.bottom: parent.bottom; x: 25; width: parent.width - x - 4 }
                         }
                     }
                 }
@@ -509,45 +691,75 @@ PluginComponent {
                     contentHeight: detailColumn.implicitHeight; clip: true
                     Column {
                         id: detailColumn
-                        width: parent.width; spacing: Theme.spacingM
-                        StyledText { width: parent.width; text: root.detail?.title || ""; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeLarge; font.weight: Font.Medium; wrapMode: Text.WordWrap; textFormat: Text.PlainText }
-                        Repeater {
-                            model: root.detail?.fields || []
-                            Column {
-                                required property var modelData
-                                width: detailColumn.width; spacing: 3
-                                StyledText { text: modelData.label; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                                StyledText { width: parent.width; text: modelData.bytes !== undefined ? root.size(modelData.bytes) : modelData.value; color: Theme.surfaceText; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
+                        width: parent.width; spacing: 12
+                        Flow {
+                            width: parent.width; spacing: 6
+                            SmallButton { visible: root.detail?.kind === "session"; text: "Abrir sessão"; iconName: "open_in_new"; accent: true; enabled: !operation.running && !root.detail?.archived; onClicked: root.request("open", root.detail.provider, root.detail.id, "") }
+                            SmallButton { visible: root.detail?.kind === "model" && !!root.detail?.chat; text: "Conversar"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", root.detail.id, "") }
+                            SmallButton { visible: root.detail?.kind === "provider" && root.detail?.provider === "ollama"; text: root.inventory.providers.find(p => p.id === "ollama")?.available ? "Parar motor" : "Iniciar motor"; iconName: "power_settings_new"; enabled: !operation.running; onClicked: root.request(root.inventory.providers.find(p => p.id === "ollama")?.available ? "service-stop" : "service-start", "ollama", "", "Parar o motor? Interrompe os pedidos em curso e retira os modelos da memória.") }
+                            SmallButton { objectName: "detail-edit"; visible: !!root.detail?.editable; text: "Editar definições"; iconName: "edit"; enabled: !operation.running; onClicked: root.request("edit-config", root.detail.provider, "", "") }
+                            SmallButton { objectName: "detail-project"; visible: !!root.detail?.project_config; text: "Projeto"; iconName: "tune"; tooltipText: "Editar definições do projeto"; enabled: !operation.running; onClicked: root.request("project-config", root.detail.provider, root.detail.id, "") }
+                            SmallButton { objectName: "detail-folder"; visible: !!root.detail?.cwd; text: "Pasta"; iconName: "folder_open"; enabled: !operation.running; onClicked: root.request("folder", root.detail.provider, root.detail.id, "") }
+                            SmallButton { objectName: "detail-usage"; visible: ["codex", "claude", "copilot"].includes(root.detail?.provider); text: "Consumo da conta"; iconName: "open_in_new"; enabled: !operation.running; onClicked: root.request("usage-page", root.detail.provider, "", "") }
+                            SmallButton { objectName: "detail-docs"; text: "Documentação"; iconName: "help_outline"; enabled: !operation.running; onClicked: root.request("docs", root.detail.provider, "", "") }
+                        }
+                        Divider {}
+                        Column {
+                            visible: root.detail?.kind === "model"; width: parent.width; spacing: 8
+                            Row {
+                                spacing: 8
+                                SmallButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Libertar memória" : "Preparar na memória"; iconName: "memory"; selected: true; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Libertar o modelo da memória e fechar os seus terminais de conversa? O ficheiro permanece em disco.") }
+                                StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.detail?.loaded ? "Pronto a executar" : "Já instalado · carrega ao conversar"; color: Theme.surfaceVariantText; font.pixelSize: 12 }
+                            }
+                            Row {
+                                spacing: 6
+                                StyledText { text: "Libertar após inatividade"; color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                                Repeater {
+                                    model: ["5 min", "10 min", "30 min", "1 hora"]
+                                    SmallButton {
+                                        required property string modelData
+                                        required property int index
+                                        text: modelData; selected: ["5m", "10m", "30m", "1h"][index] === root.keepAlive
+                                        onClicked: root.keepAlive = ["5m", "10m", "30m", "1h"][index]
+                                    }
+                                }
                             }
                         }
+                        QuotaBlock { width: parent.width; visible: root.detail?.kind === "provider" && !!root.quotas.providers[root.detail?.provider]; quota: root.quotas.providers[root.detail?.provider] || {}; expanded: true }
                         Column {
-                            visible: root.detail?.kind === "model"; width: parent.width; spacing: Theme.spacingS
-                            StyledText { text: "Libertar automaticamente após inatividade"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
-                            DankButtonGroup { width: parent.width; selectionMode: "single"; model: ["5 min", "10 min", "30 min", "1 hora"]; currentIndex: ["5m", "10m", "30m", "1h"].indexOf(root.keepAlive); onSelectionChanged: (index, selected) => { if (selected) root.keepAlive = ["5m", "10m", "30m", "1h"][index]; } }
-                            DankButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Libertar memória" : "Preparar na memória"; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Libertar o modelo da memória e fechar os seus terminais de conversa? O ficheiro permanece em disco.") }
+                            width: parent.width; spacing: 0
+                            Repeater {
+                                model: root.detail?.fields || []
+                                Column {
+                                    id: fieldRow
+                                    required property var modelData
+                                    width: detailColumn.width; spacing: 8
+                                    Row {
+                                        width: parent.width; spacing: 16
+                                        topPadding: 9; bottomPadding: 9
+                                        StyledText { width: 170; text: fieldRow.modelData.label; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                                        StyledText { width: parent.width - 186; text: fieldRow.modelData.bytes !== undefined ? root.size(fieldRow.modelData.bytes) : fieldRow.modelData.value; color: Theme.surfaceText; font.pixelSize: 12; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
+                                    }
+                                    Divider {}
+                                }
+                            }
                         }
-                        Flow {
-                            width: parent.width; spacing: Theme.spacingS
-                            DankButton { visible: root.detail?.kind === "session"; text: "Abrir sessão"; buttonHeight: 36; enabled: !operation.running && !root.detail?.archived; onClicked: root.request("open", root.detail.provider, root.detail.id, "") }
-                            DankButton { visible: root.detail?.kind === "model" && !!root.detail?.chat; text: "Conversar"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("chat", "ollama", root.detail.id, "") }
-                            DankButton { visible: root.detail?.kind === "provider" && root.detail?.provider === "ollama"; text: root.inventory.providers.find(p => p.id === "ollama")?.available ? "Parar motor local" : "Iniciar motor local"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request(root.inventory.providers.find(p => p.id === "ollama")?.available ? "service-stop" : "service-start", "ollama", "", "Parar o motor? Interrompe os pedidos em curso e retira os modelos da memória.") }
-                            DankButton { objectName: "detail-edit"; visible: !!root.detail?.editable; text: "Editar definições do provider"; iconName: "settings"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("edit-config", root.detail.provider, "", "") }
-                            DankButton { objectName: "detail-project"; visible: !!root.detail?.project_config; text: "Definições do projeto"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("project-config", root.detail.provider, root.detail.id, "") }
-                            DankButton { objectName: "detail-folder"; visible: !!root.detail?.cwd; text: "Abrir pasta"; iconName: "folder_open"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("folder", root.detail.provider, root.detail.id, "") }
-                            DankButton { objectName: "detail-usage"; visible: ["codex", "claude", "copilot"].includes(root.detail?.provider); text: "Consumo da conta"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("usage-page", root.detail.provider, "", "") }
-                            DankButton { objectName: "detail-docs"; text: "Documentação"; buttonHeight: 36; enabled: !operation.running; onClicked: root.request("docs", root.detail.provider, "", "") }
+                        StyledText {
+                            visible: root.detail?.kind === "model" && (root.localModels.find(m => m.name === root.detail?.id)?.aliases || []).length > 0
+                            width: parent.width; text: "Outros nomes: " + (root.localModels.find(m => m.name === root.detail?.id)?.aliases || []).join(", ")
+                            color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText
                         }
-                        StyledText { visible: (root.detail?.clients || root.detail?.children || []).length > 0; text: root.detail?.kind === "model" ? "Sessões detetadas com este modelo" : "Subagentes abertos"; color: Theme.surfaceText; font.weight: Font.Medium }
+                        StyledText { visible: (root.detail?.clients || root.detail?.children || []).length > 0; text: root.detail?.kind === "model" ? "Sessões com este modelo" : "Subagentes abertos"; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium }
                         Repeater {
                             model: root.detail?.clients || root.detail?.children || []
                             Row {
                                 required property var modelData
-                                width: detailColumn.width; spacing: Theme.spacingS
-                                StyledText { width: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + " · " + (root.labels[modelData.state] || ""); color: Theme.surfaceVariantText; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                DankButton { text: "Ver sessão"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("settings", modelData.provider || root.detail.provider, modelData.id, "") }
+                                width: detailColumn.width; spacing: 8
+                                StyledText { width: parent.width - 110; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + " · " + (root.labels[modelData.state] || ""); color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
+                                SmallButton { text: "Ver sessão"; iconName: "chevron_right"; enabled: !operation.running; onClicked: root.request("settings", modelData.provider || root.detail.provider, modelData.id, "") }
                             }
                         }
-                        StyledText { visible: !!root.detail?.editable; width: parent.width; text: "As definições abrem no editor gráfico. Os valores por omissão aplicam-se conforme as regras do provider; uma sessão aberta pode ter opções próprias."; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall; wrapMode: Text.WordWrap }
+                        StyledText { visible: !!root.detail?.editable; width: parent.width; text: "As definições abrem no editor. Sessões já abertas podem ter opções próprias."; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
                     }
                 }
             }

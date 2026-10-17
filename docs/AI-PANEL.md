@@ -9,6 +9,15 @@ browser.
 
 ## Navegação e contagens
 
+O painel usa separadores com sublinhado, contagens no cabeçalho e ações de
+28 px. Na vista de sessões, filtros e pesquisa partilham uma linha; cada sessão
+ocupa 78 px, com modelo, agentes, projeto e estado. Carregar na linha ou nos
+três pontos abre os detalhes; Abrir/Retomar mantém-se uma ação explícita.
+Interromper, arquivar e definições têm ícones com descrições ao passar o rato.
+As listas longas têm uma barra de deslocamento discreta e arrastável.
+A altura da vista de sessões acompanha a lista, até ao limite de 650 px;
+pesquisas e grupos recolhidos deixam de produzir um painel quase vazio.
+
 A árvore agrupa por provider e liga os subagentes à sessão principal. Os filtros
 Todas, Ativas, Guardadas e Arquivadas combinam-se com a pesquisa por nome, ID,
 projeto ou modelo. A pesquisa conserva os antepassados de um resultado e expande
@@ -56,6 +65,10 @@ Quotas têm cache de dois minutos e data de atualização própria. Atualizar pe
 uma consulta nova; falhas preservam o último sucesso marcado como desatualizado.
 A partir de 85% utilizado, o indicador chama a atenção. Um saldo incluído perto
 do fim pode coexistir com utilização adicional autorizada pela conta.
+As janelas de consumo surgem lado a lado, com percentagem, barra e renovação.
+Os detalhes do provider incluem a conta e as notas da origem. Providers não
+instalados ficam no grupo Outros providers, que pode ser expandido. O aviso de
+quota no rodapé abre a vista de providers.
 
 ## Estados locais e ações
 
@@ -63,6 +76,10 @@ A vista de modelos distingue sessões detetadas, residência na RAM/GPU e modelo
 só em disco, com filtros próprios. Nomes alternativos com o mesmo digest ficam
 juntos e ocupam uma única entrada nas contagens de ficheiros/memória. Mostra RAM
 livre da máquina, espaço dos modelos, memória dos modelos e a parte na GPU.
+Os filtros mostram as contagens de cada estado. As linhas de 84 px mantêm
+Conversar/Abrir, Preparar/Libertar e os detalhes acessíveis sem cartões de
+resumo repetidos. Nos detalhes, os campos usam pares de nome/valor e as ações
+de retenção permanecem junto à gestão de memória.
 
 Clientes `ollama run` e agentes Codex que publiquem `modelProvider=ollama` são
 associados ao modelo. Uma sessão aberta pode aguardar input com o modelo fora
@@ -110,7 +127,7 @@ dms ipc call ia-barra view sessions
 dms ipc call ia-barra filter archived ''
 ```
 
-A versão de interface atual é 7. `click NOME`, `activate AÇÃO PROVIDER
+A versão de interface atual é 8. `click NOME`, `activate AÇÃO PROVIDER
 ID`, `confirm` e `cancel` permitem verificar os controlos pela mesma lógica da
 interface. O inventário abre o socket Codex existente, valida tipo/dono/peer UID
 e não arranca um servidor novo. Ollama usa apenas `127.0.0.1:11434`, sem proxies.
