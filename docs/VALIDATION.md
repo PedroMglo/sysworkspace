@@ -1,5 +1,28 @@
 # Validação
 
+## Verificação local de 17/10/2026: área de minimizadas
+
+- Super isolado removido a pedido; Super+Tab mantém a vista de workspaces.
+- Dez testes de lógica Lua simulam envio, recuperação, destino no monitor
+  atual, recuperação de todas, janelas inexistentes/fixadas e clique fora.
+  Os oito testes da cábula passaram; 134 binds, sem problemas de documentação.
+- Na sessão, teclas virtuais verificaram Super+H fora/dentro da área,
+  Super+Shift+H, Esc, recuperação da última janela e de todas as janelas.
+  Super isolado não abriu a vista geral.
+- Clique fora das janelas saiu sem recuperar nenhuma. O plugin consome a
+  pressão e a libertação desse clique para não ativar uma janela por baixo.
+  A lógica preserva cliques nas janelas e respetivas barras de título.
+- Alt+Tab dentro da área manteve as janelas minimizadas e limitou a lista a
+  essa área. Esc da vista geral continuou a fechar essa vista, mesmo quando
+  a área de minimizadas estava aberta por baixo.
+- O utilizador confirmou no teclado/rato físico que entrar, sair e recuperar
+  pelos novos controlos funcionam bem. Confirmou também que clicar numa janela
+  minimizada no dock a recupera para o workspace atual. As janelas usadas para a verificação
+  foram temporárias; as janelas anteriores e o workspace com foco foram repostos.
+- A área não tem botões nem painel acrescentados; o rato usa o dock existente
+  e o clique fora das janelas. O comportamento está em `conf/minimized.lua`
+  e no plugin local `hypr-desktop` 1.2, compilado e carregado na sessão.
+
 ## Verificação local de 17/10/2026: cábula e barra
 
 - `check.py`, `ruff check home/.local/bin/atalhos` e os oito testes de

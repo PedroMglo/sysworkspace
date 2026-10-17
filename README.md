@@ -100,9 +100,14 @@ as versões dos validadores e actions estão fixadas com hashes.
 [Privacidade](docs/PRIVACY-AND-SOURCES.md) ·
 [Atalhos](docs/ATALHOS.md): a mesma cábula de `Super+F1`, exportada por `atalhos --markdown`.
 
-Um toque isolado em **Super** abre/fecha a vista de workspaces. As combinações
-com Super continuam disponíveis. As descrições da cábula indicam a ação;
+**Super+Tab** abre/fecha a vista de workspaces. Super isolado fica livre.
+As descrições da cábula indicam a ação;
 o texto e as teclas adaptam-se à largura da janela.
+
+A área de [janelas minimizadas](docs/MINIMIZADAS.md) é controlada por atalhos:
+**Super+H** minimiza uma janela normal e recupera uma janela da área;
+**Super+Shift+H** entra/sai e **Esc** sai. O rato permite sair ao clicar fora
+das janelas e recuperar janelas pela barra inferior que aparece junto à borda.
 
 No bloco central, a chegada de notificações mantém o relógio visível e atualiza
 o indicador de pendentes. O indicador abre as notificações; o relógio continua

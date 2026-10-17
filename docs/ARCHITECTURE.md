@@ -160,9 +160,10 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   - `hypr-desktop` (`~/.local/src/hypr-desktop/main.cpp`): pedidos de
     minimizar das apps → `special:minimized` (volta com urgência/ativação);
     minimizar uma janela que já está na vista dos minimizados esconde a vista
-    (as janelas ficam lá). O mesmo vale para `Super+H` e o botão da barra
-    (função global `hypr_minimize()` em `conf/binds.lua`); `Super+Shift+H`
-    mostra/esconde a vista;
+    (as janelas ficam lá). A lógica comum está em `conf/minimized.lua`:
+    `Super+H` minimiza fora da área e recupera dentro dela; `Super+Shift+H`
+    entra/sai, Esc sai e um clique fora das janelas sai sem ativar a janela
+    de baixo. O botão da barra mantém a ação de minimizar/esconder a área;
     marca com a tag `csd` as janelas que desenham a própria barra (GTK4,
     Chromium…) para o `hyprbars:no_bar` evitar barras duplas.
   - `hypr-plugins-build` compila ambos para `~/.local/lib/hyprland/`; corre

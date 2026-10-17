@@ -954,6 +954,12 @@
       "capture": true
     },
     {
+      "target": ".config/hypr/conf/minimized.lua",
+      "source": "home/.config/hypr/conf/minimized.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".local/bin/audio-barra",
       "source": "home/.local/bin/audio-barra",
       "mode": "0o755",

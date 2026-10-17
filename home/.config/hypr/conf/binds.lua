@@ -121,38 +121,7 @@ local function remove_workspace()
     if cur then spatial.remove(cur.id) end
 end
 
--- Minimizar. Dentro da vista dos minimizados, esconde a vista (as janelas ficam lá) e volta
--- ao workspace de trás. Global: também é usada pelo botão do hyprbars via hyprctl dispatch.
-function hypr_minimize()
-    local mon = hl.get_active_monitor()
-    local win = hl.get_active_window()
-    local special = mon and mon.active_special_workspace
-    if special and special.name == "special:minimized" and (not win or win.workspace.name == special.name) then
-        return hl.dsp.workspace.toggle_special("minimized")
-    end
-    return hl.dsp.window.move({ workspace = "special:minimized", follow = false })
-end
-
-local function minimize()
-    hl.dispatch(hypr_minimize())
-end
-
--- Retira a janela focada de uma área especial para o workspace normal por baixo.
-local function restore_window()
-    local mon = hl.get_active_monitor()
-    local win = hl.get_active_window()
-    if not mon or not win or not win.workspace or not mon.active_workspace then return end
-    local name = win.workspace.name
-    if name ~= "special:minimized" and name ~= "special:terminal" then return end
-    local target = mon.active_workspace.id
-    if not target or target <= 0 then return end
-    hl.dispatch(hl.dsp.window.move({ workspace = target, follow = false, window = "address:" .. win.address }))
-    local current = hl.get_active_monitor()
-    if current and current.active_special_workspace and current.active_special_workspace.name == name then
-        hl.dispatch(hl.dsp.workspace.toggle_special(name:sub(9)))
-    end
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address }))
-end
+minimized = require("conf.minimized")
 
 local function switch_cancel()
     switch_end("cancel")
@@ -196,9 +165,20 @@ hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Rodar divis�
 hl.bind("SUPER + SHIFT + J", hl.dsp.layout("swapsplit"), { description = "Trocar os lados da divisão" })
 
 -- · Minimizar e área suspensa
-hl.bind("SUPER + H", minimize, { description = "Minimizar (na vista dos minimizados: esconder a vista)" })
-hl.bind("SUPER + SHIFT + H", hl.dsp.workspace.toggle_special("minimized"), { description = "Mostrar/esconder a vista das janelas minimizadas" })
-hl.bind("SUPER + CTRL + H", restore_window, { description = "Repor a janela focada da vista minimizada/suspensa no workspace normal" })
+hl.bind("SUPER + H", minimized.toggle_window, { description = "Minimizar a janela; dentro da área, recuperá-la para o workspace atual" })
+hl.bind("SUPER + SHIFT + H", minimized.toggle, { description = "Entrar ou sair da área de janelas minimizadas" })
+hl.bind("SUPER + CTRL + H", minimized.restore_last, { description = "Recuperar a janela da área aberta ou a última janela minimizada" })
+hl.bind("SUPER + CTRL + SHIFT + H", minimized.restore_all, { description = "Recuperar todas as janelas minimizadas para o workspace atual" })
+local minimized_escape
+minimized_escape = hl.bind("Escape", minimized.hide, { description = "Sair da área de minimizadas, mantendo as janelas guardadas" })
+local function sync_minimized_escape()
+    local active = minimized.visible() and not minimized.overview_open
+    minimized_escape:set_enabled(active)
+end
+minimized.sync_escape = sync_minimized_escape
+hl.on("workspace.special_active", sync_minimized_escape)
+hl.on("monitor.focused", sync_minimized_escape)
+sync_minimized_escape()
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("terminal"), { description = "Mostrar/esconder a área suspensa" })
 hl.bind("SUPER + CTRL + S", hl.dsp.window.move({ workspace = "special:terminal", follow = false }), { description = "Guardar a janela na área suspensa" })
 
@@ -231,10 +211,6 @@ hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description =
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Redimensionar janela" })
 
 -- ── Vista geral e Alt+Tab ────────────────────────────────────────────────────
--- O dispatcher global propaga apenas a libertação neste bind; o spatial reage
--- a onPressed. O IPC chama toggle diretamente e mantém a supressão dos acordes.
-hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("quickshell ipc -c spatial call overview toggle"), { release = true, description = "Abrir ou fechar a vista de workspaces" })
-hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("quickshell ipc -c spatial call overview toggle"), { release = true, description = "Abrir ou fechar a vista de workspaces" })
 hl.bind("SUPER + Tab", hl.dsp.global("spatial:toggle"), { description = "Vista geral 3D dos workspaces" })
 hl.bind("ALT + Tab", switch_step(1), { description = "Alternar entre janelas abertas" })
 hl.bind("ALT + SHIFT + Tab", switch_step(-1), { description = "Alternar janelas, para trás" })

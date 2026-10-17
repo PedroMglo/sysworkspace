@@ -95,7 +95,7 @@
   "showDock": true,
   "dockAutoHide": true,
   "dockGroupByApp": true,
-  "dockRestoreSpecialWorkspaceOnClick": true,
+  "dockRestoreSpecialWorkspaceOnClick": false,
   "dockBottomGap": 8,
   "dockMargin": 8,
   "dockIconSize": 42,

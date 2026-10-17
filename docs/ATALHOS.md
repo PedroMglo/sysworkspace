@@ -43,9 +43,11 @@ python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATA
 |  | Super+Shift+V | Manter a janela flutuante visível em todos os workspaces |
 |  | Super+J | Rodar divisão (horizontal/vertical) |
 |  | Super+Shift+J | Trocar os lados da divisão |
-| Minimizar e área suspensa | Super+H | Minimizar (na vista dos minimizados: esconder a vista) |
-| Minimizar e área suspensa | Super+Shift+H | Mostrar/esconder a vista das janelas minimizadas |
-| Minimizar e área suspensa | Super+Ctrl+H | Repor a janela focada da vista minimizada/suspensa no workspace normal |
+| Minimizar e área suspensa | Super+H | Minimizar a janela; dentro da área, recuperá-la para o workspace atual |
+| Minimizar e área suspensa | Super+Shift+H | Entrar ou sair da área de janelas minimizadas |
+| Minimizar e área suspensa | Super+Ctrl+H | Recuperar a janela da área aberta ou a última janela minimizada |
+| Minimizar e área suspensa | Super+Ctrl+Shift+H | Recuperar todas as janelas minimizadas para o workspace atual |
+| Minimizar e área suspensa | Esc | Sair da área de minimizadas, mantendo as janelas guardadas |
 | Minimizar e área suspensa | Super+S | Mostrar/esconder a área suspensa |
 | Minimizar e área suspensa | Super+Ctrl+S | Guardar a janela na área suspensa |
 | Foco, posição e tamanho | Super+← | Focar à esquerda |
@@ -70,6 +72,10 @@ python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATA
 | Grupos (separadores) | Super+Alt+PgDn | Separador seguinte do grupo |
 | Rato | Super+botão esquerdo | Arrastar janela |
 | Rato | Super+botão direito | Redimensionar janela |
+| Com o rato | Botão de minimizar da janela | Guardar a janela na área de minimizadas |
+| Na área de minimizadas | Alt+Tab | Alternar entre janelas guardadas mantendo-as na área |
+| Na área de minimizadas | Clique fora das janelas | Sair da área mantendo as janelas guardadas |
+| Na barra inferior | Clicar na aplicação / janela | Recuperar uma janela minimizada para o workspace atual |
 
 ## Aplicações e pesquisa
 
@@ -115,8 +121,6 @@ python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATA
 
 | Contexto | Teclas | Ação |
 | --- | --- | --- |
-|  | Super esquerdo | Abrir ou fechar a vista de workspaces |
-|  | Super direito | Abrir ou fechar a vista de workspaces |
 |  | Super+Tab | Vista geral 3D dos workspaces |
 |  | Alt+Tab | Alternar entre janelas abertas |
 |  | Alt+Shift+Tab | Alternar janelas, para trás |
