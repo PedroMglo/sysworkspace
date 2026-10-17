@@ -398,7 +398,8 @@
         "projetos",
         "atalhosLegiveis",
         "relogioVisivel",
-        "audioPrivacy"
+        "audioPrivacy",
+        "iaStatus"
       ]
     },
     {
@@ -1012,6 +1013,33 @@
       "source": "home/.config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
       "mode": "0o644",
       "capture": true
+    },
+    {
+      "target": ".local/bin/ia-barra",
+      "source": "home/.local/bin/ia-barra",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/IAStatus/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/IAStatus/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+      "source": "home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".claude/settings.json",
+      "source": "home/.claude/settings.json",
+      "mode": "0o600",
+      "capture": true,
+      "json_keys": [
+        "statusLine"
+      ]
     }
   ],
   "symlinks": [

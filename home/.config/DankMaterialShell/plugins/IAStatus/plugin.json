@@ -1,0 +1,13 @@
+{
+  "id": "iaStatus",
+  "name": "IA e sessões",
+  "description": "Providers, sessões de agentes e modelos locais, com estado em tempo real e ações a partir da barra.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "widget",
+  "capabilities": ["dankbar-widget"],
+  "component": "./IAStatusWidget.qml",
+  "icon": "smart_toy",
+  "requires_dms": ">=1.6.0",
+  "permissions": []
+}

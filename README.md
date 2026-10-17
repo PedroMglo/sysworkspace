@@ -33,6 +33,7 @@ na tag `v1-ambiente-antigo`.
 | Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `home/.config/hypr/conf/` |
 | Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `home/.local/bin/perfil`, `conf/perfis.lua` |
 | DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `home/.config/DankMaterialShell/`, `hypr/dms/` |
+| IA na barra | árvore de sessões e subagentes, quotas por provider, definições e estados de modelos locais | `plugins/IAStatus`, `ia-barra`; [funcionamento e limites](docs/AI-PANEL.md) |
 | Legibilidade | cábula com descrições completas e notificações no indicador, preservando o relógio | plugins locais `AtalhosLegiveis` e `RelogioVisivel` |
 | Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `home/.config/quickshell/spatial/`, `spatial.json` |
 | Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |

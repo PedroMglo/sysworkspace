@@ -213,3 +213,30 @@ Perfis de energia (APU, `power1_input` do hwmon `amdgpu`, 12-10-2026, em
 repouso / 4 núcleos em carga): Equilibrado 12,6 / 56,4 W; Autonomia
 13,5 / 23,4 W. Em repouso a diferença está no ruído; o limite em carga é o
 que muda.
+
+## Verificação local de 17/10/2026: IA na barra
+
+- `check.py`, Ruff completo dos dois ficheiros Python afetados e Bandit passaram.
+  A suite completa terminou com 393 testes; 32 cobrem o helper IA e a árvore.
+- Inventário nativo encontrou mais de 1500 registos locais; o teste isolado
+  confirma 250 entradas Codex, incluindo 125 arquivadas, sem o limite anterior.
+  A árvore preserva antepassados nas pesquisas e termina perante ciclos.
+- As quotas Codex e Copilot foram consultadas pelas ferramentas autenticadas,
+  sem extrair tokens. Testes distinguem créditos IA de pedidos premium,
+  respeitam as janelas publicadas e preservam valores antigos como desatualizados.
+  A integração Claude foi testada com payload oficial simulado e ficheiros `0600`;
+  não havia uma sessão Claude ativa para confirmar quotas reais nesta máquina.
+- Pelo controlador do próprio widget, o sinal do botão de detalhes abriu o
+  painel do modelo; preparar `qwen3:0.6b` alterou a contagem de memória de 0 para
+  1 e mostrou memória/GPU. Libertar pediu confirmação. `qwen3-embedding:0.6b`
+  também entrou/saiu da memória; a confirmação espera a libertação assíncrona.
+- Conversar abriu uma sessão Ollama vazia, sem enviar prompts. O inventário
+  passou de 4 para 5 sessões/agentes e associou um cliente ao modelo correto.
+  A verificação repôs o estado de memória anterior e fechou o terminal de teste.
+- A cache de componentes DMS manteve uma versão antiga após reload isolado do
+  plugin. Reiniciar só `dms.service` carregou a versão IPC 6, com as novas ações,
+  quotas e árvore. A apresentação foi inspecionada na sessão gráfica.
+- Arquivo/interrupção e proteção contra PID reutilizado têm testes isolados;
+  não se interromperam agentes nem se alterou o arquivo de conversas reais para
+  exercitar os controlos. O teste de modelos não valida todos os tamanhos ou
+  aplicações locais que possam usar Ollama sem publicar uma associação.

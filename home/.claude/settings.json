@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "\"@HOME@/.local/bin/ia-barra\" claude-status"
+  }
+}
