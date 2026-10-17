@@ -183,6 +183,7 @@ class AIBar(unittest.TestCase):
 
     def test_unload_keeps_model_on_disk_and_requires_current_inventory(self):
         with patch.object(self.mod, 'ollama_inventory', return_value=([{'name': 'example:latest', 'loaded': False}], True)), \
+                patch.object(self.mod, 'close_model_conversations', return_value=0), \
                 patch.object(self.mod, 'ollama_request', return_value={}) as request:
             self.assertTrue(self.mod.act('unload', 'ollama', 'example:latest')['ok'])
         self.assertEqual(request.call_args.args, ('generate', {'model': 'example:latest', 'stream': False, 'keep_alive': 0}))
@@ -261,9 +262,116 @@ class AIBar(unittest.TestCase):
     def test_async_unload_waits_for_residency_to_change(self):
         row = {'name': 'example:local', 'loaded': True, 'embedding': True, 'chat': False}
         with patch.object(self.mod, 'ollama_inventory', side_effect=[([row], True), ([row], True), ([{**row, 'loaded': False}], True)]), \
+                patch.object(self.mod, 'close_model_conversations', return_value=0), \
                 patch.object(self.mod, 'ollama_request'), patch.object(self.mod.time, 'sleep') as sleep:
             self.assertTrue(self.mod.act('unload', 'ollama', row['name'])['ok'])
         sleep.assert_called_once()
+
+    def conversation_fixture(self):
+        sock = self.mod.HOME / 'gui-sock-10'
+        sock.touch()
+        info = sock.stat()
+        pane = {'pid': 10, 'start': 'gui-start', 'pane': 7, 'tty': 99, 'socket': sock,
+                'socket_identity': (info.st_dev, info.st_ino), 'env': {'WEZTERM_UNIX_SOCKET': str(sock)}}
+        client = {'provider': 'ollama', 'pid': 20, 'start': 'client-start', 'tty': 99,
+                  'foreground': True, 'model': 'example:tag'}
+        return client, pane
+
+    def test_unload_closes_all_model_alias_conversations_before_releasing_memory(self):
+        models = [{'name': 'example:tag', 'digest': 'same', 'loaded': False},
+                  {'name': 'example:latest', 'digest': 'same', 'loaded': False},
+                  {'name': 'different:tag', 'digest': 'other', 'loaded': False}]
+        order = []
+        def close(names):
+            self.assertEqual(names, {'example:tag', 'example'})
+            order.append('closed')
+            return 2
+        with patch.object(self.mod, 'ollama_inventory', return_value=(models, True)), \
+                patch.object(self.mod, 'close_model_conversations', side_effect=close), \
+                patch.object(self.mod, 'ollama_request', side_effect=lambda *a, **kw: order.append('unloaded')):
+            result = self.mod.act('unload', 'ollama', 'example:tag')
+        self.assertEqual(order, ['closed', 'unloaded'])
+        self.assertEqual(result['closed_conversations'], 2)
+
+    def test_only_the_associated_pane_closes_in_a_shared_window(self):
+        client, pane = self.conversation_fixture()
+        other = {**client, 'pid': 21, 'tty': 100, 'model': 'other:tag'}
+        with patch.object(self.mod, 'processes', side_effect=[[client, other], [client, other], [other]]), \
+                patch.object(self.mod, 'conversation_panes', return_value=[pane, {**pane, 'pane': 8, 'tty': 100}]), \
+                patch.object(self.mod, 'descends_from', return_value=True), \
+                patch.object(self.mod, 'process_start', return_value='gui-start'), \
+                patch.object(self.mod, 'run', return_value=Mock(returncode=0)) as run:
+            self.assertEqual(self.mod.close_model_conversations({'example:tag'}), 1)
+        run.assert_called_once_with(['wezterm', 'cli', '--no-auto-start', 'kill-pane', '--pane-id', '7'], env=pane['env'])
+
+    def test_matching_tty_alone_does_not_identify_a_local_conversation(self):
+        client, pane = self.conversation_fixture()
+        with patch.object(self.mod, 'processes', return_value=[client]), \
+                patch.object(self.mod, 'conversation_panes', return_value=[pane]), \
+                patch.object(self.mod, 'descends_from', return_value=False), patch.object(self.mod, 'run') as run:
+            with self.assertRaises(self.mod.PanelError):
+                self.mod.close_model_conversations({'example:tag'})
+        run.assert_not_called()
+
+    def test_ambiguous_pane_and_background_chat_are_not_closed(self):
+        client, pane = self.conversation_fixture()
+        for foreground, panes in [(True, [pane, {**pane, 'pid': 11}]), (False, [pane])]:
+            with self.subTest(foreground=foreground), \
+                    patch.object(self.mod, 'processes', return_value=[{**client, 'foreground': foreground}]), \
+                    patch.object(self.mod, 'conversation_panes', return_value=panes), \
+                    patch.object(self.mod, 'descends_from', return_value=True), patch.object(self.mod, 'run') as run:
+                with self.assertRaises(self.mod.PanelError):
+                    self.mod.close_model_conversations({'example:tag'})
+            run.assert_not_called()
+
+    def test_reused_client_pid_does_not_close_its_old_terminal(self):
+        client, pane = self.conversation_fixture()
+        replacement = {**client, 'start': 'new-process', 'model': 'other:tag'}
+        with patch.object(self.mod, 'processes', side_effect=[[client], [replacement], [replacement]]), \
+                patch.object(self.mod, 'conversation_panes', return_value=[pane]), \
+                patch.object(self.mod, 'descends_from', return_value=True), patch.object(self.mod, 'run') as run:
+            self.assertEqual(self.mod.close_model_conversations({'example:tag'}), 0)
+        run.assert_not_called()
+
+    def test_restarted_gui_and_another_session_sharing_the_tty_are_protected(self):
+        client, pane = self.conversation_fixture()
+        other = {**client, 'pid': 21, 'provider': 'codex'}
+        for fresh, gui_start in [([client], 'new-gui'), ([client, other], 'gui-start')]:
+            with self.subTest(gui_start=gui_start), \
+                    patch.object(self.mod, 'processes', side_effect=[[client], fresh]), \
+                    patch.object(self.mod, 'conversation_panes', return_value=[pane]), \
+                    patch.object(self.mod, 'descends_from', return_value=True), \
+                    patch.object(self.mod, 'process_start', return_value=gui_start), patch.object(self.mod, 'run') as run:
+                with self.assertRaises(self.mod.PanelError):
+                    self.mod.close_model_conversations({'example:tag'})
+            run.assert_not_called()
+
+    def test_unload_does_not_continue_if_the_chat_terminal_cannot_close(self):
+        with patch.object(self.mod, 'ollama_inventory', return_value=([{'name': 'example:tag'}], True)), \
+                patch.object(self.mod, 'close_model_conversations', side_effect=self.mod.PanelError('Terminal indisponível.')), \
+                patch.object(self.mod, 'ollama_request') as request:
+            with self.assertRaises(self.mod.PanelError):
+                self.mod.act('unload', 'ollama', 'example:tag')
+        request.assert_not_called()
+
+    def test_failed_unload_reports_that_the_conversation_was_already_closed(self):
+        with patch.object(self.mod, 'ollama_inventory', return_value=([{'name': 'example:tag'}], True)), \
+                patch.object(self.mod, 'close_model_conversations', return_value=1), \
+                patch.object(self.mod, 'ollama_request', side_effect=self.mod.PanelError('Falha do motor.')):
+            with self.assertRaisesRegex(self.mod.PanelError, 'terminal da conversa foi fechado'):
+                self.mod.act('unload', 'ollama', 'example:tag')
+
+    def test_process_scan_distinguishes_foreground_and_background_ollama_clients(self):
+        proc = self.mod.HOME / 'proc'
+        for pid, pgid, foreground in [(10, 10, 10), (20, 20, 99)]:
+            path = proc / str(pid)
+            path.mkdir(parents=True)
+            (path / 'cmdline').write_bytes(b'ollama\0run\0example:tag\0')
+            fields = ['S', '1', str(pgid), '1', '123', str(foreground)] + ['0'] * 13 + ['100']
+            (path / 'stat').write_text(f'{pid} (ollama) ' + ' '.join(fields))
+            (path / 'cwd').symlink_to(self.mod.HOME)
+        rows = self.mod.processes(proc)
+        self.assertEqual({p['pid']: p['foreground'] for p in rows}, {10: True, 20: False})
 
     def test_codex_history_is_not_capped_and_keeps_archived_sessions(self):
         self.mod.CODEX_HOME.mkdir()

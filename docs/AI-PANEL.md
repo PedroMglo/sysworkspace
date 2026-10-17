@@ -73,7 +73,14 @@ na contagem de sessões detetadas.
 Conversar usa o modelo já instalado e foca uma conversa local identificável ou
 abre `ollama run` num terminal. Preparar na memória aquece o modelo, sem efetuar
 um download; Detalhes e opções permite escolher 5/10/30 minutos ou uma hora de
-retenção. Libertar memória preserva os ficheiros. A ação confirma o estado por
+retenção. Libertar memória fecha primeiro os painéis de conversa `ollama run`
+associados ao modelo (incluindo os seus nomes alternativos) e preserva os
+ficheiros. Outros separadores ou painéis da mesma janela permanecem abertos;
+o último painel fechado encerra o respetivo terminal. A identificação cruza o
+TTY, a ascendência do processo, o PID/arranque do cliente e o socket do terminal.
+Se não conseguir identificar um terminal, a operação explica o problema antes
+de descarregar o modelo da memória. A expiração automática da retenção mantém
+as conversas abertas. A ação confirma o estado por
 `/api/ps`, incluindo a libertação assíncrona. Modelos de embeddings usam
 `/api/embed` e apresentam a sua finalidade, sem botão de conversa.
 
@@ -103,7 +110,7 @@ dms ipc call ia-barra view sessions
 dms ipc call ia-barra filter archived ''
 ```
 
-A versão de interface desta alteração é 6. `click NOME`, `activate AÇÃO PROVIDER
+A versão de interface atual é 7. `click NOME`, `activate AÇÃO PROVIDER
 ID`, `confirm` e `cancel` permitem verificar os controlos pela mesma lógica da
 interface. O inventário abre o socket Codex existente, valida tipo/dono/peer UID
 e não arranca um servidor novo. Ollama usa apenas `127.0.0.1:11434`, sem proxies.

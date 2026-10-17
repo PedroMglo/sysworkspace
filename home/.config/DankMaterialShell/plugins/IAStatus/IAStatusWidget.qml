@@ -222,7 +222,7 @@ PluginComponent {
         function confirm(): string { root.confirm(); return "ok"; }
         function cancel(): string { root.confirmation = null; return "ok"; }
         function click(control: string): string { return root.clickControl(root.panelItem, control) ? "ok" : "Controlo indisponível"; }
-        function status(): string { return JSON.stringify({version: 6, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
+        function status(): string { return JSON.stringify({version: 7, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
     }
     horizontalBarPill: Component {
         Row {
@@ -495,7 +495,7 @@ PluginComponent {
                                 Row {
                                     spacing: Theme.spacingS
                                     DankButton { objectName: "chat-" + modelData.name; visible: modelData.chat; text: modelData.clients.length ? "Abrir conversa" : "Conversar"; iconName: "chat"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("chat", "ollama", modelData.name, "") }
-                                    DankButton { objectName: "memory-" + modelData.name; text: modelData.loaded ? "Libertar memória" : "Preparar na memória"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request(modelData.loaded ? "unload" : "load", "ollama", modelData.name, "Libertar «" + modelData.name + "» da RAM/GPU? Continua disponível em disco.") }
+                                    DankButton { objectName: "memory-" + modelData.name; text: modelData.loaded ? "Libertar memória" : "Preparar na memória"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request(modelData.loaded ? "unload" : "load", "ollama", modelData.name, "Libertar «" + modelData.name + "» da RAM/GPU e fechar os terminais de conversa deste modelo? O ficheiro fica em disco.") }
                                     DankButton { objectName: "settings-model-" + modelData.name; text: "Detalhes e opções"; iconName: "settings"; buttonHeight: 34; enabled: !operation.running; onClicked: root.request("model-settings", "ollama", modelData.name, "") }
                                 }
                             }
@@ -524,7 +524,7 @@ PluginComponent {
                             visible: root.detail?.kind === "model"; width: parent.width; spacing: Theme.spacingS
                             StyledText { text: "Libertar automaticamente após inatividade"; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall }
                             DankButtonGroup { width: parent.width; selectionMode: "single"; model: ["5 min", "10 min", "30 min", "1 hora"]; currentIndex: ["5m", "10m", "30m", "1h"].indexOf(root.keepAlive); onSelectionChanged: (index, selected) => { if (selected) root.keepAlive = ["5m", "10m", "30m", "1h"][index]; } }
-                            DankButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Libertar memória" : "Preparar na memória"; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Libertar o modelo da memória? O ficheiro permanece em disco.") }
+                            DankButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Libertar memória" : "Preparar na memória"; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Libertar o modelo da memória e fechar os seus terminais de conversa? O ficheiro permanece em disco.") }
                         }
                         Flow {
                             width: parent.width; spacing: Theme.spacingS

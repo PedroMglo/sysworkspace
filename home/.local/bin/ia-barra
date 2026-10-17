@@ -593,6 +593,7 @@ def processes(proc=Path('/proc')):
                 ident = ''
             rows.append({'provider': provider, 'pid': int(path.name), 'ppid': int(fields[1]),
                          'start': fields[19], 'tty': int(fields[4]), 'cwd': str((path / 'cwd').readlink()), 'session_id': ident,
+                         'foreground': int(fields[4]) != 0 and fields[2] == fields[5],
                          'model': clean(args[2]) if provider == 'ollama' else '',
                          'standalone': '--no-daemon' in args or '--remote' in args})
         except (OSError, ValueError, IndexError):
@@ -874,6 +875,100 @@ def focus_session(row):
     return True
 
 
+def process_start(pid):
+    try:
+        return Path('/proc', str(pid), 'stat').read_text().rsplit(') ', 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def descends_from(pid, ancestor):
+    seen = set()
+    while pid > 1 and pid not in seen:
+        if pid == ancestor:
+            return True
+        seen.add(pid)
+        try:
+            pid = int(Path('/proc', str(pid), 'stat').read_text().rsplit(') ', 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            return False
+    return False
+
+
+def conversation_panes():
+    """Only local, owned WezTerm sockets; callers must also prove process ancestry."""
+    runtime = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))
+    result = []
+    for sock in (runtime / 'wezterm').glob('gui-sock-*'):
+        pid = sock.name.rsplit('-', 1)[-1]
+        try:
+            info = sock.stat()
+            if not pid.isdigit() or info.st_uid != os.getuid() or not stat.S_ISSOCK(info.st_mode):
+                continue
+            pid = int(pid)
+            start = process_start(pid)
+            if start is None:
+                continue
+            env = {**os.environ, 'WEZTERM_UNIX_SOCKET': str(sock)}
+            response = run(['wezterm', 'cli', '--no-auto-start', 'list', '--format', 'json'], env=env, timeout=2)
+            if response.returncode:
+                continue
+            for pane in json.loads(response.stdout):
+                if not pane.get('tty_name') or int(pane['pane_id']) < 0:
+                    continue
+                try:
+                    tty = os.stat(pane['tty_name']).st_rdev
+                except OSError:
+                    continue
+                result.append({'pid': pid, 'start': start, 'pane': int(pane['pane_id']), 'tty': tty, 'env': env,
+                               'socket': sock, 'socket_identity': (info.st_dev, info.st_ino)})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return result
+
+
+def close_model_conversations(names):
+    """Close only foreground Ollama chat panes; never a whole multi-pane window."""
+    def selected(process):
+        return process['provider'] == 'ollama' and process.get('model', '').removesuffix(':latest') in names
+
+    clients = [p for p in processes() if selected(p)]
+    if not clients:
+        return 0
+    panes, plan = conversation_panes(), {}
+    for client in clients:
+        if not client.get('foreground'):
+            raise PanelError('Há uma conversa deste modelo em segundo plano; não é possível fechar só o seu terminal.')
+        matches = [p for p in panes if p['tty'] == client['tty'] and descends_from(client['pid'], p['pid'])]
+        if len(matches) != 1:
+            raise PanelError('Não foi possível identificar o terminal de uma conversa deste modelo. A memória não foi alterada.')
+        pane = matches[0]
+        plan.setdefault((pane['pid'], pane['pane']), (pane, []))[1].append(client)
+    closed = 0
+    for pane, expected in plan.values():
+        fresh = processes()
+        live = [p for p in fresh if selected(p) and any(p['pid'] == c['pid'] and p['start'] == c['start'] for c in expected)]
+        if not live:
+            continue  # The old chat exited; its pane may now contain another application.
+        if any(not p.get('foreground') or p['tty'] != pane['tty'] or not descends_from(p['pid'], pane['pid']) for p in live):
+            raise PanelError('A conversa mudou de terminal; atualiza o painel antes de libertar memória.')
+        if any(p['tty'] == pane['tty'] and p.get('foreground') and not selected(p) for p in fresh):
+            raise PanelError('Este terminal também executa outra sessão. Fecha a conversa antes de libertar memória.')
+        info = pane['socket'].stat()
+        if process_start(pane['pid']) != pane['start'] or (info.st_dev, info.st_ino) != pane['socket_identity']:
+            raise PanelError('O terminal mudou desde a deteção; atualiza o painel.')
+        response = run(['wezterm', 'cli', '--no-auto-start', 'kill-pane', '--pane-id', str(pane['pane'])], env=pane['env'])
+        if response.returncode:
+            raise PanelError('Não foi possível fechar o terminal da conversa. A memória não foi alterada.')
+        closed += 1
+    for attempt in range(10):
+        if not any(selected(p) for p in processes()):
+            return closed
+        if attempt < 9:
+            time.sleep(.1)
+    raise PanelError('Uma conversa deste modelo continua aberta. Atualiza o painel antes de libertar memória.')
+
+
 def act(action, provider, ident, keep_alive='10m'):
     if provider not in PROVIDERS:
         raise PanelError('Provider desconhecido.')
@@ -926,10 +1021,20 @@ def act(action, provider, ident, keep_alive='10m'):
             return {'ok': True, 'message': 'Conversa local aberta. O modelo é colocado na memória automaticamente.'}
         if keep_alive not in ('5m', '10m', '30m', '1h'):
             raise PanelError('Duração de memória inválida.')
+        closed = 0
+        if action == 'unload':
+            aliases = {m['name'].removesuffix(':latest') for m in models
+                       if m['name'] == ident or (row.get('digest') and m.get('digest') == row['digest'])}
+            closed = close_model_conversations(aliases)
         body = {'model': ident, 'keep_alive': 0 if action == 'unload' else keep_alive}
         endpoint = 'embed' if row.get('embedding') and not row.get('chat') else 'generate'
         body.update({'input': []} if endpoint == 'embed' else {'stream': False})
-        ollama_request(endpoint, body, timeout=45)
+        try:
+            ollama_request(endpoint, body, timeout=45)
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            if closed:
+                raise PanelError('O terminal da conversa foi fechado, mas o Ollama não confirmou a libertação da memória.') from error
+            raise
         confirmed = False
         for attempt in range(10):
             after, available = ollama_inventory()
@@ -941,7 +1046,10 @@ def act(action, provider, ident, keep_alive='10m'):
                 time.sleep(.2)
         if not confirmed:
             raise PanelError('O motor respondeu, mas o estado de memória não confirmou a alteração. Atualiza as definições do modelo.')
-        return {'ok': True, 'message': 'Modelo retirado da RAM/GPU; continua descarregado em disco.' if action == 'unload' else f'Modelo pronto na RAM/GPU. É libertado após {keep_alive} sem utilização.'}
+        message = 'Modelo retirado da RAM/GPU; continua descarregado em disco.' if action == 'unload' else f'Modelo pronto na RAM/GPU. É libertado após {keep_alive} sem utilização.'
+        if closed:
+            message += f' {closed} terminal de conversa fechado.' if closed == 1 else f' {closed} terminais de conversa fechados.'
+        return {'ok': True, 'closed_conversations': closed, 'message': message}
     if action in ('service-start', 'service-stop'):
         if provider != 'ollama':
             raise PanelError('Operação reservada ao Ollama local.')
