@@ -1,5 +1,19 @@
 # Validação
 
+## Verificação local de 17/10/2026: workspaces vazios
+
+- 13 testes Lua exercitam a política dinâmica, incluindo fecho, movimento e
+  minimização da última janela, reutilização da reserva, atalhos diretos,
+  vários monitores, hotplug, eventos em rajada e remoção explícita.
+- `check.py`, sintaxe Lua, Ruff e os 361 testes do repositório passaram.
+- Na sessão, 12 chamadas consecutivas a `spatial.add()` devolveram o mesmo ID.
+  Uma janela temporária no vazio originou exatamente uma reserva nova. Depois
+  de fechar essa janela, o seu workspace foi recolhido automaticamente.
+- As duas janelas anteriores permaneceram no workspace original. A configuração
+  ficou sem erros e apenas um workspace vazio ficou persistente.
+- Fontes aplicadas pelo gestor HOME com backup/rollback; a lista antiga de
+  workspaces fixos foi preservada localmente e deixou de ser lida.
+
 ## Verificação local de 17/10/2026: área de minimizadas
 
 - Super isolado removido a pedido; Super+Tab mantém a vista de workspaces.

@@ -105,7 +105,7 @@ local function close_workspace()
     end
 end
 
--- Workspaces fixos (conf/workspaces.lua): criar, levar a janela, remover.
+-- Workspaces dinâmicos (conf/workspaces.lua): reutilizar o vazio, levar a janela, remover.
 local function new_workspace()
     local id = spatial.add()
     if id > 0 then hl.dispatch(hl.dsp.focus({ workspace = id })) end
@@ -267,7 +267,7 @@ hl.bind("SUPER + mouse_up", step(-1), { description = "Workspace anterior (roda 
 hl.bind("SUPER + code:49", hl.dsp.focus({ workspace = "previous" }), { description = "Voltar ao workspace anterior" })
 
 -- · Criar e remover
-hl.bind("SUPER + T", new_workspace, { description = "Novo workspace (fica até o removeres)" })
+hl.bind("SUPER + T", new_workspace, { description = "Abrir o workspace vazio disponível" })
 hl.bind("SUPER + SHIFT + T", move_to_new_workspace, { description = "Levar janela para um workspace novo" })
 hl.bind("SUPER + CTRL + Delete", remove_workspace, { description = "Remover o workspace atual (as janelas passam para o vizinho)" })
 hl.bind("SUPER + CTRL + Q", close_workspace, { description = "Fechar o workspace (todas as janelas dele)" })

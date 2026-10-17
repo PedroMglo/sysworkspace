@@ -102,6 +102,8 @@ as versões dos validadores e actions estão fixadas com hashes.
 [Atalhos](docs/ATALHOS.md): a mesma cábula de `Super+F1`, exportada por `atalhos --markdown`.
 
 **Super+Tab** abre/fecha a vista de workspaces. Super isolado fica livre.
+Os [workspaces vazios](docs/WORKSPACES.md) fecham automaticamente, mantendo uma
+reserva para uso rápido; o «+» e **Super+T** reutilizam essa reserva.
 As descrições da cábula indicam a ação;
 o texto e as teclas adaptam-se à largura da janela.
 

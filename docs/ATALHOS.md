@@ -157,7 +157,7 @@ python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATA
 | Navegar | Super+roda ↓ | Workspace seguinte (roda do rato) |
 | Navegar | Super+roda ↑ | Workspace anterior (roda do rato) |
 | Navegar | Super+\ | Voltar ao workspace anterior |
-| Criar e remover | Super+T | Novo workspace (fica até o removeres) |
+| Criar e remover | Super+T | Abrir o workspace vazio disponível |
 | Criar e remover | Super+Shift+T | Levar janela para um workspace novo |
 | Criar e remover | Super+Ctrl+Delete | Remover o workspace atual (as janelas passam para o vizinho) |
 | Criar e remover | Super+Ctrl+Q | Fechar o workspace (todas as janelas dele) |
