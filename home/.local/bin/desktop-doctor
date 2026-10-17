@@ -75,7 +75,8 @@ NVIDIA_KNOWN = {
 }
 BASELINE_GROUPS = (
     ("Hyprland", lambda c, a: c == "Hyprland"),
-    ("DMS (shell)", lambda c, a: c in ("qs", "quickshell") and ("danklinux" in a or "-c dms" in a)),
+    ("DMS (shell)", lambda c, a: c in ("qs", "quickshell") and
+     any(marker in a for marker in ("danklinux", "-c dms", "/quickshell/dms", "/DankMaterialShell/sysworkspace/"))),
     ("Vista/Alt+Tab", lambda c, a: c in ("qs", "quickshell") and "-c spatial" in a),
     ("Xwayland", lambda c, a: c == "Xwayland"),
     ("dms/dsearch", lambda c, a: c in ("dms", "dsearch")),
@@ -262,7 +263,8 @@ def collect_gpu(procs):
         if not read(d / "class").startswith("0x03"):
             continue
         vendor = read(d / "vendor")
-        num = lambda f: int(read(d / "power" / f, "0") or 0)
+        def num(f):
+            return int(read(d / "power" / f, "0") or 0)
         busy = read(d / "gpu_busy_percent")
         g["devices"].append({
             "pci": d.name, "vendor": VENDORS.get(vendor, vendor),
@@ -343,7 +345,7 @@ def collect_portal():
     p["screencast_version"] = int(m[1]) if m else None
     r = sh("systemctl --user show-environment", "systemctl", "--user", "show-environment")
     if r.ok:
-        env = dict(l.split("=", 1) for l in r.out.splitlines() if "=" in l)
+        env = dict(line.split("=", 1) for line in r.out.splitlines() if "=" in line)
         p["env"] = {k: env.get(k) for k in ("XDG_CURRENT_DESKTOP", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "DISPLAY")}
     return p
 
@@ -820,7 +822,8 @@ def summary(cs):
 def render(d, full=False):
     v, h = d.get("versions") or {}, d.get("hypr") or {}
     pk = v.get("packages", {})
-    ver = lambda n: (pk.get(n) or "—").split("-")[0]
+    def ver(n):
+        return (pk.get(n) or "—").split("-")[0]
     L = [f"Desktop doctor — {d['when']:%Y-%m-%d %H:%M} · Hyprland {ver('hyprland')} · DMS {ver('dms')} · "
          f"Quickshell {ver('quickshell')} · {d['duration_ms']} ms", ""]
     order = {"bad": 0, "warn": 1, "unknown": 2, "info": 3, "ok": 4}
@@ -965,11 +968,12 @@ def baseline(seconds=30.0, interval=1.0, sleep=time.sleep):
     nv1 = next((x for x in gpu1["devices"] if x["vendor"] == "NVIDIA"), None)
     mons = [{"name": m.get("name"), "mode": f"{m.get('width')}x{m.get('height')}@{m.get('refreshRate', 0):.0f}",
              "scale": m.get("scale"), "vrr": bool(m.get("vrr"))} for m in hypr.get("monitors") or []]
+    versions = collect_versions()["packages"]
     return {
         "schema": SCHEMA, "kind": "baseline", "when": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "seconds": round(elapsed, 1),
         "context": {
-            "versions": {k: (collect_versions()["packages"].get(k) or "").split("-")[0] for k in ("hyprland", "quickshell", "dms")},
+            "versions": {k: versions.get(k) for k in ("hyprland", "quickshell", "dms")},
             "kernel": os.uname().release, "power_profile": profile, "battery": bat0, "monitors": mons,
             "windows": len(hypr.get("clients") or []), "workspaces": len(hypr.get("workspaces") or []),
         },
@@ -1006,7 +1010,7 @@ def render_baseline(b):
 def compare(a, b):
     ca, cb = a["context"], b["context"]
     L = [f"Antes {a['when'][:16]}  →  depois {b['when'][:16]}", ""]
-    diffs = [k for k in ("versions", "power_profile", "monitors", "kernel") if ca.get(k) != cb.get(k)]
+    diffs = [k for k in ("versions", "power_profile", "monitors", "kernel", "windows", "workspaces") if ca.get(k) != cb.get(k)]
     bsa, bsb = (ca.get("battery") or {}).get("status"), (cb.get("battery") or {}).get("status")
     if bsa != bsb:
         diffs.append("bateria/carregador")

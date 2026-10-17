@@ -452,7 +452,8 @@ class DoctorTests(unittest.TestCase):
 
     # ------------------------------------------------------------------ crashes
     def test_crash_in_current_session_warns_older_is_info(self):
-        dump = lambda t: {"time": t * 1_000_000, "exe": "/usr/bin/quickshell", "sig": 6, "pid": 9}
+        def dump(t):
+            return {"time": t * 1_000_000, "exe": "/usr/bin/quickshell", "sig": 6, "pid": 9}
         # Hyprland arrancou em btime + 500 s
         self.fs.cmd["coredumpctl list"] = (0, json.dumps([dump(1000100), {"exe": "/usr/bin/other", "time": 0}]))
         c = self.run_checks()[1]["crashes"]
@@ -494,6 +495,14 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("NVIDIA  0000:c4:00.0", text)
 
     # ------------------------------------------------------------------ baseline
+    def test_baseline_attributes_packaged_and_cache_dms_shell(self):
+        for command in ('qs -p /usr/share/quickshell/dms',
+                        'qs -p /home/example/.cache/DankMaterialShell/sysworkspace/abcd',
+                        'quickshell -c dms'):
+            self.assertEqual(self.dd.group_of(command.split()[0], command), 'DMS (shell)')
+        self.assertEqual(self.dd.group_of('qs', 'qs -c spatial'), 'Vista/Alt+Tab')
+        self.assertIsNone(self.dd.group_of('qs', 'qs -p /tmp/unrelated'))
+
     def test_baseline_and_compare(self):
         clock = {"t": 0.0}
         fake_time = SimpleNamespace(monotonic=lambda: clock["t"], time=lambda: 0.0, sleep=None)
