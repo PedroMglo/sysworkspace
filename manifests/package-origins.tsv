@@ -28,7 +28,7 @@ btop	1.4.7-1.fc44.x86_64	updates
 checkpolicy	3.11-1.fc44.x86_64	updates
 cmake	4.3.0-1.fc44.x86_64	fedora
 cockpit	368-1.fc44.x86_64	updates
-cockpit-files	45-1.fc44.noarch	updates
+cockpit-files	46-1.fc44.noarch	updates
 cockpit-packagekit	368-1.fc44.noarch	updates
 cockpit-selinux	368-1.fc44.noarch	updates
 code	1.131.0-1785237908.el8.x86_64	@commandline
@@ -177,7 +177,7 @@ pamu2fcfg	1.4.0-3.fc44.x86_64	fedora
 papirus-icon-theme	20250501-2.fc44.noarch	fedora
 papirus-icon-theme-dark	20250501-2.fc44.noarch	fedora
 pavucontrol	6.2-1.fc44.x86_64	updates
-perf	7.2.10-200.fc44.x86_64	updates
+perf	7.2.11-200.fc44.x86_64	updates
 perl-Image-ExifTool	13.50-1.fc44.noarch	updates
 pipewire	1.6.9-1.fc44.i686	updates
 pipewire	1.6.9-1.fc44.x86_64	updates
@@ -224,7 +224,7 @@ seahorse	47.0.1-6.fc44.x86_64	fedora
 sleuthkit	4.15.0-2.fc44.x86_64	updates
 slurp	1.5.0-6.fc44.x86_64	fedora
 solaar	1.1.20-1.fc44.noarch	updates
-starship	1.26.0-1.fc44.x86_64	terra
+starship	1.27.0-1.fc44.x86_64	terra
 steam	1.0.0.87-5.fc44.x86_64	terra
 swappy	1.5.1-8.fc44.x86_64	fedora
 switcheroo-control	3.0-5.fc44.x86_64	fedora

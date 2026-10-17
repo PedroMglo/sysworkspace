@@ -49,6 +49,9 @@ Flatpak, os nomes/estados de unidades e os nomes das entradas de `.config` e
 `.local/bin`. Só os ficheiros já declarados são lidos para comparar os hashes.
 Não exporta os conteúdos das configurações descobertas, o ambiente dos serviços,
 o dconf completo, perfis de browsers, keyrings ou dados das apps.
+O inventário de serviços publicado em Git omite unidades transitórias com
+identificadores de processos/sessões; os snapshots locais conservam-nas para
+diagnóstico. Unidades persistentes, mascaradas e de autostart continuam incluídas.
 
 Falhas de recolha aparecem como **indisponível**, nunca como uma instalação vazia.
 Por exemplo, um bus de sessão inacessível não significa que todos os serviços do

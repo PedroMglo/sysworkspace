@@ -1081,7 +1081,7 @@
     },
     {
       "name": "cockpit-files",
-      "evra": "0:45-1.fc44.noarch",
+      "evra": "0:46-1.fc44.noarch",
       "group": "desktop-base"
     },
     {
@@ -1266,7 +1266,7 @@
     },
     {
       "name": "starship",
-      "evra": "0:1.26.0-1.fc44.x86_64",
+      "evra": "0:1.27.0-1.fc44.x86_64",
       "group": "shell"
     },
     {
@@ -1876,7 +1876,7 @@
     },
     {
       "name": "perf",
-      "evra": "0:7.2.10-200.fc44.x86_64",
+      "evra": "0:7.2.11-200.fc44.x86_64",
       "group": "manutencao"
     },
     {

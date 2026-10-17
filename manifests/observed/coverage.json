@@ -568,7 +568,7 @@
       "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
     },
     {
-      "name": "kmod-nvidia-7.2.9-200.fc44.x86_64",
+      "name": "kmod-nvidia-7.2.11-200.fc44.x86_64",
       "kind": "hardware-manual",
       "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
     },
@@ -1165,6 +1165,11 @@
       "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
     },
     {
+      "name": ".semgrep",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    },
+    {
       "name": "BraveSoftware",
       "kind": "private-state",
       "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
@@ -1686,6 +1691,7 @@
     "abrir-terminal",
     "actionlint",
     "atalhos",
+    "audio-barra",
     "bandit",
     "bandit-baseline",
     "bandit-config-generator",
@@ -1713,6 +1719,8 @@
     "desktop-doctor",
     "detect-secrets",
     "detect-secrets-hook",
+    "dispositivos-barra",
+    "dms-session-local",
     "dotenv",
     "ecras",
     "f2py",
@@ -1734,6 +1742,7 @@
     "hf",
     "huggingface-cli",
     "hypr-plugins-build",
+    "ia-barra",
     "icalendar",
     "identify-cli",
     "instructor",
@@ -1762,6 +1771,7 @@
     "jupyter-troubleshoot",
     "jupyter-trust",
     "keepassxc-remember-yubikey",
+    "keepassxc-tray-ready",
     "keepassxc-use-yubikey",
     "keepassxc-yubikey-check",
     "lazydocker",

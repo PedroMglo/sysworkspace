@@ -251,7 +251,7 @@ cmake-srpm-macros	0:4.3.0-1.fc44.noarch	noarch	fedora	Dependency	distribution-de
 cmark-lib	0:0.31.1-3.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 cockpit	0:368-1.fc44.x86_64	x86_64	updates	User	managed
 cockpit-bridge	0:368-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
-cockpit-files	0:45-1.fc44.noarch	noarch	updates	User	managed
+cockpit-files	0:46-1.fc44.noarch	noarch	updates	User	managed
 cockpit-networkmanager	0:368-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
 cockpit-packagekit	0:368-1.fc44.noarch	noarch	updates	Weak Dependency	managed
 cockpit-selinux	0:368-1.fc44.noarch	noarch	updates	User	managed
@@ -548,7 +548,7 @@ eza	0:0.23.5-1.fc44.x86_64	x86_64	updates	User	managed
 f2fs-tools	0:1.16.0-10.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 f44-backgrounds-base	0:44.0.0-1.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
 f44-backgrounds-gnome	0:44.0.0-1.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
-faad2-libs	1:2.11.2-6.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
+faad2-libs	1:2.11.4-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 fakeroot	0:1.37.1-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 fakeroot-libs	0:1.37.1-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 fastfetch	0:2.68.1-1.fc44.x86_64	x86_64	updates	User	managed
@@ -764,8 +764,8 @@ gnome-remote-desktop	0:50.2-1.fc44.x86_64	x86_64	updates	Group	distribution-depe
 gnome-session	0:50.1-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 gnome-session-wayland-session	0:50.1-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
 gnome-settings-daemon	0:50.1-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
-gnome-shell	0:50.5-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
-gnome-shell-common	0:50.5-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
+gnome-shell	0:50.6-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
+gnome-shell-common	0:50.6-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
 gnome-shell-extension-appindicator	0:64-1.fc44.noarch	noarch	fedora	User	managed
 gnome-shell-extension-background-logo	0:50.1-1.fc44.noarch	noarch	updates	Group	distribution-dependency
 gnome-shell-extension-common	0:50.4-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
@@ -1061,14 +1061,14 @@ ibus-typing-booster	0:2.31.1-1.fc44.noarch	noarch	updates	Group	distribution-dep
 igvm-libs	0:0.4.0-10.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 iio-sensor-proxy	0:3.8-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 ilbc	0:3.0.4-19.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-im-chooser	0:1.7.6-1.fc44.x86_64	x86_64	fedora	Group	distribution-dependency
-im-chooser-common	0:1.7.6-1.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-im-chooser-xfce	0:1.7.6-1.fc44.x86_64	x86_64	fedora	Group	distribution-dependency
+im-chooser	0:1.7.7-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
+im-chooser-common	0:1.7.7-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
+im-chooser-xfce	0:1.7.7-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
 ima-evm-utils-libs	0:1.6.2-8.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 imath	0:3.1.12-6.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-imsettings	0:1.8.11-4.fc44.x86_64	x86_64	updates	Group	distribution-dependency
-imsettings-gsettings	0:1.8.11-4.fc44.x86_64	x86_64	updates	Group	distribution-dependency
-imsettings-libs	0:1.8.11-4.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
+imsettings	0:1.8.12-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
+imsettings-gsettings	0:1.8.12-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
+imsettings-libs	0:1.8.12-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 infiniband-diags	0:61.1^20260812git975bdaf-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 inih	0:62-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 inih-cpp	0:62-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
@@ -1158,28 +1158,28 @@ keditbookmarks	0:26.08.1-1.fc44.x86_64	x86_64	updates	Dependency	distribution-de
 keditbookmarks-libs	0:26.08.1-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 keepassxc	0:2.7.12-1.fc44.x86_64	x86_64	fedora	User	managed
 kernel	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
 kernel-core	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel-core	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel-core	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel-core	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
 kernel-devel	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel-devel	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel-devel	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel-devel	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
-kernel-devel-matched	0:7.2.10-200.fc44.x86_64	x86_64	updates	Dependency	base
+kernel-devel-matched	0:7.2.11-200.fc44.x86_64	x86_64	updates	Dependency	base
 kernel-headers	0:7.2.4-200.fc44.x86_64	x86_64	updates	Dependency	base
 kernel-modules	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel-modules	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel-modules	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel-modules	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
 kernel-modules-core	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel-modules-core	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel-modules-core	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel-modules-core	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
 kernel-modules-extra	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	base
-kernel-modules-extra	0:7.2.9-200.fc44.x86_64	x86_64	updates	User	base
+kernel-modules-extra	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	base
 kernel-modules-extra	0:7.2.9-201.fc44.x86_64	x86_64	updates	User	base
 kernel-srpm-macros	0:1.0-28.fc44.noarch	noarch	fedora	Dependency	base
-kernel-tools	0:7.2.10-200.fc44.x86_64	x86_64	updates	Weak Dependency	base
-kernel-tools-libs	0:7.2.10-200.fc44.x86_64	x86_64	updates	Dependency	base
+kernel-tools	0:7.2.11-200.fc44.x86_64	x86_64	updates	Weak Dependency	base
+kernel-tools-libs	0:7.2.11-200.fc44.x86_64	x86_64	updates	Dependency	base
 kexec-tools	0:2.0.32-3.fc44.x86_64	x86_64	fedora	Group	distribution-dependency
 keyutils	0:1.6.3-7.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 keyutils-libs	0:1.6.3-7.fc44.i686	i686	fedora	Dependency	distribution-dependency
@@ -1254,7 +1254,7 @@ kio-fuse	0:5.1.1-3.fc44.x86_64	x86_64	fedora	Weak Dependency	distribution-depend
 kmod	0:34.2-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 kmod-libs	0:34.2-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 kmod-nvidia-7.2.10-200.fc44.x86_64	3:615.78.08-1.fc44.x86_64	x86_64	@commandline	User	hardware-manual
-kmod-nvidia-7.2.9-200.fc44.x86_64	3:615.71.09-3.fc44.x86_64	x86_64	@commandline	User	hardware-manual
+kmod-nvidia-7.2.11-200.fc44.x86_64	3:615.78.08-1.fc44.x86_64	x86_64	@commandline	User	hardware-manual
 kmod-nvidia-7.2.9-201.fc44.x86_64	3:615.71.09-3.fc44.x86_64	x86_64	@commandline	User	hardware-manual
 kmodtool	0:1.2.1-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
 konsole	0:26.08.1-1.fc44.x86_64	x86_64	updates	User	managed
@@ -1398,8 +1398,8 @@ libburn	0:1.5.8-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 libbytesize	0:2.12-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 libcaca	0:0.99-0.82.beta20.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 libcacard	3:2.8.2-1.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-libcamera	0:0.7.1-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
-libcamera-ipa	0:0.7.1-2.fc44.x86_64	x86_64	updates	Weak Dependency	distribution-dependency
+libcamera	0:0.7.2-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
+libcamera-ipa	0:0.7.2-2.fc44.x86_64	x86_64	updates	Weak Dependency	distribution-dependency
 libcanberra	0:0.30-39.fc44.i686	i686	fedora	Dependency	distribution-dependency
 libcanberra	0:0.30-39.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 libcanberra-devel	0:0.30-39.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
@@ -2301,7 +2301,7 @@ pcre2-utf32	0:10.47-1.fc44.1.x86_64	x86_64	fedora	Dependency	distribution-depend
 pcsc-lite	0:2.4.1-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 pcsc-lite-ccid	0:1.7.1-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 pcsc-lite-libs	0:2.4.1-2.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-perf	0:7.2.10-200.fc44.x86_64	x86_64	updates	User	managed
+perf	0:7.2.11-200.fc44.x86_64	x86_64	updates	User	managed
 perl-AutoLoader	0:5.74-525.fc44.noarch	noarch	updates	Dependency	distribution-dependency
 perl-B	0:1.89-525.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 perl-Carp	0:1.54-521.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
@@ -2466,7 +2466,7 @@ plymouth-plugin-two-step	0:24.004.60-24.fc44.x86_64	x86_64	fedora	Dependency	dis
 plymouth-scripts	0:24.004.60-24.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 plymouth-system-theme	0:24.004.60-24.fc44.x86_64	x86_64	fedora	Group	distribution-dependency
 plymouth-theme-spinner	0:24.004.60-24.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
-podman	5:5.8.7-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
+podman	5:5.8.9-1.fc44.x86_64	x86_64	updates	Group	distribution-dependency
 podman-compose	0:1.6.0-1.fc44.noarch	noarch	updates	User	managed
 podman-sequoia	0:0.3.2-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 poetry	0:2.3.1-1.fc44.noarch	noarch	fedora	User	managed
@@ -2636,7 +2636,7 @@ python3-paste	0:3.10.1-13.fc44.noarch	noarch	fedora	Dependency	distribution-depe
 python3-pbs-installer	0:2026.1.27-1.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
 python3-pbs-installer+download	0:2026.1.27-1.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
 python3-pbs-installer+install	0:2026.1.27-1.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
-python3-perf	0:7.2.10-200.fc44.x86_64	x86_64	updates	Weak Dependency	distribution-dependency
+python3-perf	0:7.2.11-200.fc44.x86_64	x86_64	updates	Weak Dependency	distribution-dependency
 python3-pexpect	0:4.9.0-15.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
 python3-pid	0:3.0.4-5.fc44.noarch	noarch	fedora	Dependency	distribution-dependency
 python3-pillow	0:12.3.0-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
@@ -2980,7 +2980,7 @@ sssd-kcm	0:2.13.1-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
 sssd-krb5-common	0:2.13.1-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 sssd-nfs-idmap	0:2.13.1-2.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency
 sssd-proxy	0:2.13.1-2.fc44.x86_64	x86_64	updates	Group	distribution-dependency
-starship	0:1.26.0-1.fc44.x86_64	x86_64	terra	User	managed
+starship	0:1.27.0-1.fc44.x86_64	x86_64	terra	User	managed
 startup-notification	0:0.12-33.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 steam	0:1.0.0.87-5.fc44.x86_64	x86_64	terra	User	managed
 steam-devices	0:1.0.0.101^git20260625.22ec85e-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
