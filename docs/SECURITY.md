@@ -34,6 +34,10 @@ mecanismo do pre-commit. O ambiente `.venv/`, caches, relatórios e snapshots de
 | PR/push no GitHub | Restauro/testes isolados em Python 3.12 e 3.14, os mesmos scanners, auditoria das dependências fixadas e medições de performance |
 | Semanal/manual | Scanners de segurança e auditoria com a base pública de vulnerabilidades atualizada |
 
+Antes de iniciar os testes e o benchmark, o hook limpa apenas as variáveis de
+ambiente locais do repositório Git. Assim, os repositórios temporários descobrem
+o seu próprio diretório e índice, também quando o push parte de um worktree.
+
 Executar as mesmas verificações manualmente:
 
 ```sh
