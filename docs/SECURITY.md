@@ -25,6 +25,12 @@ e repetir o comando Git. A instalação preserva hooks existentes através do
 mecanismo do pre-commit. O ambiente `.venv/`, caches, relatórios e snapshots de
 `local/` estão excluídos do Git.
 
+Se a assinatura SSH pedir `/usr/libexec/openssh/ssh-askpass` e esse executável
+não existir, pode usar-se o diálogo já instalado nesta estação para o comando:
+`SSH_ASKPASS=/usr/libexec/seahorse/ssh-askpass SSH_ASKPASS_REQUIRE=force git commit`.
+O desbloqueio e o toque FIDO ocorrem localmente; não alterar `commit.gpgsign`,
+desativar hooks ou colocar segredos no terminal/chat para contornar a falha.
+
 ## O que bloqueia cada fase
 
 | Fase | Verificações |

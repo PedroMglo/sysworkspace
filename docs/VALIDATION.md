@@ -1,5 +1,12 @@
 # Validação
 
+## Revisão independente de 17 de outubro de 2026
+
+Resultados, medições antes/depois, commits, aplicação e pendências em
+[revisão do desktop](reviews/2026-10-17-desktop.md). As amostras agregadas e o
+benchmark reproduzível acompanham o relatório; capturas e inventários privados
+permanecem locais.
+
 ## Verificação local de 17/10/2026: workspaces vazios
 
 - 13 testes Lua exercitam a política dinâmica, incluindo fecho, movimento e

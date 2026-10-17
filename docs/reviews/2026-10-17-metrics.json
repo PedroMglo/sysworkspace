@@ -1,0 +1,376 @@
+{
+  "scale-before": {
+    "live": false,
+    "samples": 5,
+    "cases": {
+      "1000": {
+        "measurements": [
+          {
+            "wall_ms": 47.464,
+            "cpu_ms": 47.264,
+            "rss_kib": 29180
+          },
+          {
+            "wall_ms": 46.193,
+            "cpu_ms": 45.998,
+            "rss_kib": 29252
+          },
+          {
+            "wall_ms": 48.031,
+            "cpu_ms": 47.804,
+            "rss_kib": 29256
+          },
+          {
+            "wall_ms": 39.83,
+            "cpu_ms": 39.537,
+            "rss_kib": 29284
+          },
+          {
+            "wall_ms": 27.25,
+            "cpu_ms": 27.16,
+            "rss_kib": 29288
+          }
+        ],
+        "median_ms": 46.193
+      },
+      "5000": {
+        "measurements": [
+          {
+            "wall_ms": 739.729,
+            "cpu_ms": 736.854,
+            "rss_kib": 34356
+          },
+          {
+            "wall_ms": 708.515,
+            "cpu_ms": 706.21,
+            "rss_kib": 35404
+          },
+          {
+            "wall_ms": 670.526,
+            "cpu_ms": 668.19,
+            "rss_kib": 35720
+          },
+          {
+            "wall_ms": 684.283,
+            "cpu_ms": 681.933,
+            "rss_kib": 35720
+          },
+          {
+            "wall_ms": 706.599,
+            "cpu_ms": 704.565,
+            "rss_kib": 35720
+          }
+        ],
+        "median_ms": 706.599
+      },
+      "10000": {
+        "measurements": [
+          {
+            "wall_ms": 2988.068,
+            "cpu_ms": 2978.363,
+            "rss_kib": 41256
+          },
+          {
+            "wall_ms": 3196.042,
+            "cpu_ms": 3183.895,
+            "rss_kib": 43304
+          },
+          {
+            "wall_ms": 3285.589,
+            "cpu_ms": 3274.257,
+            "rss_kib": 43328
+          },
+          {
+            "wall_ms": 3097.425,
+            "cpu_ms": 3082.89,
+            "rss_kib": 43416
+          },
+          {
+            "wall_ms": 2940.748,
+            "cpu_ms": 2931.566,
+            "rss_kib": 43416
+          }
+        ],
+        "median_ms": 3097.425
+      }
+    }
+  },
+  "scale-after": {
+    "live": false,
+    "samples": 5,
+    "cases": {
+      "1000": {
+        "measurements": [
+          {
+            "wall_ms": 1.973,
+            "cpu_ms": 1.964,
+            "rss_kib": 26256
+          },
+          {
+            "wall_ms": 1.654,
+            "cpu_ms": 1.655,
+            "rss_kib": 26684
+          },
+          {
+            "wall_ms": 1.638,
+            "cpu_ms": 1.635,
+            "rss_kib": 26712
+          },
+          {
+            "wall_ms": 1.65,
+            "cpu_ms": 1.643,
+            "rss_kib": 26716
+          },
+          {
+            "wall_ms": 1.637,
+            "cpu_ms": 1.634,
+            "rss_kib": 26716
+          }
+        ],
+        "median_ms": 1.65
+      },
+      "5000": {
+        "measurements": [
+          {
+            "wall_ms": 10.661,
+            "cpu_ms": 10.642,
+            "rss_kib": 29752
+          },
+          {
+            "wall_ms": 10.437,
+            "cpu_ms": 10.412,
+            "rss_kib": 31968
+          },
+          {
+            "wall_ms": 10.249,
+            "cpu_ms": 10.213,
+            "rss_kib": 31904
+          },
+          {
+            "wall_ms": 10.543,
+            "cpu_ms": 10.527,
+            "rss_kib": 31984
+          },
+          {
+            "wall_ms": 10.361,
+            "cpu_ms": 10.349,
+            "rss_kib": 32908
+          }
+        ],
+        "median_ms": 10.437
+      },
+      "10000": {
+        "measurements": [
+          {
+            "wall_ms": 22.132,
+            "cpu_ms": 22.094,
+            "rss_kib": 35804
+          },
+          {
+            "wall_ms": 22.155,
+            "cpu_ms": 22.098,
+            "rss_kib": 38816
+          },
+          {
+            "wall_ms": 22.829,
+            "cpu_ms": 22.781,
+            "rss_kib": 37800
+          },
+          {
+            "wall_ms": 22.413,
+            "cpu_ms": 22.368,
+            "rss_kib": 38828
+          },
+          {
+            "wall_ms": 22.594,
+            "cpu_ms": 22.55,
+            "rss_kib": 38808
+          }
+        ],
+        "median_ms": 22.413
+      }
+    }
+  },
+  "live-before": {
+    "live": true,
+    "samples": 5,
+    "cases": {
+      "inventory": [
+        {
+          "wall_ms": 847.399,
+          "cpu_ms": 383.161,
+          "rss_kib": 32992,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 15,
+          "show_calls": 13
+        },
+        {
+          "wall_ms": 894.442,
+          "cpu_ms": 363.214,
+          "rss_kib": 35096,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 15,
+          "show_calls": 13
+        },
+        {
+          "wall_ms": 808.689,
+          "cpu_ms": 290.273,
+          "rss_kib": 35272,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 15,
+          "show_calls": 13
+        },
+        {
+          "wall_ms": 870.257,
+          "cpu_ms": 356.55,
+          "rss_kib": 35348,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 15,
+          "show_calls": 13
+        },
+        {
+          "wall_ms": 731.883,
+          "cpu_ms": 225.856,
+          "rss_kib": 35472,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 15,
+          "show_calls": 13
+        }
+      ]
+    }
+  },
+  "live-after": {
+    "live": true,
+    "samples": 5,
+    "cases": {
+      "inventory": [
+        {
+          "wall_ms": 668.609,
+          "cpu_ms": 164.775,
+          "rss_kib": 32976,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 14,
+          "show_calls": 12
+        },
+        {
+          "wall_ms": 751.24,
+          "cpu_ms": 230.827,
+          "rss_kib": 35316,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 2,
+          "show_calls": 0
+        },
+        {
+          "wall_ms": 649.792,
+          "cpu_ms": 143.329,
+          "rss_kib": 35252,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 2,
+          "show_calls": 0
+        },
+        {
+          "wall_ms": 654.744,
+          "cpu_ms": 144.922,
+          "rss_kib": 35720,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 2,
+          "show_calls": 0
+        },
+        {
+          "wall_ms": 745.019,
+          "cpu_ms": 242.378,
+          "rss_kib": 35720,
+          "sessions": 1606,
+          "models": 13,
+          "ollama_calls": 2,
+          "show_calls": 0
+        }
+      ]
+    }
+  },
+  "audio": {
+    "helper_ok": true,
+    "moved": 1,
+    "synthetic_capture_routed": true,
+    "default_output_preserved": true,
+    "defaults_restored": true
+  },
+  "ui": {
+    "empty_search": true,
+    "search_opens_collapsed_provider": true,
+    "archived_rows": 140,
+    "providers_tab": true,
+    "models_tab": true,
+    "destructive_confirmation": true,
+    "cancel": true,
+    "missing_model_feedback": true,
+    "model_details": true
+  },
+  "disks": {
+    "native_list": true,
+    "interactive_rows": 3,
+    "volumes": 3,
+    "error": false,
+    "selection": true
+  },
+  "overview": {
+    "overview_open": true,
+    "keyboard_escape": true,
+    "alt_tab_open": true,
+    "alt_tab_selection_visible": true,
+    "alt_tab_cancel": true,
+    "inactive_empty_reserves": 0,
+    "windows_preserved": true,
+    "closed_stats": {
+      "cards": 3,
+      "previews": 0,
+      "previewsCreated": 37,
+      "cells": 3,
+      "cellsCreated": 6,
+      "captures": 3,
+      "armMs": 62,
+      "armedBy": "ready",
+      "opened": false,
+      "armed": false,
+      "switcher": false,
+      "poupanca": false
+    },
+    "inactive_empty_reserves_after_settle": 1,
+    "empty_workspaces_after_settle": 1,
+    "settled_stats": {
+      "cards": 3,
+      "previews": 4,
+      "previewsCreated": 41,
+      "cells": 0,
+      "cellsCreated": 6,
+      "captures": 0,
+      "armMs": 16,
+      "armedBy": "ready",
+      "opened": false,
+      "armed": false,
+      "switcher": false,
+      "poupanca": false
+    }
+  },
+  "qml-log-check": {
+    "ReferenceError": 0,
+    "TypeError": 0,
+    "SyntaxError": 0,
+    "Binding loop": 0,
+    "Unable to assign": 0,
+    "IAStatusWidget.qml": 0
+  },
+  "closed-before": "A medir 30 s… deixa o portátil em repouso para comparar com rigor.\nMedição 2026-10-17T20:38 · 30.3 s · perfil balanced · bateria 79% Not charging · 3 janelas\n  monitores: DP-5 3440x1440@240 ×1\n\n  componente        CPU % (1 núcleo)  memória MB\n  DMS (shell)                  29.54         466\n  Hyprland                     12.34         234\n  Vista/Alt+Tab                 1.72         268\n  dms/dsearch                   1.16          96\n  Portais                       0.23         153\n  Proton VPN                    0.07         477\n  Xwayland                      0.03         148\n  CPU total                     8.9% (todos os núcleos)\n  GPU AMD          ocupada 22.8% (máx. 37%)\n  consumo          — (só medido a descarregar a bateria)\n\n  processos com mais CPU: qs 29.54%, wezterm-gui 18.55%, Hyprland 12.34%, codex 8.71%, codex 3.8%",
+  "closed-after": "A medir 30 s… deixa o portátil em repouso para comparar com rigor.\nMedição 2026-10-17T20:42 · 30.3 s · perfil balanced · bateria 79% Not charging · 3 janelas\n  monitores: DP-5 3440x1440@240 ×1\n\n  componente        CPU % (1 núcleo)  memória MB\n  DMS (shell)                  23.26         379\n  Hyprland                     14.68         234\n  Vista/Alt+Tab                 3.07         269\n  Portais                       0.20         153\n  dms/dsearch                   0.10          88\n  Xwayland                      0.07         148\n  Proton VPN                    0.03         477\n  CPU total                     4.8% (todos os núcleos)\n  GPU AMD          ocupada 26.4% (máx. 42%)\n  consumo          — (só medido a descarregar a bateria)\n\n  processos com mais CPU: wezterm-gui 31.21%, qs 23.26%, Hyprland 14.68%, codex 5.41%, codex 3.83%",
+  "open-before": "A medir 30 s… deixa o portátil em repouso para comparar com rigor.\nMedição 2026-10-17T20:40 · 30.3 s · perfil balanced · bateria 79% Not charging · 3 janelas\n  monitores: DP-5 3440x1440@240 ×1\n\n  componente        CPU % (1 núcleo)  memória MB\n  DMS (shell)                  46.42         474\n  Hyprland                     13.33         234\n  dms/dsearch                   7.19          89\n  Vista/Alt+Tab                 3.13         270\n  Portais                       0.20         153\n  Xwayland                      0.07         148\n  Proton VPN                    0.00         477\n  CPU total                     5.7% (todos os núcleos)\n  GPU AMD          ocupada 28.3% (máx. 33%)\n  consumo          — (só medido a descarregar a bateria)\n\n  processos com mais CPU: qs 46.42%, wezterm-gui 25.64%, Hyprland 13.33%, codex 7.29%, dsearch 7.16%",
+  "open-after": "A medir 30 s… deixa o portátil em repouso para comparar com rigor.\nMedição 2026-10-17T20:43 · 30.3 s · perfil balanced · bateria 79% Not charging · 3 janelas\n  monitores: DP-5 3440x1440@240 ×1\n\n  componente        CPU % (1 núcleo)  memória MB\n  DMS (shell)                  24.91         362\n  Hyprland                     14.35         234\n  Vista/Alt+Tab                 3.43         269\n  Portais                       0.20         153\n  dms/dsearch                   0.07          91\n  Xwayland                      0.03         148\n  Proton VPN                    0.03         477\n  CPU total                     4.8% (todos os núcleos)\n  GPU AMD          ocupada 25.8% (máx. 40%)\n  consumo          — (só medido a descarregar a bateria)\n\n  processos com mais CPU: wezterm-gui 31.41%, qs 24.91%, Hyprland 14.35%, codex 7.59%, codex 4.09%"
+}

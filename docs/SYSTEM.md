@@ -85,6 +85,12 @@ python3 scripts/system.py apply --group nvidia-cdi
 systemctl status nvidia-cdi-refresh.service nvidia-cdi-refresh.path
 ```
 
+O gestor usa `try-restart` para preservar unidades paradas. Para recuperar
+unidades que já estavam falhadas, depois de aplicar a condição executar
+`sudo systemctl restart nvidia-cdi-refresh.service nvidia-cdi-refresh.path`.
+Sem GPU, o resultado esperado é serviço `inactive` com `Result=exec-condition`
+e observador `.path` em `active/waiting`, sem unidades falhadas.
+
 O grupo exige que o serviço do toolkit exista e não instala drivers, não muda
 o modo de GPU nem interfere com containers em execução. Preserva as condições
 e comandos do pacote. Com GPU presente mas driver avariado, a falha continua

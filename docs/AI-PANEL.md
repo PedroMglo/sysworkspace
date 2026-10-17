@@ -162,8 +162,8 @@ a pesquisa, recupera o estado escolhido pelo utilizador.
 10 000 sessões. `--helper CAMINHO` permite comparar versões e `--live` consulta
 a estação com um cache temporário, emitindo só métricas agregadas. A CPU inclui
 os subprocessos aguardados pelo helper; o RSS é o residente do processo Python,
-sem somar o motor Ollama nem a shell. Ver o relatório da revisão para condições,
-variabilidade e resultados.
+sem somar o motor Ollama nem a shell. Ver a [revisão de 17/10/2026](reviews/2026-10-17-desktop.md)
+para condições, variabilidade e resultados.
 
 Referências: [Codex App Server](https://learn.chatgpt.com/docs/app-server),
 [statusLine do Claude](https://code.claude.com/docs/en/statusline),
