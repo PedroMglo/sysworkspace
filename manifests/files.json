@@ -937,6 +937,18 @@
       "source": "home/.codex/agents/sysworkspace-maintainer.toml",
       "mode": "0o644",
       "capture": true
+    },
+    {
+      "target": ".local/bin/dms-session-local",
+      "source": "home/.local/bin/dms-session-local",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/dms.service.d/30-local-ui.conf",
+      "source": "home/.config/systemd/user/dms.service.d/30-local-ui.conf",
+      "mode": "0o644",
+      "capture": true
     }
   ],
   "symlinks": [

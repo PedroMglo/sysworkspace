@@ -1,0 +1,6349 @@
+{
+  "schema": 1,
+  "source_index_sha256": "3752ae08b6237c5d5c2abdaa2141d44126dae57144388779fe183ce636f431c3",
+  "entries": 612,
+  "pages_checked": 42,
+  "summary": {
+    "rendered": 387,
+    "capability-unavailable": 70,
+    "conditional-hidden": 112,
+    "page-or-dynamic-section": 36,
+    "disabled": 7
+  },
+  "errors": [],
+  "settings": [
+    {
+      "tab": 0,
+      "section": "wallpaperCyclingEnabled",
+      "label": "Automatic Cycling",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:914"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "blurWallpaper",
+      "label": "Blur Wallpaper Layer",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1311"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "blurWallpaperOnOverview",
+      "label": "Blur on Overview",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:790"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "disableWallpapers",
+      "label": "Disable Built-in Wallpapers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1287"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "blurredWallpaperLayer",
+      "label": "Duplicate Wallpaper with Blur",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1318"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "disableWallpaper",
+      "label": "External Wallpaper Management",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1281"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "wallpaperFillMode",
+      "label": "Fill Mode",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:323"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "wallpaperCyclingInterval",
+      "label": "Interval",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1037"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "matugenTargetMonitor",
+      "label": "Matugen Target Monitor",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:861"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "perModeWallpaper",
+      "label": "Per-Mode Wallpapers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:400"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "perMonitorWallpaper",
+      "label": "Per-Monitor Wallpapers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:809"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "_tab_0",
+      "label": "Personalization",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "wallpaperCyclingRandom",
+      "label": "Random Order",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1007"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "wallpaperTransition",
+      "label": "Transition Effect",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:1188"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "wallpaper",
+      "label": "Wallpaper",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:64"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 0,
+      "section": "selectedMonitor",
+      "label": "Wallpaper Monitor",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WallpaperTab.qml:827"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "useAutoLocation",
+      "label": "Auto Location",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:530"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "calendarBackend",
+      "label": "Calendar Backend",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:144"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "dateFormat",
+      "label": "Date Format",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:109"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "defaultTaskCalendarId",
+      "label": "Default Task List",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:172"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "weatherEnabled",
+      "label": "Enable Weather",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:472"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "firstDayOfWeek",
+      "label": "First Day of Week",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:124"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "lockDateFormat",
+      "label": "Lock Screen Format",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:286"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "padHours12Hour",
+      "label": "Pad Hours",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:96"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "showSeconds",
+      "label": "Show Seconds",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:87"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "showWeekNumber",
+      "label": "Show Week Number",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:115"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "_tab_1",
+      "label": "Time & Weather",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "clockFormat",
+      "label": "Time Format",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:54"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "timeFormat",
+      "label": "Time Format",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:48"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "clockDateFormat",
+      "label": "Top Bar Format",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:199"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "useFahrenheit",
+      "label": "Use Imperial Units",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:494"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "weather",
+      "label": "Weather",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:466",
+        "Modules/Settings/TimeWeatherTab.qml:719"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 1,
+      "section": "windSpeedUnit",
+      "label": "Wind Speed in m/s",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TimeWeatherTab.qml:512"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 2,
+      "section": "_tab_2",
+      "label": "Keyboard Shortcuts",
+      "status": "page-or-dynamic-section",
+      "condition": "keybindsAvailable",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barAutoHide",
+      "label": "Auto-hide",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:747"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barLengthPadding",
+      "label": "Bar Length Padding",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1138"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barClickThrough",
+      "label": "Click Through",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:861"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barConfigurations",
+      "label": "Configurations",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:345"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barCornerStyle",
+      "label": "Corner Style",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1351"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barDisplay",
+      "label": "Display Assignment",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:625"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barEnable",
+      "label": "Enable Island",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:558"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barExclusiveZone",
+      "label": "Exclusive Zone Offset",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1024"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "_tab_3",
+      "label": "General",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barGothCorners",
+      "label": "Goth Corners",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1375"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barHideWhenWindowsOpen",
+      "label": "Hide When Windows Open",
+      "status": "conditional-hidden",
+      "condition": "windowRulesCapable",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:814"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "hoverPopouts",
+      "label": "Hover Popouts",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1427"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barLayout",
+      "label": "Layout",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:314"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barManualVisibility",
+      "label": "Manual Show/Hide",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:838"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barMaximizeDetection",
+      "label": "Maximize Detection",
+      "status": "rendered",
+      "condition": "windowRulesCapable",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1473"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barMaximizeWidgetIcons",
+      "label": "Maximize Widget Icons",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1311"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barMaximizeWidgetText",
+      "label": "Maximize Widget Text",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1322"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barNoBackground",
+      "label": "No Background",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1299"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barPosition",
+      "label": "Position",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:576"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barRemoveWidgetPadding",
+      "label": "Remove Widget Padding",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1333"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barScrollWheel",
+      "label": "Scroll Wheel",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:2042"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barOpenOnOverview",
+      "label": "Show on Overview",
+      "status": "capability-unavailable",
+      "condition": "nativeOverviewCapable",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:881"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barSize",
+      "label": "Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1050"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barAutoHideStrict",
+      "label": "Strict auto-hide",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:799"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barUseOverlayLayer",
+      "label": "Use Overlay Layer",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:907"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 3,
+      "section": "barVisibility",
+      "label": "Visibility",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:732"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceAppearance",
+      "label": "Appearance",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspaceAppearanceCard.qml:12"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceDragReorder",
+      "label": "Drag to Reorder",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:184"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceFocusedBorderEnabled",
+      "label": "Focused Border",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WorkspaceAppearanceCard.qml:265"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceUnfocusedMonitorBorderEnabled",
+      "label": "Focused Border",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WorkspaceAppearanceCard.qml:349"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceFollowFocus",
+      "label": "Follow Monitor Focus",
+      "status": "rendered",
+      "condition": "workspaceFollowFocusCapable",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:153"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceSettings",
+      "label": "General",
+      "status": "rendered",
+      "condition": "smartDockCapable",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:30"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "groupActiveWorkspaceApps",
+      "label": "Group Active Workspace",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:133"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "groupWorkspaceApps",
+      "label": "Group Workspace Apps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:123"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceActiveAppHighlightEnabled",
+      "label": "Highlight Active Workspace App",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:143"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceIcons",
+      "label": "Named Workspace Icons",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:212"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "reverseScrolling",
+      "label": "Reverse Scrolling Direction",
+      "status": "rendered",
+      "condition": "smartDockCapable",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:174"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "workspaceUnfocusedMonitorSeparateAppearance",
+      "label": "Separate Appearance for Unfocused Display(s)",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/WorkspaceAppearanceCard.qml:299"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "dwlShowAllTags",
+      "label": "Show All Tags",
+      "status": "capability-unavailable",
+      "condition": "isMango",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:194"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "showOccupiedWorkspacesOnly",
+      "label": "Show Occupied Workspaces Only",
+      "status": "rendered",
+      "condition": "smartDockCapable",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:163"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "showWorkspaceApps",
+      "label": "Show Workspace Apps",
+      "status": "rendered",
+      "condition": "smartDockCapable",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:60"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "showWorkspaceIndex",
+      "label": "Workspace Index Numbers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:33"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "showWorkspaceName",
+      "label": "Workspace Names",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:42"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "showWorkspacePadding",
+      "label": "Workspace Padding",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/WorkspacesTab.qml:51"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 4,
+      "section": "_tab_4",
+      "label": "Workspaces",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockAutoHide",
+      "label": "Auto-hide Dock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:53"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockBehavior",
+      "label": "Behavior",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/DockTab.qml:167"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockBorder",
+      "label": "Border",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:693"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockLauncherLogoBrightness",
+      "label": "Brightness",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DockTab.qml:514"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockLauncherLogoContrast",
+      "label": "Contrast",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DockTab.qml:526"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "_tab_5",
+      "label": "Dock & Launcher",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockExclusiveZone",
+      "label": "Exclusive Zone Offset",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DockTab.qml:639"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockGroupByApp",
+      "label": "Group by App",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:179"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockIconSize",
+      "label": "Icon Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:608"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockIndicatorStyle",
+      "label": "Indicator Style",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:207"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockSmartAutoHide",
+      "label": "Intelligent Auto-hide",
+      "status": "rendered",
+      "condition": "smartDockCapable",
+      "source": [
+        "Modules/Settings/DockTab.qml:68"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockIsolateDisplays",
+      "label": "Isolate Displays",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:170"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockLauncher",
+      "label": "Launcher Button",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:259"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockMaxVisibleApps",
+      "label": "Max Pinned Apps (0 = Unlimited)",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:223"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockMaxVisibleRunningApps",
+      "label": "Max Running Apps (0 = Unlimited)",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:235"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockTransparency",
+      "label": "Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:675"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockTrashFileManager",
+      "label": "Open Trash With",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DockTab.qml:558"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockPosition",
+      "label": "Position",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:117"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockRestoreSpecialWorkspaceOnClick",
+      "label": "Restore Special Workspace Windows",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/DockTab.qml:197"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockSeparatePinnedAndRunningApps",
+      "label": "Separate Pinned and Running Apps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:188"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "showDock",
+      "label": "Show Dock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:44"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockShowOnFullscreen",
+      "label": "Show Dock Over Fullscreen",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:103"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockLauncherEnabled",
+      "label": "Show Launcher Button",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:262"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockShowOverflowBadge",
+      "label": "Show Overflow Badge Count",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:247"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockShowTrash",
+      "label": "Show Trash in Dock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:548"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockOpenOnOverview",
+      "label": "Show on Overview",
+      "status": "capability-unavailable",
+      "condition": "nativeOverviewCapable",
+      "source": [
+        "Modules/Settings/DockTab.qml:83"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockLauncherLogoSizeOffset",
+      "label": "Size Offset",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DockTab.qml:495"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockSizing",
+      "label": "Sizing",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:605"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockSpacing",
+      "label": "Spacing",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:624"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockTrash",
+      "label": "Trash",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:545"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockUseOverlayLayer",
+      "label": "Use Overlay Layer",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:93"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 5,
+      "section": "dockVisibility",
+      "label": "Visibility",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DockTab.qml:41"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "_tab_6",
+      "label": "Bar",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "batteryColorMode",
+      "label": "Battery Colors",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1489"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barBorder",
+      "label": "Border",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1610"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barCorners",
+      "label": "Corners & Background",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1285"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barAppearance",
+      "label": "Dank Bar",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:324"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barShadowDirectionSource",
+      "label": "Direction Source",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1878"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barFontScale",
+      "label": "Font Scale",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1230"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barIconScale",
+      "label": "Icon Scale",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1257"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barShadowDirectionManual",
+      "label": "Manual Direction",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1912"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barTransparency",
+      "label": "Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:926"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barShadow",
+      "label": "Shadow Override",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1809"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barSpacing",
+      "label": "Spacing",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:987"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "trayIconTint",
+      "label": "System Tray Icon Tint",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1512"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 6,
+      "section": "barWidgetOutline",
+      "label": "Widget Outline",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DankBarTab.qml:1704"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 7,
+      "section": "_tab_7",
+      "label": "Network",
+      "status": "page-or-dynamic-section",
+      "condition": "dmsConnected",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 7,
+      "section": "networkStatus",
+      "label": "Status",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkStatusTab.qml:42"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 8,
+      "section": "_tab_8",
+      "label": "Printers",
+      "status": "capability-unavailable",
+      "condition": "cupsAvailable",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "appOverrides",
+      "label": "App Customizations",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1330"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2Appearance",
+      "label": "Appearance",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:611"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2BorderEnabled",
+      "label": "Border",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:689"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherLogoBrightness",
+      "label": "Brightness",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:521"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherLogoContrast",
+      "label": "Contrast",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:533"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "builtInPlugins",
+      "label": "DMS",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:811"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "modalDarkenBackground",
+      "label": "Darken Modal Background",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:766"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherStyle",
+      "label": "Default Launcher",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:70"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherStyleSelector",
+      "label": "Default Opens",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:91"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "niriOverviewLauncherStyle",
+      "label": "Default Opens",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:793"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "appLauncherGridColumns",
+      "label": "Grid Columns",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:595"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "hiddenApps",
+      "label": "Hidden Apps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1212"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2IncludeFilesInAll",
+      "label": "Include Files in All Tab",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1189"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2IncludeFoldersInAll",
+      "label": "Include Folders in All Tab",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1198"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherLogoColorInvertOnMode",
+      "label": "Invert on mode change",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:545"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launchPrefix",
+      "label": "Launch Prefix",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:559"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "_tab_9",
+      "label": "Launcher",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherLogo",
+      "label": "Launcher Button Logo",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:280"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "modalBackground",
+      "label": "Modal Background",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:754"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "niriOverviewOverlayEnabled",
+      "label": "Niri Integration",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:783"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "pluginVisibility",
+      "label": "Plugin Visibility",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:895"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "recentApps",
+      "label": "Recently Used Apps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1440"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "rememberLastMode",
+      "label": "Remember Last Mode",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1171"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "rememberLastQuery",
+      "label": "Remember Last Query",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1180"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "searchAppActions",
+      "label": "Search App Actions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1162"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "searchOptions",
+      "label": "Search Options",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:1159"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2ShowFooter",
+      "label": "Show Footer",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:661"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "spotlightBarShowModeChips",
+      "label": "Show Mode Chips",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:267"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2ShowSourceBadges",
+      "label": "Show Package Source Badges",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:680"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherLogoSizeOffset",
+      "label": "Size Offset",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:502"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "sortAppsAlphabetically",
+      "label": "Sort Alphabetically",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:586"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherSorting",
+      "label": "Sorting & Layout",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:583"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "spotlightBarLauncher",
+      "label": "Spotlight Bar",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:186"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "terminalOverride",
+      "label": "Terminal",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/Widgets/TerminalPickerRow.qml:10"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2BorderThickness",
+      "label": "Thickness",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:702"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "dankLauncherV2UnloadOnClose",
+      "label": "Unload on Close",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:671"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 9,
+      "section": "launcherUseOverlayLayer",
+      "label": "Use Overlay Layer",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LauncherTab.qml:174"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateAlacritty",
+      "label": "Alacritty",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2938"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "applications",
+      "label": "Applications",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2359"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "aqueousCursor",
+      "label": "Aqueous cursor",
+      "status": "capability-unavailable",
+      "condition": "isAqueous",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:463"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenSmartMode",
+      "label": "Auto From Wallpaper",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1359"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cursorHideAfterInactive",
+      "label": "Auto-Hide Timeout",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2494"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurEnabled",
+      "label": "Background Blur",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2109",
+        "Modules/Settings/ThemeColorsTab.qml:2115"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "barElevationEnabled",
+      "label": "Bar Shadows",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2346"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "buttonColorMode",
+      "label": "Button Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1808"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "colorMode",
+      "label": "Color Mode",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1336"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "controlCenterTileColorMode",
+      "label": "Control Center Tile Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1770"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cornerRadius",
+      "label": "Corner Radius",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1978"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cursorSize",
+      "label": "Cursor Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2423"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cursorTheme",
+      "label": "Cursor Theme",
+      "status": "rendered",
+      "condition": "windowRulesCapable",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2387",
+        "Modules/Settings/ThemeColorsTab.qml:2407"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "widgetBackgroundCustomStrength",
+      "label": "Custom Blend",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1749"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "iconThemeDark",
+      "label": "Dark Mode Icon Theme",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2569"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateNeovimSettings",
+      "label": "Dark mode base",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2858",
+        "Modules/Settings/ThemeColorsTab.qml:2875",
+        "Modules/Settings/ThemeColorsTab.qml:2891",
+        "Modules/Settings/ThemeColorsTab.qml:2908"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateEmacs",
+      "label": "Emacs",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2998"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateFcitx5",
+      "label": "Fcitx5",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2720"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateFirefox",
+      "label": "Firefox",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2732"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "floatingWindows",
+      "label": "Floating Windows",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2002"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateNeovimSetBackground",
+      "label": "Follow DMS background color",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2925"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurForegroundLayers",
+      "label": "Foreground Layers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1869"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "floatingWindowForegroundLayers",
+      "label": "Foreground Layers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2043"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "floatingWindowForegroundTransparency",
+      "label": "Foreground Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2057"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "foregroundLayerTransparency",
+      "label": "Foreground Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1879"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateGtk",
+      "label": "GTK",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2636"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateGhostty",
+      "label": "Ghostty",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2804"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cursorHideWhenTyping",
+      "label": "Hide When Typing",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2448"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "cursorHideOnTouch",
+      "label": "Hide on Touch",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2477"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateHyprland",
+      "label": "Hyprland",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2660"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "iconTheme",
+      "label": "Icon Theme",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2535",
+        "Modules/Settings/ThemeColorsTab.qml:2551"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateKcolorscheme",
+      "label": "KColorScheme",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2974"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurLayerOutlineOpacity",
+      "label": "Layer Outline Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1894"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "m3ElevationLightDirection",
+      "label": "Light Direction",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2252"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "isLightMode",
+      "label": "Light Mode",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1346"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "iconThemeLight",
+      "label": "Light Mode Icon Theme",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2587"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenContrast",
+      "label": "Matugen Contrast",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:827"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenScheme",
+      "label": "Matugen Palette",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:772"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplates",
+      "label": "Matugen Templates",
+      "status": "rendered",
+      "condition": "matugenAvailable",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2607"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "modalElevationEnabled",
+      "label": "Modal Shadows",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2324"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "mangoTrackpadNaturalScrolling",
+      "label": "Natural Touchpad Scrolling",
+      "status": "capability-unavailable",
+      "condition": "isMango",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2437"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "dmsWindowsFloating",
+      "label": "Open Windows Floating",
+      "status": "rendered",
+      "condition": "windowRulesCapable",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2082"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "popoutElevationEnabled",
+      "label": "Popout Shadows",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2335"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "runDmsMatugenTemplates",
+      "label": "Run DMS Templates",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2626"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "runUserMatugenTemplates",
+      "label": "Run User Templates",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2616"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "iconThemePerMode",
+      "label": "Separate Light & Dark Themes",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2541"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "m3ElevationColorMode",
+      "label": "Shadow Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2207"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "m3ElevationIntensity",
+      "label": "Shadow Intensity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2178"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "m3ElevationOpacity",
+      "label": "Shadow Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2193"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "m3ElevationEnabled",
+      "label": "Shadows",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2162",
+        "Modules/Settings/ThemeColorsTab.qml:2168"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenSourceMode",
+      "label": "Source Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:806"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurBorderColor",
+      "label": "Surface Border Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1918"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurBorderOpacity",
+      "label": "Surface Border Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1963"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "blurBorderEnabled",
+      "label": "Surface Border Outline",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1908"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "popupTransparency",
+      "label": "Surface Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1854"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "surfaceStyling",
+      "label": "Surface Styling",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1848"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "syncModeWithPortal",
+      "label": "Sync Mode with Portal",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2365"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "floatingWindowSyncGlobal",
+      "label": "Sync with Global Settings",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2008"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "systemAppTheming",
+      "label": "System App Theming",
+      "status": "rendered",
+      "condition": "matugenAvailable",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:3053"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "terminalsAlwaysDark",
+      "label": "Terminals - Always use Dark Theme",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2375"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "_tab_10",
+      "label": "Theme & Colors",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "themeColor",
+      "label": "Theme Color",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:473"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateVscode",
+      "label": "VS Code",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2986"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateWezterm",
+      "label": "WezTerm",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2950"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "widgetStyling",
+      "label": "Widget Styling",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1712"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "widgetColorMode",
+      "label": "Widget Text Style",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:1718"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "floatingWindowTransparency",
+      "label": "Window Opacity",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2019"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateZed",
+      "label": "Zed",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:3010"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateDgop",
+      "label": "dgop",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2962"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateEquibop",
+      "label": "equibop",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2792"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateFoot",
+      "label": "foot",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2828"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateKitty",
+      "label": "kitty",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2816"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateMangowc",
+      "label": "mangowc",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2672"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateNeovim",
+      "label": "neovim",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2845"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateNiri",
+      "label": "niri",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2648"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplatePywalfox",
+      "label": "pywalfox",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2744"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateQt5ct",
+      "label": "qt5ct",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2684"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateQt6ct",
+      "label": "qt6ct",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2696"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateQtengine",
+      "label": "qtengine",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2708"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateVencord",
+      "label": "vencord",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2780"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateVesktop",
+      "label": "vesktop",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2768"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 10,
+      "section": "matugenTemplateZenBrowser",
+      "label": "zenbrowser",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ThemeColorsTab.qml:2756"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockAppearance",
+      "label": "Appearance",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:372"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockAuthSource",
+      "label": "Authentication",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:423"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockPamPath",
+      "label": "Authentication Source",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:434"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenVideoCycling",
+      "label": "Automatic Cycling",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:847"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockBehavior",
+      "label": "Behavior",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:723"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenClockStyle",
+      "label": "Clock Style",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:298"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockDisplay",
+      "label": "Display Assignment",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:862"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenVideoEnabled",
+      "label": "Enable Video Screensaver",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:793"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "enableFprint",
+      "label": "Enable fingerprint authentication",
+      "status": "disabled",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:509"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "loginctlLockIntegration",
+      "label": "Enable loginctl lock integration",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:735"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "enableU2f",
+      "label": "Enable security key authentication",
+      "status": "disabled",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:520"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockLayout",
+      "label": "Layout",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:271"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "_tab_11",
+      "label": "Lock Screen",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockAtStartup",
+      "label": "Lock at startup",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:768"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockBeforeSuspend",
+      "label": "Lock before suspend",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:749",
+        "Modules/Settings/PowerSleepTab.qml:90"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenFontFamily",
+      "label": "Lock screen font",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:383"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenNotificationMode",
+      "label": "Notification Display",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:353",
+        "Modules/Settings/NotificationsTab.qml:848"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenPowerOffMonitorsOnLock",
+      "label": "Power off monitors on lock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:759"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockU2fPamPath",
+      "label": "Security Key PAM Source",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:658"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "u2fMode",
+      "label": "Security key mode",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:531"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenSecurityKeyShortcutEnabled",
+      "label": "Security key shortcut",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:547"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowMediaPlayer",
+      "label": "Show Media Player",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:337"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowPasswordField",
+      "label": "Show Password Field",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:328"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowPowerActions",
+      "label": "Show Power Actions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:274"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowProfileImage",
+      "label": "Show Profile Image",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:320"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowDate",
+      "label": "Show System Date",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:312"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowSystemIcons",
+      "label": "Show System Icons",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:282"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowTime",
+      "label": "Show System Time",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:290"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockPamExternallyManaged",
+      "label": "Use system PAM authentication",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:501"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "videoScreensaver",
+      "label": "Video Screensaver",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:781"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 11,
+      "section": "lockScreenShowWeather",
+      "label": "Weather",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LockScreenTab.qml:345"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 12,
+      "section": "_tab_12",
+      "label": "Plugins",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 13,
+      "section": "_tab_13",
+      "label": "About",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "modalAnimationSpeed",
+      "label": "%1 Animation Speed",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:517",
+        "Modules/Settings/TypographyMotionTab.qml:524"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "popoutAnimationSpeed",
+      "label": "%1 Animation Speed",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:448",
+        "Modules/Settings/TypographyMotionTab.qml:455"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "customAnimationDuration",
+      "label": "Animation Duration",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:394"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "animationSpeed",
+      "label": "Animation Speed",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:366",
+        "Modules/Settings/TypographyMotionTab.qml:372"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "aqueousTypography",
+      "label": "Aqueous typography",
+      "status": "capability-unavailable",
+      "condition": "isAqueous",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:63"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "modalCustomAnimationDuration",
+      "label": "Custom Duration",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:548"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "popoutCustomAnimationDuration",
+      "label": "Custom Duration",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:479"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "fontScale",
+      "label": "Font Scale",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:193"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "fontWeight",
+      "label": "Font Weight",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:124"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "monoFontFamily",
+      "label": "Monospace Font",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:98"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "animationVariant",
+      "label": "Motion",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:276",
+        "Modules/Settings/TypographyMotionTab.qml:282"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "motionEffect",
+      "label": "Motion Effects",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:306"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "fontFamily",
+      "label": "Normal Font",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:79"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "textRenderQuality",
+      "label": "Quality",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:259"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "reduceMotion",
+      "label": "Reduce Motion",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:354"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "enableRippleEffects",
+      "label": "Ripple Effects",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:586",
+        "Modules/Settings/TypographyMotionTab.qml:592"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "springBounce",
+      "label": "Spring Motion",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:330"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "syncComponentAnimationSpeeds",
+      "label": "Sync Popouts & Modals",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:436"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "textRenderType",
+      "label": "Text Rendering",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:209",
+        "Modules/Settings/TypographyMotionTab.qml:215"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "typography",
+      "label": "Typography",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/TypographyMotionTab.qml:73"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 14,
+      "section": "_tab_14",
+      "label": "Typography & Motion",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundsEnabled",
+      "label": "Enable System Sounds",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:72"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundLogin",
+      "label": "Login",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:132"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "muteSoundsWhenMediaPlaying",
+      "label": "Mute During Playback",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:180"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundNewNotification",
+      "label": "New Notification",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:142"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundPluggedIn",
+      "label": "Plugged In",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:162"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundTheme",
+      "label": "Sound Theme",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:104"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "_tab_15",
+      "label": "Sounds",
+      "status": "page-or-dynamic-section",
+      "condition": "soundsAvailable",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "systemSounds",
+      "label": "System Sounds",
+      "status": "rendered",
+      "condition": "soundsAvailable",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:65"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "useSystemSoundTheme",
+      "label": "Use System Theme",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:93"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 15,
+      "section": "soundVolumeChanged",
+      "label": "Volume Changed",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SoundsTab.qml:152"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaAdaptiveWidth",
+      "label": "Adaptive Media Width",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:68"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "appleMusicAnimatedArtEnabled",
+      "label": "Apple Music animated covers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:95"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaVisualizer",
+      "label": "Audio Visualizer",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:59"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaDeviceScrollVolume",
+      "label": "Device list scroll volume",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:167"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaExcludePlayers",
+      "label": "Excluded Players",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:180"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaPlayer",
+      "label": "General",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:38"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "_tab_16",
+      "label": "Media Player",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "audioScrollMode",
+      "label": "Scroll Wheel",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:109"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaScrollTitle",
+      "label": "Scroll song title",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:50"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaAlbumArtAccent",
+      "label": "Use album art accent",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:86"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaWallpaper",
+      "label": "Wallpaper",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:77"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 16,
+      "section": "mediaWaveProgress",
+      "label": "Wave Progress Bars",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MediaPlayerTab.qml:41"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationAnimationSpeed",
+      "label": "Animation Speed",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:375"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationPopupBodyInvokesAction",
+      "label": "Body Click Runs Default Action",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:346"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationBodyFontSize",
+      "label": "Body Font Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:221"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationCompactMode",
+      "label": "Compact",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:292"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationDndAllowCritical",
+      "label": "Critical Priority",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:433"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistorySaveCritical",
+      "label": "Critical Priority",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:1019"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationTimeoutCritical",
+      "label": "Critical Priority",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:904"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "doNotDisturb",
+      "label": "Do Not Disturb",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:421",
+        "Modules/Settings/NotificationsTab.qml:424"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationCustomAnimationDuration",
+      "label": "Duration",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:390"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistoryEnabled",
+      "label": "Enable History",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:936"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationFocusedMonitor",
+      "label": "Focused Monitor Only",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:355"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationForegroundLayers",
+      "label": "Foreground Layers",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:301"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistoryMaxAgeDays",
+      "label": "History Retention",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:959"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistory",
+      "label": "History Settings",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:933"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationIgnoreAppTimeout",
+      "label": "Ignore App-Requested Timeout",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:920"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "lockScreenNotifications",
+      "label": "Lock Screen",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:845"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistorySaveLow",
+      "label": "Low Priority",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:1001"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationTimeoutLow",
+      "label": "Low Priority",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:872"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistoryMaxCount",
+      "label": "Maximum History",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:945"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "mutedApps",
+      "label": "Muted Apps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:756"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationHistorySaveNormal",
+      "label": "Normal Priority",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:1010"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationTimeoutNormal",
+      "label": "Normal Priority",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:888"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationOverlayEnabled",
+      "label": "Notification Overlay",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:283"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "_tab_17",
+      "label": "Notifications",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationPopupPosition",
+      "label": "Popup Position",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:234"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationPopupShadowEnabled",
+      "label": "Popup Shadow",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:328"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationPopups",
+      "label": "Popups",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:205"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationPopupPrivacyMode",
+      "label": "Privacy Mode",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:337"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationRules",
+      "label": "Rules",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:502"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationSummaryFontSize",
+      "label": "Summary Font Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:209"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationDedupeEnabled",
+      "label": "Suppress Duplicate Notifications",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:319"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationShowTimeoutBar",
+      "label": "Timeout Progress Bar",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:310"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 17,
+      "section": "notificationTimeouts",
+      "label": "Timeouts",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NotificationsTab.qml:867"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdAlwaysShowValue",
+      "label": "Always Show Percentage",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:77"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdAudioOutputEnabled",
+      "label": "Audio Output Switch",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:148"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdBrightnessEnabled",
+      "label": "Brightness",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:113"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdCapsLockEnabled",
+      "label": "Caps Lock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:134"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdIdleInhibitorEnabled",
+      "label": "Idle Inhibitor",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:120"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdMediaPlaybackEnabled",
+      "label": "Media Playback",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:106"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdMediaVolumeEnabled",
+      "label": "Media Volume",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:99"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdMicMuteEnabled",
+      "label": "Microphone Mute",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:127"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdPosition",
+      "label": "OSD Position",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:29"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osd",
+      "label": "On-screen Displays",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:26"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdPowerProfileEnabled",
+      "label": "Power Profile",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:141"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 18,
+      "section": "osdVolumeEnabled",
+      "label": "Volume",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/OSDTab.qml:92"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 19,
+      "section": "appIdSubstitutions",
+      "label": "App ID Substitutions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/RunningAppsTab.qml:26"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 19,
+      "section": "_tab_19",
+      "label": "Running Apps",
+      "status": "page-or-dynamic-section",
+      "condition": "isHyprlandOrNiri",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterAdvanced",
+      "label": "Advanced",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:344"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterCheckInterval",
+      "label": "Check interval",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:92"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterCheckOnStart",
+      "label": "Check on startup",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:162"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterIgnoredPackages",
+      "label": "Ignored Packages",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:198"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterAUR",
+      "label": "Include AUR updates",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:181"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterFlatpak",
+      "label": "Include Flatpak updates",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:171"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdater",
+      "label": "System Updater",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:75"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 20,
+      "section": "systemUpdaterCustomCommand",
+      "label": "Use Custom Command",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/SystemUpdaterTab.qml:347"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "lockTimeout",
+      "label": "Automatically lock after",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:209"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "customPowerActions",
+      "label": "Custom Power Actions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:537"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerMenuDefaultAction",
+      "label": "Default selected action",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:387"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "fadeToLockEnabled",
+      "label": "Fade to lock screen",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:72"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "fadeToDpmsEnabled",
+      "label": "Fade to monitor off",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:81"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerActionHoldDuration",
+      "label": "Hold Duration",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:509"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerActionConfirm",
+      "label": "Hold to Confirm Power Actions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:499"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "idleSettings",
+      "label": "Idle Settings",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:35"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "fadeToLockGracePeriod",
+      "label": "Lock fade grace period",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:101"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "lowerDisplayRefreshRateOnBattery",
+      "label": "Lower display refresh rate on battery",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:191"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "fadeToDpmsGracePeriod",
+      "label": "Monitor fade grace period",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:127"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "_tab_21",
+      "label": "Power & Sleep",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerConfirmation",
+      "label": "Power Action Confirmation",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:496"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerMenu",
+      "label": "Power Menu Customization",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:366"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "suspendTimeout",
+      "label": "Suspend system after",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:308"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerProfile",
+      "label": "Switch to power profile",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:152"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "monitorTimeout",
+      "label": "Turn off monitors after",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:242"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "postLockMonitorTimeout",
+      "label": "Turn off monitors after lock",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:275"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 21,
+      "section": "powerMenuGridLayout",
+      "label": "Use Grid Layout",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/PowerSleepTab.qml:377"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 22,
+      "section": "_tab_22",
+      "label": "Widgets",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "disabled",
+      "label": "Advanced",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:527"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "autoClearDays",
+      "label": "Auto-Clear After",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:371"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clearAtStartup",
+      "label": "Behavior",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:449"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clipboardClickToPaste",
+      "label": "Click to Paste",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:459"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "_tab_23",
+      "label": "Clipboard",
+      "status": "page-or-dynamic-section",
+      "condition": "dmsConnected",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clipboardEnterToPaste",
+      "label": "Enter to Paste",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:469"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "maxHistory",
+      "label": "History Settings",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:312"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "maxEntrySize",
+      "label": "Maximum Entry Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:342"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "maxPinned",
+      "label": "Maximum Pinned Entries",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:401"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clipboardRememberTypeFilter",
+      "label": "Remember Type Filter",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:479"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clipboardUseOverlayLayer",
+      "label": "Use Overlay Layer",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:489"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 23,
+      "section": "clipboardVisibleEntryActions",
+      "label": "Visible Entry Actions",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/ClipboardTab.qml:499"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 24,
+      "section": "_tab_24",
+      "label": "Displays",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "displayContrast",
+      "label": "Contrast",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/GammaControlTab.qml:83"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "nightModeHighTemperature",
+      "label": "Day Temperature",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/GammaControlTab.qml:145"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "displayGamma",
+      "label": "Gamma",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/GammaControlTab.qml:68"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "_tab_25",
+      "label": "Gamma Control",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "nightModeTemperature",
+      "label": "Night Temperature",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/GammaControlTab.qml:126"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 25,
+      "section": "nightModeTransitionMinutes",
+      "label": "Transition Duration",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/GammaControlTab.qml:359"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 26,
+      "section": "_tab_26",
+      "label": "Widgets",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 27,
+      "section": "desktopWidgetsManage",
+      "label": "Desktop Widgets",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DesktopWidgetsTab.qml:169"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 27,
+      "section": "desktopWidgetGroups",
+      "label": "Groups",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DesktopWidgetsTab.qml:208"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 29,
+      "section": "audioInputDevices",
+      "label": "Input Devices",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AudioTab.qml:337"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 29,
+      "section": "audioOutputDevices",
+      "label": "Output Devices",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AudioTab.qml:136"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 29,
+      "section": "audioShowStreamDevices",
+      "label": "Show Virtual Devices",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AudioTab.qml:146"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 29,
+      "section": "_tab_29",
+      "label": "System",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 30,
+      "section": "locale",
+      "label": "General",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LocaleTab.qml:55"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 30,
+      "section": "_tab_30",
+      "label": "Locale",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 30,
+      "section": "timeLocale",
+      "label": "Time & Date Locale",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/LocaleTab.qml:74"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterAppearance",
+      "label": "Appearance",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:513"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterAuth",
+      "label": "Authentication",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:466"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterAutoLogin",
+      "label": "Auto-login on startup",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:640"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterBehavior",
+      "label": "Behavior",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:610"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterLockDateFormat",
+      "label": "Date Format",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:554"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterDeps",
+      "label": "Dependencies & documentation",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:654"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterEnableFprint",
+      "label": "Enable fingerprint at login",
+      "status": "disabled",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:487"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterEnableU2f",
+      "label": "Enable security key at login",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:498"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "_tab_31",
+      "label": "Greeter",
+      "status": "page-or-dynamic-section",
+      "condition": "greeterAvailable",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterFontFamily",
+      "label": "Greeter font",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:526"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterRememberLastSession",
+      "label": "Remember last session",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:622"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterRememberLastUser",
+      "label": "Remember last user",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:631"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterStatus",
+      "label": "Status",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:379"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterPamExternallyManaged",
+      "label": "Use system PAM authentication",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:478"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 31,
+      "section": "greeterShowWeather",
+      "label": "Weather",
+      "status": "rendered",
+      "condition": "greeterAvailable",
+      "source": [
+        "Modules/Settings/GreeterTab.qml:535"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 32,
+      "section": "muxType",
+      "label": "General",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MuxTab.qml:34"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 32,
+      "section": "_tab_32",
+      "label": "Multiplexers",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 32,
+      "section": "muxSessionFilter",
+      "label": "Session Filter",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MuxTab.qml:83"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 32,
+      "section": "muxUseCustomCommand",
+      "label": "Terminal",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/MuxTab.qml:51"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameLauncherArcExtender",
+      "label": "Arc Extender",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:347"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameBarInsetPadding",
+      "label": "Bar Inset Padding",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:160"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameBorder",
+      "label": "Border",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:74"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameColor",
+      "label": "Border Color",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:222"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameRounding",
+      "label": "Border Radius",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:80"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameThickness",
+      "label": "Border Width",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:100"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameConnectedOptions",
+      "label": "Connected Options",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:318"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameDisplays",
+      "label": "Display Assignment",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:388"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameLauncherEdgeHover",
+      "label": "Edge Hover Reveal",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:356"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameCloseGaps",
+      "label": "Expose the Arcs",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:324"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "_tab_33",
+      "label": "Frame",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameBlurEnabled",
+      "label": "Frame Blur",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:181"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameBarIntegration",
+      "label": "Integrations",
+      "status": "capability-unavailable",
+      "condition": "nativeOverviewCapable",
+      "source": [
+        "Modules/Settings/FrameTab.qml:369"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameLauncherEmergeSide",
+      "label": "Launcher Emerge Side",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:333"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameEnabled",
+      "label": "Layout",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:35"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameMode",
+      "label": "Mode",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:45"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameShowOnOverview",
+      "label": "Show on Overview",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:375"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameBarSize",
+      "label": "Size",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:120"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameModeSelector",
+      "label": "Surface Behavior",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:49"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 33,
+      "section": "frameOpacity",
+      "label": "Surface Opacity",
+      "status": "capability-unavailable",
+      "condition": "frameEnabled",
+      "source": [
+        "Modules/Settings/FrameTab.qml:141"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 34,
+      "section": "_tab_34",
+      "label": "Applications",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 34,
+      "section": "defaultAppsDocuments",
+      "label": "Documents",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DefaultAppsTab.qml:340"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 34,
+      "section": "defaultAppsInternet",
+      "label": "Internet",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DefaultAppsTab.qml:287"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 34,
+      "section": "defaultAppsMultimedia",
+      "label": "Multimedia",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DefaultAppsTab.qml:359"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 34,
+      "section": "defaultAppsUtilities",
+      "label": "Utilities",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/DefaultAppsTab.qml:315"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 35,
+      "section": "createUserGreeter",
+      "label": "Allow greeter login access",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/UsersTab.qml:466"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 35,
+      "section": "createUser",
+      "label": "Create User",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/UsersTab.qml:352"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 35,
+      "section": "usersList",
+      "label": "Existing Users",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/UsersTab.qml:94"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 35,
+      "section": "createUserAdmin",
+      "label": "Grant administrator privileges",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/UsersTab.qml:457"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 35,
+      "section": "_tab_35",
+      "label": "Users",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 36,
+      "section": "autostartAddEntry",
+      "label": "Add Entry",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AutoStartTab.qml:378"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 36,
+      "section": "_tab_36",
+      "label": "Autostart Apps",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 36,
+      "section": "autostartEntries",
+      "label": "Autostart Entries",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AutoStartTab.qml:627"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 36,
+      "section": "autostartTrayIconFix",
+      "label": "Tray Icon Fix",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/AutoStartTab.qml:769"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayout",
+      "label": "%1 Layout Overrides",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:439"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayout",
+      "label": "%1 Layout Overrides",
+      "status": "capability-unavailable",
+      "condition": "isMango",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:590"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayout",
+      "label": "%1 Layout Overrides",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:274"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutBorderSize",
+      "label": "Border Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:543"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutBorderSize",
+      "label": "Border Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:694"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutBorderSize",
+      "label": "Border Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:365"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "closeNiriOverviewOnWindowFocus",
+      "label": "Close Niri Overview on Window Focus",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:427"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutBarXrayEnabled",
+      "label": "Frame Xray",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:578"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutBarXrayEnabled",
+      "label": "Frame Xray",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:391"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutGapsMode",
+      "label": "Gaps",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:445"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutGapsMode",
+      "label": "Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:596"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutGapsMode",
+      "label": "Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:280"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutGapsOverride",
+      "label": "Inner Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:472"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutGapsOverride",
+      "label": "Inner Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:623"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "compositorNotifications",
+      "label": "Notifications",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:403"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutGapsOutOverride",
+      "label": "Outer Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:486"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutGapsOutOverride",
+      "label": "Outer Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:637"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutBorderSizeEnabled",
+      "label": "Override Border Size",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:529"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutBorderSizeEnabled",
+      "label": "Override Border Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:680"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutBorderSizeEnabled",
+      "label": "Override Border Size",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:350"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutRadiusOverrideEnabled",
+      "label": "Override Corner Radius",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:500"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutRadiusOverrideEnabled",
+      "label": "Override Corner Radius",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:651"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutRadiusOverrideEnabled",
+      "label": "Override Corner Radius",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:321"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriOverview",
+      "label": "Overview",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:421"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandResizeOnBorder",
+      "label": "Resize on Border",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:557"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "showConfigReloadToast",
+      "label": "Show \\",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:409"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutRadiusOverride",
+      "label": "Window Corner Radius",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:515"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "mangoLayoutRadiusOverride",
+      "label": "Window Corner Radius",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:666"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutRadiusOverride",
+      "label": "Window Corner Radius",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:336"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutGapsOverride",
+      "label": "Window Gaps",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:307"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "hyprlandLayoutXrayEnabled",
+      "label": "Xray Blur Effect",
+      "status": "rendered",
+      "condition": "isHyprland",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:567"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 37,
+      "section": "niriLayoutXrayEnabled",
+      "label": "Xray Blur Effect",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/CompositorLayoutTab.qml:380"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 38,
+      "section": "windowRules",
+      "label": "Window Rules",
+      "status": "page-or-dynamic-section",
+      "condition": "windowRulesCapable",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 39,
+      "section": "networkEthernet",
+      "label": "Ethernet",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkEthernetTab.qml:44"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 40,
+      "section": "networkHotspot",
+      "label": "Hotspot",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkWifiTab.qml:1266"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 40,
+      "section": "networkSavedWifi",
+      "label": "Saved Networks",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkWifiTab.qml:838"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 40,
+      "section": "networkWifi",
+      "label": "WiFi",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkWifiTab.qml:81"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 41,
+      "section": "networkVpn",
+      "label": "VPN",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/NetworkVpnTab.qml:47"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryAlerts",
+      "label": "Alerts",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:305"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryAutoPowerSaver",
+      "label": "Auto Power Saver",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:395"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryChargeLimit",
+      "label": "Battery Charge Limit",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:228"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryNotifyCritical",
+      "label": "Critical Battery Notifications",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:365"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryCriticalThreshold",
+      "label": "Critical Threshold",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:354"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryNotifyLow",
+      "label": "Low Battery Notifications",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:320"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryLowThreshold",
+      "label": "Low Battery Threshold",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:309"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryChargeLimitNotificationType",
+      "label": "Notification Type",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:286"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryCriticalNotificationType",
+      "label": "Notification Type",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:373"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryLowNotificationType",
+      "label": "Notification Type",
+      "status": "conditional-hidden",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:328"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryNotifyChargeLimit",
+      "label": "Notify when limit is reached",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:278"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "_tab_42",
+      "label": "Power & Security",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "powerProfilesSaving",
+      "label": "Power Profiles & Saving",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:392"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "acProfileName",
+      "label": "Profile when Plugged In (AC)",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:405"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryProfileName",
+      "label": "Profile when on Battery",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:422"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryProtection",
+      "label": "Protection",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:224"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 42,
+      "section": "batteryStatusCard",
+      "label": "Status",
+      "status": "rendered",
+      "source": [
+        "Modules/Settings/BatteryTab.qml:80"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 43,
+      "section": "_tab_43",
+      "label": "Widgets & Notifications",
+      "status": "page-or-dynamic-section",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseAccelProfile",
+      "label": "Acceleration Profile",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:62"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadAccelProfile",
+      "label": "Acceleration Profile",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:181"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadDisableWhileTyping",
+      "label": "Disable While Typing",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:243"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadDisableOnExternalMouse",
+      "label": "Disable on External Mouse",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:252"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadDragLock",
+      "label": "Drag Lock",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:159"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseLeftHanded",
+      "label": "Left-Handed Mode",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:40"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseMiddleEmulation",
+      "label": "Middle Click Emulation",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:124"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadMiddleEmulation",
+      "label": "Middle Click Emulation",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:261"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "_tab_44",
+      "label": "Mouse & Touchpad",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseSettings",
+      "label": "Mouse Settings",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:35"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseNaturalScroll",
+      "label": "Natural Scrolling",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:83"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadNaturalScroll",
+      "label": "Natural Scrolling",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:202"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseAccelSpeed",
+      "label": "Pointer Speed",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:49"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseScrollMethod",
+      "label": "Scroll Method",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:109"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadScrollMethod",
+      "label": "Scroll Method",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:228"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "mouseScrollFactor",
+      "label": "Scrolling Speed",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:92"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadScrollFactor",
+      "label": "Scrolling Speed",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:211"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadTapAndDrag",
+      "label": "Tap and Drag",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:150"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadTapToClick",
+      "label": "Tap to Click",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:141"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadSettings",
+      "label": "Touchpad Settings",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:136"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 44,
+      "section": "touchpadAccelSpeed",
+      "label": "Touchpad Speed",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/MouseTouchpadTab.qml:168"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardNumlock",
+      "label": "Enable Num Lock",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:230"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "_tab_45",
+      "label": "Keyboard",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardBehaviorSettings",
+      "label": "Keyboard Behavior",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:211"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardLayoutsSettings",
+      "label": "Keyboard Layouts",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:35"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardTrackLayout",
+      "label": "Remember Layout",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:216"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardRepeatDelay",
+      "label": "Repeat Delay",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:239"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardRepeatRate",
+      "label": "Repeat Rate",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:253"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 45,
+      "section": "keyboardOptions",
+      "label": "Switch Layout Shortcut",
+      "status": "capability-unavailable",
+      "condition": "isNiri",
+      "source": [
+        "Modules/Settings/KeyboardTab.qml:68"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandAppearance",
+      "label": "Appearance",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:318"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatelliteBackground",
+      "label": "Background",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:438"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandBatteryStyle",
+      "label": "Battery Style",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:378"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandInteraction",
+      "label": "Behavior",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:527"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHomeBrightnessDisplay",
+      "label": "Brightness Style",
+      "status": "conditional-hidden",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:265"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandNotificationBadgeClearOnOpen",
+      "label": "Clear Badge on Open",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:409"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHomeClockDisplay",
+      "label": "Clock Style",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:239"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandCompactThickness",
+      "label": "Compact Island Height",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:176"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHomeCompactTight",
+      "label": "Compact Pill",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:278"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandCornerRadius",
+      "label": "Corner Radius",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:347"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandInstance",
+      "label": "Dank Island",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:86"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandDisplays",
+      "label": "Display Assignment",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:121"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandEnable",
+      "label": "Enable Island",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:105"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandNotificationExpand",
+      "label": "Expand Notifications",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:400"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandInteractionMode",
+      "label": "Expansion Mode",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:531"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandFloating",
+      "label": "Float",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:143"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatelliteSwoopRadius",
+      "label": "Goth Corner Radius",
+      "status": "disabled",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:458"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatelliteGothCorners",
+      "label": "Goth Corners",
+      "status": "disabled",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:448"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHoverCloseDelay",
+      "label": "Hide Delay",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:567"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHighContrast",
+      "label": "High Contrast",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:360"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandActivities",
+      "label": "Home Compact",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:222"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHomeLayout",
+      "label": "Home Layout",
+      "status": "page-or-dynamic-section",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/IslandHomeLayoutEditor.qml:12"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandAlongOffset",
+      "label": "Horizontal Offset",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:204"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "_tab_46",
+      "label": "Island",
+      "status": "page-or-dynamic-section",
+      "condition": "islandEnabled",
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatelliteGap",
+      "label": "Island Gap",
+      "status": "disabled",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:500"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandInstanceSelect",
+      "label": "Island Instance",
+      "status": "conditional-hidden",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:92"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandMediaClockVisible",
+      "label": "Keep Clock with Media",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:369"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandMotion",
+      "label": "Motion & Accessibility",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:585"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandNotifications",
+      "label": "Notifications",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:396"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatelliteTransparency",
+      "label": "Opacity",
+      "status": "disabled",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:472"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandTransparency",
+      "label": "Opacity",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:334"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHoverOpenDelay",
+      "label": "Open Delay",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:553"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandOuterGap",
+      "label": "Outer Gaps",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:190"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandPalette",
+      "label": "Palette",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:322"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandPlacement",
+      "label": "Position",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:139"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatellitePosition",
+      "label": "Position",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:486"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandReducedMotion",
+      "label": "Reduce Motion",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:590"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandReserveThickness",
+      "label": "Reserved Height",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:161"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatellites",
+      "label": "Satellite Widgets",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:423"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSatellitesEnabled",
+      "label": "Show Satellite Widgets",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:429"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSpringDamping",
+      "label": "Spring Damping",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:613"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSpringMass",
+      "label": "Spring Mass",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:627"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandSpringStiffness",
+      "label": "Spring Stiffness",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:599"
+      ],
+      "rangeValid": true,
+      "valueInRange": true,
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandUseOverlayLayer",
+      "label": "Use Overlay Layer",
+      "status": "rendered",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:152"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 46,
+      "section": "islandHomeVolumeDisplay",
+      "label": "Volume Style",
+      "status": "conditional-hidden",
+      "condition": "islandEnabled",
+      "source": [
+        "Modules/Settings/DankIslandTab.qml:252"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 47,
+      "section": "networkCellular",
+      "label": "Cellular",
+      "status": "capability-unavailable",
+      "condition": "cellularAvailable",
+      "source": [
+        "Modules/Settings/NetworkCellularTab.qml:37"
+      ],
+      "action_test": "not-exercised"
+    },
+    {
+      "tab": 47,
+      "section": "networkCellularProfiles",
+      "label": "Saved Configurations",
+      "status": "capability-unavailable",
+      "condition": "cellularAvailable",
+      "source": [
+        "Modules/Settings/NetworkCellularTab.qml:223"
+      ],
+      "action_test": "not-exercised"
+    }
+  ],
+  "persistence": {
+    "settings": {
+      "tested": 576,
+      "skipped": [
+        "availableIconThemes",
+        "systemDefaultIconTheme",
+        "availableCursorThemes",
+        "systemDefaultCursorTheme",
+        "overviewRows",
+        "overviewColumns",
+        "overviewScale"
+      ],
+      "failures": []
+    },
+    "session": {
+      "tested": 101,
+      "skipped": [],
+      "failures": []
+    }
+  }
+}

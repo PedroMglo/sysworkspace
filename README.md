@@ -94,6 +94,7 @@ as versões dos validadores e actions estão fixadas com hashes.
 
 [Arquitetura](docs/ARCHITECTURE.md) · [Sistema](docs/SYSTEM.md) ·
 [Gestão da estação](docs/WORKSTATION.md) ·
+[Definições e barra DMS](docs/DMS-SETTINGS.md) ·
 [Restauro](docs/RESTORE.md) · [Manutenção](docs/MAINTENANCE.md) ·
 [Validação](docs/VALIDATION.md) · [Segurança](docs/SECURITY.md) · [Hardware](docs/HARDWARE.md) ·
 [Privacidade](docs/PRIVACY-AND-SOURCES.md) · Atalhos: `Super+F1` na sessão.
