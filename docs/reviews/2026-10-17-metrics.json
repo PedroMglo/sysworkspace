@@ -474,5 +474,215 @@
       "diff_median_ms": 25.8,
       "diff_peak_rss_mib": 29.9
     }
+  },
+  "gpu_recovery_after_ec": {
+    "kernel": "7.2.11-200.fc44.x86_64",
+    "bios": "HN7306WV.316",
+    "driver": "615.78.08",
+    "pci": "0000:c4:00.0",
+    "pci_id": "10de:28a0",
+    "vram_mib": 8188,
+    "opengl": "4.6.0",
+    "vulkan": "1.4.351",
+    "ec_reset_reported_by_user": true,
+    "initial_runtime_status": "suspended",
+    "power_control": "auto",
+    "vulkan_test": {
+      "command": [
+        "/home/pmglo/.local/bin/nvidia-run",
+        "vkcube",
+        "--wsi",
+        "wayland",
+        "--c",
+        "120",
+        "--width",
+        "640",
+        "--height",
+        "480",
+        "--suppress_popups"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 4.819,
+      "frames_requested": 120,
+      "output": [
+        "Selected GPU 0: NVIDIA GeForce RTX 4060 Laptop GPU, type: DiscreteGpu"
+      ],
+      "existing_windows_preserved": true,
+      "test_window_closed": true
+    },
+    "ollama_cpu_cuda_comparison": {
+      "model": "qwen3:0.6b",
+      "method": "same boot, synthetic prompt, 64 output tokens, context 2048, seed 42; 1 cold + 3 warm per backend",
+      "before_models": 0,
+      "after_models": 0,
+      "results": [
+        {
+          "mode": "cpu",
+          "options": {
+            "num_gpu": 0,
+            "num_ctx": 2048,
+            "num_predict": 64,
+            "temperature": 0,
+            "seed": 42
+          },
+          "samples": [
+            {
+              "warm": false,
+              "wall_s": 1.507,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 612335297,
+              "tokens_per_second": 104.52,
+              "load_duration_ns": 757910779,
+              "size_vram": 0,
+              "size": 670829568
+            },
+            {
+              "warm": true,
+              "wall_s": 0.654,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 550096337,
+              "tokens_per_second": 116.34,
+              "load_duration_ns": 78142256,
+              "size_vram": 0,
+              "size": 670829568
+            },
+            {
+              "warm": true,
+              "wall_s": 0.6926,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 585700722,
+              "tokens_per_second": 109.27,
+              "load_duration_ns": 76296709,
+              "size_vram": 0,
+              "size": 670829568
+            },
+            {
+              "warm": true,
+              "wall_s": 0.6973,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 590147632,
+              "tokens_per_second": 108.45,
+              "load_duration_ns": 78759802,
+              "size_vram": 0,
+              "size": 670829568
+            }
+          ],
+          "warm_median_tokens_s": 109.27
+        },
+        {
+          "mode": "gpu",
+          "options": {
+            "num_gpu": -1,
+            "num_ctx": 2048,
+            "num_predict": 64,
+            "temperature": 0,
+            "seed": 42
+          },
+          "samples": [
+            {
+              "warm": false,
+              "wall_s": 35.2101,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 240647483,
+              "tokens_per_second": 265.95,
+              "load_duration_ns": 34911489097,
+              "size_vram": 693931136,
+              "size": 693931136
+            },
+            {
+              "warm": true,
+              "wall_s": 0.3434,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 213676338,
+              "tokens_per_second": 299.52,
+              "load_duration_ns": 112272947,
+              "size_vram": 693931136,
+              "size": 693931136
+            },
+            {
+              "warm": true,
+              "wall_s": 0.2876,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 210716424,
+              "tokens_per_second": 303.73,
+              "load_duration_ns": 60722668,
+              "size_vram": 693931136,
+              "size": 693931136
+            },
+            {
+              "warm": true,
+              "wall_s": 0.3037,
+              "done": true,
+              "eval_count": 64,
+              "eval_duration_ns": 212734557,
+              "tokens_per_second": 300.84,
+              "load_duration_ns": 72790703,
+              "size_vram": 693931136,
+              "size": 693931136
+            }
+          ],
+          "warm_median_tokens_s": 300.84
+        }
+      ]
+    },
+    "deepseek_test": {
+      "model": "deepseek-r1:8b",
+      "wall_s": 10.859,
+      "done": true,
+      "done_reason": "length",
+      "eval_count": 16,
+      "eval_duration_ns": 374628349,
+      "load_duration_ns": 5220160982,
+      "resident": {
+        "name": "deepseek-r1:8b",
+        "size": 5518303360,
+        "size_vram": 5518303360,
+        "context_length": 2048
+      },
+      "resident_models_after_expiry": 0
+    },
+    "panel_lifecycle": {
+      "prepare": {
+        "failed": false,
+        "loaded": true,
+        "size_vram": 833391744
+      },
+      "chat": {
+        "new_clients": 1,
+        "new_windows": 1
+      },
+      "confirmation_shown": true,
+      "unload": {
+        "failed": false,
+        "message": "Modelo retirado da RAM/GPU; continua descarregado em disco. 1 terminal de conversa fechado.",
+        "model_absent": true,
+        "test_chat_closed": true,
+        "test_window_closed": true,
+        "other_windows_preserved": true
+      }
+    },
+    "final_health": {
+      "doctor_returncode": 0,
+      "summary": {
+        "ok": 12,
+        "warn": 2,
+        "bad": 0,
+        "unknown": 0,
+        "info": 3
+      },
+      "runtime_status": "active",
+      "idle_measurement_valid": false,
+      "reason": "new DeepSeek request outside test at 21:23:32; model preserved"
+    },
+    "kernel_xid_or_bus_failure_lines": 0,
+    "game_test_completed": false,
+    "cause_confirmed": false
   }
 }

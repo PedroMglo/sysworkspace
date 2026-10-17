@@ -2,6 +2,10 @@
 
 ASUS ProArt PX13: AMD Radeon integrada + NVIDIA dedicada, painel 2880×1800.
 
+**Estado em 17/10/2026 após reset EC:** RTX 4060 novamente presente, driver
+ligado, OpenGL/Vulkan e CUDA verificados. O DeepSeek 8B voltou a executar as
+37 camadas na GPU. A sequência e as limitações estão no fim deste documento.
+
 | Elemento | Comportamento (`original`) |
 | --- | --- |
 | Painel do portátil (eDP-1) | 2880×1800@60, escala 2, à esquerda do AOC |
@@ -63,7 +67,7 @@ O utilizador pediu apenas o diagnóstico antes de realizar o teste de arranque
 comparativo. A compilação terminou, mas esse teste não foi executado e não
 constitui uma correção validada da ausência da GPU.
 
-### Continuação da revisão: disponibilidade para jogos e CUDA
+### Continuação da revisão antes do reset EC
 
 A RTX 4060 é hardware esperado nesta estação. A sua ausência é um problema
 aberto, mesmo com zero unidades systemd falhadas. A condição do grupo
@@ -101,14 +105,16 @@ O comando não escreve cache nem lê processos/conversas. Inclui kernel, BIOS,
 presença PCI, driver ligado e versões NVIDIA instalada/carregada. Os ficheiros
 ficam locais; rever antes de publicar qualquer evidência.
 
-Próximos testes, mudando uma variável de cada vez e guardando o resultado:
+Sequência preparada antes da recuperação, mudando uma variável de cada vez.
+O primeiro passo recuperou a deteção; os seguintes só se justificam se a falha
+regressar ou aparecer nova evidência:
 
 1. **Reset EC com o kernel atual.** Guardar o trabalho e desligar normalmente;
    remover periféricos/dock, manter o carregador nativo ligado. Seguir o
    [procedimento ASUS de reset EC/RTC](https://www.asus.com/support/faq/1050239/):
    botão de energia durante 40 segundos; nos modelos com sequência de 20 segundos,
    libertar após terminar a intermitência descrita pela ASUS. Arrancar e repetir
-   a recolha. Este procedimento físico ainda não foi executado nesta revisão.
+   a recolha. O utilizador confirmou posteriormente a execução; resultado abaixo.
 2. **Comparação de kernels, se continuar ausente.** No menu GRUB, escolher
    manualmente `7.2.9-201.fc44.x86_64` apenas para esse arranque, mantendo
    carregador/periféricos iguais. Confirmar o kernel no relatório. É um teste
@@ -132,5 +138,58 @@ cenário/resolução. CUDA exige também execução real de um modelo com camada
 GPU; a existência do módulo ou a ausência de falhas de serviços não basta.
 O comando `nvidia-run` já recusa lançar se o switcheroo-control não detetar NVIDIA.
 
-Não se alteraram opções GRUB, BIOS, modo de GPU ou políticas de energia nesta
-continuação. Não houve reboot, rescan ou reset PCI adicional.
+Antes desse teste físico não se alteraram opções GRUB, BIOS, modo de GPU ou
+políticas de energia, nem se executou reboot, rescan ou reset PCI adicional.
+
+### Resultado após o reset EC — 17/10/2026, arranque das 21:17
+
+Após o utilizador confirmar o procedimento, a recolha das 21:19 encontrou a RTX
+4060 em `0000:c4:00.0` (`10de:28a0`) e o áudio NVIDIA em `c4:00.1`. O kernel
+continua `7.2.11-200.fc44.x86_64`, a BIOS `HN7306WV.316` e o driver
+`615.78.08`, agora carregado e ligado. O carregador nativo aparece com
+`charge_mode=1`. Não houve reinstalação do driver, troca de kernel ou flash.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| PCI/driver | NVIDIA presente, driver `nvidia`, nós DRM disponíveis |
+| VRAM | 8 188 MiB reconhecidos por `nvidia-smi` |
+| OpenGL por `nvidia-run glxinfo -B` | renderização direta, NVIDIA RTX 4060, OpenGL 4.6 |
+| Vulkan por `nvidia-run vulkaninfo --summary` | NVIDIA selecionada, Vulkan 1.4.351 |
+| Desenho Vulkan real | `nvidia-run vkcube --wsi wayland --c 120 --width 640 --height 480 --suppress_popups`: 120 frames, saída 0; janela de teste fechada |
+| CUDA, Qwen 0.6B | 29/29 camadas na GPU e geração concluída |
+| CUDA, DeepSeek R1 8B | 37/37 camadas na GPU; 5 518 303 360 bytes de residência/VRAM (~5,14 GiB), contexto 2048 |
+| CDI | refresh terminado com sucesso, zero reinícios; observador ativo e dispositivos CDI disponíveis |
+| Kernel durante os ensaios | nenhum registo NVIDIA Xid ou «fallen off the bus» no journal legível deste arranque |
+
+O DeepSeek gerou 16 tokens num pedido sintético limitado (`done_reason=length`):
+valida execução, não qualidade de uma resposta nem desempenho sustentado.
+Não foram descarregados modelos; só se usaram os já instalados, com o motor
+inicialmente sem residentes. A expiração automática retirou os modelos de teste.
+
+Comparação controlada CPU/CUDA no **mesmo arranque**, com `qwen3:0.6b`, contexto
+2048, temperatura 0, seed 42, mesmo prompt sintético e 64 tokens de saída:
+uma execução fria e três quentes por backend. A mediana da geração passou de
+**109,27 tokens/s em CPU para 300,84 tokens/s em CUDA** (~2,75×). As amplitudes
+quentes foram 108,45–116,34 e 299,52–303,73 tokens/s. O primeiro carregamento
+CUDA levou 34,91 s, contra 0,76 s em CPU; esse custo está excluído da mediana
+quente. Não é um benchmark do DeepSeek, de jogos nem uma comparação histórica
+antes/depois do reboot. Métricas por pedido vêm da
+[API generate](https://docs.ollama.com/api/generate); residência da
+[API ps](https://docs.ollama.com/api/ps). Amostras sanitizadas no relatório da revisão.
+
+O painel IA também completou preparar, abrir uma conversa e libertar o Qwen de
+teste: pediu confirmação, fechou só o seu terminal e preservou as outras janelas.
+Não se alteraram retenções/configurações permanentes do Ollama.
+
+Na primeira recolha após o reset, a NVIDIA estava `suspended` com
+`power/control=auto`. Depois dos ensaios, um novo carregamento do DeepSeek
+às 21:23:32 (fora dos pedidos de teste) voltou a ocupar a GPU. Foi preservado;
+essa observação final não serve como medição de repouso sem modelos residentes.
+
+A recuperação após o reset é compatível com um estado de alimentação/inicialização
+que foi limpo, mas não identifica a causa original nem exclui uma falha intermitente.
+Já há evidência de funcionamento com o kernel e driver atuais; uma avaria permanente
+não é sustentada por estes testes. Falta um ensaio prolongado de jogo real e observar
+se a deteção se mantém nos próximos arranques/suspensões. Para um jogo Steam, a
+opção de lançamento existente é `nvidia-run %command%`; evitar monitores NVML
+permanentes quando se pretende que a dedicada suspenda em repouso.
