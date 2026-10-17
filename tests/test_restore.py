@@ -77,6 +77,26 @@ class RestoreTests(unittest.TestCase):
                 manage.apply(self.home, 'original', selected)
             self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_dms_restore_preserves_unmanaged_keys_and_rollback(self):
+        target = '.config/DankMaterialShell/settings.json'
+        path = self.home / target
+        path.parent.mkdir(parents=True)
+        original = {'screenPreferences': {'test-output': {'visible': False}},
+                    'futurePrivateState': {'account': 'local-only'}, 'barConfigs': []}
+        raw = json.dumps(original)
+        path.write_text(raw)
+        backup = manage.apply(self.home, 'original', [target])
+        result = json.loads(path.read_text())
+        self.assertTrue(result['barConfigs'])
+        self.assertEqual(result['screenPreferences'], original['screenPreferences'])
+        self.assertEqual(result['futurePrivateState'], original['futurePrivateState'])
+        entry = next(e for e in json.loads(manage.MANIFEST.read_text())['files'] if e['target'] == target)
+        self.assertNotIn('screenPreferences', entry['json_keys'])
+        self.assertNotIn('futurePrivateState', entry['json_keys'])
+        self.assertIsNone(manage.apply(self.home, 'original', [target]))
+        manage.rollback(self.home, backup)
+        self.assertEqual(path.read_text(), raw)
+
     def test_symlink_parent_is_never_followed(self):
         outside = Path(self.temp.name) / 'outside'
         outside.mkdir()

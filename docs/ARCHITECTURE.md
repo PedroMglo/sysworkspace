@@ -234,7 +234,8 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
     Não garantem menor consumo num ecrã parado: o modo constante pode produzir
     mais frames do que a gravação variável guiada por alterações. Nos jogos,
     30 fps de gravação também não reproduzem a fluidez de um ecrã de 240 Hz.
-  - Medido no eDP-1 a 60 fps, 15 s (APU em repouso: 6,7–6,9 W):
+  - Referência anterior aos ajustes de 30 fps/qualidade: medido no eDP-1 a
+    60 fps, 15 s (APU em repouso: 6,7–6,9 W). Não descreve o perfil atual:
 
     | Codificador | CPU | APU | Tamanho |
     | --- | --- | --- | --- |
