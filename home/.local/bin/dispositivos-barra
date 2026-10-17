@@ -1,7 +1,8 @@
 #!/usr/bin/python3 -sP
-"""Inventory external storage and USB peripherals; actions revalidate live devices."""
+"""Read external-storage identity and filesystem usage for the native DMS view."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,6 +16,47 @@ def volumes(node):
     yield node
     for child in node.get('children', []):
         yield from volumes(child)
+
+
+def usage(mounts):
+    for mount in mounts:
+        try:
+            stat = os.statvfs(mount)
+            total = stat.f_blocks * stat.f_frsize
+            used = (stat.f_blocks - stat.f_bfree) * stat.f_frsize
+            free = stat.f_bavail * stat.f_frsize
+            return {'total': total, 'used': used, 'free': free,
+                    'percent': 100 * used / (used + free) if used + free else 0}
+        except OSError:
+            continue
+    return None
+
+
+def usb_name(device, sysfs=Path('/sys/class/block'), usb_ids=Path('/usr/share/hwdata/usb.ids')):
+    """Resolve physical USB identity, including generic SCSI names such as Disk 2.0."""
+    node = (sysfs / Path(device).name).resolve()
+    for parent in (node, *node.parents):
+        if not (parent / 'idVendor').is_file():
+            continue
+        try:
+            vendor_id = (parent / 'idVendor').read_text().strip()
+            product_id = (parent / 'idProduct').read_text().strip()
+            vendor = ''
+            with usb_ids.open() as source:
+                active_vendor = False
+                for line in source:
+                    if line.startswith(vendor_id + '  '):
+                        vendor = line[6:].strip()
+                        active_vendor = True
+                    elif active_vendor and line.startswith('\t' + product_id + '  '):
+                        return vendor + ' ' + line[7:].strip()
+                    elif active_vendor and line and not line[0].isspace() and not line.startswith('#'):
+                        break
+            product = (parent / 'product').read_text().strip()
+            return ' '.join(filter(None, [vendor, product]))
+        except OSError:
+            return ''
+    return ''
 
 
 def storage(nodes):
@@ -34,81 +76,30 @@ def storage(nodes):
             label = part.get('label') or ''
             parts.append({'device': part['path'], 'name': label or Path(part['path']).name,
                           'size': part.get('size', 0), 'fs': fs, 'mounts': mounts,
+                          'usage': usage(mounts),
                           'encrypted': fs == 'crypto_LUKS',
                           'state': 'Montado' if mounts else ('Não montado' if fs else 'Sem sistema de ficheiros reconhecido')})
+        name = ' '.join(str(disk.get(k) or '').strip() for k in ('vendor', 'model')).strip()
+        if not name or name in ('USB Disk 2.0', 'Disk 2.0', 'Generic MassStorageClass'):
+            name = usb_name(disk['path']) or name
         result.append({'device': disk['path'],
-                       'name': ' '.join(str(disk.get(k) or '').strip() for k in ('vendor', 'model')).strip() or Path(disk['path']).name,
+                       'name': name or Path(disk['path']).name,
                        'size': disk.get('size', 0), 'empty': not disk.get('size'), 'volumes': parts})
-    return result
-
-
-def usb_devices(root=Path('/sys/bus/usb/devices')):
-    result = []
-    for device in sorted(root.iterdir()):
-        try:
-            if ':' in device.name or device.name.startswith('usb'):
-                continue
-            device_class = (device / 'bDeviceClass').read_text().strip()
-            if device_class == '09':
-                continue
-            interfaces = list(device.glob(device.name + ':*/bInterfaceClass'))
-            # Storage already has a richer card above.
-            if any(p.read_text().strip() == '08' for p in interfaces):
-                continue
-            def value(key):
-                p = device / key
-                return p.read_text().strip() if p.exists() else ''
-            vendor, product = value('manufacturer'), value('product')
-            name = product or vendor or 'Dispositivo USB'
-            if vendor and vendor.casefold() not in name.casefold():
-                name = vendor + ' ' + name
-            result.append({'name': name, 'port': device.name,
-                           'id': value('idVendor') + ':' + value('idProduct')})
-        except OSError:
-            continue  # Hot-unplug while reading sysfs.
     return result
 
 
 def inventory():
     data = json.loads(run(['lsblk', '--json', '--tree', '--bytes', '--output',
                           'PATH,TYPE,TRAN,RM,HOTPLUG,SIZE,FSTYPE,LABEL,MOUNTPOINTS,VENDOR,MODEL']).stdout)
-    return {'storage': storage(data['blockdevices']), 'usb': usb_devices()}
-
-
-def act(action, device):
-    disks = inventory()['storage']
-    disk = next((d for d in disks if d['device'] == device), None)
-    part = next((p for d in disks for p in d['volumes'] if p['device'] == device), None)
-    if action == 'remove' and disk and not disk['empty']:
-        # Unmount every filesystem first; never power off after an unmount error.
-        for volume in reversed(disk['volumes']):
-            if volume['mounts']:
-                run(['udisksctl', 'unmount', '--block-device', volume['device']])
-        run(['udisksctl', 'power-off', '--block-device', device])
-    elif action == 'open' and part and part['mounts']:
-        subprocess.Popen(['dolphin', part['mounts'][0]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    elif action == 'mount' and part and part['fs'] and not part['encrypted'] and not part['mounts']:
-        run(['udisksctl', 'mount', '--block-device', device])
-    elif action == 'unmount' and part and part['mounts']:
-        run(['udisksctl', 'unmount', '--block-device', device])
-    elif action == 'unlock' and part and part['encrypted']:
-        # Let udiskie ask for the passphrase in its native dialog.
-        run(['udiskie-mount', device])
-    else:
-        raise ValueError('Dispositivo indisponível ou ação inválida; atualiza a lista.')
+    return {'storage': storage(data['blockdevices'])}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', nargs='?', default='list', choices=['list', 'open', 'mount', 'unmount', 'remove', 'unlock'])
-    parser.add_argument('device', nargs='?')
-    args = parser.parse_args()
+    parser.add_argument('action', nargs='?', default='list', choices=['list'])
+    parser.parse_args()
     try:
-        if args.action == 'list':
-            print(json.dumps(inventory(), ensure_ascii=False))
-        else:
-            act(args.action, args.device)
-            print(json.dumps({'ok': True}))
+        print(json.dumps(inventory(), ensure_ascii=False))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
         print(json.dumps({'error': detail}, ensure_ascii=False))

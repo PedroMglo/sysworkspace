@@ -16,8 +16,5 @@
   },
   "relogioVisivel": {
     "enabled": true
-  },
-  "keepassTray": {
-    "enabled": true
   }
 }

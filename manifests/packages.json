@@ -197,8 +197,7 @@
         "yubikey-manager",
         "ykpers",
         "libsecret",
-        "seahorse",
-        "python3-pynacl"
+        "seahorse"
       ]
     },
     "shell": {
@@ -1238,11 +1237,6 @@
     {
       "name": "keepassxc",
       "evra": "0:2.7.12-1.fc44.x86_64",
-      "group": "seguranca"
-    },
-    {
-      "name": "python3-pynacl",
-      "evra": "0:1.6.2-1.fc44.x86_64",
       "group": "seguranca"
     },
     {

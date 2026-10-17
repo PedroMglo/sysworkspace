@@ -1,14 +1,19 @@
 {
   "id": "udiskieMenu",
   "name": "Discos e periféricos",
-  "description": "Discos USB por modelo, capacidade, partições e montagem; periféricos USB ligados.",
-  "version": "2.0.0",
+  "description": "Vista nativa de discos DMS com identidade USB corrigida, espaço usado e livre; menu udiskie no botão direito.",
+  "version": "2.1.0",
   "author": "Local Hyprland setup",
   "type": "widget",
-  "capabilities": ["dankbar-widget"],
+  "capabilities": [
+    "dankbar-widget"
+  ],
   "component": "./UdiskieMenuWidget.qml",
   "icon": "usb",
   "requires_dms": ">=1.6.0",
-  "requires": ["dms", "udiskie"],
+  "requires": [
+    "dms",
+    "udiskie"
+  ],
   "permissions": []
 }

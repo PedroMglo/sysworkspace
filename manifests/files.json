@@ -397,8 +397,7 @@
         "gravacao",
         "projetos",
         "atalhosLegiveis",
-        "relogioVisivel",
-        "keepassTray"
+        "relogioVisivel"
       ]
     },
     {
@@ -951,24 +950,6 @@
       "target": ".local/bin/dispositivos-barra",
       "source": "home/.local/bin/dispositivos-barra",
       "mode": "0o755",
-      "capture": true
-    },
-    {
-      "target": ".local/bin/keepassxc-barra",
-      "source": "home/.local/bin/keepassxc-barra",
-      "mode": "0o755",
-      "capture": true
-    },
-    {
-      "target": ".config/DankMaterialShell/plugins/KeePassTray/plugin.json",
-      "source": "home/.config/DankMaterialShell/plugins/KeePassTray/plugin.json",
-      "mode": "0o644",
-      "capture": true
-    },
-    {
-      "target": ".config/DankMaterialShell/plugins/KeePassTray/KeePassTray.qml",
-      "source": "home/.config/DankMaterialShell/plugins/KeePassTray/KeePassTray.qml",
-      "mode": "0o644",
       "capture": true
     }
   ],

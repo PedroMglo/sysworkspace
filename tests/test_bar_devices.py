@@ -1,9 +1,9 @@
-"""External-drive inventory and removal safety, without touching real devices."""
+"""External-drive identity and usage, without touching real devices."""
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
-import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -39,34 +39,35 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual([d['device'] for d in disks], ['/dev/sdb'])
         self.assertTrue(disks[0]['empty'])
 
-    def test_no_poweroff_after_busy_unmount(self):
-        disks = [{'device': '/dev/sda', 'empty': False, 'volumes': [
-            {'device': '/dev/sda1', 'mounts': ['/mnt/files']}]}]
-        with patch.object(self.mod, 'inventory', return_value={'storage': disks}), \
-                patch.object(self.mod, 'run', side_effect=subprocess.CalledProcessError(1, 'unmount')) as run:
-            with self.assertRaises(subprocess.CalledProcessError):
-                self.mod.act('remove', '/dev/sda')
-            self.assertEqual(run.call_count, 1)
-            self.assertEqual(run.call_args.args[0][1], 'unmount')
+    def test_free_space_uses_available_blocks_and_excludes_reserved_space(self):
+        stat = SimpleNamespace(f_blocks=1000, f_bfree=400, f_bavail=350, f_frsize=4096)
+        with patch.object(self.mod.os, 'statvfs', return_value=stat):
+            value = self.mod.usage(['/mnt/example'])
+        self.assertEqual(value['used'], 600 * 4096)
+        self.assertEqual(value['free'], 350 * 4096)
+        self.assertEqual(value['total'], 1000 * 4096)
+        self.assertAlmostEqual(value['percent'], 100 * 600 / 950)
 
-    def test_internal_or_unplugged_device_cannot_be_operated(self):
-        with patch.object(self.mod, 'inventory', return_value={'storage': []}), patch.object(self.mod, 'run') as run:
-            with self.assertRaises(ValueError):
-                self.mod.act('remove', '/dev/nvme0n1')
-            run.assert_not_called()
+    def test_unmounted_or_inaccessible_volume_has_unknown_usage(self):
+        self.assertIsNone(self.mod.usage([]))
+        with patch.object(self.mod.os, 'statvfs', side_effect=OSError):
+            self.assertIsNone(self.mod.usage(['/removed']))
 
-    def test_usb_hubs_and_storage_not_duplicated_as_peripherals(self):
+    def test_generic_disk_identity_comes_from_physical_usb_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name, cls in [('1-1', '09'), ('1-2', '00'), ('1-3', '00')]:
-                device = root / name
-                device.mkdir()
-                (device / 'bDeviceClass').write_text(cls)
-                (device / 'product').write_text('Device')
-            interface = root / '1-2/1-2:1.0'
-            interface.mkdir()
-            (interface / 'bInterfaceClass').write_text('08')
-            self.assertEqual([d['port'] for d in self.mod.usb_devices(root)], ['1-3'])
+            usb = root / 'usb'
+            usb.mkdir()
+            (usb / 'idVendor').write_text('1234')
+            (usb / 'idProduct').write_text('5678')
+            block = usb / 'block'
+            block.mkdir()
+            sysfs = root / 'sysfs'
+            sysfs.mkdir()
+            (sysfs / 'sda').symlink_to(block)
+            ids = root / 'usb.ids'
+            ids.write_text('1234  Example vendor\n\t5678  USB pen\n9999  Next vendor\n')
+            self.assertEqual(self.mod.usb_name('/dev/sda', sysfs, ids), 'Example vendor USB pen')
 
 
 if __name__ == '__main__':
