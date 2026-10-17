@@ -237,9 +237,8 @@ Item {
                     onClicked: m => {
                         const a = strip.controller.addr(mini.modelData);
                         if (m.button === Qt.MiddleButton) { strip.controller.closeWindow(a); return; }
-                        const ws = strip.view.onNew ? strip.view.activeId : strip.view.spaces[strip.view.selIndex].id;
-                        strip.controller.moveWindow(a, ws);
-                        strip.controller.enterWindow(a);
+                        const ws = strip.view.onNew ? strip.view.activeId : (strip.view.spaces[strip.view.selIndex]?.id || strip.view.activeId);
+                        strip.controller.restoreWindow(a, ws, () => strip.controller.enterWindow(a));
                     }
                 }
                 ToolTipLabel { target: miniArea; theme: strip.theme; text: mini.modelData.title || "" }

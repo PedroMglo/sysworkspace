@@ -21,6 +21,7 @@ ShellRoot {
     property real borderSize: 2
     // Perfil Autonomia (comando "perfil"): pré-visualizações sem captura ao vivo.
     property bool poupanca: false
+    Component.onCompleted: root.lua("minimized.set_overview(false)")
 
     FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/hypr/perfil"
@@ -120,7 +121,12 @@ ShellRoot {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded") decoProc.running = true;
+            if (event.name === "configreloaded") {
+                decoProc.running = true;
+                root.lua(`minimized.set_overview(${root.opened})`);
+            }
+            if (event.name === "activespecial" || event.name === "activespecialv2" || event.name === "focusedmonv2")
+                Hyprland.refreshMonitors();
             switch (event.name) {
             case "openwindow": case "closewindow": case "movewindowv2": case "changefloatingmode":
             case "fullscreen": case "workspacev2": case "moveworkspacev2": case "pin":
@@ -132,6 +138,7 @@ ShellRoot {
 
     function open() {
         if (opened) return;
+        lua("minimized.set_overview(true)");
         Hyprland.refreshMonitors();
         Hyprland.refreshWorkspaces();
         Hyprland.refreshToplevels();
@@ -157,6 +164,7 @@ ShellRoot {
     }
     function close() {
         if (!opened) return;
+        lua("minimized.set_overview(false)");
         opened = false;
         lastAction = "close";
         if (!armed || reducedMotion) { anim.stop(); progress = 0; settle(); return; }
@@ -188,8 +196,20 @@ ShellRoot {
     function focusWindow(a) { dispatch(`hl.dsp.focus({ window = ${q("address:" + a)} })`); }
     function closeWindow(a) { dispatch(`hl.dsp.window.close({ window = ${q("address:" + a)} })`); refreshDebounce.restart(); }
     function moveWindow(a, ws) {
+        if (ws === "special:minimized") {
+            lua(`minimized.send(${q(a)})`, () => refreshDebounce.restart());
+            return;
+        }
         dispatch(`hl.dsp.window.move({ workspace = ${wsArg(ws)}, follow = false, window = ${q("address:" + a)} })`);
         refreshDebounce.restart();
+    }
+    function restoreWindow(a, ws, done) {
+        const target = Number(ws);
+        if (!(target > 0)) return;
+        lua(`minimized.restore(${q(a)}, ${target})`, () => {
+            refreshDebounce.restart();
+            if (done) done();
+        });
     }
     function toggleFloat(a) {
         dispatch(`hl.dsp.window.float({ action = "toggle", window = ${q("address:" + a)} })`);
@@ -240,7 +260,8 @@ ShellRoot {
         const a = addr(t);
         if (t.workspace && t.workspace.name === "special:minimized") {
             const mon = Hyprland.focusedMonitor;
-            if (mon && mon.activeWorkspace) moveWindow(a, mon.activeWorkspace.id);
+            if (mon && mon.activeWorkspace) restoreWindow(a, mon.activeWorkspace.id, () => enterWindow(a));
+            return;
         }
         enterWindow(a);
     }
@@ -306,7 +327,6 @@ ShellRoot {
             controller: root
         }
     }
-
     // ── Alt+Tab ──────────────────────────────────────────────────────────────────
     QtObject {
         id: switcherState
@@ -315,6 +335,7 @@ ShellRoot {
         property var items: []
         property int index: 0
         property string monitor: ""
+        property bool inMinimized: false
         property bool selectionVisible: false
     }
     readonly property var switcher: switcherState
@@ -327,20 +348,22 @@ ShellRoot {
         onTriggered: if (!switcherState.open) { switcherState.items = []; switcherState.index = 0; }
     }
 
-    function switchItems() {
+    function switchItems(inMinimized) {
         const hist = t => {
             const o = t.lastIpcObject;
             return o && o.focusHistoryID !== undefined ? o.focusHistoryID : 999;
         };
         return Hyprland.toplevels.values
-            .filter(t => t.workspace && (t.workspace.id > 0 || t.workspace.name === "special:minimized"))
+            .filter(t => t.workspace && (inMinimized ? t.workspace.name === "special:minimized"
+                                                      : (t.workspace.id > 0 || t.workspace.name === "special:minimized")))
             .sort((a, b) => hist(a) - hist(b));
     }
     function switchStep(dir) {
         const s = switcherState;
         if (!s.open) {
             if (opened) close();
-            const items = switchItems();
+            s.inMinimized = Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name === "special:minimized";
+            const items = switchItems(s.inMinimized);
             if (items.length === 0) return;
             s.items = items;
             s.monitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
@@ -366,7 +389,13 @@ ShellRoot {
         const a = addr(t);
         if (t.workspace && t.workspace.name === "special:minimized") {
             const mon = Hyprland.focusedMonitor;
-            if (mon && mon.activeWorkspace) moveWindow(a, mon.activeWorkspace.id);
+            if (s.inMinimized && mon?.lastIpcObject?.specialWorkspace?.name === "special:minimized") {
+                focusWindow(a);
+                dispatch("hl.dsp.window.bring_to_top()");
+                return;
+            }
+            if (mon && mon.activeWorkspace) restoreWindow(a, mon.activeWorkspace.id);
+            return;
         }
         focusWindow(a);
         dispatch("hl.dsp.window.bring_to_top()");
@@ -414,7 +443,7 @@ ShellRoot {
         function switchCancel(): void { root.switchReset(); }
         function switchState(): string {
             const s = switcherState;
-            return JSON.stringify({ open: s.open, shown: s.shown, index: s.index, monitor: s.monitor,
+            return JSON.stringify({ open: s.open, shown: s.shown, index: s.index, monitor: s.monitor, inMinimized: s.inMinimized,
                                     selectionVisible: s.shown ? s.selectionVisible : null,
                                     items: s.items.map(t => (t.lastIpcObject && t.lastIpcObject.class) + ":" + root.addr(t)) });
         }

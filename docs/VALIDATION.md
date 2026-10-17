@@ -1,5 +1,55 @@
 # Validação
 
+## Verificação local de 17/10/2026: área de minimizadas
+
+- Super isolado removido a pedido; Super+Tab mantém a vista de workspaces.
+- Dez testes de lógica Lua simulam envio, recuperação, destino no monitor
+  atual, recuperação de todas, janelas inexistentes/fixadas e clique fora.
+  Os oito testes da cábula passaram; 134 binds, sem problemas de documentação.
+- Na sessão, teclas virtuais verificaram Super+H fora/dentro da área,
+  Super+Shift+H, Esc, recuperação da última janela e de todas as janelas.
+  Super isolado não abriu a vista geral.
+- Clique fora das janelas saiu sem recuperar nenhuma. O plugin consome a
+  pressão e a libertação desse clique para não ativar uma janela por baixo.
+  A lógica preserva cliques nas janelas e respetivas barras de título.
+- Alt+Tab dentro da área manteve as janelas minimizadas e limitou a lista a
+  essa área. Esc da vista geral continuou a fechar essa vista, mesmo quando
+  a área de minimizadas estava aberta por baixo.
+- O utilizador confirmou no teclado/rato físico que entrar, sair e recuperar
+  pelos novos controlos funcionam bem. Confirmou também que clicar numa janela
+  minimizada no dock a recupera para o workspace atual. As janelas usadas para a verificação
+  foram temporárias; as janelas anteriores e o workspace com foco foram repostos.
+- A área não tem botões nem painel acrescentados; o rato usa o dock existente
+  e o clique fora das janelas. O comportamento está em `conf/minimized.lua`
+  e no plugin local `hypr-desktop` 1.2, compilado e carregado na sessão.
+
+## Verificação local de 17/10/2026: cábula e barra
+
+- `check.py`, `ruff check home/.local/bin/atalhos` e os oito testes de
+  `test_atalhos.py` passaram. O verificador de atalhos identificou 134 binds,
+  sem problemas. O plano limitado aos ficheiros desta alteração terminou sem drift.
+- Inspeção visual da cábula confirmou duas colunas e descrições completas,
+  com altura adaptável e sem reticências. O mesmo conteúdo gera o Markdown.
+- O bind inicial de Super isolado com `hl.dsp.global` não abria a vista:
+  o dispatcher propagava só a libertação e o `GlobalShortcut` do spatial
+  escutava `onPressed`. Corrigido para chamar `overview.toggle` por IPC.
+  Teclado virtual temporário confirmou Super esquerdo/direito a abrir e fechar
+  apenas na libertação, Super+F1 a abrir a cábula sem abrir a vista, e Super+Tab
+  a abrir a vista. O utilizador confirmou também no teclado físico: abre e fecha.
+  O dispositivo virtual foi removido no fim da verificação.
+  Referência: [dispatcher global do Hyprland 0.56.2](https://github.com/hyprwm/Hyprland/blob/v0.56.2/src/config/shared/actions/ConfigActions.cpp#L1620).
+- Uma notificação de teste aumentou o indicador de pendentes e manteve a
+  atividade `home` com o relógio. O aviso de teste foi removido; as notificações
+  anteriores foram preservadas.
+- Abriram e fecharam corretamente os painéis `home` (calendário e informação),
+  `notificationcenter`, `weather`, `controlcenter`, `launcher` e `wallpaper`.
+  Não havia fonte MPRIS ativa: o painel `media` devolveu corretamente
+  `DANK_ISLAND_ACTIVITY_UNAVAILABLE`, e os comandos de reprodução não foram
+  exercitados. A abertura dos painéis não valida serviços externos ou todas
+  as ações de aplicações ligadas.
+
+## Verificações automáticas
+
 Automático (`check.py` + `unittest`, também no CI):
 
 - JSON/TOML/Python válidos; nenhum `/home/pmglo` em `home/`, `profiles/`, `system/`.

@@ -1,0 +1,12 @@
+{
+  "id": "relogioVisivel",
+  "name": "Relógio sempre visível",
+  "description": "Mantém as notificações no indicador de pendentes, sem substituir o relógio.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "daemon",
+  "component": "./RelogioVisivel.qml",
+  "icon": "schedule",
+  "requires_dms": ">=1.6.0",
+  "permissions": []
+}

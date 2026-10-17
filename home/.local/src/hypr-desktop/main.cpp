@@ -30,6 +30,7 @@
 #undef private
 #include <format>
 #include <vector>
+#include <linux/input-event-codes.h>
 
 static HANDLE                PHANDLE   = nullptr;
 static constexpr const char* MINIMIZED = "special:minimized";
@@ -39,6 +40,7 @@ struct SWatched {
     CHyprSignalListener listener;
 };
 static std::vector<SWatched> g_watched;
+static bool g_outsideClick = false;
 
 // ---------------------------------------------------------------- minimizar
 
@@ -46,9 +48,8 @@ static bool isMinimized(PHLWINDOW w) {
     return w->m_workspace && w->m_workspace->m_name == MINIMIZED;
 }
 
-static void moveTo(PHLWINDOW w, const std::string& workspace) {
-    HyprlandAPI::invokeHyprctlCommand(
-        "dispatch", std::format(R"(hl.dsp.window.move({{ workspace = "{}", follow = false, window = "address:0x{:x}" }}))", workspace, rc<uintptr_t>(w.get())));
+static void minimizedAction(PHLWINDOW w, const char* action) {
+    HyprlandAPI::invokeHyprctlCommand("eval", std::format(R"(minimized.{}("0x{:x}"))", action, rc<uintptr_t>(w.get())));
 }
 
 static void onStateChanged(PHLWINDOWREF ref) {
@@ -72,14 +73,7 @@ static void onStateChanged(PHLWINDOWREF ref) {
         const auto W = ref.lock();
         if (!W || !W->m_isMapped)
             return;
-        if (!isMinimized(W)) {
-            moveTo(W, MINIMIZED);
-            return;
-        }
-        // Já está na vista dos minimizados: esconder a vista (como SUPER + H lá dentro).
-        const auto MON = W->m_monitor.lock();
-        if (MON && MON == Desktop::focusState()->monitor() && MON->m_activeSpecialWorkspace == W->m_workspace)
-            HyprlandAPI::invokeHyprctlCommand("dispatch", R"(hl.dsp.workspace.toggle_special("minimized"))");
+        minimizedAction(W, "send");
     });
 }
 
@@ -89,7 +83,7 @@ static void onUrgent(PHLWINDOW w) {
     const auto MON = Desktop::focusState()->monitor();
     if (!MON || !MON->m_activeWorkspace)
         return;
-    moveTo(w, std::to_string(MON->m_activeWorkspace->m_id));
+    minimizedAction(w, "restore");
 }
 
 // ---------------------------------------------------------------- barras (csd)
@@ -162,12 +156,41 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     static auto P1 = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { watch(w); });
     static auto P2 = Event::bus()->m_events.window.urgent.listen([](PHLWINDOW w) { onUrgent(w); });
+    // Consumir o clique de saída: não o reenviar à janela que estava por baixo,
+    // pois a ativação dessa janela pode recuperá-la imediatamente da área.
+    static auto P3 = Event::bus()->m_events.input.mouse.button.listen([](const IPointer::SButtonEvent& e, Event::SCallbackInfo& info) {
+        if (e.button != BTN_LEFT)
+            return;
+        if (e.state == WL_POINTER_BUTTON_STATE_RELEASED) {
+            if (g_outsideClick) info.cancelled = true;
+            g_outsideClick = false;
+            return;
+        }
+        const auto MON = Desktop::focusState()->monitor();
+        if (!MON || !MON->m_activeSpecialWorkspace || MON->m_activeSpecialWorkspace->m_name != MINIMIZED)
+            return;
+        const auto result = HyprlandAPI::invokeHyprctlCommand("repl", "return minimized.hide_outside()");
+        if (result.starts_with("true")) {
+            g_outsideClick = true;
+            info.cancelled = true;
+        }
+    });
+    // Num workspace vazio, sair da área podia deixar a janela escondida com
+    // foco. O pedido de ativação do dock era então descartado como redundante.
+    static auto P4 = Event::bus()->m_events.workspace.specialActive.listen([](PHLWORKSPACE, PHLMONITOR) {
+        g_pEventLoopManager->doLater([] {
+            const auto W = Desktop::focusState()->window();
+            const auto MON = Desktop::focusState()->monitor();
+            if (W && isMinimized(W) && MON && MON->m_activeSpecialWorkspace != W->m_workspace)
+                Desktop::focusState()->resetWindowFocus();
+        });
+    });
 
     for (const auto& w : Desktop::windowState()->windows())
         if (w->m_isMapped)
             watch(w);
 
-    return {"hypr-desktop", "Minimizar pelo botão das apps e tag csd para o hyprbars", "pmglo", "1.1"};
+    return {"hypr-desktop", "Minimizar pelo botão das apps e tag csd para o hyprbars", "pmglo", "1.2"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
