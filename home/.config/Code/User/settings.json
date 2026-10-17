@@ -1,0 +1,17 @@
+{
+  "workbench.activityBar.location": "top",
+  "workbench.sideBar.location": "right",
+  "workbench.iconTheme": "material-icon-theme",
+  "explorer.confirmDelete": false,
+  "python.analysis.typeCheckingMode": "strict",
+  "vscode-office.mermaidTheme": "Dark",
+  "xlsxViewer.md.stickyToolbar": true,
+  "xlsxViewer.md.wordWrap": true,
+  "xlsxViewer.md.syncScroll": true,
+  "xlsxViewer.md.previewPosition": "right",
+  "xlsxViewer.md.moveMdButtonsToEnd": false,
+  "xlsxViewer.showPopups": true,
+  "xlsxViewer.md.showOutline": false,
+  "xlsxViewer.md.showLineNumbers": true,
+  "explorer.compactFolders": false
+}

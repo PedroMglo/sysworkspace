@@ -38,7 +38,8 @@ SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
 SYSTEM_TX = Path("/var/lib/fedora-hyprland/last.json")
 PROTON_STATUS = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "protonvpn-app-session/status.json"
-REPO = Path(os.environ.get("FEDORA_HYPRLAND_REPO", HOME / "fedora-hyprland"))
+REPO = Path(os.environ.get("SYSWORKSPACE_REPO") or os.environ.get("FEDORA_HYPRLAND_REPO")
+            or (HOME / "sysworkspace" if (HOME / "sysworkspace").is_dir() else HOME / "fedora-hyprland"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "desktop-doctor"
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "desktop-doctor"
 SCHEMA = 1

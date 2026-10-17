@@ -1,0 +1,3975 @@
+{
+  "schema": 1,
+  "user": [
+    {
+      "unit": "ai-local-ollama-unix-bridge.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "ai-local-telemetry-authority.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "app-Hyprland-brave\\x2dbrowser\\x2dstable-5c54088b.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-Hyprland-code-03198cf2.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-Hyprland-wezterm-3b9b850d.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-Hyprland-wezterm-b6f2171e.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-code-13752.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-geoclue\\x2ddemo\\x2dagent@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-gnome\\x2dkeyring\\x2dpkcs11@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-gnome\\x2dkeyring\\x2dsecrets@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-gnome\\x2dkeyring\\x2dssh@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-graphical.slice",
+      "state": "static"
+    },
+    {
+      "unit": "app-imsettings\\x2dstart@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-liveinst\\x2dsetup@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-nvidia\\x2dsettings\\x2duser@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-org.chromium.Chromium-10574.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "app-org.freedesktop.problems.applet@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-org.gnome.SettingsDaemon.DiskUtilityNotify@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-org.keepassxc.KeePassXC@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-proton.vpn.app.gtk@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-sealertauto@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-solaar@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-vboxclient@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app-vmware\\x2duser@autostart.service",
+      "state": "generated"
+    },
+    {
+      "unit": "app.slice",
+      "state": "static"
+    },
+    {
+      "unit": "at-spi-dbus-bus.service",
+      "state": "static"
+    },
+    {
+      "unit": "background-graphical.slice",
+      "state": "static"
+    },
+    {
+      "unit": "background.slice",
+      "state": "static"
+    },
+    {
+      "unit": "basic.target",
+      "state": "static"
+    },
+    {
+      "unit": "beszel-agent-when-docked.service",
+      "state": "static"
+    },
+    {
+      "unit": "beszel-agent-when-docked.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "bluetooth.target",
+      "state": "static"
+    },
+    {
+      "unit": "capsule@.target",
+      "state": "static"
+    },
+    {
+      "unit": "cgroupify@.service",
+      "state": "static"
+    },
+    {
+      "unit": "cloud-upload-mosaic.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "colord-session.service",
+      "state": "static"
+    },
+    {
+      "unit": "dbus-:1.2-org.freedesktop.secrets@0.service",
+      "state": "transient"
+    },
+    {
+      "unit": "dbus-:1.29-org.a11y.atspi.Registry@0.service",
+      "state": "transient"
+    },
+    {
+      "unit": "dbus-broker.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "dbus-daemon.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "dbus-org.bluez.obex.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.import1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.machine1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "dconf.service",
+      "state": "static"
+    },
+    {
+      "unit": "default.target",
+      "state": "static"
+    },
+    {
+      "unit": "dirmngr.service",
+      "state": "static"
+    },
+    {
+      "unit": "dirmngr.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "dms.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "dsearch.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "evolution-addressbook-factory.service",
+      "state": "static"
+    },
+    {
+      "unit": "evolution-alarm-notify.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "evolution-calendar-factory.service",
+      "state": "static"
+    },
+    {
+      "unit": "evolution-source-registry.service",
+      "state": "static"
+    },
+    {
+      "unit": "evolution-user-prompter.service",
+      "state": "static"
+    },
+    {
+      "unit": "exit.target",
+      "state": "static"
+    },
+    {
+      "unit": "filter-chain.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "flatpak-oci-authenticator.service",
+      "state": "static"
+    },
+    {
+      "unit": "flatpak-portal.service",
+      "state": "static"
+    },
+    {
+      "unit": "flatpak-session-helper.service",
+      "state": "static"
+    },
+    {
+      "unit": "fumon.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "gamemoded.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gcr-ssh-agent.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gcr-ssh-agent.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "glib-pacrunner.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-initial-setup-copy-worker.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-initial-setup-first-login.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-initial-setup.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-keyring-daemon.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-keyring-daemon.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-remote-desktop-handover.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-remote-desktop-headless.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-remote-desktop.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-session-basic-services.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-initialized.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-manager.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-manager@.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-restart-dbus.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-services.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-shutdown.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-signal-init.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-x11-services-ready.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session-x11-services.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-session@.target",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-software.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-user-share-webdav.service",
+      "state": "static"
+    },
+    {
+      "unit": "gpg-agent-browser.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "gpg-agent-extra.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "gpg-agent-ssh.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "gpg-agent.service",
+      "state": "static"
+    },
+    {
+      "unit": "gpg-agent.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "graphical-session-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "graphical-session.target",
+      "state": "static"
+    },
+    {
+      "unit": "grub-boot-success.service",
+      "state": "static"
+    },
+    {
+      "unit": "grub-boot-success.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "gssuserproxy.service",
+      "state": "static"
+    },
+    {
+      "unit": "gssuserproxy.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "gvfs-afc-volume-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-daemon.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-goa-volume-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-gphoto2-volume-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-metadata.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-mtp-volume-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "gvfs-udisks2-volume-monitor.service",
+      "state": "static"
+    },
+    {
+      "unit": "hyprpolkitagent.service",
+      "state": "masked"
+    },
+    {
+      "unit": "keepassxc-tray.service",
+      "state": "transient"
+    },
+    {
+      "unit": "keyboxd.service",
+      "state": "static"
+    },
+    {
+      "unit": "keyboxd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "kio-fuse.service",
+      "state": "static"
+    },
+    {
+      "unit": "libvirt-dbus.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "locale1-x11-sync.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "localsearch-3.service",
+      "state": "static"
+    },
+    {
+      "unit": "localsearch-control-3.service",
+      "state": "static"
+    },
+    {
+      "unit": "localsearch-writeback-3.service",
+      "state": "static"
+    },
+    {
+      "unit": "machine.slice",
+      "state": "static"
+    },
+    {
+      "unit": "machines.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "mpris-proxy.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nwg-panel.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "obex.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "onedrive.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "openlogi-agent.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "orca.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "org.freedesktop.IBus.session.GNOME.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "org.freedesktop.IBus.session.generic.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.A11ySettings.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.A11ySettings.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Color.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Color.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Datetime.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Datetime.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Housekeeping.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Housekeeping.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Keyboard.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Keyboard.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.MediaKeys.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.MediaKeys.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Power.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Power.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.PrintNotifications.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.PrintNotifications.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Rfkill.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Rfkill.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.ScreensaverProxy.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.ScreensaverProxy.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sharing.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sharing.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Smartcard.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Smartcard.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sound.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sound.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.UsbProtection.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.UsbProtection.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Wwan.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Wwan.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.XSettings.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.XSettings.target",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.Shell-disable-extensions.service",
+      "state": "static"
+    },
+    {
+      "unit": "org.gnome.Shell@.service",
+      "state": "static"
+    },
+    {
+      "unit": "p11-kit-server.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "p11-kit-server.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "paths.target",
+      "state": "static"
+    },
+    {
+      "unit": "perfil-sessao.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "pipewire-pulse.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "pipewire-pulse.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "pipewire-session-manager.service",
+      "state": "alias"
+    },
+    {
+      "unit": "pipewire.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "pipewire.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "plasma-dolphin.service",
+      "state": "static"
+    },
+    {
+      "unit": "plasma-xdg-desktop-portal-kde.service",
+      "state": "static"
+    },
+    {
+      "unit": "podman-auto-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-auto-update.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-clean-transient.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-kube@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-restart.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-user-wait-network-online.service",
+      "state": "static"
+    },
+    {
+      "unit": "podman.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "printer.target",
+      "state": "static"
+    },
+    {
+      "unit": "protonvpn-app.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "rede-vigiar.service",
+      "state": "static"
+    },
+    {
+      "unit": "rede-vigiar.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "rygel.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "session-graphical.slice",
+      "state": "static"
+    },
+    {
+      "unit": "session.slice",
+      "state": "static"
+    },
+    {
+      "unit": "shutdown.target",
+      "state": "static"
+    },
+    {
+      "unit": "smartcard.target",
+      "state": "static"
+    },
+    {
+      "unit": "sockets.target",
+      "state": "static"
+    },
+    {
+      "unit": "sound.target",
+      "state": "static"
+    },
+    {
+      "unit": "spatial-overview.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "speech-dispatcher.service",
+      "state": "static"
+    },
+    {
+      "unit": "speech-dispatcher.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "spice-vdagent.service",
+      "state": "static"
+    },
+    {
+      "unit": "ssh-agent.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "ssh-agent.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "swaync.service",
+      "state": "masked"
+    },
+    {
+      "unit": "syncthing.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-ask-password.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-exit.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-importd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-importd.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-machined.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-machined.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-nspawn@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-vmspawn@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "timers.target",
+      "state": "static"
+    },
+    {
+      "unit": "tinysparql-xdg-portal-3.service",
+      "state": "static"
+    },
+    {
+      "unit": "tumblerd.service",
+      "state": "static"
+    },
+    {
+      "unit": "udiskie.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "uresourced.service",
+      "state": "static"
+    },
+    {
+      "unit": "user-dirs-update-gtk.service",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-bindpid@.service",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-envelope@.target",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-pre@.target",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-shutdown.target",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-waitenv.service",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session-xdg-autostart@.target",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-session@.target",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-wm-app-daemon.service",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-wm-env@.service",
+      "state": "static"
+    },
+    {
+      "unit": "wayland-wm@.service",
+      "state": "static"
+    },
+    {
+      "unit": "wireplumber.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "wireplumber@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "xdg-desktop-autostart.target",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-desktop-portal-gnome.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-desktop-portal-gtk.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-desktop-portal-hyprland.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-desktop-portal-rewrite-launchers.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "xdg-desktop-portal.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-document-portal.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-permission-store.service",
+      "state": "static"
+    },
+    {
+      "unit": "xdg-user-dirs.service",
+      "state": "enabled"
+    }
+  ],
+  "system": [
+    {
+      "unit": "-.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "ModemManager.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "NetworkManager-dispatcher.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "NetworkManager-wait-online.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "NetworkManager.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "abrt-journal-core.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "abrt-oops.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "abrt-pstoreoops.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "abrt-vmcore.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "abrt-xorg.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "abrtd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "accounts-daemon.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "akmods-keygen.target",
+      "state": "static"
+    },
+    {
+      "unit": "akmods-keygen@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "akmods-shutdown.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "akmods.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "akmods@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "alsa-card-wait@.service",
+      "state": "static"
+    },
+    {
+      "unit": "alsa-restore.service",
+      "state": "static"
+    },
+    {
+      "unit": "alsa-state.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-direct.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-fips.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-import-initramfs-certs.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-nm-config.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-nm-disable-autocons-rhel.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-nm-disable-autocons.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-noshell.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-pre.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-s390-device-config-import.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-shell@.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-sshd.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda-tmux@.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda.service",
+      "state": "static"
+    },
+    {
+      "unit": "anaconda.target",
+      "state": "static"
+    },
+    {
+      "unit": "arp-ethers.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "asus-shutdown.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "asusd.service",
+      "state": "static"
+    },
+    {
+      "unit": "atd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "audit-rules.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "auditd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "auth-rpcgss-module.service",
+      "state": "static"
+    },
+    {
+      "unit": "authselect-apply-changes.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "autovt@.service",
+      "state": "alias"
+    },
+    {
+      "unit": "avahi-daemon.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "avahi-daemon.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "basic.target",
+      "state": "static"
+    },
+    {
+      "unit": "blivet.service",
+      "state": "static"
+    },
+    {
+      "unit": "blk-availability.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "blockdev@.target",
+      "state": "static"
+    },
+    {
+      "unit": "bluetooth.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "bluetooth.target",
+      "state": "static"
+    },
+    {
+      "unit": "bolt.service",
+      "state": "static"
+    },
+    {
+      "unit": "boot-complete.target",
+      "state": "static"
+    },
+    {
+      "unit": "boot-efi.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "boot.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "bootc-destructive-cleanup.service",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-fetch-apply-updates.service",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-fetch-apply-updates.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "bootc-finalize-staged.service",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-publish-rhsm-facts.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "bootc-root-setup.service",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-status-updated-onboot.target",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-status-updated.path",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-status-updated.target",
+      "state": "static"
+    },
+    {
+      "unit": "bootc-sysusers-shadow-sync.service",
+      "state": "static"
+    },
+    {
+      "unit": "bootloader-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "breakpoint-pre-basic.service",
+      "state": "static"
+    },
+    {
+      "unit": "breakpoint-pre-mount.service",
+      "state": "static"
+    },
+    {
+      "unit": "breakpoint-pre-switch-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "breakpoint-pre-udev.service",
+      "state": "static"
+    },
+    {
+      "unit": "brltty.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "canberra-system-bootup.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "canberra-system-shutdown-reboot.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "canberra-system-shutdown.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "capsule.slice",
+      "state": "static"
+    },
+    {
+      "unit": "capsule@.service",
+      "state": "static"
+    },
+    {
+      "unit": "chrony-wait.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "chronyd-restricted.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "chronyd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "cockpit-issue.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-session-socket-user.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-session.socket",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-session@.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-http.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-http.socket",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-https-factory.socket",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-https-factory@.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-https@.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-https@.socket",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit-wsinstance-socket-user.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit.service",
+      "state": "static"
+    },
+    {
+      "unit": "cockpit.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "colord.service",
+      "state": "static"
+    },
+    {
+      "unit": "configure-printer@.service",
+      "state": "static"
+    },
+    {
+      "unit": "console-getty.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "container-getty@.service",
+      "state": "static"
+    },
+    {
+      "unit": "containerd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "cpupower.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "crond.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "cryptsetup-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "cryptsetup.target",
+      "state": "static"
+    },
+    {
+      "unit": "ctrl-alt-del.target",
+      "state": "alias"
+    },
+    {
+      "unit": "cups-browsed.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "cups.path",
+      "state": "disabled"
+    },
+    {
+      "unit": "cups.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "cups.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "dbus-:1.3-org.freedesktop.problems@0.service",
+      "state": "transient"
+    },
+    {
+      "unit": "dbus-broker.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "dbus-daemon.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "dbus-org.bluez.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.fedoraproject.FirewallD1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.Avahi.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.ModemManager1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.home1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.hostname1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.import1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.locale1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.login1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.machine1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.nm-dispatcher.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.oom1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.portable1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.resolve1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.sysupdate1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.thermald.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus-org.freedesktop.timedate1.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dbus.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "debug-shell.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "default.target",
+      "state": "alias"
+    },
+    {
+      "unit": "dev-hugepages.mount",
+      "state": "static"
+    },
+    {
+      "unit": "dev-mqueue.mount",
+      "state": "static"
+    },
+    {
+      "unit": "dev-zram0.swap",
+      "state": "generated"
+    },
+    {
+      "unit": "display-manager.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dm-event.service",
+      "state": "static"
+    },
+    {
+      "unit": "dm-event.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "dnf-automatic.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dnf-automatic.timer",
+      "state": "alias"
+    },
+    {
+      "unit": "dnf-makecache.service",
+      "state": "static"
+    },
+    {
+      "unit": "dnf-makecache.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "dnf-system-upgrade-cleanup.service",
+      "state": "static"
+    },
+    {
+      "unit": "dnf-system-upgrade.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "dnf5-automatic.service",
+      "state": "static"
+    },
+    {
+      "unit": "dnf5-automatic.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "dnf5-makecache.service",
+      "state": "alias"
+    },
+    {
+      "unit": "dnf5-makecache.timer",
+      "state": "alias"
+    },
+    {
+      "unit": "dnf5-offline-transaction-cleanup.service",
+      "state": "static"
+    },
+    {
+      "unit": "dnf5-offline-transaction.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "dnf5daemon-server.service",
+      "state": "static"
+    },
+    {
+      "unit": "dnsmasq.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "docker-aa219b715eedb01b4ac4f6668d550e5d2eee20d170e2c154369425d93185791c.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "docker-b5293b1d1a4d4b427d8fc58b0c0826569d9554bf06a994a3265727a08b815f3e.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "docker.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "docker.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "dracut-cmdline.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-initqueue.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-mount.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-pre-mount.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-pre-pivot.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-pre-trigger.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-pre-udev.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-shutdown-onfailure.service",
+      "state": "static"
+    },
+    {
+      "unit": "dracut-shutdown.service",
+      "state": "static"
+    },
+    {
+      "unit": "ead.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "emergency.service",
+      "state": "static"
+    },
+    {
+      "unit": "emergency.target",
+      "state": "static"
+    },
+    {
+      "unit": "exit.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "factory-reset-now.target",
+      "state": "static"
+    },
+    {
+      "unit": "factory-reset.target",
+      "state": "static"
+    },
+    {
+      "unit": "fancontrol.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "fedora-third-party-refresh.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "final.target",
+      "state": "static"
+    },
+    {
+      "unit": "fips-crypto-policy-overlay.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "firewalld.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "first-boot-complete.target",
+      "state": "static"
+    },
+    {
+      "unit": "flatpak-add-fedora-repos.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "flatpak-system-helper.service",
+      "state": "static"
+    },
+    {
+      "unit": "foomaticrip-upgrade.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "fprintd.service",
+      "state": "static"
+    },
+    {
+      "unit": "fsidd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "fstrim.service",
+      "state": "static"
+    },
+    {
+      "unit": "fstrim.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "fwupd-refresh.service",
+      "state": "static"
+    },
+    {
+      "unit": "fwupd-refresh.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "fwupd.service",
+      "state": "static"
+    },
+    {
+      "unit": "gdm.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "geoclue.service",
+      "state": "static"
+    },
+    {
+      "unit": "getty-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "getty.target",
+      "state": "static"
+    },
+    {
+      "unit": "getty@.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "gnome-headless-session@.service",
+      "state": "static"
+    },
+    {
+      "unit": "gnome-remote-desktop-configuration.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "gnome-remote-desktop.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "graphical.target",
+      "state": "indirect"
+    },
+    {
+      "unit": "greetd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "grub-boot-indeterminate.service",
+      "state": "static"
+    },
+    {
+      "unit": "grub2-systemd-integration.service",
+      "state": "static"
+    },
+    {
+      "unit": "gssproxy.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "halt.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "hddtemp.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "hibernate.target",
+      "state": "static"
+    },
+    {
+      "unit": "home-pmglo-.local-share-vfoc.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "home-pmglo-MOSAIC\\x2dout.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "home.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "hostapd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "htcacheclean.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "httpd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "httpd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "httpd@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "hwloc-dump-hwdata.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "hybrid-sleep.target",
+      "state": "static"
+    },
+    {
+      "unit": "hypervfcopyd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "hypervkvpd.service",
+      "state": "static"
+    },
+    {
+      "unit": "hypervvssd.service",
+      "state": "static"
+    },
+    {
+      "unit": "iio-sensor-proxy.service",
+      "state": "static"
+    },
+    {
+      "unit": "imports-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "imports.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-cleanup.service",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-fs.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-parse-etc.service",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-root-device.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-root-fs.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-switch-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-switch-root.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-udevadm-cleanup-db.service",
+      "state": "static"
+    },
+    {
+      "unit": "initrd-usr-fs.target",
+      "state": "static"
+    },
+    {
+      "unit": "initrd.target",
+      "state": "static"
+    },
+    {
+      "unit": "instperf.service",
+      "state": "static"
+    },
+    {
+      "unit": "integritysetup-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "integritysetup.target",
+      "state": "static"
+    },
+    {
+      "unit": "intel_lpmd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "ipp-usb.service",
+      "state": "static"
+    },
+    {
+      "unit": "irqbalance.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "iscsi-init.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsi-onboot.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsi-shutdown.service",
+      "state": "static"
+    },
+    {
+      "unit": "iscsi-starter.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsi.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "iscsid.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsid.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsiuio.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "iscsiuio.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "iwd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "kexec.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "kmod-static-nodes.service",
+      "state": "static"
+    },
+    {
+      "unit": "kvm_stat.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "lastlog2-import.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "ldconfig.service",
+      "state": "static"
+    },
+    {
+      "unit": "libvirt-dbus.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirt-guests.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd-admin.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd-ro.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd-tcp.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd-tls.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "libvirtd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "livesys-late.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "livesys.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "lm_sensors.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "local-fs-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "local-fs.target",
+      "state": "static"
+    },
+    {
+      "unit": "logrotate.service",
+      "state": "static"
+    },
+    {
+      "unit": "logrotate.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "lvm-devices-import.path",
+      "state": "disabled"
+    },
+    {
+      "unit": "lvm-devices-import.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "lvm2-lvmdbusd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "lvm2-lvmpolld.service",
+      "state": "static"
+    },
+    {
+      "unit": "lvm2-lvmpolld.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "lvm2-monitor.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "machine.slice",
+      "state": "static"
+    },
+    {
+      "unit": "machines.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "malcontent-timer-extension-agent.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "malcontent-timerd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "malcontent-webd-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "malcontent-webd-update.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "malcontent-webd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "man-db-cache-update.service",
+      "state": "static"
+    },
+    {
+      "unit": "man-db-restart-cache-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "mcelog.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "mdadm-grow-continue@.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdadm-last-resort@.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdadm-last-resort@.timer",
+      "state": "static"
+    },
+    {
+      "unit": "mdcheck_continue.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdcheck_continue.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "mdcheck_start.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdcheck_start.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "mdmon@.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdmonitor-oneshot.service",
+      "state": "static"
+    },
+    {
+      "unit": "mdmonitor-oneshot.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "mdmonitor.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "me.proton.vpn.split_tunneling.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "mnt-sdisk\\x2dssd\\x2dext.mount",
+      "state": "generated"
+    },
+    {
+      "unit": "modprobe@.service",
+      "state": "static"
+    },
+    {
+      "unit": "multi-user.target",
+      "state": "static"
+    },
+    {
+      "unit": "ndctl-monitor.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "netavark-dhcp-proxy.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "netavark-dhcp-proxy.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "netavark-firewalld-reload.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "netavark-nftables-reload.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "netmap-dump.service",
+      "state": "static"
+    },
+    {
+      "unit": "network-online.target",
+      "state": "static"
+    },
+    {
+      "unit": "network-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "network.target",
+      "state": "static"
+    },
+    {
+      "unit": "nfs-client.target",
+      "state": "enabled"
+    },
+    {
+      "unit": "nfs-idmapd.service",
+      "state": "static"
+    },
+    {
+      "unit": "nfs-mountd.service",
+      "state": "static"
+    },
+    {
+      "unit": "nfs-server.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nfs-utils.service",
+      "state": "static"
+    },
+    {
+      "unit": "nfsdcld.service",
+      "state": "static"
+    },
+    {
+      "unit": "nftables.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nis-domainname.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nm-priv-helper.service",
+      "state": "static"
+    },
+    {
+      "unit": "nss-lookup.target",
+      "state": "static"
+    },
+    {
+      "unit": "nss-user-lookup.target",
+      "state": "static"
+    },
+    {
+      "unit": "numad.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nvidia-cdi-refresh.path",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-cdi-refresh.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-fallback.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nvidia-hibernate.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-persistenced.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nvidia-powerd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-resume.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-suspend-then-hibernate.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvidia-suspend.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "nvmefc-boot-connections.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nvmf-autoconnect.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "nvmf-connect-nbft.service",
+      "state": "static"
+    },
+    {
+      "unit": "nvmf-connect.target",
+      "state": "static"
+    },
+    {
+      "unit": "nvmf-connect@.service",
+      "state": "static"
+    },
+    {
+      "unit": "ollama.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "onedrive@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "openvpn-client@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "openvpn-server@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "ostree-boot-complete.service",
+      "state": "static"
+    },
+    {
+      "unit": "ostree-finalize-staged-hold.service",
+      "state": "static"
+    },
+    {
+      "unit": "ostree-finalize-staged.service",
+      "state": "static"
+    },
+    {
+      "unit": "ostree-prepare-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "ostree-remount.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "ostree-state-overlay@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "packagekit-offline-update.service",
+      "state": "static"
+    },
+    {
+      "unit": "packagekit.service",
+      "state": "static"
+    },
+    {
+      "unit": "pam_namespace.service",
+      "state": "static"
+    },
+    {
+      "unit": "passim.service",
+      "state": "static"
+    },
+    {
+      "unit": "paths.target",
+      "state": "static"
+    },
+    {
+      "unit": "pcscd.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "pcscd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "plocate-updatedb.service",
+      "state": "static"
+    },
+    {
+      "unit": "plocate-updatedb.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "plymouth-halt.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-kexec.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-poweroff.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-quit-wait.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-quit.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-read-write.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-reboot.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-start.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-switch-root-initramfs.service",
+      "state": "static"
+    },
+    {
+      "unit": "plymouth-switch-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "podman-auto-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-auto-update.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-clean-transient.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-kube@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman-restart.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "podman.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "polkit-agent-helper.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "polkit-agent-helper@.service",
+      "state": "static"
+    },
+    {
+      "unit": "polkit.service",
+      "state": "static"
+    },
+    {
+      "unit": "power-profiles-daemon.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "poweroff.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "printer.target",
+      "state": "static"
+    },
+    {
+      "unit": "proc-fs-nfsd.mount",
+      "state": "static"
+    },
+    {
+      "unit": "proc-sys-fs-binfmt_misc.automount",
+      "state": "static"
+    },
+    {
+      "unit": "proc-sys-fs-binfmt_misc.mount",
+      "state": "disabled"
+    },
+    {
+      "unit": "proton-tailscale-routing.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "proton-vpn-kill-switch-boot.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "psacct.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "qat.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "qemu-guest-agent.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "qemu-pr-helper.service",
+      "state": "static"
+    },
+    {
+      "unit": "qemu-pr-helper.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "qemu-vmsr-helper.service",
+      "state": "static"
+    },
+    {
+      "unit": "qemu-vmsr-helper.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "quotaon-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "quotaon@.service",
+      "state": "static"
+    },
+    {
+      "unit": "raid-check.service",
+      "state": "static"
+    },
+    {
+      "unit": "raid-check.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "rc-local.service",
+      "state": "static"
+    },
+    {
+      "unit": "realmd.service",
+      "state": "static"
+    },
+    {
+      "unit": "reboot.target",
+      "state": "enabled"
+    },
+    {
+      "unit": "remote-cryptsetup.target",
+      "state": "enabled"
+    },
+    {
+      "unit": "remote-fs-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "remote-fs.target",
+      "state": "enabled"
+    },
+    {
+      "unit": "remote-integritysetup.target",
+      "state": "disabled"
+    },
+    {
+      "unit": "remote-veritysetup.target",
+      "state": "enabled"
+    },
+    {
+      "unit": "rescue.service",
+      "state": "static"
+    },
+    {
+      "unit": "rescue.target",
+      "state": "static"
+    },
+    {
+      "unit": "rpc-gssd.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpc-statd-notify.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpc-statd.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpc_pipefs.target",
+      "state": "static"
+    },
+    {
+      "unit": "rpcbind.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "rpcbind.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "rpcbind.target",
+      "state": "static"
+    },
+    {
+      "unit": "rpm-ostree-bootstatus.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "rpm-ostree-countme.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpm-ostree-countme.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "rpm-ostree-fix-shadow-mode.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "rpm-ostreed-automatic.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpm-ostreed-automatic.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "rpm-ostreed.service",
+      "state": "static"
+    },
+    {
+      "unit": "rpmdb-rebuild.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "rsyslog.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "rtkit-daemon.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "run-vmblock\\x2dfuse.mount",
+      "state": "disabled"
+    },
+    {
+      "unit": "runlevel0.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel1.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel2.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel3.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel4.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel5.target",
+      "state": "alias"
+    },
+    {
+      "unit": "runlevel6.target",
+      "state": "alias"
+    },
+    {
+      "unit": "sdisk-ssd-ext-attach.service",
+      "state": "static"
+    },
+    {
+      "unit": "selinux-autorelabel-mark.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "selinux-autorelabel.service",
+      "state": "static"
+    },
+    {
+      "unit": "selinux-autorelabel.target",
+      "state": "static"
+    },
+    {
+      "unit": "selinux-check-proper-disable.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "serial-getty@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "session-3.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "session-4.scope",
+      "state": "transient"
+    },
+    {
+      "unit": "setroubleshootd.service",
+      "state": "static"
+    },
+    {
+      "unit": "shutdown.target",
+      "state": "static"
+    },
+    {
+      "unit": "sigpwr.target",
+      "state": "static"
+    },
+    {
+      "unit": "sleep.target",
+      "state": "static"
+    },
+    {
+      "unit": "slices.target",
+      "state": "static"
+    },
+    {
+      "unit": "smartcard.target",
+      "state": "static"
+    },
+    {
+      "unit": "smartd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "sockets.target",
+      "state": "static"
+    },
+    {
+      "unit": "soft-reboot.target",
+      "state": "static"
+    },
+    {
+      "unit": "sound.target",
+      "state": "static"
+    },
+    {
+      "unit": "speech-dispatcherd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "spice-vdagentd.service",
+      "state": "static"
+    },
+    {
+      "unit": "spice-vdagentd.socket",
+      "state": "static"
+    },
+    {
+      "unit": "spice-webdavd.service",
+      "state": "static"
+    },
+    {
+      "unit": "ssh-access.target",
+      "state": "static"
+    },
+    {
+      "unit": "ssh-host-keys-migration.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "sshd-keygen.target",
+      "state": "static"
+    },
+    {
+      "unit": "sshd-keygen@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "sshd-unix-local.socket",
+      "state": "generated"
+    },
+    {
+      "unit": "sshd-unix-local@.service",
+      "state": "alias"
+    },
+    {
+      "unit": "sshd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "sshd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sshd@.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-autofs.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-autofs.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd-kcm.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-kcm.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "sssd-nss.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-nss.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd-pac.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-pac.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd-pam.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-pam.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd-ssh.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-ssh.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd-sudo.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "sssd-sudo.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "sssd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "storage-target-mode.target",
+      "state": "static"
+    },
+    {
+      "unit": "suspend-then-hibernate.target",
+      "state": "static"
+    },
+    {
+      "unit": "suspend.target",
+      "state": "static"
+    },
+    {
+      "unit": "swap.target",
+      "state": "static"
+    },
+    {
+      "unit": "switcheroo-control.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "syncthing@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "sys-fs-fuse-connections.mount",
+      "state": "static"
+    },
+    {
+      "unit": "sys-kernel-config.mount",
+      "state": "static"
+    },
+    {
+      "unit": "sys-kernel-debug.mount",
+      "state": "static"
+    },
+    {
+      "unit": "sys-kernel-tracing.mount",
+      "state": "static"
+    },
+    {
+      "unit": "sysinit.target",
+      "state": "static"
+    },
+    {
+      "unit": "syslog.socket",
+      "state": "static"
+    },
+    {
+      "unit": "system-cockpithttps.slice",
+      "state": "static"
+    },
+    {
+      "unit": "system-cups.slice",
+      "state": "static"
+    },
+    {
+      "unit": "system-systemd\\x2dcryptsetup.slice",
+      "state": "static"
+    },
+    {
+      "unit": "system-systemd\\x2dmute\\x2dconsole.slice",
+      "state": "static"
+    },
+    {
+      "unit": "system-systemd\\x2dveritysetup.slice",
+      "state": "static"
+    },
+    {
+      "unit": "system-update-cleanup.service",
+      "state": "static"
+    },
+    {
+      "unit": "system-update-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "system-update.target",
+      "state": "static"
+    },
+    {
+      "unit": "system-xfs_healer.slice",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-ask-password-console.path",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password-console.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password-plymouth.path",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password-plymouth.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password-wall.path",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password-wall.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-ask-password@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-backlight@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-battery-check.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-binfmt.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-bless-boot.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-boot-check-no-failures.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-boot-clear-sysfail.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-boot-random-seed.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-boot-update.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-bootctl.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-bootctl@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-bsod.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-confext-initrd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-confext.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-coredump.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-coredump@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-creds.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-creds@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-exit.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-factory-reset-complete.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-factory-reset-reboot.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-factory-reset-request.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-factory-reset.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-factory-reset@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-firstboot.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-fsck-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-fsck@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-growfs-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-growfs@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-halt.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hibernate-clear.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hibernate-resume.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hibernate.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-homed-activate.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-homed-firstboot.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-homed.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-hostnamed.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hostnamed.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hwdb-update.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-hybrid-sleep.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-importd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-importd.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journal-catalog-update.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journal-flush.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald-audit.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-journald-dev-log.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald-sync@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald-varlink@.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-journald@.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-kexec.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-localed.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-logind-varlink.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-logind.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-loop@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-machine-id-commit.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-machined.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-machined.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-modules-load.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-mountfsd.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "systemd-mountfsd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-mute-console.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-mute-console@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-network-generator.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-networkd-persistent-storage.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-networkd-resolve-hook.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-networkd-varlink.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-networkd-wait-online.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-networkd-wait-online@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-networkd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-networkd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-nspawn@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-nsresourced.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "systemd-nsresourced.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-oomd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-oomd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-pcrextend.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrextend@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrfs-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrfs@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrlock-file-system.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-firmware-code.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-firmware-config.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-machine-id.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-make-policy.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-secureboot-authority.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock-secureboot-policy.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-pcrlock.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrlock@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrmachine.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrnvdone.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrphase-factory-reset.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrphase-initrd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrphase-storage-target-mode.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrphase-sysinit.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrphase.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pcrproduct.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-portabled.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-poweroff.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-pstore.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-quotacheck-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-quotacheck@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-random-seed.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-reboot.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-remount-fs.service",
+      "state": "enabled-runtime"
+    },
+    {
+      "unit": "systemd-repart.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-repart.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-repart@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-resolved-monitor.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-resolved-varlink.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-resolved.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-rfkill.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-rfkill.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-soft-reboot.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-storagetm.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-suspend-then-hibernate.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-suspend.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-sysctl.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-sysext-initrd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-sysext.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-sysext.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-sysext@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-sysupdate-reboot.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "systemd-sysupdate-reboot.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-sysupdate.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "systemd-sysupdate.timer",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-sysupdated.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-sysusers.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-time-wait-sync.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-timedated.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-timesyncd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.timer",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup-dev-early.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup-dev.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tpm2-clear.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-tpm2-setup-early.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-tpm2-setup.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udev-load-credentials.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-udev-settle.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udev-trigger.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udevd-control.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udevd-kernel.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udevd-varlink.socket",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-udevd.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-update-done.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-update-utmp.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-user-sessions.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-userdb-load-credentials.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-userdbd.service",
+      "state": "indirect"
+    },
+    {
+      "unit": "systemd-userdbd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "systemd-validatefs@.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-vconsole-setup.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-vmspawn@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "systemd-volatile-root.service",
+      "state": "static"
+    },
+    {
+      "unit": "systemd-zram-setup@.service",
+      "state": "static"
+    },
+    {
+      "unit": "tailscale-online.target",
+      "state": "static"
+    },
+    {
+      "unit": "tailscale-wait-online.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "tailscaled.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "teamd@.service",
+      "state": "static"
+    },
+    {
+      "unit": "thermald.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "time-set.target",
+      "state": "static"
+    },
+    {
+      "unit": "time-sync.target",
+      "state": "static"
+    },
+    {
+      "unit": "timers.target",
+      "state": "static"
+    },
+    {
+      "unit": "tmp.mount",
+      "state": "static"
+    },
+    {
+      "unit": "tmux@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "tpm2.target",
+      "state": "static"
+    },
+    {
+      "unit": "tuned.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "udisks2.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "umount.target",
+      "state": "static"
+    },
+    {
+      "unit": "unbound-anchor.service",
+      "state": "static"
+    },
+    {
+      "unit": "unbound-anchor.timer",
+      "state": "enabled"
+    },
+    {
+      "unit": "upower.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "uresourced.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "usb-gadget.target",
+      "state": "static"
+    },
+    {
+      "unit": "usb_modeswitch@.service",
+      "state": "static"
+    },
+    {
+      "unit": "usbmuxd.service",
+      "state": "static"
+    },
+    {
+      "unit": "user-runtime-dir@.service",
+      "state": "static"
+    },
+    {
+      "unit": "user.slice",
+      "state": "static"
+    },
+    {
+      "unit": "user@.service",
+      "state": "static"
+    },
+    {
+      "unit": "var-lib-machines.mount",
+      "state": "static"
+    },
+    {
+      "unit": "var-lib-nfs-rpc_pipefs.mount",
+      "state": "static"
+    },
+    {
+      "unit": "vboxclient.service",
+      "state": "static"
+    },
+    {
+      "unit": "vboxservice.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "veritysetup-pre.target",
+      "state": "static"
+    },
+    {
+      "unit": "veritysetup.target",
+      "state": "static"
+    },
+    {
+      "unit": "vgauthd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "virt-guest-shutdown.target",
+      "state": "static"
+    },
+    {
+      "unit": "virtchd-admin.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtchd-ro.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtchd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtchd.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtinterfaced-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtinterfaced-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtinterfaced.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtinterfaced.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlockd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlockd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtlockd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlogd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlogd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtlogd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlxcd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlxcd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlxcd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtlxcd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnetworkd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnetworkd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnetworkd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtnetworkd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnodedevd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnodedevd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnodedevd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtnodedevd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnwfilterd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnwfilterd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtnwfilterd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtnwfilterd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtproxyd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtproxyd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtproxyd-tcp.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtproxyd-tls.socket",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtproxyd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtproxyd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtqemud-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtqemud-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtqemud.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtqemud.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtsecretd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtsecretd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtsecretd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtsecretd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtstoraged-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtstoraged-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtstoraged.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "virtstoraged.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtvboxd-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtvboxd-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtvboxd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtvboxd.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtxend-admin.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtxend-ro.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtxend.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "virtxend.socket",
+      "state": "enabled"
+    },
+    {
+      "unit": "vmtoolsd.service",
+      "state": "enabled"
+    },
+    {
+      "unit": "vpnc@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "webui-cockpit-ws.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "wg-quick.target",
+      "state": "static"
+    },
+    {
+      "unit": "wg-quick@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "wpa_supplicant.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "wsdd.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "xfs_healer@.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "xfs_healer_start.service",
+      "state": "disabled"
+    },
+    {
+      "unit": "zvbid.service",
+      "state": "disabled"
+    }
+  ]
+}

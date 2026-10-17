@@ -159,7 +159,16 @@ def items(home, profile):
         if relative in seen:
             raise ValueError(f'Duplicate target: {relative}')
         seen.add(relative)
-        path = safe_path(home, relative)
+        try:
+            path = safe_path(home, relative)
+        except ValueError as error:
+            if entry.get('preserve_external') and str(error).startswith('Refusing symlink parent:'):
+                # A reviewed application may keep its data on another volume.
+                # Do not follow that link or touch its destination during restore.
+                external = {'type': 'external'}
+                result.append((relative, home / relative, external, dict(external), None))
+                continue
+            raise
         if 'link' in entry:
             content = entry['link'].replace('@HOME@', str(home))
             wanted = {'type': 'symlink', 'link': content}
@@ -193,7 +202,11 @@ def items(home, profile):
 
 
 def plan(home, profile):
-    changes = [item for item in items(home, profile) if item[2] != item[3]]
+    all_items = items(home, profile)
+    for relative, _, current, _, _ in all_items:
+        if current['type'] == 'external':
+            print(f'PRESERVE {relative} (external parent; destination not followed)')
+    changes = [item for item in all_items if item[2] != item[3]]
     for relative, _, before, after, _ in changes:
         print(f'{"CREATE" if before["type"] == "absent" else "UPDATE":6} {relative} ({after["type"]})')
     print(f'{len(changes)} changes; profile={profile}; target={home}')
@@ -285,7 +298,13 @@ def capture(home, write=False):
     for entry in json.loads(MANIFEST.read_text())['files']:
         if not entry.get('capture'):
             continue
-        path = safe_path(home, entry['target'])
+        try:
+            path = safe_path(home, entry['target'])
+        except ValueError as error:
+            if entry.get('preserve_external') and str(error).startswith('Refusing symlink parent:'):
+                print('PRESERVE', entry['target'], '(external parent; capture skipped)')
+                continue
+            raise
         if path.is_symlink() or not path.is_file():
             raise ValueError('Missing/changed source type: ' + str(path))
         text = path.read_text()

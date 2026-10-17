@@ -1,10 +1,15 @@
 # Versionar alterações
 
+Para acompanhar alterações em toda a estação, começar por
+`python3 scripts/workstation.py status` e criar um `snapshot` antes/depois.
+`workstation.py discover` identifica apps e configurações ainda sem declaração.
+O fluxo completo está em [WORKSTATION](WORKSTATION.md).
+
 As aplicações escrevem nas localizações normais; o repositório guarda uma cópia
 revista (sem symlinks para o Git, sem commits automáticos).
 
 ```sh
-cd ~/fedora-hyprland
+cd ~/sysworkspace
 python3 scripts/manage.py capture --write     # HOME
 python3 scripts/system.py capture --write     # /etc, /usr/local (sudo)
 git diff                                      # rever sempre

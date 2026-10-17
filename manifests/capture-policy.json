@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "packages": [
+    {"pattern": "(?:kernel(?:-.*)?|grub.*|filesystem|dnf5|systemd-oomd-defaults)", "kind": "base", "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."},
+    {"pattern": "(?:anaconda-.*|dracut-live|livesys-scripts|isomd5sum)", "kind": "installer", "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."},
+    {"pattern": "(?:rpmfusion-.*-release|terra-release|protonvpn-stable-release)", "kind": "repository-provider", "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."},
+    {"pattern": "(?:kmod-nvidia-.*|cuda-toolkit-.*|nvidia-container-toolkit)", "kind": "hardware-manual", "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."},
+    {"pattern": "(?:dbeaver-ce|docker-sbx)", "kind": "manual-source", "reason": "RPM instalado por ficheiro (@commandline); falta uma origem e checksum reproduzíveis antes de automatizar."}
+  ],
+  "configurations": [
+    {"pattern": "(?:BraveSoftware|mozilla|GitHub|Yubico|goa-1\\.0|evolution|rclone|connections\\.db|bruno|warp-terminal)", "kind": "private-state", "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."},
+    {"pattern": "(?:containers|libvirt|gnome-boxes)", "kind": "workloads", "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."},
+    {"pattern": "(?:dconf|pulse|session|\\..*|.*-done|user-dirs\\..*)", "kind": "generated-state", "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."}
+  ]
+}

@@ -477,7 +477,7 @@
       "target": ".config/projetos.example.toml",
       "source": "home/.config/projetos.example.toml",
       "mode": "0o644",
-      "capture": true
+      "capture": false
     },
     {
       "target": ".config/wezterm/wezterm.lua",
@@ -795,6 +795,122 @@
     {
       "target": ".config/yazi/keymap.toml",
       "source": "home/.config/yazi/keymap.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/keepassxc/keepassxc.ini",
+      "source": "home/.config/keepassxc/keepassxc.ini",
+      "ini_keys": true,
+      "mode": "0o600",
+      "capture": true
+    },
+    {
+      "target": ".config/autostart/org.keepassxc.KeePassXC.desktop",
+      "source": "home/.config/autostart/org.keepassxc.KeePassXC.desktop",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".zshrc",
+      "source": "home/.zshrc",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/environment.d/50-config-layout.conf",
+      "source": "home/.config/environment.d/50-config-layout.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/Terminal/starship/starship.toml",
+      "source": "home/.config/Terminal/starship/starship.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/btop/btop.conf",
+      "source": "home/.config/btop/btop.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/atuin/config.toml",
+      "source": "home/.config/atuin/config.toml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/qt5ct/colors/CosmicLight.conf",
+      "source": "home/.config/qt5ct/colors/CosmicLight.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/qt5ct/colors/CosmicDark.conf",
+      "source": "home/.config/qt5ct/colors/CosmicDark.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/gtk-3.0/dank-colors.css",
+      "source": "home/.config/gtk-3.0/dank-colors.css",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/nvim/colors/dms.lua",
+      "source": "home/.config/nvim/colors/dms.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/nvim/lua/lualine/themes/dms.lua",
+      "source": "home/.config/nvim/lua/lualine/themes/dms.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/Code/User/settings.json",
+      "source": "home/.config/Code/User/settings.json",
+      "mode": "0o600",
+      "capture": true,
+      "json_keys": [
+        "workbench.activityBar.location",
+        "workbench.sideBar.location",
+        "workbench.iconTheme",
+        "explorer.confirmDelete",
+        "python.analysis.typeCheckingMode",
+        "vscode-office.mermaidTheme",
+        "xlsxViewer.md.stickyToolbar",
+        "xlsxViewer.md.wordWrap",
+        "xlsxViewer.md.syncScroll",
+        "xlsxViewer.md.previewPosition",
+        "xlsxViewer.md.moveMdButtonsToEnd",
+        "xlsxViewer.showPopups",
+        "xlsxViewer.md.showOutline",
+        "xlsxViewer.md.showLineNumbers",
+        "explorer.compactFolders"
+      ],
+      "preserve_external": true
+    },
+    {
+      "target": ".config/qt5ct/qt5ct.conf",
+      "source": "home/.config/qt5ct/qt5ct.conf",
+      "mode": "0o644",
+      "capture": true,
+      "ini_keys": true
+    },
+    {
+      "target": ".local/bin/keepassxc-tray-ready",
+      "source": "home/.local/bin/keepassxc-tray-ready",
+      "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
+      "source": "home/.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
       "mode": "0o644",
       "capture": true
     }

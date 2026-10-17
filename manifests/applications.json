@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "applications": [
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC e YubiKey",
+      "packages": [
+        "keepassxc",
+        "yubikey-manager",
+        "ykpers",
+        "libsecret",
+        "seahorse"
+      ],
+      "targets": [
+        ".config/keepassxc/keepassxc.ini",
+        ".config/autostart/org.keepassxc.KeePassXC.desktop",
+        ".local/bin/keepassxc-tray-ready",
+        ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf"
+      ],
+      "manual": [
+        "Restaurar o cofre a partir de armazenamento privado e abri-lo uma vez para guardar o caminho e a seleção da YubiKey.",
+        "O arranque usa o ícone da barra. O cofre, a cache, os segredos de challenge-response e as identidades KeeShare não são versionados.",
+        "A autenticação da base de dados depende do próprio cofre. Aplicar preferências não remove palavras-passe nem reprograma a YubiKey."
+      ]
+    },
+    {
+      "id": "brave",
+      "name": "Brave Browser",
+      "packages": [
+        "brave-browser"
+      ],
+      "targets": [],
+      "manual": [
+        "Entrar na conta ou sincronização e instalar a extensão KeePassXC-Browser; o perfil, cookies e credenciais ficam fora do Git."
+      ]
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "packages": [
+        "code"
+      ],
+      "targets": [
+        ".config/Code/User/settings.json"
+      ],
+      "manual": [
+        "Restaurar extensões com scripts/tooling.py; configurações num diretório externo são preservadas sem seguir o symlink. Contas, MCP e armazenamento de extensões ficam locais."
+      ]
+    },
+    {
+      "id": "terminais",
+      "name": "WezTerm e Zsh",
+      "packages": [
+        "wezterm",
+        "zsh"
+      ],
+      "targets": [
+        ".config/wezterm/wezterm.lua",
+        ".config/kitty/kitty.conf",
+        ".zshrc",
+        ".config/environment.d/50-config-layout.conf",
+        ".config/Terminal/starship/starship.toml"
+      ],
+      "manual": [
+        "Ficheiros de shell pessoais precisam de revisão antes de serem adotados; podem conter variáveis privadas."
+      ]
+    },
+    {
+      "id": "ficheiros",
+      "name": "Dolphin e Yazi",
+      "packages": [
+        "dolphin",
+        "yazi",
+        "konsole"
+      ],
+      "targets": [
+        ".config/dolphinrc",
+        ".config/kdeglobals",
+        ".local/bin/ficheiros"
+      ],
+      "manual": [
+        "Correr scripts/post-install.sh para preparar locais e caches do desktop."
+      ]
+    },
+    {
+      "id": "documentos",
+      "name": "Okular, Ark e Loupe",
+      "packages": [
+        "okular",
+        "ark",
+        "loupe"
+      ],
+      "targets": [
+        ".config/mimeapps.list"
+      ],
+      "manual": []
+    },
+    {
+      "id": "rede",
+      "name": "Proton VPN e Tailscale",
+      "packages": [
+        "proton-vpn-gtk-app",
+        "tailscale"
+      ],
+      "targets": [
+        ".config/Proton/VPN/settings.json",
+        ".config/Proton/VPN/app-config.json",
+        ".local/bin/protonvpn-app-session",
+        ".local/bin/rede"
+      ],
+      "manual": [
+        "Autenticar no Proton e executar tailscale up. Credenciais e estado das ligações não são copiados."
+      ]
+    },
+    {
+      "id": "perifericos",
+      "name": "Solaar e OpenLogi",
+      "packages": [
+        "solaar",
+        "openlogi"
+      ],
+      "targets": [
+        ".config/openlogi/config.toml",
+        ".local/bin/solaar-safe"
+      ],
+      "manual": [
+        "Usar o perfil portable em hardware diferente e emparelhar os dispositivos localmente."
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "Ferramentas da shell",
+      "packages": [
+        "atuin",
+        "starship",
+        "zsh-autosuggestions",
+        "zsh-syntax-highlighting",
+        "eza",
+        "git-delta",
+        "fastfetch"
+      ],
+      "targets": [],
+      "manual": [
+        "Rever .zshrc, identidades e histórico antes de adotar configurações; o histórico Atuin não é copiado."
+      ]
+    },
+    {
+      "id": "virtualizacao",
+      "name": "Virtualização e containers",
+      "packages": [
+        "libvirt",
+        "virt-manager",
+        "virt-viewer",
+        "podman-compose",
+        "distrobox"
+      ],
+      "targets": [],
+      "manual": [
+        "Redes, imagens de containers, discos de VMs e a pertença a grupos locais exigem configuração no destino."
+      ]
+    },
+    {
+      "id": "backup",
+      "name": "Backup e sincronização",
+      "packages": [
+        "borgbackup",
+        "restic",
+        "rclone",
+        "onedrive",
+        "syncthing"
+      ],
+      "targets": [],
+      "manual": [
+        "Criar credenciais de rclone/OneDrive, configurar repositórios Borg/Restic e emparelhar Syncthing localmente. Nenhum destino, token ou chave de backup é exportado."
+      ]
+    },
+    {
+      "id": "diagnostico",
+      "name": "Diagnóstico do sistema",
+      "packages": [
+        "htop",
+        "nvtop",
+        "ncdu",
+        "duf",
+        "du-dust",
+        "procs",
+        "lm_sensors",
+        "vulkan-tools",
+        "fio",
+        "numactl",
+        "hwloc",
+        "mediainfo",
+        "ddcutil"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "apps-extra",
+      "name": "Aplicações gráficas e utilitários adicionais",
+      "packages": [
+        "firefox",
+        "mediawriter",
+        "gparted",
+        "dconf-editor",
+        "java-latest-openjdk",
+        "android-tools",
+        "dpkg"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "gnome",
+      "name": "Integrações opcionais GNOME",
+      "packages": [
+        "gnome-extensions-app",
+        "gnome-shell-extension-appindicator",
+        "gnome-tweaks",
+        "gnome-software-rpm-ostree",
+        "proton-vpn-cli",
+        "proton-vpn-gnome-desktop"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "rede-extra",
+      "name": "Ferramentas de rede e captura",
+      "packages": [
+        "nmap",
+        "arp-scan",
+        "fping",
+        "wireshark-cli",
+        "hostapd",
+        "iwd",
+        "aria2",
+        "transmission-cli"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "forense",
+      "name": "Ferramentas locais de análise e recuperação",
+      "packages": [
+        "aircrack-ng",
+        "hashcat",
+        "hcxtools",
+        "macchanger",
+        "reaver",
+        "radare2",
+        "sleuthkit",
+        "testdisk",
+        "extundelete",
+        "libpcap-devel"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "armazenamento",
+      "name": "Ficheiros, compressão e armazenamento",
+      "packages": [
+        "7zip-standalone",
+        "duperemove",
+        "erofs-utils",
+        "gvfs-nfs",
+        "trash-cli",
+        "tumbler-extras",
+        "udisks2-btrfs",
+        "unrar",
+        "lame"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "temas-extra",
+      "name": "Fontes e temas adicionais",
+      "packages": [
+        "aajohan-comfortaa-fonts",
+        "jetbrains-mono-fonts-all",
+        "papirus-icon-theme",
+        "libappindicator-gtk3",
+        "mint-themes",
+        "mint-themes-gtk3",
+        "mint-themes-gtk4",
+        "mint-y-icons",
+        "mint-y-theme",
+        "yaru-gtk3-theme",
+        "yaru-gtk4-theme",
+        "yaru-icon-theme",
+        "yaru-theme"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "tex",
+      "name": "LaTeX e documentos",
+      "packages": [
+        "texlive-amsmath",
+        "texlive-babel",
+        "texlive-babel-portuges",
+        "texlive-booktabs",
+        "texlive-caption",
+        "texlive-cmextra",
+        "texlive-ec",
+        "texlive-float",
+        "texlive-geometry",
+        "texlive-latex",
+        "texlive-multirow",
+        "texlive-natbib",
+        "texlive-tools"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "jogos",
+      "name": "Steam e utilitários de jogos",
+      "packages": [
+        "steam",
+        "gamescope",
+        "mangohud"
+      ],
+      "targets": [],
+      "manual": []
+    },
+    {
+      "id": "docker",
+      "name": "Docker Engine e Compose",
+      "packages": [
+        "containerd.io",
+        "docker-ce",
+        "docker-ce-cli",
+        "docker-buildx-plugin",
+        "docker-compose-plugin"
+      ],
+      "targets": [],
+      "manual": [
+        "Serviços, contas e volumes Docker são configurados no destino; os dados não são exportados."
+      ]
+    },
+    {
+      "id": "hardware-asus",
+      "name": "ASUS: selecionar explicitamente no hardware compatível",
+      "packages": [
+        "asusctl",
+        "asusctl-rog-gui"
+      ],
+      "targets": [],
+      "manual": [
+        "Selecionar explicitamente o grupo compatível com o hardware e rever driver/Secure Boot."
+      ]
+    },
+    {
+      "id": "hardware-nvidia",
+      "name": "NVIDIA RPM Fusion: selecionar explicitamente no hardware compatível",
+      "packages": [
+        "akmod-nvidia",
+        "nvidia-settings",
+        "xorg-x11-drv-nvidia-cuda",
+        "xorg-x11-drv-nvidia-libs"
+      ],
+      "targets": [],
+      "manual": [
+        "Selecionar explicitamente o grupo compatível com o hardware e rever driver/Secure Boot."
+      ]
+    }
+  ]
+}

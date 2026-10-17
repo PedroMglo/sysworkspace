@@ -8,7 +8,7 @@ desc = "Ir para os projetos"
 
 [[mgr.prepend_keymap]]
 on   = ["g", "r"]
-run  = "cd ~/fedora-hyprland"
+run  = "cd ~/sysworkspace"
 desc = "Ir para o repositório do sistema"
 
 [[mgr.prepend_keymap]]

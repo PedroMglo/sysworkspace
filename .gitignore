@@ -15,3 +15,9 @@ credentials*
 *token.json
 id_rsa*
 id_ed25519*
+graphify-out/
+.ruff_cache/
+*.kdbx
+*.keyx
+*.key
+.venv/

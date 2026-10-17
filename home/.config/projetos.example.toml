@@ -13,10 +13,10 @@
 editor = "code"            # comando; recebe a pasta do projeto como último argumento
 
 [[projeto]]
-nome = "fedora-hyprland"
-dir = "~/fedora-hyprland"
+nome = "sysworkspace"
+dir = "~/sysworkspace"
 descricao = "Hyprland, DMS e sistema"
-docs = ["README.md", "docs/ARCHITECTURE.md", "https://github.com/PedroMglo/fedora-hyprland"]
+docs = ["README.md", "docs/ARCHITECTURE.md", "https://github.com/PedroMglo/sysworkspace"]
 servicos = ["http://localhost:9090"]                 # Cockpit
 unidades = ["dms.service", "sistema:cockpit.socket"] # "sistema:" = unidade do sistema; sem prefixo = do utilizador
 

@@ -93,9 +93,11 @@ class PackagesTests(unittest.TestCase):
         s = self.mod.select
         self.assertEqual(s(self.m, [], False), ["desktop-base"])
         self.assertEqual(s(self.m, ["dev", "rede"], False), ["desktop-base", "rede", "dev"])
-        self.assertEqual(s(self.m, [], True), list(self.m["grupos"]))
+        self.assertEqual(s(self.m, [], True), [g for g, v in self.m["grupos"].items() if not v.get("manual")])
+        self.assertNotIn("hardware-nvidia", s(self.m, [], True))
+        self.assertIn("hardware-nvidia", s(self.m, ["hardware-nvidia"], False))
         with self.assertRaises(SystemExit):
-            s(self.m, ["jogos"], False)
+            s(self.m, ["grupo-inexistente"], False)
 
     def test_base_plan_has_no_optional_repos_or_packages(self):
         dnf, repos, fetches = self.dnf(["desktop-base"])
@@ -123,10 +125,29 @@ class PackagesTests(unittest.TestCase):
         evra = {e["name"]: e["evra"] for e in self.m["installed"]}
         self.assertIn("hyprland-" + evra["hyprland"], dnf)
 
+    def test_remote_assets_reject_unsafe_urls_before_fetch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for url in ['file:///etc/passwd', 'http://github.com/x', 'https://example.org/x',
+                        'https://user:password@github.com/x', 'https://github.com/x/not-a-release']:
+                with self.subTest(url=url), patch.object(self.mod.urllib.request, 'urlretrieve') as download:
+                    with self.assertRaises(ValueError):
+                        self.mod.fetch({'upstream': url, 'sha256': '0' * 64}, Path(temp) / 'asset.rpm')
+                    download.assert_not_called()
+
+    def test_plan_rejects_asset_path_traversal(self):
+        original = self.mod.json.loads
+        assets = [{'path': '../outside.rpm', 'kind': 'remote-rpm', 'group': 'perifericos',
+                   'sha256': '0' * 64}]
+        def manifest(text):
+            return assets if 'wf-recorder' in text else original(text)
+        with patch.object(self.mod.json, 'loads', side_effect=manifest):
+            with self.assertRaises(ValueError):
+                self.mod.plan(self.m, ['desktop-base', 'perifericos'], False)
+
     def test_legacy_optional_flag_means_all_groups(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(self.mod.main(["--optional"]), 0)
-        self.assertIn("# grupos: " + ", ".join(self.m["grupos"]), out.getvalue())
+        self.assertIn("# grupos: " + ", ".join(g for g, v in self.m["grupos"].items() if not v.get("manual")), out.getvalue())
         self.assertIn("vscode.repo", out.getvalue())
 
     # ── compat ──

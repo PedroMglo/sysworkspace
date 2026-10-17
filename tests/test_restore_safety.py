@@ -30,6 +30,22 @@ class AdditionalRestoreTests(unittest.TestCase):
             manage.apply(alias / 'user', 'original')
         self.assertEqual(list(outside.iterdir()), [])
 
+    def test_explicit_external_app_preservation_never_follows_the_parent(self):
+        outside = self.root / 'external-editor'
+        (outside / 'User').mkdir(parents=True)
+        settings = outside / 'User/settings.json'
+        settings.write_text('{"account": "private-state"}')
+        (self.home / '.config').mkdir()
+        (self.home / '.config/Code').symlink_to(outside, target_is_directory=True)
+        backup = manage.apply(self.home, 'original')
+        self.assertEqual(settings.read_text(), '{"account": "private-state"}')
+        current = next(item[2] for item in manage.items(self.home, 'original')
+                       if item[0] == '.config/Code/User/settings.json')
+        self.assertEqual(current, {'type': 'external'})
+        manage.rollback(self.home, backup)
+        self.assertTrue((self.home / '.config/Code').is_symlink())
+        self.assertEqual(settings.read_text(), '{"account": "private-state"}')
+
     def test_selected_json_settings_preserve_unmanaged_state_and_rollback(self):
         target = self.home / '.local/state/DankMaterialShell/session.json'
         target.parent.mkdir(parents=True)
