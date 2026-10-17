@@ -568,6 +568,12 @@
       "capture": true
     },
     {
+      "target": ".config/desktop-doctor/hardware.json",
+      "source": "home/.config/desktop-doctor/hardware.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".local/bin/atalhos",
       "source": "home/.local/bin/atalhos",
       "mode": "0o755",

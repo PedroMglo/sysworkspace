@@ -192,8 +192,13 @@
         "mediainfo",
         "ddcutil"
       ],
-      "targets": [],
-      "manual": []
+      "targets": [
+        ".local/bin/desktop-doctor",
+        ".config/desktop-doctor/hardware.json"
+      ],
+      "manual": [
+        "desktop-doctor gpu recolhe presença PCI, BIOS e driver sem acordar a GPU; expectativas por modelo DMI e recuperação em docs/HARDWARE.md."
+      ]
     },
     {
       "id": "apps-extra",

@@ -4,6 +4,7 @@
   desktop-doctor               verificações com causa e ação sugerida
   desktop-doctor tudo          + versões, monitores, componentes, GPU e fontes
   desktop-doctor --json        o mesmo em JSON estável (schema 1)
+  desktop-doctor gpu [--json]  presença PCI, driver e BIOS; comparação entre arranques
   desktop-doctor baseline [S]  mede S segundos (omissão 30) de CPU/memória da shell,
                                GPU e energia; guarda em ~/.local/state/desktop-doctor/
   desktop-doctor comparar      compara as duas últimas medições (ou: comparar A B)
@@ -251,23 +252,73 @@ def proc_env(pid):
     return dict(kv.split("=", 1) for kv in raw.decode(errors="replace").split("\0") if "=" in kv)
 
 
+def collect_hardware():
+    """Só identidade do modelo/BIOS; nunca números de série ou UUIDs."""
+    root = SYS / "class/dmi/id"
+    data = {k: read(root / k) or None for k in ("product_name", "bios_version", "bios_date")}
+    path = HOME / ".config/desktop-doctor/hardware.json"
+    data["expected_gpu_vendors"] = {}
+    try:
+        config = json.loads(path.read_text())
+        if not isinstance(config, dict) or config.get("schema") != 1 or not isinstance(config.get("machines"), dict):
+            raise ValueError("schema/machines inválidos")
+        for model, vendors in config["machines"].items():
+            if not model or not isinstance(vendors, dict) or any(
+                not re.fullmatch(r"0x[0-9a-f]{4}", vendor) or not isinstance(label, str) or not label.strip()
+                for vendor, label in vendors.items()
+            ):
+                raise ValueError("modelo/fornecedores inválidos")
+        if not data["product_name"]:
+            raise ValueError("modelo DMI ilegível; expectativas não verificadas")
+        data["expected_gpu_vendors"] = config["machines"].get(data["product_name"], {})
+        source("hardware.json")
+    except FileNotFoundError:
+        pass  # configuração opcional; não inferir hardware a partir de pacotes instalados
+    except (OSError, ValueError) as e:
+        data["expected_gpu_vendors"] = None
+        source("hardware.json", f"{type(e).__name__}: {e}")
+    return data
+
+
 def collect_gpu(procs):
-    g = {"devices": [], "render": None, "nvidia_holders": []}
+    g = {"devices": [], "render": None, "nvidia_holders": [], "pci_readable": False}
     root = SYS / "bus/pci/devices"
     try:
         entries = sorted(root.iterdir())
     except OSError:
         source("/sys/bus/pci", "ilegível")
         return g
+    g["pci_readable"] = True
+    source("/sys/bus/pci")
     for d in entries:
-        if not read(d / "class").startswith("0x03"):
+        try:
+            pci_class = (d / "class").read_text().strip()
+            if not re.fullmatch(r"0x[0-9a-fA-F]{6}", pci_class):
+                raise ValueError("classe PCI inválida")
+            if not pci_class.startswith("0x03"):
+                continue
+            vendor = (d / "vendor").read_text().strip().lower()
+            if not re.fullmatch(r"0x[0-9a-f]{4}", vendor):
+                raise ValueError("fornecedor PCI inválido")
+        except (OSError, ValueError):
+            if not d.exists():
+                continue  # hot-unplug durante a enumeração
+            g["pci_readable"] = False
+            source("/sys/bus/pci", f"classe/fornecedor ilegível em {d.name}")
             continue
-        vendor = read(d / "vendor")
+        try:
+            driver = (d / "driver").readlink().name
+        except FileNotFoundError:
+            driver = None
+        except OSError:
+            driver = "unknown"
         def num(f):
-            return int(read(d / "power" / f, "0") or 0)
+            value = read(d / "power" / f)
+            return int(value) if value.isdigit() else 0
         busy = read(d / "gpu_busy_percent")
         g["devices"].append({
-            "pci": d.name, "vendor": VENDORS.get(vendor, vendor),
+            "pci": d.name, "vendor": VENDORS.get(vendor, vendor), "vendor_id": vendor,
+            "driver": driver,
             "nodes": sorted(x.name for x in (d / "drm").iterdir()) if (d / "drm").is_dir() else [],
             "runtime_status": read(d / "power/runtime_status") or None,
             "control": read(d / "power/control") or None,
@@ -517,7 +568,7 @@ def collect():
     procs = collect_procs()
     jobs = {"versions": collect_versions, "hypr": collect_hypr, "units": collect_units, "portal": collect_portal,
             "actions": collect_actions, "drift": collect_drift, "crashes": collect_crashes, "journal": collect_journal,
-            "gpu": lambda: collect_gpu(procs)}
+            "gpu": lambda: collect_gpu(procs), "hardware": collect_hardware}
     d = {}
     with cf.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {pool.submit(fn): key for key, fn in jobs.items()}
@@ -553,6 +604,64 @@ def chk(out, key, level, title, detail="", fix=""):
 
 def why(*names):
     return "; ".join(f"{n}: {SOURCES[n].why}" for n in names if n in SOURCES and not SOURCES[n].ok)
+
+
+def gpu_checks(d, compositor=True):
+    out = []
+    g = d.get("gpu") or {}
+    expected = (d.get("hardware") or {}).get("expected_gpu_vendors")
+    if not g.get("pci_readable"):
+        chk(out, "gpu_presence", "unknown", "Presença das GPUs", "enumeração PCI incompleta ou indisponível")
+    elif expected is None:
+        chk(out, "gpu_presence", "unknown", "Presença das GPUs", "expectativas de hardware indisponíveis")
+    elif expected:
+        found = {x["vendor_id"] for x in g.get("devices", [])}
+        missing = [label for vendor, label in expected.items() if vendor not in found]
+        if missing:
+            chk(out, "gpu_presence", "bad", "GPU esperada ausente do PCI", ", ".join(missing),
+                "jogos/CUDA nessa GPU indisponíveis; comparar arranques com desktop-doctor gpu; ver docs/HARDWARE.md")
+        else:
+            chk(out, "gpu_presence", "ok", "GPUs esperadas presentes no PCI", ", ".join(expected.values()))
+    else:
+        chk(out, "gpu_presence", "info", "Presença das GPUs", "sem expectativas para este modelo; só dispositivos observados")
+    rnd = g.get("render")
+    if not compositor:
+        pass
+    elif not rnd:
+        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "processo Hyprland não encontrado")
+    elif rnd.get("vendor") == "NVIDIA":
+        chk(out, "gpu_render", "warn", "GPU do Hyprland", f"a NVIDIA desenha o ambiente ({rnd['node']}): gasta bateria",
+            "AQ_DRM_DEVICES deve apontar para a AMD (~/.config/uwsm/env-hyprland)")
+    elif not rnd.get("vendor"):
+        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "dispositivo PCI/DRM não identificado")
+    else:
+        chk(out, "gpu_render", "ok", "GPU do Hyprland", f"{rnd.get('vendor') or '?'} ({rnd.get('node')})")
+    nv = next((x for x in g.get("devices", []) if x["vendor"] == "NVIDIA"), None)
+    if nv:
+        holders = [x for x in g.get("nvidia_holders", []) if not x["benign"]]
+        total = nv["active_ms"] + nv["suspended_ms"]
+        share = f"{100 * nv['suspended_ms'] // total}% do tempo suspensa" if total else ""
+        if not g.get("pci_readable") or nv.get("driver") == "unknown":
+            chk(out, "nvidia", "unknown", "Estado da NVIDIA", "PCI/driver ilegível")
+        elif nv.get("driver") != "nvidia":
+            chk(out, "nvidia", "bad", "NVIDIA sem driver proprietário ligado",
+                f"presente no PCI; driver: {nv.get('driver') or 'nenhum'}",
+                "verificar o módulo para o kernel ativo e o journal; presença PCI não comprova CUDA/offload")
+        elif nv["control"] != "auto":
+            chk(out, "nvidia", "warn", "NVIDIA sem gestão de energia", f"power/control={nv['control']}",
+                "ver /etc/modprobe.d/nvidia-s0ix.conf e a regra udev de runtime PM")
+        elif nv["runtime_status"] == "suspended":
+            chk(out, "nvidia", "ok", "NVIDIA suspensa", share)
+        elif holders:
+            who = ", ".join(f"{x['comm']} ({x['pid']})" for x in holders)
+            hint = "; ".join(x["why"] for x in holders if x["why"])
+            chk(out, "nvidia", "warn", "NVIDIA acordada", f"{nv['runtime_status']}; aberta por {who}; {share}",
+                hint or "fechar o programa que usa a NVIDIA")
+        else:
+            chk(out, "nvidia", "info", "NVIDIA ativa", f"{nv['runtime_status']} sem processos visíveis deste utilizador; {share}",
+                "se continuar: sudo fuser -v /dev/nvidia*")
+
+    return out
 
 
 def checks(d):
@@ -667,34 +776,7 @@ def checks(d):
         chk(out, "portal", "ok", "Portais (partilha de ecrã, ficheiros)",
             f"ScreenCast v{p['screencast_version']}" + ("" if p.get("config") else "; sem hyprland-portals.conf"))
 
-    # GPU
-    g = d.get("gpu") or {}
-    rnd = g.get("render")
-    if not rnd:
-        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "processo Hyprland não encontrado")
-    elif rnd.get("vendor") == "NVIDIA":
-        chk(out, "gpu_render", "warn", "GPU do Hyprland", f"a NVIDIA desenha o ambiente ({rnd['node']}): gasta bateria",
-            "AQ_DRM_DEVICES deve apontar para a AMD (~/.config/uwsm/env-hyprland)")
-    else:
-        chk(out, "gpu_render", "ok", "GPU do Hyprland", f"{rnd.get('vendor') or '?'} ({rnd.get('node')})")
-    nv = next((x for x in g.get("devices", []) if x["vendor"] == "NVIDIA"), None)
-    if nv:
-        holders = [x for x in g.get("nvidia_holders", []) if not x["benign"]]
-        total = nv["active_ms"] + nv["suspended_ms"]
-        share = f"{100 * nv['suspended_ms'] // total}% do tempo suspensa" if total else ""
-        if nv["control"] != "auto":
-            chk(out, "nvidia", "warn", "NVIDIA sem gestão de energia", f"power/control={nv['control']}",
-                "ver /etc/modprobe.d/nvidia-s0ix.conf e a regra udev de runtime PM")
-        elif nv["runtime_status"] == "suspended":
-            chk(out, "nvidia", "ok", "NVIDIA suspensa", share)
-        elif holders:
-            who = ", ".join(f"{x['comm']} ({x['pid']})" for x in holders)
-            hint = "; ".join(x["why"] for x in holders if x["why"])
-            chk(out, "nvidia", "warn", "NVIDIA acordada", f"{nv['runtime_status']}; aberta por {who}; {share}",
-                hint or "fechar o programa que usa a NVIDIA")
-        else:
-            chk(out, "nvidia", "info", "NVIDIA ativa", f"{nv['runtime_status']} sem processos visíveis deste utilizador; {share}",
-                "se continuar: sudo fuser -v /dev/nvidia*")
+    out.extend(gpu_checks(d))
 
     # ações dos atalhos
     acts = d.get("actions")
@@ -870,7 +952,7 @@ def render(d, full=False):
 
 
 def to_json(d):
-    out = {k: d[k] for k in ("versions", "hypr", "units", "portal", "gpu", "actions", "drift", "crashes",
+    out = {k: d[k] for k in ("versions", "hypr", "units", "portal", "gpu", "hardware", "actions", "drift", "crashes",
                              "journal", "plugins_expected", "stale", "duration_ms", "sources", "checks") if k in d}
     h = out.get("hypr") or {}
     if h:
@@ -1063,6 +1145,31 @@ def cmd_logs(args):
     os.execvp(cmd[0], cmd)
 
 
+def cmd_gpu(as_json=False):
+    """Recolha curta, sem NVML, processos, journal, rede ou escrita de cache."""
+    SOURCES.clear()
+    d = {"schema": SCHEMA, "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+         "kernel": os.uname().release, "hardware": collect_hardware(), "gpu": collect_gpu([]),
+         "nvidia_loaded_version": read(SYS / "module/nvidia/version") or None}
+    r = sh("modinfo nvidia", "modinfo", "-k", d["kernel"], "-F", "version", "nvidia")
+    d["nvidia_installed_version"] = r.out if r.ok else None
+    d["checks"] = gpu_checks(d, compositor=False)
+    d["sources"] = {k: {"ok": r.ok, "why": r.why} for k, r in SOURCES.items()}
+    if as_json:
+        print(json.dumps(d, ensure_ascii=False, indent=2))
+    else:
+        print(f"Kernel {d['kernel']} · BIOS {d['hardware']['bios_version'] or 'desconhecida'}")
+        print(f"Módulo NVIDIA: instalado {d['nvidia_installed_version'] or 'desconhecido'}; "
+              f"carregado {d['nvidia_loaded_version'] or 'não'}")
+        for dev in d["gpu"]["devices"]:
+            print(f"  {dev['pci']} {dev['vendor']} · driver {dev['driver'] or 'nenhum'} · {dev['runtime_status']}")
+        for c in d["checks"]:
+            print(f"{ICON[c['level']]} {c['title']} — {c['detail']}")
+            if c["fix"]:
+                print(f"   → {c['fix']}")
+    return 1 if any(c["level"] == "bad" for c in d["checks"]) else 0
+
+
 def main():
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -1076,6 +1183,8 @@ def main():
         cmd_compare(args[1:])
     elif cmd == "logs":
         cmd_logs(args[1:])
+    elif cmd == "gpu":
+        rc = cmd_gpu("--json" in flags)
     elif cmd in ("resumo", "tudo"):
         d = collect()
         data = to_json(d)

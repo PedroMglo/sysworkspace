@@ -1300,6 +1300,11 @@
       "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
     },
     {
+      "name": "desktop-doctor",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
       "name": "dgop",
       "kind": "local-state",
       "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."

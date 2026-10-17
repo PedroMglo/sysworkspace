@@ -1255,7 +1255,7 @@ kmod	0:34.2-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 kmod-libs	0:34.2-4.fc44.x86_64	x86_64	fedora	Dependency	distribution-dependency
 kmod-nvidia-7.2.10-200.fc44.x86_64	3:615.78.08-1.fc44.x86_64	x86_64	@commandline	User	hardware-manual
 kmod-nvidia-7.2.11-200.fc44.x86_64	3:615.78.08-1.fc44.x86_64	x86_64	@commandline	User	hardware-manual
-kmod-nvidia-7.2.9-201.fc44.x86_64	3:615.71.09-3.fc44.x86_64	x86_64	@commandline	User	hardware-manual
+kmod-nvidia-7.2.9-201.fc44.x86_64	3:615.78.08-1.fc44.x86_64	x86_64	@commandline	User	hardware-manual
 kmodtool	0:1.2.1-1.fc44.noarch	noarch	updates	Dependency	distribution-dependency
 konsole	0:26.08.1-1.fc44.x86_64	x86_64	updates	User	managed
 konsole-part	0:26.08.1-1.fc44.x86_64	x86_64	updates	Dependency	distribution-dependency

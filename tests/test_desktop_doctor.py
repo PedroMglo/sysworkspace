@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -97,6 +98,7 @@ class FakeSystem:
         (d / "power").mkdir(parents=True)
         (d / "class").write_text("0x030000\n")
         (d / "vendor").write_text(vendor + "\n")
+        (d / "driver").symlink_to("/drivers/nvidia" if vendor == "0x10de" else "/drivers/amdgpu")
         for n in nodes:
             (d / "drm" / n).mkdir(parents=True)
         (d / "power/runtime_status").write_text(status + "\n")
@@ -319,6 +321,59 @@ class DoctorTests(unittest.TestCase):
     # ------------------------------------------------------------------ GPU
     def nvidia(self, status):
         (self.fs.sys / "bus/pci/devices/0000:c4:00.0/power/runtime_status").write_text(status + "\n")
+
+    def hardware_expectations(self, model="ProArt PX13 HN7306WV_HN7306WV"):
+        path = self.fs.home / ".config/desktop-doctor/hardware.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text((SCRIPT.parents[2] / ".config/desktop-doctor/hardware.json").read_text())
+        dmi = self.fs.sys / "class/dmi/id"
+        dmi.mkdir(parents=True, exist_ok=True)
+        (dmi / "product_name").write_text(model)
+        return path
+
+    def test_expected_nvidia_absent_is_bad_but_other_machine_is_not(self):
+        self.hardware_expectations()
+        shutil.rmtree(self.fs.sys / "bus/pci/devices/0000:c4:00.0")
+        c = self.run_checks()[1]
+        self.assertEqual(c["gpu_presence"]["level"], "bad")
+        self.assertIn("RTX 4060", c["gpu_presence"]["detail"])
+        self.assertEqual(c["gpu_render"]["level"], "ok")
+        self.hardware_expectations("outro portátil")
+        self.assertEqual(self.level("gpu_presence"), "info")
+
+    def test_suspended_nvidia_is_present_but_unbound_driver_is_bad(self):
+        self.hardware_expectations()
+        self.assertEqual(self.level("gpu_presence"), "ok")
+        self.assertEqual(self.level("nvidia"), "ok")
+        (self.fs.sys / "bus/pci/devices/0000:c4:00.0/driver").unlink()
+        self.assertEqual(self.level("nvidia"), "bad")
+        self.assertEqual(self.level("gpu_presence"), "ok")
+
+    def test_incomplete_pci_does_not_claim_absence_or_health(self):
+        self.hardware_expectations()
+        (self.fs.sys / "bus/pci/devices/0000:c4:00.0/vendor").unlink()
+        self.assertEqual(self.level("gpu_presence"), "unknown")
+        shutil.rmtree(self.fs.sys / "bus/pci")
+        self.assertEqual(self.level("gpu_presence"), "unknown")
+
+    def test_invalid_expectations_are_unknown(self):
+        path = self.hardware_expectations()
+        for invalid in ("[]", "{", '{"schema":1,"machines":{"model":[]}}'):
+            path.write_text(invalid)
+            self.assertEqual(self.level("gpu_presence"), "unknown")
+
+    def test_gpu_command_is_private_and_does_not_start_other_collectors(self):
+        self.hardware_expectations()
+        self.fs.cmd["modinfo -k"] = (0, "615.78.08")
+        with patch.object(self.dd, "collect_procs", side_effect=AssertionError), \
+                patch.object(self.dd, "collect", side_effect=AssertionError), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.dd.cmd_gpu(True), 0)
+        data = json.loads(output.getvalue())
+        self.assertEqual(data["nvidia_installed_version"], "615.78.08")
+        self.assertEqual(data["gpu"]["nvidia_holders"], [])
+        self.assertEqual(set(data["hardware"]), {"product_name", "bios_version", "bios_date", "expected_gpu_vendors"})
+        self.assertFalse(self.dd.CACHE.exists())
 
     def test_nvidia_awake_by_monitor_app(self):
         self.nvidia("active")

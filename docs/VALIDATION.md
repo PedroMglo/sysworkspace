@@ -122,8 +122,10 @@ Automático (`check.py` + `unittest`, também no CI):
   desatualizada e binários substituídos; plugins por compilar/carregar;
   componentes não instalados, sem programa, falhados ou a reiniciar; ambiente
   dos portais; GPU do Hyprland por `AQ_DRM_DEVICES` ou pelo card aberto; NVIDIA
-  acordada por um monitor de GPU vs. handle do Hyprland; dependências de
-  atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
+  acordada por um monitor de GPU vs. handle do Hyprland; expectativas de
+  hardware por modelo DMI (GPU ausente, suspensa ou sem driver; PCI/configuração
+  ilegíveis dão desconhecido); recolha `desktop-doctor gpu` sem processos/cache;
+  dependências de atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
   permissões e ausência; crashes antes/durante a sessão; JSON sem títulos de
   janelas e cache 0600; baseline e comparação com relógio simulado;
   transação de sistema interrompida/desfeita; estado da Proton (degradada,
