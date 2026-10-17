@@ -215,7 +215,7 @@ ShellRoot {
         dispatch(`hl.dsp.window.float({ action = "toggle", window = ${q("address:" + a)} })`);
         refreshDebounce.restart();
     }
-    // Workspaces fixos (conf/workspaces.lua): o Lua do Hyprland escolhe o número e guarda-os.
+    // Workspaces dinâmicos: o Lua reutiliza o único vazio disponível e escolhe o número.
     Component {
         id: luaCallComp
         Process {

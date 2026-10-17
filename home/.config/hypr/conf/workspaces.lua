@@ -1,6 +1,5 @@
--- Workspaces dinâmicos (como no GNOME): os normais só existem enquanto têm janelas
--- e desaparecem quando ficam vazios; os criados à mão (ver "Workspaces fixos" abaixo)
--- ficam até os removeres.
+-- Workspaces dinâmicos: os vazios desaparecem, exceto um disponível para uso rápido.
+-- O "+" e SUPER + T reutilizam esse vazio em vez de acumular workspaces fixos.
 -- Atalhos diretos: 1–5 abrem no monitor "externo", 6–10 no "interno" (papéis em
 -- conf/monitors.lua); os extra (11, 12, …) nascem no ecrã onde estás. Com um só ecrã
 -- ativo fica tudo nele; quando o outro volta, os seus workspaces regressam a ele.
@@ -47,80 +46,111 @@ ecras.ao_mudar[#ecras.ao_mudar + 1] = function()
     restore_workspaces()
 end
 
--- Workspaces fixos: os criados no "+" da vista geral (SUPER + Tab) ou com SUPER + T
--- ficam mesmo vazios, sobrevivem a reinícios e só desaparecem quando os removes
--- (× na vista geral ou SUPER + CTRL + Delete; as janelas passam para o vizinho).
--- A vista geral chama spatial.add/remove via "hyprctl repl".
-local STATE = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr/workspaces-fixos"
-local fixed = {}
+-- Retira a persistência antiga também aos workspaces já existentes no reload.
+-- A única exceção é a regra específica do vazio reservado, criada abaixo.
+hl.workspace_rule({ workspace = "r[1-2147483647]", persistent = false })
+local spare_id, spare_monitor, spare_rule
+local pending
+local removed_id
 
--- Monitor a que as regras acima prendem o workspace (nil para 11, 12, …).
+-- Não reler workspaces-fixos: os antigos IDs/monitores não são recriados no login.
+-- O ficheiro antigo fica local para permitir rollback da configuração anterior.
 local function home(id)
     if id >= 1 and id <= 5 then return homes.a end
     if id >= 6 and id <= 10 then return homes.b end
 end
 
-local function save()
-    local f = io.open(STATE, "w")
-    if not f then
-        os.execute("mkdir -p '" .. STATE:match("(.*)/") .. "'")
-        f = io.open(STATE, "w")
-        if not f then return end
+local function spaces()
+    local list = {}
+    for _, ws in ipairs(hl.get_workspaces()) do
+        if ws.id > 0 and not ws.special and ws.monitor and hl.get_monitor(ws.monitor.name) then
+            list[#list + 1] = ws
+        end
     end
-    local ids = {}
-    for id in pairs(fixed) do ids[#ids + 1] = id end
-    table.sort(ids)
-    for _, id in ipairs(ids) do f:write(id, "\t", fixed[id].monitor, "\n") end
-    f:close()
+    table.sort(list, function(a, b) return a.id < b.id end)
+    return list
 end
 
-local function pin(id, monitor)
-    fixed[id] = {
-        monitor = monitor,
-        rule = hl.workspace_rule({ workspace = tostring(id), monitor = monitor, persistent = true }),
-    }
+local function next_id(mon)
+    local used, top = {}, 0
+    for _, ws in ipairs(spaces()) do
+        used[ws.id] = true
+        if ws.monitor.name == mon.name then top = math.max(top, ws.id) end
+    end
+    local id = top + 1
+    while used[id] or (home(id) and home(id) ~= mon.name) do id = id + 1 end
+    return id
 end
 
-local function ids_on(name)
-    local ids = {}
-    for _, w in ipairs(hl.get_workspaces()) do
-        if w.id > 0 and w.monitor and w.monitor.name == name then ids[#ids + 1] = w.id end
-    end
-    table.sort(ids)
-    return ids
+local function reserve(id, mon)
+    if spare_id == id and spare_monitor == mon.name then return id end
+    if spare_rule then spare_rule:set_enabled(false) end
+    spare_id, spare_monitor = id, mon.name
+    spare_rule = hl.workspace_rule({ workspace = tostring(id), monitor = ecras.seletor(mon), persistent = true })
+    return id
+end
+
+local function schedule()
+    if pending then return end
+    pending = hl.timer(function()
+        pending = nil
+        spatial.cleanup()
+    end, { timeout = 160, type = "oneshot" })
 end
 
 spatial = {}
 
--- Cria um workspace fixo no fim do ecrã indicado (ou no ativo) e devolve o número.
+function spatial.cleanup()
+    local mon = hl.get_active_monitor()
+    if not mon then return 0 end
+    local excluded = removed_id
+    removed_id = nil
+    local empty, current, previous
+    for _, ws in ipairs(spaces()) do
+        if ws.windows == 0 and ws.id ~= excluded then
+            empty = empty or ws
+            if ws.id == spare_id then previous = ws end
+            if mon.active_workspace and ws.id == mon.active_workspace.id then current = ws end
+        end
+    end
+    -- Preserva o vazio onde o utilizador está; depois, o vazio já reservado.
+    local keep = current or previous or empty
+    if keep then return reserve(keep.id, keep.monitor) end
+    -- A regra persistente pode ainda estar à espera do refresh do Hyprland.
+    if spare_id and spare_monitor == mon.name and not hl.get_workspace(spare_id) then return spare_id end
+    return reserve(next_id(mon), mon)
+end
+
+-- Reutiliza um vazio no ecrã pedido ou cria a única reserva nesse ecrã.
 function spatial.add(name)
     local mon = name and hl.get_monitor(name) or hl.get_active_monitor()
     if not mon then return 0 end
-    local sel = ecras.seletor(mon)
-    local used, top = {}, 0
-    for _, w in ipairs(hl.get_workspaces()) do
-        if w.id > 0 then used[w.id] = true end
+    for _, ws in ipairs(spaces()) do
+        if ws.monitor.name == mon.name and ws.windows == 0 and ws.id ~= removed_id then
+            local id = reserve(ws.id, mon)
+            schedule()
+            return id
+        end
     end
-    for _, id in ipairs(ids_on(mon.name)) do top = math.max(top, id) end
-    for id in pairs(fixed) do used[id] = true end
-    local id = top + 1
-    while used[id] or (home(id) and home(id) ~= mon.name) do id = id + 1 end
-    pin(id, sel)
-    save()
+    if spare_id and spare_monitor == mon.name and not hl.get_workspace(spare_id) then return spare_id end
+    local id = reserve(next_id(mon), mon)
+    schedule()
     return id
 end
 
--- Remove um workspace: as janelas passam para o vizinho do mesmo ecrã (o único
--- workspace de um ecrã nunca é removido). Devolve o vizinho, ou 0.
+-- Remoção explícita: só esta ação move janelas para um vizinho do mesmo ecrã.
 function spatial.remove(id)
     id = tonumber(id)
     if not id then return 0 end
     local ws = hl.get_workspace(id)
     local target = 0
     if ws and ws.monitor then
-        local ids = ids_on(ws.monitor.name)
-        for i, v in ipairs(ids) do
-            if v == id then target = ids[i - 1] or ids[i + 1] or 0 end
+        local ids = {}
+        for _, other in ipairs(spaces()) do
+            if other.monitor.name == ws.monitor.name then ids[#ids + 1] = other.id end
+        end
+        for i, value in ipairs(ids) do
+            if value == id then target = ids[i - 1] or ids[i + 1] or 0 end
         end
         if target == 0 then return 0 end
         for _, w in ipairs(hl.get_workspace_windows(id) or {}) do
@@ -129,31 +159,26 @@ function spatial.remove(id)
         local active = ws.monitor.active_workspace
         if active and active.id == id then hl.dispatch(hl.dsp.focus({ workspace = target })) end
     end
-    if fixed[id] then
-        fixed[id].rule:set_enabled(false)
-        fixed[id] = nil
-        save()
+    if spare_id == id then
+        spare_rule:set_enabled(false)
+        spare_id, spare_monitor, spare_rule = nil, nil, nil
     end
+    removed_id = id
+    schedule()
     return target
 end
 
-function spatial.list()
-    local ids = {}
-    for id in pairs(fixed) do ids[#ids + 1] = id end
-    table.sort(ids)
-    return table.concat(ids, " ")
-end
+function spatial.list() return spare_id and tostring(spare_id) or "" end
 
-do
-    local f = io.open(STATE, "r")
-    if f then
-        for line in f:lines() do
-            local id, monitor = line:match("^(%d+)\t(.+)$")
-            if id then pin(tonumber(id), monitor) end
-        end
-        f:close()
-    end
+-- Agrupar eventos evita atuar a meio da mudança de workspace ou fecho da janela.
+-- Sem polling, IPC externo ou callbacks a guardar referências a janelas destruídas.
+for _, event in ipairs({ "window.open", "window.close", "window.move_to_workspace",
+        "workspace.active", "workspace.created", "workspace.removed", "workspace.move_to_monitor",
+        "monitor.added", "monitor.removed", "monitor.focused", "config.reloaded" }) do
+    hl.on(event, schedule)
 end
+ecras.ao_mudar[#ecras.ao_mudar + 1] = schedule
+schedule()
 
 -- Terminal suspenso (SUPER + S): cria-se sozinho na primeira utilização.
 hl.workspace_rule({

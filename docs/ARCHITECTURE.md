@@ -36,7 +36,7 @@ fornece agente polkit e notificações).
 | `conf/monitors.lua` | dono dos ecrãs: papéis, modos, tampa, hotplug, refresh; API Lua `ecras` |
 | `conf/input.lua` | teclado PT/US, touchpad |
 | `conf/look.lua` | animações, blur, sombras, cantos |
-| `conf/workspaces.lua` | workspaces dinâmicos e persistentes por papel (1–5 principal, 6–10 secundário, 11+) |
+| `conf/workspaces.lua` | workspaces dinâmicos com uma reserva vazia; IDs por papel (1–5 principal, 6–10 secundário, 11+) |
 | `conf/rules.lua` | regras de janelas (flutuantes, Proton, diálogos, PiP) |
 | `conf/binds.lua` | atalhos com descrição, por categorias `-- ── Nome ──` (cábula `Super+F1`) |
 | `conf/perfis.lua` | aspeto do perfil ativo (Autonomia: sem blur/sombras, animações curtas) |

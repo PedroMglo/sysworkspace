@@ -19,5 +19,8 @@
   },
   "audioPrivacy": {
     "enabled": true
+  },
+  "iaStatus": {
+    "enabled": true
   }
 }

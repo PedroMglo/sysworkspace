@@ -1,5 +1,19 @@
 # Validação
 
+## Verificação local de 17/10/2026: workspaces vazios
+
+- 13 testes Lua exercitam a política dinâmica, incluindo fecho, movimento e
+  minimização da última janela, reutilização da reserva, atalhos diretos,
+  vários monitores, hotplug, eventos em rajada e remoção explícita.
+- `check.py`, sintaxe Lua, Ruff e os 361 testes do repositório passaram.
+- Na sessão, 12 chamadas consecutivas a `spatial.add()` devolveram o mesmo ID.
+  Uma janela temporária no vazio originou exatamente uma reserva nova. Depois
+  de fechar essa janela, o seu workspace foi recolhido automaticamente.
+- As duas janelas anteriores permaneceram no workspace original. A configuração
+  ficou sem erros e apenas um workspace vazio ficou persistente.
+- Fontes aplicadas pelo gestor HOME com backup/rollback; a lista antiga de
+  workspaces fixos foi preservada localmente e deixou de ser lida.
+
 ## Verificação local de 17/10/2026: área de minimizadas
 
 - Super isolado removido a pedido; Super+Tab mantém a vista de workspaces.
@@ -199,3 +213,62 @@ Perfis de energia (APU, `power1_input` do hwmon `amdgpu`, 12-10-2026, em
 repouso / 4 núcleos em carga): Equilibrado 12,6 / 56,4 W; Autonomia
 13,5 / 23,4 W. Em repouso a diferença está no ruído; o limite em carga é o
 que muda.
+
+## Verificação local de 17/10/2026: IA na barra
+
+- `check.py`, Ruff completo dos dois ficheiros Python afetados e Bandit passaram.
+  A suite completa terminou com 393 testes; 32 cobrem o helper IA e a árvore.
+- Inventário nativo encontrou mais de 1500 registos locais; o teste isolado
+  confirma 250 entradas Codex, incluindo 125 arquivadas, sem o limite anterior.
+  A árvore preserva antepassados nas pesquisas e termina perante ciclos.
+- As quotas Codex e Copilot foram consultadas pelas ferramentas autenticadas,
+  sem extrair tokens. Testes distinguem créditos IA de pedidos premium,
+  respeitam as janelas publicadas e preservam valores antigos como desatualizados.
+  A integração Claude foi testada com payload oficial simulado e ficheiros `0600`;
+  não havia uma sessão Claude ativa para confirmar quotas reais nesta máquina.
+- Pelo controlador do próprio widget, o sinal do botão de detalhes abriu o
+  painel do modelo; preparar `qwen3:0.6b` alterou a contagem de memória de 0 para
+  1 e mostrou memória/GPU. Libertar pediu confirmação. `qwen3-embedding:0.6b`
+  também entrou/saiu da memória; a confirmação espera a libertação assíncrona.
+- Conversar abriu uma sessão Ollama vazia, sem enviar prompts. O inventário
+  passou de 4 para 5 sessões/agentes e associou um cliente ao modelo correto.
+  A verificação repôs o estado de memória anterior e fechou o terminal de teste.
+- A cache de componentes DMS manteve uma versão antiga após reload isolado do
+  plugin. Reiniciar só `dms.service` carregou a versão IPC 6, com as novas ações,
+  quotas e árvore. A apresentação foi inspecionada na sessão gráfica.
+- Arquivo/interrupção e proteção contra PID reutilizado têm testes isolados;
+  não se interromperam agentes nem se alterou o arquivo de conversas reais para
+  exercitar os controlos. O teste de modelos não valida todos os tamanhos ou
+  aplicações locais que possam usar Ollama sem publicar uma associação.
+
+## Verificação local de 17/10/2026: libertar modelo e fechar a conversa
+
+- A ação manual Libertar memória fecha primeiro os painéis das conversas Ollama
+  desse modelo, incluindo aliases do mesmo digest. A confirmação informa sobre
+  o fecho. A expiração automática da memória continua a preservar as conversas.
+- Teste nativo com `qwen3:0.6b`, sem enviar prompts: abriu um terminal temporário
+  com a conversa e um segundo painel separado. Libertar memória fechou apenas
+  o painel da conversa, confirmou a saída do modelo de `/api/ps` e preservou o
+  segundo painel e todos os terminais anteriores. O painel de teste foi removido.
+- Nove testes novos verificam a ordem fecho/libertação, aliases, painéis na mesma
+  janela, TTY/ascendência, segundo plano, PID reutilizado, GUI reiniciada e falhas
+  de fecho/descarga. A suite completa passou com 402 testes (41 do painel IA),
+  juntamente com `check.py`, Ruff e Bandit.
+- Fontes e helper aplicados com backup; a interface passa a versão IPC 7.
+
+## Verificação local de 17/10/2026: apresentação compacta do painel IA
+
+- Interface IPC 8 aplicada com backup e reinício apenas de `dms.service`.
+  Inspeção gráfica dos três separadores, detalhes de sessão/provider/modelo,
+  pesquisa vazia e confirmação de libertação. A altura da vista de sessões
+  acompanhou a lista e encolheu na pesquisa sem resultados.
+- Os sinais dos próprios botões verificaram separadores, filtros de arquivo,
+  expansão/recolha da árvore, detalhes, Voltar, Outros providers e filtros
+  locais. Parar motor pediu confirmação e Cancelar preservou o serviço.
+- Preparar na memória foi acionado nos detalhes de `qwen3:0.6b`, instalado e
+  sem clientes. A linha passou a Na RAM/GPU, com memória e contagens atualizadas.
+  Libertar pediu confirmação, o cancelamento preservou a residência e a
+  confirmação seguinte repôs o estado inicial. Não se abriram conversas.
+- Sem erros QML do painel nos logs nativos após a navegação. `check.py` e os
+  402 testes existentes passaram; não houve mudanças no helper nem nos dados
+  dos providers. Capturas temporárias ficaram fora do repositório.
