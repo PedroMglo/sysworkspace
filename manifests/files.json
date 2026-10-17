@@ -913,6 +913,30 @@
       "source": "home/.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
       "mode": "0o644",
       "capture": true
+    },
+    {
+      "target": ".codex/AGENTS.md",
+      "source": "home/.codex/AGENTS.md",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".codex/context/sysworkspace.md",
+      "source": "home/.codex/context/sysworkspace.md",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".agents/skills/sysworkspace-system/SKILL.md",
+      "source": "home/.agents/skills/sysworkspace-system/SKILL.md",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".codex/agents/sysworkspace-maintainer.toml",
+      "source": "home/.codex/agents/sysworkspace-maintainer.toml",
+      "mode": "0o644",
+      "capture": true
     }
   ],
   "symlinks": [

@@ -368,6 +368,22 @@
       "manual": [
         "Selecionar explicitamente o grupo compatível com o hardware e rever driver/Secure Boot."
       ]
+    },
+    {
+      "id": "codex-context",
+      "name": "Codex: contexto da estação",
+      "packages": [],
+      "targets": [
+        ".codex/AGENTS.md",
+        ".codex/context/sysworkspace.md",
+        ".agents/skills/sysworkspace-system/SKILL.md",
+        ".codex/agents/sysworkspace-maintainer.toml"
+      ],
+      "manual": [
+        "O CLI global consta de manifests/tooling.json; autenticação, providers/MCP e sessões permanecem locais.",
+        "Novas sessões carregam a regra global. Sessões abertas devem ler os ficheiros atualizados ou reiniciar.",
+        "Projetos e ambientes conservam código, dependências, lockfiles e workloads na sua própria gestão."
+      ]
     }
   ]
 }
