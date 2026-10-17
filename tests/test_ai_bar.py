@@ -41,6 +41,96 @@ class AIBar(unittest.TestCase):
         self.assertEqual(self.mod.codex_state({'type': 'idle'}), 'idle')
         self.assertEqual(self.mod.codex_state({'type': 'notLoaded'}), 'saved')
 
+    def test_model_capabilities_are_cached_by_digest_but_residency_stays_live(self):
+        models = [{'name': 'example:a', 'digest': 'one'}, {'name': 'example:b', 'digest': 'one'}]
+        calls = []
+        loaded = []
+
+        def request(endpoint, body=None):
+            calls.append(endpoint)
+            return {'tags': {'models': models}, 'ps': {'models': loaded},
+                    'show': {'capabilities': ['completion']}}[endpoint]
+
+        with patch.object(self.mod, 'ollama_request', side_effect=request):
+            rows, available = self.mod.ollama_inventory()
+            self.assertTrue(available)
+            self.assertEqual(calls.count('show'), 1)
+            self.assertTrue(all(row['chat'] for row in rows))
+            loaded.append({'name': 'example:a', 'digest': 'one', 'size': 1024})
+            rows, _ = self.mod.ollama_inventory()
+            self.assertTrue(all(row['loaded'] for row in rows))
+            self.assertEqual(calls.count('show'), 1)
+            self.assertEqual(calls.count('ps'), 2)
+            models[0]['digest'] = 'two'
+            self.mod.ollama_inventory()
+            self.assertEqual(calls.count('show'), 2)
+            models.clear()
+            self.mod.ollama_inventory()
+            self.assertEqual(self.mod.cache_read('model-capabilities'), {})
+
+    def test_capabilities_failure_is_unknown_and_retried_without_poisoning_inventory(self):
+        clock = [1000]
+        calls = []
+
+        def request(endpoint, body=None):
+            calls.append(endpoint)
+            if endpoint == 'show':
+                if clock[0] < 1030:
+                    raise OSError('unavailable')
+                return {'capabilities': ['embedding']}
+            return {'models': [{'name': 'example', 'digest': 'one'}] if endpoint == 'tags' else []}
+
+        with patch.object(self.mod.time, 'time', side_effect=lambda: clock[0]), \
+                patch.object(self.mod, 'ollama_request', side_effect=request):
+            rows, available = self.mod.ollama_inventory()
+            self.assertTrue(available)
+            self.assertFalse(rows[0]['capabilities_known'])
+            self.assertFalse(rows[0]['embedding'])
+            self.mod.ollama_inventory()
+            self.assertEqual(calls.count('show'), 1)
+            clock[0] = 1031
+            rows, _ = self.mod.ollama_inventory()
+            self.assertTrue(rows[0]['capabilities_known'])
+            self.assertTrue(rows[0]['embedding'])
+            self.assertEqual(calls.count('show'), 2)
+
+    def test_bad_cache_and_cache_write_failure_do_not_hide_available_models(self):
+        self.mod.cache_write('model-capabilities', [])
+        self.assertEqual(self.mod.cache_read('model-capabilities'), {})
+        response = [{'models': [{'name': 'example', 'digest': 'one'}]}, {'models': []}, {'capabilities': ['completion']}]
+        with patch.object(self.mod, 'ollama_request', side_effect=response), \
+                patch.object(self.mod, 'cache_write', side_effect=OSError('full')):
+            rows, available = self.mod.ollama_inventory()
+        self.assertTrue(available)
+        self.assertTrue(rows[0]['chat'])
+
+    def test_model_usage_distinguishes_unknown_from_zero(self):
+        for key in ('disk', 'model_memory', 'model_vram'):
+            self.assertEqual(self.mod.local_resources([], True)[key], 0)
+            self.assertIsNone(self.mod.local_resources([], False)[key])
+
+    def test_agent_counts_match_reference_for_cycles_orphans_and_nested_history(self):
+        rows = [self.mod.session('codex', ident, parent=parent, state=state) for ident, parent, state in
+                [('a', 'b', 'idle'), ('b', 'a', 'working'), ('c', 'b', 'saved'),
+                 ('d', 'missing', 'idle'), ('e', 'd', 'archived'), ('f', '', 'saved')]]
+        expected = {}
+        by_id = {r['id']: r for r in rows}
+        for row in rows:
+            ancestors, current = set(), row
+            while current and current['id'] not in ancestors:
+                ancestors.add(current['id'])
+                current = by_id.get(current['parent'])
+            for ancestor in ancestors:
+                counts = expected.setdefault(ancestor, [0, 0])
+                counts[0] += 1
+                counts[1] += row['state'] in self.mod.ACTIVE
+        self.mod.enrich_agents(rows)
+        for row in rows:
+            self.assertEqual([row['agents_total'], row['agents_active']], expected[row['id']])
+        first = json.dumps(rows)
+        self.mod.enrich_agents(rows)
+        self.assertEqual(first, json.dumps(rows))
+
     def test_codex_history_reads_metadata_without_chat_items(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -446,13 +536,14 @@ const providers = [{id:'codex', name:'Codex'}];
 const all = buildTree(sessions, providers, 0, '', {}, {});
 const search = buildTree(sessions, providers, 3, 'needle', {}, {});
 const folded = buildTree(sessions, providers, 0, '', {codex:false}, {});
+const foldedSearch = buildTree(sessions, providers, 3, 'needle', {codex:false}, {});
 const cycle = buildTree([{id:'a',provider:'codex',parent:'b',state:'idle'}, {id:'b',provider:'codex',parent:'a',state:'idle'}],providers,0,'',{}, {'codex:a':true,'codex:b':true});
-console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map(x=>x.row.id), folded:folded.length, cycle:cycle.length}));
+console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map(x=>x.row.id), folded:folded.length, cycle:cycle.length, foldedSearch:foldedSearch.filter(x=>x.row).map(x=>x.row.id)}));
 '''
         result = self.mod.run(['node', '-e', script])
         self.assertEqual(result.returncode, 0, result.stderr)
         value = json.loads(result.stdout)
-        self.assertEqual(value, {'count': 201, 'search': ['150', 'child'], 'folded': 1, 'cycle': 3})
+        self.assertEqual(value, {'count': 201, 'search': ['150', 'child'], 'folded': 1, 'cycle': 3, 'foldedSearch': ['150', 'child']})
 
     def test_other_provider_cannot_control_ollama_service(self):
         with patch.object(self.mod, 'run') as run:

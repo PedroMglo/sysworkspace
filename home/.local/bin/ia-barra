@@ -189,7 +189,8 @@ def cache_read(name):
         path = CACHE / (name + '.json')
         if path.is_symlink() or path.stat().st_size > MAX_MESSAGE:
             return {}
-        return json.loads(path.read_text())
+        value = json.loads(path.read_text())
+        return value if isinstance(value, dict) else {}
     except (OSError, ValueError):
         return {}
 
@@ -345,22 +346,32 @@ def enrich_agents(rows):
             seen.add(ident)
         return seen
     registered = set(tokens) | set(codex)
-    ancestry = {ident: ancestors(ident) for ident in (set(edges) & registered) | set(codex)}
     for row in rows:
         if row['provider'] == 'codex':
-            descendants = {ident for ident, parents in ancestry.items() if row['id'] in parents and ident != row['id']}
-            row['agents_active'] = int(row['state'] in ACTIVE) + sum(codex[i]['state'] in ACTIVE for i in descendants if i in codex)
-            row['agents_total'] = 1 + len(descendants)
+            row['agents_active'] = int(row['state'] in ACTIVE)
+            row['agents_total'] = 1
             row['agents_exact'] = True
-            row['children'] = [{'id': codex[i]['id'], 'name': codex[i]['name'], 'state': codex[i]['state'], 'model': codex[i]['model']}
-                               for i in descendants if i in codex and codex[i]['state'] in ACTIVE]
+            row['children'] = []
         else:
             row['agents_active'] = int(row['state'] in ACTIVE)
             row['agents_total'] = row.get('agents_observed')
             row['agents_exact'] = False
+    # Propagate each registered agent once up its ancestry, rather than scanning
+    # the entire history for every session. Sorting also stabilizes QML payloads.
+    for ident in sorted((set(edges) & registered) | set(codex)):
+        child = codex.get(ident)
+        active = child is not None and child['state'] in ACTIVE
+        for parent in ancestors(ident) - {ident}:
+            if parent not in codex:
+                continue
+            row = codex[parent]
+            row['agents_total'] += 1
+            row['agents_active'] += int(active)
+            if active:
+                row['children'].append({key: child[key] for key in ('id', 'name', 'state', 'model')})
 
 
-def local_resources(models):
+def local_resources(models, available=True):
     memory = {}
     try:
         for line in Path('/proc/meminfo').read_text().splitlines():
@@ -371,8 +382,9 @@ def local_resources(models):
         pass
     resident = {m['digest'] or m['name']: m for m in models if m['loaded']}
     return {'ram_total': memory.get('MemTotal'), 'ram_available': memory.get('MemAvailable'),
-            'model_memory': sum(m.get('memory', 0) for m in resident.values()), 'model_vram': sum(m.get('vram', 0) for m in resident.values()),
-            'disk': sum(m.get('size', 0) for m in {m['digest'] or m['name']: m for m in models}.values())}
+            'model_memory': sum(m.get('memory', 0) for m in resident.values()) if available else None,
+            'model_vram': sum(m.get('vram', 0) for m in resident.values()) if available else None,
+            'disk': sum(m.get('size', 0) for m in {m['digest'] or m['name']: m for m in models}.values()) if available else None}
 
 
 def bind_local_models(models, sessions):
@@ -629,20 +641,46 @@ def ollama_inventory():
         installed = ollama_request('tags').get('models', [])
         loaded = {row['name']: row for row in ollama_request('ps').get('models', [])}
         models = []
+        previous = cache_read('model-capabilities')
+        capabilities_cache = {}
+        now = time.time()
         for row in installed:
             running = loaded.get(row['name']) or next((m for m in loaded.values() if m.get('digest') == row.get('digest')), {})
             details = row.get('details', {})
-            try:
-                capabilities = ollama_request('show', {'model': row['name']}).get('capabilities', [])
-            except (OSError, ValueError, http.client.HTTPException):
-                capabilities = []
+            # A digest changes when a tag is replaced; aliases share capabilities.
+            # Keep only installed models, cache successes for a day and retry
+            # unavailable metadata after 30 s. Residency is always read live.
+            key = row.get('digest') or row['name'] + ':' + str(row.get('modified_at', ''))
+            entry = capabilities_cache.get(key, previous.get(key, {}))
+            if not isinstance(entry, dict):
+                entry = {}
+            capabilities = entry.get('capabilities')
+            updated = entry.get('updated')
+            valid = isinstance(capabilities, list) and all(isinstance(c, str) for c in capabilities)
+            fresh = isinstance(updated, (int, float)) and 0 <= now - updated < (86400 if valid else 30)
+            if not fresh:
+                try:
+                    capabilities = ollama_request('show', {'model': row['name']}).get('capabilities')
+                    if not isinstance(capabilities, list) or not all(isinstance(c, str) for c in capabilities):
+                        capabilities = None
+                except (OSError, ValueError, http.client.HTTPException):
+                    capabilities = None
+                entry = {'capabilities': capabilities, 'updated': now}
+            capabilities_cache[key] = entry
+            known = isinstance(capabilities, list) and all(isinstance(c, str) for c in capabilities)
+            capabilities = capabilities if known else []
             models.append({'name': clean(row['name']), 'digest': clean(row.get('digest')),
                            'size': row.get('size', 0), 'loaded': bool(running), 'memory': running.get('size', 0),
                            'vram': running.get('size_vram', 0), 'parameters': clean(details.get('parameter_size')),
                            'quantization': clean(details.get('quantization_level')), 'family': clean(details.get('family')),
                            'expires': timestamp(running.get('expires_at')), 'context': running.get('context_length'),
-                           'capabilities': [clean(c) for c in capabilities], 'chat': 'completion' in capabilities,
+                           'capabilities': [clean(c) for c in capabilities], 'capabilities_known': known, 'chat': 'completion' in capabilities,
                            'embedding': 'embedding' in capabilities})
+        if capabilities_cache != previous:
+            try:
+                cache_write('model-capabilities', capabilities_cache)
+            except OSError:
+                pass  # A read-only/full cache must not make the engine unavailable.
         return models, True
     except (OSError, ValueError, http.client.HTTPException):
         return [], False
@@ -691,7 +729,7 @@ def inventory(search=""):
                                      'Sessões detetadas por processo' if active else
                                      'Instalado · sem sessões ativas detetadas' if installed[key] else 'Não instalado')})
     sessions.sort(key=lambda s: (s['state'] not in ACTIVE, -s['updated'], s['provider']))
-    return {'updated': int(time.time()), 'providers': providers, 'sessions': sessions, 'models': models, 'resources': local_resources(models),
+    return {'updated': int(time.time()), 'providers': providers, 'sessions': sessions, 'models': models, 'resources': local_resources(models, ollama_live),
             'notes': [note] if note else [],
             'summary': {'installed': sum(installed.values()), 'active_providers': sum(p['running'] for p in providers),
                         'sessions': sum(s['state'] in ACTIVE and not s['parent'] for s in sessions),
@@ -1011,6 +1049,8 @@ def act(action, provider, ident, keep_alive='10m'):
         row = next((m for m in models if m['name'] == ident), None)
         if not available or not row:
             raise PanelError('O modelo já não está disponível no Ollama local.')
+        if action in ('load', 'chat') and row.get('capabilities_known') is False:
+            raise PanelError('Capacidades do modelo indisponíveis. Aguarda a nova consulta ou verifica o motor nas definições.')
         if action == 'chat':
             if not row.get('chat'):
                 raise PanelError('Este modelo é de embeddings/vetorização, sem conversa. Usa-o através de uma aplicação compatível ou da API local.')

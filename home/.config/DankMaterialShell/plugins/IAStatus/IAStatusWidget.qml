@@ -31,6 +31,8 @@ PluginComponent {
     property bool ready: false
     property string lastAction: ""
     property bool showOtherProviders: false
+    property var treeSessions: []
+    property var treeProviders: []
     readonly property var stats: inventory.summary || {}
     property var localModels: []
     readonly property var visibleModels: localModels.filter(m => modelFilter === 0 || (modelFilter === 1 && m.clients.length > 0) || (modelFilter === 2 && m.loaded) || (modelFilter === 3 && !m.loaded))
@@ -38,7 +40,7 @@ PluginComponent {
     readonly property var activeStates: ["working", "attention", "idle", "running"]
     readonly property var labels: ({working: "A trabalhar", attention: "Precisa de atenção", idle: "À espera",
         running: "Em execução · detalhe indisponível", saved: "Guardada", archived: "Arquivada"})
-    readonly property var tree: root.buildTree(inventory.sessions || [], inventory.providers || [], stateFilter, query, openProviders, openSessions)
+    readonly property var tree: root.buildTree(treeSessions, treeProviders, stateFilter, query, openProviders, openSessions)
     readonly property bool quotaWarning: Object.values(quotas.providers || {}).some(p => !p.stale && (p.blocked || (p.windows || []).some(w => w.used >= 85)))
     readonly property string quotaWarningText: Object.entries(quotas.providers || {}).filter(pair => !pair[1].stale && (pair[1].blocked || (pair[1].windows || []).some(w => w.used >= 85))).map(pair => providerName(pair[0]) + ": " + (pair[1].blocked ? "utilização incluída bloqueada" : Math.max(...pair[1].windows.map(w => w.used)).toFixed(1) + "% utilizado")).join(" · ")
     ListModel { id: sessionModel }
@@ -75,7 +77,7 @@ PluginComponent {
                 }
             }
             if (!relevant.size) continue;
-            const opened = openProviders[provider.id] !== false;
+            const opened = !!needle || openProviders[provider.id] !== false;
             result.push({kind: "provider", provider: provider, count: rows.filter(matches).length, opened: opened});
             if (!opened) continue;
             const visited = new Set();
@@ -142,7 +144,7 @@ PluginComponent {
     }
     function toggleProvider(id) { const v = Object.assign({}, openProviders); v[id] = v[id] === false; openProviders = v; }
     function toggleSession(provider, id) { const v = Object.assign({}, openSessions); const k = provider + ":" + id; v[k] = !v[k]; openSessions = v; }
-    function refresh() { if (!read.running) read.running = true; }
+    function refresh() { if (!read.running && !operation.running) read.running = true; }
     function refreshUsage(force) { if (!usageRead.running) { usageRead.command = [helper, force ? "usage-refresh" : "usage"]; usageRead.running = true; } }
     function request(action, provider, id, title) {
         if (operation.running) return;
@@ -185,6 +187,8 @@ PluginComponent {
                         if (JSON.stringify(root.inventory[key]) === JSON.stringify(value[key])) value[key] = root.inventory[key];
                     }
                     root.inventory = value;
+                    if (JSON.stringify(root.treeSessions) !== JSON.stringify(value.sessions)) root.treeSessions = value.sessions;
+                    if (JSON.stringify(root.treeProviders) !== JSON.stringify(value.providers)) root.treeProviders = value.providers;
                     if (modelsChanged) root.localModels = root.uniqueModels(value.models);
                     root.stale = false;
                     Qt.callLater(() => { if (root.listItem) root.listItem.contentY = Math.max(0, Math.min(y, root.listItem.contentHeight - root.listItem.height)); });
@@ -231,7 +235,7 @@ PluginComponent {
         function cancel(): string { root.confirmation = null; return "ok"; }
         function click(control: string): string { return root.clickControl(root.panelItem, control) ? "ok" : "Controlo indisponível"; }
         function modelFilter(state: string): string { root.modelFilter = ({all: 0, sessions: 1, memory: 2, disk: 3})[state] ?? 0; return "ok"; }
-        function status(): string { return JSON.stringify({version: 8, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, modelFilter: root.modelFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
+        function status(): string { return JSON.stringify({version: 9, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, modelFilter: root.modelFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
     }
     component SmallButton: Rectangle {
         id: button
@@ -413,11 +417,14 @@ PluginComponent {
                         }
                     }
                     DankTextField {
+                        id: sessionSearch
+                        objectName: "session-search"
                         width: parent.width - sessionFilters.width - parent.spacing; height: 30
                         cornerRadius: 6; topPadding: 3; bottomPadding: 3; font.pixelSize: 12
                         leftIconName: "search"; leftIconSize: 16; showClearButton: true
                         placeholderText: "Pesquisar sessão, projeto, modelo…"
                         text: root.query; onTextChanged: root.query = text
+                        Accessible.name: "Pesquisar sessões"
                     }
                 }
                 Row {
@@ -616,7 +623,7 @@ PluginComponent {
                         Row {
                             spacing: 2
                             Repeater {
-                                model: ["Todos · " + root.localModels.length, "Com sessão · " + root.localModels.filter(m => m.clients.length > 0).length, "Na memória · " + root.localModels.filter(m => m.loaded).length, "Só em disco · " + root.localModels.filter(m => !m.loaded).length]
+                                model: ["Todos · " + (root.stats.models ?? "—"), "Com sessão · " + (root.stats.models === null ? "—" : root.localModels.filter(m => m.clients.length > 0).length), "Na memória · " + (root.stats.loaded ?? "—"), "Só em disco · " + (root.stats.models === null ? "—" : root.localModels.filter(m => !m.loaded).length)]
                                 SmallButton {
                                     required property string modelData
                                     required property int index
@@ -630,10 +637,10 @@ PluginComponent {
                             width: parent.width; spacing: 6
                             StyledText {
                                 width: parent.width - 30; anchors.verticalCenter: parent.verticalCenter
-                                text: (root.stats.loaded ?? "—") + " na memória · " + root.size(root.resources.model_memory) + " (GPU " + root.size(root.resources.model_vram) + ")   ·   " + root.size(root.resources.disk) + " em disco   ·   RAM livre " + root.size(root.resources.ram_available)
+                                text: (root.stats.loaded ?? "—") + " na memória · " + root.size(root.resources.model_memory) + " (GPU " + root.size(root.resources.model_vram) + ")   ·   " + root.size(root.resources.disk) + " em modelos   ·   RAM disponível " + root.size(root.resources.ram_available)
                                 color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                             }
-                            IconButton { buttonSize: 24; iconSize: 15; iconName: "info_outline"; tooltipText: "Na memória: pronto para executar. Só em disco: instalado, carrega ao conversar.\nSessões: clientes detetados; não indica se o modelo está a gerar agora.\nNomes alternativos do mesmo modelo contam uma única vez." }
+                            IconButton { buttonSize: 24; iconSize: 15; iconName: "info_outline"; tooltipText: "Na memória: pronto para executar. Só em disco: instalado, carrega ao conversar.\nSessões: clientes detetados; não indica se o modelo está a gerar agora.\nTamanho lógico dos modelos: nomes alternativos contam uma vez, mas modelos distintos podem partilhar ficheiros.\nRAM disponível inclui memória recuperável pelo sistema." }
                         }
                         Divider {}
                     }
@@ -664,7 +671,7 @@ PluginComponent {
                                 }
                                 StyledText {
                                     width: parent.width
-                                    text: (modelEntry.modelData.clients.length ? modelEntry.modelData.clients.length + " sessões · " + modelEntry.modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "Sem sessões detetadas") + (modelEntry.modelData.embedding && !modelEntry.modelData.chat ? " · Embeddings" : "")
+                                    text: (modelEntry.modelData.clients.length ? modelEntry.modelData.clients.length + " sessões · " + modelEntry.modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "Sem sessões detetadas") + (modelEntry.modelData.capabilities_known === false ? " · Capacidades indisponíveis" : (modelEntry.modelData.embedding && !modelEntry.modelData.chat ? " · Embeddings" : ""))
                                     color: modelEntry.modelData.clients.length ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText
                                 }
                                 StyledText {

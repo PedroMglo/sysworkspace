@@ -21,7 +21,8 @@ pesquisas e grupos recolhidos deixam de produzir um painel quase vazio.
 A árvore agrupa por provider e liga os subagentes à sessão principal. Os filtros
 Todas, Ativas, Guardadas e Arquivadas combinam-se com a pesquisa por nome, ID,
 projeto ou modelo. A pesquisa conserva os antepassados de um resultado e expande
-o caminho. O histórico local não tem um limite artificial de 100/120 entradas.
+o caminho, incluindo providers recolhidos. O histórico local não tem um limite
+artificial de 100/120 entradas.
 Os grupos e subárvores podem ser recolhidos. A atualização preserva a posição
 e os delegados das sessões para manter os cliques durante a monitorização.
 
@@ -127,7 +128,7 @@ dms ipc call ia-barra view sessions
 dms ipc call ia-barra filter archived ''
 ```
 
-A versão de interface atual é 8. `click NOME`, `activate AÇÃO PROVIDER
+A versão de interface atual é 9. `click NOME`, `activate AÇÃO PROVIDER
 ID`, `confirm` e `cancel` permitem verificar os controlos pela mesma lógica da
 interface. O inventário abre o socket Codex existente, valida tipo/dono/peer UID
 e não arranca um servidor novo. Ollama usa apenas `127.0.0.1:11434`, sem proxies.
@@ -136,6 +137,33 @@ Conversas, transcrições, chaves e perfis autenticados não são copiados para 
 repositório. Os caches de métricas em `$XDG_CACHE_HOME/ia-barra` (por omissão
 `~/.cache/ia-barra`) usam ficheiros `0600` e ficam locais. Não há exportação OTel,
 interceção de tráfego nem recolha de prompts/respostas.
+
+## Custo e informação indisponível
+
+As capacidades dos modelos são guardadas por digest durante 24 horas; nomes
+alternativos partilham a consulta. Uma substituição do digest invalida a entrada,
+e modelos removidos saem do cache. Uma falha de capacidades aparece como
+desconhecida e é repetida após 30 segundos. A lista de modelos e a residência
+RAM/GPU continuam a ser consultadas em cada atualização. O cache não contém
+conversas e uma falha de escrita não impede a consulta do motor.
+
+Motor inacessível significa tamanho e memória desconhecidos (`—`), enquanto
+um motor acessível sem modelos apresenta zero. O tamanho em modelos é a soma
+lógica por digest; ficheiros partilhados entre modelos distintos podem reduzir
+o espaço físico ocupado. RAM disponível vem de `MemAvailable` e inclui memória
+que o kernel pode recuperar.
+
+A contagem de agentes propaga cada registo pelos antepassados, sem comparar
+cada sessão com todo o histórico. O QML conserva a árvore quando os metadados
+não mudaram. A pesquisa abre temporariamente os providers recolhidos; ao limpar
+a pesquisa, recupera o estado escolhido pelo utilizador.
+
+`python3 scripts/bench_ai_panel.py` mede árvores sintéticas de 1 000, 5 000 e
+10 000 sessões. `--helper CAMINHO` permite comparar versões e `--live` consulta
+a estação com um cache temporário, emitindo só métricas agregadas. A CPU inclui
+os subprocessos aguardados pelo helper; o RSS é o residente do processo Python,
+sem somar o motor Ollama nem a shell. Ver o relatório da revisão para condições,
+variabilidade e resultados.
 
 Referências: [Codex App Server](https://learn.chatgpt.com/docs/app-server),
 [statusLine do Claude](https://code.claude.com/docs/en/statusline),
