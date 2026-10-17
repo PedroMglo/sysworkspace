@@ -172,6 +172,25 @@ Para desfazer configurações, usar `manage.py rollback --backup DIR` ou
 `system.py rollback`, conforme a camada, como descrito em [RESTORE](RESTORE.md).
 Pacotes não são removidos pelo gestor HOME.
 
+### Aplicar apenas os ficheiros revistos
+
+O gestor HOME aceita `--only` repetido com alvos exatos do manifesto,
+relativos ao HOME. Um nome desconhecido interrompe a operação antes de escrever.
+Os restantes ficheiros nem são lidos para gerar o plano; isto permite preservar
+preferências locais e configurações de outras sessões.
+
+```sh
+python3 scripts/manage.py plan --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+python3 scripts/manage.py apply --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+```
+
+A transação guarda apenas os alvos selecionados, com os mesmos backups,
+permissões, idempotência e verificações de symlinks do restauro completo.
+`rollback --backup DIR` repõe essa transação inteira; não aceita `--only`.
+Sem seleção explícita, `plan` e `apply` continuam a gerir todo o manifesto.
+
 ## KeePassXC e autenticação
 
 `python3 scripts/workstation.py apps keepassxc` mostra os requisitos e passos.

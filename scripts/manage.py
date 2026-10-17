@@ -150,15 +150,23 @@ def atomic_link(path, target):
             os.unlink(temp)
 
 
-def items(home, profile):
+def items(home, profile, only=None):
     manifest = json.loads(MANIFEST.read_text())
+    entries = manifest['files'] + manifest['symlinks']
+    selected = set(only) if only is not None else None
+    if selected is not None:
+        unknown = selected - {entry['target'] for entry in entries}
+        if unknown or not selected:
+            raise ValueError('Select exact manifest targets with --only: ' + ', '.join(sorted(unknown)))
     seen = set()
     result = []
-    for entry in manifest['files'] + manifest['symlinks']:
+    for entry in entries:
         relative = entry['target']
         if relative in seen:
             raise ValueError(f'Duplicate target: {relative}')
         seen.add(relative)
+        if selected is not None and relative not in selected:
+            continue
         try:
             path = safe_path(home, relative)
         except ValueError as error:
@@ -201,8 +209,8 @@ def items(home, profile):
     return result
 
 
-def plan(home, profile):
-    all_items = items(home, profile)
+def plan(home, profile, only=None):
+    all_items = items(home, profile, only)
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
             print(f'PRESERVE {relative} (external parent; destination not followed)')
@@ -228,8 +236,8 @@ def restore_one(home, backup, record):
         atomic_file(path, data, before['mode'])
 
 
-def apply(home, profile):
-    changes = plan(home, profile)
+def apply(home, profile, only=None):
+    changes = plan(home, profile, only)
     if not changes:
         return None
     base = home / '.local/state/hyprland-setup/backups'
@@ -332,16 +340,20 @@ def main():
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--write', action='store_true', help='capture only: write reviewed file set')
     parser.add_argument('--force', action='store_true', help='rollback only: overwrite later edits')
+    parser.add_argument('--only', action='append', metavar='TARGET',
+                        help='plan/apply only: exact manifest target relative to HOME; repeat to select more')
     args = parser.parse_args()
+    if args.only is not None and args.action not in ('plan', 'apply'):
+        parser.error('--only is supported by plan/apply; rollback restores its recorded transaction')
     home = args.target_home.absolute()
     if not re.fullmatch(r'/[A-Za-z0-9_./-]+', str(home)) or '..' in home.parts or home == Path('/'):
         parser.error('Target home must be a non-root absolute path without spaces/quotes/metacharacters')
     if home.is_symlink():
         parser.error('Target home must not be a symlink')
     if args.action == 'plan':
-        plan(home, args.profile)
+        plan(home, args.profile, args.only)
     elif args.action == 'apply':
-        apply(home, args.profile)
+        apply(home, args.profile, args.only)
     elif args.action == 'capture':
         capture(home, args.write)
     elif args.action == 'rollback':
