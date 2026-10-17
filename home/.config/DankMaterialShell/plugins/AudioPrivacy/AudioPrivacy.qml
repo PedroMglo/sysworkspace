@@ -16,6 +16,9 @@ PluginComponent {
     property var micIcons: []
     property int tab: 0
     property string message: ""
+    property string requestedInput: ""
+    property var inputPanel: null
+    property int inputActions: 0
 
     readonly property var recordings: {
         const rows = [];
@@ -49,6 +52,52 @@ PluginComponent {
     function toggleMicrophones() {
         const nextMuted = !muted;
         for (const input of microphones) if (input.audio) input.audio.muted = nextMuted;
+    }
+    function selectInput(name) {
+        if (!name || route.running) return;
+        requestedInput = name;
+        message = "A trocar o microfone e a preservar a saída de som…";
+        route.running = true;
+    }
+    function attachInputActions(item) {
+        if (!item) return;
+        if (item.itemAt !== undefined && item.model !== undefined && item.count !== undefined
+                && !(item.data || []).some(child => child.objectName === "audio-input-watch"))
+            inputWatch.createObject(item, {repeater: item});
+        // Keep the native selector, pins, volume and layout. Intercept only its
+        // device click, before DMS changes the default and Bluetooth profiles.
+        if (item.modelData?.name && item.modelData?.audio && !item.modelData.isSink) {
+            for (const area of item.children || []) {
+                if (area.containsMouse === undefined || !(area.anchors?.rightMargin > 0)) continue;
+                if ((area.children || []).some(child => child.objectName === "audio-input-action")) continue;
+                inputAction.createObject(area, {deviceRow: item});
+                inputActions++;
+            }
+        }
+        for (const child of item.children || []) attachInputActions(child);
+    }
+    Component {
+        id: inputWatch
+        Connections {
+            objectName: "audio-input-watch"
+            required property var repeater
+            target: repeater
+            function onItemAdded(index, item) { Qt.callLater(() => root.attachInputActions(item)); }
+        }
+    }
+    Component {
+        id: inputAction
+        MouseArea {
+            objectName: "audio-input-action"
+            required property var deviceRow
+            anchors.fill: parent
+            z: 10
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            // Keep intercepting while busy so the underlying native handler
+            // cannot start a second, unsynchronised source/profile change.
+            onClicked: root.selectInput(deviceRow.modelData?.name)
+        }
     }
     function openAudio(indicator) {
         const widget = indicator || attachments[0]?.widget;
@@ -107,16 +156,17 @@ PluginComponent {
             root.attachments = root.attachments.filter(a => !!a.widget);
             for (const window of KeyboardFocus.barWindows) root.scan(window.contentItem, new Set());
             for (const attachment of root.attachments) root.adjustMicIcons(attachment.widget);
+            root.attachInputActions(root.inputPanel);
         }
     }
     Process {
         id: route
-        command: [Quickshell.env("HOME") + "/.local/bin/audio-barra", AudioService.source?.name || ""]
+        command: [Quickshell.env("HOME") + "/.local/bin/audio-barra", root.requestedInput]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const result = JSON.parse(text);
-                    root.message = result.error || (result.moved ? "Entrada aplicada às aplicações em uso." : "As aplicações já usam esta entrada.");
+                    root.message = result.error || result.warning || "Microfone selecionado. Saída de som preservada.";
                 } catch (e) { root.message = "Não foi possível aplicar a entrada."; }
             }
         }
@@ -126,10 +176,11 @@ PluginComponent {
         function open(): string { root.openAudio(null); return "ok"; }
         function close(): string { audioPopup.close(); return "ok"; }
         function view(section: string): string { root.tab = section === "output" ? 1 : 0; return "ok"; }
+        function select(name: string): string { root.selectInput(name); return "ok"; }
         function status(): string {
             return JSON.stringify({indicators: root.attachments.length, micIcons: root.micIcons.length, selectedInput: root.selectedInput,
                 usedInputs: root.usedInputs, muted: root.muted, recordings: root.recordings.length,
-                visible: audioPopup.shouldBeVisible});
+                visible: audioPopup.shouldBeVisible, busy: route.running, inputActions: root.inputActions, message: root.message});
         }
     }
     PluginPopout {
@@ -167,7 +218,7 @@ PluginComponent {
                         DankButton {
                             text: "Aplicar entrada às apps"
                             enabled: !!AudioService.source && !route.running
-                            onClicked: route.running = true
+                            onClicked: root.selectInput(AudioService.source.name)
                         }
                     }
                     StyledText {
@@ -183,6 +234,7 @@ PluginComponent {
                         selectionMode: "single"
                         model: ["Microfones", "Saída de som"]
                         currentIndex: root.tab
+                        enabled: !route.running
                         onSelectionChanged: (index, selected) => { if (selected) root.tab = index; }
                     }
                     StyledText {
@@ -197,7 +249,14 @@ PluginComponent {
                     anchors.topMargin: Theme.spacingS
                     anchors.bottom: parent.bottom
                     width: parent.width
+                    enabled: !route.running
                     sourceComponent: root.tab === 0 ? inputs : outputs
+                    onLoaded: {
+                        root.inputPanel = root.tab === 0 ? item : null;
+                        root.inputActions = 0;
+                        Qt.callLater(() => root.attachInputActions(root.inputPanel));
+                    }
+                    Component.onDestruction: root.inputPanel = null
                 }
                 Component { id: inputs; AudioInputDetail {} }
                 Component { id: outputs; AudioOutputDetail {} }
