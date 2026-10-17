@@ -11,6 +11,12 @@
   "projetos": {
     "enabled": true
   },
+  "atalhosLegiveis": {
+    "enabled": true
+  },
+  "relogioVisivel": {
+    "enabled": true
+  },
   "keepassTray": {
     "enabled": true
   }

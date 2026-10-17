@@ -396,6 +396,8 @@
         "perfis",
         "gravacao",
         "projetos",
+        "atalhosLegiveis",
+        "relogioVisivel",
         "keepassTray"
       ]
     },
@@ -918,6 +920,30 @@
     {
       "target": ".config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
       "source": "home/.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
+      "source": "home/.config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
       "mode": "0o644",
       "capture": true
     },

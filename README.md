@@ -33,6 +33,7 @@ na tag `v1-ambiente-antigo`.
 | Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `home/.config/hypr/conf/` |
 | Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `home/.local/bin/perfil`, `conf/perfis.lua` |
 | DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `home/.config/DankMaterialShell/`, `hypr/dms/` |
+| Legibilidade | cábula com descrições completas e notificações no indicador, preservando o relógio | plugins locais `AtalhosLegiveis` e `RelogioVisivel` |
 | Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `home/.config/quickshell/spatial/`, `spatial.json` |
 | Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
 | Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
@@ -96,7 +97,23 @@ as versões dos validadores e actions estão fixadas com hashes.
 [Gestão da estação](docs/WORKSTATION.md) ·
 [Restauro](docs/RESTORE.md) · [Manutenção](docs/MAINTENANCE.md) ·
 [Validação](docs/VALIDATION.md) · [Segurança](docs/SECURITY.md) · [Hardware](docs/HARDWARE.md) ·
-[Privacidade](docs/PRIVACY-AND-SOURCES.md) · Atalhos: `Super+F1` na sessão.
+[Privacidade](docs/PRIVACY-AND-SOURCES.md) ·
+[Atalhos](docs/ATALHOS.md): a mesma cábula de `Super+F1`, exportada por `atalhos --markdown`.
+
+Um toque isolado em **Super** abre/fecha a vista de workspaces. As combinações
+com Super continuam disponíveis. As descrições da cábula indicam a ação;
+o texto e as teclas adaptam-se à largura da janela.
+
+No bloco central, a chegada de notificações mantém o relógio visível e atualiza
+o indicador de pendentes. O indicador abre as notificações; o relógio continua
+a abrir o painel com calendário e informação. O painel multimédia requer uma
+fonte de reprodução ativa.
+
+Os dois ajustes visuais são plugins locais ativados em `plugin_settings.json`,
+sem uma cópia modificada da shell do DMS. Para voltar à apresentação original:
+`dms ipc call plugins disable atalhosLegiveis` (fechar e reabrir a cábula) e
+`dms ipc call plugins disable relogioVisivel`. Atualizações que alterem a
+estrutura dos componentes do DMS podem exigir a adaptação destes plugins.
 
 ## Fora do âmbito
 

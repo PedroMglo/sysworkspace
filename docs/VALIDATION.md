@@ -1,5 +1,32 @@
 # Validação
 
+## Verificação local de 17/10/2026: cábula e barra
+
+- `check.py`, `ruff check home/.local/bin/atalhos` e os oito testes de
+  `test_atalhos.py` passaram. O verificador de atalhos identificou 134 binds,
+  sem problemas. O plano limitado aos ficheiros desta alteração terminou sem drift.
+- Inspeção visual da cábula confirmou duas colunas e descrições completas,
+  com altura adaptável e sem reticências. O mesmo conteúdo gera o Markdown.
+- O bind inicial de Super isolado com `hl.dsp.global` não abria a vista:
+  o dispatcher propagava só a libertação e o `GlobalShortcut` do spatial
+  escutava `onPressed`. Corrigido para chamar `overview.toggle` por IPC.
+  Teclado virtual temporário confirmou Super esquerdo/direito a abrir e fechar
+  apenas na libertação, Super+F1 a abrir a cábula sem abrir a vista, e Super+Tab
+  a abrir a vista. O utilizador confirmou também no teclado físico: abre e fecha.
+  O dispositivo virtual foi removido no fim da verificação.
+  Referência: [dispatcher global do Hyprland 0.56.2](https://github.com/hyprwm/Hyprland/blob/v0.56.2/src/config/shared/actions/ConfigActions.cpp#L1620).
+- Uma notificação de teste aumentou o indicador de pendentes e manteve a
+  atividade `home` com o relógio. O aviso de teste foi removido; as notificações
+  anteriores foram preservadas.
+- Abriram e fecharam corretamente os painéis `home` (calendário e informação),
+  `notificationcenter`, `weather`, `controlcenter`, `launcher` e `wallpaper`.
+  Não havia fonte MPRIS ativa: o painel `media` devolveu corretamente
+  `DANK_ISLAND_ACTIVITY_UNAVAILABLE`, e os comandos de reprodução não foram
+  exercitados. A abertura dos painéis não valida serviços externos ou todas
+  as ações de aplicações ligadas.
+
+## Verificações automáticas
+
 Automático (`check.py` + `unittest`, também no CI):
 
 - JSON/TOML/Python válidos; nenhum `/home/pmglo` em `home/`, `profiles/`, `system/`.
