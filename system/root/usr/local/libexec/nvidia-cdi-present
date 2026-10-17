@@ -1,0 +1,26 @@
+#!/usr/bin/python3 -sP
+"""Skip NVIDIA CDI probing when no NVIDIA GPU is enumerated (e.g. Eco mode)."""
+from pathlib import Path
+import sys
+
+
+def present(pci=Path('/sys/bus/pci/devices'), dxg=Path('/dev/dxg')):
+    if dxg.exists():
+        return True  # WSL exposes the GPU through dxg instead of PCI.
+    for device in pci.iterdir():
+        try:
+            vendor = (device / 'vendor').read_text().strip()
+            kind = (device / 'class').read_text().strip()
+        except FileNotFoundError:
+            continue  # A PCI device can disappear during enumeration.
+        if vendor == '0x10de' and kind.startswith('0x03'):
+            return True
+    return False
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(0 if present() else 1)
+    except OSError:
+        # ExecCondition 255 is an actual failure, distinct from absent hardware.
+        sys.exit(255)
