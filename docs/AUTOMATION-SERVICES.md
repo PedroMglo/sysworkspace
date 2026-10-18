@@ -41,10 +41,18 @@ imagens fixadas por digest, backup e renovação de certificados. O PostgreSQL d
 estar ativo antes dos serviços. `stop` para apenas a automação; não apaga volumes
 nem para o PostgreSQL partilhado.
 
-O proprietário do n8n é criado no primeiro acesso pelo utilizador. A password
-inicial do Windmill foi substituída; as credenciais ficam apenas em
-`automation-stack/.local/windmill-admin.json`, com permissões 0600. Não versionar
-esse ficheiro, certificados privados, passwords ou tokens das aplicações.
+As credenciais de acesso n8n e Windmill pertencem às entradas já existentes no
+KeePassXC. O n8n já estava configurado pelo utilizador. O login Windmill e uma
+tarefa Python foram validados com a entrada KeePass existente, usada apenas em
+memória, sem alterar o cofre. A conta de bootstrap da instalação foi desativada
+e o ficheiro local com as suas credenciais foi eliminado.
+
+O verificador nunca gera passwords, cria contas ou muda autenticação. O teste
+Windmill autenticado é opcional (`python3 verify.py --windmill-job`), com entrada
+interativa das credenciais existentes, sem as guardar. Os secrets técnicos dos
+containers e as chaves de encriptação/TLS permanecem no respetivo ambiente;
+não são as credenciais das contas web. Não versionar passwords, certificados
+privados ou tokens das aplicações.
 
 O worker Windmill usa UID 1000 sem Docker socket ou modo privilegiado. Neste
 perfil pessoal, executar apenas código de confiança: o sandbox NSJAIL e o

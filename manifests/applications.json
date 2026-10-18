@@ -481,7 +481,7 @@
       "manual": [
         "Ambiente próprio em /home/pmglo/_projects/automation-stack; Compose, imagens e dados são geridos nesse projeto, sem promoção a pacotes globais.",
         "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
-        "Criar o proprietário do n8n no primeiro acesso; credenciais Windmill e restantes segredos permanecem no estado privado do ambiente."
+        "Usar as entradas n8n e Windmill existentes no KeePassXC; não gerar nem guardar cópias das passwords web no ambiente. Secrets técnicos dos containers permanecem privados no projeto."
       ]
     }
   ]
