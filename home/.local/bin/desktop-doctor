@@ -57,7 +57,7 @@ LOGS = {
     "hyprland": ["wayland-wm@hyprland.desktop.service"],
     "dms": ["dms.service"],
     "spatial": ["spatial-overview.service"],
-    "portal": ["xdg-desktop-portal.service", "xdg-desktop-portal-hyprland.service",
+    "portal": ["xdg-desktop-portal.service", "plasma-xdg-desktop-portal-kde.service", "xdg-desktop-portal-hyprland.service",
                "xdg-desktop-portal-gtk.service"],
     "proton": ["protonvpn-app.service"],
     "openlogi": ["openlogi-agent.service"],
@@ -387,13 +387,14 @@ def collect_units():
 
 
 def collect_portal():
-    p = {"screencast_version": None, "env": {}, "config": (HOME / ".config/xdg-desktop-portal/hyprland-portals.conf").is_file()}
-    r = sh("portal ScreenCast", "busctl", "--user", "get-property", "org.freedesktop.portal.Desktop",
-           "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast", "version", timeout=4)
-    m = re.match(r"u (\d+)", r.out) if r.ok else None
-    if r.ok and not m:
-        r.why = f"resposta inesperada: {r.out[:60]}"
-    p["screencast_version"] = int(m[1]) if m else None
+    p = {"env": {}, "config": (HOME / ".config/xdg-desktop-portal/hyprland-portals.conf").is_file()}
+    for interface, key in (("ScreenCast", "screencast_version"), ("FileChooser", "filechooser_version")):
+        r = sh("portal " + interface, "busctl", "--user", "get-property", "org.freedesktop.portal.Desktop",
+               "/org/freedesktop/portal/desktop", "org.freedesktop.portal." + interface, "version", timeout=4)
+        m = re.fullmatch(r"u (\d+)\s*", r.out) if r.ok else None
+        if r.ok and not m:
+            r.why = "resposta de versão inesperada"
+        p[key] = int(m[1]) if m else None
     r = sh("systemctl --user show-environment", "systemctl", "--user", "show-environment")
     if r.ok:
         env = dict(line.split("=", 1) for line in r.out.splitlines() if "=" in line)
@@ -772,9 +773,13 @@ def checks(d):
     elif p.get("screencast_version") is None:
         chk(out, "portal", "bad", "Portais: ScreenCast não responde", why("portal ScreenCast"),
             "systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal")
+    elif p.get("filechooser_version") is None:
+        chk(out, "portal", "bad", "Portais: FileChooser não responde", why("portal FileChooser"),
+            "desktop-doctor logs portal — rever backend e tema; reiniciar portais só sem capturas/diálogos ativos")
     else:
         chk(out, "portal", "ok", "Portais (partilha de ecrã, ficheiros)",
-            f"ScreenCast v{p['screencast_version']}" + ("" if p.get("config") else "; sem hyprland-portals.conf"))
+            f"ScreenCast v{p['screencast_version']}, FileChooser v{p['filechooser_version']}"
+            + ("" if p.get("config") else "; sem hyprland-portals.conf"))
 
     out.extend(gpu_checks(d))
 

@@ -288,6 +288,14 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   - Diálogo de ficheiros KDE em todas as apps (portal `FileChooser=kde`; as Qt
     já pedem o portal via qt6ct). O terminal das apps KDE (Shift+F4,
     Terminal=true) é `abrir-terminal` → WezTerm.
+    O backend KDE tem uma exceção systemd de tema `gtk3` com estilo Breeze:
+    usar nele qt6ct com `standard_dialogs=xdgdesktopportal` fazia-o consultar
+    o frontend que aguardava o próprio backend, causando timeout de 25 s e
+    ausência de FileChooser. A exceção não altera o tema das restantes apps nem
+    substitui o seletor KDE. `desktop-doctor` consulta as versões de ScreenCast
+    e FileChooser separadamente; um serviço ativo não prova que ambas existam.
+    Abrir/Guardar tem máximo inicial de 1100×760 e limites relativos de 80%×75%
+    do monitor; os painéis de utilitários também cabem em ecrãs menores.
   - Yazi (`yy` no terminal): `F` mostra as mesmas ações num fzf
     (`ficheiros escolher`, filtradas pelo tipo MIME como no Dolphin), `E` mostra
     no Dolphin, `C` abre no VS Code, `g p`/`g r` projetos/este repositório.

@@ -1098,6 +1098,12 @@
       "json_keys": [
         "statusLine"
       ]
+    },
+    {
+      "target": ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+      "source": "home/.config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+      "mode": "0o644",
+      "capture": true
     }
   ],
   "symlinks": [

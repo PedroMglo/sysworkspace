@@ -318,6 +318,20 @@ class DoctorTests(unittest.TestCase):
         c = self.run_checks()[1]["portal"]
         self.assertEqual(c["title"], "Portais: ScreenCast não responde")
 
+    def test_filechooser_can_fail_while_screencast_is_healthy(self):
+        command = ("busctl --user get-property org.freedesktop.portal.Desktop "
+                   "/org/freedesktop/portal/desktop org.freedesktop.portal.FileChooser version")
+        for response in ((1, ""), (0, "unexpected")):
+            with self.subTest(response=response):
+                self.fs.cmd[command] = response
+                c = self.run_checks()[1]["portal"]
+                self.assertEqual(c["level"], "bad")
+                self.assertEqual(c["title"], "Portais: FileChooser não responde")
+        self.fs.cmd[command] = (0, "u 4\n")
+        c = self.run_checks()[1]["portal"]
+        self.assertEqual(c["level"], "ok")
+        self.assertIn("FileChooser v4", c["detail"])
+
     # ------------------------------------------------------------------ GPU
     def nvidia(self, status):
         (self.fs.sys / "bus/pci/devices/0000:c4:00.0/power/runtime_status").write_text(status + "\n")
