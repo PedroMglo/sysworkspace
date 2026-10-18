@@ -66,3 +66,27 @@ identidades separadas e isolamento de CONNECT entre databases.
 
 Referências oficiais: [n8n com Docker](https://docs.n8n.io/hosting/installation/docker/)
 e [Windmill self-host](https://www.windmill.dev/docs/advanced/self_host).
+
+## Recursos e preparação para utilização
+
+O perfil revisto está nas fontes do ambiente e em `automation-stack/OPERATIONS.md`.
+Teto somado dos sete containers: 3,85 CPUs e 4032 MiB de RAM, sem swap adicional,
+com processos limitados e prioridade de CPU baixa. A medição inicial após o ajuste
+foi cerca de 600 MiB em repouso estabilizado. O PostgreSQL partilhado mantém os seus limites
+prévios de 2,5 CPUs/3 GiB e não foi reiniciado.
+
+n8n: duas execuções de produção e uma tarefa por runner JS/Python; Windmill:
+um worker geral e um ligeiro SQL/TypeScript, cada um com uma tarefa simultânea.
+Pools de ligações reduzidos, limites apenas nos roles n8n/Windmill e timeouts
+de locks/transações ociosas. Não foram alterados recursos dos outros projetos.
+
+Logs Docker com rotação 3 × 5 MiB por container; event logs n8n limitados e
+histórico até 14 dias/2000 execuções. Windmill com defaults de 14 dias para jobs
+e auditoria e 3 dias para logs de serviço. Caches são mantidos para reutilização;
+o diagnóstico avisa sobre crescimento, sem apagar dados nem instalar um daemon.
+
+`manage.py up` recusa ultrapassar o orçamento de 4 CPUs/4 GiB.
+`manage.py doctor` verifica os limites aplicados, saúde, workers, sessões e disco.
+Os testes de rotina usam CLI e métricas, sem login web. Os testes autenticados
+dos executores ficam para execução manual pelo utilizador. Os assistentes não
+devem abrir, consultar ou copiar entradas do KeePass.
