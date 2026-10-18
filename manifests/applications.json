@@ -472,6 +472,17 @@
         ".config/hypr/conf/binds.lua",
         ".config/hypr/conf/coucou-voice.lua"
       ]
+    },
+    {
+      "id": "personal-automation",
+      "name": "n8n e Windmill com PostgreSQL pessoal",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Ambiente próprio em /home/pmglo/_projects/automation-stack; Compose, imagens e dados são geridos nesse projeto, sem promoção a pacotes globais.",
+        "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
+        "Criar o proprietário do n8n no primeiro acesso; credenciais Windmill e restantes segredos permanecem no estado privado do ambiente."
+      ]
     }
   ]
 }
