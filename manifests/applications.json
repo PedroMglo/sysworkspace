@@ -463,7 +463,8 @@
         "Raquel é uma voz online do Read Aloud via cliente não oficial; o texto da resposta é enviado à Microsoft, sem chave API configurada.",
         "Aplicar apenas os quatro alvos revistos e recarregar Hyprland; Super alterna a sessão e preserva as restantes combinações.",
         "As contas e os tokens Codex/Gravity permanecem nos respetivos CLIs. O treino de nomes guarda apenas transcrições locais.",
-        "Preparar Whisper português com linux/prepare-whisper.py --gpu no projeto; PCM permanece local e as bibliotecas CUDA pertencem ao venv, sem alterações aos drivers."
+        "Preparar Whisper português com linux/prepare-whisper.py --gpu no projeto; PCM permanece local e as bibliotecas CUDA pertencem ao venv, sem alterações aos drivers.",
+        "Abrigo dos pets na barra e recuperação de clientes abertos no login: comportamento e testes em docs/COUCOU-VOICE-SESSION.md; não requer uma nova configuração de arranque."
       ],
       "targets": [
         ".config/coucou/settings.json",

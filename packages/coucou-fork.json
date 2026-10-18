@@ -1,17 +1,17 @@
 {
-  "version": "0.5.1-mochi.5",
+  "version": "0.5.1-mochi.6",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "fix/linux-desktop-voice",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": "a4fe7987722c911945f4b997817a0847241916df",
+    "commit": "0f1fbb973a16eb817d1c412c517b48f98c7fe7c2",
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225"
   },
   "artifact": {
-    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.5-1.x86_64.rpm",
-    "sha256": "9cbc56f090dfe323785106c97087ef11074ad000e9e5f4f4568b0ceaf272a860"
+    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
+    "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
@@ -19,14 +19,14 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "installed; native Raquel streaming started in 2408 ms and completed successfully; local Whisper CUDA protocol, cancellation, Luna defaults, package and relay verified",
+  "status": "installed and verified; Coucou service active after restart; Codex client recovered at 12:29:30 before the first hook at 12:29:42; native bar confirms pet and shelter; RPM integrity and trusted relay unchanged",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
-    "version": "0.5.1-mochi.4",
-    "source_commit": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.4-1.x86_64.rpm",
-    "sha256": "b25ea4123a17b671724e6b13399107420b64ea4b702a69dd929ba7b4a4abc7b6"
+    "version": "0.5.1-mochi.5",
+    "source_commit": "a4fe7987722c911945f4b997817a0847241916df",
+    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.5-1.x86_64.rpm",
+    "sha256": "9cbc56f090dfe323785106c97087ef11074ad000e9e5f4f4568b0ceaf272a860"
   },
   "configuration_backup": "repo-20261018-035919-6bep17uv"
 }

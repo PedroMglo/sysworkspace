@@ -112,3 +112,47 @@ preparar Raquel com `linux/prepare-edge-voice.py` e Whisper com
 `linux/prepare-whisper.py --gpu`; instalar o RPM e aplicar apenas os quatro alvos.
 Usar os backups do gestor HOME e o RPM anterior fixado em `rollback_fork` para
 recuperação. Não restaurar configurações de outras sessões.
+## Abrigo e presença desde o arranque — mochi.6
+
+A versão mochi.6 acrescenta uma pequena casa na faixa livre da barra. Todos os
+pets configurados continuam acessíveis aí desde o login; clicar mostra os
+residentes sem lançar aplicações. A roda do rato percorre a fila quando não
+cabem todos. Selecionar um pet abre apenas o cartão desse pet. Após 60 segundos
+sem atividade, regressa ao abrigo; trabalho, escuta e decisões mantêm-no visível.
+
+Abrir um cliente Codex, Gravity ou outro CLI conhecido chama o respetivo pet
+antes do primeiro pedido. A reconciliação local observa apenas executáveis da
+própria conta a cada dois segundos; não publica argumentos, títulos, sessões ou
+prompts. Transportes Codex app-server, processos auxiliares e Ollama serve não
+representam uma conversa aberta. Amostras iguais não adiam o descanso. Fechar o
+último cliente observado limpa também um SessionEnd perdido, conservando uma
+conversa nativa ou decisão pendente. Integrações como Spotify mantêm os próprios
+eventos; a casa também disponibiliza as que não têm deteção de processo.
+
+O arranque automático já estava ativo e foi observado após o reinício de 18/10,
+às 12:02:56. A presença anterior dependia de eventos de sessão/trabalho e não
+reconciliava uma CLI meramente aberta. O habitat passa também a esperar pela
+geometria real da barra antes de mapear a sua superfície, a pedir um novo
+snapshot ao remapear e a reconfigurar-se quando muda o monitor.
+
+Pensar, trabalhar e ouvir são expressões/animações do próprio pet. As falas são
+balões breves com cauda presa ao pet e posição atualizada em cada frame. Na
+configuração desta estação ficam dentro dos espaços livres da barra, sem ocupar
+o conteúdo das janelas. Clicar permite ler a mensagem completa. Concluir um
+pedido não abre automaticamente um cartão de estado nem rouba o foco. Os
+cartões originais de decisão conservam os seus botões e permissões.
+
+Validação da revisão: 466 testes JavaScript, TypeScript/Vite, 511 testes Rust da
+app e 34 do relay; dez testes de outras plataformas ignorados. A simulação com
+os 42 píxeis e intervalo livre reais da barra confirmou ausência de mensagem
+«a pensar», fala dentro da faixa, seis residentes acessíveis e chamada de Gravity
+sem trocar de pet nem executar qualquer modelo. O registo nativo final consta
+em packages/coucou-fork.json. A versão anterior mochi.5 é conservada para rollback.
+
+Em 18/10/2026, depois da instalação mochi.6, reiniciou-se só o serviço de
+Coucou, confirmando antes que não tinha executores ou conversas em curso. O
+novo processo iniciou às 12:29:28 e recuperou um cliente aberto às 12:29:30;
+o primeiro hook só chegou às 12:29:42. Uma captura apenas da barra confirmou
+o pet Codex e a casa presentes nos espaços livres. A unidade de autostart ficou
+ativa depois de daemon-reload. Não foi necessário reiniciar o PC para este
+ensaio. rpm -V passou e o hash do relay oficial manteve-se inalterado.
