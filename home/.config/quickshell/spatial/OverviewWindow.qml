@@ -255,7 +255,14 @@ PanelWindow {
         menu.show(pv, pv.mapToItem(overlay, pv.width / 2, pv.height / 2), true);
     }
 
+    function focusOverview() { if (focusedMon && controller.opened) keys.forceActiveFocus(); }
     function key(e) {
+        if (e.key === Qt.Key_Comma && (e.modifiers & Qt.ControlModifier)) {
+            menu.close();
+            prefsOpen = !prefsOpen;
+            e.accepted = true;
+            return;
+        }
         if (prefsOpen) {
             if (e.key === Qt.Key_Escape) prefsOpen = false;
             e.accepted = true;
@@ -358,10 +365,10 @@ PanelWindow {
         key(ev);
         return JSON.stringify(Object.assign({ aceite: ev.accepted }, debugState(), { cards: undefined, chips: undefined }));
     }
-    readonly property string helpText: menu.isOpen ? "↑↓ escolhem  ·  Enter ativa  ·  1–9 move para esse workspace  ·  Esc fecha o menu"
-        : query ? "↑↓ escolhem  ·  Enter abre  ·  Backspace apaga  ·  Esc limpa a pesquisa"
-        : kbAddress ? "Enter entra  ·  ←↑↓→ e Tab escolhem  ·  Shift+←→ leva a janela para o workspace ao lado  ·  Del fecha  ·  Shift+F10 opções  ·  Esc sai"
-        : "Clique entra  ·  + cria, × remove workspace  ·  Arrasta janelas entre workspaces  ·  Botão do meio fecha  ·  Botão direito: opções  ·  ←→ workspaces  ·  ↑↓ e Tab janelas  ·  Escreve para procurar  ·  Esc sai"
+    readonly property string helpText: menu.isOpen ? "↑↓ select  ·  Enter activates  ·  1–9 move to workspace  ·  Esc closes menu"
+        : query ? "↑↓ select  ·  Enter opens  ·  Backspace deletes  ·  Esc clears search"
+        : kbAddress ? "Enter opens  ·  Arrows/Tab select  ·  Shift+←→ moves window  ·  Del closes  ·  Shift+F10 options  ·  Ctrl+, settings  ·  Esc exits"
+        : "Click opens  ·  + creates, × removes workspace  ·  Drag windows to move  ·  Middle click closes  ·  Right click: options  ·  Arrows/Tab select  ·  Type to search  ·  Ctrl+, settings  ·  Esc exits"
 
     // ── Arrastar janelas entre workspaces ────────────────────────────────────────
     property var dragPreview: null
@@ -474,8 +481,8 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, searchPill.width - 80)
                     elide: Text.ElideLeft
-                    text: ov.query || (ov.controller.typeSearch === "aplicacoes" ? "Escreve para procurar aplicações"
-                                                                                : "Escreve para procurar janelas e aplicações")
+                    text: ov.query || (ov.controller.typeSearch === "aplicacoes" ? "Type to search applications"
+                                                                                : "Type to search windows and applications")
                     color: ov.query ? ov.theme.fg : ov.theme.fgDim
                     font.family: ov.theme.font
                     font.pixelSize: 14
@@ -525,7 +532,7 @@ PanelWindow {
                     visible: ov.results.length === 0
                     width: parent.width
                     leftPadding: 14; topPadding: 8; bottomPadding: 8
-                    text: "Nenhuma janela aberta corresponde"
+                    text: "No open windows match"
                     color: ov.theme.fgDim
                     font.family: ov.theme.font
                     font.pixelSize: 12
@@ -568,7 +575,7 @@ PanelWindow {
                                 Text {
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: row.apps ? "Procurar «" + ov.query + "» nas aplicações" : row.r.title
+                                    text: row.apps ? "Search for “" + ov.query + "” in applications" : row.r.title
                                     color: ov.theme.fg
                                     font.family: ov.theme.font
                                     font.pixelSize: 13

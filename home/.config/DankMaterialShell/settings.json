@@ -95,7 +95,6 @@
   "showDock": true,
   "dockAutoHide": true,
   "dockGroupByApp": true,
-  "dockRestoreSpecialWorkspaceOnClick": false,
   "dockBottomGap": 8,
   "dockMargin": 8,
   "dockIconSize": 42,
@@ -255,5 +254,6 @@
     }
   },
   "configVersion": 18,
-  "privacyShowMicIcon": true
+  "privacyShowMicIcon": true,
+  "clockFormat": "24h"
 }

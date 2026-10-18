@@ -189,7 +189,7 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Novo workspace"
+                text: "New workspace"
                 color: root.theme.fg
                 font.family: root.theme.font
                 font.pixelSize: 26 * root.px
@@ -197,7 +197,7 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Clique para criar ou larga aqui uma janela"
+                text: "Click to create or drop a window here"
                 color: root.theme.fgDim
                 font.family: root.theme.font
                 font.pixelSize: 17 * root.px
@@ -242,7 +242,7 @@ Item {
         }
         Text {
             visible: !root.isNew
-            text: root.windows.length === 0 ? "· vazio" : "· " + root.windows.length + (root.windows.length === 1 ? " janela" : " janelas")
+            text: root.windows.length === 0 ? "· empty" : "· " + root.windows.length + (root.windows.length === 1 ? " window" : " windows")
             color: root.theme.fgDim
             font.family: root.theme.font
             font.pixelSize: 15 * root.px

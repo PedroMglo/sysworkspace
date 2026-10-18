@@ -7,9 +7,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -313,7 +315,7 @@ class AIBar(unittest.TestCase):
             'secondary': {'usedPercent': 17, 'windowDurationMins': 10080}}}}
         result = self.mod.quota_windows(data)
         self.assertIn('15 min', result['windows'][0]['label'])
-        self.assertIn('7 dias', result['windows'][1]['label'])
+        self.assertIn('7 days', result['windows'][1]['label'])
         self.assertTrue(result['blocked'])
         self.assertTrue(result['available'])
         self.assertNotIn('accountId', result)
@@ -335,7 +337,7 @@ class AIBar(unittest.TestCase):
                                      'entitlement': 1000, 'overage_permitted': True},
             'chat': {'unlimited': True, 'entitlement': 0, 'percent_remaining': 100}}})
         self.assertEqual(len(result['windows']), 1)
-        self.assertEqual(result['windows'][0]['label'], 'Créditos IA')
+        self.assertEqual(result['windows'][0]['label'], 'AI credits')
         self.assertEqual(result['windows'][0]['used'], 99.5)
         self.assertTrue(result['windows'][0]['additional'])
         self.assertFalse(result['blocked'])
@@ -448,7 +450,7 @@ class AIBar(unittest.TestCase):
         with patch.object(self.mod, 'ollama_inventory', return_value=([{'name': 'example:tag'}], True)), \
                 patch.object(self.mod, 'close_model_conversations', return_value=1), \
                 patch.object(self.mod, 'ollama_request', side_effect=self.mod.PanelError('Falha do motor.')):
-            with self.assertRaisesRegex(self.mod.PanelError, 'terminal da conversa foi fechado'):
+            with self.assertRaisesRegex(self.mod.PanelError, 'chat terminal was closed'):
                 self.mod.act('unload', 'ollama', 'example:tag')
 
     def test_process_scan_distinguishes_foreground_and_background_ollama_clients(self):
@@ -550,6 +552,79 @@ console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map
             with self.assertRaises(self.mod.PanelError):
                 self.mod.act('service-stop', 'codex', '')
         run.assert_not_called()
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for QML interaction logic')
+    def test_panel_back_navigation_and_feedback_preserve_pending_work(self):
+        qml = (ROOT / 'home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        functions = qml.split('    function selectView(', 1)[1].split('    // Keep ancestors', 1)[0]
+        script = 'function selectView(' + functions + '''
+const assert = require('node:assert/strict');
+let detail = {kind:'model'}, confirmation = {action:'unload'}, tab = 0, query = 'needle';
+let message = 'Loaded', failed = false, operation = {running:false}, closed = 0, focused = 0;
+let panelItem = {forceActiveFocus: () => focused++};
+function closePopout() { closed++; }
+dismissStep(); assert.equal(confirmation, null); assert.equal(detail.kind, 'model');
+dismissStep(); assert.equal(detail, null); assert.equal(query, 'needle');
+dismissStep(); assert.equal(query, ''); assert.equal(closed, 0);
+dismissStep(); assert.equal(closed, 1); assert.equal(focused, 3);
+selectView(2); assert.equal(tab, 2); assert.equal(message, '');
+operation.running = true; message = 'Loading'; selectView(1); assert.equal(message, 'Loading');
+operation.running = false; failed = true; message = 'Failed'; selectView(0); assert.equal(message, 'Failed');
+const empty = panelHeight(2, null, [], 0, 160, 900);
+const full = panelHeight(2, null, [], 12, 160, 900);
+assert.ok(empty >= 340 && empty < full); assert.equal(full, 650);
+assert.ok(panelHeight(2, null, [], 12, 160, 720) <= 570);
+assert.equal(panelHeight(1, null, [], 0, 160, 900), 650);
+'''
+        result = self.mod.run(['node', '-e', script])
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which('qs'), 'native Qt probe is optional in CI')
+    def test_success_feedback_expires_but_errors_and_running_actions_remain(self):
+        qml = (ROOT / 'home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        timer = next(line.strip() for line in qml.splitlines() if 'interval: 8000;' in line)
+        # Exercise the actual QML timer with a shorter interval in an isolated engine.
+        template = '''import QtQuick
+import Quickshell
+ShellRoot {
+    id: root
+    property bool panelOpen: true
+    property bool failed: true
+    property string message: "error"
+    property int phase: 0
+    property var result: ({})
+    QtObject { id: operation; property bool running: false }
+    FEEDBACK_TIMER
+    Timer {
+        interval: 100; running: true; repeat: true
+        onTriggered: {
+            if (root.phase === 0) {
+                root.result.errorPreserved = root.message === "error";
+                operation.running = true; root.failed = false; root.message = "loading";
+            } else if (root.phase === 1) {
+                root.result.loadingPreserved = root.message === "loading";
+                operation.running = false; root.message = "success";
+            } else {
+                root.result.successExpired = root.message === "";
+                console.warn("FEEDBACK_RESULT", JSON.stringify(root.result));
+                Qt.quit();
+            }
+            root.phase++;
+        }
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'shell.qml'
+            path.write_text(template.replace('FEEDBACK_TIMER', timer.replace('8000', '30')))
+            result = subprocess.run(['qs', '--no-color', '-p', str(path)], check=True,
+                                    env=dict(os.environ, QT_QPA_PLATFORM='offscreen'),
+                                    capture_output=True, text=True, timeout=10)
+            match = re.search(r'FEEDBACK_RESULT (\{[^\n]+\})', result.stdout + result.stderr)
+            self.assertIsNotNone(match)
+            self.assertEqual(json.loads(match[1]), {'errorPreserved': True,
+                                                   'loadingPreserved': True,
+                                                   'successExpired': True})
 
     def test_websocket_frame_masking_fragmentation_and_ping(self):
         api = self.mod.CodexSocket.__new__(self.mod.CodexSocket)

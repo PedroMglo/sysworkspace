@@ -423,7 +423,8 @@
         "systemMonitorCustomColor",
         "builtInPluginSettings",
         "configVersion",
-        "privacyShowMicIcon"
+        "privacyShowMicIcon",
+        "clockFormat"
       ]
     },
     {
@@ -520,7 +521,9 @@
         "perMonitorWallpaper",
         "monitorWallpapers",
         "isLightMode",
-        "nightModeEnabled"
+        "nightModeEnabled",
+        "locale",
+        "timeLocale"
       ]
     },
     {

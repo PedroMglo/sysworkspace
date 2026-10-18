@@ -128,7 +128,7 @@ dms ipc call ia-barra view sessions
 dms ipc call ia-barra filter archived ''
 ```
 
-A versão de interface atual é 9. `click NOME`, `activate AÇÃO PROVIDER
+A versão de interface atual é 10. `click NOME`, `activate AÇÃO PROVIDER
 ID`, `confirm` e `cancel` permitem verificar os controlos pela mesma lógica da
 interface. O inventário abre o socket Codex existente, valida tipo/dono/peer UID
 e não arranca um servidor novo. Ollama usa apenas `127.0.0.1:11434`, sem proxies.
@@ -137,6 +137,14 @@ Conversas, transcrições, chaves e perfis autenticados não são copiados para 
 repositório. Os caches de métricas em `$XDG_CACHE_HOME/ia-barra` (por omissão
 `~/.cache/ia-barra`) usam ficheiros `0600` e ficam locais. Não há exportação OTel,
 interceção de tráfego nem recolha de prompts/respostas.
+
+O painel usa inglês por preferência do utilizador. `Ctrl+F` abre a pesquisa;
+`Esc` cancela primeiro a confirmação, volta dos detalhes, limpa a pesquisa ou
+fecha o painel, por essa ordem. A confirmação põe o foco em Cancel. Tab e Enter
+também permitem chegar ao botão de fechar. O estado vazio de modelos tem uma
+ação Show all models e altura proporcional ao conteúdo. Mensagens de sucesso
+expiram ao fim de oito segundos e ao reabrir o painel; erros e operações em
+curso permanecem visíveis. A residência atual vem sempre do inventário.
 
 ## Custo e informação indisponível
 

@@ -38,15 +38,35 @@ PluginComponent {
     readonly property var visibleModels: localModels.filter(m => modelFilter === 0 || (modelFilter === 1 && m.clients.length > 0) || (modelFilter === 2 && m.loaded) || (modelFilter === 3 && !m.loaded))
     readonly property var resources: inventory.resources || {}
     readonly property var activeStates: ["working", "attention", "idle", "running"]
-    readonly property var labels: ({working: "A trabalhar", attention: "Precisa de atenção", idle: "À espera",
-        running: "Em execução · detalhe indisponível", saved: "Guardada", archived: "Arquivada"})
+    readonly property var labels: ({working: "Working", attention: "Needs attention", idle: "Idle",
+        running: "Running · details unavailable", saved: "Saved", archived: "Archived"})
     readonly property var tree: root.buildTree(treeSessions, treeProviders, stateFilter, query, openProviders, openSessions)
     readonly property bool quotaWarning: Object.values(quotas.providers || {}).some(p => !p.stale && (p.blocked || (p.windows || []).some(w => w.used >= 85)))
-    readonly property string quotaWarningText: Object.entries(quotas.providers || {}).filter(pair => !pair[1].stale && (pair[1].blocked || (pair[1].windows || []).some(w => w.used >= 85))).map(pair => providerName(pair[0]) + ": " + (pair[1].blocked ? "utilização incluída bloqueada" : Math.max(...pair[1].windows.map(w => w.used)).toFixed(1) + "% utilizado")).join(" · ")
+    readonly property string quotaWarningText: Object.entries(quotas.providers || {}).filter(pair => !pair[1].stale && (pair[1].blocked || (pair[1].windows || []).some(w => w.used >= 85))).map(pair => providerName(pair[0]) + ": " + (pair[1].blocked ? "included usage blocked" : Math.max(...pair[1].windows.map(w => w.used)).toFixed(1) + "% used")).join(" · ")
     ListModel { id: sessionModel }
     Component.onCompleted: { ready = true; syncSessions(); }
     onTreeChanged: { if (ready) syncSessions(); }
-    popoutWidth: 760
+    popoutWidth: Math.min(760, Math.max(320, (parentScreen?.width || 860) - 100))
+
+    function selectView(index) {
+        detail = null;
+        confirmation = null;
+        tab = index;
+        if (!operation.running && !failed) message = "";
+    }
+    function dismissStep() {
+        if (confirmation) confirmation = null;
+        else if (detail) detail = null;
+        else if (tab === 0 && query) query = "";
+        else { closePopout(); return; }
+        panelItem?.forceActiveFocus();
+    }
+    function panelHeight(tab, detail, rows, modelCount, chrome, available) {
+        const content = detail || tab === 1 ? 650 : chrome + (tab === 2
+            ? 72 + Math.max(150, modelCount * 84)
+            : Math.max(150, rows.reduce((height, entry) => height + (entry.kind === "provider" ? 38 : 80), 0)));
+        return Math.min(Math.max(340, content), 650, Math.max(240, available - 150));
+    }
 
     // Keep ancestors when a descendant matches; render each identity once even if metadata cycles.
     function buildTree(sessions, providers, state, query, openProviders, openSessions) {
@@ -103,6 +123,7 @@ PluginComponent {
     }
 
     function providerName(id) { return inventory.providers.find(p => p.id === id)?.name || id; }
+    function countLabel(count, singular, plural) { return (count || 0) + " " + (count === 1 ? singular : plural); }
     function uniqueModels(models) {
         const result = new Map();
         for (const model of models) {
@@ -135,12 +156,12 @@ PluginComponent {
         const i = Math.min(4, Math.floor(Math.log(bytes) / Math.log(1024)));
         return (bytes / Math.pow(1024, i)).toFixed(i > 1 ? 1 : 0) + " " + units[i];
     }
-    function agentText(row) { return (row.agents_exact ? "" : "≥ ") + row.agents_active + (row.agents_active === 1 ? " agente aberto" : " agentes abertos") + (row.agents_total !== null ? " · " + row.agents_total + (row.agents_total === 1 ? " registado" : " registados") : " · subagentes não publicados"); }
+    function agentText(row) { return (row.agents_exact ? "" : "≥ ") + row.agents_active + (row.agents_active === 1 ? " active agent" : " active agents") + (row.agents_total !== null ? " · " + row.agents_total + (row.agents_total === 1 ? " recorded" : " recorded") : " · subagents not reported"); }
     function renewal(window) {
-        if (window.reset) return "Renova " + new Date(window.reset * 1000).toLocaleString(Qt.locale("pt_PT"), "d MMM, HH:mm");
-        if (!window.reset_label) return "Renovação não publicada";
+        if (window.reset) return "Resets " + new Date(window.reset * 1000).toLocaleString(Qt.locale("en_GB"), "d MMM, HH:mm");
+        if (!window.reset_label) return "Reset not reported";
         const date = new Date(window.reset_label);
-        return "Renova " + (isNaN(date.getTime()) ? window.reset_label : date.toLocaleDateString(Qt.locale("pt_PT"), "d MMM yyyy"));
+        return "Resets " + (isNaN(date.getTime()) ? window.reset_label : date.toLocaleDateString(Qt.locale("en_GB"), "d MMM yyyy"));
     }
     function toggleProvider(id) { const v = Object.assign({}, openProviders); v[id] = v[id] === false; openProviders = v; }
     function toggleSession(provider, id) { const v = Object.assign({}, openSessions); const k = provider + ":" + id; v[k] = !v[k]; openSessions = v; }
@@ -159,11 +180,20 @@ PluginComponent {
         failed = false;
         gotResult = false;
         lastAction = action;
-        message = action === "load" ? "A preparar o modelo na RAM/GPU…" : "A aplicar…";
+        message = action === "load" ? "Loading model into RAM/GPU…" : "Applying…";
         operation.command = [helper, action, provider, id || "", "--keep-alive", keepAlive];
         operation.running = true;
     }
     function confirm() { const c = confirmation; if (c) execute(c.action, c.provider, c.id); }
+    function focusedControl(item) {
+        if (!item) return "";
+        if (item.activeFocus) return item.objectName || "panel";
+        for (const child of item.children || []) {
+            const found = focusedControl(child);
+            if (found) return found;
+        }
+        return "";
+    }
     function clickControl(item, name) {
         if (!item) return false;
         if (item.objectName === name && item.visible && item.enabled && typeof item.clicked === "function") { item.clicked(); return true; }
@@ -172,6 +202,8 @@ PluginComponent {
     }
     Timer { interval: root.panelOpen ? 5000 : 15000; repeat: true; running: true; onTriggered: root.refresh() }
     Timer { interval: root.panelOpen ? 60000 : 180000; repeat: true; running: true; onTriggered: root.refreshUsage(false) }
+    // Success is transient feedback, never a substitute for the live inventory.
+    Timer { interval: 8000; running: root.panelOpen && !!root.message && !root.failed && !operation.running; onTriggered: root.message = "" }
     Process {
         id: read
         command: [root.helper, "list"]
@@ -212,13 +244,13 @@ PluginComponent {
                     root.failed = !!value.error;
                     root.message = value.error || value.message || "";
                     if (value.detail) root.detail = value.detail;
-                } catch (e) { root.failed = true; root.message = "A operação não devolveu um resultado válido. Atualiza o painel."; }
+                } catch (e) { root.failed = true; root.message = "The action returned an invalid result. Refresh the panel."; }
             }
         }
         stderr: StdioCollector {}
         onExited: (exitCode, exitStatus) => {
             Qt.callLater(() => {
-                if (!root.gotResult) { root.failed = true; root.message = "Não foi possível executar a ação (código " + exitCode + "). Atualiza o painel."; }
+                if (!root.gotResult) { root.failed = true; root.message = "Could not run the action (code " + exitCode + "). Refresh the panel."; }
                 root.refresh();
                 if (["load", "unload"].includes(root.lastAction) && root.detail?.kind === "model" && !root.failed) root.detail = null;
             });
@@ -228,14 +260,14 @@ PluginComponent {
         target: "ia-barra"
         function open(): string { if (!root.panelOpen) root.triggerPopout(); return "ok"; }
         function close(): string { root.closePopout(); return "ok"; }
-        function view(section: string): string { root.detail = null; root.tab = ({sessions: 0, providers: 1, models: 2, history: 0})[section] ?? 0; if (section === "history") root.stateFilter = 0; return "ok"; }
+        function view(section: string): string { root.selectView(({sessions: 0, providers: 1, models: 2, history: 0})[section] ?? 0); if (section === "history") root.stateFilter = 0; return "ok"; }
         function filter(state: string, search: string): string { root.stateFilter = ({all: 0, active: 1, saved: 2, archived: 3})[state] ?? 0; root.query = search; return "ok"; }
-        function activate(action: string, provider: string, identifier: string): string { root.request(action, provider, identifier, "Confirmar esta operação?"); return "ok"; }
+        function activate(action: string, provider: string, identifier: string): string { root.request(action, provider, identifier, "Confirm this action?"); return "ok"; }
         function confirm(): string { root.confirm(); return "ok"; }
         function cancel(): string { root.confirmation = null; return "ok"; }
-        function click(control: string): string { return root.clickControl(root.panelItem, control) ? "ok" : "Controlo indisponível"; }
+        function click(control: string): string { return root.clickControl(root.panelItem, control) ? "ok" : "Control unavailable"; }
         function modelFilter(state: string): string { root.modelFilter = ({all: 0, sessions: 1, memory: 2, disk: 3})[state] ?? 0; return "ok"; }
-        function status(): string { return JSON.stringify({version: 9, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, modelFilter: root.modelFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, quota: root.quotas}); }
+        function status(): string { return JSON.stringify({version: 10, summary: root.stats, stale: root.stale, visible: root.panelOpen, busy: operation.running, rows: root.tree.length, tab: root.tab, filter: root.stateFilter, modelFilter: root.modelFilter, message: root.message, failed: root.failed, detail: root.detail?.kind || "", confirmation: !!root.confirmation, height: root.panelItem?.implicitHeight || 0, focus: root.focusedControl(root.panelItem), quota: root.quotas}); }
     }
     component SmallButton: Rectangle {
         id: button
@@ -255,6 +287,7 @@ PluginComponent {
         activeFocusOnTab: enabled
         Accessible.role: Accessible.Button
         Accessible.name: text || tooltipText
+        Accessible.onPressAction: { if (enabled) clicked(); }
         Keys.onReturnPressed: { if (enabled) clicked(); }
         Keys.onEnterPressed: { if (enabled) clicked(); }
         Keys.onSpacePressed: { if (enabled) clicked(); }
@@ -321,7 +354,7 @@ PluginComponent {
                     StyledText {
                         visible: windowBlock.modelData.entitlement !== undefined && windowBlock.modelData.entitlement !== null
                         width: parent.width
-                        text: windowBlock.modelData.remaining + " / " + windowBlock.modelData.entitlement + " disponíveis" + (windowBlock.modelData.additional ? " · extras permitidos" : "")
+                        text: windowBlock.modelData.remaining + " / " + windowBlock.modelData.entitlement + " available" + (windowBlock.modelData.additional ? " · overage allowed" : "")
                         color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
                     }
                 }
@@ -329,12 +362,12 @@ PluginComponent {
         }
         StyledText {
             width: parent.width; visible: !!block.quota.blocked || (!!block.quota.note && (block.expanded || !(block.quota.windows || []).length))
-            text: block.quota.blocked ? "Utilização incluída bloqueada pelo provider." : (block.quota.note || "")
+            text: block.quota.blocked ? "Included usage blocked by the provider." : (block.quota.note || "")
             color: block.quota.blocked || block.quota.stale ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
         }
         StyledText {
             width: parent.width; visible: !!block.quota.updated || (block.expanded && !!block.quota.account)
-            text: [(block.expanded && block.quota.account ? "Conta: " + block.quota.account : ""), (block.quota.updated ? (block.quota.stale ? "Desatualizado · " : "Atualizado às ") + new Date(block.quota.updated * 1000).toLocaleTimeString(Qt.locale(), "HH:mm") : "")].filter(Boolean).join(" · ")
+            text: [(block.expanded && block.quota.account ? "Account: " + block.quota.account : ""), (block.quota.updated ? (block.quota.stale ? "Outdated · " : "Updated at ") + new Date(block.quota.updated * 1000).toLocaleTimeString(Qt.locale(), "HH:mm") : "")].filter(Boolean).join(" · ")
             color: block.quota.stale ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
         }
     }
@@ -342,7 +375,7 @@ PluginComponent {
         Row {
             spacing: 5
             DankIcon { anchors.verticalCenter: parent.verticalCenter; name: root.stats.attention || root.quotaWarning ? "priority_high" : "smart_toy"; size: root.iconSize; color: root.stale || root.stats.attention || root.quotaWarning ? Theme.warning : (root.stats.working ? Theme.primary : Theme.widgetIconColor) }
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: "IA " + (root.stale ? "…" : (root.stats.agents || 0)); color: Theme.surfaceText; font.pixelSize: Theme.fontSizeMedium }
+            StyledText { anchors.verticalCenter: parent.verticalCenter; text: "AI " + (root.stale ? "…" : (root.stats.agents || 0)); color: Theme.surfaceText; font.pixelSize: Theme.fontSizeMedium }
         }
     }
     verticalBarPill: Component { DankIcon { name: root.quotaWarning ? "priority_high" : "smart_toy"; size: root.iconSize; color: Theme.widgetIconColor } }
@@ -350,18 +383,26 @@ PluginComponent {
         Item {
             id: panel
             property var parentPopout: null
-            implicitHeight: root.detail || root.tab !== 0 ? 650 : Math.max(340, Math.min(650,
-                header.implicitHeight + feedback.implicitHeight + footer.height + 28
-                + root.tree.reduce((height, entry) => height + (entry.kind === "provider" ? 38 : 80), 0)))
+            implicitHeight: root.panelHeight(root.tab, root.detail, root.tree, root.visibleModels.length,
+                header.implicitHeight + feedback.implicitHeight + footer.height + 28, root.parentScreen?.height || 900)
+            Keys.onEscapePressed: event => { root.dismissStep(); event.accepted = true; }
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
+                    root.selectView(0);
+                    sessionSearch.forceActiveFocus();
+                    event.accepted = true;
+                }
+            }
             Connections {
                 target: panel.parentPopout
                 function onShouldBeVisibleChanged() {
                     root.panelOpen = panel.parentPopout.shouldBeVisible;
-                    if (root.panelOpen) { root.refresh(); root.refreshUsage(false); }
+                    if (!operation.running && !root.failed) root.message = "";
+                    if (root.panelOpen) { root.refresh(); root.refreshUsage(false); Qt.callLater(() => panel.forceActiveFocus()); }
                     else root.confirmation = null;
                 }
             }
-            Component.onCompleted: { root.panelOpen = true; root.panelItem = panel; root.refresh(); }
+            Component.onCompleted: { root.panelOpen = true; root.panelItem = panel; root.refresh(); Qt.callLater(() => panel.forceActiveFocus()); }
             Component.onDestruction: { root.panelOpen = false; root.panelItem = null; root.listItem = null; }
             Column {
                 id: header
@@ -370,15 +411,17 @@ PluginComponent {
                 Row {
                     width: parent.width
                     Column {
-                        width: parent.width - 38
+                        width: parent.width - 66
                         spacing: 5
-                        StyledText { text: "Inteligência artificial"; color: Theme.surfaceText; font.pixelSize: 18; font.weight: Font.Medium }
+                        StyledText { text: "Artificial intelligence"; color: Theme.surfaceText; font.pixelSize: 18; font.weight: Font.Medium }
                         StyledText {
-                            text: (root.stats.active_providers || 0) + " / " + (root.stats.installed || 0) + " providers ativos   ·   " + (root.stats.sessions || 0) + " sessões   ·   " + (root.stats.agents || 0) + " agentes" + (root.stats.attention ? "   ·   " + root.stats.attention + " a pedir atenção" : "")
+                            text: (root.stats.active_providers || 0) + " / " + (root.stats.installed || 0) + " active providers   ·   " + root.countLabel(root.stats.sessions, "session", "sessions") + "   ·   " + root.countLabel(root.stats.agents, "agent", "agents") + (root.stats.attention ? "   ·   " + root.stats.attention + " need attention" : "")
+                            width: parent.width; wrapMode: Text.WordWrap
                             color: Theme.surfaceVariantText; font.pixelSize: 12
                         }
                     }
-                    IconButton { objectName: "refresh"; iconName: "refresh"; tooltipText: read.running || usageRead.running ? "A atualizar…" : "Atualizar inventário e quotas"; enabled: !read.running && !usageRead.running; onClicked: { root.refresh(); root.refreshUsage(true); } }
+                    IconButton { objectName: "refresh"; iconName: "refresh"; tooltipText: read.running || usageRead.running ? "Refreshing…" : "Refresh inventory and quotas"; enabled: !read.running && !usageRead.running; onClicked: { root.refresh(); root.refreshUsage(true); } }
+                    IconButton { objectName: "close"; iconName: "close"; tooltipText: "Close (Esc)"; onClicked: root.closePopout() }
                 }
                 Item {
                     width: parent.width; height: 37
@@ -386,27 +429,27 @@ PluginComponent {
                     Row {
                         spacing: 14
                         Repeater {
-                            model: ["Sessões", "Providers", "Modelos locais"]
+                            model: ["Sessions", "Providers", "Local models"]
                             SmallButton {
                                 required property string modelData
                                 required property int index
                                 objectName: "tab-" + index
                                 text: modelData
                                 height: 37; radius: 0; accent: root.tab === index
-                                onClicked: { root.tab = index; root.detail = null; root.confirmation = null; root.message = ""; }
+                                onClicked: root.selectView(index)
                                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 2; radius: 1; visible: root.tab === index; color: Theme.primary }
                             }
                         }
                     }
                 }
-                Row {
+                Flow {
                     visible: !root.detail && root.tab === 0
                     width: parent.width; spacing: 12
                     Row {
                         id: sessionFilters
                         spacing: 2
                         Repeater {
-                            model: ["Todas", "Ativas", "Guardadas", "Arquivadas"]
+                            model: ["All", "Active", "Saved", "Archived"]
                             SmallButton {
                                 required property string modelData
                                 required property int index
@@ -419,17 +462,17 @@ PluginComponent {
                     DankTextField {
                         id: sessionSearch
                         objectName: "session-search"
-                        width: parent.width - sessionFilters.width - parent.spacing; height: 30
+                        width: parent.width < 560 ? parent.width : parent.width - sessionFilters.width - parent.spacing; height: 30
                         cornerRadius: 6; topPadding: 3; bottomPadding: 3; font.pixelSize: 12
                         leftIconName: "search"; leftIconSize: 16; showClearButton: true
-                        placeholderText: "Pesquisar sessão, projeto, modelo…"
+                        placeholderText: "Search sessions, projects, models…"
                         text: root.query; onTextChanged: root.query = text
-                        Accessible.name: "Pesquisar sessões"
+                        Accessible.name: "Search sessions (Ctrl+F)"
                     }
                 }
                 Row {
                     visible: !!root.detail; width: parent.width; spacing: 8
-                    SmallButton { objectName: "back"; text: "Voltar"; iconName: "arrow_back"; onClicked: root.detail = null }
+                    SmallButton { objectName: "back"; text: "Back"; iconName: "arrow_back"; onClicked: root.detail = null }
                     StyledText { width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter; text: root.detail?.title || ""; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
                 }
             }
@@ -445,7 +488,7 @@ PluginComponent {
                 width: parent.width; spacing: 6
                 Rectangle {
                     visible: !!root.message
-                    width: parent.width; height: visible ? messageLabel.implicitHeight + 12 : 0; radius: 6
+                    width: parent.width; height: visible ? Math.max(28, messageLabel.implicitHeight + 12) : 0; radius: 6
                     color: Theme.withAlpha(root.failed ? Theme.warning : Theme.primary, 0.07)
                     StyledText {
                         id: messageLabel
@@ -453,7 +496,7 @@ PluginComponent {
                         text: root.message; color: root.failed ? Theme.warning : Theme.surfaceVariantText
                         wrapMode: Text.WrapAnywhere; font.pixelSize: 12; textFormat: Text.PlainText
                     }
-                    IconButton { id: dismissMessage; anchors.right: parent.right; anchors.top: parent.top; iconName: "close"; tooltipText: "Dispensar mensagem"; enabled: !operation.running; onClicked: root.message = "" }
+                    IconButton { id: dismissMessage; anchors.right: parent.right; anchors.top: parent.top; iconName: "close"; tooltipText: "Dismiss message"; enabled: !operation.running; onClicked: root.message = "" }
                 }
                 Rectangle {
                     width: parent.width; height: visible ? confirmColumn.implicitHeight + 20 : 0
@@ -464,10 +507,11 @@ PluginComponent {
                         StyledText { width: parent.width; text: root.confirmation?.title || ""; color: Theme.surfaceText; font.pixelSize: 12; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText }
                         Row {
                             spacing: 6
-                            SmallButton { objectName: "confirm"; text: "Confirmar"; selected: true; enabled: !operation.running; onClicked: root.confirm() }
-                            SmallButton { objectName: "cancel"; text: "Cancelar"; onClicked: root.confirmation = null }
+                            SmallButton { objectName: "confirm"; text: "Confirm"; selected: true; enabled: !operation.running; onClicked: root.confirm() }
+                            SmallButton { id: cancelButton; objectName: "cancel"; text: "Cancel"; onClicked: root.dismissStep() }
                         }
                     }
+                    onVisibleChanged: { if (visible) Qt.callLater(() => cancelButton.forceActiveFocus()); }
                 }
             }
             Row {
@@ -476,11 +520,11 @@ PluginComponent {
                 DankIcon { anchors.verticalCenter: parent.verticalCenter; name: root.stale || root.quotaWarning ? "info" : "sync"; size: 14; color: root.stale || root.quotaWarning ? Theme.warning : Theme.surfaceVariantText }
                 StyledText {
                     width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter
-                    text: root.stale ? "Dados desatualizados · tenta atualizar" : (root.quotaWarning ? root.quotaWarningText : "Atualização automática · " + (root.stats.working || 0) + " agentes a trabalhar")
+                    text: root.stale ? "Outdated data · refresh to retry" : (root.quotaWarning ? root.quotaWarningText : "Auto refresh · " + (root.stats.working || 0) + " agents working")
                     color: root.stale || root.quotaWarning ? Theme.warning : Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                     MouseArea { anchors.fill: parent; enabled: root.quotaWarning; cursorShape: Qt.PointingHandCursor; onClicked: { root.detail = null; root.tab = 1; } }
                 }
-                IconButton { iconName: "help_outline"; buttonSize: 24; iconSize: 15; tooltipText: "≥ indica contagem mínima. As quotas têm a sua própria atualização. Os clientes locais detetados podem estar à espera de input.\n" + (root.inventory.notes || []).join("\n") }
+                IconButton { iconName: "help_outline"; buttonSize: 24; iconSize: 15; tooltipText: "≥ is a minimum count. Quotas refresh separately. Detected local clients may be waiting for input.\n" + (root.inventory.notes || []).join("\n") }
             }
             Component {
                 id: sessions
@@ -491,7 +535,7 @@ PluginComponent {
                     ScrollBar.vertical: DankScrollbar { targetFlickable: sessionList; opacity: _shouldShow ? 1 : 0.35 }
                     Component.onCompleted: root.listItem = sessionList
                     Component.onDestruction: { if (root.listItem === sessionList) root.listItem = null; }
-                    StyledText { anchors.centerIn: parent; visible: sessionList.count === 0; text: "Nenhuma sessão corresponde aos filtros."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
+                    StyledText { anchors.centerIn: parent; visible: sessionList.count === 0; text: "No sessions match these filters."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
                     delegate: Item {
                         id: sessionEntry
                         required property string payload
@@ -508,9 +552,9 @@ PluginComponent {
                             visible: sessionEntry.group
                             anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 2; anchors.rightMargin: 4; spacing: 6
                             SmallButton { objectName: "tree-" + (sessionEntry.modelData.provider?.id || ""); text: sessionEntry.modelData.provider?.name || ""; iconName: sessionEntry.modelData.opened ? "expand_more" : "chevron_right"; onClicked: root.toggleProvider(sessionEntry.modelData.provider.id) }
-                            StyledText { width: parent.width - 210; anchors.verticalCenter: parent.verticalCenter; text: sessionEntry.modelData.count + (sessionEntry.modelData.count === 1 ? " sessão" : " sessões"); color: Theme.surfaceVariantText; font.pixelSize: 12 }
+                            StyledText { width: parent.width - 210; anchors.verticalCenter: parent.verticalCenter; text: sessionEntry.modelData.count + (sessionEntry.modelData.count === 1 ? " session" : " sessions"); color: Theme.surfaceVariantText; font.pixelSize: 12 }
                         }
-                        IconButton { visible: sessionEntry.group; anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; iconName: "settings"; tooltipText: "Definições de " + (sessionEntry.modelData.provider?.name || ""); onClicked: root.request("settings", sessionEntry.modelData.provider.id, "", "") }
+                        IconButton { visible: sessionEntry.group; anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; iconName: "settings"; tooltipText: "Settings for " + (sessionEntry.modelData.provider?.name || ""); onClicked: root.request("settings", sessionEntry.modelData.provider.id, "", "") }
                         MouseArea {
                             id: sessionHover
                             visible: !sessionEntry.group
@@ -523,7 +567,7 @@ PluginComponent {
                             visible: !sessionEntry.group && sessionEntry.modelData.children > 0
                             x: sessionEntry.indent - 4; y: 5; buttonSize: 24; iconSize: 16
                             iconName: sessionEntry.modelData.opened ? "expand_more" : "chevron_right"
-                            tooltipText: sessionEntry.modelData.children + " subagentes · " + (sessionEntry.modelData.opened ? "recolher" : "expandir")
+                            tooltipText: sessionEntry.modelData.children + " subagents · " + (sessionEntry.modelData.opened ? "collapse" : "expand")
                             onClicked: root.toggleSession(sessionEntry.row.provider, sessionEntry.row.id)
                         }
                         Rectangle { visible: !sessionEntry.group && !sessionEntry.modelData.children; x: sessionEntry.indent + 6; y: 17; width: 6; height: 6; radius: 3; color: root.color(sessionEntry.row.state) }
@@ -536,16 +580,16 @@ PluginComponent {
                                 StyledText { id: stateLabel; text: root.labels[sessionEntry.row.state] || ""; color: root.color(sessionEntry.row.state); font.pixelSize: 12 }
                             }
                             StyledText { width: parent.width; text: [sessionEntry.row.model, root.agentText(sessionEntry.row)].filter(Boolean).join(" · "); color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
-                            StyledText { width: parent.width; text: sessionEntry.row.cwd || "Projeto não publicado"; color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideMiddle; textFormat: Text.PlainText }
+                            StyledText { width: parent.width; text: sessionEntry.row.cwd || "Project not reported"; color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideMiddle; textFormat: Text.PlainText }
                         }
                         Row {
                             id: sessionActions
                             visible: !sessionEntry.group
                             anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                            SmallButton { objectName: "open-" + sessionEntry.row.id; text: root.activeStates.includes(sessionEntry.row.state) ? "Abrir" : "Retomar"; accent: true; enabled: !operation.running && !sessionEntry.row.archived; onClicked: root.request("open", sessionEntry.row.provider, sessionEntry.row.id, "") }
-                            IconButton { objectName: "interrupt-" + sessionEntry.row.id; visible: ["working", "attention", "running"].includes(sessionEntry.row.state) && (sessionEntry.row.provider === "codex" || !!sessionEntry.row.process); iconName: "stop_circle"; tooltipText: "Interromper turno"; enabled: !operation.running; onClicked: root.request("interrupt", sessionEntry.row.provider, sessionEntry.row.id, "Interromper «" + sessionEntry.row.name + "»? A conversa é preservada.") }
-                            IconButton { objectName: "archive-" + sessionEntry.row.id; visible: sessionEntry.row.provider === "codex" && !["working", "attention"].includes(sessionEntry.row.state); iconName: sessionEntry.row.archived ? "unarchive" : "archive"; tooltipText: sessionEntry.row.archived ? "Restaurar sessão" : "Arquivar sessão"; enabled: !operation.running; onClicked: root.request(sessionEntry.row.archived ? "unarchive" : "archive", sessionEntry.row.provider, sessionEntry.row.id, (sessionEntry.row.archived ? "Restaurar «" : "Arquivar «") + sessionEntry.row.name + "»?") }
-                            IconButton { objectName: "settings-" + sessionEntry.row.id; iconName: "more_horiz"; tooltipText: "Detalhes e definições da sessão"; enabled: !operation.running; onClicked: root.request("settings", sessionEntry.row.provider, sessionEntry.row.id, "") }
+                            SmallButton { objectName: "open-" + sessionEntry.row.id; text: root.activeStates.includes(sessionEntry.row.state) ? "Open" : "Resume"; accent: true; enabled: !operation.running && !sessionEntry.row.archived; onClicked: root.request("open", sessionEntry.row.provider, sessionEntry.row.id, "") }
+                            IconButton { objectName: "interrupt-" + sessionEntry.row.id; visible: ["working", "attention", "running"].includes(sessionEntry.row.state) && (sessionEntry.row.provider === "codex" || !!sessionEntry.row.process); iconName: "stop_circle"; tooltipText: "Interrupt turn"; enabled: !operation.running; onClicked: root.request("interrupt", sessionEntry.row.provider, sessionEntry.row.id, "Interrupt “" + sessionEntry.row.name + "”? The conversation is preserved.") }
+                            IconButton { objectName: "archive-" + sessionEntry.row.id; visible: sessionEntry.row.provider === "codex" && !["working", "attention"].includes(sessionEntry.row.state); iconName: sessionEntry.row.archived ? "unarchive" : "archive"; tooltipText: sessionEntry.row.archived ? "Restore session" : "Archive session"; enabled: !operation.running; onClicked: root.request(sessionEntry.row.archived ? "unarchive" : "archive", sessionEntry.row.provider, sessionEntry.row.id, (sessionEntry.row.archived ? "Restore “" : "Archive “") + sessionEntry.row.name + "”?") }
+                            IconButton { objectName: "settings-" + sessionEntry.row.id; iconName: "more_horiz"; tooltipText: "Session details and settings"; enabled: !operation.running; onClicked: root.request("settings", sessionEntry.row.provider, sessionEntry.row.id, "") }
                         }
                         Divider { visible: !sessionEntry.group; anchors.bottom: parent.bottom; x: sessionEntry.indent + 23; width: parent.width - x - 4 }
                     }
@@ -577,27 +621,27 @@ PluginComponent {
                                                 spacing: 7
                                                 Rectangle { width: 6; height: 6; radius: 3; color: providerCard.modelData.running ? Theme.primary : Theme.surfaceVariantText; anchors.verticalCenter: parent.verticalCenter }
                                                 StyledText { text: providerCard.modelData.name; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium }
-                                                StyledText { text: (providerCard.quota.plan || providerCard.modelData.kind) + " · " + (providerCard.modelData.running ? "ativo" : (providerCard.modelData.installed ? "instalado" : "não instalado")); color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                                                StyledText { text: (providerCard.quota.plan || providerCard.modelData.kind) + " · " + (providerCard.modelData.running ? "active" : (providerCard.modelData.installed ? "installed" : "not installed")); color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                                             }
                                             StyledText {
                                                 width: parent.width
-                                                text: providerCard.modelData.active + " sessões · " + (providerCard.modelData.agents_exact ? "" : "≥ ") + providerCard.modelData.agents + " agentes" + (providerCard.modelData.history !== null ? " · " + providerCard.modelData.history + " no histórico" : "")
+                                                text: providerCard.modelData.active + " sessions · " + (providerCard.modelData.agents_exact ? "" : "≥ ") + providerCard.modelData.agents + " agents" + (providerCard.modelData.history !== null ? " · " + providerCard.modelData.history + " in history" : "")
                                                 color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                                             }
                                         }
                                         Row {
                                             id: providerActions
                                             anchors.right: parent.right; spacing: 3
-                                            SmallButton { objectName: "new-" + providerCard.modelData.id; visible: !["ollama", "lmstudio"].includes(providerCard.modelData.id); text: "Nova sessão"; iconName: "add"; accent: true; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request("new", providerCard.modelData.id, "", "") }
-                                            IconButton { objectName: "usage-" + providerCard.modelData.id; visible: ["codex", "claude", "copilot"].includes(providerCard.modelData.id); iconName: "open_in_new"; tooltipText: "Consumo da conta no browser"; enabled: !operation.running; onClicked: root.request("usage-page", providerCard.modelData.id, "", "") }
-                                            SmallButton { objectName: "service-ollama"; visible: providerCard.modelData.id === "ollama"; text: providerCard.modelData.available ? "Parar motor" : "Iniciar motor"; iconName: "power_settings_new"; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request(providerCard.modelData.available ? "service-stop" : "service-start", "ollama", "", "Parar o Ollama? Os pedidos em curso serão interrompidos e os modelos saem da memória.") }
-                                            IconButton { objectName: "settings-provider-" + providerCard.modelData.id; iconName: "settings"; tooltipText: "Definições de " + providerCard.modelData.name; enabled: !operation.running; onClicked: root.request("settings", providerCard.modelData.id, "", "") }
+                                            SmallButton { objectName: "new-" + providerCard.modelData.id; visible: !["ollama", "lmstudio"].includes(providerCard.modelData.id); text: "New session"; iconName: "add"; accent: true; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request("new", providerCard.modelData.id, "", "") }
+                                            IconButton { objectName: "usage-" + providerCard.modelData.id; visible: ["codex", "claude", "copilot"].includes(providerCard.modelData.id); iconName: "open_in_new"; tooltipText: "Account usage in browser"; enabled: !operation.running; onClicked: root.request("usage-page", providerCard.modelData.id, "", "") }
+                                            SmallButton { objectName: "service-ollama"; visible: providerCard.modelData.id === "ollama"; text: providerCard.modelData.available ? "Stop engine" : "Start engine"; iconName: "power_settings_new"; enabled: providerCard.modelData.installed && !operation.running; onClicked: root.request(providerCard.modelData.available ? "service-stop" : "service-start", "ollama", "", "Stop Ollama? Active requests will be interrupted and models unloaded.") }
+                                            IconButton { objectName: "settings-provider-" + providerCard.modelData.id; iconName: "settings"; tooltipText: "Settings for " + providerCard.modelData.name; enabled: !operation.running; onClicked: root.request("settings", providerCard.modelData.id, "", "") }
                                         }
                                     }
                                     QuotaBlock { width: parent.width; quota: providerCard.quota; visible: !!quota.note || !!quota.blocked || !!quota.updated || (quota.windows || []).length > 0 }
                                     StyledText {
                                         visible: providerCard.modelData.id === "ollama"; width: parent.width
-                                        text: (root.stats.loaded ?? "—") + " modelos na memória · " + root.size(root.resources.model_memory) + " RAM/GPU · " + root.size(root.resources.model_vram) + " na GPU · sem quota cloud"
+                                        text: (root.stats.loaded ?? "—") + " models in memory · " + root.size(root.resources.model_memory) + " RAM/GPU · " + root.size(root.resources.model_vram) + " on GPU · no cloud quota"
                                         color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap
                                     }
                                     StyledText { visible: !providerCard.modelData.installed || (!providerCard.quota.note && !(providerCard.quota.windows || []).length && providerCard.modelData.id !== "ollama"); width: parent.width; text: providerCard.modelData.detail; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
@@ -607,7 +651,7 @@ PluginComponent {
                         SmallButton {
                             objectName: "other-providers"
                             visible: root.inventory.providers.some(p => !p.installed)
-                            text: root.showOtherProviders ? "Ocultar providers não instalados" : "Outros providers (" + root.inventory.providers.filter(p => !p.installed).length + ")"
+                            text: root.showOtherProviders ? "Hide uninstalled providers" : "Other providers (" + root.inventory.providers.filter(p => !p.installed).length + ")"
                             iconName: root.showOtherProviders ? "expand_less" : "expand_more"
                             onClicked: root.showOtherProviders = !root.showOtherProviders
                         }
@@ -620,10 +664,10 @@ PluginComponent {
                     Column {
                         id: modelToolbar
                         width: parent.width; spacing: 9
-                        Row {
-                            spacing: 2
+                        Flow {
+                            width: parent.width; spacing: 2
                             Repeater {
-                                model: ["Todos · " + (root.stats.models ?? "—"), "Com sessão · " + (root.stats.models === null ? "—" : root.localModels.filter(m => m.clients.length > 0).length), "Na memória · " + (root.stats.loaded ?? "—"), "Só em disco · " + (root.stats.models === null ? "—" : root.localModels.filter(m => !m.loaded).length)]
+                                model: ["All · " + (root.stats.models ?? "—"), "With sessions · " + (root.stats.models === null ? "—" : root.localModels.filter(m => m.clients.length > 0).length), "In memory · " + (root.stats.loaded ?? "—"), "On disk only · " + (root.stats.models === null ? "—" : root.localModels.filter(m => !m.loaded).length)]
                                 SmallButton {
                                     required property string modelData
                                     required property int index
@@ -637,10 +681,10 @@ PluginComponent {
                             width: parent.width; spacing: 6
                             StyledText {
                                 width: parent.width - 30; anchors.verticalCenter: parent.verticalCenter
-                                text: (root.stats.loaded ?? "—") + " na memória · " + root.size(root.resources.model_memory) + " (GPU " + root.size(root.resources.model_vram) + ")   ·   " + root.size(root.resources.disk) + " em modelos   ·   RAM disponível " + root.size(root.resources.ram_available)
+                                text: (root.stats.loaded ?? "—") + " in memory · " + root.size(root.resources.model_memory) + " (GPU " + root.size(root.resources.model_vram) + ")   ·   " + root.size(root.resources.disk) + " of models   ·   Available RAM " + root.size(root.resources.ram_available)
                                 color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                             }
-                            IconButton { buttonSize: 24; iconSize: 15; iconName: "info_outline"; tooltipText: "Na memória: pronto para executar. Só em disco: instalado, carrega ao conversar.\nSessões: clientes detetados; não indica se o modelo está a gerar agora.\nTamanho lógico dos modelos: nomes alternativos contam uma vez, mas modelos distintos podem partilhar ficheiros.\nRAM disponível inclui memória recuperável pelo sistema." }
+                            IconButton { buttonSize: 24; iconSize: 15; iconName: "info_outline"; tooltipText: "In memory: ready to run. On disk only: installed, loads when chatting.\nSessions: detected clients; does not indicate whether generation is active.\nLogical model size: aliases count once, but distinct models may share files.\nAvailable RAM includes reclaimable memory." }
                         }
                         Divider {}
                     }
@@ -652,8 +696,9 @@ PluginComponent {
                         ScrollBar.vertical: DankScrollbar { targetFlickable: modelList; opacity: _shouldShow ? 1 : 0.35 }
                         Column {
                             anchors.centerIn: parent; spacing: 8; visible: modelList.count === 0
-                            StyledText { text: root.stats.models === null ? "Motor local desligado ou indisponível." : "Nenhum modelo corresponde a este filtro."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
-                            SmallButton { text: "Gerir Ollama"; iconName: "settings"; onClicked: root.request("settings", "ollama", "", "") }
+                            StyledText { text: root.stats.models === null ? "Local engine stopped or unavailable." : "No models match this filter."; color: Theme.surfaceVariantText; font.pixelSize: 14 }
+                            SmallButton { objectName: "show-all-models"; visible: root.modelFilter !== 0 && root.stats.models > 0; text: "Show all models"; iconName: "filter_list_off"; onClicked: root.modelFilter = 0 }
+                            SmallButton { text: "Manage Ollama"; iconName: "settings"; onClicked: root.request("settings", "ollama", "", "") }
                         }
                         delegate: Item {
                             id: modelEntry
@@ -667,25 +712,25 @@ PluginComponent {
                                 Row {
                                     width: parent.width; spacing: 8
                                     StyledText { width: parent.width - residency.width - 8; text: modelEntry.modelData.name; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                    StyledText { id: residency; text: modelEntry.modelData.loaded ? "Na RAM/GPU" : "Só em disco"; color: modelEntry.modelData.loaded ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12 }
+                                    StyledText { id: residency; text: modelEntry.modelData.loaded ? "In RAM/GPU" : "On disk only"; color: modelEntry.modelData.loaded ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12 }
                                 }
                                 StyledText {
                                     width: parent.width
-                                    text: (modelEntry.modelData.clients.length ? modelEntry.modelData.clients.length + " sessões · " + modelEntry.modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "Sem sessões detetadas") + (modelEntry.modelData.capabilities_known === false ? " · Capacidades indisponíveis" : (modelEntry.modelData.embedding && !modelEntry.modelData.chat ? " · Embeddings" : ""))
+                                    text: (modelEntry.modelData.clients.length ? modelEntry.modelData.clients.length + " sessions · " + modelEntry.modelData.clients.map(c => root.providerName(c.provider)).join(", ") : "No sessions detected") + (modelEntry.modelData.capabilities_known === false ? " · Capabilities unavailable" : (modelEntry.modelData.embedding && !modelEntry.modelData.chat ? " · Embeddings" : ""))
                                     color: modelEntry.modelData.clients.length ? Theme.primary : Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText
                                 }
                                 StyledText {
                                     width: parent.width
-                                    text: (modelEntry.modelData.loaded ? root.size(modelEntry.modelData.memory) + " na memória · GPU " + root.size(modelEntry.modelData.vram) + " · " : "") + root.size(modelEntry.modelData.size) + " em disco" + (modelEntry.modelData.aliases.length ? " · +" + modelEntry.modelData.aliases.length + (modelEntry.modelData.aliases.length === 1 ? " nome" : " nomes") : "")
+                                    text: (modelEntry.modelData.loaded ? root.size(modelEntry.modelData.memory) + " in memory · GPU " + root.size(modelEntry.modelData.vram) + " · " : "") + root.size(modelEntry.modelData.size) + " on disk" + (modelEntry.modelData.aliases.length ? " · +" + modelEntry.modelData.aliases.length + (modelEntry.modelData.aliases.length === 1 ? " alias" : " aliases") : "")
                                     color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight
                                 }
                             }
                             Row {
                                 id: modelActions
                                 anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                                SmallButton { objectName: "chat-" + modelEntry.modelData.name; visible: modelEntry.modelData.chat; text: modelEntry.modelData.clients.length ? "Abrir" : "Conversar"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", modelEntry.modelData.name, "") }
-                                SmallButton { objectName: "memory-" + modelEntry.modelData.name; text: modelEntry.modelData.loaded ? "Libertar" : "Preparar"; iconName: modelEntry.modelData.loaded ? "eject" : "memory"; tooltipText: modelEntry.modelData.loaded ? "Libertar memória e fechar conversas deste modelo" : "Preparar na memória · já está instalado"; accent: modelEntry.modelData.loaded; enabled: !operation.running; onClicked: root.request(modelEntry.modelData.loaded ? "unload" : "load", "ollama", modelEntry.modelData.name, "Libertar «" + modelEntry.modelData.name + "» da RAM/GPU e fechar os terminais de conversa deste modelo? O ficheiro fica em disco.") }
-                                IconButton { objectName: "settings-model-" + modelEntry.modelData.name; iconName: "more_horiz"; tooltipText: "Detalhes e opções do modelo"; enabled: !operation.running; onClicked: root.request("model-settings", "ollama", modelEntry.modelData.name, "") }
+                                SmallButton { objectName: "chat-" + modelEntry.modelData.name; visible: modelEntry.modelData.chat; text: modelEntry.modelData.clients.length ? "Open" : "Chat"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", modelEntry.modelData.name, "") }
+                                SmallButton { objectName: "memory-" + modelEntry.modelData.name; text: modelEntry.modelData.loaded ? "Unload" : "Load"; iconName: modelEntry.modelData.loaded ? "eject" : "memory"; tooltipText: modelEntry.modelData.loaded ? "Unload and close this model's chat terminals" : "Load into memory · already installed"; accent: modelEntry.modelData.loaded; enabled: !operation.running; onClicked: root.request(modelEntry.modelData.loaded ? "unload" : "load", "ollama", modelEntry.modelData.name, "Unload “" + modelEntry.modelData.name + "” from RAM/GPU and close its chat terminals? The file stays on disk.") }
+                                IconButton { objectName: "settings-model-" + modelEntry.modelData.name; iconName: "more_horiz"; tooltipText: "Model details and options"; enabled: !operation.running; onClicked: root.request("model-settings", "ollama", modelEntry.modelData.name, "") }
                             }
                             Divider { anchors.bottom: parent.bottom; x: 25; width: parent.width - x - 4 }
                         }
@@ -701,28 +746,28 @@ PluginComponent {
                         width: parent.width; spacing: 12
                         Flow {
                             width: parent.width; spacing: 6
-                            SmallButton { visible: root.detail?.kind === "session"; text: "Abrir sessão"; iconName: "open_in_new"; accent: true; enabled: !operation.running && !root.detail?.archived; onClicked: root.request("open", root.detail.provider, root.detail.id, "") }
-                            SmallButton { visible: root.detail?.kind === "model" && !!root.detail?.chat; text: "Conversar"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", root.detail.id, "") }
-                            SmallButton { visible: root.detail?.kind === "provider" && root.detail?.provider === "ollama"; text: root.inventory.providers.find(p => p.id === "ollama")?.available ? "Parar motor" : "Iniciar motor"; iconName: "power_settings_new"; enabled: !operation.running; onClicked: root.request(root.inventory.providers.find(p => p.id === "ollama")?.available ? "service-stop" : "service-start", "ollama", "", "Parar o motor? Interrompe os pedidos em curso e retira os modelos da memória.") }
-                            SmallButton { objectName: "detail-edit"; visible: !!root.detail?.editable; text: "Editar definições"; iconName: "edit"; enabled: !operation.running; onClicked: root.request("edit-config", root.detail.provider, "", "") }
-                            SmallButton { objectName: "detail-project"; visible: !!root.detail?.project_config; text: "Projeto"; iconName: "tune"; tooltipText: "Editar definições do projeto"; enabled: !operation.running; onClicked: root.request("project-config", root.detail.provider, root.detail.id, "") }
-                            SmallButton { objectName: "detail-folder"; visible: !!root.detail?.cwd; text: "Pasta"; iconName: "folder_open"; enabled: !operation.running; onClicked: root.request("folder", root.detail.provider, root.detail.id, "") }
-                            SmallButton { objectName: "detail-usage"; visible: ["codex", "claude", "copilot"].includes(root.detail?.provider); text: "Consumo da conta"; iconName: "open_in_new"; enabled: !operation.running; onClicked: root.request("usage-page", root.detail.provider, "", "") }
-                            SmallButton { objectName: "detail-docs"; text: "Documentação"; iconName: "help_outline"; enabled: !operation.running; onClicked: root.request("docs", root.detail.provider, "", "") }
+                            SmallButton { visible: root.detail?.kind === "session"; text: "Open session"; iconName: "open_in_new"; accent: true; enabled: !operation.running && !root.detail?.archived; onClicked: root.request("open", root.detail.provider, root.detail.id, "") }
+                            SmallButton { visible: root.detail?.kind === "model" && !!root.detail?.chat; text: "Chat"; iconName: "chat_bubble_outline"; accent: true; enabled: !operation.running; onClicked: root.request("chat", "ollama", root.detail.id, "") }
+                            SmallButton { visible: root.detail?.kind === "provider" && root.detail?.provider === "ollama"; text: root.inventory.providers.find(p => p.id === "ollama")?.available ? "Stop engine" : "Start engine"; iconName: "power_settings_new"; enabled: !operation.running; onClicked: root.request(root.inventory.providers.find(p => p.id === "ollama")?.available ? "service-stop" : "service-start", "ollama", "", "Stop the engine? This interrupts active requests and unloads models.") }
+                            SmallButton { objectName: "detail-edit"; visible: !!root.detail?.editable; text: "Edit settings"; iconName: "edit"; enabled: !operation.running; onClicked: root.request("edit-config", root.detail.provider, "", "") }
+                            SmallButton { objectName: "detail-project"; visible: !!root.detail?.project_config; text: "Project"; iconName: "tune"; tooltipText: "Edit project settings"; enabled: !operation.running; onClicked: root.request("project-config", root.detail.provider, root.detail.id, "") }
+                            SmallButton { objectName: "detail-folder"; visible: !!root.detail?.cwd; text: "Folder"; iconName: "folder_open"; enabled: !operation.running; onClicked: root.request("folder", root.detail.provider, root.detail.id, "") }
+                            SmallButton { objectName: "detail-usage"; visible: ["codex", "claude", "copilot"].includes(root.detail?.provider); text: "Account usage"; iconName: "open_in_new"; enabled: !operation.running; onClicked: root.request("usage-page", root.detail.provider, "", "") }
+                            SmallButton { objectName: "detail-docs"; text: "Documentation"; iconName: "help_outline"; enabled: !operation.running; onClicked: root.request("docs", root.detail.provider, "", "") }
                         }
                         Divider {}
                         Column {
                             visible: root.detail?.kind === "model"; width: parent.width; spacing: 8
                             Row {
                                 spacing: 8
-                                SmallButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Libertar memória" : "Preparar na memória"; iconName: "memory"; selected: true; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Libertar o modelo da memória e fechar os seus terminais de conversa? O ficheiro permanece em disco.") }
-                                StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.detail?.loaded ? "Pronto a executar" : "Já instalado · carrega ao conversar"; color: Theme.surfaceVariantText; font.pixelSize: 12 }
+                                SmallButton { objectName: "detail-memory"; text: root.detail?.loaded ? "Unload from memory" : "Load into memory"; iconName: "memory"; selected: true; enabled: !operation.running; onClicked: root.request(root.detail.loaded ? "unload" : "load", "ollama", root.detail.id, "Unload the model and close its chat terminals? The file stays on disk.") }
+                                StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.detail?.loaded ? "Ready to run" : "Already installed · loads when chatting"; color: Theme.surfaceVariantText; font.pixelSize: 12 }
                             }
                             Row {
                                 spacing: 6
-                                StyledText { text: "Libertar após inatividade"; color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                                StyledText { text: "Unload after inactivity"; color: Theme.surfaceVariantText; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
                                 Repeater {
-                                    model: ["5 min", "10 min", "30 min", "1 hora"]
+                                    model: ["5 min", "10 min", "30 min", "1 hour"]
                                     SmallButton {
                                         required property string modelData
                                         required property int index
@@ -753,20 +798,20 @@ PluginComponent {
                         }
                         StyledText {
                             visible: root.detail?.kind === "model" && (root.localModels.find(m => m.name === root.detail?.id)?.aliases || []).length > 0
-                            width: parent.width; text: "Outros nomes: " + (root.localModels.find(m => m.name === root.detail?.id)?.aliases || []).join(", ")
+                            width: parent.width; text: "Aliases: " + (root.localModels.find(m => m.name === root.detail?.id)?.aliases || []).join(", ")
                             color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText
                         }
-                        StyledText { visible: (root.detail?.clients || root.detail?.children || []).length > 0; text: root.detail?.kind === "model" ? "Sessões com este modelo" : "Subagentes abertos"; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium }
+                        StyledText { visible: (root.detail?.clients || root.detail?.children || []).length > 0; text: root.detail?.kind === "model" ? "Sessions using this model" : "Active subagents"; color: Theme.surfaceText; font.pixelSize: 14; font.weight: Font.Medium }
                         Repeater {
                             model: root.detail?.clients || root.detail?.children || []
                             Row {
                                 required property var modelData
                                 width: detailColumn.width; spacing: 8
                                 StyledText { width: parent.width - 110; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + " · " + (root.labels[modelData.state] || ""); color: Theme.surfaceVariantText; font.pixelSize: 12; elide: Text.ElideRight; textFormat: Text.PlainText }
-                                SmallButton { text: "Ver sessão"; iconName: "chevron_right"; enabled: !operation.running; onClicked: root.request("settings", modelData.provider || root.detail.provider, modelData.id, "") }
+                                SmallButton { text: "View session"; iconName: "chevron_right"; enabled: !operation.running; onClicked: root.request("settings", modelData.provider || root.detail.provider, modelData.id, "") }
                             }
                         }
-                        StyledText { visible: !!root.detail?.editable; width: parent.width; text: "As definições abrem no editor. Sessões já abertas podem ter opções próprias."; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                        StyledText { visible: !!root.detail?.editable; width: parent.width; text: "Settings open in the editor. Existing sessions may have their own options."; color: Theme.surfaceVariantText; font.pixelSize: 12; wrapMode: Text.WordWrap }
                     }
                 }
             }
