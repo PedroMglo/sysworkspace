@@ -4,5 +4,6 @@
   "summaryEngine": "off",
   "mic": "",
   "edge": "right",
-  "voice": false
+  "voice": false,
+  "voiceOutput": "edge"
 }

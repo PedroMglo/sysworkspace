@@ -1933,7 +1933,7 @@
     },
     {
       "name": "coucou",
-      "evra": "0:0.5.1-mochi.4-1.x86_64",
+      "evra": "0:0.5.1-mochi.5-1.x86_64",
       "group": "apps-extra"
     }
   ],

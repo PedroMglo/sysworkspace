@@ -21,6 +21,12 @@
       "capture": true
     },
     {
+      "target": ".config/hypr/conf/coucou-voice.lua",
+      "source": "home/.config/hypr/conf/coucou-voice.lua",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".config/hypr/conf/input.lua",
       "source": "home/.config/hypr/conf/input.lua",
       "mode": "0o644",
@@ -1139,7 +1145,13 @@
         "companionTopClearance",
         "companionBarMode",
         "spotifyQuietAds",
-        "autoCloseInterval"
+        "autoCloseInterval",
+        "voiceIdleSeconds",
+        "voicePetAliases",
+        "edgeVoicePython",
+        "voiceModels",
+        "voiceAsrPython",
+        "voiceAsrModel"
       ]
     },
     {
@@ -1159,7 +1171,8 @@
         "summaryEngine",
         "mic",
         "edge",
-        "voice"
+        "voice",
+        "voiceOutput"
       ]
     },
     {

@@ -19,5 +19,13 @@
   "companionTopClearance": 64,
   "companionBarMode": true,
   "spotifyQuietAds": true,
-  "autoCloseInterval": 3
+  "autoCloseInterval": 3,
+  "voiceIdleSeconds": 60,
+  "voicePetAliases": {},
+  "voiceModels": {
+    "codex": "gpt-6-luna"
+  },
+  "edgeVoicePython": "~/Projects/coucou/.build/edge-voice-env/bin/python",
+  "voiceAsrPython": "~/Projects/coucou/.build/whisper-env/bin/python",
+  "voiceAsrModel": "~/Projects/coucou/.build/whisper-large-v3-turbo"
 }
