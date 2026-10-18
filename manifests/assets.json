@@ -19,6 +19,13 @@
     "group": "perifericos"
   },
   {
+    "path": "coucou-0.5.0-1.x86_64.rpm",
+    "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
+    "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm",
+    "kind": "remote-rpm",
+    "group": "apps-extra"
+  },
+  {
     "path": "packages/keys/RPM-GPG-KEY-rpmfusion-free-fedora-44",
     "kind": "public-key",
     "sha256": "10fc0a3e1a0307e8088357a31a9c5e4e3d9f9e0b01db2b03b5790d949a47f3b3",

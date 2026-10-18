@@ -134,6 +134,7 @@ hl.bind("SUPER + SHIFT + E", app("wezterm start --always-new-process -- yazi"), 
 hl.bind("SUPER + B", app("brave-browser"), { description = "Abrir o navegador" })
 hl.bind("XF86Calculator", app("gnome-calculator"), { description = "Abrir a calculadora" })
 hl.bind("SUPER + Space", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
+require("conf.coucou-voice")
 hl.bind("SUPER + R", dms("spotlight toggle"), { description = "Lançador / pesquisa" })
 hl.bind("SUPER + O", dms("spotlight toggleQuery 'pj '"), { description = "Projetos (editor, sessão, docs, ações)" })
 hl.bind("SUPER + C", dms("clipboard toggle"), { description = "Histórico da área de transferência" })
