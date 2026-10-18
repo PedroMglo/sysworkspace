@@ -33,7 +33,7 @@ cockpit-packagekit	368-1.fc44.noarch	updates
 cockpit-selinux	368-1.fc44.noarch	updates
 code	1.131.0-1785237908.el8.x86_64	@commandline
 containerd.io	2.4.2-2.fc44.x86_64	docker-ce-stable
-coucou	0.5.1-mochi.1-1.x86_64	@commandline
+coucou	0.5.1-mochi.4-1.x86_64	@commandline
 danksearch	1.6.0-1.fc44.x86_64	coprdep:copr.fedorainfracloud.org:avengemedia:danklinux
 dconf-editor	49.0-3.fc44.x86_64	fedora
 ddcutil	2.2.1-3.fc44.x86_64	fedora

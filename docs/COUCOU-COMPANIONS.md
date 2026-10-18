@@ -16,6 +16,8 @@ gerida no worktree `~/sysworkspace-coucou-voice`, branch
 não alterou nem reiniciou a instalação nova. A receita aqui fixada preserva o
 artefacto desta revisão; deve ser reconciliada com a receita posterior antes de
 restaurar a aplicação. Não aplicar uma receita antiga sobre a nova por omissão.
+Esta nota é histórica; a atualização mochi.4 e a receita atual estão registadas
+na secção final de presença e descanso.
 
 Código, dependências, lockfiles, contentores e artefactos pertencem ao projeto
 Coucou. Este repositório guarda a integração com a estação e as preferências
@@ -51,7 +53,8 @@ configurado para três segundos depois de sair com o ponteiro; permissões não
 expiram por este temporizador. A troca de cartão reinicia corretamente essa
 contagem.
 
-Sem atividade conhecida, sessão de agente ou leitor aberto, o pet dorme no
+Sem atividade conhecida, sessão de agente ou leitor aberto, o pet fica oculto.
+Uma aplicação/sessão aberta mas quieta entra em descanso após um minuto, no
 início da primeira zona livre à esquerda. Ter hooks, uma conta ou um servidor
 configurado não conta, por si só, como utilização. O estado observado chega
 pelos mecanismos existentes, sem acrescentar varrimentos de processos.
@@ -219,3 +222,59 @@ na versão prevista, 23 já têm versão superior e dois (Nautilus/extension) j�
 não estão instalados. Incluía kernel 7.2.8, entretanto substituído por versões
 mais recentes. Não se reagendou esta transação obsoleta nem se atualizaram outros
 pacotes; os ficheiros/cache foram preservados para revisão no gestor de updates.
+
+## Presença e descanso — atualização mochi.4
+
+O fork passa a distinguir ausência de descanso. Sem uma aplicação/sessão
+conhecida, trabalho ou pedido pendente, o pet fica oculto. Ao terminar essa
+atividade, encolhe e desvanece durante 350 ms, libertando logo a área de clique.
+Uma chamada, cartão ou evento explícito pode trazê-lo de volta. Se não surgir
+atividade real, recolhe-se depois de fechar a interação e expirar a margem de
+oito segundos. Movimento reduzido dispensa a transição.
+
+Uma sessão CLI aberta ou o leitor Spotify em execução justificam presença.
+Após 60 segundos sem interação/evento significativo, o pet descansa à esquerda.
+Trabalho em curso, permissões e perguntas mantêm-no acordado. Uma faixa nova
+ou um novo passo de ferramenta acordam apenas o dono; consultas repetidas e
+atualizações de posição não prolongam a animação. Terminar um turno conserva
+uma sessão ainda aberta; SessionEnd elimina a presença mesmo de um pet declarado.
+A deteção usa os hooks e o estado real MPRIS existentes, sem novo polling de
+processos. Não demonstra a vida de um CLI que deixe de emitir os seus hooks.
+
+Responder a uma permissão do Codex conserva o cartão Codex. O comportamento
+antigo restaurava o pet anterior, podendo mostrar Gravity após Allow/Deny.
+A escolha manual de outro pet continua a ser respeitada; o modo original de
+ilha única mantém a sua política anterior de foco.
+
+Preparação: 457 testes JavaScript e TypeScript passaram, incluindo ausência,
+animação reversível, descanso, chamada manual e conclusão de permissões.
+Num cenário equivalente de dez minutos, seis sessões abertas e quietas passaram
+de 600 para 60 segundos de pedidos de frames recorrentes; seis integrações só
+configuradas passaram de seis pets visíveis para zero. É uma simulação do modelo,
+não uma medição de CPU nem de frames efetivamente apresentados pelo compositor.
+O RPM mochi.4 foi instalado e o relay confiado manteve o mesmo hash. Só a app
+Coucou foi reiniciada, com microfone inativo; a sessão Hyprland foi preservada.
+Na observação inicial ficaram visíveis Codex e Spotify, em vez dos seis pets
+configurados. Um agente sintético apareceu ao receber SessionStart, estava
+em descanso e estável após 90,7 segundos e desapareceu após SessionEnd.
+Capturas locais confirmaram também o encolhimento durante a saída; não entram
+no Git. Os dados sanitizados ficam em
+`docs/reviews/2026-10-18-pets-presence-metrics.json`.
+
+O utilizador confirmou depois a aprovação real: o cartão mantém-se no Codex.
+O ensaio sintético isolado não concluiu a localização do marcador acessível;
+nenhum botão de decisão foi acionado por esse ensaio. Os pedidos concorrentes
+continuam a ser devolvidos ao terminal, sem substituir um pedido pendente.
+
+Commits assinados do fork: `ae3a720` (foco após permissões) e `c2211d3`
+(presença/descanso, com versão mochi.4). A base `7379283` preserva a correção
+de reprodução de voz da outra sessão. Fonte, receita, hash do RPM e rollback
+mochi.3 estão em `packages/coucou-fork.json`; não se reaplicaram os binds nem as
+preferências de voz geridas pela sessão separada.
+
+Na amostra posterior de vinte segundos: 6,04% de um núcleo e 743,01 MiB PSS;
+antes: 18,37% e 798,40 MiB. A versão, o reinício e a atividade real de hooks/
+cartões diferiram. Não se atribui uma percentagem de ganho ao código. As WebViews
+continuam a ter custo significativo; esta alteração elimina renderização
+recorrente de pets em descanso/ausentes, sem prometer memória nula da aplicação.
+Nenhuma destas amostras abriu o microfone ou solicitou geração de modelo.
