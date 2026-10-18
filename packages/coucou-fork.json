@@ -17,7 +17,7 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "installed and native UI validated; source commit signed",
+  "status": "installed and native UI validated during this review; source commit signed; superseded at 2026-10-18 02:44 by mochi.2 from the separate sistema/coucou-super-voz session",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-COMPANIONS.md"
 }

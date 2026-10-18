@@ -4,8 +4,18 @@ O código pertence ao fork `PedroMglo/coucou`, checkout `~/Projects/coucou`,
 branch `fix/linux-desktop-voice`. Esta revisão parte do Coucou Linux 0.5.0,
 commit `841a81ce1d75b65882b30139e6b716d0837dce30`. O fork `0.5.1-mochi.1-1` foi instalado em 18/10;
 o RPM oficial está preservado como possibilidade de recuperação. A execução
-ativa usa `/usr/bin/coucou`, sem Vite. O código validado ficou no commit assinado
+validada usou `/usr/bin/coucou`, sem Vite. O código validado ficou no commit assinado
 `eeb784408ae39a62040b7ac4f0409234dc7867ca`. Não houve merge.
+
+Atualização de coordenação, 18/10 02:44: a sessão de conversação instalou entretanto
+`0.5.1-mochi.2-1`, fonte `6275e26e64df6a094dbffa50bf8bdf7cb8b9cbea`, integrando
+este trabalho com a voz individual. A integração global dessa continuação é
+gerida no worktree `~/sysworkspace-coucou-voice`, branch
+`sistema/coucou-super-voz`. Os testes e as medições abaixo pertencem à revisão
+`mochi.1`; não certificam a conversa contínua da versão posterior. Esta sessão
+não alterou nem reiniciou a instalação nova. A receita aqui fixada preserva o
+artefacto desta revisão; deve ser reconciliada com a receita posterior antes de
+restaurar a aplicação. Não aplicar uma receita antiga sobre a nova por omissão.
 
 Código, dependências, lockfiles, contentores e artefactos pertencem ao projeto
 Coucou. Este repositório guarda a integração com a estação e as preferências
@@ -71,11 +81,12 @@ O encaminhamento de interface é por identidade: Codex abre Codex, Antigravity
 abre Antigravity e Ollama abre Ollama. O seletor de modelos fecha ao mudar de
 pet, invalida respostas tardias e conserva rascunhos separados. O menu de voz
 local pertence apenas ao Ollama; não existe fallback de Codex para Ollama.
-O desenvolvimento do método de conversação individual está noutra sessão,
+O desenvolvimento do método de conversação individual foi feito noutra sessão,
 no worktree `~/Projects/coucou-codex`. Esta etapa não altera esse worktree;
 integra a base de chat do commit `a6479f01f5712d618f5f4682abec99495267eaf0`
 e corrige apresentação/encaminhamento no checkout principal. Conversação de voz
-individual com os outros agentes continua dependente dessa integração.
+individual com os outros agentes não foi validada nesta revisão; ver a nota
+de coordenação inicial sobre a instalação posterior.
 
 O cartão Spotify controla reprodução, pausa, faixa, posição e volume via MPRIS.
 O estado de reprodução é confirmado pelo leitor, não inferido de um clique.
@@ -139,7 +150,7 @@ cartão sem deslocar o alvo, e os corpos têm áreas de clique individuais.
 
 Faltam medições controladas de memória após uso/libertação do ASR, ensaios de
 escalas/monitores/fullscreen e observação de anúncios reais. A conversação
-individual de voz dos outros agentes pertence à sessão separada. Os testes
+individual de voz dos outros agentes fica a cargo da sessão separada. Os testes
 de browser ou geometria não substituem estes ensaios reais.
 
 

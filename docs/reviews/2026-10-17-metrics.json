@@ -684,5 +684,591 @@
     "kernel_xid_or_bus_failure_lines": 0,
     "game_test_completed": false,
     "cause_confirmed": false
+  },
+  "whole_system_followup": {
+    "gaming": {
+      "phase_before": "shader compilation",
+      "phase_after": "title screen",
+      "intervention": "none",
+      "cpu_samples_in_nvidia_compilers_percent": 91.09,
+      "perf_samples": 4335,
+      "perf_lost_samples": 0,
+      "shader_cache_mib": 486.4,
+      "post_compilation_samples": [
+        {
+          "cpu_percent": 422.1,
+          "gpu_util_memory_mib_power_w_temp_state": "97, 3576, 52.73, 69, P3"
+        },
+        {
+          "cpu_percent": 417.28,
+          "gpu_util_memory_mib_power_w_temp_state": "97, 3576, 54.82, 69, P0"
+        },
+        {
+          "cpu_percent": 396.52,
+          "gpu_util_memory_mib_power_w_temp_state": "97, 3576, 54.92, 69, P0"
+        },
+        {
+          "cpu_percent": 321.95,
+          "gpu_util_memory_mib_power_w_temp_state": "97, 3576, 54.82, 70, P0"
+        },
+        {
+          "cpu_percent": 398.68,
+          "gpu_util_memory_mib_power_w_temp_state": "97, 3576, 56.91, 70, P0"
+        }
+      ],
+      "limitations": [
+        "Different phases, not an optimisation benchmark",
+        "No prolonged gameplay or FPS measurements"
+      ]
+    },
+    "portals": {
+      "before": {
+        "frontend_start_seconds": 25.272,
+        "backend_start_seconds": 25.111,
+        "screencast_version": 6,
+        "filechooser_version": null
+      },
+      "restart": [
+        {
+          "unit": "plasma-xdg-desktop-portal-kde.service",
+          "restart_wall_seconds": 0.214
+        },
+        {
+          "unit": "xdg-desktop-portal.service",
+          "restart_wall_seconds": 0.064
+        },
+        {
+          "filechooser_version_response": "u 4",
+          "returncode": 0
+        }
+      ],
+      "start_pair_after": {
+        "frontend_start_wall_seconds": 0.214,
+        "unit_start_seconds": {
+          "xdg-desktop-portal.service": 0.200702,
+          "plasma-xdg-desktop-portal-kde.service": 0.154903
+        },
+        "filechooser": "u 4"
+      },
+      "cancel": {
+        "request_seconds": 0.003,
+        "response": 1,
+        "selected_test_file": false,
+        "response_seconds": 0.313
+      },
+      "select": {
+        "request_seconds": 0.004,
+        "response": 0,
+        "selected_test_file": true,
+        "response_seconds": 0.185
+      },
+      "limitations": [
+        "Before is boot; after is activation with both services stopped and warm filesystem caches"
+      ]
+    },
+    "dialog_layout": {
+      "before_logical_pixels": [
+        2064,
+        1008
+      ],
+      "after_logical_pixels": [
+        1100,
+        760
+      ],
+      "monitor_pixels": [
+        3440,
+        1440
+      ],
+      "monitor_scale": 1
+    },
+    "spatial_ui": {
+      "space_toggles_hotcorner": true,
+      "space_restores_hotcorner": true,
+      "escape_returns_then_closes": true,
+      "alt_tab_cancel": true,
+      "windows_preserved": true
+    },
+    "ai_ui": {
+      "empty": {
+        "version": 10,
+        "visible": true,
+        "rows": 721,
+        "tab": 2,
+        "filter": 0,
+        "modelFilter": 2,
+        "message": "",
+        "failed": false,
+        "detail": "",
+        "confirmation": false,
+        "height": 363,
+        "focus": "close"
+      },
+      "show_all": {
+        "version": 10,
+        "visible": true,
+        "rows": 721,
+        "tab": 2,
+        "filter": 0,
+        "modelFilter": 0,
+        "message": "",
+        "failed": false,
+        "detail": "",
+        "confirmation": false,
+        "height": 650,
+        "focus": "close"
+      },
+      "escape_cancel": true,
+      "escape_back": true,
+      "find_focus": "panel",
+      "escape_clears_search": true,
+      "escape_closes": true,
+      "tab_focus": "close",
+      "keyboard_close": true,
+      "error_persists_across_tabs": true,
+      "error_recovers": true
+    },
+    "ai_empty_height_before": 650,
+    "system_idle_after": {
+      "seconds": 20.2,
+      "power_profile": "balanced",
+      "windows": 1,
+      "cpu_total_percent": 1.9,
+      "cpu_percent_one_core": {
+        "dms": 19.64,
+        "hyprland": 1.29,
+        "spatial": 0.59
+      },
+      "rss_mb": {
+        "dms": 460,
+        "hyprland": 212,
+        "spatial": 238
+      },
+      "amd_busy_percent": 1.6,
+      "nvidia_active_percent": 0,
+      "limitations": [
+        "Not comparable with shader-compilation measurements",
+        "Not on battery; no energy measurement"
+      ]
+    },
+    "host_audit": {
+      "failed_units": 0,
+      "boot_seconds": 23.377,
+      "userspace_seconds": 5.708,
+      "declared_packages": 282,
+      "missing_packages": 0,
+      "version_drift_packages": 0,
+      "root_disk_used_percent": 18,
+      "external_disk_used_percent": 21,
+      "available_ram_gib": 24,
+      "swap_used_bytes": 0,
+      "journal_mib": 223.3,
+      "weekly_trim": true,
+      "vpn_patch_check": "passed without reconnect",
+      "remaining_home_drift": "private KeePassXC autostart",
+      "external_config_preserved": "VS Code",
+      "external_disk_usage_limit": "21% observed before disconnection; volume now unavailable",
+      "root_files_read_as_root": 31,
+      "root_files_matching": 31,
+      "root_files_changed": 0,
+      "root_template_note": "30 byte-identical; polkit rule matches after expected @USER@ expansion; modes and ownership match"
+    },
+    "storage_disconnect": {
+      "time_local": "2026-10-17T21:35:58+01:00",
+      "manual_disconnect_confirmed": true,
+      "filesystem_state": "ext4 shutdown; aborted journal; EIO",
+      "reconnected_at_local": "2026-10-17T21:40:55+01:00",
+      "thunderbolt_authorized": true,
+      "usb_children_returned": false,
+      "doctor_before": "no mount shutdown check",
+      "doctor_after": "bad",
+      "collector_samples": 25,
+      "collector_median_ms": 0.084,
+      "recovery": "pending; no unmount or repair performed",
+      "usb_resume_probe": {
+        "initial": "suspended",
+        "forced": "active",
+        "children_recovered": 0,
+        "policy_restored": "auto"
+      },
+      "usb_driver_rebind_probe": {
+        "controller": "0000:c7:00.3",
+        "driver": "xhci_hcd",
+        "children_before": 0,
+        "children_after": 0,
+        "policy_restored": "auto"
+      }
+    },
+    "validation": {
+      "tests_passed": 425,
+      "test_seconds": 6.622,
+      "restore_median_ms": 44.5,
+      "restore_peak_rss_mib": 22.9,
+      "diff_median_ms": 25.6,
+      "diff_peak_rss_mib": 29.9
+    }
+  },
+  "coucou_local_chat": {
+    "method": {
+      "date": "2026-10-17",
+      "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+      "stream": true,
+      "max_tokens": 192,
+      "temperature": 0,
+      "trials": "One cold warmup and three short Portuguese productivity prompts per installed model.",
+      "limitations": "Small synthetic latency comparison; not a quality benchmark. Native Coucou uses a larger output budget. No new model download."
+    },
+    "samples": [
+      {
+        "model": "qwen3.5:4b-q4_K_M",
+        "trial": 0,
+        "ttft_visible_s": null,
+        "total_s": 9.19740954000008,
+        "usage": {
+          "prompt_tokens": 29,
+          "completion_tokens": 192,
+          "total_tokens": 221
+        },
+        "visible_chars": 0,
+        "reasoning_chars": 697,
+        "vram_bytes": 5855866880,
+        "model_total_bytes": 5855866880
+      },
+      {
+        "model": "qwen3.5:4b-q4_K_M",
+        "trial": 1,
+        "ttft_visible_s": null,
+        "total_s": 3.572644506999495,
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 192,
+          "total_tokens": 232
+        },
+        "visible_chars": 0,
+        "reasoning_chars": 694,
+        "vram_bytes": 5855866880,
+        "model_total_bytes": 5855866880
+      },
+      {
+        "model": "qwen3.5:4b-q4_K_M",
+        "trial": 2,
+        "ttft_visible_s": null,
+        "total_s": 3.6326904500001547,
+        "usage": {
+          "prompt_tokens": 44,
+          "completion_tokens": 192,
+          "total_tokens": 236
+        },
+        "visible_chars": 0,
+        "reasoning_chars": 630,
+        "vram_bytes": 5855866880,
+        "model_total_bytes": 5855866880
+      },
+      {
+        "model": "qwen3.5:4b-q4_K_M",
+        "trial": 3,
+        "ttft_visible_s": null,
+        "total_s": 3.6160616260003735,
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 192,
+          "total_tokens": 228
+        },
+        "visible_chars": 0,
+        "reasoning_chars": 737,
+        "vram_bytes": 5855866880,
+        "model_total_bytes": 5855866880
+      },
+      {
+        "model": "gemma3:4b",
+        "trial": 0,
+        "ttft_visible_s": 3.4578885370001444,
+        "total_s": 3.507480465000299,
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 4,
+          "total_tokens": 32
+        },
+        "visible_chars": 7,
+        "reasoning_chars": 0,
+        "vram_bytes": 4221650560,
+        "model_total_bytes": 4221650560
+      },
+      {
+        "model": "gemma3:4b",
+        "trial": 1,
+        "ttft_visible_s": 0.17926141900079529,
+        "total_s": 0.7960890419999487,
+        "usage": {
+          "prompt_tokens": 39,
+          "completion_tokens": 45,
+          "total_tokens": 84
+        },
+        "visible_chars": 146,
+        "reasoning_chars": 0,
+        "vram_bytes": 4221650560,
+        "model_total_bytes": 4221650560
+      },
+      {
+        "model": "gemma3:4b",
+        "trial": 2,
+        "ttft_visible_s": 0.15710856300029263,
+        "total_s": 0.4499341060000006,
+        "usage": {
+          "prompt_tokens": 43,
+          "completion_tokens": 22,
+          "total_tokens": 65
+        },
+        "visible_chars": 72,
+        "reasoning_chars": 0,
+        "vram_bytes": 4221650560,
+        "model_total_bytes": 4221650560
+      },
+      {
+        "model": "gemma3:4b",
+        "trial": 3,
+        "ttft_visible_s": 0.14025723899976583,
+        "total_s": 0.997436894999737,
+        "usage": {
+          "prompt_tokens": 35,
+          "completion_tokens": 62,
+          "total_tokens": 97
+        },
+        "visible_chars": 283,
+        "reasoning_chars": 0,
+        "vram_bytes": 4221650560,
+        "model_total_bytes": 4221650560
+      }
+    ],
+    "selected_model": "gemma3:4b",
+    "hook_relay_synthetic": [
+      {
+        "event": "SessionStart",
+        "code": 0,
+        "ms": 3.62
+      },
+      {
+        "event": "UserPromptSubmit",
+        "code": 0,
+        "ms": 1.85
+      },
+      {
+        "event": "PreToolUse",
+        "code": 0,
+        "ms": 1.93
+      },
+      {
+        "event": "PostToolUse",
+        "code": 0,
+        "ms": 1.86
+      },
+      {
+        "event": "Stop",
+        "code": 0,
+        "ms": 1.97
+      },
+      {
+        "event": "SessionEnd",
+        "code": 0,
+        "ms": 1.7
+      }
+    ]
+  },
+  "coucou_resources": {
+    "method": "20 s /proc CPU and sum of process RSS for Coucou and descendants; 3440x1440 240 Hz, Parakeet loaded. RSS sum can count shared pages more than once. Active Codex session and user interaction; not a controlled before/after optimization comparison.",
+    "initial_hub_open": {
+      "seconds": 20.018980032999934,
+      "cpu_one_core_percent": 24.52672409836164,
+      "rss_sum_mib": 2224.6171875,
+      "processes": [
+        {
+          "comm": "WebKitWebProces",
+          "rss": 297832448
+        },
+        {
+          "comm": "xdg-open",
+          "rss": 0
+        },
+        {
+          "comm": "WebKitNetworkPr",
+          "rss": 56713216
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 180215808
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 313651200
+        },
+        {
+          "comm": "xdg-open",
+          "rss": 0
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 199405568
+        },
+        {
+          "comm": "xdg-open",
+          "rss": 0
+        },
+        {
+          "comm": "coucou",
+          "rss": 1284861952
+        }
+      ]
+    },
+    "later_hub_open": {
+      "seconds": 20.016857072000676,
+      "cpu_one_core_percent": 107.45942743472906,
+      "rss_sum_mib": 2449.7421875,
+      "processes": [
+        {
+          "comm": "WebKitWebProces",
+          "rss": 300220416
+        },
+        {
+          "comm": "sh",
+          "rss": 0
+        },
+        {
+          "comm": "coucou",
+          "rss": 1325928448
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 266973184
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 365699072
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 252424192
+        },
+        {
+          "comm": "WebKitNetworkPr",
+          "rss": 57495552
+        }
+      ]
+    },
+    "later_hub_closed": {
+      "seconds": 20.023027126999295,
+      "cpu_one_core_percent": 27.91785659852788,
+      "rss_sum_mib": 2454.75390625,
+      "processes": [
+        {
+          "comm": "WebKitWebProces",
+          "rss": 298065920
+        },
+        {
+          "comm": "sh",
+          "rss": 0
+        },
+        {
+          "comm": "coucou",
+          "rss": 1336176640
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 263925760
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 365719552
+        },
+        {
+          "comm": "WebKitWebProces",
+          "rss": 252612608
+        },
+        {
+          "comm": "WebKitNetworkPr",
+          "rss": 57495552
+        }
+      ]
+    }
+  },
+  "bluetooth-hfp-2026-10-18": {
+    "method": "pw-record, default Bluetooth source, f32 mono 16000 Hz, 5-second capture and 3-second pause. Audio discarded; metrics only. Exact silence is not a successful capture.",
+    "versions": {
+      "pipewire": "1.6.9-1.fc44",
+      "wireplumber": "0.5.18-1.fc44",
+      "bluez": "5.87+1.git8750129efca8-1.fc44"
+    },
+    "device": "MOMENTUM 4",
+    "before": [
+      {
+        "wall_s": 5.01,
+        "frames": 79162,
+        "nonzero": 61927,
+        "peak": 0.15779036283493042,
+        "rms": 0.004281635900657842
+      },
+      {
+        "wall_s": 5.009,
+        "frames": 9871,
+        "nonzero": 0,
+        "peak": 0,
+        "rms": 0
+      },
+      {
+        "wall_s": 5.008,
+        "frames": 9189,
+        "nonzero": 0,
+        "peak": 0,
+        "rms": 0
+      }
+    ],
+    "after": [
+      {
+        "round": 1,
+        "wall_s": 5.006,
+        "frames": 80015,
+        "peak": 0.019510991871356964,
+        "rms": 0.0015157805147140103,
+        "nonzero": 50317,
+        "stopped_by_test": true,
+        "exit_code": 1,
+        "capture_error": false,
+        "profiles_after": [
+          "a2dp-sink"
+        ]
+      },
+      {
+        "round": 2,
+        "wall_s": 5.006,
+        "frames": 79845,
+        "peak": 0.04670441150665283,
+        "rms": 0.003632713225785952,
+        "nonzero": 63313,
+        "stopped_by_test": true,
+        "exit_code": 1,
+        "capture_error": false,
+        "profiles_after": [
+          "a2dp-sink"
+        ]
+      },
+      {
+        "round": 3,
+        "wall_s": 5.005,
+        "frames": 79845,
+        "peak": 0.048167482018470764,
+        "rms": 0.0037841368444734643,
+        "nonzero": 63280,
+        "stopped_by_test": true,
+        "exit_code": 1,
+        "capture_error": false,
+        "profiles_after": [
+          "a2dp-sink"
+        ]
+      }
+    ],
+    "exploratory_runs": "4/4 with first build and 4/4 with correct Fedora hardware-table path; six additional HFP-only captures had signal but did not exercise A2DP transitions, so excluded from the matched comparison.",
+    "user_validation": {
+      "MOMENTUM 4": "two distinct real dictations correct; video continued with picture and sound before/after",
+      "Sony WF-1000XM6": "two real dictations correct; video continued with sound"
+    },
+    "limitations": "Small hardware sample, not a guarantee for all Bluetooth devices. Peak/RMS vary with speech/room and are not sound-quality comparisons. After restarting WirePlumber the headset required a reconnect to restore its A2DP profile."
   }
 }
