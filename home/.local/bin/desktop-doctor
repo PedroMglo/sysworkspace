@@ -86,7 +86,7 @@ BASELINE_GROUPS = (
 )
 TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
 # Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
-LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "nm-connection-editor.desktop",
+LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "fr.louisraille.coucou.desktop", "nm-connection-editor.desktop",
              "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
 WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
             "ficheiros", "abrir-terminal")
@@ -563,13 +563,37 @@ def collect_journal():
             "top": [{"source": s, "message": m, "count": n} for (s, m), n in top]}
 
 
+def collect_mounts():
+    """Read kernel mount metadata only; never probe a failed or remote volume."""
+    def unescape(value):
+        return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), value)
+
+    try:
+        lines = (PROC / "self/mountinfo").read_text().splitlines()
+        shutdown = []
+        for line in lines:
+            fields, fs = line.split(" - ", 1)
+            fields, fs = fields.split(), fs.split()
+            if len(fields) < 6 or len(fs) != 3:
+                raise ValueError("registo mountinfo incompleto")
+            if "shutdown" in fs[2].split(","):
+                shutdown.append({"target": unescape(fields[4]), "device": unescape(fs[1]), "fs": fs[0]})
+        if not lines:
+            raise ValueError("mountinfo vazio")
+    except (OSError, ValueError) as e:
+        source("mountinfo", str(e))
+        return None
+    source("mountinfo")
+    return shutdown
+
+
 def collect():
     SOURCES.clear()
     t0 = time.monotonic()
     procs = collect_procs()
     jobs = {"versions": collect_versions, "hypr": collect_hypr, "units": collect_units, "portal": collect_portal,
             "actions": collect_actions, "drift": collect_drift, "crashes": collect_crashes, "journal": collect_journal,
-            "gpu": lambda: collect_gpu(procs), "hardware": collect_hardware}
+            "gpu": lambda: collect_gpu(procs), "hardware": collect_hardware, "shutdown_mounts": collect_mounts}
     d = {}
     with cf.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {pool.submit(fn): key for key, fn in jobs.items()}
@@ -669,6 +693,16 @@ def checks(d):
     out = []
     v, h = d.get("versions") or {}, d.get("hypr") or {}
     pk = v.get("packages", {})
+
+    mounts = d.get("shutdown_mounts")
+    if mounts is None:
+        chk(out, "mounts", "unknown", "Montagens encerradas pelo kernel", why("mountinfo") or "sem dados")
+    elif mounts:
+        chk(out, "mounts", "bad", "Sistema de ficheiros encerrado pelo kernel",
+            "; ".join(f"{m['device']} em {m['target']} ({m['fs']}, shutdown)" for m in mounts),
+            "preservar dados; verificar ligação e journal; reparar apenas desmontado; ver docs/BAR-DEVICES-KEEPASS.md")
+    else:
+        chk(out, "mounts", "ok", "Montagens sem sinal shutdown", "metadados do kernel; não é um teste de integridade")
 
     # sessão
     hv = h.get("version")

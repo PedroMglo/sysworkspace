@@ -193,3 +193,85 @@ não é sustentada por estes testes. Falta um ensaio prolongado de jogo real e o
 se a deteção se mantém nos próximos arranques/suspensões. Para um jogo Steam, a
 opção de lançamento existente é `nvidia-run %command%`; evitar monitores NVML
 permanentes quando se pretende que a dedicada suspenda em repouso.
+
+
+### CPU alto no primeiro arranque do Dawnwalker
+
+No mesmo dia, o jogo foi observado durante a compilação/carregamento de shaders.
+O processo tinha um contexto gráfico na RTX e cerca de 3 GiB de VRAM, mas a GPU
+estava a 0%/P8 enquanto a CPU ocupava cerca de 19–22 núcleos lógicos. Um perfil
+`perf` de cinco segundos, 4335 amostras e sem perdas, atribuiu 83,55% das amostras
+a `libnvidia-gpucomp` e 7,54% a `libnvidia-glvkspirv`. As threads mais ocupadas
+eram `Background Work` e `PSOPrecompile`; o cache NVIDIA estava a crescer.
+Isto identifica trabalho de compilação no CPU, não renderização por software.
+
+Quando terminou, o ecrã inicial apareceu e cinco amostras seguintes mostraram
+97% de utilização NVIDIA, 3576 MiB de VRAM, 52,73–56,91 W e 69–70 °C. O processo
+usava 321,95–422,10% de CPU (aproximadamente 3,2–4,2 núcleos, não a percentagem
+normalizada do computador inteiro). Não houve alteração de driver, cache,
+flags Proton, perfil de energia ou definições do jogo para obter a transição.
+Proton Experimental instalado: `experimental-11.0-20261014-x86_64`.
+
+O sintoma relatado durante compilação ficou esclarecido; FPS e estabilidade
+numa partida prolongada não foram medidos. Preservar os caches do jogo e do
+driver evita trabalho desnecessário nos próximos arranques. Atualizações podem
+invalidá-los legitimamente. A [documentação de PSO da Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/pso-precaching-for-unreal-engine)
+descreve a compilação assíncrona e a espera inicial; o
+[VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton/blob/master/README.md)
+documenta os seus caches. Não aplicar opções para saltar shaders só para baixar
+a percentagem de CPU observada durante esta fase.
+
+## Dock USB4: reconexão parcial em 17/10/2026
+
+Dock identificado: Ugreen TBT5 Docking Station 17-in-1 (U716), ligado ao USB4
+AMD do PX13 a 40 Gb/s. Firmware NVM apresentado pelo kernel: `64.c1`; fwupd
+apresenta `64.01`. Não havia atualização proposta nos metadados locais do fwupd;
+não foi feita atualização nem uma nova consulta aos servidores.
+
+O utilizador confirmou que retirou o cabo às 21:35. Voltou a ligar às 21:40:55:
+o router `0-2` apareceu e o bolt autorizou-o às 21:40:57 (`authorized=1`,
+IOMMU ativa). O monitor voltou, mas não houve enumeração dos hubs USB,
+Ethernet, áudio, SSD ou YubiKey. O registo UCSI contém `GET_CURRENT_CAM command
+failed` às 21:41:06; o aviso isolado não identifica a causa da falha USB.
+Logo, a descrição precisa é **Thunderbolt autorizado com USB indisponível**,
+não ausência total do dock nem recusa de autorização.
+
+O controlador xHCI dos buses USB 5/6 é `0000:c7:00.3` (`1022:151a`), separado
+dos controladores que mantêm teclado e Bluetooth internos. Estava suspenso e
+sem periféricos enumerados. Ensaios delimitados, com autenticação sudo normal:
+
+1. `power/control` temporariamente em `on`: passou a `active`, sem recuperar
+   qualquer dispositivo. Reposto em `auto`, voltou a suspender.
+2. Desassociar/reassociar apenas esse controlador a `xhci_hcd`, depois de
+   confirmar a identidade e ausência de periféricos: os buses 5/6 regressaram,
+   mas continuaram sem filhos. Driver e política `auto` repostos.
+
+Estes testes não justificam desativar autosuspend globalmente. A regra udev
+anterior para o root port PCIe `0000:00:01.2` já estava aplicada (`on`);
+não resolve este episódio e não foi ampliada. Não se alteraram autorização,
+IOMMU, drivers, kernel ou firmware. A distinção entre autorização PCIe e os
+restantes túneis segue a [documentação USB4 do kernel](https://docs.kernel.org/admin-guide/thunderbolt.html);
+o teste de energia usa a [interface runtime PM](https://docs.kernel.org/power/runtime_pm.html).
+
+O ensaio físico desligou USB-C e alimentação entre 22:04:45 e 22:10:44,
+sem reiniciar o portátil. Nesse momento, o USB continuou sem enumerar.
+O [manual UGREEN U716, secção 6.1](https://device.report/m/bef2882ec11e816eec591ebf4310f4afd3ae81598731578ce330f74f33019714_optim.pdf)
+indica a desconexão prolongada; também não declara suporte para Linux.
+Ainda não se atribui a causa ao kernel, firmware, cabo ou dock. O SSD ficou
+com montagem ext4 encerrada e journal abortado após a remoção durante escritas;
+ver recuperação e limites em [Discos](BAR-DEVICES-KEEPASS.md#desligar-o-dock-e-recuperar-de-erros).
+
+
+Mais tarde, os hubs USB, Ethernet e áudio do dock voltaram a enumerar nos buses
+9/10. A sequência disponível não permite atribuir a recuperação a um dos testes
+em particular nem declarar corrigida a intermitência. A YubiKey foi detetada
+ligada diretamente ao portátil. O SSD foi ligado diretamente e montado de novo
+como `/dev/sdb2`; permitiu recuperar e verificar por checksum os dados Copilot
+para o disco interno. A cópia externa foi preservada.
+
+Às 23:06 o SSD já não estava enumerado. A montagem antiga principal encerrada
+pelo kernel foi desmontada depois de confirmar ausência de processos; não se
+conseguiu montar novamente o UUID ausente. O bind de saída de projeto continuava
+em `shutdown` e não foi forçado nem alterado. A recuperação integral do volume
+e a estabilidade do dock continuam pendentes. Não houve `fsck` sobre um volume
+montado nem alterações globais de autosuspend.

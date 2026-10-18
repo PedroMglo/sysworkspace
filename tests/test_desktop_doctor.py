@@ -44,6 +44,8 @@ class FakeSystem:
         for d in (self.proc, self.sys, self.home, self.bin):
             d.mkdir()
         (self.proc / "stat").write_text("cpu  100 0 100 800 0 0 0 0 0 0\nbtime 1000000\n")
+        (self.proc / "self").mkdir()
+        (self.proc / "self/mountinfo").write_text("1 0 0:1 / / rw - btrfs /dev/nvme0n1p3 rw,compress=zstd:3\n")
         self.os_release = self.root / "os-release"
         self.os_release.write_text('PRETTY_NAME="Fedora Linux 44"\n')
         self.units = {}
@@ -180,12 +182,28 @@ class DoctorTests(unittest.TestCase):
     def test_healthy_system(self):
         d, c = self.run_checks()
         for key in ("session", "config", "plugins", "components", "failed_user", "failed_system", "portal",
-                    "gpu_render", "nvidia", "actions", "crashes"):
+                    "gpu_render", "nvidia", "actions", "crashes", "mounts"):
             self.assertEqual(c[key]["level"], "ok", (key, c[key]))
         self.assertEqual(c["gpu_render"]["detail"], "AMD (/dev/dri/card1)")
         self.assertEqual(c["drift"]["level"], "unknown")  # sem repositório: nunca ✅
         self.assertEqual(c["journal"]["level"], "info")
         self.assertNotIn("stale", c)
+
+    def test_shutdown_mount_detected_without_accessing_volume(self):
+        (self.fs.proc / "self/mountinfo").write_text(
+            "304 44 8:2 / /mnt/test\\040disk rw,noatime shared:764 - ext4 /dev/sda2 rw,seclabel,shutdown\n")
+        d, c = self.run_checks()
+        self.assertEqual(c["mounts"]["level"], "bad")
+        self.assertEqual(d["shutdown_mounts"], [{"target": "/mnt/test disk", "device": "/dev/sda2", "fs": "ext4"}])
+        self.assertIn("desmontado", c["mounts"]["fix"])
+
+    def test_missing_or_invalid_mountinfo_is_unknown(self):
+        mountinfo = self.fs.proc / "self/mountinfo"
+        for invalid in ("", "incomplete\n"):
+            mountinfo.write_text(invalid)
+            self.assertEqual(self.level("mounts"), "unknown")
+        mountinfo.unlink()
+        self.assertEqual(self.level("mounts"), "unknown")
 
     def test_missing_command_is_unknown_never_ok(self):
         for key in [k for k in self.fs.cmd if k.startswith("hyprctl")]:
