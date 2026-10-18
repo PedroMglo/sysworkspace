@@ -389,6 +389,67 @@
         "Novas sessões carregam a regra global. Sessões abertas devem ler os ficheiros atualizados ou reiniciar.",
         "Projetos e ambientes conservam código, dependências, lockfiles e workloads na sua própria gestão."
       ]
+    },
+    {
+      "id": "coucou",
+      "name": "Coucou: agentes e chat local",
+      "packages": [
+        "coucou"
+      ],
+      "targets": [
+        ".config/coucou/settings.json",
+        ".local/share/applications/fr.louisraille.coucou.desktop",
+        ".config/autostart/Coucou.desktop",
+        ".local/share/coucou/Flow/prefs.json",
+        ".local/bin/coucou-spotify-background"
+      ],
+      "manual": [
+        "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
+        "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
+        "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
+        "Aplicar o fork revisto após o bootstrap oficial; versão, hash e receita em packages/coucou-fork.json e docs/COUCOU-COMPANIONS.md. O código permanece no projeto Coucou."
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "GitHub Copilot CLI",
+      "packages": [],
+      "targets": [
+        ".copilot/copilot-instructions.md"
+      ],
+      "manual": [
+        "CLI global já instalado em ~/.local/bin/copilot (1.0.98 observado); instalação oficial e migração em docs/COUCOU.md. Autenticação, hooks e sessões permanecem locais.",
+        "Manter ~/.copilot e session-state no disco interno; migração com verificação e rollback em docs/COUCOU.md."
+      ]
+    },
+    {
+      "id": "google-cli",
+      "name": "Google Antigravity CLI (conta pessoal)",
+      "packages": [],
+      "targets": [
+        ".gemini/GEMINI.md"
+      ],
+      "manual": [
+        "Instalação oficial Linux x64 fixada em packages/antigravity-cli.json; procedimento em docs/COUCOU.md.",
+        "Autenticar agy no browser e instalar os hooks Antigravity pelo Coucou; permissões continuam na CLI.",
+        "Gemini CLI legado foi ensaiado, mas o serviço recusou o login desta conta. Credenciais e sessões Google ficam locais."
+      ]
+    },
+    {
+      "id": "bluetooth-audio-backport",
+      "name": "Bluetooth HFP: PipeWire 1.6.9 backport",
+      "packages": [
+        "pipewire",
+        "wireplumber"
+      ],
+      "targets": [
+        ".local/bin/wireplumber-hfp",
+        ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf"
+      ],
+      "manual": [
+        "Compilar e instalar apenas o plugin revisto de packages/pipewire-hfp; hashes, patches oficiais e rollback documentados nessa pasta.",
+        "O wrapper volta ao plugin da distribuição se a versão RPM ou o hash não corresponder. Atualizações exigem reavaliar a necessidade do backport."
+      ]
     }
   ]
 }

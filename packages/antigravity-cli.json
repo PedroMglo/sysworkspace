@@ -1,0 +1,10 @@
+{
+  "version": "1.4.1",
+  "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.1-6385551759245312/linux-x64/cli_linux_x64.tar.gz",
+  "sha512": "e291adba20debd0f309297a58fa6355b278c6abc21cfcb2e3245783c4f3708bac14a7639600973e2d03cca5a63b842f6263e99ffe563f7460663004fee07b38c",
+  "platform": "linux-x64",
+  "binary_sha256": "16e228cb243fa098eeb27b3b2aca963caec84e4a8ac49e3821b00c56f99f7508",
+  "target": "~/.local/bin/agy",
+  "installer_source": "https://antigravity.google/cli/install.sh",
+  "note": "Manual pinned installation, reviewed in docs/COUCOU.md. Private authentication is not captured."
+}

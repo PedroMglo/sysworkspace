@@ -1,0 +1,24 @@
+{
+  "status": "applied; Sony WF-1000XM6 and MOMENTUM 4 confirmed by user",
+  "version": "1.6.9",
+  "archive_url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.9/pipewire-1.6.9.tar.gz",
+  "archive_sha256": "dbc3624cf71215c26a22fc98f6f71f7b8599f5f6b415eab4a5c90ca96c170c7c",
+  "patches": [
+    {
+      "path": "0001-async-node-removal.patch",
+      "upstream": "https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/b7246d0d5ddc79cbab06e7e55f6dda37c446118d",
+      "sha256": "6a238ef90da8ae593b91c1f5fa3cb5cf0f4414001c23c70a7db05cf0c19a71d5"
+    },
+    {
+      "path": "0002-reset-error-count.patch",
+      "upstream": "https://gitlab.freedesktop.org/pipewire/pipewire/-/commit/d80b80602b389fe9badeda830122d357e9e2e3ea",
+      "sha256": "23748e44cffca7970deabc397fefc12e6bcfef07c6a17d0e5e73b0e6c90c821f"
+    }
+  ],
+  "scope": "Only libspa-bluez5.so, matching installed PipeWire version; distribution codec plugins retained. Never replace /usr/lib64 files.",
+  "build_sha256": "07605bdfe20b273069a24ff57210ae6e36c5f3aa1f24759667369a9f64caeef6",
+  "required_nevra": {
+    "pipewire-libs.x86_64": "1.6.9-1.fc44.x86_64"
+  },
+  "install_dir": ".local/lib/sysworkspace/pipewire-hfp/1.6.9-07605bdf"
+}

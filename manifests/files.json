@@ -452,7 +452,8 @@
         "atalhosLegiveis",
         "relogioVisivel",
         "audioPrivacy",
-        "iaStatus"
+        "iaStatus",
+        "mochiSpace"
       ]
     },
     {
@@ -992,6 +993,18 @@
       "capture": true
     },
     {
+      "target": ".copilot/copilot-instructions.md",
+      "source": "home/.codex/AGENTS.md",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".gemini/GEMINI.md",
+      "source": "home/.codex/AGENTS.md",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
       "target": ".codex/context/sysworkspace.md",
       "source": "home/.codex/context/sysworkspace.md",
       "mode": "0o644",
@@ -1106,6 +1119,83 @@
       "target": ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
       "source": "home/.config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
       "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/coucou/settings.json",
+      "source": "home/.config/coucou/settings.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "language",
+        "mainPill",
+        "activeIntegrations",
+        "chatProvider",
+        "chatModels",
+        "ollamaUrl",
+        "autostart",
+        "companionMode",
+        "companionMotion",
+        "companionTopClearance",
+        "companionBarMode",
+        "spotifyQuietAds",
+        "autoCloseInterval"
+      ]
+    },
+    {
+      "target": ".local/share/applications/fr.louisraille.coucou.desktop",
+      "source": "home/.local/share/applications/fr.louisraille.coucou.desktop",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".local/share/coucou/Flow/prefs.json",
+      "source": "home/.local/share/coucou/Flow/prefs.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "enabled",
+        "cleanup",
+        "summaryEngine",
+        "mic",
+        "edge",
+        "voice"
+      ]
+    },
+    {
+      "target": ".config/autostart/Coucou.desktop",
+      "source": "home/.config/autostart/Coucou.desktop",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".local/bin/wireplumber-hfp",
+      "source": "home/.local/bin/wireplumber-hfp",
+      "mode": "0o755",
+      "capture": false
+    },
+    {
+      "target": ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+      "source": "home/.config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+      "source": "home/.config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+      "source": "home/.config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/coucou-spotify-background",
+      "source": "home/.local/bin/coucou-spotify-background",
+      "mode": "0o755",
       "capture": true
     }
   ],

@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "cleanup": false,
+  "summaryEngine": "off",
+  "mic": "",
+  "edge": "right",
+  "voice": false
+}

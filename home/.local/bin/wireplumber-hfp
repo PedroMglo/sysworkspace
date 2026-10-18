@@ -1,0 +1,14 @@
+#!/bin/sh
+# Local, reviewed PipeWire backport. Fail back to Fedora after any RPM update.
+set -eu
+plugin="$HOME/.local/lib/sysworkspace/pipewire-hfp/1.6.9-07605bdf/spa"
+expected=07605bdfe20b273069a24ff57210ae6e36c5f3aa1f24759667369a9f64caeef6
+version=$(/usr/bin/rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' pipewire-libs.x86_64 2>/dev/null || true)
+if [ "$version" = 1.6.9-1.fc44.x86_64 ] &&
+   [ -f "$plugin/bluez5/libspa-bluez5.so" ] &&
+   printf '%s  %s\n' "$expected" "$plugin/bluez5/libspa-bluez5.so" | /usr/bin/sha256sum --check --status; then
+    export SPA_PLUGIN_DIR="$plugin"
+else
+    printf '%s\n' 'wireplumber-hfp: local backport absent or incompatible; using the configured distribution plugins' >&2
+fi
+exec /usr/bin/wireplumber "$@"

@@ -10,4 +10,6 @@ home/** -whitespace
 archive/** -whitespace
 packages/repos/** -whitespace
 patches/*.patch -whitespace
+# Upstream mail patches retain diff context prefixes and signature separators.
+packages/pipewire-hfp/*.patch -whitespace
 *.jpg binary

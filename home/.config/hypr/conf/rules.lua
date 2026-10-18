@@ -20,6 +20,15 @@ hl.window_rule({
     size = "min(960,monitor_w*0.85) min(680,monitor_h*0.8)",
 })
 
+-- Coucou: o hub é uma janela normal; a ilha usa layer-shell.
+hl.window_rule({
+    name = "coucou-hub",
+    match = { class = "^coucou$" },
+    float = true,
+    center = true,
+    size = "min(1100,monitor_w*0.9) min(760,monitor_h*0.85)",
+})
+
 -- Abrir/Guardar: espaço útil sem ocupar mais de metade de um ultrawide.
 -- Os limites relativos continuam a respeitar ecrãs pequenos/escala elevada.
 hl.window_rule({

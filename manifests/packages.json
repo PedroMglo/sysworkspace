@@ -288,7 +288,8 @@
         "dconf-editor",
         "java-latest-openjdk",
         "android-tools",
-        "dpkg"
+        "dpkg",
+        "coucou"
       ]
     },
     "gnome": {
@@ -468,6 +469,7 @@
     "brave-browser": "brave-browser",
     "btop": "btop",
     "code": "code",
+    "coucou": "coucou",
     "direnv": "direnv",
     "dms": "dms-cli",
     "dolphin": "dolphin",
@@ -1928,6 +1930,11 @@
       "name": "xorg-x11-drv-nvidia-libs",
       "evra": "3:615.78.08-1.fc44.i686",
       "group": "hardware-nvidia"
+    },
+    {
+      "name": "coucou",
+      "evra": "0:0.5.1-mochi.1-1.x86_64",
+      "group": "apps-extra"
     }
   ],
   "build": []
