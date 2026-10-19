@@ -1,0 +1,9 @@
+[Desktop Entry]
+Categories=Development;
+Comment=Assistentes pessoais Mochi
+Exec=@HOME@/.local/bin/coucou
+StartupWMClass=coucou
+Icon=coucou
+Name=Coucou
+Terminal=false
+Type=Application

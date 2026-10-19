@@ -394,20 +394,30 @@
       "id": "coucou",
       "name": "Coucou: agentes e chat local",
       "packages": [
-        "coucou"
+        "coucou",
+        "wtype"
       ],
       "targets": [
         ".config/coucou/settings.json",
         ".local/share/applications/fr.louisraille.coucou.desktop",
         ".config/autostart/Coucou.desktop",
         ".local/share/coucou/Flow/prefs.json",
-        ".local/bin/coucou-spotify-background"
+        ".local/bin/coucou-spotify-background",
+        ".local/bin/coucou",
+        ".local/bin/pet-desktop",
+        ".local/share/applications/Coucou.desktop",
+        ".config/systemd/user/app-Coucou@autostart.service.d/20-recover.conf",
+        ".config/coucou/pets.json",
+        ".local/bin/ia-barra",
+        ".copilot/extensions/coucou-session-bridge/extension.mjs"
       ],
       "manual": [
         "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
         "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
         "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
-        "Aplicar o fork revisto após o bootstrap oficial; versão, hash e receita em packages/coucou-fork.json e docs/COUCOU-COMPANIONS.md. O código permanece no projeto Coucou."
+        "Aplicar o fork revisto após o bootstrap oficial; versão, hash e receita em packages/coucou-fork.json e docs/COUCOU-COMPANIONS.md. O código permanece no projeto Coucou.",
+        "Perfis e nomes em ~/.config/coucou/pets.json, editáveis no centro de tarefas. Perfil definido para o pet ativa o modo automático; escolhas manuais no chat prevalecem. Voz usa o perfil do pet. Ações de serviços mostram a conta Codex e mantêm conversa própria.",
+        "A gestão dos pets substitui o painel AI da barra, reutilizando ia-barra para sessões, quotas e modelos locais. Aplicar a remoção de iaStatus só depois de validar a página Pets instalada; procedimento e rollback em docs/COUCOU-VOICE-SESSION.md."
       ]
     },
     {
@@ -464,7 +474,9 @@
         "Aplicar apenas os quatro alvos revistos e recarregar Hyprland; Super alterna a sessão e preserva as restantes combinações.",
         "As contas e os tokens Codex/Gravity permanecem nos respetivos CLIs. O treino de nomes guarda apenas transcrições locais.",
         "Preparar Whisper português com linux/prepare-whisper.py --gpu no projeto; PCM permanece local e as bibliotecas CUDA pertencem ao venv, sem alterações aos drivers.",
-        "Abrigo dos pets na barra e recuperação de clientes abertos no login: comportamento e testes em docs/COUCOU-VOICE-SESSION.md; não requer uma nova configuração de arranque."
+        "Abrigo dos pets na barra e recuperação de clientes abertos no login: comportamento, fontes de arranque e testes em docs/COUCOU-VOICE-SESSION.md; aplicar os alvos revistos para a instalação na conta.",
+        "Mochi.7: depois de instalar a versão revista, rever coucou --gravity-hook-config plan e aplicar o fingerprint para atualizar apenas os hooks Coucou já instalados. Antes de rollback, usar legacy-plan/legacy-apply; procedimento e estado em docs/COUCOU-VOICE-SESSION.md.",
+        "Sem sudo/YubiKey: python3 scripts/coucou_user_install.py --rpm RPM_REVISTO (plano), depois --apply. Aplicar apenas launcher, desktop, autostart e bind Super pelo gestor HOME; não substituir o RPM do sistema. Ver docs/COUCOU-VOICE-SESSION.md."
       ],
       "targets": [
         ".config/coucou/settings.json",

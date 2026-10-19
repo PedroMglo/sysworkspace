@@ -1151,7 +1151,10 @@
         "edgeVoicePython",
         "voiceModels",
         "voiceAsrPython",
-        "voiceAsrModel"
+        "voiceAsrModel",
+        "petControlBar",
+        "petSystemCenter",
+        "voiceAsrEngine"
       ]
     },
     {
@@ -1209,6 +1212,42 @@
       "target": ".local/bin/coucou-spotify-background",
       "source": "home/.local/bin/coucou-spotify-background",
       "mode": "0o755",
+      "capture": true
+    },
+    {
+      "target": ".local/bin/coucou",
+      "source": "home/.local/bin/coucou",
+      "mode": "0o755",
+      "capture": false
+    },
+    {
+      "target": ".local/bin/pet-desktop",
+      "source": "home/.local/bin/pet-desktop",
+      "mode": "0o755",
+      "capture": false
+    },
+    {
+      "target": ".local/share/applications/Coucou.desktop",
+      "source": "home/.local/share/applications/Coucou.desktop",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".config/systemd/user/app-Coucou@autostart.service.d/20-recover.conf",
+      "source": "home/.config/systemd/user/app-Coucou@autostart.service.d/20-recover.conf",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".copilot/extensions/coucou-session-bridge/extension.mjs",
+      "source": "home/.copilot/extensions/coucou-session-bridge/extension.mjs",
+      "mode": "0o644",
+      "capture": false
+    },
+    {
+      "target": ".config/coucou/pets.json",
+      "source": "home/.config/coucou/pets.json",
+      "mode": "0o600",
       "capture": true
     }
   ],

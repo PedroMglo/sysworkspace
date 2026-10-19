@@ -1,0 +1,322 @@
+#!/usr/bin/python3
+"""Desktop tools for CLI pets on this Hyprland session. CLI arguments in, JSON results out.
+
+Use windows first and choose one exact window address. Coordinates are relative
+to that window in logical pixels. Screenshots are private files, never logs.
+Accessibility actions require the inspected node path and its exact name.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import time
+
+
+def run(args, timeout=5, binary=False):
+    result = subprocess.run(args, capture_output=True, text=not binary, timeout=timeout, check=True)
+    return result.stdout if binary else result.stdout.strip()
+
+
+def clients():
+    return json.loads(run(["hyprctl", "-j", "clients"]))
+
+
+def window(address):
+    if not re.fullmatch(r"0x[0-9a-fA-F]+", address):
+        raise ValueError("Use the exact window address returned by windows")
+    found = [item for item in clients() if item.get("address") == address and item.get("mapped")]
+    if len(found) != 1:
+        raise ValueError("Target window no longer exists")
+    return found[0]
+
+
+def focused(address):
+    if json.loads(run(["hyprctl", "-j", "activewindow"])).get("address") != address:
+        raise ValueError("Target is not focused; no input sent")
+
+
+def focus(address):
+    item = window(address)
+    command = ["hyprctl", "dispatch", "hl.dsp.focus({ window = " + json.dumps("address:" + address) + " })"]
+    run(command)
+    for attempt in range(10):
+        try:
+            focused(address)
+            return
+        except ValueError:
+            if attempt == 1:
+                # follow_mouse=2/no cursor warps can immediately restore the old
+                # focus. Move only into this target, then verify again.
+                x, y = point(item, item["size"][0] // 2, item["size"][1] // 2)
+                run(["hyprctl", "dispatch", f"hl.dsp.cursor.move({{ x = {x}, y = {y} }})"])
+                run(command)
+            time.sleep(0.05)
+    raise ValueError("Cannot focus target; no input sent")
+
+
+def point(item, x, y):
+    width, height = item["size"]
+    if not (0 <= x < width and 0 <= y < height):
+        raise ValueError("Coordinates are outside the chosen window")
+    return item["at"][0] + x, item["at"][1] + y
+
+
+def session_state():
+    locked = None
+    powered = None
+    try:
+        session = run(["loginctl", "show-user", str(os.getuid()), "-p", "Display", "--value"], timeout=2)
+        if re.fullmatch(r"[A-Za-z0-9_-]+", session):
+            hint = run(["loginctl", "show-session", session, "-p", "LockedHint", "--value"], timeout=2)
+            if hint in ("yes", "no"):
+                locked = hint == "yes"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        monitors = json.loads(run(["hyprctl", "-j", "monitors"], timeout=2))
+        powered = any(m.get("dpmsStatus") is True and not m.get("disabled") for m in monitors)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return {"locked": locked, "display_powered": powered,
+            "ready": locked is False and powered is True}
+
+
+def require_desktop():
+    state = session_state()
+    if state["locked"] is True:
+        raise ValueError("Graphical session is locked; no GUI operation performed. CLI tasks can continue.")
+    if state["locked"] is None:
+        raise ValueError("Cannot verify session lock state; no GUI operation performed. Check the session bus permissions.")
+    if state["display_powered"] is not True:
+        raise ValueError("Display is off or unavailable; no GUI operation performed. CLI tasks can continue.")
+
+
+def a11y(pid):
+    import gi
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+    Atspi.set_timeout(700, 1500)
+    desktop = Atspi.get_desktop(0)
+    found = []
+    for i in range(min(desktop.get_child_count(), 100)):
+        app = desktop.get_child_at_index(i)
+        if app.get_process_id() == pid:
+            found.append(app)
+    if len(found) != 1:
+        raise ValueError("App has no unique accessibility tree; use screenshot/input instead")
+    return Atspi, found[0]
+
+
+def node_at(root, path):
+    if not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]+)*)?", path):
+        raise ValueError("Invalid node path")
+    node = root
+    for step in path.split(".") if path else []:
+        index = int(step)
+        if index >= node.get_child_count():
+            raise ValueError("Node changed; inspect again")
+        node = node.get_child_at_index(index)
+    return node
+
+
+def inspect(pid, limit, base_path=""):
+    atspi, app = a11y(pid)
+    rows = []
+    pending = [(node_at(app, base_path), base_path, 0)]
+    visited = 0
+    while pending and visited < limit:
+        node, path, depth = pending.pop()
+        visited += 1
+        states = node.get_state_set()
+        if node.get_role() == atspi.Role.PASSWORD_TEXT:
+            continue
+        showing = states.contains(atspi.StateType.SHOWING)
+        if depth > 6 and not showing:
+            continue
+        if showing or depth == 0:
+            action = node.get_action_iface()
+            rows.append({"node": path, "role": node.get_role_name(),
+                         "name": node.get_name()[:300],
+                         "editable": states.contains(atspi.StateType.EDITABLE),
+                         "actions": [action.get_action_name(i) for i in range(action.get_n_actions())]
+                         if action else []})
+        if depth < 22:
+            for i in reversed(range(min(node.get_child_count(), 80))):
+                child_path = f"{path}.{i}" if path else str(i)
+                pending.append((node.get_child_at_index(i), child_path, depth + 1))
+    return {"pid": pid, "nodes": rows, "truncated": bool(pending)}
+
+
+def accessibility_action(args):
+    atspi, app = a11y(args.pid)
+    node = node_at(app, args.node)
+    states = node.get_state_set()
+    if node.get_role() == atspi.Role.PASSWORD_TEXT:
+        raise ValueError("Protected input is not supported")
+    if node.get_name() != args.expected_name or not states.contains(atspi.StateType.SHOWING):
+        raise ValueError("Node changed or hidden; inspect again")
+    if args.command == "fill":
+        if not states.contains(atspi.StateType.EDITABLE):
+            raise ValueError("Node is not editable")
+        if len(args.text) > 12000:
+            raise ValueError("Text is too large")
+        editable = node.get_editable_text_iface()
+        if editable is None:
+            raise ValueError("Control does not expose an editable-text interface; inspect its window before using keyboard input")
+        ok = editable.set_text_contents(args.text)
+    else:
+        action = node.get_action_iface()
+        if not action or args.action_index >= action.get_n_actions():
+            raise ValueError("Action is not available")
+        ok = action.do_action(args.action_index)
+    if not ok:
+        raise ValueError("Application did not accept the action")
+    return {"ok": True, "pid": args.pid, "node": args.node}
+
+
+def screenshot(args):
+    item = window(args.window)
+    monitors = json.loads(run(["hyprctl", "-j", "monitors"]))
+    monitor = next((m for m in monitors if m.get("id") == item.get("monitor")), None)
+    visible = {monitor.get(key, {}).get("id") for key in ("activeWorkspace", "specialWorkspace")} if monitor else set()
+    if item.get("hidden") or item.get("workspace", {}).get("id") not in visible:
+        raise ValueError("Target workspace is not visible; focus it first, then capture")
+    if monitor.get("dpmsStatus") is False:
+        raise ValueError("Target display is off; cannot capture its window")
+    x, y = item["at"]
+    width, height = item["size"]
+    if not (0 < width <= 16000 and 0 < height <= 16000):
+        raise ValueError("Invalid window geometry")
+    data = run(["grim", "-s", "1", "-g", f"{x},{y} {width}x{height}", "-"], timeout=10, binary=True)
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) > 64 * 1024 * 1024:
+        raise ValueError("Capture failed")
+    if len(data) < 24 or data[12:16] != b"IHDR" or struct.unpack(">II", data[16:24]) != (width, height):
+        raise ValueError("Capture scale does not match logical coordinates; no image saved")
+    if args.output:
+        output = Path(args.output).expanduser().absolute()
+    else:
+        folder = Path.home() / ".cache/coucou-desktop"
+        if folder.is_symlink():
+            raise ValueError("Screenshot directory is a symlink")
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        folder.chmod(0o700)
+        output = folder / f"window-{time.time_ns()}.png"
+    # Exclusive creation, no replacement of user files or final symlinks.
+    fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+    return {"path": str(output), "window": args.window, "size": [width, height],
+            "note": "Visible pixels in the target rectangle; overlapping windows may appear."}
+
+
+def execute(args):
+    if args.command == "status":
+        return {"tools": {name: bool(shutil.which(name)) for name in ["hyprctl", "wlrctl", "wtype", "grim"]},
+                "session": bool(os.environ.get("WAYLAND_DISPLAY")),
+                **session_state(),
+                "scope": "Current unlocked graphical user session; native CLI permissions still apply",
+                "accessibility": "Optional python3-gi/AT-SPI; application support varies"}
+    if args.command == "windows":
+        return [{key: c.get(key) for key in ["address", "pid", "class", "title", "at", "size", "workspace"]}
+                for c in clients() if c.get("mapped")]
+    require_desktop()
+    if args.command == "inspect":
+        return inspect(args.pid, args.limit, args.node)
+    if args.command in ("press", "fill"):
+        return accessibility_action(args)
+    if args.command == "screenshot":
+        return screenshot(args)
+    focus(args.window)
+    if args.command == "focus":
+        return {"ok": True, "window": args.window}
+    focused(args.window)
+    if args.command == "type":
+        if not args.text or len(args.text) > 12000:
+            raise ValueError("Text must contain 1 to 12000 characters")
+        run(["wtype", "--", args.text])
+    elif args.command == "key":
+        if not re.fullmatch(r"[A-Za-z0-9_]+", args.key):
+            raise ValueError("Use one XKB key name, for example Return, Tab or Escape")
+        modifiers = args.modifiers.upper().split("+") if args.modifiers else []
+        if any(m not in ("CTRL", "ALT", "SHIFT", "SUPER") for m in modifiers):
+            raise ValueError("Unknown modifier")
+        fields = ("mods = " + json.dumps(" ".join(modifiers))
+                  + ", key = " + json.dumps(args.key)
+                  + ", window = " + json.dumps("address:" + args.window))
+        try:
+            run(["hyprctl", "dispatch", "hl.dsp.send_key_state({ " + fields + ', state = "down" })'])
+        finally:
+            run(["hyprctl", "dispatch", "hl.dsp.send_key_state({ " + fields + ', state = "up" })'])
+    elif args.command in ("click", "scroll"):
+        item = window(args.window)
+        x, y = point(item, args.x, args.y)
+        run(["hyprctl", "dispatch", f"hl.dsp.cursor.move({{ x = {x}, y = {y} }})"])
+        focused(args.window)
+        if args.command == "click":
+            run(["wlrctl", "pointer", "click", args.button])
+        else:
+            if max(abs(args.dy), abs(args.dx)) > 5000:
+                raise ValueError("Scroll is too large")
+            run(["wlrctl", "pointer", "scroll", str(args.dy), str(args.dx)])
+    return {"ok": True, "window": args.window}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("status")
+    sub.add_parser("windows")
+    for name in ["focus", "type", "key", "click", "scroll", "screenshot"]:
+        command = sub.add_parser(name)
+        command.add_argument("--window", required=True)
+        if name == "type":
+            command.add_argument("--text", required=True)
+        if name == "key":
+            command.add_argument("--key", required=True)
+            command.add_argument("--modifiers", default="")
+        if name in ("click", "scroll"):
+            command.add_argument("--x", type=int, required=True)
+            command.add_argument("--y", type=int, required=True)
+        if name == "click":
+            command.add_argument("--button", choices=["left", "right", "middle"], default="left")
+        if name == "scroll":
+            command.add_argument("--dy", type=int, default=0)
+            command.add_argument("--dx", type=int, default=0)
+        if name == "screenshot":
+            command.add_argument("--output")
+    for name in ["inspect", "press", "fill"]:
+        command = sub.add_parser(name)
+        command.add_argument("--pid", type=int, required=True)
+        if name == "inspect":
+            command.add_argument("--node", default="", help="Inspect only this subtree; returned node paths stay absolute")
+            command.add_argument("--limit", type=int, choices=range(1, 501), default=180,
+                                 metavar="1..500")
+        else:
+            command.add_argument("--node", required=True)
+            command.add_argument("--expected-name", required=True)
+            if name == "press":
+                command.add_argument("--action-index", type=int, choices=range(0, 10), default=0)
+            else:
+                command.add_argument("--text", required=True)
+    args = parser.parse_args()
+    def expired(_signum, _frame):
+        raise TimeoutError("Desktop operation timed out")
+    signal.signal(signal.SIGALRM, expired)
+    signal.alarm(15)
+    try:
+        print(json.dumps(execute(args), ensure_ascii=False))
+    except (ValueError, OSError, RuntimeError, ImportError, TimeoutError, subprocess.SubprocessError) as error:
+        print(json.dumps({"error": str(error)}), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

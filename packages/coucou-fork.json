@@ -1,17 +1,19 @@
 {
-  "version": "0.5.1-mochi.6",
+  "version": "0.5.1-mochi.14",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
-    "branch": "fix/linux-desktop-voice",
+    "branch": "feat/mochi-cli-accounts",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": "0f1fbb973a16eb817d1c412c517b48f98c7fe7c2",
+    "commit": "23688cc610f4f42b63443f4b3af03c095482b234",
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
-    "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225"
+    "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
+    "prepared_from_commit": "0f1fbb973a16eb817d1c412c517b48f98c7fe7c2",
+    "signed_commit_pending": false
   },
   "artifact": {
-    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
-    "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
+    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.14-1.x86_64.rpm",
+    "sha256": "f374ba022641985df7d2e32225fdda6cf11a2ee7eac1fdcf76ecc8f5d9d17d52"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
@@ -19,14 +21,152 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "installed and verified; Coucou service active after restart; Codex client recovered at 12:29:30 before the first hook at 12:29:42; native bar confirms pet and shelter; RPM integrity and trusted relay unchanged",
+  "status": "mochi.14 installed and active after reboot; signed app source; native side blocks restored with reserved central lane; broader backend and full system-block migration remain in development",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
-    "version": "0.5.1-mochi.5",
-    "source_commit": "a4fe7987722c911945f4b997817a0847241916df",
-    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.5-1.x86_64.rpm",
-    "sha256": "9cbc56f090dfe323785106c97087ef11074ad000e9e5f4f4568b0ceaf272a860"
+    "version": "0.5.1-mochi.6",
+    "source_commit": "0f1fbb973a16eb817d1c412c517b48f98c7fe7c2",
+    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
+    "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
   },
-  "configuration_backup": "repo-20261018-035919-6bep17uv"
+  "configuration_backup": "repo-20261019-020943-nz03x1gc",
+  "install": {
+    "mode": "versioned-user-prefix",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.14",
+    "installer": "scripts/coucou_user_install.py",
+    "launcher": ".local/bin/coucou",
+    "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
+  },
+  "gravity_hook_backup": "hooks.json.bak-20261019-020950",
+  "desktop_tools": {
+    "launcher": ".local/bin/pet-desktop",
+    "instructions_backup": "repo-20261018-141421-mrpeyxcj",
+    "session_observed": "unlocked; real GTK Unicode text, one Enter delta, AT-SPI fill/press and pointer click verified; screenshot retained privately",
+    "typing_package": "wtype-0.4-11.fc44.x86_64",
+    "quickshell_offline_restored": true
+  },
+  "native_account_read_checks": {
+    "codex": {
+      "verified": true,
+      "seconds": 6.6
+    },
+    "gemini_via_gravity": {
+      "verified": true,
+      "seconds": 13.5
+    },
+    "scope": "read-only random file canaries; does not certify Mochi UI approvals"
+  },
+  "recovery": {
+    "unit": "app-Coucou@autostart.service",
+    "restart": "on-failure",
+    "delay_seconds": 4,
+    "verified": "unit properties; no crash induced",
+    "login_verified": "observed after reboot 2026-10-19; active mochi.14, NRestarts=0"
+  },
+  "rollback_user_install": {
+    "version": "0.5.1-mochi.12",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.12",
+    "artifact": {
+      "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.12-1.x86_64.rpm",
+      "sha256": "c782d3b49bbf9496a57de2dc791455de5fd36c421ed4a06bc3b97dfcc1471e85"
+    }
+  },
+  "native_account_resume_check": {
+    "codex_model": "gpt-6-luna",
+    "first_read_verified": true,
+    "resumed_memory_verified": true,
+    "approvals_granted": 0,
+    "test_thread_archived": true,
+    "seconds": 10.9
+  },
+  "native_account_fast_check": {
+    "codex_model": "gpt-6-luna",
+    "effort": "low",
+    "reply_verified": true,
+    "seconds": 4.8,
+    "approvals_granted": 0
+  },
+  "private_journal_backup": ".local/share/coucou/assistant/pre-mochi14-20261019-020937",
+  "ai_panel_migration": {
+    "backup": "repo-20261018-174146-0xymozys",
+    "bar_widget_enabled": false,
+    "helper_retained": true,
+    "native_management_views_verified": [
+      "models",
+      "providers-and-quotas",
+      "sessions"
+    ],
+    "acceptance_pending": [
+      "final native central placement after DMS cutover",
+      "real Gravity shell approval by user; automated tests preserve native decisions"
+    ],
+    "native_model_memory_check": {
+      "model": "gemma3:4b",
+      "load_confirmed": true,
+      "unload_via_pet_ui": true,
+      "independent_api_ps_verified": true,
+      "closed_conversations": 0,
+      "models_left_resident": 0
+    },
+    "deferred_audio_acceptance": [
+      "Bluetooth mixed PT/EN quality",
+      "Raquel sound latency and real speech"
+    ]
+  },
+  "active_runtime": {
+    "version": "0.5.1-mochi.14",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.14",
+    "unit": "app-Coucou@autostart.service",
+    "reason": "final 607 JS UI and 766 Rust validation; production data verified"
+  },
+  "system_center": {
+    "status": "native blocks preserved with transparent gaps; responsive native title; post-reboot five panels passed; final corrected-bar visual acceptance pending",
+    "bridge_version": "1.5.0",
+    "bridge_backup": "repo-20261019-010536-24c197_g",
+    "bar_id": "default",
+    "managed_fields": {
+      "island": false,
+      "centerWidgets": [
+        {
+          "id": "spacer",
+          "enabled": true,
+          "size": 612
+        }
+      ],
+      "noBackground": false,
+      "transparency": 0
+    },
+    "preserve": "all other bar fields and side widgets",
+    "rollback": "dms ipc call pets-system fusion BAR_ID false; verify persisted fields",
+    "new_audio_work": "deferred by user",
+    "qa_flag_backup": "coucou-centre-20261019-011803-151650",
+    "cutover_backup": "coucou-centre-fusion-20261019-021105",
+    "persistent_enabled": true,
+    "transparency_backup": "coucou-transparency-20261019-131117",
+    "bridge_latest_backup": "repo-20261019-133127-6tu6bjd3",
+    "island_blocks_backup": "coucou-island-blocks-20261019-132745",
+    "presentation": "original native blocks/islands with transparent gaps; one Coucou centre; no floating bare icons",
+    "screen_observed": {
+      "logical_width": 1440,
+      "logical_height": 900,
+      "compact_side_gaps": [
+        51,
+        146
+      ],
+      "title": "native automatic truncation before central lane"
+    },
+    "draft": "original 73-character Ollama draft restored to exact conversation; private and unsent"
+  },
+  "candidate_validation": {
+    "rust_passed": 766,
+    "rust_ignored": 10,
+    "javascript_passed": 607,
+    "migration_tests_passed": 8,
+    "host_tests_passed": 471,
+    "host_checked_files": 284,
+    "rpm_payload_files": 13,
+    "copilot_runtime_files": 7,
+    "trusted_relay_verified": true
+  }
 }

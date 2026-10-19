@@ -3,6 +3,6 @@ Type=Application
 Version=1.0
 Name=Coucou
 Comment=Coucoustartup script
-Exec=/usr/bin/coucou --autostart
+Exec=@HOME@/.local/opt/coucou/0.5.1-mochi.14/usr/bin/coucou --autostart
 StartupNotify=false
 Terminal=false

@@ -427,6 +427,7 @@
         "dgop",
         "hyprpolkitagent",
         "wlrctl",
+        "wtype",
         "tuned"
       ]
     },
@@ -518,7 +519,11 @@
     "keepassxc": "keepassxc",
     "ykman": "yubikey-manager",
     "ykchalresp": "ykpers",
-    "busctl": "systemd"
+    "busctl": "systemd",
+    "grim": "grim",
+    "wlrctl": "wlrctl",
+    "loginctl": "systemd",
+    "wtype": "wtype"
   },
   "installed": [
     {
@@ -1935,6 +1940,11 @@
       "name": "coucou",
       "evra": "0:0.5.1-mochi.6-1.x86_64",
       "group": "apps-extra"
+    },
+    {
+      "name": "wtype",
+      "evra": "0:0.4-11.fc44.x86_64",
+      "group": "manutencao"
     }
   ],
   "build": []

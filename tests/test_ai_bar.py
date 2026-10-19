@@ -229,6 +229,38 @@ class AIBar(unittest.TestCase):
                 self.mod.act('open', 'codex', ID)
         spawn.assert_not_called()
 
+    def test_focus_never_starts_a_resume_when_the_terminal_is_not_unique(self):
+        row = self.mod.session('codex', ID, 'Example task', '/tmp')
+        with patch.object(self.mod, 'inventory', return_value={'sessions': [row]}), \
+                patch.object(self.mod, 'focus_session', return_value=False), \
+                patch.object(self.mod, 'spawn_terminal') as spawn:
+            with self.assertRaises(self.mod.PanelError):
+                self.mod.act('focus', 'codex', ID)
+        spawn.assert_not_called()
+
+    def test_multiple_windows_of_one_terminal_process_require_an_exact_title(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / 'wezterm'
+            directory.mkdir()
+            pid = os.getpid()
+            (directory / f'gui-sock-{pid}').touch()
+            panes = [{'pane_id': 7, 'title': 'Target session | user'}]
+            windows = [{'pid': pid, 'title': 'Unrelated session | user', 'address': '0x11'},
+                       {'pid': pid, 'title': 'Target session | user', 'address': '0x22'}]
+
+            def result(args, **kwargs):
+                data = windows if args[:3] == ['hyprctl', '-j', 'clients'] else panes
+                return Mock(returncode=0, stdout=json.dumps(data))
+
+            with patch.dict(os.environ, {'XDG_RUNTIME_DIR': tmp}), patch.object(self.mod, 'run', side_effect=result) as run:
+                self.assertTrue(self.mod.focus_session(self.mod.session('codex', ID, 'Target session')))
+                focus = [c.args[0] for c in run.call_args_list if c.args[0][:2] == ['hyprctl', 'eval']]
+                self.assertIn('address:0x22', focus[-1][-1])
+                windows[0]['title'] = windows[1]['title']
+                run.reset_mock()
+                self.assertFalse(self.mod.focus_session(self.mod.session('codex', ID, 'Target session')))
+                self.assertFalse(any(c.args[0][:2] == ['hyprctl', 'eval'] for c in run.call_args_list))
+
     def test_bad_session_id_is_not_passed_to_cli(self):
         with patch('shutil.which', return_value='/bin/codex'), patch.object(self.mod.subprocess, 'Popen') as spawn:
             with self.assertRaises(self.mod.PanelError):
@@ -271,6 +303,14 @@ class AIBar(unittest.TestCase):
             spawn.return_value.wait.return_value = 0
             self.mod.spawn_terminal('codex', {'id': ID, 'cwd': tmp})
         self.assertEqual(spawn.call_args.args[0], ['wezterm', 'start', '--always-new-process', '--cwd', tmp, '--', 'codex', 'resume', ID])
+
+    def test_copilot_extension_host_keeps_native_permissions_and_exact_resume(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('shutil.which', return_value='/bin/copilot'), \
+                patch.object(self.mod, 'launch_gui') as spawn:
+            self.mod.spawn_terminal('copilot', {'id': ID, 'cwd': tmp})
+        argv = spawn.call_args.args[0]
+        self.assertEqual(argv[argv.index('--') + 1:], ['copilot', '--experimental', '--resume', ID])
+        self.assertFalse(any('allow' in arg or 'autopilot' in arg or 'permission' in arg for arg in argv))
         self.assertNotIn('shell', spawn.call_args.kwargs)
 
     def test_unload_keeps_model_on_disk_and_requires_current_inventory(self):

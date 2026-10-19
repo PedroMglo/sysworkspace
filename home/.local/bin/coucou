@@ -1,0 +1,3 @@
+#!/bin/sh
+# Versioned user installation; launchers and the bare Super bind use this build.
+exec "$HOME/.local/opt/coucou/0.5.1-mochi.14/usr/bin/coucou" "$@"

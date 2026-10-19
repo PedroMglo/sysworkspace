@@ -86,10 +86,10 @@ BASELINE_GROUPS = (
 )
 TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
 # Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
-LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "fr.louisraille.coucou.desktop", "nm-connection-editor.desktop",
+LAUNCHERS = ("Coucou.desktop", "cockpit-local.desktop", "desktop-doctor.desktop", "fr.louisraille.coucou.desktop", "nm-connection-editor.desktop",
              "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
 WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
-            "ficheiros", "abrir-terminal")
+            "ficheiros", "abrir-terminal", "coucou", "pet-desktop")
 # Ferramentas de cada ação do `ficheiros` (menus do Dolphin, F no Yazi): ACOES = {'id': (nome, ícone, [ferramentas], …)}.
 ACOES_DEP = re.compile(r"^\s+'[\w-]+': \('[^']*', '[^']*', \[([^\]]*)\]", re.M)
 # Scripts pessoais fora do repositório; a ação que os usa diz o que falta (ficheiros verificar).
