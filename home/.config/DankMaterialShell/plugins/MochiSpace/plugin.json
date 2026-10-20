@@ -2,7 +2,7 @@
   "id": "mochiSpace",
   "name": "Mochi bar space",
   "description": "Publishes free bar geometry and selected public media, weather and notification counts for the Coucou centre.",
-  "version": "1.5.0",
+  "version": "2.1.2",
   "author": "Local Hyprland setup",
   "type": "daemon",
   "component": "./MochiSpace.qml",

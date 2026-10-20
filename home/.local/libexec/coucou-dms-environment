@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+"""Read the current native DMS endpoint; the app authenticates its actual peer."""
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import time
+
+COMMAND = ("/usr/bin/dms", "ipc", "call", "pets-system", "backendEnvironment")
+
+
+def unique_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("Duplicate field")
+        value[key] = item
+    return value
+
+
+def parse_socket(data, uid, stat_fn=os.lstat):
+    if not isinstance(data, bytes) or len(data) > 4096:
+        return None
+    try:
+        value = json.loads(data.decode("utf-8"), object_pairs_hook=unique_object)
+        if (type(value) is not dict
+                or set(value) != {"schemaVersion", "dmsSocket"}
+                or type(value["schemaVersion"]) is not int
+                or value["schemaVersion"] != 1):
+            return None
+        socket = value["dmsSocket"]
+        if (type(socket) is not str
+                or not re.fullmatch(rf"/run/user/{uid}/danklinux-[0-9]+\.sock", socket)):
+            return None
+        info = stat_fn(socket)
+        return socket if stat.S_ISSOCK(info.st_mode) and info.st_uid == uid else None
+    except (ValueError, UnicodeError, OSError, TypeError):
+        return None
+
+
+def discover_socket(uid, *, run=subprocess.run, stat_fn=os.lstat,
+                    monotonic=time.monotonic, sleep=time.sleep):
+    # A bounded metadata retry covers the native plugin starting at login.
+    deadline = monotonic() + 3
+    while monotonic() < deadline:
+        try:
+            result = run(COMMAND, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         timeout=min(1, max(0.01, deadline - monotonic())), check=False)
+            if result.returncode == 0:
+                socket = parse_socket(result.stdout, uid, stat_fn)
+                if socket:
+                    return socket
+        except (OSError, subprocess.SubprocessError):
+            pass
+        sleep(0.15)
+    return None
+
+
+def main():
+    if len(sys.argv) != 1:
+        return 1
+    socket = discover_socket(os.getuid())
+    if socket:
+        print(socket)
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

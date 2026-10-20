@@ -1209,10 +1209,22 @@
       "capture": true
     },
     {
+      "target": ".config/DankMaterialShell/plugins/MochiSpace/MochiSystem.qml",
+      "source": "home/.config/DankMaterialShell/plugins/MochiSpace/MochiSystem.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
       "target": ".local/bin/coucou-spotify-background",
       "source": "home/.local/bin/coucou-spotify-background",
       "mode": "0o755",
       "capture": true
+    },
+    {
+      "target": ".local/libexec/coucou-dms-environment",
+      "source": "home/.local/libexec/coucou-dms-environment",
+      "mode": "0o755",
+      "capture": false
     },
     {
       "target": ".local/bin/coucou",

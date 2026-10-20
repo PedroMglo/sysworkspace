@@ -1,19 +1,20 @@
 {
-  "version": "0.5.1-mochi.14",
+  "version": "0.5.1-mochi.22",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": "23688cc610f4f42b63443f4b3af03c095482b234",
+    "commit": "791b8a645ab3bfb166b7d260260db8a075907524",
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "prepared_from_commit": "0f1fbb973a16eb817d1c412c517b48f98c7fe7c2",
-    "signed_commit_pending": false
+    "prepared_from_commit": "23688cc610f4f42b63443f4b3af03c095482b234",
+    "signed_commit_pending": false,
+    "signature_verified": true
   },
   "artifact": {
-    "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.14-1.x86_64.rpm",
-    "sha256": "f374ba022641985df7d2e32225fdda6cf11a2ee7eac1fdcf76ecc8f5d9d17d52"
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.22-source22-121e538672f6.rpm",
+    "sha256": "121e538672f67c3b9791ad019afd39e977f0e45190697a9410b8aafc105d9926"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
@@ -21,7 +22,7 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "mochi.14 installed and active after reboot; signed app source; native side blocks restored with reserved central lane; broader backend and full system-block migration remain in development",
+  "status": "Permanent mochi.22 active; actual executable/socket/XDG/DMS environment verified. Eight own conversations and 26 messages/settings/tasks/selections preserved. All five current drafts verified at exact owner/CID after close/reopen,73 characters total,zero sends or approvals.1300 Rust passed/10 ignored,953 JS/TSC/Vite. Native request presentation and real hotplug acceptance remain partial. All seven right indicators retained,ownUiComplete=false. Private23 passed1356 Rust/10ignored,1007JS/4Python/check/TSC/Vite,not installed. Application source commit signed and verified;host registration accompanies this metadata.",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
@@ -30,10 +31,10 @@
     "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
     "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
   },
-  "configuration_backup": "repo-20261019-020943-nz03x1gc",
+  "configuration_backup": "repo-20261020-224617-xnc7rfwv",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.14",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.22",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
@@ -62,7 +63,7 @@
     "restart": "on-failure",
     "delay_seconds": 4,
     "verified": "unit properties; no crash induced",
-    "login_verified": "observed after reboot 2026-10-19; active mochi.14, NRestarts=0"
+    "login_verified": "Installed14 was observed after the intervening session restart;15 autostart target and active unit verified after daemon-reload, without rebooting the machine."
   },
   "rollback_user_install": {
     "version": "0.5.1-mochi.12",
@@ -115,14 +116,16 @@
     ]
   },
   "active_runtime": {
-    "version": "0.5.1-mochi.14",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.14",
-    "unit": "app-Coucou@autostart.service",
-    "reason": "final 607 JS UI and 766 Rust validation; production data verified"
+    "version": "0.5.1-mochi.22",
+    "pid": 1440447,
+    "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.22/usr/bin/coucou",
+    "rpm_sha256": "121e538672f67c3b9791ad019afd39e977f0e45190697a9410b8aafc105d9926",
+    "native_acceptance": false,
+    "draft_restore_pending": false
   },
   "system_center": {
-    "status": "native blocks preserved with transparent gaps; responsive native title; post-reboot five panels passed; final corrected-bar visual acceptance pending",
-    "bridge_version": "1.5.0",
+    "status": "Original seven right widgets restored after user clarification. App tray, peripherals and system component indicators must remain. Only control-center/Wi-Fi entry may retire once island offers equivalent complete controls in its own UI; native-panel delegation does not satisfy that condition. Current island control shortcuts remain available.",
+    "bridge_version": "2.1.1",
     "bridge_backup": "repo-20261019-010536-24c197_g",
     "bar_id": "default",
     "managed_fields": {
@@ -137,14 +140,14 @@
       "noBackground": false,
       "transparency": 0
     },
-    "preserve": "all other bar fields and side widgets",
+    "preserve": "App tray, peripherals, CPU/system indicators, clipboard, battery and notifications remain; preserve all unrelated bar fields. Only controlCenterButton may retire after own-UI completion.",
     "rollback": "dms ipc call pets-system fusion BAR_ID false; verify persisted fields",
-    "new_audio_work": "deferred by user",
+    "new_audio_work": "Permanent18 owns the System sound device page independently of Spoty. Own virtual output mute/unmute confirmed by UI/pactl, removed after test, defaults unchanged. Full port/profile/mic/volume/balance and Spoty regression acceptance remain pending. Earlier QA23 owned playback stream acceptance is historical.",
     "qa_flag_backup": "coucou-centre-20261019-011803-151650",
-    "cutover_backup": "coucou-centre-fusion-20261019-021105",
+    "cutover_backup": "coucou-system-right-20261020-125442",
     "persistent_enabled": true,
     "transparency_backup": "coucou-transparency-20261019-131117",
-    "bridge_latest_backup": "repo-20261019-133127-6tu6bjd3",
+    "bridge_latest_backup": "repo-20261020-130709-01y5vq__",
     "island_blocks_backup": "coucou-island-blocks-20261019-132745",
     "presentation": "original native blocks/islands with transparent gaps; one Coucou centre; no floating bare icons",
     "screen_observed": {
@@ -156,17 +159,321 @@
       ],
       "title": "native automatic truncation before central lane"
     },
-    "draft": "original 73-character Ollama draft restored to exact conversation; private and unsent"
+    "draft": "Current73-character Ollama draft privately captured18, restored at exact CID and verified after close/reopen on permanent19; unsent.",
+    "native_blocks_acceptance": {
+      "logical_screen": [
+        1440,
+        900
+      ],
+      "gallery_and_five_panels": true,
+      "panel_seconds": [
+        0.45,
+        0.53
+      ],
+      "ultrawide": "QA12 native startup on DP-5 3440x1440 scale1 verified; controlled hotplug acceptance of geometry fix pending"
+    },
+    "system_controls_prepared": {
+      "component": "MochiSystem.qml",
+      "backup": "repo-20261019-154910-51b53v5v",
+      "readiness_verified": true,
+      "tray_count_observed": 4,
+      "right_widgets_retired": false,
+      "procedure": "Native shortcuts are transitional. Full own-UI system controls must pass before selective controlCenterButton retirement; all six other reviewed right widgets remain. Current readiness ownUiComplete=false blocks retirement.",
+      "native_routes_correct": 8,
+      "native_close_keyboard_checks": 5,
+      "menu_position_fix": "native disks and tray menus confirmed centred after explicit screen-local geometry",
+      "menu_position_native_verified": true,
+      "quick_settings": "Native shortcut works; it is not a complete system interface owned by the island.",
+      "lease": {
+        "seconds": 20,
+        "intent": "mochiSpace.fusionIntentV1",
+        "no_app_clock_fallback_verified": true,
+        "scope": "Centre island lease active; original right widgets retained by user mandate. Full own-UI system control replacement remains pending."
+      }
+    },
+    "right_widgets_retired": false,
+    "own_ui_complete": false,
+    "retirement_guard_runtime_verified": "bridgeVersion2.1.1, ownUiComplete=false, systemDesired=false; exact seven-widget list preserved",
+    "protected_indicators": [
+      "systemTray",
+      "udiskieMenu",
+      "clipboard",
+      "battery",
+      "notificationButton",
+      "CPU/system component indicators"
+    ]
   },
   "candidate_validation": {
-    "rust_passed": 766,
+    "version": "0.5.1-mochi.22",
+    "rust_passed": 1300,
     "rust_ignored": 10,
-    "javascript_passed": 607,
-    "migration_tests_passed": 8,
-    "host_tests_passed": 471,
-    "host_checked_files": 284,
+    "javascript_passed": 953,
+    "typescript": true,
+    "vite": true,
+    "rust_execution_note": "Actual final combined22 full1300 and cargo check;544sourcefreeze unchanged.",
+    "host_tests_passed": 496,
+    "host_checked_files": 287,
+    "source_files": 544,
+    "source_freeze_sha256": "2c4c0577f4a5f25694986e27ca6659faa66e46a61ea30aefbba49a4b6ca6ea3b",
+    "source_archive_sha256": "564ddb0d630263dd4378705e3b0070822b5cfc0ec4d9a768681bc718c67a7dcb",
     "rpm_payload_files": 13,
     "copilot_runtime_files": 7,
-    "trusted_relay_verified": true
+    "trusted_relay_verified": true,
+    "native_acceptance": false,
+    "known_deferred_p2": "FE50-ENUM-COERCION; documented, no typed production producer",
+    "voice_vocabulary_included": false
+  },
+  "native_acceptance22": {
+    "state": "partial; not permanent installation",
+    "chat_owners_rendered": 5,
+    "codex_external_public_history_observed": true,
+    "exact_original_conflict_case_tested": false,
+    "session_list_still_loading": true,
+    "some_captures_occluded": true,
+    "monitor_resize_observed": {
+      "from_width": 3440,
+      "to_width": 1440,
+      "same_process": true,
+      "root_changed_mode": false,
+      "current_mode": "interno",
+      "controlled_bidirectional_test": false
+    },
+    "audio_silent_stream_cleaned": true,
+    "audio_writes": 0,
+    "audio_acceptance": "inconclusive; QA accessibility role mismatch",
+    "model_requests": 0,
+    "root_decisions": 0,
+    "user_library_unchanged": true
+  },
+  "native_acceptance23": {
+    "state": "partial; native own-stream controls accepted",
+    "audio_mute_confirmed": true,
+    "audio_unmute_confirmed": true,
+    "audio_volume31_confirmed": true,
+    "own_player_stopped": true,
+    "own_stream_gone": true,
+    "journal_unchanged": true,
+    "elapsed_seconds": 17.46,
+    "model_requests": 0,
+    "root_decisions": 0,
+    "settings_controls_native_pending": true,
+    "other_pending_gates_retained": true
+  },
+  "native_acceptance25": {
+    "five_scoped_library_cards_numeric": true,
+    "screenshots_viewed": true,
+    "quota_original_dates_and_staleness_exposed": true,
+    "cli_token_producer_still_unavailable": true,
+    "external_codex_inventory_complete": false,
+    "model_requests": 0,
+    "root_decisions": 0,
+    "public_journal_unchanged": true,
+    "post_reboot_installed14_observed": true,
+    "qa_pid": 35107,
+    "additional_real_messages_to_preserve": 6,
+    "additional_real_tasks_to_preserve": 2
+  },
+  "permanent25": {
+    "installed": true,
+    "pid_at_activation": 47480,
+    "actual_executable_verified": true,
+    "socket_owner_verified": true,
+    "production_xdg_verified": true,
+    "launcher_and_autostart_verified": true,
+    "settings_preserved": true,
+    "public_messages": 24,
+    "conversations": 8,
+    "extra_real_messages_merged": 6,
+    "extra_real_tasks_merged": 2,
+    "original_selection_preserved": true,
+    "original_draft_restore_pending": false,
+    "right_widgets_retired": false,
+    "signed_commits_pending": true,
+    "original_draft_restored_exact_cid_and_close_reopen": true,
+    "whole_pc_observability_reopened": true
+  },
+  "permanent16": {
+    "candidate": 26,
+    "artifact_sha256": "30f7c292bb5913fe1bf32aa63aef7398e03e4f20f4811383888279fc0f579636",
+    "source_freeze_sha256": "242b7e61108c7b18214137dd523f17920c962247a82548c0f3e74af70ba21588",
+    "sources": 495,
+    "rust_passed": 1040,
+    "rust_ignored": 10,
+    "javascript_passed": 856,
+    "actual_executable_socket_xdg_verified": true,
+    "public_messages_preserved": 24,
+    "conversations_preserved": 8,
+    "original_draft_restored_exact_cid_and_close_reopen": true,
+    "native_counts_acceptance_pending": false,
+    "right_widgets_still_retained": true,
+    "signed_commits_pending": true,
+    "five_native_cards_observed": true,
+    "native_test_model_requests": 0,
+    "native_test_approval_actions": 0,
+    "native_system_routes_before_cutover": 8,
+    "native_system_routes_after_cutover": 11,
+    "system_cutover_backup": "coucou-system-right-20261020-125442",
+    "system_cutover_reverted_after_user_scope_clarification": true,
+    "system_scope_user_correction": "Keep app tray, peripherals, CPU/system indicators, clipboard, battery and notifications; native panel shortcuts do not meet own-UI requirement."
+  },
+  "native17_acceptance": {
+    "source_files": 500,
+    "source_freeze_sha256": "36f37e833034a23153de785e7cac823e92f04085a7b33ba44d8ee2320c37da51",
+    "native_dashboards": 5,
+    "local_library_routes": 2,
+    "journal_messages_preserved": 24,
+    "conversations_preserved": 8,
+    "draft_characters_preserved": 73,
+    "right_widgets_retained": true,
+    "manager_routes": "pending automatic quota cache-only fix",
+    "own_system_ui_complete": false,
+    "native_policy_grants_active": false,
+    "signed_commits_pending": true
+  },
+  "historical_runtime14": {
+    "version": "0.5.1-mochi.14",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.14",
+    "unit": "app-Coucou@autostart.service",
+    "reason": "installed14 stopped temporarily; isolated QA candidate23 active; original journal unchanged; reviewed four-message/two-task append remains pending"
+  },
+  "historical_candidate_validation15": {
+    "version": "0.5.1-mochi.15",
+    "rust_passed": 996,
+    "rust_ignored": 10,
+    "javascript_passed": 827,
+    "typescript": true,
+    "vite": true,
+    "migration_tests_passed": 13,
+    "host_tests_passed": 489,
+    "host_checked_files": 285,
+    "rpm_payload_files": 13,
+    "copilot_runtime_files": 7,
+    "trusted_relay_verified": true,
+    "native_acceptance": "Five native cards show numeric library active/total/archive with explicit scope, observed screenshots and unchanged public journal. Cache quota dates/staleness and unavailable CLI token ledger exposed. Native23 own-stream audio unchanged. Complete native external inventory, populated sidebar, remaining settings/monitor/audio parity and final cutover still pending. Installed permanently as mochi.15; production PID47480 executable/socket/XDG confirmed; public data preserved.",
+    "qa_unit": "coucou-qa15h-native25.service",
+    "rejected_candidate_sha256": "519abcf3245aa155268f15bd0ae91ea0128fb3770fefb7d8a81d8164615c60c3",
+    "bridge_tests_passed": 27,
+    "source_freeze_inputs": 481,
+    "source_freeze_sha256": "452762480ff8584f66ccd957046226e0aa74ac58a24d64bb50a66ec84b133687",
+    "rejected_candidate6_sha256": "3213bed5dde9024e9400c214be4933781fa3860a44ed6173a8966e725354fb7f",
+    "source13_backend": {
+      "rust_passed": 887,
+      "rust_ignored": 10,
+      "migration_tests_passed": 22,
+      "tested_rust_sources_matched": 127,
+      "history_disk_version": 4,
+      "reviewed_patch_sha256": "eb737b6e4a980356a62a1c0d1d5c05578730030a50943de1bf91a81fefce1e45",
+      "frontend_and_native_pending": false,
+      "native_acceptance_pending": true
+    },
+    "source13_frontend": {
+      "javascript_passed": 709,
+      "typescript": true,
+      "vite": true,
+      "integrated": true,
+      "native_acceptance_pending": true
+    },
+    "source14_keyboard": {
+      "rust_passed": 888,
+      "rust_ignored": 10,
+      "native_prototype_brave_cases_passed": 3,
+      "scope": "actual isolated candidate14, fresh text destinations verified; prototype proof retained separately",
+      "app_acceptance_pending": true,
+      "native_app_brave_cases_passed": 3,
+      "native_app_codex_terminal_cases_passed": 3,
+      "remaining": "centre/input/approval matrix and next-build size/fold acceptance"
+    },
+    "source_files": 481,
+    "qa_pid": 35107,
+    "rust_execution_note": "Actual source24 suite996; source25 Rust byte-identical and not rerun"
+  },
+  "native18_acceptance": {
+    "own_sound_read_and_navigation": true,
+    "owned_output_mute_and_unmute": true,
+    "independent_pactl_confirmation": true,
+    "fixture_removed": true,
+    "default_devices_unchanged": true,
+    "codex_manager_filter": true,
+    "other_manager_routes": "pending",
+    "native_profile_editing": "pending; no EditableText; no save performed",
+    "messages_preserved": 24,
+    "conversations_preserved": 8,
+    "draft_characters_preserved": 73,
+    "draft_close_reopen_exact_cid": true,
+    "right_widgets_retained": true,
+    "own_system_ui_complete": false,
+    "native_policy_grants_active": false,
+    "signed_commits_pending": true
+  },
+  "native19_acceptance": {
+    "actualExecutableVerified": true,
+    "socketOwnerVerified": true,
+    "productionXdgVerified": true,
+    "settingsPreserved": true,
+    "messagesPreserved": 24,
+    "conversationsPreserved": 8,
+    "selectionAndTasksPreserved": true,
+    "draft_characters_preserved": 73,
+    "draft_exact_cid_close_reopen": true,
+    "recap_preferences_preserved": true,
+    "recap_previous_turns_retained": 85,
+    "recap_previous_decisions_retained": 387,
+    "recap_gui_mutations": 0,
+    "new_model_requests": 0,
+    "approval_actions": 0,
+    "full_native_recap_mutator_matrix": "pending; synthetic tests only",
+    "right_widgets_retained": true,
+    "own_system_ui_complete": false,
+    "signed_commits_pending": true,
+    "own_chat_openings_by_exact_cid": 5,
+    "own_chat_screenshots_viewed": 5,
+    "journal_byte_equal_after_chat_matrix": true,
+    "spoty_music_ui_without_llm_chat": true,
+    "spoty_new_music_or_audio_actions": 0,
+    "chat_main_action_ux": "Pending label/navigation improvement: main Conversar may follow active external task; explicit library rows preserve own targets."
+  },
+  "production_data_backup_reference": "project .build/root-mochi22-hotfix-r2/production-before22-20261020-224617",
+  "native20_acceptance": {
+    "actual_executable_socket_xdg_dms_verified": true,
+    "messages_preserved": 24,
+    "conversations_preserved": 8,
+    "five_current_drafts_captured": true,
+    "ollama_draft_characters_restored": 73,
+    "ollama_same_cid_exact_text_close_reopen": true,
+    "sent": false,
+    "four_other_own_chat_reopens": "Verified before diagnostic restart; post-restart matrix pending",
+    "recap_prefs_and_prior_rows_retained": true,
+    "recap_previous_turns": 123,
+    "recap_previous_decisions": 400,
+    "own_system_ui_complete": false,
+    "right_widgets_retained": true,
+    "full_native_matrix": "in progress",
+    "signed_commits_pending": true,
+    "five_own_chats_opened_before_diagnostic_restart": true,
+    "presentation_hotplug_incident": {
+      "observed": "Card repositioned but compositor alpha goal remained0 after laptop-scale2 to external-scale1 change.",
+      "same_binary_restart_recovered_visible_hover": true,
+      "binary_sha256": "e4a311b569d4ee311cb25bfc57f8e088f22a9e3c759d91b3293cce304f3bb03f",
+      "old_pid": 1183795,
+      "new_pid": 1299325,
+      "journal_settings_pets_preserved": true,
+      "fresh_draft_characters_captured": 73,
+      "ollama_restored_and_close_reopen_verified": true,
+      "native_approval_actions": 0,
+      "model_requests": 0,
+      "permanent_prevention": "Private native geometry candidate in progress; not yet accepted."
+    }
+  },
+  "integration22": {
+    "version": "0.5.1-mochi.22",
+    "pid": 1440447,
+    "five_own_chats_close_reopen_verified": true,
+    "draft_characters_preserved": 73,
+    "journal_byte_equal_during_restore": true,
+    "sends": 0,
+    "approval_actions": 0,
+    "native_presentation_acceptance": "partial; first hover attempt invalid because final cursor outside moving pet",
+    "real_hotplug_acceptance": false,
+    "evidence_reference": "project .build/root-mochi22-hotfix-r2/activation22.json and draft-restoration22.json"
   }
 }

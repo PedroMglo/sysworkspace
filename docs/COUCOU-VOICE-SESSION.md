@@ -5,12 +5,182 @@ computador. A revisão ativa, o SHA do RPM, a fonte assinada e os backups estão
 `packages/coucou-fork.json`. O guia funcional e o trabalho ainda em falta estão em
 `~/Projects/coucou-codex/docs/PETS-ARCHITECTURE.md`.
 
-## Estado atual — 19/10/2026
+## Estado atual — 20/10/2026
 
-Este quadro prevalece sobre o histórico abaixo. **Mochi.14 está instalada e
-ativa** no prefixo da conta. O serviço `app-Coucou@autostart.service` iniciou-a
+Está ativa permanentemente a **.22**, RPM `121e538672f6…`, com 544
+fontes congeladas, 1300 testes Rust (10 ignorados), 953 JS e TypeScript/Vite.
+Executável, dono do socket, XDG, launcher/autostart e ambiente DMS do processo
+real foram verificados. Preferências, 26 mensagens, oito conversas, tarefas e
+seleção foram preservadas. Os cinco rascunhos atuais foram guardados antes da
+troca e confirmados com dono/CID e texto exatos ao fechar/reabrir: Ollama com
+73 caracteres, restantes quatro vazios, sem envio. A .20 permanece para
+recuperação. Backup do launcher: `repo-20261020-224617-xnc7rfwv`. A matriz nativa
+de apresentação/pedidos e mudança real de ecrã continua parcial.
+A fonte da aplicação ficou registada no commit SSH/FIDO assinado
+`791b8a645ab3bfb166b7d260260db8a075907524`, com assinatura verificada.
+
+Na .20, após mudança de ecrã/escala, o cartão podia existir sem aparecer:
+o compositor reportava alfa zero. Reiniciar o mesmo executável recuperou a
+apresentação e o hover, confirmados por captura. A .22 inclui a correção nativa
+R2 revista e os dois deltas de projeção de pedidos e prioridade do destino
+exato. Não considerar o reinício anterior uma correção de código, nem os
+ensaios simulados aceitação de hotplug. O primeiro hover .22 terminou fora do
+pet em movimento e é inválido; os cinco chats próprios passaram na GUI.
+
+A .23 está composta apenas na área privada do projeto: vocabulário de voz,
+rascunhos persistentes por sessão, medições internas desligadas por defeito,
+fábrica de pets e ativação Wi-Fi explícita. 1356 testes Rust (dez ignorados), cargo check,
+1007 JS, TypeScript, Vite e quatro Python passaram na composição exata. Não há instalação
+.23 nem ativação real de rede/modelos. Depois da integração corrente, a
+prioridade expressa é funcionalidade, backend e sistema; melhorias visuais
+ficam adiadas até nova indicação.
+
+Sistema → Som funciona dentro da ilha. O ensaio silenciou e repôs apenas uma
+saída virtual própria, com confirmação pactl/UI, remoção da saída e manutenção
+dos dispositivos predefinidos. Não valida todas as operações de áudio. A .18
+protege a navegação dos perfis e usa cache nas leituras automáticas de quotas.
+A rota Codex abriu o gestor com filtro Codex, Gravity com indisponibilidade
+explícita e Copilot com 33 registos na .18; outros filtros e a edição nativa
+de perfis permanecem em aceitação. O campo WebKit não expôs EditableText e não
+houve gravação. As contagens dos cinco cartões foram aceites anteriormente na
+.17; não constituem vínculo de controlo entre processo e sessão.
+
+As permissões temporárias continuam inativas. Os sete widgets direitos estão
+presentes: apps em segundo plano, periféricos, clipboard, bateria, notificações
+e centro de comandos, além dos restantes indicadores de CPU/componentes. A
+captura confirmou os blocos e intervalos transparentes originais. A .20 inclui
+leitura e pesquisa Wi-Fi próprias, atualmente em aceitação. Bluetooth, energia,
+ligações e os restantes controlos próprios faltam; atalhos nativos
+continuam transitórios e `ownUiComplete=false`. Não foram acionadas inferências,
+atualizações de contas ou aprovações nos ensaios .18. Backend de rede privado,
+restantes lacunas e commits assinados no fim constam da arquitetura.
+
+A .19 corrigiu a persistência do resumo semanal e a corrida de privacidade FE46;
+estas correções estão preservadas na .20. A troca esperou pelo fim dos pedidos nativos,
+sem tarefas próprias nem captação de áudio, e preservou novamente o rascunho.
+Os mutadores do recap foram testados apenas com dados sintéticos. As preferências
+do recap e todos os turnos/decisões anteriores ficaram iguais; os hooks continuam
+a acrescentar atividade normal. Não se fez um teste destrutivo no histórico real.
+Na .19 foram observadas as cinco conversas próprias por linha explícita de
+biblioteca, com dono/CID correto, e o cartão Spoty sem chat LLM. Zero envios ou
+ações de música/som nesse ensaio; o journal ficou byte a byte igual. A passagem
+do botão principal Codex para a sessão externa ativa foi identificada como uma
+melhoria de rótulo/navegação a fazer, sem confundir com mistura no envio de voz.
+
+A configuração local do Ollama recebeu apenas
+`pets.ai_ollama.localExecution = {"mode":"ask"}`, conforme a fonte revista.
+Foi feita cópia privada e verificado que os restantes campos se mantiveram
+iguais. O procedimento foi: ler o ficheiro limitado e sem symlink, recusar
+política explícita existente, copiar a política revista, escrever temporário
+com fsync e modo original, confirmar que o original não mudou e substituir
+atomicamente; sincronizar a pasta. O backup permanece privado no projeto.
+Não alterar modelos ou outras preferências nesta migração. Cada comando
+continua a exigir aprovação humana. A consulta local de metadados confirmou
+ferramentas em Qwen3 8B e ausência em Gemma3 4B; nenhum modelo foi executado.
+A escolha atual foi preservada e o percurso completo de execução permanece
+em aceitação. O procedimento não certifica CAS contra escritores externos.
+Este estado prevalece sobre o histórico abaixo.
+
+### Política atual de Sistema e migração
+
+A ponte MochiSpace **2.1.2 está aplicada e recarregada**, com versão confirmada
+por readiness. `fusionIntentV1` mantém `center=true` e **`system=false`**. Os
+ícones das apps, periféricos, clipboard, bateria, notificações e restantes
+indicadores de CPU/componentes ficam na barra. Só a entrada antiga do centro de
+comandos/Wi-Fi pode sair depois de a ilha oferecer as funções completas na sua
+própria interface, com backend de ações tipadas. Abrir popouts nativos constitui
+um atalho transitório e não prova essa capacidade.
+
+O ensaio de oito rotas antes/depois da remoção dos sete widgets foi revertido
+imediatamente após a clarificação. A reposição mudou só rightWidgets, usando o
+backup `coucou-system-right-20261020-125442`; o registo e as capturas são privados.
+A rotina corrigida conserva os seis indicadores mesmo num futuro corte aceite,
+recusa listas personalizadas e exige `ownUiComplete=true` do produtor. Esse
+sinal está ausente na implementação atual; readiness confirma **false**, e a
+retirada fica bloqueada. O rollback da antiga lista vazia continua suportado.
+Passaram 29 testes das funções QML, incluindo preservação dos ícones e a recusa
+de atalhos como prova. A app .16, conversas e rascunho foram preservados.
+
+A correção foi aplicada apenas a MochiSpace.qml/plugin.json e recarregou apenas
+o plugin, sem reiniciar a sessão. Backups: `repo-20261020-130617-pxrb5yu2` e
+`repo-20261020-130709-01y5vq__`. Não aplicar monitores ou o helper ia-barra antigos
+sobre alterações de outras sessões. Não reativar o corte total anterior.
+
+### Histórico de validação
+
+No início destes ensaios, **Mochi.14 estava instalada e
+temporariamente parada para QA isolada da .15** no prefixo da conta. O serviço `app-Coucou@autostart.service` iniciou-a
 novamente após reiniciar o PC, sem reinícios por falha. O RPM de sistema .6 e
 o prefixo .12 permanecem para recuperação; a .13 anterior foi rejeitada.
+
+O **candidato 20 da .15 corre em QA isolada** (`coucou-qa15d-screen-primary.service`), no
+ultrawide DP-5 de 3440×1440. Executável, diretórios privados e dono real do socket
+foram confirmados. Passaram a apresentação nativa de pedidos Codex/Copilot no
+lote 11 e, no 12, um rascunho Betterbird com três campos e PDF correto, sem envio,
+e uma tarefa Ollama interrompida com pedido original legível no cartão e no
+flutuante. A reabertura e o reinício no executável 16 preservaram esse estado. O utilizador confirmou o Open manual anterior ao ensaio de
+email. Os campos originais foram guardados antes dos dados sintéticos autorizados.
+
+A fonte 13 incluiu geometria concorrente e histórico público v4. A fonte 14
+mudou o chat para uma janela flutuante normal no Hyprland, com a mesma interface,
+para corrigir a camada que retinha o teclado. No executável real passaram três
+sequências com escrita fresca no Brave e três no compositor do terminal Codex,
+sem Enter ou pedidos ao modelo e com rascunhos preservados. Não se alterou a
+política global de foco. O candidato 15 compilou mas não arrancou: acrescenta
+as dimensões explícitas e recolhe a central ao abrir o chat.
+
+A **fonte 16 integrada passou os ensaios de foco; a fonte 20 está ativa em QA**. Junta esses ajustes à central passiva
+no hover/fundo e ao fecho imediato dos cartões manuais ao sair do conjunto
+pet/cartão, preservando decisões, perguntas e ingestões pendentes. Passaram
+888 testes Rust (10 ignorados), 719 JS, TypeScript e Vite. Os 21 grupos de
+navegador usam transporte simulado e não certificam teclado Wayland. O executável
+16 passou seis sequências reais Brave/terminal, tamanhos/arrasto/hover e escrita
+após clicar no fundo da central, sem voltar a focar a aplicação. O pet/cartão/pet
+conservou o cartão, mas sair de ambos não o recolheu: a fonte 17 acrescenta
+observação nativa do ponteiro no habitat para compensar eventos WebKit omitidos.
+Passaram 888 testes Rust e 723 JS, TypeScript e Vite na fonte 18. A QA 17 expôs uma corrida durante a passagem do pet
+para o cartão: o sinal de saída chegou antes do de entrada. A fonte 18 aproxima
+a observação nativa de ambas as superfícies e coordena a passagem. No ensaio
+visual 18, Codex manteve o cartão ao passar do pet para a fala; no regresso
+ao mesmo pet, ainda fechou. A recuperação de eventos de entrada omitidos está
+em correção, sem promoção deste pacote. A matriz de seis modos Pets/Sistema
+passou na QA 17, sem retorno do abrigo antigo.
+A fonte 19 passou 725 testes JS, TypeScript, Vite e 888 Rust e integra
+a recuperação do ponteiro, a escolha explícita do monitor, a listagem de sessões
+independente de quotas e ajustes de acessibilidade. No ensaio real 19, a passagem
+pet → cartão → mesmo pet manteve o cartão, mas sair de ambos deixou-o aberto,
+mesmo numa captura posterior. Esta regressão bloqueia a promoção. O ensaio dos
+seis chats parou na primeira verificação, com a lista lateral recolhida; não
+certifica os seis pets. Não houve escrita, pedidos aos modelos ou decisões.
+A fonte 20 altera apenas a consulta nativa do ponteiro, recuperando a janela
+real sob o rato e transformando as coordenadas dos filhos para o habitat. Passou
+novamente 888 testes Rust, foi compilada e está ativa na QA isolada; ainda não
+está aceite no ensaio nativo. A revisão de fonte e o ensaio isolado de eventos não
+substituem a aceitação Wayland do novo pacote.
+Na QA 20 passaram novamente as seis sequências reais de escrita Brave/terminal,
+com clique, duplo clique e clique dentro do chat fora da caixa. Rascunhos e
+compositor ficaram intactos, sem Enter ou inferência. O cartão não recolheu ao
+sair e foi fechado explicitamente; não repetir builds por hipóteses de ponteiro.
+Cinco donos de chat e controlos de sessões foram confirmados por acessibilidade,
+mas o cartão sobrepôs-se às capturas e o histórico Codex ainda carregava; o
+Spotify parou num nó que mudou. Não contar isto como seis chats plenamente aceites.
+A abertura espontânea de cartões ficou P2 adiada por indicação do utilizador.
+No ensaio de monitores 20, central e habitat mudaram para o output correto do
+portátil, com escala 2 e origem lógica 0,270. A central ficou centrada; o habitat
+conservou largura 3440 em vez de 1440. O redimensionamento continua por corrigir.
+O modo externo e as definições `primary` originais foram repostos exatamente.
+A instância atual é a mesma fonte 20, com PID e socket verificados após a reposição.
+Faltam também decisões/perguntas, monitor, fala para a sessão exata,
+preservação revista das quatro mensagens e duas tarefas reais acrescentadas em
+QA e instalação permanente. A .15 não está instalada e os widgets direitos
+originais continuam ativos. Os commits assinados ficam para a entrega revista.
+
+O novo runtime lê bibliotecas v1–v4 e escreve v4 para conservar os pedidos
+interrompidos independentemente dos dez recibos recentes. Os executáveis antigos
+recusam esse cabeçalho e preservam o ficheiro. Não voltar a apontar o launcher
+para uma versão antiga sobre dados v4. A recuperação deve guardar integralmente
+os dados novos e usar um executável compatível; um backup anterior nunca deve
+substituir mensagens ou pedidos posteriores sem uma reconciliação revista.
 
 O RPM final contém 13 ficheiros permitidos, incluindo os sete da ponte Copilot.
 Relay oficial, dados reais e executável ativo foram verificados. Launcher,
@@ -32,21 +202,22 @@ A ilha usa **Pets/Sistema**, entrada geral com seis pets animados e gestão
 completa de sessões, tarefas, providers/quotas, modelos e perfis. Os cinco
 painéis reais passaram novamente após reiniciar o PC em cerca de 0,45–0,49 s
 por pedido sequencial. Manter as distinções entre testes e capacidades: executor
-geral Ollama e continuidade externa de alguns providers ainda estão em falta,
+geral Ollama .15 está implementado, ainda por instalar e aceitar, e a continuidade externa de alguns providers ainda está em falta,
 conforme a arquitetura do projeto. Cada entrega é registada em commits assinados.
 
 Pedido adicional de 19/10: migrar também o bloco do canto superior direito
 (rede/Wi-Fi, Bluetooth, som, bateria e restantes controlos) para a página Sistema
-da ilha e descontinuar os duplicados. A .14 ainda não faz essa fusão completa.
-Manter o bloco funcional até a substituição incluir tray/plugins e todos os
-acessos serem aceites; aplicar depois uma migração seletiva com backup, sem
-alterar os blocos da esquerda ou as outras preferências do utilizador.
+da ilha. **Âmbito corrigido em 20/10:** manter apps/tray, periféricos,
+CPU/componentes, clipboard, bateria e notificações na barra. Só o botão do
+centro de comandos pode ser descontinuado após interface própria completa da
+ilha e aceitação. O plano antigo de retirar os sete widgets foi abandonado;
+não o reproduzir a partir destas notas históricas.
 
 A fusão DMS foi aplicada com backup
 `coucou-centre-fusion-20261019-021105`. Apenas a ilha/centro/fundo geridos mudaram;
 widgets laterais e restantes preferências foram preservados. O utilizador
 clarificou que a barra mantém **blocos e várias ilhas**, transparentes apenas
-nos intervalos. A correção atual **MochiSpace 1.5** usa `noBackground: false`
+nos intervalos. A correção introduzida no **MochiSpace 1.5**, preservada na ponte 2.0, usa `noBackground: false`
 para preservar os blocos nativos e `transparency: 0` só para o canvas.
 A variante anterior com ícones soltos não é o aspeto aceite. Backup do alpha anterior em
 `coucou-transparency-20261019-131117`; fontes do plugin aplicadas com transações
@@ -65,12 +236,153 @@ confirma os blocos e o wallpaper entre eles. Não se alterou o pacote QML
 instalado nem foi necessário reiniciar Coucou.
 
 Depois de recarregar o plugin, aguardar `pets-system status` devolver
-`bridgeVersion: "1.5.0"` antes de chamar `fusion`: o ACK de reload precede a
+`bridgeVersion: "2.0.0"` antes de chamar `fusion`: o ACK de reload precede a
 criação efetiva do daemon. O migrador reconhece a instalação anterior de três
 campos, as variantes sem blocos e a reserva anterior menor; recusa opacidades
 personalizadas ou widgets centrais inesperados.
 `fusion ID false` repõe os quatro valores originais e conserva alterações
 alheias. Não aplicar o template DMS inteiro.
+
+### Componente Sistema .15 em preparação
+
+Orientação posterior de 19/10: descontinuar a ilha Coucou antiga e cada runtime
+legacy substituído, em vez de apenas os esconder. A revisão .15 em curso usa
+`pet-control` como central única, `pet-cards.html` para cartões explícitos e
+elimina do arranque Linux a entrada clássica e o painel de gestão antigo.
+Os candidatos 5, 6 e 7 não foram aceites. O candidato 8 passou em QA isolada,
+com sessão desbloqueada: arranque, lease por 269 s, blocos nativos e entrega de
+PDF/pasta no pet físico passaram. O lote 9 está em desenvolvimento para corrigir
+balões sem espaço lateral, reabertura tardia de cartões e a independência do
+chat flutuante face ao habitat. O lote 9 ficou congelado com **838 testes Rust,
+10 ignorados, e 668 JS**, TypeScript e Vite a passar. O candidato 9 já arrancou
+na QA isolada, sem reinícios por falha; ainda não foi instalado permanentemente.
+O fallback nativo DMS do lease continua a garantir os controlos do computador
+se o Coucou sair ou falhar; não inicia a ilha Coucou retirada. O corte dos
+widgets direitos aguarda a matriz nativa desta nova composição.
+
+O candidato 9 foi depois rejeitado para promoção por um erro de destino nas
+falas de sessões externas. O lote 10 está congelado com 415 fontes, **841 testes
+Rust, 10 ignorados, e 673 JS**, TypeScript e Vite a passar. Corrige a identidade
+capturada dessas falas, elimina a casinha retirada mesmo com a central desligada,
+evita métricas de uma conversa noutra e corrige o encoding de rascunhos segundo
+o parser instalado do Betterbird. O RPM foi compilado e arquivado, mas não arrancou;
+estes resultados aprovam revisão de fonte, não instalação. Um novo relato de
+pedido Codex invisível está em diagnóstico na QA 9: nenhum reinício ou decisão
+automática foi feito. O lote 11 integra Stop e a confirmação comum de
+apresentação: 864 testes Rust (10 ignorados), 696 JS, TypeScript, Vite e 13 testes
+do importador passaram. A resposta exige confirmação de apresentação do cartão
+na superfície nativa e o mesmo pedido/sessão/pet. Os ensaios de interface ainda
+usam transporte simulado; o novo pacote e a aceitação nativa estão pendentes.
+O lote 10 conserva RPM e fontes exatas em arquivo privado.
+A causa das duas janelas de email anteriores ainda não foi
+provada; a aceitação exige um só pedido/rascunho e o anexo correto, sem envio.
+
+Antes da promoção, a auditoria da QA encontrou quatro mensagens públicas e
+dois trabalhos Codex reais acrescentados à conversa existente. A preparação
+privada conserva o prefixo original, os oito trabalhos anteriores, a seleção
+atual e a data de criação; só acrescenta os registos revistos. Ainda não foi
+aplicada. Parar ambas as instâncias, revalidar os hashes dos dois journals,
+guardar backup integral e recusar qualquer diferença posterior antes da escrita
+atómica. Canários conhecidos são excluídos por identidade/conteúdo revistos;
+entradas desconhecidas são preservadas e obrigam a nova revisão.
+
+A base .14 está registada com fonte da app `23688cc` e integração assinada
+`642d74b`. O novo componente `MochiSystem.qml` foi aplicado com a ponte 2.0,
+backup `repo-20261019-134517-1ngqf0jh` e ajustes posteriores limitados ao loader.
+A adição de um ficheiro QML ao diretório já carregado encontrou o cache de tipos
+do motor; reiniciar somente `dms.service` resolveu. Coucou não foi reiniciado.
+`dms ipc call pets-system readiness` confirmou `ready: true` e ausência de erro.
+O status real contém rede, Bluetooth, bateria, som, gravação, clipboard, discos
+e quatro aplicações; os dados pessoais desse ensaio estão só em evidência privada.
+O ajuste mais recente está no backup `repo-20261019-144801-qt69ht2_`.
+
+Os oito painéis já mostraram o conteúdo correto no ensaio nativo. O Control
+Center recolhe as secções durante `open()`: selecionar o índice e a secção
+depois dessa chamada evita um ACK com apenas o painel genérico. Bateria usa o
+popout nativo dedicado quando não existe na grelha configurada. O posicionamento
+usa o trigger nativo e a camada de sobreposição; o host de tray tem origem do
+ecrã e máscara limitada para preservar as âncoras dos menus. A aceitação final
+de fecho/foco passou: X, Escape e clique fora do tray, Escape e clique fora do
+menu, seguidos de escrita recebida exclusivamente num editor sintético.
+Discos e menus de tray passaram depois a abrir centrados: a geometria explícita
+do host evita que `mapToItem` leia a origem zero antes do layout no mesmo evento
+de abertura. O ensaio nativo dos dois painéis confirmou a correção P2.
+A .14 está parada, com backup e sem helpers
+de trabalho ativos, para ensaiar o RPM .15 com dados privados de QA. Os treze
+acessos reais da .15 passaram, incluindo recolha da ilha depois do ACK. Launcher
+e login continuam na .14 até a aceitação e aplicação finais; não confundir a
+unidade transitória de QA, com configuração e dados privados separados, com a
+instalação permanente.
+
+O host de tray conserva o componente DMS original e menus nativos. Os handles
+opacos referem o objeto exato, distinguem nomes duplicados e expiram ao sair ou
+recarregar a ponte. Não encaminhar um nome antigo para outra aplicação. O plugin
+de discos distingue a instância alojada nos pets com o alvo IPC `pets-disks`,
+conservando `dispositivos-barra` para a instância original enquanto existir.
+
+Os oito novos percursos apenas abrem painéis: Wi-Fi, Bluetooth, som, bateria,
+clipboard, discos, gravação e tray. Abrir gravação não inicia uma gravação nem
+altera preferências de som/ditado. As decisões e operações continuam nos
+componentes nativos. A UI .15 e a sua aceitação ainda estão em desenvolvimento.
+O acesso já existente «Definições rápidas» passou também pela ponte, que abre
+diretamente o loader do componente nativo. O IPC original filtra as barras por
+`controlCenterButtonRef` e falharia ao remover esse botão. O novo percurso
+`pets-system open quick-settings` tem regressão sem botão/grelha e conserva o
+painel completo. É uma prova histórica de atalhos nativos, não de UI própria;
+o bloco direito atual fica preservado conforme a política de 20/10.
+O atalho Super+A usa `pets-system quickSettings`, preservando o toggle nativo.
+A aplicação limitada aos dois QML e a essa linha de binds tem backup
+`repo-20261019-150506-fb77rnj4`; reload do plugin e Hyprland passaram sem erros.
+Super sozinha conserva a função de voz existente. Os 18 testes da ponte e os
+480 testes do anfitrião passam; a aceitação visual do atalho acompanha a .15.
+Depois do ACK nativo, a .15 recolhe apenas a ilha/cartão de navegação, conservando
+rascunhos e decisões pendentes. Uma falha de abertura conserva a opção de repetir.
+
+A suíte integrada .15 passou 819 testes Rust, 10 ignorados, incluindo o executor
+Ollama, os nove testes do consumidor Sistema e os perfis de raciocínio. O importador
+passa dez testes e ainda não alterou o journal real. O executor requer `ask`
+explícito; campo ausente em preferências antigas significa desativado. Não aplicar
+esse campo à .14, que usa um schema anterior. Um rollback após novos trabalhos
+Ollama exige preservar/rever journal e preferências, sem abrir silenciosamente os
+dados novos num leitor antigo.
+
+O ensaio nativo do executor já passou na retoma explícita da tarefa Qwen3.5:
+depois da decisão humana, o único `/usr/bin/printf` terminou com código 0 e
+resultado esperado. A decisão anterior tinha expirado sem executar. A revisão
+seguinte conserva essa causa e termina a ronda sem voltar a consultar o modelo.
+
+Antes de retirar os duplicados, a revisão encontrou que desativar companions
+ocultava também o Sistema e que fechar Coucou deixaria a barra incompleta.
+A ponte **2.1 está aplicada**, com intenção de fusão limitada
+a uma barra em `mochiSpace.fusionIntentV1`, lease de 20 s renovado só pela ilha
+visível e autorizada, retirada explícita ao desligar Sistema/sair e recuperação
+nativa independente do processo. Diagnósticos não renovam o lease; owners
+retirados e respostas atrasadas não podem esconder de novo o fallback. Restaurar
+o relógio muda apenas os widgets centrais, preservando os blocos. Listas/layouts
+personalizados suspendem só o âmbito em conflito, sem os sobrescrever. A intenção
+aceite sobrevive ao fallback e permite recuperar a ilha no arranque seguinte.
+Com Sistema desligado e Pets ativo, a ilha fica abaixo da banda nativa observada
+para não tapar o relógio; Sistema ativo conserva a posição superior original.
+**823 Rust, 489 testes do anfitrião e 27 testes da ponte passam.** Falta aceitar
+estes percursos no novo candidato antes da aplicação permanente e do corte.
+
+A ponte 2.1 já foi aplicada com backup `repo-20261019-154910-51b53v5v`.
+Sem Coucou ativo, o watchdog repôs o relógio/tempo nativos mudando apenas
+`centerWidgets`; os blocos e os sete widgets direitos ficaram iguais. Ao iniciar
+QA4, a ilha reclamou automaticamente a reserva central. A intenção revista está
+na fonte explícita `plugin_settings.json`, sem capturar outros dados privados.
+O ensaio só Sistema conservou o relógio por 81,9 s e abriu a gestão, mas revelou
+uma sobreposição com a ilha clássica. O candidato 5, ainda por aceitar, suprime
+o clássico passivo nesse modo e conserva cartões explícitos abaixo da banda.
+**824 Rust e 645 JS passam**. Os widgets direitos continuam originais; a revisão
+permanente .14 ainda está parada enquanto decorre a QA isolada.
+
+O procedimento antigo de corte total está descontinuado. Na ponte atual 2.1.1,
+`systemFusion` só pode retirar controlCenterButton, preservando os outros seis
+widgets, e exige `ownUiComplete=true` além da aceitação. O produtor atual não
+oferece essa capacidade: manter `system=false`. A reversão recupera tanto a
+antiga lista vazia como o futuro corte seletivo, sem tocar outros campos ou
+listas personalizadas. O corte provisório dos sete widgets foi revertido.
 
 ## Histórico e procedimentos
 
@@ -310,7 +622,12 @@ projeto. O relógio DMS continua disponível à direita até a alternativa estar
 implementada e aceite; não desligar esse widget antecipadamente.
 
 
-## Centro único autorizado em 19/10 — substitui a preparação desativada
+## Histórico do centro de 19/10 — não é o procedimento atual
+
+As opções seguintes pertencem a uma preparação antiga. A política atual no
+início deste documento preserva os blocos da barra e os indicadores pedidos.
+Não reaplicar `noBackground: true`, listas vazias ou outros passos históricos
+sobre a configuração atual; usar apenas fontes e procedimento revistos.
 
 O utilizador pediu agora a entrega prioritária da fusão funcional de todo o
 bloco de horas/data com a ilha dos pets. A configuração preparada passa a
@@ -370,3 +687,175 @@ ficheiro e recibo SHA em `coucou-centre-20261019-011803-151650`. A QA V2.4 inici
 com a opção ativa; autostart .12 foi preservado. A barra DMS anterior mantém-se
 até aceitar os cinco painéis e instalar o novo arranque persistente, para que
 um reboot nunca deixe o relógio dependente apenas do executável de QA.
+
+### Fonte 21 ativa em QA isolada — 20/10
+
+O candidato 21 arrancou na QA isolada, com executável e dono do socket
+confirmados. O RPM tem SHA `9b8fcf30e62df0eecc54f96228f071fd368bcec957df4f5315ffad10ee2df508`;
+as 456 fontes congeladas passaram 929 testes Rust (10 ignorados), 764 JS,
+TypeScript e Vite. A observabilidade e o ledger privado estão ativos, com zero
+tentativas novas. Estes resultados não certificam consumo real nem instalação.
+
+Abriram os cinco chats com o dono correto; quatro tinham compositor disponível.
+O Codex recusou o histórico e o input por vários turnos ativos no snapshot do
+terminal, ainda em diagnóstico. Os cabeçalhos Copilot/GitHub ficaram parcialmente
+ocluídos nas capturas; não contar como aceitação visual completa. Sem novos
+pedidos aos modelos, aprovações ou alterações de mensagens neste ensaio.
+
+O Spoty fica dedicado à música e ao som do PC, incluindo entradas/saídas e
+fluxos de aplicações. Retiram-se os acessos LLM, conservando ID, identidade e
+histórico. A fonte revista de pets.json usa provider vazio, alias Spoty e acesso
+a documentos desligado por omissão; os perfis antigos ficam preservados sem
+uso. A app trata a migração do provider em memória e não apaga conversas.
+Música, Som e Aplicações foram observados no executável 21, com dispositivos
+reais e sem alterar áudio. Falta testar escritas num fluxo sintético próprio.
+Os comandos de voz são determinísticos; qualidade STT/TTS/Raquel fica adiada.
+
+A mudança de ecrã no pacote 21 permanece por testar. Os controlos nativos
+direitos continuam disponíveis e a .14 instalada está parada durante a QA.
+Esta preparação não aplica a configuração privada nem instala a .15.
+A abertura espontânea de cartões foi reaberta por pedido posterior; uma
+correção privada está em revisão, sem alterar as fontes congeladas da QA 21.
+
+### Fonte 22 congelada, ainda em compilação
+
+O pacote 21 continua na QA. A fonte 22 acrescenta a localização exata de sessões
+fora das 12 linhas do resumo e a UI 28, conservando o gestor completo. O histórico
+Codex com vários turnos ativos passa a ser consultável, com envio e interrupção
+bloqueados até existir um estado inequívoco. O backend revalida os pedidos diretos
+e o fluxo em direto conserva essa proteção. A correção de hover exige posições
+observadas diferentes; a primeira amostra só estabelece a posição.
+
+Passaram 948 testes Rust (zero falhas, 10 ignorados), 785 JS, TypeScript e Vite.
+As 465 fontes congeladas têm SHA
+`65d7745af3e465e75026f96205a9a6b03132c081de99d539b7e5c90ef31e8b46`.
+Os ensaios são sintéticos; não houve inferência, decisões nativas ou mudança dos
+controlos do sistema. A aceitação Wayland e a instalação permanente continuam
+pendentes. A quota Codex ainda apresentada no tooltip do Spoty é um P2 separado,
+sem bloqueio de áudio demonstrado; o diagnóstico ficou registado na arquitetura.
+
+### Candidata 22 ativa em QA
+
+O pacote Linux `a82a077183ee50e5d68199c2327ff169fbca0a4b3411b66d9296d119248aaf83`
+arrancou isoladamente. Confirmaram-se o dono real do socket, o executável e os
+três diretórios XDG. O hash das definições é idêntico ao anterior; o ledger tem
+zero tentativas novas. Não havia campos visíveis com texto por enviar antes
+do reinício. A cópia privada anterior conserva configuração, dados e cache.
+
+A configuração atual de ecrãs do utilizador é **auto, com os dois outputs ativos**;
+o futuro ensaio deve repor esse modo, sem usar o antigo modo externo da QA 20
+como referência. Não houve alteração de ecrãs nesta ativação. Cinco chats,
+fluxo áudio próprio e mudança de tamanho aguardam ensaio coordenado. A .15
+permanente, o corte dos widgets direitos e os commits assinados estão pendentes.
+
+### Resultado parcial da QA 22 e mudança posterior de ecrãs
+
+Os cinco chats mostraram dono e compositor; o Codex mostrou histórico público
+de uma sessão real externa. A lista ainda carregava e notificações/uma aprovação
+real de outra sessão taparam partes das capturas. Não houve decisões ou pedidos
+a modelos pelo integrador. O fluxo de áudio silencioso próprio foi removido;
+um seletor AT-SPI errado do ensaio impediu qualquer escrita de áudio.
+
+A referência anterior ao modo **auto** descreve o início da QA 22. Outra
+intervenção mudou depois para **interno**; este é o modo a preservar agora. No
+mesmo processo, habitat e central ajustaram corretamente à largura lógica 1440,
+sem o integrador mudar monitores. Não equivale a ensaio controlado bidirecional.
+A correção Super+P foi registada por essa sessão no sysworkspace canónico
+`49fd855`; não sobrescrever a sua fonte de monitores com este worktree.
+
+A fonte 23 integra somente os controlos independentes da ilha e o comando de
+atualização por campo: 471 fontes congeladas, 795 JS, TypeScript e Vite passaram;
+a suite Rust conjunta passou 961 testes, zero falhas e 10 ignorados. O RPM está
+em compilação, ainda sem ativação. A .14
+permanente continua parada durante a QA isolada e o corte direito está pendente.
+
+### Candidata 23 ativa; escrita de áudio por aplicação aceite
+
+O RPM `ed7c28ba6efb1052d1e57e17b4799ff0cfd3152ec7921a01683f4c758dbd7ac7`
+arrancou na unidade QA isolada, com executável, diretórios XDG e dono do socket
+confirmados. As 471 fontes passaram 961 testes Rust (10 ignorados), 795 JS,
+TypeScript e Vite. As preferências mantiveram o hash anterior e não havia texto
+visível por enviar antes do reinício. A .15 permanente continua ausente.
+
+O Spoty passou mute, reposição e volume31% num único fluxo silencioso próprio,
+com confirmação independente por índice/serial/PID. O papel AT-SPI real do
+controlo é toggle button, corrigindo a hipótese do seletor anterior. O player
+e o fluxo foram removidos; biblioteca e dispositivos não foram alterados.
+O ensaio terminou em cerca de18s, dentro da disponibilidade90s. Não houve
+modelos nem decisões nativas. Os restantes controlos de áudio e a paridade
+após o corte direito conservam aceitação própria; não marcar a migração concluída.
+
+### Fonte 24 congelada; correção dos dados nos cartões
+
+Passaram 996 Rust (10 ignorados), 823 JS, TypeScript e Vite nas 480 fontes.
+A compilação do novo RPM está em curso; a QA continua no pacote23. A fonte24
+mostra contagens confirmadas da biblioteca quando o inventário externo não
+está disponível, com âmbito explícito; subtotais observados aparecem como
+parciais e datados. Conserva a diferença entre ausência de medição e consumo
+zero, e apresenta quotas da conta separadamente dos tokens.
+
+O novo comando só lê o cache sanitizado no XDG_CACHE_HOME do próprio processo.
+Não inicia helper, rede ou cliente de sessões. A QA tem cache privado; não há
+fallback ao cache real da conta. O cache real, consultado só nos campos públicos
+revistos, tinha cerca de14h nas leituras Codex/Copilot; não representa quota
+atual confirmada. O índice passivo e os tokens acumulados CLI permanecem em falta.
+
+
+### Revisão instalada em 20/10 — contagens dos cartões
+
+A .15 permanente usa o RPM candidato25 `374e644cbe1a…`, com 481 fontes,
+827 testes JS, TypeScript/Vite e Rust byte a byte igual à suite996 aprovada
+na revisão24. A revisão24 foi arquivada sem ativação: a25 corrige também a
+fonte Copilot parcial vazia que ocultava contagens conhecidas da biblioteca.
+Cinco cartões nativos passaram a apresentação de valores e âmbito. Quotas são
+lidas do cache sanitizado com data/stale; tokens CLI e inventário externo
+continuam incompletos e não devem ser anunciados como medidos.
+
+A instalação confirmou executável, SO_PEERCRED do socket e os diretórios XDG de
+produção. Launcher e autostart selecionam15; mantêm-se Restart=on-failure/4s,
+preferências e seleções. Foram preservadas seis mensagens e duas tarefas reais
+da QA, por revisão exata, mantendo24 mensagens públicas/oito conversas e sem
+copiar o journal sintético inteiro. O backup anterior à troca está no mecanismo
+local de backups; dados, capturas e rascunhos não entram em Git. A .14 permanece
+como recuperação. O rascunho original ainda precisa de reposição no compositor;
+os sete widgets direitos e os commits assinados continuam pendentes. Não aplicar
+ficheiros de monitores nem o helper ia-barra de fontes antigas sobre a sessão
+canónica alterada por outros trabalhos.
+
+
+O rascunho original de73 caracteres foi reposto após escolha explícita do
+utilizador, no CID original, e manteve-se ao fechar/reabrir. Nenhuma mensagem
+foi enviada. A observabilidade foi reaberta: contagens da biblioteca não
+representam sessões de todo o PC. A inspeção independente confirmou4 clientes
+Codex interativos; uma leitura do inventário de gestão já existente devolveu
+1740 registos indexados Codex/33 Copilot, mostrando a lacuna dos cartões.
+São fontes/âmbitos diferentes; não somar nem afirmar execução a partir de TTY.
+A próxima revisão liga census/histórico e remove a duplicação visual. A leitura
+usou metadados e modelos locais, sem usage/account refresh nem inferência.
+
+## Endereço do backend DMS no arranque do Coucou
+
+A candidata .20 usa o endpoint nativo do DMS para a página própria de redes.
+Foi confirmado que o Coucou iniciado pelo serviço e o user manager não tinham
+`DMS_SOCKET`, embora a sessão de terminal a tivesse. O IPC da UI DMS funciona
+sem essa variável; o método próprio `pets-system backendEnvironment` devolve
+apenas `{schemaVersion: 1, dmsSocket: ...}` a partir do ambiente nativo da UI.
+
+O launcher consulta esse método somente quando a variável herdada está vazia.
+O helper versionado `.local/libexec/coucou-dms-environment` valida tipos/campos,
+o formato `/run/user/UID/danklinux-PID.sock`, socket sem symlink e dono UID antes
+de devolver o endereço. O autostart usa o mesmo launcher. Isso não concede
+autoridade: o transporte da aplicação mantém a verificação do peer, executável,
+incarnação e contexto nativo. Não é uma chamada a widgets ou ações do sistema.
+
+O retry de metadados cobre um orçamento nominal de três segundos durante login;
+spawn, cleanup e o último intervalo podem acrescentar tempo. Se o DMS estiver
+indisponível, a aplicação arranca com os pets e a rede fica indisponível. Não
+altera o ambiente global do user manager, não procura um socket arbitrário nem
+substitui uma variável herdada não vazia. Uma mudança posterior do daemon DMS
+ainda requer reiniciar o Coucou para receber o endpoint novo; a recuperação
+automática desse caso continua pendente. Cinco ensaios sintéticos e Ruff passaram;
+o bootstrap foi aplicado com backup repo-20261020-192657-ru9k9h_4. O helper
+funcionou com DMS_SOCKET removida, confirmou o endpoint da sessão nativa, e o
+autostart passou a usar o wrapper sem reiniciar a .19. Os widgets direitos
+ficaram iguais. Ainda falta aceitar a rede pela UI .20 e um arranque real do PC.

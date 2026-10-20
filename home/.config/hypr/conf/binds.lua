@@ -144,7 +144,7 @@ hl.bind("SUPER + F1", hl.dsp.exec_cmd("atalhos"), { description = "Mostrar atalh
 hl.bind("SUPER + SHIFT + code:20", hl.dsp.exec_cmd("atalhos"), { description = "Mostrar a cábula de atalhos" })
 
 -- ── Sessão e sistema ─────────────────────────────────────────────────────────
-hl.bind("SUPER + A", dms("control-center toggle"), { description = "Centro de controlo (rede, som, VPN, perfis)" })
+hl.bind("SUPER + A", dms("pets-system quickSettings"), { description = "Centro de controlo (rede, som, VPN, perfis)" })
 hl.bind("SUPER + N", dms("notifications toggle"), { description = "Notificações" })
 hl.bind("SUPER + SHIFT + N", dms("notifications toggleDoNotDisturb"), { description = "Não incomodar" })
 hl.bind("SUPER + comma", dms("settings focusOrToggle"), { description = "Definições do DMS" })
