@@ -7,33 +7,31 @@ computador. A revisão ativa, o SHA do RPM, a fonte assinada e os backups estão
 
 ## Estado atual — 20/10/2026
 
-Está ativa permanentemente a **.22**, RPM `121e538672f6…`, com 544
-fontes congeladas, 1300 testes Rust (10 ignorados), 953 JS e TypeScript/Vite.
-Executável, dono do socket, XDG, launcher/autostart e ambiente DMS do processo
-real foram verificados. Preferências, 26 mensagens, oito conversas, tarefas e
-seleção foram preservadas. Os cinco rascunhos atuais foram guardados antes da
-troca e confirmados com dono/CID e texto exatos ao fechar/reabrir: Ollama com
-73 caracteres, restantes quatro vazios, sem envio. A .20 permanece para
-recuperação. Backup do launcher: `repo-20261020-224617-xnc7rfwv`. A matriz nativa
-de apresentação/pedidos e mudança real de ecrã continua parcial.
-A fonte da aplicação ficou registada no commit SSH/FIDO assinado
-`791b8a645ab3bfb166b7d260260db8a075907524`, com assinatura verificada.
+Está ativa permanentemente a **.23**, RPM `62d2bd67e39c…`, com 562 fontes
+congeladas, 1356 testes Rust (10 ignorados), cargo check, 1007 JS, TypeScript,
+Vite e quatro Python. Executável/socket/XDG/DMS reais foram verificados.
+Preferências, 26 mensagens, oito conversas, tarefas e seleção ficaram iguais.
+Os cinco rascunhos atuais passaram fechar/reabrir com dono/CID e texto exatos.
+Após reiniciar o mesmo .23, os 73 caracteres do Ollama reapareceram
+**automaticamente**, sem escrita, com o estado de rascunho recuperado. Nenhuma
+mensagem ou aprovação foi enviada nos ensaios. Backup do launcher:
+`repo-20261020-231450-35rzuef1`; a .22 permanece para recuperação. A fonte da .23 está no commit
+SSH/FIDO assinado e verificado `365589278b4c483badbd7a7116fcc8cf58ae64f1`.
 
-Na .20, após mudança de ecrã/escala, o cartão podia existir sem aparecer:
-o compositor reportava alfa zero. Reiniciar o mesmo executável recuperou a
-apresentação e o hover, confirmados por captura. A .22 inclui a correção nativa
-R2 revista e os dois deltas de projeção de pedidos e prioridade do destino
-exato. Não considerar o reinício anterior uma correção de código, nem os
-ensaios simulados aceitação de hotplug. O primeiro hover .22 terminou fora do
-pet em movimento e é inválido; os cinco chats próprios passaram na GUI.
+A .23 integra vocabulário de voz por pedido, persistência de rascunhos por sessão,
+fábrica de pets, medições internas desligadas por defeito e ativação Wi-Fi
+explícita. Preserva as correções de apresentação da .22, cujo registo assinado
+é `791b8a645ab3bfb166b7d260260db8a075907524`. A aceitação de pedidos nativos,
+hotplug, qualidade humana Bluetooth/Raquel e ação real de Wi-Fi continua parcial.
+Não tratar os testes sintéticos como aceitação física de rede ou voz.
 
-A .23 está composta apenas na área privada do projeto: vocabulário de voz,
-rascunhos persistentes por sessão, medições internas desligadas por defeito,
-fábrica de pets e ativação Wi-Fi explícita. 1356 testes Rust (dez ignorados), cargo check,
-1007 JS, TypeScript, Vite e quatro Python passaram na composição exata. Não há instalação
-.23 nem ativação real de rede/modelos. Depois da integração corrente, a
-prioridade expressa é funcionalidade, backend e sistema; melhorias visuais
-ficam adiadas até nova indicação.
+Por instrução do utilizador, só dois agentes trabalham em grupos completos:
+o integrador assume todo o Sistema e a integração da estação; o outro agente
+assume sessões/execução/conversa/memória/utilização dos pets LLM. O sucessor
+privado do Sistema reúne Bluetooth de leitura e desativação Wi-Fi; passou 1400
+testes Rust (dez ignorados) e cargo check, sem instalação ou mutações reais. O outro grupo prepara correlação de turno Codex e revisão dos
+restantes providers, incluindo desativar temporariamente o pet GitHub preservando
+dados e sem testes reais que consumam quota. Frontend/UX continuam sem prioridade.
 
 Sistema → Som funciona dentro da ilha. O ensaio silenciou e repôs apenas uma
 saída virtual própria, com confirmação pactl/UI, remoção da saída e manutenção

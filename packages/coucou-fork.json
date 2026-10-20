@@ -1,20 +1,20 @@
 {
-  "version": "0.5.1-mochi.22",
+  "version": "0.5.1-mochi.23",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": "791b8a645ab3bfb166b7d260260db8a075907524",
+    "commit": "365589278b4c483badbd7a7116fcc8cf58ae64f1",
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "prepared_from_commit": "23688cc610f4f42b63443f4b3af03c095482b234",
+    "prepared_from_commit": "791b8a645ab3bfb166b7d260260db8a075907524",
     "signed_commit_pending": false,
     "signature_verified": true
   },
   "artifact": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.22-source22-121e538672f6.rpm",
-    "sha256": "121e538672f67c3b9791ad019afd39e977f0e45190697a9410b8aafc105d9926"
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.23-source23-62d2bd67e39c.rpm",
+    "sha256": "62d2bd67e39ca9c807ba8f5bbc7cca9be57fb4460ac59ebcd76a8c455e5cde93"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
@@ -22,7 +22,7 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "Permanent mochi.22 active; actual executable/socket/XDG/DMS environment verified. Eight own conversations and 26 messages/settings/tasks/selections preserved. All five current drafts verified at exact owner/CID after close/reopen,73 characters total,zero sends or approvals.1300 Rust passed/10 ignored,953 JS/TSC/Vite. Native request presentation and real hotplug acceptance remain partial. All seven right indicators retained,ownUiComplete=false. Private23 passed1356 Rust/10ignored,1007JS/4Python/check/TSC/Vite,not installed. Application source commit signed and verified;host registration accompanies this metadata.",
+  "status": "Permanent mochi.23 active. Actual executable/socket/XDG/DMS verified;8 conversations/26 messages/tasks/settings preserved. Five current drafts exactCID/text afterclose/reopen;73-character Ollama draft recovered automatically aftersame-version restart withouttyping.1356Rust/10ignored,1007JS,4Python/check/TSC/Vite;562 exactinputs. Factory/vocabulary/drafts/explicitWiFiEnable included,latencytimingdefaultOFF. Native requests/hotplug acceptance partial;all7rightindicators kept,ownUiComplete=false. System and LLM-group successor increments private; application source signed and verified;host registration accompanies this metadata.",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
@@ -31,10 +31,10 @@
     "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
     "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
   },
-  "configuration_backup": "repo-20261020-224617-xnc7rfwv",
+  "configuration_backup": "repo-20261020-231450-35rzuef1",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.22",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.23",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
@@ -116,10 +116,10 @@
     ]
   },
   "active_runtime": {
-    "version": "0.5.1-mochi.22",
-    "pid": 1440447,
-    "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.22/usr/bin/coucou",
-    "rpm_sha256": "121e538672f67c3b9791ad019afd39e977f0e45190697a9410b8aafc105d9926",
+    "version": "0.5.1-mochi.23",
+    "pid": 1502096,
+    "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.23/usr/bin/coucou",
+    "rpm_sha256": "62d2bd67e39ca9c807ba8f5bbc7cca9be57fb4460ac59ebcd76a8c455e5cde93",
     "native_acceptance": false,
     "draft_restore_pending": false
   },
@@ -204,24 +204,27 @@
     ]
   },
   "candidate_validation": {
-    "version": "0.5.1-mochi.22",
-    "rust_passed": 1300,
+    "version": "0.5.1-mochi.23",
+    "rust_passed": 1356,
     "rust_ignored": 10,
-    "javascript_passed": 953,
+    "javascript_passed": 1007,
+    "python_passed": 4,
+    "cargo_check": true,
     "typescript": true,
     "vite": true,
-    "rust_execution_note": "Actual final combined22 full1300 and cargo check;544sourcefreeze unchanged.",
-    "host_tests_passed": 496,
-    "host_checked_files": 287,
-    "source_files": 544,
-    "source_freeze_sha256": "2c4c0577f4a5f25694986e27ca6659faa66e46a61ea30aefbba49a4b6ca6ea3b",
-    "source_archive_sha256": "564ddb0d630263dd4378705e3b0070822b5cfc0ec4d9a768681bc718c67a7dcb",
+    "source_files": 562,
+    "source_freeze_sha256": "81c365c551bb581a621fb48822c6095d43587b7aeec264a20b5e3ad467c4bf38",
+    "source_archive_sha256": "ec6c6b78902ab5e85089bead95f275ac2ed2e52673d481a6a0e55f289a549354",
     "rpm_payload_files": 13,
     "copilot_runtime_files": 7,
     "trusted_relay_verified": true,
     "native_acceptance": false,
-    "known_deferred_p2": "FE50-ENUM-COERCION; documented, no typed production producer",
-    "voice_vocabulary_included": false
+    "voice_vocabulary_included": true,
+    "session_draft_persistence_included": true,
+    "pet_factory_included": true,
+    "explicit_wifi_enable_included": true,
+    "latency_instrumentation_default": "off",
+    "own_system_ui_complete": false
   },
   "native_acceptance22": {
     "state": "partial; not permanent installation",
@@ -432,7 +435,7 @@
     "spoty_new_music_or_audio_actions": 0,
     "chat_main_action_ux": "Pending label/navigation improvement: main Conversar may follow active external task; explicit library rows preserve own targets."
   },
-  "production_data_backup_reference": "project .build/root-mochi22-hotfix-r2/production-before22-20261020-224617",
+  "production_data_backup_reference": "project .build/root-mochi23-hotfix-r2/production-before23-20261020-231450",
   "native20_acceptance": {
     "actual_executable_socket_xdg_dms_verified": true,
     "messages_preserved": 24,
@@ -475,5 +478,36 @@
     "native_presentation_acceptance": "partial; first hover attempt invalid because final cursor outside moving pet",
     "real_hotplug_acceptance": false,
     "evidence_reference": "project .build/root-mochi22-hotfix-r2/activation22.json and draft-restoration22.json"
+  },
+  "integration23": {
+    "version": "0.5.1-mochi.23",
+    "pid": 1502096,
+    "five_current_drafts_close_reopen_verified": true,
+    "ollama_persistent_draft_automatically_restored_after_restart": true,
+    "characters": 73,
+    "typed_after_restart": false,
+    "sends": 0,
+    "approval_actions": 0,
+    "journal_and_preferences_preserved": true,
+    "native_request_presentation_acceptance": "partial; unchanged from22",
+    "actual_hotplug_acceptance": false,
+    "evidence_reference": "project .build/root-mochi23-functional/{activation23,draft-restoration23,restart-persistence23}.json"
+  },
+  "backend_successors": {
+    "status": "private;not installed",
+    "architectural_groups": {
+      "system": "integrator: network/Bluetooth/audio/energy/session plus host/release",
+      "llm_pets": "other agent: sessions/execution/conversation/memory/usage"
+    },
+    "system": {
+      "bluetooth_read_and_explicit_wifi_disable": true,
+      "rust_passed": 1400,
+      "rust_ignored": 10,
+      "cargo_check": true,
+      "input_files": 569,
+      "native_actions": 0,
+      "reference": "project .build/root-system-controls-next-r1/HANDOFF.json"
+    },
+    "llm": "Exact nested Codex turn correlation and cross-provider GitHub pet retirement in progress;no quota-consuming GitHub CLI tests."
   }
 }
