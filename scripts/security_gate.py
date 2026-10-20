@@ -74,6 +74,7 @@ def code():
     # Legacy scripts follow their original style; correctness rules apply to all Python.
     correctness()
     run(scanner('ruff'), 'check', 'scripts/workstation.py', 'scripts/tooling.py',
+        'scripts/workstation_core', 'sysworkspace',
         'scripts/capture_inventory.py', 'scripts/bench_restore.py', 'scripts/security_setup.py',
         'scripts/security_policy.py', 'scripts/security_gate.py', 'tests/test_security.py')
     run(scanner('bandit'), '-ll', '-iii', '--quiet',
@@ -84,9 +85,12 @@ def code():
     run(security_setup.checked_binary('actionlint'), '-color', '-shellcheck=' + shellcheck)
     # Offline: pinned actions and policy are checked without API responses at hook time.
     run(scanner('zizmor'), '--offline', '--no-progress', '--min-severity', 'medium', '.github/workflows')
-    run(shellcheck, '--severity=warning', 'scripts/post-install.sh', 'home/.local/bin/abrir-terminal',
-        'home/.local/bin/solaar-safe', 'home/.local/bin/hypr-plugins-build',
-        'home/.local/bin/performance-run', 'home/.local/share/kio_filenamesearch/kio-filenamesearch-grep')
+    run(shellcheck, '--severity=warning', 'scripts/post-install.sh', 'domains/desktop/home/.local/bin/abrir-terminal',
+        'domains/networking/files/usr/local/sbin/proton-tailscale-routing',
+        'domains/networking/files/usr/local/sbin/netmap-dump',
+        'domains/networking/files/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing',
+        'domains/hardware/home/.local/bin/solaar-safe', 'domains/desktop/home/.local/bin/hypr-plugins-build',
+        'domains/hardware/home/.local/bin/performance-run', 'domains/storage/home/.local/share/kio_filenamesearch/kio-filenamesearch-grep')
 
 
 def main():
@@ -98,6 +102,8 @@ def main():
         # Audit the locked scanner environment, never the host's private Python packages.
         run(scanner('pip-audit'), '--strict', '--disable-pip', '--require-hashes',
             '-r', 'requirements/security.txt')
+        run(scanner('pip-audit'), '--strict', '--disable-pip', '--require-hashes',
+            '-r', 'automation/ansible/requirements.txt')
         return 0
     if args.stage == 'commit':
         run('git', 'diff', '--cached', '--check')

@@ -19,19 +19,19 @@
     "group": "perifericos"
   },
   {
-    "path": "packages/keys/RPM-GPG-KEY-rpmfusion-free-fedora-44",
+    "path": "domains/packages/keys/RPM-GPG-KEY-rpmfusion-free-fedora-44",
     "kind": "public-key",
     "sha256": "10fc0a3e1a0307e8088357a31a9c5e4e3d9f9e0b01db2b03b5790d949a47f3b3",
     "upstream": "Existing Fedora installation: /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-44"
   },
   {
-    "path": "packages/keys/RPM-GPG-KEY-terra44",
+    "path": "domains/packages/keys/RPM-GPG-KEY-terra44",
     "kind": "public-key",
     "sha256": "77e2f7e36fe522c4c14d509741cadf83308b67b69800cf1ddc9ff8539925f468",
     "upstream": "Existing Fedora installation: /etc/pki/rpm-gpg/RPM-GPG-KEY-terra44"
   },
   {
-    "path": "packages/keys/RPM-GPG-KEY-rpmfusion-nonfree-fedora-44",
+    "path": "domains/packages/keys/RPM-GPG-KEY-rpmfusion-nonfree-fedora-44",
     "kind": "public-key",
     "sha256": "7ac65a8dfeced70c8c335862b5f0696d57abac378deda34c4af78cd2220e3de6",
     "upstream": "Existing Fedora installation: /etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-44"

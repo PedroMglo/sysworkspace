@@ -107,6 +107,23 @@ class ManifestPolicyTests(unittest.TestCase):
         files['packages/repos/example.repo'] = b'[example]\ngpgcheck=1\nbaseurl=https://example.org/\n'
         self.assertEqual(policy.manifest_issues(files), [])
 
+    def test_declared_dnf_override_inherits_but_cannot_disable_signatures(self):
+        files = self.fixtures()
+        name = 'domains/networking/files/etc/dnf/repos.override.d/example.repo'
+        files['manifests/system.json'] = json.dumps({'files': [
+            {'path': '/etc/dnf/repos.override.d/example.repo', 'source': name}]}).encode()
+        files[name] = b'[example]\nexcludepkgs=example*\n'
+        self.assertEqual(policy.manifest_issues(files), [])
+        files[name] += b'gpgcheck=0\n'
+        self.assertTrue(policy.manifest_issues(files))
+        files[name] = b'[example]\nbaseurl=https://example.org/\n'
+        self.assertTrue(policy.manifest_issues(files))
+
+    def test_repository_policy_applies_after_domain_migration(self):
+        files = self.fixtures()
+        files['domains/packages/repos/example.repo'] = b'[example]\ngpgcheck=0\n'
+        self.assertTrue(policy.manifest_issues(files))
+
     def test_asset_escape_is_rejected(self):
         files = self.fixtures()
         files['manifests/assets.json'] = json.dumps([{'path': '../outside', 'sha256': '0' * 64}]).encode()

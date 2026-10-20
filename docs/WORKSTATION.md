@@ -12,8 +12,8 @@ não estão declaradas.
 | --- | --- | --- |
 | Grupos de pacotes e versões capturadas | `manifests/packages.json` | sim, com DNF e os repositórios declarados |
 | Aplicações Flatpak e remotes | `manifests/flatpak.json` | sim, pelas regras do gestor de pacotes |
-| Ficheiros e preferências revistas | `manifests/files.json`, `home/`, `profiles/` | sim, com backup e rollback |
-| Configuração e ações do sistema | `manifests/system.json`, `system/` | sim, pela transação privilegiada |
+| Ficheiros e preferências revistas | `manifests/files.json`, `domains/*/home/`, `domains/*/profiles/` | sim, com backup e rollback |
+| Configuração e ações do sistema | `manifests/system.json`, `domains/*/files/` | sim, pela transação privilegiada |
 | Relação entre app, pacotes, ficheiros e passos locais | `manifests/applications.json` | catálogo, validado contra os outros manifestos |
 | Todos os RPM, pedidos DNF, Flatpak e estados de unidades | `local/snapshots/*.json` | inventário para comparar e adotar |
 | Inventário partilhável e decisões de cobertura | `manifests/observed/`, `manifests/capture-policy.json` | metadados e exclusões justificadas |
@@ -49,6 +49,9 @@ Flatpak, os nomes/estados de unidades e os nomes das entradas de `.config` e
 `.local/bin`. Só os ficheiros já declarados são lidos para comparar os hashes.
 Não exporta os conteúdos das configurações descobertas, o ambiente dos serviços,
 o dconf completo, perfis de browsers, keyrings ou dados das apps.
+O inventário de serviços publicado em Git omite unidades transitórias com
+identificadores de processos/sessões; os snapshots locais conservam-nas para
+diagnóstico. Unidades persistentes, mascaradas e de autostart continuam incluídas.
 
 Falhas de recolha aparecem como **indisponível**, nunca como uma instalação vazia.
 Por exemplo, um bus de sessão inacessível não significa que todos os serviços do
@@ -73,11 +76,11 @@ pacotes e serviços continuam a ser os da máquina onde o comando corre.
    # Grupo novo: --group produtividade --description "Apps de produtividade"
    ```
 
-3. Rever/criar o `.repo` necessário em `packages/optional-repos/` e associá-lo ao
+3. Rever/criar o `.repo` necessário nas origens declaradas em packages.json (`domains/packages/optional-repos/`) e associá-lo ao
    grupo em `manifests/packages.json`. Um RPM instalado por ficheiro pode precisar
    de um asset com origem e SHA-256; só declarar o nome não preserva esse RPM.
 4. Acrescentar **ficheiros específicos** a `manifests/files.json`; criar as fontes
-   revistas em `home/`. Usar `ini_keys: true` com um fragmento INI de chaves
+   revistas em `domains/DOMINIO/home/`, com domain/source e variantes explícitas. Usar `ini_keys: true` com um fragmento INI de chaves
    selecionadas, ou `json_keys` para selecionar campos JSON. A captura mantém
    apenas essas chaves e o restauro conserva o estado privado já existente.
 5. Registar a app, os pacotes, os caminhos e os passos locais em
@@ -172,12 +175,59 @@ Para desfazer configurações, usar `manage.py rollback --backup DIR` ou
 `system.py rollback`, conforme a camada, como descrito em [RESTORE](RESTORE.md).
 Pacotes não são removidos pelo gestor HOME.
 
+### Aplicar apenas os ficheiros revistos
+
+O gestor HOME aceita `--only` repetido com alvos exatos do manifesto,
+relativos ao HOME. Um nome desconhecido interrompe a operação antes de escrever.
+Os restantes ficheiros nem são lidos para gerar o plano; isto permite preservar
+preferências locais e configurações de outras sessões.
+
+```sh
+python3 scripts/manage.py plan --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+python3 scripts/manage.py apply --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+```
+
+A transação guarda apenas os alvos selecionados, com os mesmos backups,
+permissões, idempotência e verificações de symlinks do restauro completo.
+`rollback --backup DIR` repõe essa transação inteira; não aceita `--only`.
+Sem seleção explícita, `plan` e `apply` continuam a gerir todo o manifesto.
+
 ## KeePassXC e autenticação
 
 `python3 scripts/workstation.py apps keepassxc` mostra os requisitos e passos.
 As preferências incluem início recolhido no ícone da barra, uma instância e
 integração com o browser. O autostart não fixa o caminho do cofre: abrir uma vez
 a base de dados privada no novo sistema permite ao KeePassXC recordar o caminho.
+
+Na estação ativa, a revisão de 17/10/2026 encontrou um override local de autostart
+que acrescenta o cofre ao `Exec` com `--minimized`. Foi preservado; o caminho
+privado não foi copiado para a fonte genérica. Numa recuperação, se for necessário
+manter essa escolha explícita, editar localmente `Exec=/usr/bin/keepassxc
+--minimized /caminho/local/do/cofre.kdbx`, mantendo o caminho devidamente entre
+aspas se contiver espaços. Rever este alvo antes de o aplicar; o desvio conhecido
+é esperado. A seleção de fatores de autenticação continua exclusivamente local.
+O autostart já tem `capture: false`, para uma captura em lote não importar o
+caminho privado. A fonte genérica continua disponível para novas instalações.
+
+A configuração INI mantém os valores privados através de `ini_keys`; o manifesto
+exige modo 0600. O config do Atuin também usa 0600, preservando a permissão já
+praticada pela aplicação. Históricos, bases de dados e cofres não são capturados.
+
+### Preferências DMS e estado local
+
+`settings.json` usa `json_keys`: só as 50 chaves revistas na fonte são geridas
+e capturadas. A aplicação preserva outras chaves, incluindo `screenPreferences`
+e extensões futuras. `barConfigs` é uma preferência selecionada por inteiro;
+rever a sua disposição antes de aplicar. A forma dos widgets (objeto com
+`id`/`enabled`) e as opções `island*` acompanham a serialização do DMS instalado.
+Não copiar a pasta DMS nem os seus caches recursivamente.
+
+`dms/cursor.lua` é gerado a partir de `cursorSettings`: neste estado,
+`System Default`/24. A revisão encontrou um ficheiro Adwaita antigo, que o DMS
+regenerou ao reler as preferências. Editar apenas o ficheiro gerado faria a
+divergência regressar; a preferência deve ser alterada no DMS e revista na fonte.
 
 O cofre, os backups do cofre, as identidades KeeShare e os scripts pontuais que
 migraram credenciais não entram no repositório. Restaurar preferências não altera
@@ -204,3 +254,12 @@ de procedimentos próprios. Os seus nomes podem aparecer no inventário sem que
 sejam requisitos automaticamente restauráveis.
 
 Consulta das opções DNF5: [documentação oficial de repoquery](https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html).
+
+## Domínios e consulta central
+
+Todas as fontes declaradas estão em domains; ver [ADR 0002](adr/0002-complete-source-domains.md).
+`paths --domain NOME` resolve o mapeamento real de origens, variantes e destinos.
+Os gestores mantêm fallback para manifestos antigos, sem manter cópias antigas no
+Git. `coverage --live` expõe lacunas de adoção, probes e responsabilidades.
+O catálogo é derivado dos manifestos; observações privadas continuam em local/.
+[Operações](OPERATIONS.md) · [cobertura atual](COVERAGE.md).

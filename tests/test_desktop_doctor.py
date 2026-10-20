@@ -1,8 +1,11 @@
 """Testes do desktop-doctor com /proc, /sys, HOME e comandos simulados (nada do sistema real)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -13,7 +16,7 @@ from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
-SCRIPT = Path(__file__).resolve().parents[1] / "home/.local/bin/desktop-doctor"
+SCRIPT = repo_source('.local/bin/desktop-doctor')
 
 
 def load():
@@ -43,6 +46,8 @@ class FakeSystem:
         for d in (self.proc, self.sys, self.home, self.bin):
             d.mkdir()
         (self.proc / "stat").write_text("cpu  100 0 100 800 0 0 0 0 0 0\nbtime 1000000\n")
+        (self.proc / "self").mkdir()
+        (self.proc / "self/mountinfo").write_text("1 0 0:1 / / rw - btrfs /dev/nvme0n1p3 rw,compress=zstd:3\n")
         self.os_release = self.root / "os-release"
         self.os_release.write_text('PRETTY_NAME="Fedora Linux 44"\n')
         self.units = {}
@@ -97,6 +102,7 @@ class FakeSystem:
         (d / "power").mkdir(parents=True)
         (d / "class").write_text("0x030000\n")
         (d / "vendor").write_text(vendor + "\n")
+        (d / "driver").symlink_to("/drivers/nvidia" if vendor == "0x10de" else "/drivers/amdgpu")
         for n in nodes:
             (d / "drm" / n).mkdir(parents=True)
         (d / "power/runtime_status").write_text(status + "\n")
@@ -151,6 +157,34 @@ class FakeSystem:
 
 
 class DoctorTests(unittest.TestCase):
+    def test_registration_and_modular_manager_work_from_an_isolated_installed_script(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            pointer = home / '.config/sysworkspace/repository'
+            pointer.parent.mkdir(parents=True)
+            root = Path(__file__).resolve().parents[1]
+            pointer.write_text(str(root) + '\n')
+            env = dict(os.environ, HOME=str(home))
+            for key in ('SYSWORKSPACE_REPO', 'FEDORA_HYPRLAND_REPO'):
+                env.pop(key, None)
+            script = '''from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+import sys
+from pathlib import Path
+loader = SourceFileLoader('isolated_doctor', sys.argv[1])
+doctor = module_from_spec(spec_from_loader(loader.name, loader))
+loader.exec_module(doctor)
+assert str(doctor.REPO) == sys.argv[2]
+before = list(sys.path)
+manage = doctor.load_script('isolated_manage', doctor.REPO / 'scripts/manage.py')
+assert sys.path == before
+rows = manage.items(Path.home(), 'original', ['.local/bin/sysworkspace'])
+assert len(rows) == 1
+'''
+            result = subprocess.run([sys.executable, '-I', '-c', script, str(SCRIPT), str(root)],
+                                    env=env, cwd=temp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -178,12 +212,28 @@ class DoctorTests(unittest.TestCase):
     def test_healthy_system(self):
         d, c = self.run_checks()
         for key in ("session", "config", "plugins", "components", "failed_user", "failed_system", "portal",
-                    "gpu_render", "nvidia", "actions", "crashes"):
+                    "gpu_render", "nvidia", "actions", "crashes", "mounts"):
             self.assertEqual(c[key]["level"], "ok", (key, c[key]))
         self.assertEqual(c["gpu_render"]["detail"], "AMD (/dev/dri/card1)")
         self.assertEqual(c["drift"]["level"], "unknown")  # sem repositório: nunca ✅
         self.assertEqual(c["journal"]["level"], "info")
         self.assertNotIn("stale", c)
+
+    def test_shutdown_mount_detected_without_accessing_volume(self):
+        (self.fs.proc / "self/mountinfo").write_text(
+            "304 44 8:2 / /mnt/test\\040disk rw,noatime shared:764 - ext4 /dev/sda2 rw,seclabel,shutdown\n")
+        d, c = self.run_checks()
+        self.assertEqual(c["mounts"]["level"], "bad")
+        self.assertEqual(d["shutdown_mounts"], [{"target": "/mnt/test disk", "device": "/dev/sda2", "fs": "ext4"}])
+        self.assertIn("desmontado", c["mounts"]["fix"])
+
+    def test_missing_or_invalid_mountinfo_is_unknown(self):
+        mountinfo = self.fs.proc / "self/mountinfo"
+        for invalid in ("", "incomplete\n"):
+            mountinfo.write_text(invalid)
+            self.assertEqual(self.level("mounts"), "unknown")
+        mountinfo.unlink()
+        self.assertEqual(self.level("mounts"), "unknown")
 
     def test_missing_command_is_unknown_never_ok(self):
         for key in [k for k in self.fs.cmd if k.startswith("hyprctl")]:
@@ -316,9 +366,76 @@ class DoctorTests(unittest.TestCase):
         c = self.run_checks()[1]["portal"]
         self.assertEqual(c["title"], "Portais: ScreenCast não responde")
 
+    def test_filechooser_can_fail_while_screencast_is_healthy(self):
+        command = ("busctl --user get-property org.freedesktop.portal.Desktop "
+                   "/org/freedesktop/portal/desktop org.freedesktop.portal.FileChooser version")
+        for response in ((1, ""), (0, "unexpected")):
+            with self.subTest(response=response):
+                self.fs.cmd[command] = response
+                c = self.run_checks()[1]["portal"]
+                self.assertEqual(c["level"], "bad")
+                self.assertEqual(c["title"], "Portais: FileChooser não responde")
+        self.fs.cmd[command] = (0, "u 4\n")
+        c = self.run_checks()[1]["portal"]
+        self.assertEqual(c["level"], "ok")
+        self.assertIn("FileChooser v4", c["detail"])
+
     # ------------------------------------------------------------------ GPU
     def nvidia(self, status):
         (self.fs.sys / "bus/pci/devices/0000:c4:00.0/power/runtime_status").write_text(status + "\n")
+
+    def hardware_expectations(self, model="ProArt PX13 HN7306WV_HN7306WV"):
+        path = self.fs.home / ".config/desktop-doctor/hardware.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(repo_source('.config/desktop-doctor/hardware.json').read_text())
+        dmi = self.fs.sys / "class/dmi/id"
+        dmi.mkdir(parents=True, exist_ok=True)
+        (dmi / "product_name").write_text(model)
+        return path
+
+    def test_expected_nvidia_absent_is_bad_but_other_machine_is_not(self):
+        self.hardware_expectations()
+        shutil.rmtree(self.fs.sys / "bus/pci/devices/0000:c4:00.0")
+        c = self.run_checks()[1]
+        self.assertEqual(c["gpu_presence"]["level"], "bad")
+        self.assertIn("RTX 4060", c["gpu_presence"]["detail"])
+        self.assertEqual(c["gpu_render"]["level"], "ok")
+        self.hardware_expectations("outro portátil")
+        self.assertEqual(self.level("gpu_presence"), "info")
+
+    def test_suspended_nvidia_is_present_but_unbound_driver_is_bad(self):
+        self.hardware_expectations()
+        self.assertEqual(self.level("gpu_presence"), "ok")
+        self.assertEqual(self.level("nvidia"), "ok")
+        (self.fs.sys / "bus/pci/devices/0000:c4:00.0/driver").unlink()
+        self.assertEqual(self.level("nvidia"), "bad")
+        self.assertEqual(self.level("gpu_presence"), "ok")
+
+    def test_incomplete_pci_does_not_claim_absence_or_health(self):
+        self.hardware_expectations()
+        (self.fs.sys / "bus/pci/devices/0000:c4:00.0/vendor").unlink()
+        self.assertEqual(self.level("gpu_presence"), "unknown")
+        shutil.rmtree(self.fs.sys / "bus/pci")
+        self.assertEqual(self.level("gpu_presence"), "unknown")
+
+    def test_invalid_expectations_are_unknown(self):
+        path = self.hardware_expectations()
+        for invalid in ("[]", "{", '{"schema":1,"machines":{"model":[]}}'):
+            path.write_text(invalid)
+            self.assertEqual(self.level("gpu_presence"), "unknown")
+
+    def test_gpu_command_is_private_and_does_not_start_other_collectors(self):
+        self.hardware_expectations()
+        self.fs.cmd["modinfo -k"] = (0, "615.78.08")
+        with patch.object(self.dd, "collect_procs", side_effect=AssertionError), \
+                patch.object(self.dd, "collect", side_effect=AssertionError), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.dd.cmd_gpu(True), 0)
+        data = json.loads(output.getvalue())
+        self.assertEqual(data["nvidia_installed_version"], "615.78.08")
+        self.assertEqual(data["gpu"]["nvidia_holders"], [])
+        self.assertEqual(set(data["hardware"]), {"product_name", "bios_version", "bios_date", "expected_gpu_vendors"})
+        self.assertFalse(self.dd.CACHE.exists())
 
     def test_nvidia_awake_by_monitor_app(self):
         self.nvidia("active")
@@ -452,7 +569,8 @@ class DoctorTests(unittest.TestCase):
 
     # ------------------------------------------------------------------ crashes
     def test_crash_in_current_session_warns_older_is_info(self):
-        dump = lambda t: {"time": t * 1_000_000, "exe": "/usr/bin/quickshell", "sig": 6, "pid": 9}
+        def dump(t):
+            return {"time": t * 1_000_000, "exe": "/usr/bin/quickshell", "sig": 6, "pid": 9}
         # Hyprland arrancou em btime + 500 s
         self.fs.cmd["coredumpctl list"] = (0, json.dumps([dump(1000100), {"exe": "/usr/bin/other", "time": 0}]))
         c = self.run_checks()[1]["crashes"]
@@ -494,6 +612,14 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("NVIDIA  0000:c4:00.0", text)
 
     # ------------------------------------------------------------------ baseline
+    def test_baseline_attributes_packaged_and_cache_dms_shell(self):
+        for command in ('qs -p /usr/share/quickshell/dms',
+                        'qs -p /home/example/.cache/DankMaterialShell/sysworkspace/abcd',
+                        'quickshell -c dms'):
+            self.assertEqual(self.dd.group_of(command.split()[0], command), 'DMS (shell)')
+        self.assertEqual(self.dd.group_of('qs', 'qs -c spatial'), 'Vista/Alt+Tab')
+        self.assertIsNone(self.dd.group_of('qs', 'qs -p /tmp/unrelated'))
+
     def test_baseline_and_compare(self):
         clock = {"t": 0.0}
         fake_time = SimpleNamespace(monotonic=lambda: clock["t"], time=lambda: 0.0, sleep=None)

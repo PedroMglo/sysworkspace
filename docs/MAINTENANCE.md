@@ -22,13 +22,16 @@ Os commits são assinados com a chave SSH da YubiKey (toque + frase-passe).
 
 ## Ficheiros novos
 
-- HOME: acrescentar a `manifests/files.json` (`target`, `source`, `mode`, `capture`; `json_keys`
+- HOME: criar a fonte em `domains/DOMÍNIO/home/` e acrescentar a
+  `manifests/files.json` (`domain`, `target`, `source`, `mode`, `capture`; `json_keys`
   para ficheiros de estado JSON, `ini_keys` para rc do KDE/INI que a app reescreve: o repositório
   guarda só as chaves geridas, o resto do ficheiro fica). Nunca copiar `~/.config` recursivamente.
-- Sistema: acrescentar a `manifests/system.json` (`path`, `mode`, `group`),
-  criar o ficheiro em `system/root/` e correr `system.py capture --write`.
+- Sistema: acrescentar a `manifests/system.json` (`domain`, `source`, `path`, `mode`, `group`),
+  criar o ficheiro em `domains/DOMÍNIO/files/` e correr `system.py capture --write`.
   Ficheiros que pertencem a pacotes sem alterações não entram.
-- `profiles/portable/home/` não é regenerado por `capture`: rever à mão.
+- Variantes em `domains/DOMÍNIO/profiles/portable/home/` têm mapeamento explícito
+  `profiles` na entrada HOME e não são regeneradas por `capture`: rever à mão.
+  `./sysworkspace paths --profile portable` mostra o mapeamento efetivo.
 
 ## Pacotes
 

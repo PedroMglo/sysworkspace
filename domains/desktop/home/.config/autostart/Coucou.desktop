@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Coucou
+Comment=Coucoustartup script
+Exec=/usr/bin/coucou --autostart
+StartupNotify=false
+Terminal=false

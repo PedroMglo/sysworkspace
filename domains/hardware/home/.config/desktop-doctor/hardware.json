@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "machines": {
+    "ProArt PX13 HN7306WV_HN7306WV": {
+      "0x1002": "AMD Radeon 890M",
+      "0x10de": "NVIDIA GeForce RTX 4060"
+    }
+  }
+}

@@ -13,6 +13,7 @@ import sys
 
 import manage
 import packages
+from workstation_core import queries
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -92,11 +93,12 @@ def collect_paths(home):
     return result
 
 
-def collect_managed(home, profile):
+def collect_managed(home, profile, targets=None):
+    records = manage.items(home, profile, targets) if targets else manage.items(home, profile)
     return [{'target': relative, 'current': current, 'desired': desired,
              'status': 'external' if current['type'] == 'external' else
                        'ok' if current == desired else 'missing' if current['type'] == 'absent' else 'changed'}
-            for relative, _, current, desired, _ in manage.items(home, profile)]
+            for relative, _, current, desired, _ in records]
 
 
 def section(function, *args):
@@ -260,6 +262,7 @@ def commands(action, layers, args):
         elif layer == 'home':
             command = [sys.executable, str(ROOT / 'scripts/manage.py'), action,
                        '--profile', args.profile, '--target-home', str(args.target_home)]
+            command += [arg for target in getattr(args, 'home_target', []) for arg in ('--target', target)]
             if action == 'capture' and args.write:
                 command += ['--write']
         elif layer == 'tooling':
@@ -305,6 +308,7 @@ def track_package(name, group, description, write):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
+    queries.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
         p.add_argument('--profile', choices=('original', 'portable'), default='original')
@@ -316,6 +320,7 @@ def main(argv=None):
             p.add_argument('--todos', action='store_true')
             p.add_argument('--system-group', action='append', default=[])
             p.add_argument('--tool-kind', action='append', choices=['vscode', 'uv', 'npm'], default=[])
+            p.add_argument('--home-target', action='append', default=[], help='Only this HOME target; requires --layer home')
             p.add_argument('--write', action='store_true')
         if command == 'snapshot':
             p.add_argument('--output', type=Path)
@@ -331,6 +336,8 @@ def main(argv=None):
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.command in queries.COMMANDS:
+        return queries.handle(args, sys.modules[__name__])
     if args.command == 'track-package':
         track_package(args.name, args.group, args.description, args.write)
     elif args.command == 'apps':
@@ -360,6 +367,8 @@ def main(argv=None):
         if args.command == 'apply' and not args.layer:
             parser.error('apply exige --layer explícito (packages, flatpak, home ou system)')
         layers = list(dict.fromkeys(args.layer or LAYERS))
+        if args.home_target and layers != ['home']:
+            parser.error('--home-target requires only --layer home')
         if args.command == 'capture' and not args.write:
             print('Pré-visualização dos comandos; --write captura as camadas selecionadas.')
         for command in commands(args.command, layers, args):

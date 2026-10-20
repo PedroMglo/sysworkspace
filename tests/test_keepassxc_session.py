@@ -1,4 +1,5 @@
 """Session startup must wait for the tray without opening a database in tests."""
+from repo_sources import source as repo_source
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load():
-    loader = SourceFileLoader('keepassxc_tray_ready', str(ROOT / 'home/.local/bin/keepassxc-tray-ready'))
+    loader = SourceFileLoader('keepassxc_tray_ready', str(repo_source('.local/bin/keepassxc-tray-ready')))
     module = module_from_spec(spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module
@@ -52,7 +53,7 @@ class KeepassSessionTests(unittest.TestCase):
             run.assert_not_called()
 
     def test_dropin_orders_dms_and_runs_waiter(self):
-        text = (ROOT / 'home/.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf').read_text()
+        text = (repo_source('.config/systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/10-tray-ready.conf')).read_text()
         self.assertIn('After=dms.service', text)
         self.assertIn('ExecStartPre=%h/.local/bin/keepassxc-tray-ready', text)
         self.assertNotIn('ExecStart=', text)

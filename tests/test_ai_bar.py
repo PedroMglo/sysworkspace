@@ -1,4 +1,5 @@
 """AI inventory stays local and actions validate fresh identities before mutations."""
+from repo_sources import source as repo_source
 from contextlib import closing
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -7,9 +8,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -19,7 +22,7 @@ ID = '00000000-0000-4000-8000-000000000001'
 
 
 def load():
-    loader = SourceFileLoader('ai_bar', str(ROOT / 'home/.local/bin/ia-barra'))
+    loader = SourceFileLoader('ai_bar', str(repo_source('.local/bin/ia-barra')))
     module = module_from_spec(spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module
@@ -40,6 +43,96 @@ class AIBar(unittest.TestCase):
         self.assertEqual(self.mod.codex_state({'type': 'active'}), 'working')
         self.assertEqual(self.mod.codex_state({'type': 'idle'}), 'idle')
         self.assertEqual(self.mod.codex_state({'type': 'notLoaded'}), 'saved')
+
+    def test_model_capabilities_are_cached_by_digest_but_residency_stays_live(self):
+        models = [{'name': 'example:a', 'digest': 'one'}, {'name': 'example:b', 'digest': 'one'}]
+        calls = []
+        loaded = []
+
+        def request(endpoint, body=None):
+            calls.append(endpoint)
+            return {'tags': {'models': models}, 'ps': {'models': loaded},
+                    'show': {'capabilities': ['completion']}}[endpoint]
+
+        with patch.object(self.mod, 'ollama_request', side_effect=request):
+            rows, available = self.mod.ollama_inventory()
+            self.assertTrue(available)
+            self.assertEqual(calls.count('show'), 1)
+            self.assertTrue(all(row['chat'] for row in rows))
+            loaded.append({'name': 'example:a', 'digest': 'one', 'size': 1024})
+            rows, _ = self.mod.ollama_inventory()
+            self.assertTrue(all(row['loaded'] for row in rows))
+            self.assertEqual(calls.count('show'), 1)
+            self.assertEqual(calls.count('ps'), 2)
+            models[0]['digest'] = 'two'
+            self.mod.ollama_inventory()
+            self.assertEqual(calls.count('show'), 2)
+            models.clear()
+            self.mod.ollama_inventory()
+            self.assertEqual(self.mod.cache_read('model-capabilities'), {})
+
+    def test_capabilities_failure_is_unknown_and_retried_without_poisoning_inventory(self):
+        clock = [1000]
+        calls = []
+
+        def request(endpoint, body=None):
+            calls.append(endpoint)
+            if endpoint == 'show':
+                if clock[0] < 1030:
+                    raise OSError('unavailable')
+                return {'capabilities': ['embedding']}
+            return {'models': [{'name': 'example', 'digest': 'one'}] if endpoint == 'tags' else []}
+
+        with patch.object(self.mod.time, 'time', side_effect=lambda: clock[0]), \
+                patch.object(self.mod, 'ollama_request', side_effect=request):
+            rows, available = self.mod.ollama_inventory()
+            self.assertTrue(available)
+            self.assertFalse(rows[0]['capabilities_known'])
+            self.assertFalse(rows[0]['embedding'])
+            self.mod.ollama_inventory()
+            self.assertEqual(calls.count('show'), 1)
+            clock[0] = 1031
+            rows, _ = self.mod.ollama_inventory()
+            self.assertTrue(rows[0]['capabilities_known'])
+            self.assertTrue(rows[0]['embedding'])
+            self.assertEqual(calls.count('show'), 2)
+
+    def test_bad_cache_and_cache_write_failure_do_not_hide_available_models(self):
+        self.mod.cache_write('model-capabilities', [])
+        self.assertEqual(self.mod.cache_read('model-capabilities'), {})
+        response = [{'models': [{'name': 'example', 'digest': 'one'}]}, {'models': []}, {'capabilities': ['completion']}]
+        with patch.object(self.mod, 'ollama_request', side_effect=response), \
+                patch.object(self.mod, 'cache_write', side_effect=OSError('full')):
+            rows, available = self.mod.ollama_inventory()
+        self.assertTrue(available)
+        self.assertTrue(rows[0]['chat'])
+
+    def test_model_usage_distinguishes_unknown_from_zero(self):
+        for key in ('disk', 'model_memory', 'model_vram'):
+            self.assertEqual(self.mod.local_resources([], True)[key], 0)
+            self.assertIsNone(self.mod.local_resources([], False)[key])
+
+    def test_agent_counts_match_reference_for_cycles_orphans_and_nested_history(self):
+        rows = [self.mod.session('codex', ident, parent=parent, state=state) for ident, parent, state in
+                [('a', 'b', 'idle'), ('b', 'a', 'working'), ('c', 'b', 'saved'),
+                 ('d', 'missing', 'idle'), ('e', 'd', 'archived'), ('f', '', 'saved')]]
+        expected = {}
+        by_id = {r['id']: r for r in rows}
+        for row in rows:
+            ancestors, current = set(), row
+            while current and current['id'] not in ancestors:
+                ancestors.add(current['id'])
+                current = by_id.get(current['parent'])
+            for ancestor in ancestors:
+                counts = expected.setdefault(ancestor, [0, 0])
+                counts[0] += 1
+                counts[1] += row['state'] in self.mod.ACTIVE
+        self.mod.enrich_agents(rows)
+        for row in rows:
+            self.assertEqual([row['agents_total'], row['agents_active']], expected[row['id']])
+        first = json.dumps(rows)
+        self.mod.enrich_agents(rows)
+        self.assertEqual(first, json.dumps(rows))
 
     def test_codex_history_reads_metadata_without_chat_items(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,10 +240,12 @@ class AIBar(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp) / 'wezterm'
             directory.mkdir()
-            for pid in (os.getpid(), os.getppid()):
+            for pid in (10001, 10002):
                 (directory / f'gui-sock-{pid}').touch()
             result = Mock(returncode=0, stdout=json.dumps([{'pane_id': 1, 'title': 'Example task'}]))
-            with patch.dict(os.environ, {'XDG_RUNTIME_DIR': tmp}), patch.object(self.mod, 'run', return_value=result) as run:
+            with patch.dict(os.environ, {'XDG_RUNTIME_DIR': tmp}), \
+                    patch.object(Path, 'exists', return_value=True), \
+                    patch.object(self.mod, 'run', return_value=result) as run:
                 self.assertFalse(self.mod.focus_session(self.mod.session('codex', ID, 'Example task')))
         self.assertEqual(run.call_count, 2)
 
@@ -223,7 +318,7 @@ class AIBar(unittest.TestCase):
             'secondary': {'usedPercent': 17, 'windowDurationMins': 10080}}}}
         result = self.mod.quota_windows(data)
         self.assertIn('15 min', result['windows'][0]['label'])
-        self.assertIn('7 dias', result['windows'][1]['label'])
+        self.assertIn('7 days', result['windows'][1]['label'])
         self.assertTrue(result['blocked'])
         self.assertTrue(result['available'])
         self.assertNotIn('accountId', result)
@@ -245,7 +340,7 @@ class AIBar(unittest.TestCase):
                                      'entitlement': 1000, 'overage_permitted': True},
             'chat': {'unlimited': True, 'entitlement': 0, 'percent_remaining': 100}}})
         self.assertEqual(len(result['windows']), 1)
-        self.assertEqual(result['windows'][0]['label'], 'Créditos IA')
+        self.assertEqual(result['windows'][0]['label'], 'AI credits')
         self.assertEqual(result['windows'][0]['used'], 99.5)
         self.assertTrue(result['windows'][0]['additional'])
         self.assertFalse(result['blocked'])
@@ -358,7 +453,7 @@ class AIBar(unittest.TestCase):
         with patch.object(self.mod, 'ollama_inventory', return_value=([{'name': 'example:tag'}], True)), \
                 patch.object(self.mod, 'close_model_conversations', return_value=1), \
                 patch.object(self.mod, 'ollama_request', side_effect=self.mod.PanelError('Falha do motor.')):
-            with self.assertRaisesRegex(self.mod.PanelError, 'terminal da conversa foi fechado'):
+            with self.assertRaisesRegex(self.mod.PanelError, 'chat terminal was closed'):
                 self.mod.act('unload', 'ollama', 'example:tag')
 
     def test_process_scan_distinguishes_foreground_and_background_ollama_clients(self):
@@ -436,7 +531,7 @@ class AIBar(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required to exercise the QML JavaScript tree')
     def test_session_tree_keeps_all_history_and_ancestors_when_filtering(self):
-        qml = (ROOT / 'home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        qml = (repo_source('.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml')).read_text()
         function = qml.split('    function buildTree(', 1)[1].split('\n    function providerName', 1)[0]
         function = 'function buildTree(' + function
         script = function + '''
@@ -446,19 +541,93 @@ const providers = [{id:'codex', name:'Codex'}];
 const all = buildTree(sessions, providers, 0, '', {}, {});
 const search = buildTree(sessions, providers, 3, 'needle', {}, {});
 const folded = buildTree(sessions, providers, 0, '', {codex:false}, {});
+const foldedSearch = buildTree(sessions, providers, 3, 'needle', {codex:false}, {});
 const cycle = buildTree([{id:'a',provider:'codex',parent:'b',state:'idle'}, {id:'b',provider:'codex',parent:'a',state:'idle'}],providers,0,'',{}, {'codex:a':true,'codex:b':true});
-console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map(x=>x.row.id), folded:folded.length, cycle:cycle.length}));
+console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map(x=>x.row.id), folded:folded.length, cycle:cycle.length, foldedSearch:foldedSearch.filter(x=>x.row).map(x=>x.row.id)}));
 '''
         result = self.mod.run(['node', '-e', script])
         self.assertEqual(result.returncode, 0, result.stderr)
         value = json.loads(result.stdout)
-        self.assertEqual(value, {'count': 201, 'search': ['150', 'child'], 'folded': 1, 'cycle': 3})
+        self.assertEqual(value, {'count': 201, 'search': ['150', 'child'], 'folded': 1, 'cycle': 3, 'foldedSearch': ['150', 'child']})
 
     def test_other_provider_cannot_control_ollama_service(self):
         with patch.object(self.mod, 'run') as run:
             with self.assertRaises(self.mod.PanelError):
                 self.mod.act('service-stop', 'codex', '')
         run.assert_not_called()
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for QML interaction logic')
+    def test_panel_back_navigation_and_feedback_preserve_pending_work(self):
+        qml = (ROOT / 'domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        functions = qml.split('    function selectView(', 1)[1].split('    // Keep ancestors', 1)[0]
+        script = 'function selectView(' + functions + '''
+const assert = require('node:assert/strict');
+let detail = {kind:'model'}, confirmation = {action:'unload'}, tab = 0, query = 'needle';
+let message = 'Loaded', failed = false, operation = {running:false}, closed = 0, focused = 0;
+let panelItem = {forceActiveFocus: () => focused++};
+function closePopout() { closed++; }
+dismissStep(); assert.equal(confirmation, null); assert.equal(detail.kind, 'model');
+dismissStep(); assert.equal(detail, null); assert.equal(query, 'needle');
+dismissStep(); assert.equal(query, ''); assert.equal(closed, 0);
+dismissStep(); assert.equal(closed, 1); assert.equal(focused, 3);
+selectView(2); assert.equal(tab, 2); assert.equal(message, '');
+operation.running = true; message = 'Loading'; selectView(1); assert.equal(message, 'Loading');
+operation.running = false; failed = true; message = 'Failed'; selectView(0); assert.equal(message, 'Failed');
+const empty = panelHeight(2, null, [], 0, 160, 900);
+const full = panelHeight(2, null, [], 12, 160, 900);
+assert.ok(empty >= 340 && empty < full); assert.equal(full, 650);
+assert.ok(panelHeight(2, null, [], 12, 160, 720) <= 570);
+assert.equal(panelHeight(1, null, [], 0, 160, 900), 650);
+'''
+        result = self.mod.run(['node', '-e', script])
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which('qs'), 'native Qt probe is optional in CI')
+    def test_success_feedback_expires_but_errors_and_running_actions_remain(self):
+        qml = (ROOT / 'domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        timer = next(line.strip() for line in qml.splitlines() if 'interval: 8000;' in line)
+        # Exercise the actual QML timer with a shorter interval in an isolated engine.
+        template = '''import QtQuick
+import Quickshell
+ShellRoot {
+    id: root
+    property bool panelOpen: true
+    property bool failed: true
+    property string message: "error"
+    property int phase: 0
+    property var result: ({})
+    QtObject { id: operation; property bool running: false }
+    FEEDBACK_TIMER
+    Timer {
+        interval: 100; running: true; repeat: true
+        onTriggered: {
+            if (root.phase === 0) {
+                root.result.errorPreserved = root.message === "error";
+                operation.running = true; root.failed = false; root.message = "loading";
+            } else if (root.phase === 1) {
+                root.result.loadingPreserved = root.message === "loading";
+                operation.running = false; root.message = "success";
+            } else {
+                root.result.successExpired = root.message === "";
+                console.warn("FEEDBACK_RESULT", JSON.stringify(root.result));
+                Qt.quit();
+            }
+            root.phase++;
+        }
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'shell.qml'
+            path.write_text(template.replace('FEEDBACK_TIMER', timer.replace('8000', '30')))
+            result = subprocess.run(['qs', '--no-color', '-p', str(path)], check=True,
+                                    env=dict(os.environ, QT_QPA_PLATFORM='offscreen'),
+                                    capture_output=True, text=True, timeout=10)
+            match = re.search(r'FEEDBACK_RESULT (\{[^\n]+\})', result.stdout + result.stderr)
+            self.assertIsNotNone(match)
+            self.assertEqual(json.loads(match[1]), {'errorPreserved': True,
+                                                   'loadingPreserved': True,
+                                                   'successExpired': True})
 
     def test_websocket_frame_masking_fragmentation_and_ping(self):
         api = self.mod.CodexSocket.__new__(self.mod.CodexSocket)

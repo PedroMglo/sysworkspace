@@ -10,14 +10,18 @@ import tomllib
 
 import manage
 import packages
+from workstation_core.sources import regular_source, system_source
+from workstation_core import coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
     count = 0
-    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system']:
+    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system', 'domains', 'automation']:
         for path in (ROOT / folder).rglob('*'):
+            if path.is_symlink():
+                raise ValueError('Refusing repository source symlink: ' + str(path))
             if not path.is_file() or '__pycache__' in path.parts:
                 continue
             text = path.read_text()
@@ -28,7 +32,7 @@ def main():
                 tomllib.loads(text)
             elif path.suffix == '.py' or (text.startswith('#!') and 'python' in text.splitlines()[0]):
                 ast.parse(text, filename=str(path))
-            if folder in ('home', 'profiles', 'system'):
+            if folder in ('home', 'profiles', 'system') or (folder == 'domains' and path.suffix != '.md'):
                 assert '/home/pmglo' not in text, str(path)
             count += 1
     for asset in json.loads((ROOT / 'manifests/assets.json').read_text()):
@@ -37,7 +41,7 @@ def main():
     system = json.loads((ROOT / 'manifests/system.json').read_text())
     for entry in system['files']:
         assert entry['group'] in system['groups'], entry['path']
-        assert (ROOT / 'system/root' / entry['path'].lstrip('/')).is_file(), entry['path']
+        system_source(ROOT, entry)
     for spec in system['groups'].values():
         for te in spec.get('selinux', []):
             assert (ROOT / te).is_file(), te
@@ -45,7 +49,9 @@ def main():
             assert restart['unit'] and restart['watch'], restart
     application_manifest = json.loads((ROOT / 'manifests/applications.json').read_text())
     assert application_manifest['schema'] == 1
-    known_packages = set(packages.owners(packages.load())) | set(packages.load()['sistema'])
+    package_manifest = packages.load()
+    packages.manual_packages(package_manifest, list(package_manifest['grupos']))
+    known_packages = set(packages.owners(package_manifest)) | set(package_manifest['sistema'])
     files = json.loads((ROOT / 'manifests/files.json').read_text())
     known_targets = {entry['target'] for entry in files['files'] + files['symlinks']}
     seen_apps = set()
@@ -54,10 +60,19 @@ def main():
         seen_apps.add(app['id'])
         assert set(app['packages']) <= known_packages, app['id']
         assert set(app['targets']) <= known_targets, app['id']
+        for source in app.get('provenance', []):
+            recipe = regular_source(ROOT, source)
+            spec = json.loads(recipe.read_text())
+            for patch in spec.get('patches', []):
+                relative = str(recipe.parent.relative_to(ROOT) / patch['path'])
+                path = regular_source(ROOT, relative)
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == patch['sha256'], relative
     with tempfile.TemporaryDirectory() as temp:
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)
             assert paths and all('@HOME@' not in str(item[4]) for item in paths)
+    report = coverage.report(ROOT)
+    assert not report['unreferenced_sources'], report['unreferenced_sources']
     print(f'OK: {count} text files; JSON/TOML/Python, home templates, system manifest, manifests and asset hashes')
 
 

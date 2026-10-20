@@ -1,0 +1,31 @@
+{
+  "language": "en",
+  "mainPill": "agent_codex",
+  "activeIntegrations": [
+    "agent_copilot",
+    "agent_antigravity",
+    "ai_ollama",
+    "integration_github",
+    "integration_spotify"
+  ],
+  "chatProvider": "ollama",
+  "chatModels": {
+    "ollama": "gemma3:4b"
+  },
+  "ollamaUrl": "http://127.0.0.1:11434",
+  "autostart": true,
+  "companionMode": true,
+  "companionMotion": true,
+  "companionTopClearance": 64,
+  "companionBarMode": true,
+  "spotifyQuietAds": true,
+  "autoCloseInterval": 3,
+  "voiceIdleSeconds": 60,
+  "voicePetAliases": {},
+  "voiceModels": {
+    "codex": "gpt-6-luna"
+  },
+  "edgeVoicePython": "~/Projects/coucou/.build/edge-voice-env/bin/python",
+  "voiceAsrPython": "~/Projects/coucou/.build/whisper-env/bin/python",
+  "voiceAsrModel": "~/Projects/coucou/.build/whisper-large-v3-turbo"
+}

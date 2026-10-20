@@ -65,3 +65,43 @@ a diferença entre o microfone usado e o predefinido. Testes isolados cobrem uma
 fonte desligada, rejeição de fontes monitor, seleção preservada, exclusão de
 captura do ambiente de trabalho e falhas de encaminhamento. A verificação da
 interface preserva os dispositivos, volumes e mute da gravação pessoal em curso.
+
+## Regressão durante o ditado Coucou — 17/10/2026
+
+O problema voltou a ocorrer com o Coucou em teste. Às 23:49 havia uma captura
+da aplicação ainda aberta no microfone Sony, com o headset em HFP mSBC. O
+journal registava novas falhas de transporte Bluetooth; escolher mSBC não
+eliminou todas as falhas deste dispositivo. A causa dessas falhas de transporte
+continua por confirmar.
+
+Fechar normalmente apenas o Coucou libertou a captura. O WirePlumber repôs
+A2DP automaticamente; `pw-top` voltou a mostrar os Sony a 512/48000 e o Brave
+a 1024/48000, com processamento e sem erros nessa amostra. Não foi necessário
+reiniciar o browser, PipeWire ou o Bluetooth.
+
+O microfone integrado foi usado temporariamente para isolar a falha. A
+preferência final voltou a **System default**, conforme o requisito de usar
+os microfones Bluetooth. Não considerar a seleção do integrado uma reparação
+Bluetooth. O fork usa captura PipeWire nativa e acrescenta cancelamento,
+finalização explícita e limites para capturas abandonadas.
+
+Encontrou-se também uma causa distinta no atalho Hyprland Lua: largar Ctrl/Alt
+antes de V podia entregar o início sem o evento de fim. O binding de V agora
+recupera esse fim, mesmo sem modificadores, apenas quando o ditado foi iniciado.
+É transparente/não consumível para preservar a escrita normal. O portal tem
+uma ação `flowRelease` sem atalho próprio; o fim duplicado é idempotente.
+As duas ordens de libertação foram verificadas na sessão real. Isto liberta o
+microfone, mas não corrige por si só o transporte HFP.
+
+Em 18/10, os Sony continuaram sem áudio depois de desligar o Bluetooth do
+telemóvel e reconectar apenas ao PC. Os MOMENTUM 4 reproduziram o padrão:
+primeira captura com sinal, duas seguintes silenciosas. A análise e o ensaio
+reproduzível dos patches PipeWire estão em
+[domains/hardware/recipes/pipewire-hfp](../domains/hardware/recipes/pipewire-hfp/README.md).
+
+Os dois patches oficiais foram depois aplicados por utilizador, com origem,
+receita e guard de versão/hash em `domains/hardware/recipes/pipewire-hfp`. Comparação MOMENTUM
+4: 1/3 capturas com sinal antes, 3/3 depois, sempre com regresso a A2DP.
+O utilizador confirmou dois ditados corretos e reprodução contínua de vídeo
+nos MOMENTUM 4 e nos Sony. A tabela de compatibilidade e os codecs Fedora
+permanecem ativos. Não foi necessário modificar o kernel ou desativar mSBC.

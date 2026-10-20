@@ -16,6 +16,9 @@ import stat
 import sys
 import tempfile
 
+from workstation_core.paths import safe_path
+from workstation_core.sources import home_source, regular_source
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/files.json'
 INI_GROUP = re.compile(r'\[(.+)\]')
@@ -92,24 +95,6 @@ def ini_capture(current, settings):
     return '\n'.join(captured) + '\n'
 
 
-def safe_path(root, relative):
-    # A target nested below a symlink can escape even when root itself is not
-    # a symlink (for example /tmp/alias/user). Check the entire ancestry.
-    for parent in (root, *root.parents):
-        if parent.is_symlink():
-            raise ValueError(f'Refusing symlink ancestor: {parent}')
-    path = Path(relative)
-    if path.is_absolute() or '..' in path.parts or not path.parts:
-        raise ValueError(f'Unsafe relative path: {relative}')
-    result = root / path
-    # Do not follow parent symlinks, including ones pointing back into HOME.
-    current = root
-    for part in path.parts[:-1]:
-        current /= part
-        if current.is_symlink():
-            raise ValueError(f'Refusing symlink parent: {current}')
-    return result
-
 
 def state(path):
     if path.is_symlink():
@@ -150,11 +135,34 @@ def atomic_link(path, target):
             os.unlink(temp)
 
 
-def items(home, profile):
+def target_selection(targets, only):
+    if targets is not None and only is not None:
+        raise ValueError('Use targets or legacy only, not both')
+    selected = only if only is not None else targets
+    if selected is not None and not selected:
+        raise ValueError('Empty HOME selection; select exact manifest targets')
+    return selected
+
+
+def selected_entries(manifest, targets=None):
+    targets = target_selection(targets, None)
+    entries = manifest['files'] + manifest['symlinks']
+    names = [e['target'] for e in entries]
+    if len(names) != len(set(names)):
+        raise ValueError('Duplicate HOME target')
+    if targets and not set(targets) <= set(names):
+        raise ValueError('Undeclared HOME targets; select exact manifest targets: ' + ', '.join(sorted(set(targets) - set(names))))
+    if any(e.get('repository_template') and e.get('capture') for e in entries):
+        raise ValueError('Repository pointer must be non-capturable')
+    return [e for e in entries if not targets or e['target'] in targets]
+
+
+def items(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
     manifest = json.loads(MANIFEST.read_text())
     seen = set()
     result = []
-    for entry in manifest['files'] + manifest['symlinks']:
+    for entry in selected_entries(manifest, targets):
         relative = entry['target']
         if relative in seen:
             raise ValueError(f'Duplicate target: {relative}')
@@ -173,11 +181,12 @@ def items(home, profile):
             content = entry['link'].replace('@HOME@', str(home))
             wanted = {'type': 'symlink', 'link': content}
         else:
-            source = safe_path(ROOT, entry['source'])
-            override = ROOT / 'profiles' / profile / 'home' / relative
-            if override.is_file():
-                source = override
+            source = home_source(ROOT, entry, profile)
             text = source.read_text().replace('@HOME@', str(home))
+            if entry.get('repository_template'):
+                if entry.get('capture') or '\n' in str(ROOT) or '\r' in str(ROOT):
+                    raise ValueError('Repository pointer must be non-capturable and one line')
+                text = text.replace('@REPOSITORY@', str(ROOT))
             if 'json_keys' in entry and path.is_file() and not path.is_symlink():
                 # Configure only the selected settings; keep application-owned
                 # state that is intentionally excluded from version control.
@@ -201,8 +210,9 @@ def items(home, profile):
     return result
 
 
-def plan(home, profile):
-    all_items = items(home, profile)
+def plan(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
+    all_items = items(home, profile, targets) if targets else items(home, profile)
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
             print(f'PRESERVE {relative} (external parent; destination not followed)')
@@ -228,8 +238,9 @@ def restore_one(home, backup, record):
         atomic_file(path, data, before['mode'])
 
 
-def apply(home, profile):
-    changes = plan(home, profile)
+def apply(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
+    changes = plan(home, profile, targets) if targets else plan(home, profile)
     if not changes:
         return None
     base = home / '.local/state/hyprland-setup/backups'
@@ -292,11 +303,11 @@ def rollback(home, backup, force=False):
     print('Restored', len(metadata['records']), 'paths. Packages and services unchanged.')
 
 
-def capture(home, write=False):
+def capture(home, write=False, targets=None):
     """Recapture only reviewed manifest entries, never recursively scan HOME."""
     updates = []
-    for entry in json.loads(MANIFEST.read_text())['files']:
-        if not entry.get('capture'):
+    for entry in selected_entries(json.loads(MANIFEST.read_text()), targets):
+        if 'link' in entry or not entry.get('capture'):
             continue
         try:
             path = safe_path(home, entry['target'])
@@ -311,7 +322,7 @@ def capture(home, write=False):
         if 'json_keys' in entry:
             data = json.loads(text)
             text = json.dumps({k: data[k] for k in entry['json_keys'] if k in data}, ensure_ascii=False, indent=2) + '\n'
-        source = safe_path(ROOT, entry['source'])
+        source = regular_source(ROOT, entry['source'])
         if entry.get('ini_keys'):
             text = ini_capture(text, source.read_text().replace('@HOME@', str(home)))
         text = text.replace(str(home), '@HOME@')
@@ -329,22 +340,31 @@ def main():
     parser.add_argument('action', choices=['plan', 'apply', 'capture', 'rollback'])
     parser.add_argument('--profile', choices=['original', 'portable'], default='original')
     parser.add_argument('--target-home', type=Path, default=Path.home())
+    parser.add_argument('--target', action='append', help='Only this declared HOME target; repeatable')
+    parser.add_argument('--only', action='append', help='Legacy plan/apply selection; use --target for new commands')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--write', action='store_true', help='capture only: write reviewed file set')
     parser.add_argument('--force', action='store_true', help='rollback only: overwrite later edits')
     args = parser.parse_args()
+    if args.only is not None and args.action not in ('plan', 'apply'):
+        parser.error('--only is supported by plan/apply; rollback restores its recorded transaction')
+    if args.only is not None and args.target is not None:
+        parser.error('Use --target or --only, not both')
+    targets = args.target if args.target is not None else args.only
     home = args.target_home.absolute()
     if not re.fullmatch(r'/[A-Za-z0-9_./-]+', str(home)) or '..' in home.parts or home == Path('/'):
         parser.error('Target home must be a non-root absolute path without spaces/quotes/metacharacters')
     if home.is_symlink():
         parser.error('Target home must not be a symlink')
     if args.action == 'plan':
-        plan(home, args.profile)
+        plan(home, args.profile, targets)
     elif args.action == 'apply':
-        apply(home, args.profile)
+        apply(home, args.profile, targets)
     elif args.action == 'capture':
-        capture(home, args.write)
+        capture(home, args.write, targets)
     elif args.action == 'rollback':
+        if args.target:
+            parser.error('Rollback uses the complete transaction; --target is not supported')
         if not args.backup:
             parser.error('--backup required')
         rollback(home, args.backup, args.force)

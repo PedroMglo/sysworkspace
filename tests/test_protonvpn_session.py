@@ -1,5 +1,6 @@
 """protonvpn-app-session com módulos Proton/GTK simulados: cada patch aplica-se,
 deteta quando o upstream muda e o estado distingue reconexão de cosmético."""
+from repo_sources import source as repo_source
 import importlib.machinery
 import importlib.util
 import json
@@ -10,7 +11,7 @@ import types
 import unittest
 from unittest import mock
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'home/.local/bin/protonvpn-app-session'
+SCRIPT = repo_source('.local/bin/protonvpn-app-session')
 BASE = 'proton.vpn.app.gtk'
 
 

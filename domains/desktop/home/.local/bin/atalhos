@@ -1,0 +1,378 @@
+#!/usr/bin/python3 -sP
+"""atalhos — cábula do Hyprland gerada a partir da configuração (SUPER + F1).
+
+  atalhos              gera a cábula e abre-a no DMS (provider "hyprland-local")
+  atalhos --texto      mostra-a no terminal
+  atalhos --markdown   exporta a mesma cábula em Markdown, sem abrir o painel
+  atalhos --gerar      atualiza a cábula do DMS sem a abrir
+  atalhos --verificar  só valida: cada hl.bind numa linha, com descrição, sem repetidos
+  atalhos --config DIR usa outra pasta de configuração (omissão ~/.config/hypr)
+
+Fonte: os ficheiros carregados por hyprland.lua (require), pela mesma ordem.
+"-- ── Nome ──" abre uma categoria; "-- · Nome" um subgrupo dentro dela.
+Acrescenta as teclas que só existem dentro da vista geral e do Alt+Tab (Quickshell).
+"""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+CATEGORY = re.compile(r"^--\s*──\s*(.+?)\s*─*\s*$")
+SUBGROUP = re.compile(r"^--\s*·\s*(.+?)\s*$")
+REQUIRE = re.compile(r'^\s*require\(\s*"([\w.]+)"\s*\)')
+BIND = re.compile(r'^\s*(?:[\w.\[\]]+\s*=\s*)?hl\.bind\(\s*"([^"]+)"\s*,(.*)$')
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
+DESC = re.compile(r'description\s*=\s*"((?:[^"\\]|\\.)*)"')
+
+MODS = {"SUPER": "Super", "SHIFT": "Shift", "CTRL": "Ctrl", "CONTROL": "Ctrl", "ALT": "Alt"}
+# Teclas físicas (code:N, xkb evdev+8) com o que mostram nos teclados PT e US.
+# Rótulos do teclado PT (o primeiro layout); a descrição do bind esclarece quando é preciso.
+CODES = {10: "1", 11: "2", 12: "3", 13: "4", 14: "5", 15: "6", 16: "7", 17: "8", 18: "9", 19: "0",
+         20: "'", 49: "\\"}
+KEYS = {
+    "Return": "Enter", "Escape": "Esc", "Prior": "PgUp", "Next": "PgDn", "comma": ",",
+    "Space": "Espaço", "Print": "Print", "Tab": "Tab", "Delete": "Delete",
+    "left": "←", "right": "→", "up": "↑", "down": "↓",
+    "mouse:272": "botão esquerdo", "mouse:273": "botão direito", "mouse:274": "clique do meio",
+    "mouse_down": "roda ↓", "mouse_up": "roda ↑",
+    "switch:on:Lid Switch": "Fechar a tampa", "switch:off:Lid Switch": "Abrir a tampa",
+    "XF86AudioRaiseVolume": "Volume +", "XF86AudioLowerVolume": "Volume −", "XF86AudioMute": "Silenciar",
+    "XF86AudioMicMute": "Micro", "XF86MonBrightnessUp": "Brilho +", "XF86MonBrightnessDown": "Brilho −",
+    "XF86AudioPlay": "Play", "XF86AudioPause": "Pausa", "XF86AudioNext": "Seguinte",
+    "XF86AudioPrev": "Anterior", "XF86ScreenSaver": "Bloquear", "XF86Calculator": "Calculadora",
+}
+
+# Teclas que não são hl.bind: só valem dentro de uma aplicação (vista geral, Dolphin, Yazi).
+EXTRAS = {'Capturas e gravação': [('Durante a captura', 'Enter / Espaço', 'Confirmar a área selecionada'),
+                         ('Durante a captura', 'Esc', 'Cancelar a captura'),
+                         ('Depois da captura', 'Ctrl+V', 'Colar a captura numa conversa ou documento')],
+ 'Janelas': [('Com o rato', 'Botão de minimizar da janela', 'Guardar a janela na área de minimizadas'),
+             ('Na área de minimizadas', 'Alt+Tab', 'Alternar entre janelas guardadas mantendo-as na área'),
+             ('Na área de minimizadas', 'Clique fora das janelas', 'Sair da área mantendo as janelas guardadas'),
+             ('Na barra inferior', 'Clicar na aplicação / janela', 'Recuperar uma janela minimizada para o workspace atual')],
+ 'Vista geral e Alt+Tab': [('Dentro da vista geral', '← → / PgUp PgDn', 'Navegar entre workspaces'),
+                           ('Dentro da vista geral', '↑ ↓ / Tab / Shift+Tab', 'Selecionar uma janela'),
+                           ('Dentro da vista geral',
+                            'Ctrl+← →',
+                            'Mudar de workspace mantendo a janela selecionada'),
+                           ('Dentro da vista geral', 'Home', 'Selecionar o primeiro workspace'),
+                           ('Dentro da vista geral', 'End', 'Selecionar a criação de um workspace'),
+                           ('Dentro da vista geral', 'Enter', 'Abrir a janela ou o workspace selecionado'),
+                           ('Dentro da vista geral',
+                            'Shift+← →',
+                            'Mover a janela selecionada para outro workspace'),
+                           ('Dentro da vista geral',
+                            'Delete / Ctrl+W / clique do meio',
+                            'Fechar a janela selecionada'),
+                           ('Dentro da vista geral',
+                            'Shift+F10 / botão direito',
+                            'Abrir o menu de ações da janela'),
+                           ('Dentro da vista geral',
+                            'Arrastar uma janela',
+                            'Mover a janela para outro workspace'),
+                           ('Dentro da vista geral', 'Escrever', 'Pesquisar janelas e aplicações'),
+                           ('Dentro da vista geral',
+                            'Esc',
+                            'Fechar o menu, limpar a pesquisa ou sair da vista'),
+                           ('Dentro da vista geral', 'Ctrl+, / botão ⚙', 'Configurar a vista geral e o canto ativo'),
+                           ('Preferências da vista', 'Tab / Shift+Tab', 'Navegar entre opções'),
+                           ('Preferências da vista', 'Espaço / Enter', 'Alterar a opção focada'),
+                           ('Com o rato', 'Canto superior esquerdo', 'Abrir a vista geral dos workspaces'),
+                           ('Com o Alt+Tab aberto', 'Largar Alt', 'Ativar a janela selecionada')],
+ 'Ficheiros (Dolphin)': [('Vistas', 'F3', 'Dividir a janela em dois painéis'),
+                         ('Vistas', 'Ctrl+1', 'Mostrar ficheiros como ícones'),
+                         ('Vistas', 'Ctrl+2', 'Mostrar ficheiros numa lista compacta'),
+                         ('Vistas', 'Ctrl+3', 'Mostrar ficheiros com detalhes'),
+                         ('Vistas', 'Ctrl+H', 'Mostrar ou esconder ficheiros ocultos'),
+                         ('Vistas', 'F9', 'Mostrar ou esconder os locais favoritos'),
+                         ('Vistas', 'F11', 'Mostrar ou esconder informações do ficheiro'),
+                         ('Terminal', 'F4', 'Mostrar ou esconder o terminal na pasta atual'),
+                         ('Terminal', 'Shift+F4', 'Abrir o WezTerm na pasta atual'),
+                         ('Procurar', 'Ctrl+I', 'Filtrar os ficheiros da pasta pelo nome'),
+                         ('Procurar', 'Ctrl+F', 'Pesquisar ficheiros pelo nome ou conteúdo'),
+                         ('Navegar', 'Ctrl+L', 'Editar o caminho da pasta'),
+                         ('Navegar', 'Alt+←', 'Voltar à pasta anterior'),
+                         ('Navegar', 'Alt+→', 'Avançar na navegação de pastas'),
+                         ('Navegar', 'Alt+↑', 'Abrir a pasta superior'),
+                         ('Separadores', 'Ctrl+T', 'Abrir um novo separador'),
+                         ('Separadores', 'Ctrl+W', 'Fechar o separador atual'),
+                         ('Separadores', 'Ctrl+Shift+T', 'Reabrir o último separador fechado'),
+                         ('Ficheiros', 'F2', 'Mudar o nome do ficheiro selecionado'),
+                         ('Ficheiros', 'F10', 'Criar uma pasta'),
+                         ('Ficheiros', 'Shift+F5', 'Copiar para o outro painel'),
+                         ('Ficheiros', 'Shift+F6', 'Mover para o outro painel'),
+                         ('Ficheiros',
+                          'Botão direito',
+                          'Abrir ações para converter, comprimir e gerir ficheiros')],
+ 'Ficheiros no terminal (Yazi)': [('Abrir', 'yy', 'Abrir o gestor de ficheiros no terminal'),
+                                  ('Ações', 'F', 'Abrir ações de conversão, compressão e gestão'),
+                                  ('Ações', 'E', 'Mostrar a pasta no Dolphin'),
+                                  ('Ações', 'C', 'Abrir a pasta no VS Code'),
+                                  ('Ações', 'o', 'Abrir o ficheiro selecionado'),
+                                  ('Ações', 'O', 'Escolher a aplicação para abrir o ficheiro'),
+                                  ('Saltar', 'z', 'Procurar uma pasta'),
+                                  ('Saltar', 'Z', 'Abrir uma pasta usada frequentemente'),
+                                  ('Saltar', 'g p', 'Abrir a pasta de projetos'),
+                                  ('Saltar', 'g r', 'Abrir o repositório de configuração do sistema'),
+                                  ('Saltar', 'g d', 'Abrir as Transferências'),
+                                  ('Saltar', 'g h', 'Abrir a pasta pessoal'),
+                                  ('Procurar', 's', 'Pesquisar ficheiros pelo nome'),
+                                  ('Procurar', 'S', 'Pesquisar no conteúdo dos ficheiros'),
+                                  ('Procurar', '/', 'Pesquisar na pasta atual'),
+                                  ('Ficheiros', 'Espaço', 'Selecionar o ficheiro'),
+                                  ('Ficheiros', 'y', 'Copiar o ficheiro selecionado'),
+                                  ('Ficheiros', 'x', 'Cortar o ficheiro selecionado'),
+                                  ('Ficheiros', 'p', 'Colar os ficheiros'),
+                                  ('Ficheiros', 'a', 'Criar um ficheiro ou uma pasta'),
+                                  ('Ficheiros', 'r', 'Mudar o nome do ficheiro'),
+                                  ('Ficheiros', 'd', 'Mover o ficheiro para o lixo'),
+                                  ('Ajuda', '~', 'Mostrar todos os atalhos do Yazi')],
+ 'Terminal (WezTerm)': [('Painéis', 'Ctrl+Espaço → v', 'Abrir um painel à direita'),
+                        ('Painéis', 'Ctrl+Espaço → s', 'Abrir um painel em baixo'),
+                        ('Painéis', 'Ctrl+Espaço → x', 'Fechar o painel atual com confirmação'),
+                        ('Painéis', 'Ctrl+Espaço → z', 'Ampliar o painel ou repor a divisão'),
+                        ('Painéis', 'Ctrl+Espaço → h / ←', 'Focar o painel à esquerda'),
+                        ('Painéis', 'Ctrl+Espaço → j / ↓', 'Focar o painel em baixo'),
+                        ('Painéis', 'Ctrl+Espaço → k / ↑', 'Focar o painel em cima'),
+                        ('Painéis', 'Ctrl+Espaço → l / →', 'Focar o painel à direita'),
+                        ('Painéis', 'Ctrl+Espaço → H', 'Redimensionar o painel para a esquerda'),
+                        ('Painéis', 'Ctrl+Espaço → J', 'Redimensionar o painel para baixo'),
+                        ('Painéis', 'Ctrl+Espaço → K', 'Redimensionar o painel para cima'),
+                        ('Painéis', 'Ctrl+Espaço → L', 'Redimensionar o painel para a direita'),
+                        ('Painéis', 'Ctrl+Espaço → R', 'Ativar o modo de redimensionamento'),
+                        ('Painéis', 'Ctrl+Espaço → e', 'Selecionar um painel pelo número'),
+                        ('Painéis', 'Ctrl+Espaço → E', 'Trocar a posição de dois painéis'),
+                        ('Durante o redimensionamento', 'h j k l / setas', 'Ajustar o tamanho do painel'),
+                        ('Durante o redimensionamento', 'Enter / Esc', 'Terminar o redimensionamento'),
+                        ('Separadores', 'Ctrl+Espaço → c', 'Abrir um novo separador'),
+                        ('Separadores', 'Ctrl+Espaço → n', 'Ativar o separador seguinte'),
+                        ('Separadores', 'Ctrl+Espaço → p', 'Ativar o separador anterior'),
+                        ('Separadores', 'Ctrl+Espaço → 1…9', 'Ativar um separador pelo número'),
+                        ('Separadores', 'Ctrl+Espaço → w', 'Mostrar a lista de separadores'),
+                        ('Separadores', 'Ctrl+Espaço → ,', 'Mover o separador para a esquerda'),
+                        ('Separadores', 'Ctrl+Espaço → .', 'Mover o separador para a direita'),
+                        ('Sessões do terminal', 'Ctrl+Espaço → o', 'Escolher uma sessão do terminal'),
+                        ('Sessões do terminal', 'Ctrl+Espaço → W', 'Criar uma sessão do terminal com nome'),
+                        ('Projetos', 'Ctrl+Espaço → g', 'Abrir o seletor de projetos e ações'),
+                        ('Pesquisa e comandos',
+                         'Ctrl+Espaço → f',
+                         'Pesquisar sessões, separadores e comandos'),
+                        ('Pesquisa e comandos', 'Ctrl+Espaço → P', 'Abrir a paleta de comandos'),
+                        ('Texto', 'Ctrl+Espaço → q', 'Selecionar texto por rótulos'),
+                        ('Texto', 'Ctrl+Espaço → /', 'Pesquisar no histórico do terminal'),
+                        ('Texto', 'Ctrl+Espaço → [', 'Ativar o modo de cópia'),
+                        ('Janela', 'Ctrl+Espaço → Enter', 'Alternar o ecrã inteiro do terminal'),
+                        ('Configuração', 'Ctrl+Espaço → r', 'Recarregar a configuração do terminal'),
+                        ('Configuração', 'Ctrl+Espaço → d', 'Abrir a consola de diagnóstico'),
+                        ('Área de transferência', 'Ctrl+Shift+C', 'Copiar o texto selecionado'),
+                        ('Área de transferência', 'Ctrl+Shift+V', 'Colar no terminal')]}
+
+
+def strip_comment(line):
+    """Remove um comentário Lua fora de strings."""
+    quote = None
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == quote:
+                quote = None
+        elif c in "\"'":
+            quote = c
+        elif line.startswith("--", i):
+            return line[:i]
+        i += 1
+    return line
+
+
+def key_label(combo):
+    if combo in ("SUPER + SUPER_L", "SUPER + SUPER_R"):
+        return "Super esquerdo" if combo.endswith("_L") else "Super direito"
+    parts = [p.strip() for p in combo.split("+")]
+    out = []
+    for p in parts:
+        if p.upper() in MODS:
+            out.append(MODS[p.upper()])
+        elif p.startswith("code:") and p[5:].isdigit() and int(p[5:]) in CODES:
+            out.append(CODES[int(p[5:])])
+        else:
+            out.append(KEYS.get(p, p.upper() if len(p) == 1 else p))
+    return "+".join(out)
+
+
+def modules(config):
+    """Ficheiros carregados por hyprland.lua, pela ordem do require."""
+    main = config / "hyprland.lua"
+    found = []
+    for line in main.read_text().splitlines():
+        m = REQUIRE.match(strip_comment(line))
+        if m:
+            path = config / (m.group(1).replace(".", "/") + ".lua")
+            if path.is_file():
+                found.append(path)
+    return found
+
+
+def parse(config):
+    """Devolve (binds, problemas). Cada bind: categoria, subgrupo, tecla, descrição, ficheiro:linha."""
+    binds, problems = [], []
+    for path in modules(config):
+        category, subgroup = None, None
+        lines = path.read_text().splitlines()
+        for n, line in enumerate(lines, 1):
+            where = f"{path.relative_to(config)}:{n}"
+            m = CATEGORY.match(line)
+            if m:
+                category, subgroup = m.group(1), None
+                continue
+            m = SUBGROUP.match(line)
+            if m:
+                subgroup = m.group(1)
+                continue
+            code = strip_comment(line)
+            if "hl.bind(" not in code:
+                continue
+            m = BIND.match(code)
+            if not m:
+                problems.append(f"{where}: hl.bind sem tecla literal")
+                continue
+            rest = m.group(2)
+            bare = STRING.sub('""', rest)
+            if bare.count("(") >= bare.count(")"):
+                problems.append(f"{where}: {m.group(1)} ocupa várias linhas (usar uma função com nome)")
+                continue
+            d = DESC.search(rest)
+            if not d:
+                problems.append(f"{where}: {m.group(1)} sem description")
+                continue
+            if category is None:
+                problems.append(f"{where}: {m.group(1)} fora de uma categoria (-- ── Nome ──)")
+                category = "Outros"
+            binds.append({"category": category, "subgroup": subgroup, "key": m.group(1),
+                          "desc": d.group(1).replace('\\"', '"'), "where": where})
+    seen = {}
+    for b in binds:
+        norm = "+".join(sorted(p.strip().upper() for p in b["key"].split("+")))
+        if norm in seen:
+            problems.append(f"{b['where']}: {b['key']} repete {seen[norm]}")
+        seen.setdefault(norm, b["where"])
+    if not binds:
+        problems.append(f"{config}: nenhum hl.bind encontrado")
+    return binds, problems
+
+
+NUMBER_KEY = re.compile(r"code:(1[0-9])\b")
+
+
+def number_template(b):
+    """Para binds da fila de números: (grupo, n) com o número da descrição trocado por #."""
+    m = NUMBER_KEY.search(b["key"])
+    if not m:
+        return None, None
+    n = int(m.group(1)) - 9
+    desc = re.sub(rf"\b{n}\b", "#", b["desc"], count=1)
+    if desc == b["desc"]:
+        return None, None
+    return (b["category"], b["subgroup"], NUMBER_KEY.sub("code:#", b["key"]), desc), n
+
+
+def merge_numbers(binds):
+    """Junta sequências "Super+1 … Super+0" com a mesma descrição numa só linha."""
+    out, i = [], 0
+    while i < len(binds):
+        group, first = number_template(binds[i])
+        j = i + 1
+        while group and j < len(binds) and number_template(binds[j]) == (group, first + j - i):
+            j += 1
+        if group and j - i >= 3:
+            last = first + j - i - 1
+            label = key_label(binds[i]["key"])
+            last_label = key_label(binds[j - 1]["key"]).rsplit("+", 1)[-1]
+            out.append(dict(binds[i], label=f"{label}…{last_label}", desc=group[3].replace("#", f"{first}–{last}")))
+            i = j
+        else:
+            out.append(binds[i])
+            i += 1
+    return out
+
+
+def cheatsheet(binds):
+    cats = {}
+    for b in merge_numbers(binds):
+        entry = {"key": b.get("label") or key_label(b["key"]), "desc": b["desc"]}
+        if b["subgroup"]:
+            entry["subcat"] = b["subgroup"]
+        cats.setdefault(b["category"], []).append(entry)
+    for cat, extras in EXTRAS.items():
+        for subcat, key, desc in extras:
+            cats.setdefault(cat, []).append({"key": key, "desc": desc, "subcat": subcat})
+    first = ["Capturas e gravação", "Janelas", "Aplicações e pesquisa"]
+    cats = {cat: cats[cat] for cat in first if cat in cats} | cats
+    return {"title": "Atalhos deste ambiente · Super = tecla Windows", "provider": "hyprland-local", "binds": cats}
+
+
+def markdown(sheet):
+    """Exporta o mesmo conteúdo mostrado pelo Super+F1, sem outra lista de atalhos."""
+    def cell(text):
+        return text.replace("|", "\\|").replace("\n", " ")
+
+    lines = ["# Atalhos deste ambiente", "",
+             "Esta é a mesma cábula de **Super+F1**, gerada pelo comando `atalhos`.",
+             "**Super** é a tecla Windows/Logótipo; `1…0` corresponde aos workspaces 1–10.", "",
+             "Atualizar a partir da configuração do repositório:", "", "```sh",
+             "python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATALHOS.md",
+             "```", ""]
+    for category, entries in sheet["binds"].items():
+        lines += [f"## {category}", "", "| Contexto | Teclas | Ação |", "| --- | --- | --- |"]
+        for entry in entries:
+            lines.append("| " + " | ".join(cell(entry.get(key, "")) for key in ("subcat", "key", "desc")) + " |")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def main(argv):
+    config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "hypr"
+    if "--config" in argv:
+        config = Path(argv[argv.index("--config") + 1])
+    binds, problems = parse(config)
+    if "--verificar" in argv:
+        for p in problems:
+            print(p)
+        print(f"{len(binds)} atalhos, {len(problems)} problemas")
+        return 1 if problems else 0
+    sheet = cheatsheet(binds)
+    if "--markdown" in argv:
+        if problems:
+            for problem in problems:
+                print(problem, file=sys.stderr)
+            return 1
+        print(markdown(sheet), end="")
+        return 0
+    if "--texto" in argv:
+        for cat, entries in sheet["binds"].items():
+            print(f"\n{cat}")
+            for e in entries:
+                print(f"  {e['key']:<34} {e['desc']}")
+        for p in problems:
+            print(f"! {p}", file=sys.stderr)
+        return 0
+    out = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "DankMaterialShell/cheatsheets"
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / "hyprland-local.json"
+    text = json.dumps(sheet, ensure_ascii=False, indent=1) + "\n"
+    if not target.is_file() or target.read_text() != text:
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(text)
+        tmp.replace(target)
+    if "--gerar" in argv:
+        return 0
+    return subprocess.call(["dms", "ipc", "call", "keybinds", "toggle", "hyprland-local"],
+                           stdout=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

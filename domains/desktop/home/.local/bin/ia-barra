@@ -1,0 +1,1171 @@
+#!/usr/bin/python3 -sP
+"""Local AI inventory and explicit desktop actions; never reads credentials or chat items."""
+import argparse
+import base64
+from contextlib import closing
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import sqlite3
+import stat
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+import uuid
+
+HOME = Path.home()
+CODEX_HOME = Path(os.environ.get('CODEX_HOME', HOME / '.codex'))
+CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME / '.cache')) / 'ia-barra'
+PROVIDERS = {
+    'codex': ('Codex', 'Cloud / local', 'codex'),
+    'claude': ('Claude Code', 'Cloud', 'claude'),
+    'copilot': ('GitHub Copilot', 'Cloud', 'copilot'),
+    'ollama': ('Ollama', 'Local', 'ollama'),
+    'gemini': ('Gemini CLI', 'Cloud', 'gemini'),
+    'opencode': ('OpenCode', 'Cloud / local', 'opencode'),
+    'aider': ('Aider', 'Cloud / local', 'aider'),
+    'lmstudio': ('LM Studio', 'Local', 'lms'),
+}
+ACTIVE = {'working', 'attention', 'idle', 'running'}
+MAX_MESSAGE = 4 * 1024 * 1024
+CONFIG_FILES = {
+    'codex': '.codex/config.toml', 'claude': '.claude/settings.json',
+    'copilot': '.copilot/config.json', 'gemini': '.gemini/settings.json',
+    'opencode': '.config/opencode/opencode.json', 'aider': '.aider.conf.yml',
+}
+DOCS = {
+    'codex': 'https://developers.openai.com/codex/config-basic/',
+    'claude': 'https://code.claude.com/docs/en/settings',
+    'copilot': 'https://docs.github.com/en/copilot/reference/cli-command-reference',
+    'ollama': 'https://docs.ollama.com/faq',
+    'gemini': 'https://geminicli.com/docs/get-started/configuration/',
+    'opencode': 'https://opencode.ai/docs/config/',
+    'aider': 'https://aider.chat/docs/config.html', 'lmstudio': 'https://lmstudio.ai/docs/app',
+}
+USAGE_PAGES = {'codex': 'https://chatgpt.com/codex/settings/usage',
+               'claude': 'https://claude.ai/settings/usage',
+               'copilot': 'https://github.com/settings/billing/usage'}
+
+
+class PanelError(ValueError):
+    pass
+
+
+def clean(value, limit=220):
+    return ''.join(c for c in str(value or '') if c.isprintable())[:limit]
+
+
+def run(args, timeout=4, env=None):
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False, env=env)
+
+
+class CodexSocket:
+    """RFC 6455 over an existing Unix socket owned by this user; no autostart."""
+    def __init__(self, path=None):
+        path = Path(path or CODEX_HOME / 'app-server-control/app-server-control.sock')
+        path = path.resolve()
+        info = path.stat()
+        if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid():
+            raise PanelError('Codex socket unavailable.')
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(1.5)
+        self.buffer = b''
+        self.sequence = 0
+        try:
+            self.sock.connect(str(path))
+            _, uid, _ = struct.unpack('3i', self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            if uid != os.getuid():
+                raise PanelError('Codex socket unavailable.')
+            key = base64.b64encode(os.urandom(16)).decode()
+            self.sock.sendall(('GET / HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\n'
+                               'Connection: Upgrade\r\nSec-WebSocket-Key: ' + key +
+                               '\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
+            while b'\r\n\r\n' not in self.buffer:
+                chunk = self.sock.recv(4096)
+                if not chunk or len(self.buffer) > 16384:
+                    raise PanelError('Invalid Codex handshake.')
+                self.buffer += chunk
+            header, self.buffer = self.buffer.split(b'\r\n\r\n', 1)
+            # SHA-1 is mandated for the WebSocket handshake, not password security.
+            expected = base64.b64encode(hashlib.sha1(
+                (key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode(), usedforsecurity=False).digest())
+            fields = {name.lower(): value for line in header.split(b'\r\n')[1:] if b':' in line
+                      for name, value in [line.split(b':', 1)]}
+            if b' 101 ' not in header.split(b'\r\n')[0] or fields.get(b'sec-websocket-accept', b'').strip() != expected:
+                raise PanelError('Invalid Codex handshake.')
+            self.call('initialize', {'clientInfo': {'name': 'sysworkspace_ai_bar', 'version': '1.0.0'},
+                                     'capabilities': {'experimentalApi': True}})
+            self.send({'method': 'initialized'})
+        except Exception:
+            self.close()
+            raise
+
+    def close(self):
+        self.sock.close()
+
+    def read(self, length):
+        while len(self.buffer) < length:
+            data = self.sock.recv(min(65536, max(4096, length - len(self.buffer))))
+            if not data:
+                raise OSError('Codex connection closed.')
+            self.buffer += data
+        result, self.buffer = self.buffer[:length], self.buffer[length:]
+        return result
+
+    def frame(self, payload, opcode=1):
+        length = len(payload)
+        if length > MAX_MESSAGE:
+            raise PanelError('Resposta Codex demasiado grande.')
+        header = bytes([0x80 | opcode, 0x80 | length]) if length < 126 else (
+            bytes([0x80 | opcode, 0xFE]) + struct.pack('>H', length) if length <= 65535 else
+            bytes([0x80 | opcode, 0xFF]) + struct.pack('>Q', length))
+        mask = os.urandom(4)
+        self.sock.sendall(header + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(payload)))
+
+    def send(self, value):
+        self.frame(json.dumps(value, separators=(',', ':')).encode())
+
+    def receive(self):
+        message = bytearray()
+        while True:
+            first, second = self.read(2)
+            opcode, length = first & 15, second & 127
+            if length == 126:
+                length = struct.unpack('>H', self.read(2))[0]
+            elif length == 127:
+                length = struct.unpack('>Q', self.read(8))[0]
+            if length > MAX_MESSAGE or len(message) + length > MAX_MESSAGE:
+                raise PanelError('Resposta Codex demasiado grande.')
+            mask = self.read(4) if second & 128 else None
+            payload = self.read(length)
+            if mask:
+                payload = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+            if opcode == 8:
+                raise OSError('Codex connection closed.')
+            if opcode == 9:
+                self.frame(payload, 10)
+                continue
+            if opcode == 10:
+                continue
+            if opcode not in (0, 1):
+                raise PanelError('Mensagem Codex inesperada.')
+            message.extend(payload)
+            if first & 128:
+                return json.loads(message)
+
+    def call(self, method, params):
+        self.sequence += 1
+        ident = self.sequence
+        self.send({'id': ident, 'method': method, 'params': params})
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            response = self.receive()
+            if response.get('id') != ident:
+                continue
+            if 'error' in response:
+                raise PanelError('Codex did not expose this action.')
+            return response.get('result', {})
+        raise TimeoutError('Codex did not respond in time.')
+
+
+def sql_rows(path, query, parameters=()):
+    if not path.is_file():
+        return []
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=.3)) as con:
+        con.row_factory = sqlite3.Row
+        return [dict(row) for row in con.execute(query, parameters)]
+
+
+def cache_read(name):
+    try:
+        path = CACHE / (name + '.json')
+        if path.is_symlink() or path.stat().st_size > MAX_MESSAGE:
+            return {}
+        value = json.loads(path.read_text())
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def cache_write(name, data):
+    CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w', dir=CACHE, delete=False) as handle:
+        temporary = Path(handle.name)
+        json.dump(data, handle, ensure_ascii=False)
+    try:
+        temporary.replace(CACHE / (name + '.json'))
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def quota_windows(data):
+    windows, plans = [], set()
+    buckets = data.get('rateLimitsByLimitId') or {'codex': data.get('rateLimits', {})}
+    for key, bucket in buckets.items():
+        if bucket.get('planType'):
+            plans.add(clean(bucket['planType']))
+        for slot in ('primary', 'secondary'):
+            window = bucket.get(slot)
+            if not window or not isinstance(window.get('usedPercent'), (int, float)):
+                continue
+            duration = window.get('windowDurationMins')
+            label = (f'{duration // 1440} days' if duration and duration % 1440 == 0 else
+                     f'{duration // 60} h' if duration and duration % 60 == 0 else
+                     f'{duration} min' if duration else 'Provider window')
+            windows.append({'label': (bucket.get('limitName') or key) + ' · ' + label,
+                            'used': window['usedPercent'], 'reset': window.get('resetsAt'), 'minutes': duration})
+    return {'available': bool(windows), 'windows': windows, 'plan': ', '.join(sorted(plans)),
+            'blocked': data.get('ordinaryUsageAllowed') is False, 'updated': int(time.time()), 'stale': False}
+
+
+def copilot_quota(data):
+    windows, unlimited = [], []
+    labels = {'premium_interactions': 'Premium requests', 'chat': 'Chat', 'completions': 'Completions'}
+    for key, quota in (data.get('quota_snapshots') or {}).items():
+        label = 'AI credits' if quota.get('token_based_billing') and key == 'premium_interactions' else labels.get(key, clean(key))
+        if quota.get('unlimited'):
+            unlimited.append(label)
+            continue
+        remaining = quota.get('percent_remaining')
+        if isinstance(remaining, (int, float)):
+            windows.append({'label': label, 'used': round(100 - remaining, 2), 'reset': quota.get('quota_reset_at') or None,
+                            'reset_label': clean(data.get('quota_reset_date_utc') or data.get('quota_reset_date')),
+                            'entitlement': quota.get('entitlement'), 'remaining': quota.get('quota_remaining', quota.get('remaining')),
+                            'additional': bool(quota.get('overage_permitted')), 'minutes': None})
+    return {'available': bool(windows or unlimited), 'windows': windows, 'unlimited': unlimited,
+            'plan': clean(data.get('copilot_plan')), 'account': clean(data.get('login') or data.get('username')),
+            'blocked': False, 'updated': int(time.time()), 'stale': False,
+            'note': 'Quota retrieved using the signed-in GitHub CLI account.'}
+
+
+def usage(force=False):
+    previous = cache_read('usage')
+    if not force and time.time() - previous.get('attempted', 0) < 120:
+        return previous
+    result = {'attempted': int(time.time()), 'providers': {}}
+    try:
+        with closing(CodexSocket()) as api:
+            result['providers']['codex'] = quota_windows(api.call('account/rateLimits/read', {}))
+    except (OSError, ValueError, KeyError):
+        value = previous.get('providers', {}).get('codex', {'available': False, 'windows': [], 'updated': None})
+        result['providers']['codex'] = {**value, 'stale': True, 'note': 'Could not refresh the Codex quota.'}
+    for provider in ('claude', 'copilot'):
+        result['providers'][provider] = {'available': False, 'windows': [], 'updated': None, 'stale': False,
+                                         'note': 'Quota not reported by the local interface. Open Account usage.'}
+    try:
+        response = run(['gh', 'api', '--hostname', 'github.com', 'copilot_internal/user'], timeout=8)
+        if response.returncode:
+            raise PanelError('Copilot quota unavailable.')
+        result['providers']['copilot'] = copilot_quota(json.loads(response.stdout))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        value = previous.get('providers', {}).get('copilot', result['providers']['copilot'])
+        result['providers']['copilot'] = {**value, 'stale': True, 'note': 'Quota unavailable through GitHub CLI; open Account usage.'}
+    claude = claude_snapshots()
+    latest = max((s for s in claude if s.get('quota', {}).get('windows')), key=lambda s: s['updated'], default=None)
+    if latest:
+        result['providers']['claude'] = {**latest['quota'], 'updated': latest['updated'],
+                                         'stale': time.time() - latest['updated'] > 600,
+                                         'note': 'Latest quota reported by Claude Code on this workstation.'}
+    else:
+        result['providers']['claude']['note'] = 'Quota appears after Claude Code publishes its first status update.'
+    cache_write('usage', result)
+    return result
+
+
+def claude_snapshots():
+    return [value for path in CACHE.glob('claude-*.json') if (value := cache_read(path.stem)).get('provider') == 'claude']
+
+
+def claude_status(data):
+    """Official statusLine input -> allowlisted metadata, never transcripts or credentials."""
+    ident = valid_uuid(data.get('session_id', ''))
+    windows = []
+    for key, label, minutes in [('five_hour', 'Claude · 5 h', 300), ('seven_day', 'Claude · 7 days', 10080)]:
+        limit = data.get('rate_limits', {}).get(key) or {}
+        if isinstance(limit.get('used_percentage'), (int, float)):
+            windows.append({'label': label, 'used': limit['used_percentage'], 'reset': limit.get('resets_at'), 'minutes': minutes})
+    row = session('claude', ident, data.get('session_name'), data.get('workspace', {}).get('current_dir'),
+                  data.get('model', {}).get('id'), int(time.time()))
+    row['quota'] = {'available': bool(windows), 'windows': windows, 'blocked': False}
+    context = data.get('context_window') or {}
+    row['context_percent'] = context.get('used_percentage')
+    row['input_tokens'] = context.get('total_input_tokens')
+    row['output_tokens'] = context.get('total_output_tokens')
+    row['cost_usd'] = (data.get('cost') or {}).get('total_cost_usd')
+    # Tie liveness to the actual parent agent, not the transient statusline shell.
+    pid, seen = os.getppid(), set()
+    for _ in range(6):
+        if pid in seen or pid <= 1:
+            break
+        seen.add(pid)
+        try:
+            proc = Path('/proc') / str(pid)
+            fields = (proc / 'stat').read_text().split(') ', 1)[1].split()
+            args = (proc / 'cmdline').read_bytes().split(b'\0')[:3]
+            if any(Path(a.decode(errors='replace')).name == 'claude' for a in args if a):
+                row['observed_pid'], row['observed_start'] = pid, fields[19]
+                break
+            pid = int(fields[1])
+        except (OSError, ValueError, IndexError):
+            break
+    cache_write('claude-' + ident, row)
+    return 'Claude · ' + (clean(data.get('model', {}).get('display_name')) or 'sessão') + ''.join(
+        f" · {w['minutes'] // 60}h: {w['used']:.0f}%" for w in windows)
+
+
+def enrich_agents(rows):
+    """Count descendants, including nested agents, without guessing process trees."""
+    edges, tokens = {}, {}
+    try:
+        databases = sorted(CODEX_HOME.glob('state_*.sqlite'), reverse=True)
+        if databases:
+            for edge in sql_rows(databases[0], 'SELECT parent_thread_id, child_thread_id FROM thread_spawn_edges'):
+                edges[edge['child_thread_id']] = edge['parent_thread_id']
+            for row in sql_rows(databases[0], 'SELECT id, tokens_used FROM threads'):
+                tokens[row['id']] = row['tokens_used']
+    except (OSError, sqlite3.Error):
+        pass
+    codex = {row['id']: row for row in rows if row['provider'] == 'codex'}
+    for row in codex.values():
+        row['parent'] = row.get('parent') or edges.get(row['id'], '')
+        row['tokens'] = tokens.get(row['id'])
+        if row['parent']:
+            edges[row['id']] = row['parent']
+    def ancestors(ident):
+        seen = {ident}
+        while edges.get(ident) and edges[ident] not in seen:
+            ident = edges[ident]
+            seen.add(ident)
+        return seen
+    registered = set(tokens) | set(codex)
+    for row in rows:
+        if row['provider'] == 'codex':
+            row['agents_active'] = int(row['state'] in ACTIVE)
+            row['agents_total'] = 1
+            row['agents_exact'] = True
+            row['children'] = []
+        else:
+            row['agents_active'] = int(row['state'] in ACTIVE)
+            row['agents_total'] = row.get('agents_observed')
+            row['agents_exact'] = False
+    # Propagate each registered agent once up its ancestry, rather than scanning
+    # the entire history for every session. Sorting also stabilizes QML payloads.
+    for ident in sorted((set(edges) & registered) | set(codex)):
+        child = codex.get(ident)
+        active = child is not None and child['state'] in ACTIVE
+        for parent in ancestors(ident) - {ident}:
+            if parent not in codex:
+                continue
+            row = codex[parent]
+            row['agents_total'] += 1
+            row['agents_active'] += int(active)
+            if active:
+                row['children'].append({key: child[key] for key in ('id', 'name', 'state', 'model')})
+
+
+def local_resources(models, available=True):
+    memory = {}
+    try:
+        for line in Path('/proc/meminfo').read_text().splitlines():
+            key, value = line.split(':', 1)
+            if key in ('MemTotal', 'MemAvailable'):
+                memory[key] = int(value.split()[0]) * 1024
+    except (OSError, ValueError):
+        pass
+    resident = {m['digest'] or m['name']: m for m in models if m['loaded']}
+    return {'ram_total': memory.get('MemTotal'), 'ram_available': memory.get('MemAvailable'),
+            'model_memory': sum(m.get('memory', 0) for m in resident.values()) if available else None,
+            'model_vram': sum(m.get('vram', 0) for m in resident.values()) if available else None,
+            'disk': sum(m.get('size', 0) for m in {m['digest'] or m['name']: m for m in models}.values()) if available else None}
+
+
+def bind_local_models(models, sessions):
+    names = {m['name'].removesuffix(':latest'): m['digest'] or m['name'] for m in models}
+    clients = {}
+    for row in sessions:
+        if row['state'] not in ACTIVE or (row['provider'] != 'ollama' and row.get('model_provider') != 'ollama'):
+            continue
+        digest = names.get(row['model'].removesuffix(':latest'))
+        if digest:
+            clients.setdefault(digest, []).append({key: row[key] for key in ('provider', 'id', 'name', 'state')})
+    for model in models:
+        model['clients'] = clients.get(model['digest'] or model['name'], [])
+
+
+def session(provider, ident, name='', cwd='', model='', updated=0, state='saved', **extra):
+    return {'provider': provider, 'id': str(ident), 'name': clean(name) or f'Session {str(ident)[:8]}',
+            'cwd': clean(cwd, 4096), 'model': clean(model), 'updated': updated or 0,
+            'state': state, 'parent': '', 'archived': False, **extra}
+
+
+def codex_state(value):
+    kind = value.get('type', 'notLoaded')
+    flags = value.get('activeFlags', [])
+    if any(flag in flags for flag in ('waitingOnApproval', 'waitingOnUserInput')):
+        return 'attention'
+    return {'active': 'working', 'idle': 'idle', 'systemError': 'attention', 'notLoaded': 'saved'}.get(kind, 'running')
+
+
+def codex_inventory(search=""):
+    rows, total, live, note = {}, None, False, ''
+    try:
+        databases = sorted(CODEX_HOME.glob('state_*.sqlite'), reverse=True)
+        if databases:
+            db = databases[0]
+            total = sql_rows(db, 'SELECT count(*) AS n FROM threads')[0]['n']
+            for row in sql_rows(db, 'SELECT id, title, name, cwd, model, updated_at, archived FROM threads '
+                                   "WHERE instr(lower(coalesce(name, '') || ' ' || title || ' ' || cwd || ' ' || coalesce(model, '') || ' ' || id), ?) > 0 "
+                                   'ORDER BY updated_at DESC', (search.lower(),)):
+                rows[row['id']] = session('codex', row['id'], row['name'] or row['title'], row['cwd'],
+                                          row['model'], row['updated_at'], archived=bool(row['archived']))
+                if row['archived']:
+                    rows[row['id']]['state'] = 'archived'
+    except (OSError, sqlite3.Error, KeyError):
+        note = 'Codex history unavailable.'
+    try:
+        with closing(CodexSocket()) as api:
+            loaded = set(api.call('thread/loaded/list', {}).get('data', []))
+            threads = api.call('thread/list', {'limit': 100, 'sortKey': 'updated_at'}).get('data', [])
+            received = {t['id'] for t in threads}
+            for ident in loaded - received:
+                threads.append(api.call('thread/read', {'threadId': ident, 'includeTurns': False})['thread'])
+            for row in threads:
+                state = codex_state(row.get('status', {}))
+                rows[row['id']] = session('codex', row['id'], row.get('name') or rows.get(row['id'], {}).get('name'),
+                                          row.get('cwd'), row.get('model'), row.get('updatedAt'), state,
+                                          parent=row.get('parentThreadId') or '',
+                                          model_provider=clean(row.get('modelProvider')),
+                                          effort=clean(row.get('reasoningEffort')),
+                                          can_resume=row.get('canAcceptDirectInput', True))
+            live = True
+    except (OSError, ValueError, KeyError):
+        note = 'Codex live state unavailable; history preserved.'
+    return list(rows.values()), total, live, note
+
+
+def copilot_inventory(search=""):
+    rows, total = [], None
+    known = set()
+    try:
+        db = HOME / '.copilot/session-store.db'
+        if db.is_file():
+            total = sql_rows(db, 'SELECT count(*) AS n FROM sessions')[0]['n']
+            known = {row['id'] for row in sql_rows(db, 'SELECT id FROM sessions')}
+            for row in sql_rows(db, "SELECT id, cwd, summary, updated_at FROM sessions WHERE instr(lower(coalesce(summary, '') || ' ' || coalesce(cwd, '') || ' ' || id), ?) > 0 ORDER BY updated_at DESC", (search.lower(),)):
+                rows.append(session('copilot', row['id'], row['summary'], row['cwd'], updated=timestamp(row['updated_at'])))
+    except (OSError, sqlite3.Error):
+        pass
+    # Older CLI sessions can remain resumable before entering the shared index.
+    # Read only their flat workspace metadata, never events.jsonl or chat items.
+    listed = {row['id'] for row in rows}
+    for path in (HOME / '.copilot/session-state').glob('*/workspace.yaml'):
+        try:
+            if path.is_symlink() or path.parent.is_symlink():
+                continue
+            ident = valid_uuid(path.parent.name)
+            known.add(ident)
+            if ident in listed or path.stat().st_size > 65536:
+                continue
+            meta = {}
+            for line in path.read_text().splitlines():
+                key, separator, value = line.partition(':')
+                if not separator or key not in ('id', 'name', 'cwd', 'updated_at'):
+                    continue
+                value = value.strip()
+                if value.startswith('"'):
+                    value = json.loads(value)
+                elif value.startswith("'") and value.endswith("'"):
+                    value = value[1:-1].replace("''", "'")
+                meta[key] = value
+            if meta.get('id', ident) != ident:
+                continue
+            row = session('copilot', ident, meta.get('name'), meta.get('cwd'), updated=timestamp(meta.get('updated_at')))
+            if not search or search.lower() in ' '.join((row['id'], row['name'], row['cwd'])).lower():
+                rows.append(row)
+        except (OSError, ValueError):
+            continue
+    if known:
+        total = len(known)
+    try:
+        metrics = {m['session_id']: m for m in sql_rows(HOME / '.copilot/session-store.db',
+            'SELECT session_id, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, '
+            'count(DISTINCT agent_id) AS agents_observed FROM assistant_usage_events GROUP BY session_id')}
+        for row in rows:
+            metric = metrics.get(row['id'], {})
+            for key in ('input_tokens', 'output_tokens', 'agents_observed'):
+                if metric.get(key) is not None:
+                    row[key] = metric[key]
+    except (OSError, sqlite3.Error):
+        pass
+    rows.sort(key=lambda row: -row['updated'])
+    return rows, total
+
+
+def timestamp(value):
+    if isinstance(value, (int, float)):
+        return value / 1000 if value > 10**12 else value
+    try:
+        from datetime import datetime
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return 0
+
+
+def claude_inventory(installed):
+    saved = {}
+    projects = HOME / '.claude/projects'
+    for path in projects.glob('*/sessions-index.json'):
+        try:
+            if path.is_symlink() or path.stat().st_size > MAX_MESSAGE:
+                continue
+            for item in json.loads(path.read_text()).get('entries', []):
+                ident = valid_uuid(item['sessionId'])
+                saved[ident] = session('claude', ident, item.get('summary'), item.get('projectPath'),
+                                       updated=timestamp(item.get('modified')))
+        except (OSError, ValueError, KeyError):
+            continue
+    # Even without an index, saved UUID filenames are discoverable. Never open transcripts.
+    for path in projects.glob('*/*.jsonl'):
+        try:
+            ident = valid_uuid(path.stem)
+            if not path.is_symlink() and ident not in saved:
+                saved[ident] = session('claude', ident, updated=path.stat().st_mtime)
+        except (OSError, ValueError):
+            continue
+    for snapshot in claude_snapshots():
+        row = {key: value for key, value in snapshot.items() if key not in ('quota', 'observed_pid', 'observed_start')}
+        try:
+            fields = Path('/proc', str(snapshot['observed_pid']), 'stat').read_text().split(') ', 1)[1].split()
+            if fields[19] == snapshot.get('observed_start'):
+                row['state'] = 'running'
+                row['process'] = {'provider': 'claude', 'pid': snapshot['observed_pid'], 'start': fields[19],
+                                  'tty': int(fields[4]), 'cwd': row['cwd']}
+        except (OSError, KeyError, IndexError):
+            pass
+        saved[row['id']] = row
+    if not installed:
+        return list(saved.values()), False
+    try:
+        result = run(['claude', 'agents', '--json'], timeout=2)
+        if result.returncode:
+            return list(saved.values()), False
+        rows = json.loads(result.stdout)
+        for row in rows if isinstance(rows, list) else []:
+            state = str(row.get('status', 'running')).lower()
+            mapped = {'running': 'running', 'working': 'working', 'busy': 'working', 'idle': 'idle', 'waiting': 'attention', 'waiting_for_input': 'attention',
+                      'waiting_for_permission': 'attention', 'completed': 'saved', 'stopped': 'saved'}.get(state, 'running')
+            ident = row.get('sessionId') or row.get('id')
+            if ident:
+                saved[str(ident)] = session('claude', ident, row.get('name') or row.get('title'), row.get('cwd'),
+                                           row.get('model'), timestamp(row.get('updatedAt')), mapped,
+                                           parent=clean(row.get('parentSessionId')))
+        return list(saved.values()), True
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return list(saved.values()), False
+
+
+def processes(proc=Path('/proc')):
+    rows = []
+    for path in proc.iterdir():
+        if not path.name.isdigit():
+            continue
+        try:
+            if path.stat().st_uid != os.getuid():
+                continue
+            args = [a.decode(errors='replace') for a in (path / 'cmdline').read_bytes().split(b'\0') if a]
+            if not args:
+                continue
+            names = [Path(a).name for a in args[:3]]
+            provider = next((key for key, (_, _, binary) in PROVIDERS.items() if binary in names), None)
+            if not provider:
+                provider = next((key for key in ('copilot', 'codex') if any(
+                    f'@github/{key}/' in a or f'@openai/{key}/' in a for a in args[:3])), None)
+            if not provider or provider == 'lmstudio' or (provider == 'ollama' and (len(args) < 3 or args[1] != 'run')):
+                continue
+            if any(a in ('app-server', '--help', '-h', '--version', 'agents', 'mcp', 'plugin') for a in args[1:4]):
+                continue
+            fields = (path / 'stat').read_text().rsplit(') ', 1)[1].split()
+            ident = ''
+            for i, value in enumerate(args):
+                if value.startswith(('--resume=', '--session-id=')):
+                    ident = value.split('=', 1)[1]
+                elif value in ('--resume', '--session-id', '-r', 'resume') and i + 1 < len(args):
+                    ident = args[i + 1]
+            try:
+                ident = str(uuid.UUID(ident))
+            except ValueError:
+                ident = ''
+            rows.append({'provider': provider, 'pid': int(path.name), 'ppid': int(fields[1]),
+                         'start': fields[19], 'tty': int(fields[4]), 'cwd': str((path / 'cwd').readlink()), 'session_id': ident,
+                         'foreground': int(fields[4]) != 0 and fields[2] == fields[5],
+                         'model': clean(args[2]) if provider == 'ollama' else '',
+                         'standalone': '--no-daemon' in args or '--remote' in args})
+        except (OSError, ValueError, IndexError):
+            continue
+    # Node launchers and their native child are one interactive client.
+    parents = {row['ppid'] for row in rows}
+    return [row for row in rows if row['pid'] not in parents]
+
+
+def ollama_request(endpoint, body=None, timeout=1):
+    # Deliberately loopback-only; never inherit HTTP proxies, auth tokens or cloud URLs.
+    with closing(http.client.HTTPConnection('127.0.0.1', 11434, timeout=timeout)) as connection:
+        payload = json.dumps(body) if body is not None else None
+        connection.request('POST' if body is not None else 'GET', '/api/' + endpoint, payload,
+                           {'Content-Type': 'application/json'})
+        response = connection.getresponse()
+        data = response.read(MAX_MESSAGE + 1)
+        if len(data) > MAX_MESSAGE:
+            raise PanelError('Resposta Ollama demasiado grande.')
+        if response.status != 200:
+            # Only classify known local failures; provider text can contain input data.
+            error = str(json.loads(data).get('error', '')).lower()
+            if 'memory' in error or 'ram' in error:
+                raise PanelError('Not enough memory for this model. Free memory or choose a smaller model.')
+            if 'does not support' in error:
+                raise PanelError('This model does not support this action. Check its capabilities in Settings.')
+            raise PanelError(f'Ollama recusou o pedido (HTTP {response.status}). Check the engine and model in Settings.')
+        return json.loads(data)
+
+
+def ollama_inventory():
+    try:
+        installed = ollama_request('tags').get('models', [])
+        loaded = {row['name']: row for row in ollama_request('ps').get('models', [])}
+        models = []
+        previous = cache_read('model-capabilities')
+        capabilities_cache = {}
+        now = time.time()
+        for row in installed:
+            running = loaded.get(row['name']) or next((m for m in loaded.values() if m.get('digest') == row.get('digest')), {})
+            details = row.get('details', {})
+            # A digest changes when a tag is replaced; aliases share capabilities.
+            # Keep only installed models, cache successes for a day and retry
+            # unavailable metadata after 30 s. Residency is always read live.
+            key = row.get('digest') or row['name'] + ':' + str(row.get('modified_at', ''))
+            entry = capabilities_cache.get(key, previous.get(key, {}))
+            if not isinstance(entry, dict):
+                entry = {}
+            capabilities = entry.get('capabilities')
+            updated = entry.get('updated')
+            valid = isinstance(capabilities, list) and all(isinstance(c, str) for c in capabilities)
+            fresh = isinstance(updated, (int, float)) and 0 <= now - updated < (86400 if valid else 30)
+            if not fresh:
+                try:
+                    capabilities = ollama_request('show', {'model': row['name']}).get('capabilities')
+                    if not isinstance(capabilities, list) or not all(isinstance(c, str) for c in capabilities):
+                        capabilities = None
+                except (OSError, ValueError, http.client.HTTPException):
+                    capabilities = None
+                entry = {'capabilities': capabilities, 'updated': now}
+            capabilities_cache[key] = entry
+            known = isinstance(capabilities, list) and all(isinstance(c, str) for c in capabilities)
+            capabilities = capabilities if known else []
+            models.append({'name': clean(row['name']), 'digest': clean(row.get('digest')),
+                           'size': row.get('size', 0), 'loaded': bool(running), 'memory': running.get('size', 0),
+                           'vram': running.get('size_vram', 0), 'parameters': clean(details.get('parameter_size')),
+                           'quantization': clean(details.get('quantization_level')), 'family': clean(details.get('family')),
+                           'expires': timestamp(running.get('expires_at')), 'context': running.get('context_length'),
+                           'capabilities': [clean(c) for c in capabilities], 'capabilities_known': known, 'chat': 'completion' in capabilities,
+                           'embedding': 'embedding' in capabilities})
+        if capabilities_cache != previous:
+            try:
+                cache_write('model-capabilities', capabilities_cache)
+            except OSError:
+                pass  # A read-only/full cache must not make the engine unavailable.
+        return models, True
+    except (OSError, ValueError, http.client.HTTPException):
+        return [], False
+
+
+def inventory(search=""):
+    import shutil
+    providers = []
+    installed = {key: bool(shutil.which(binary)) for key, (_, _, binary) in PROVIDERS.items()}
+    sessions, codex_total, codex_live, note = codex_inventory(search) if installed['codex'] else ([], 0, False, '')
+    copilot, copilot_total = copilot_inventory(search)
+    sessions.extend(copilot)
+    claude, claude_live = claude_inventory(installed['claude'])
+    sessions.extend(claude)
+    procs = processes()
+    for process in procs:
+        matching = next((row for row in sessions if row['provider'] == process['provider']
+                         and (row['id'] == process['session_id'] or
+                              (row.get('process', {}).get('pid') == process['pid'] and
+                               row['process'].get('start') == process['start']))), None)
+        # The daemon is authoritative for Codex: its TUI is not another agent.
+        if not matching and process['provider'] == 'codex' and codex_live and not process.get('standalone'):
+            continue
+        if matching:
+            if matching['state'] not in ACTIVE:
+                matching['state'] = 'running'
+            matching['process'] = process
+        else:
+            sessions.append(session(process['provider'], f"proc:{process['pid']}:{process['start']}",
+                                    PROVIDERS[process['provider']][0] + ' · ' + Path(process['cwd']).name,
+                                    process['cwd'], process.get('model', ''), state='running', process=process, can_resume=False))
+    models, ollama_live = ollama_inventory() if installed['ollama'] else ([], False)
+    enrich_agents(sessions)
+    bind_local_models(models, sessions)
+    for key, (name, kind, _) in PROVIDERS.items():
+        provider_sessions = [s for s in sessions if s['provider'] == key]
+        active = sum(row['state'] in ACTIVE and not row['parent'] for row in provider_sessions)
+        agents = sum(row['state'] in ACTIVE for row in provider_sessions)
+        available = {'codex': codex_live, 'claude': claude_live, 'ollama': ollama_live}.get(key, False)
+        providers.append({'id': key, 'name': name, 'kind': kind, 'installed': installed[key],
+                          'active': active, 'agents': agents, 'agents_exact': key == 'codex' and codex_live,
+                          'available': available, 'running': agents > 0 or (key == 'ollama' and available),
+                          'history': {'codex': codex_total, 'copilot': copilot_total, 'claude': len(claude)}.get(key),
+                          'detail': ('Local engine available' if key == 'ollama' and available else
+                                     'Live state available' if available else
+                                     'Sessions detected by process' if active else
+                                     'Installed · no active sessions detected' if installed[key] else 'Not installed')})
+    sessions.sort(key=lambda s: (s['state'] not in ACTIVE, -s['updated'], s['provider']))
+    return {'updated': int(time.time()), 'providers': providers, 'sessions': sessions, 'models': models, 'resources': local_resources(models, ollama_live),
+            'notes': [note] if note else [],
+            'summary': {'installed': sum(installed.values()), 'active_providers': sum(p['running'] for p in providers),
+                        'sessions': sum(s['state'] in ACTIVE and not s['parent'] for s in sessions),
+                        'agents': sum(s['state'] in ACTIVE for s in sessions),
+                        'working': sum(s['state'] == 'working' for s in sessions),
+                        'attention': sum(s['state'] == 'attention' for s in sessions),
+                        'models_in_sessions': len({s['model'] for s in sessions if s['state'] in ACTIVE and s['model']}),
+                        'models': len({m['digest'] or m['name'] for m in models}) if ollama_live else None,
+                        'loaded': len({m['digest'] or m['name'] for m in models if m['loaded']}) if ollama_live else None}}
+
+
+def valid_uuid(value):
+    try:
+        return str(uuid.UUID(value))
+    except (ValueError, TypeError, AttributeError) as error:
+        raise PanelError('Invalid session identifier.') from error
+
+
+def spawn_terminal(provider, row=None):
+    import shutil
+    binary = PROVIDERS[provider][2]
+    if not shutil.which(binary):
+        raise PanelError('Tool not installed.')
+    command = [binary]
+    if row:
+        ident = valid_uuid(row['id'])
+        command += ['resume', ident] if provider == 'codex' else ['--resume', ident]
+    cwd = Path(row['cwd']) if row and row.get('cwd') else HOME
+    if not cwd.is_dir():
+        raise PanelError('This session folder is no longer available.')
+    launch_gui(['wezterm', 'start', '--always-new-process', '--cwd', str(cwd), '--', *command])
+
+
+def launch_gui(command):
+    """Detect immediate startup failures instead of reporting unconditional success."""
+    child = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        code = child.wait(timeout=.5)
+    except subprocess.TimeoutExpired:
+        return
+    if code:
+        raise PanelError('The application did not open. Check that it is available in the desktop session.')
+
+
+def config_path(provider, row=None):
+    if row:
+        relative = {'codex': '.codex/config.toml', 'claude': '.claude/settings.json'}.get(provider)
+        if not relative or not row.get('cwd'):
+            return None
+        base = Path(row['cwd'])
+        # Walk up to the project root to find the actual existing project settings.
+        for directory in (base, *base.parents):
+            path = directory / relative
+            if directory == HOME:
+                break
+            if path.is_file():
+                return path
+            if (directory / '.git').exists():
+                break
+        return None
+    if provider == 'codex':
+        return CODEX_HOME / 'config.toml'
+    relative = CONFIG_FILES.get(provider)
+    return HOME / relative if relative else None
+
+
+def provider_preferences(provider):
+    path = config_path(provider)
+    if not path or not path.is_file() or path.stat().st_size > MAX_MESSAGE:
+        return []
+    try:
+        data = tomllib.loads(path.read_text()) if path.suffix == '.toml' else json.loads(path.read_text())
+        labels = {'model': 'Default model', 'model_reasoning_effort': 'Default reasoning effort',
+                  'service_tier': 'Service tier', 'theme': 'Theme'}
+        return [{'label': label, 'value': clean(data[key])} for key, label in labels.items()
+                if isinstance(data.get(key), (str, int, float, bool))]
+    except (OSError, ValueError):
+        return []
+
+
+def settings(provider, ident):
+    data = inventory(ident)
+    source = next(p for p in data['providers'] if p['id'] == provider)
+    row = next((s for s in data['sessions'] if s['provider'] == provider and s['id'] == ident), None) if ident else None
+    if ident and not row:
+        raise PanelError('The session is no longer available. Refresh the list.')
+    path = config_path(provider)
+    fields = [{'label': 'Provider', 'value': source['name']}, {'label': 'Status', 'value': source['detail']}]
+    if row:
+        fields.extend({'label': label, 'value': row.get(key) or 'Not reported by the tool'}
+                      for key, label in [('model', 'Session model'), ('effort', 'Session reasoning effort'), ('cwd', 'Project')])
+        fields += [{'label': 'Agents in this session', 'value': f"{'≥ ' if not row['agents_exact'] else ''}{row['agents_active']} active · {row['agents_total'] if row['agents_total'] is not None else '—'} recorded"}]
+        if row.get('tokens') is not None:
+            fields += [{'label': 'Recorded session tokens', 'value': str(row['tokens'])}]
+    else:
+        fields += provider_preferences(provider)
+        fields += [{'label': 'Active sessions', 'value': str(source['active'])}]
+    selected = [row] if row else [s for s in data['sessions'] if s['provider'] == provider]
+    for key, label in [('input_tokens', 'Recorded input tokens'), ('output_tokens', 'Recorded output tokens')]:
+        values = [s[key] for s in selected if isinstance(s.get(key), (int, float))]
+        if values:
+            fields += [{'label': label, 'value': f'{sum(values):,.0f}'}]
+    if row and isinstance(row.get('context_percent'), (int, float)):
+        fields += [{'label': 'Context used', 'value': f"{row['context_percent']:.0f}%"}]
+    if row and isinstance(row.get('cost_usd'), (int, float)):
+        fields += [{'label': 'Estimated session cost (USD)', 'value': f"{row['cost_usd']:.4f}"}]
+    if provider == 'ollama':
+        fields += [{'label': 'Models on disk / in memory', 'value': f"{data['summary']['models']} / {data['summary']['loaded']}"},
+                   {'label': 'Local endpoint', 'value': '127.0.0.1:11434'},
+                   {'label': 'Usage', 'value': 'Chat loads the model automatically. Keeping it in memory avoids a cold start; it does not download files.'}]
+    return {'ok': True, 'detail': {'kind': 'session' if row else 'provider', 'provider': provider,
+            'id': ident, 'title': row['name'] if row else source['name'], 'fields': fields,
+            'config': str(path) if path else '', 'project_config': str(config_path(provider, row) or '') if row else '',
+            'cwd': row.get('cwd', '') if row else '', 'installed': source['installed'],
+            'children': row.get('children', []) if row else [],
+            'editable': bool(path and (path.is_file() or path.parent.is_dir())),
+            'archived': row.get('archived', False) if row else False}, 'message': ''}
+
+
+def model_settings(ident):
+    data = inventory()
+    available = data['summary']['models'] is not None
+    row = next((m for m in data['models'] if m['name'] == ident), None)
+    if not available or not row:
+        raise PanelError('This model is no longer available in local Ollama.')
+    return {'ok': True, 'detail': {'kind': 'model', 'provider': 'ollama', 'id': ident, 'title': ident,
+            'fields': [{'label': label, 'value': str(row[key])} for key, label in
+                       [('parameters', 'Parameters'), ('quantization', 'Quantisation')]] +
+                      [{'label': label, 'bytes': row[key]} for key, label in
+                       [('size', 'Disk space'), ('memory', 'Model RAM/GPU memory'), ('vram', 'GPU memory')]] +
+                      [{'label': 'Current context window', 'value': str(row.get('context') or 'Set when the model starts')}] +
+                      [{'label': 'Capabilities', 'value': ', '.join(row['capabilities']) or 'Unavailable'},
+                       {'label': 'Disk and memory', 'value': 'Already downloaded. Loading into memory is optional; Chat loads it when needed.'}],
+            'clients': row.get('clients', []), 'loaded': row['loaded'], 'chat': row['chat'], 'embedding': row['embedding']}, 'message': ''}
+
+
+def focus_session(row):
+    runtime = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))
+    candidates = []
+    for sock in (runtime / 'wezterm').glob('gui-sock-*'):
+        pid = sock.name.rsplit('-', 1)[-1]
+        if not pid.isdigit() or not Path('/proc', pid).exists():
+            continue
+        env = {**os.environ, 'WEZTERM_UNIX_SOCKET': str(sock)}
+        result = run(['wezterm', 'cli', '--no-auto-start', 'list', '--format', 'json'], env=env, timeout=2)
+        try:
+            panes = json.loads(result.stdout) if result.returncode == 0 else []
+        except ValueError:
+            continue
+        for pane in panes:
+            match = False
+            process = row.get('process')
+            if process and process.get('tty') and pane.get('tty_name'):
+                try:
+                    match = os.stat(pane['tty_name']).st_rdev == process['tty']
+                except OSError:
+                    pass
+            elif len(row['name']) >= 8:
+                match = row['name'] in (pane.get('title') or '')
+            if match:
+                candidates.append((pid, pane['pane_id'], env))
+    # A duplicated title cannot identify which terminal owns a session.
+    if len(candidates) != 1:
+        return False
+    pid, pane, env = candidates[0]
+    activated = run(['wezterm', 'cli', '--no-auto-start', 'activate-pane', '--pane-id', str(pane)], env=env)
+    if activated.returncode:
+        raise PanelError('Could not activate the session tab.')
+    windows = json.loads(run(['hyprctl', '-j', 'clients']).stdout)
+    window = next((w for w in windows if w.get('pid') == int(pid)), None)
+    if not window:
+        return False
+    address = window['address']
+    if not re.fullmatch(r'0x[0-9a-fA-F]+', address):
+        raise PanelError('Invalid session window.')
+    if window.get('workspace', {}).get('name') == 'special:minimized':
+        run(['hyprctl', 'eval', 'minimized.restore(' + json.dumps(address) + ')'])
+    result = run(['hyprctl', 'eval', 'hl.dispatch(hl.dsp.focus({ window = ' + json.dumps('address:' + address) + ' }))'])
+    if result.returncode:
+        raise PanelError('Could not focus the session window.')
+    return True
+
+
+def process_start(pid):
+    try:
+        return Path('/proc', str(pid), 'stat').read_text().rsplit(') ', 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def descends_from(pid, ancestor):
+    seen = set()
+    while pid > 1 and pid not in seen:
+        if pid == ancestor:
+            return True
+        seen.add(pid)
+        try:
+            pid = int(Path('/proc', str(pid), 'stat').read_text().rsplit(') ', 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            return False
+    return False
+
+
+def conversation_panes():
+    """Only local, owned WezTerm sockets; callers must also prove process ancestry."""
+    runtime = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))
+    result = []
+    for sock in (runtime / 'wezterm').glob('gui-sock-*'):
+        pid = sock.name.rsplit('-', 1)[-1]
+        try:
+            info = sock.stat()
+            if not pid.isdigit() or info.st_uid != os.getuid() or not stat.S_ISSOCK(info.st_mode):
+                continue
+            pid = int(pid)
+            start = process_start(pid)
+            if start is None:
+                continue
+            env = {**os.environ, 'WEZTERM_UNIX_SOCKET': str(sock)}
+            response = run(['wezterm', 'cli', '--no-auto-start', 'list', '--format', 'json'], env=env, timeout=2)
+            if response.returncode:
+                continue
+            for pane in json.loads(response.stdout):
+                if not pane.get('tty_name') or int(pane['pane_id']) < 0:
+                    continue
+                try:
+                    tty = os.stat(pane['tty_name']).st_rdev
+                except OSError:
+                    continue
+                result.append({'pid': pid, 'start': start, 'pane': int(pane['pane_id']), 'tty': tty, 'env': env,
+                               'socket': sock, 'socket_identity': (info.st_dev, info.st_ino)})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return result
+
+
+def close_model_conversations(names):
+    """Close only foreground Ollama chat panes; never a whole multi-pane window."""
+    def selected(process):
+        return process['provider'] == 'ollama' and process.get('model', '').removesuffix(':latest') in names
+
+    clients = [p for p in processes() if selected(p)]
+    if not clients:
+        return 0
+    panes, plan = conversation_panes(), {}
+    for client in clients:
+        if not client.get('foreground'):
+            raise PanelError('A chat for this model is in the background; its terminal cannot be closed separately.')
+        matches = [p for p in panes if p['tty'] == client['tty'] and descends_from(client['pid'], p['pid'])]
+        if len(matches) != 1:
+            raise PanelError('Could not identify a chat terminal for this model. Memory was not changed.')
+        pane = matches[0]
+        plan.setdefault((pane['pid'], pane['pane']), (pane, []))[1].append(client)
+    closed = 0
+    for pane, expected in plan.values():
+        fresh = processes()
+        live = [p for p in fresh if selected(p) and any(p['pid'] == c['pid'] and p['start'] == c['start'] for c in expected)]
+        if not live:
+            continue  # The old chat exited; its pane may now contain another application.
+        if any(not p.get('foreground') or p['tty'] != pane['tty'] or not descends_from(p['pid'], pane['pid']) for p in live):
+            raise PanelError('The chat moved to another terminal; refresh the panel before unloading.')
+        if any(p['tty'] == pane['tty'] and p.get('foreground') and not selected(p) for p in fresh):
+            raise PanelError('This terminal also runs another session. Close the chat before unloading.')
+        info = pane['socket'].stat()
+        if process_start(pane['pid']) != pane['start'] or (info.st_dev, info.st_ino) != pane['socket_identity']:
+            raise PanelError('The terminal changed since detection; refresh the panel.')
+        response = run(['wezterm', 'cli', '--no-auto-start', 'kill-pane', '--pane-id', str(pane['pane'])], env=pane['env'])
+        if response.returncode:
+            raise PanelError('Could not close the chat terminal. Memory was not changed.')
+        closed += 1
+    for attempt in range(10):
+        if not any(selected(p) for p in processes()):
+            return closed
+        if attempt < 9:
+            time.sleep(.1)
+    raise PanelError('A chat for this model is still open. Refresh the panel before unloading.')
+
+
+def act(action, provider, ident, keep_alive='10m'):
+    if provider not in PROVIDERS:
+        raise PanelError('Unknown provider.')
+    if action == 'settings':
+        return settings(provider, ident)
+    if action == 'model-settings' and provider == 'ollama':
+        return model_settings(ident)
+    if action == 'docs':
+        launch_gui(['xdg-open', DOCS[provider]])
+        return {'ok': True, 'message': 'Documentation opened in the browser.'}
+    if action == 'usage-page' and provider in USAGE_PAGES:
+        launch_gui(['xdg-open', USAGE_PAGES[provider]])
+        return {'ok': True, 'message': 'Account usage opened in the browser.'}
+    if action in ('edit-config', 'project-config', 'folder'):
+        row = None
+        if action != 'edit-config':
+            row = next((s for s in inventory(ident)['sessions'] if s['provider'] == provider and s['id'] == ident), None)
+            if not row:
+                raise PanelError('The session is no longer available.')
+        if action == 'folder':
+            path = Path(row['cwd'])
+            if not path.is_dir():
+                raise PanelError('The session folder is no longer available.')
+            launch_gui(['xdg-open', str(path)])
+        else:
+            path = config_path(provider, row)
+            if not path or not path.parent.is_dir():
+                raise PanelError('No applicable configuration file. Check the provider documentation.')
+            launch_gui(['code', '--reuse-window', '--', str(path)])
+        return {'ok': True, 'message': 'Folder opened.' if action == 'folder' else 'Settings opened in the graphical editor. Changes follow the provider rules.'}
+    if action == 'new':
+        if provider in ('ollama', 'lmstudio'):
+            raise PanelError('Choose an agent session to chat.')
+        spawn_terminal(provider)
+        return {'ok': True, 'message': 'Interactive terminal opened.'}
+    if action in ('load', 'unload', 'chat'):
+        if provider != 'ollama':
+            raise PanelError('This action requires local Ollama.')
+        models, available = ollama_inventory()
+        row = next((m for m in models if m['name'] == ident), None)
+        if not available or not row:
+            raise PanelError('The model is no longer available in local Ollama.')
+        if action in ('load', 'chat') and row.get('capabilities_known') is False:
+            raise PanelError('Model capabilities unavailable. Wait for a refresh or check the engine in Settings.')
+        if action == 'chat':
+            if not row.get('chat'):
+                raise PanelError('This is an embedding model, without chat. Use a compatible application or the local API.')
+            existing = [p for p in processes() if p['provider'] == 'ollama' and p.get('model') == ident]
+            if len(existing) == 1 and focus_session(session('ollama', 'local', 'Ollama · ' + ident, model=ident, process=existing[0])):
+                return {'ok': True, 'message': 'Existing local chat focused.'}
+            launch_gui(['wezterm', 'start', '--always-new-process', '--cwd', str(HOME), '--', 'ollama', 'run', ident])
+            return {'ok': True, 'message': 'Local chat opened. The model loads into memory automatically.'}
+        if keep_alive not in ('5m', '10m', '30m', '1h'):
+            raise PanelError('Invalid memory retention duration.')
+        closed = 0
+        if action == 'unload':
+            aliases = {m['name'].removesuffix(':latest') for m in models
+                       if m['name'] == ident or (row.get('digest') and m.get('digest') == row['digest'])}
+            closed = close_model_conversations(aliases)
+        body = {'model': ident, 'keep_alive': 0 if action == 'unload' else keep_alive}
+        endpoint = 'embed' if row.get('embedding') and not row.get('chat') else 'generate'
+        body.update({'input': []} if endpoint == 'embed' else {'stream': False})
+        try:
+            ollama_request(endpoint, body, timeout=45)
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            if closed:
+                raise PanelError('The chat terminal was closed, but Ollama did not confirm unloading.') from error
+            raise
+        confirmed = False
+        for attempt in range(10):
+            after, available = ollama_inventory()
+            resident = next((m['loaded'] for m in after if m['name'] == ident), False)
+            if available and resident == (action == 'load'):
+                confirmed = True
+                break
+            if attempt < 9:
+                time.sleep(.2)
+        if not confirmed:
+            raise PanelError('The engine responded, but memory state did not confirm the change. Refresh model settings.')
+        message = 'Model unloaded from RAM/GPU; still installed on disk.' if action == 'unload' else f'Model loaded into RAM/GPU. It unloads after {keep_alive} of inactivity.'
+        if closed:
+            message += f' {closed} chat terminal closed.' if closed == 1 else f' {closed} chat terminals closed.'
+        return {'ok': True, 'closed_conversations': closed, 'message': message}
+    if action in ('service-start', 'service-stop'):
+        if provider != 'ollama':
+            raise PanelError('This action requires local Ollama.')
+        result = run(['systemctl', 'start' if action == 'service-start' else 'stop', 'ollama.service'], timeout=30)
+        if result.returncode:
+            raise PanelError('The service was not changed; check system authorisation.')
+        return {'ok': True, 'message': 'Ollama service updated.'}
+    current = inventory(ident)
+    row = next((s for s in current['sessions'] if s['provider'] == provider and s['id'] == ident), None)
+    if not row:
+        raise PanelError('The session is no longer available. Refresh the list.')
+    if action == 'open':
+        if focus_session(row):
+            return {'ok': True, 'message': 'Existing session focused.'}
+        if row.get('can_resume', True) and not row.get('archived'):
+            spawn_terminal(provider, row)
+            return {'ok': True, 'message': 'Session resumed in the terminal.'}
+        raise PanelError('No terminal can be identified for this session; check the parent agent.')
+    if provider == 'codex' and action in ('interrupt', 'archive', 'unarchive'):
+        ident = valid_uuid(ident)
+        with closing(CodexSocket()) as api:
+            if action == 'interrupt':
+                turns = api.call('thread/turns/list', {'threadId': ident, 'limit': 1, 'sortDirection': 'desc', 'itemsView': 'notLoaded'})
+                turn = next((t for t in turns.get('data', []) if t.get('status') == 'inProgress'), None)
+                if not turn:
+                    raise PanelError('This session is no longer working.')
+                api.call('turn/interrupt', {'threadId': ident, 'turnId': turn['id']})
+                return {'ok': True, 'message': 'Codex interruption requested.'}
+            state = api.call('thread/read', {'threadId': ident, 'includeTurns': False})['thread'].get('status', {})
+            if state.get('type') == 'active':
+                raise PanelError('Interrupt the current work before archiving.')
+            api.call('thread/archive' if action == 'archive' else 'thread/unarchive', {'threadId': ident})
+            return {'ok': True, 'message': 'Session archived.' if action == 'archive' else 'Session restored.'}
+    if action == 'interrupt' and row.get('process'):
+        process = row['process']
+        fresh = next((p for p in processes() if p['pid'] == process['pid'] and p['start'] == process['start']
+                      and p['provider'] == provider), None)
+        if not fresh:
+            raise PanelError('The session process has already exited.')
+        os.kill(fresh['pid'], signal.SIGINT)
+        return {'ok': True, 'message': 'Session interruption requested.'}
+    raise PanelError('This tool does not expose this action to the panel.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['list', 'claude-status', 'usage', 'usage-refresh', 'usage-page', 'settings', 'model-settings', 'edit-config', 'project-config', 'folder', 'docs',
+                                         'open', 'new', 'interrupt', 'archive', 'unarchive', 'load', 'unload', 'chat', 'service-start', 'service-stop'])
+    parser.add_argument('provider', nargs='?', default='codex')
+    parser.add_argument('identifier', nargs='?', default='')
+    parser.add_argument('--search', default='')
+    parser.add_argument('--keep-alive', default='10m')
+    args = parser.parse_args()
+    if args.action == 'claude-status':
+        try:
+            print(claude_status(json.loads(sys.stdin.read(MAX_MESSAGE))))
+        except (OSError, ValueError, KeyError, TypeError):
+            print('Claude')
+        return 0
+    try:
+        if args.action == 'list':
+            result = inventory(args.search)
+        elif args.action in ('usage', 'usage-refresh'):
+            result = usage(force=args.action == 'usage-refresh')
+        else:
+            result = act(args.action, args.provider, args.identifier, args.keep_alive)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
+    except PanelError as error:
+        print(json.dumps({'error': clean(error)}, ensure_ascii=False))
+        return 1
+    except (OSError, ValueError, KeyError, sqlite3.Error, http.client.HTTPException, subprocess.SubprocessError):
+        # Do not emit provider stderr, tracebacks, prompts or auth diagnostics.
+        print(json.dumps({'error': 'Could not complete the action. Refresh the panel and try again.'}, ensure_ascii=False))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

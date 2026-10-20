@@ -239,6 +239,80 @@ class RootTests(unittest.TestCase):
         self.assertEqual(self.journal()[0]['status'], 'recovered')
         self.assertEqual(sr.apply(self.env, self.tx()), 0)
 
+    def test_recovery_after_new_boot_refreshes_only_restored_watches(self):
+        first = '00000000-0000-4000-8000-000000000001'
+        second = '00000000-0000-4000-8000-000000000002'
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']},
+                   {'kind': 'restart', 'group': 'g', 'unit': 'other.service', 'watch': ['/etc/unrelated/']}]
+        with mock.patch.object(self.env, 'boot_id', return_value=first), \
+                mock.patch.object(sr.Transaction, 'apply_actions', side_effect=Crash), self.assertRaises(Crash):
+            sr.apply(self.env, self.tx(actions=actions))
+        self.assertEqual(self.journal()[1]['boot_id'], first)
+        self.assertFalse(self.run_.ran('try-restart'))
+        with mock.patch.object(self.env, 'boot_id', return_value=second):
+            self.assertEqual(sr.recover(self.env), 0)
+        self.assertEqual(self.a.read_bytes(), b'old a\n')
+        self.assertTrue(self.run_.ran('try-restart', 'x.service'))
+        self.assertFalse(self.run_.ran('try-restart', 'other.service'))
+        self.assertTrue(self.journal()[1]['actions'][0]['reapplied_after_boot'])
+
+    def test_same_boot_recovery_does_not_invent_pending_runtime_actions(self):
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']}]
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000001'):
+            with mock.patch.object(sr.Transaction, 'apply_actions', side_effect=Crash), self.assertRaises(Crash):
+                sr.apply(self.env, self.tx(actions=actions))
+            self.assertEqual(sr.recover(self.env), 0)
+        self.assertFalse(self.run_.ran('try-restart'))
+        self.assertEqual(self.a.read_bytes(), b'old a\n')
+
+    def test_new_boot_without_any_written_file_does_not_refresh_pending_actions(self):
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']}]
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000001'), \
+                mock.patch.object(sr.Transaction, 'apply_files', side_effect=Crash), self.assertRaises(Crash):
+            sr.apply(self.env, self.tx(actions=actions))
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000002'):
+            self.assertEqual(sr.recover(self.env), 0)
+        self.assertFalse(self.run_.ran('try-restart'))
+        self.assertEqual(self.a.read_bytes(), b'old a\n')
+
+    def test_legacy_journal_recovers_files_and_warns_without_assuming_boot_history(self):
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']}]
+        with mock.patch.object(sr.Transaction, 'apply_actions', side_effect=Crash), self.assertRaises(Crash):
+            sr.apply(self.env, self.tx(actions=actions))
+        last, journal = self.journal()
+        journal.pop('boot_id')
+        sr.write_json(self.p(last['dir']) / 'journal.json', journal)
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000002'):
+            self.assertEqual(sr.recover(self.env), 0)
+        self.assertFalse(self.run_.ran('try-restart'))
+        self.assertTrue(self.journal()[0]['recovery_warnings'])
+        self.assertEqual(self.a.read_bytes(), b'old a\n')
+
+    def test_failed_refresh_after_reboot_remains_recoverable(self):
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']}]
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000001'), \
+                mock.patch.object(sr.Transaction, 'apply_actions', side_effect=Crash), self.assertRaises(Crash):
+            sr.apply(self.env, self.tx(actions=actions))
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000002'):
+            self.run_.fail.add('try-restart x.service')
+            self.assertEqual(sr.recover(self.env), 1)
+            self.assertEqual(self.journal()[0]['status'], 'rollback_incomplete')
+            self.assertEqual(self.journal()[1]['actions'][0]['status'], 'running')
+            self.run_.fail.clear()
+            self.assertEqual(sr.recover(self.env), 0)
+            self.assertEqual(self.journal()[0]['status'], 'recovered')
+
+    def test_manual_edits_kept_after_reboot_do_not_trigger_pending_refresh(self):
+        actions = [{'kind': 'restart', 'group': 'g', 'unit': 'x.service', 'watch': ['/etc/app/']}]
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000001'), \
+                mock.patch.object(sr.Transaction, 'apply_actions', side_effect=Crash), self.assertRaises(Crash):
+            sr.apply(self.env, self.tx([entry('/etc/app/a.conf', b'new a\n')], actions))
+        self.a.write_bytes(b'manual edit\n')
+        with mock.patch.object(self.env, 'boot_id', return_value='00000000-0000-4000-8000-000000000002'):
+            self.assertEqual(sr.recover(self.env), 0)
+        self.assertEqual(self.a.read_bytes(), b'manual edit\n')
+        self.assertFalse(self.run_.ran('try-restart'))
+
     def test_crash_during_action_recovers_unit(self):
         actions = [{'kind': 'disable', 'group': 'g', 'unit': 'gdm.service', 'now': True},
                    {'kind': 'enable', 'group': 'g', 'unit': 'greetd.service'}]

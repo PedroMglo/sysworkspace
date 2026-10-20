@@ -1,4 +1,5 @@
 """External-drive identity and usage, without touching real devices."""
+from repo_sources import source as repo_source
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load():
-    loader = SourceFileLoader('bar_devices', str(ROOT / 'home/.local/bin/dispositivos-barra'))
+    loader = SourceFileLoader('bar_devices', str(repo_source('.local/bin/dispositivos-barra')))
     mod = module_from_spec(spec_from_loader(loader.name, loader))
     loader.exec_module(mod)
     return mod

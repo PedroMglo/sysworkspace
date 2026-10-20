@@ -1,135 +1,52 @@
 # sysworkspace
 
-Configuração pessoal do **Fedora**, incluindo aplicações, pacotes, serviços,
-preferências e o desktop **Hyprland + DankMaterialShell**. Os manifestos descrevem
-o estado a restaurar; o inventário mostra o que existe na máquina e o que ainda
-precisa de ser adotado. As alterações continuam a ser revistas com Git.
-
-## Gerir a estação
+Gestão declarativa e conhecimento da estação pessoal Fedora: fontes revistas,
+inventário, catálogo, relações, planos e recuperação. Estado observado nunca é
+adotado automaticamente como configuração desejada.
 
 ```sh
-python3 scripts/workstation.py status                 # diferenças vs manifestos
-python3 scripts/workstation.py inventory              # cobertura do sistema
-python3 scripts/workstation.py discover               # pacotes/configs/scripts fora da gestão
-python3 scripts/workstation.py apps                   # catálogo e passos por aplicação
-python3 scripts/workstation.py snapshot               # estado local antes de uma alteração
-python3 scripts/workstation.py plan --todos           # pré-visualizar a reconstrução
+./sysworkspace coverage
+./sysworkspace paths --domain networking
+./sysworkspace list components
+./sysworkspace inspect tailscale
+./sysworkspace binary ip --json
+./sysworkspace boot --json
+./sysworkspace dependencies routing --mermaid
+./sysworkspace audit --output local/audit.json
+./sysworkspace drift --grupo rede --json
+./sysworkspace plan --layer system --system-group network
 ```
 
-Os snapshots ficam em `local/snapshots/`, fora do Git. `diff ANTES.json DEPOIS.json`
-mostra pacotes adicionados/removidos/atualizados, estados de unidades systemd e
-ficheiros geridos. Ver [gestão da estação](docs/WORKSTATION.md) para adotar apps,
-capturar configurações e executar cada camada do restauro.
+[Começar](docs/GETTING-STARTED.md) · [Índice](docs/INDEX.md) ·
+[Operações](docs/OPERATIONS.md) · [Arquitetura](docs/ARCHITECTURE.md) ·
+[Recuperação](docs/RECOVERY.md) · [Restauro](docs/RESTORE.md)
 
-Base registada (11-10-2026): **Fedora 44 x86_64 · Hyprland 0.56.2 (config Lua) ·
-DMS 1.6.3 · Quickshell 0.3.2 · greetd + dms-greeter · ASUS ProArt PX13
-(AMD + NVIDIA)**. A versão anterior (Aquamarine corrigido, `~/bin/hypr-*`) está
-na tag `v1-ambiente-antigo`.
+Para chamar `sysworkspace` de qualquer diretório, usar o
+[registo seletivo da CLI](docs/OPERATIONS.md#registar-a-cli-na-conta).
 
-## O que está incluído
-
-| Camada | Conteúdo | Local |
+| Responsabilidade | Fonte autoritativa | Gestor |
 | --- | --- | --- |
-| Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `home/.config/hypr/conf/` |
-| Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `home/.local/bin/perfil`, `conf/perfis.lua` |
-| DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `home/.config/DankMaterialShell/`, `hypr/dms/` |
-| IA na barra | árvore de sessões e subagentes, quotas por provider, definições e estados de modelos locais | `plugins/IAStatus`, `ia-barra`; [funcionamento e limites](docs/AI-PANEL.md) |
-| Legibilidade | cábula com descrições completas e notificações no indicador, preservando o relógio | plugins locais `AtalhosLegiveis` e `RelogioVisivel` |
-| Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `home/.config/quickshell/spatial/`, `spatial.json` |
-| Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
-| Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
-| Gravação | `screenrec` (H.264/AV1 por VA-API na iGPU), `Super+Shift+R`, plugin Gravação na barra | `home/.local/bin/screenrec`, `plugins/Gravacao` |
-| Ficheiros | Dolphin (cores do DMS, ações no botão direito, pesquisa com ripgrep, terminal F4), diálogo de ficheiros KDE para todas as apps, Yazi no terminal com as mesmas ações (`ficheiros`), `Super+E` | `home/.local/bin/ficheiros`, `.local/share/kio/servicemenus/`, `.config/yazi/` |
-| Projetos | `projeto`: sessão WezTerm, editor, docs, estado e ações por projeto; `Super+O`, `Ctrl+Space g` | `home/.local/bin/projeto`, `plugins/Projetos` |
-| Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
-| Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |
-| Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `system/root/`, `manifests/system.json` |
-| Pacotes | repositórios, chaves, grupos, comando → pacote, versões capturadas, apps Flatpak | `packages/`, `manifests/packages.json`, `manifests/flatpak.json` |
-| Estação | inventário RPM/Flatpak/systemd, cobertura, snapshots, comparação e comandos por camada | `scripts/workstation.py`, `manifests/applications.json` |
-| Aplicações adicionais | segurança/YubiKey, shell, desenvolvimento, virtualização, backups e diagnóstico | grupos opcionais em `manifests/packages.json` |
-| Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |
-| Extras | wallpapers | `assets/` |
+| Rede privilegiada | `domains/networking/files/`, mapeada por `manifests/system.json` | `system.py` / `system_root.py` |
+| Outras configurações privilegiadas | `domains/*/files/`, `manifests/system.json` | mesmos gestores, mesmos journals/locks |
+| Preferências da conta | `domains/*/home/`, `domains/*/profiles/`, `manifests/files.json` | `manage.py` |
+| Pacotes e aplicações | `domains/packages/`, manifestos packages/flatpak/tooling | `packages.py`, `tooling.py` |
+| Consulta transversal | catálogo gerado; metadados adicionais em `manifests/catalog.json` | `workstation_core/`, sem deployment |
+| Estado observado | snapshots privados em `local/`, metadados revistos em `manifests/observed/` | inventário e auditoria |
 
-## Reconstruir num Fedora 44 acabado de instalar
+A [organização física por domínios](docs/adr/0002-complete-source-domains.md)
+abrange todas as fontes declaradas, com origens relativas ao checkout e destinos
+Linux explícitos. CLI antiga e gestores continuam disponíveis. `coverage` distingue
+essa migração da adoção declarativa de todo o Fedora, que ainda está incompleta. [Cobertura e fases seguintes](docs/COVERAGE.md) delimitam
+a reprodução suportada; [auditoria](docs/AUDIT-2026-10-20.md) regista a baseline.
 
-Correr como utilizador normal (GNOME ou TTY). Cada passo tem `plan`/pré-visualização.
+Fedora 44, Hyprland + DankMaterialShell e hardware ASUS/AMD/NVIDIA são o ambiente
+observado, não requisitos universais. O [guia do desktop](docs/DESKTOP-GUIDE.md)
+conserva funcionalidades, atalhos e detalhes existentes.
 
-```sh
-gh repo clone PedroMglo/sysworkspace && cd sysworkspace
-python3 scripts/check.py
+Projetos, workloads, dados, credenciais, cofres, perfis autenticados e identidades
+permanecem sob a sua gestão. Não é uma imagem de disco nem um restauro automático
+de autenticação, boot ou dados. Ver [privacidade](docs/PRIVACY-AND-SOURCES.md).
 
-python3 scripts/packages.py grupos                  # desktop-base e grupos opcionais
-python3 scripts/packages.py plan  --todos           # rever (ou --grupo rede --grupo dev)
-python3 scripts/packages.py apply --todos           # repos + pacotes
-python3 scripts/packages.py flatpak plan            # opcional: apps Flatpak
-
-python3 scripts/manage.py plan  --profile original  # ou --profile portable
-python3 scripts/manage.py apply --profile original  # HOME, com backup
-scripts/post-install.sh                             # plugins Hyprland, wallpapers
-
-python3 scripts/system.py plan                      # /etc (sem sudo)
-python3 scripts/system.py apply                     # um sudo, transação com rollback
-```
-
-Depois: reiniciar, entrar pelo greeter DMS e fazer os [passos manuais](docs/RESTORE.md#passos-manuais)
-(YubiKey, login Proton, `tailscale up`). Detalhes em [RESTORE](docs/RESTORE.md).
-
-## Manter atualizado
-
-```sh
-python3 scripts/manage.py capture --write   # HOME → repositório
-python3 scripts/system.py capture --write   # /etc → repositório (sudo)
-git diff                                    # rever
-git commit -am "…" && git push
-```
-
-Ver [MAINTENANCE](docs/MAINTENANCE.md).
-
-## Hooks e CI
-
-Ativar os hooks de commit e push seguindo [Segurança](docs/SECURITY.md).
-Validam segredos, políticas, código, workflows, restauro e performance.
-As Actions repetem as verificações em PR/push e auditam dependências semanalmente;
-as versões dos validadores e actions estão fixadas com hashes.
-
-## Documentação
-
-[Arquitetura](docs/ARCHITECTURE.md) · [Sistema](docs/SYSTEM.md) ·
-[Gestão da estação](docs/WORKSTATION.md) ·
-[Definições e barra DMS](docs/DMS-SETTINGS.md) ·
-[Restauro](docs/RESTORE.md) · [Manutenção](docs/MAINTENANCE.md) ·
-[Validação](docs/VALIDATION.md) · [Segurança](docs/SECURITY.md) · [Hardware](docs/HARDWARE.md) ·
-[Privacidade](docs/PRIVACY-AND-SOURCES.md) ·
-[Atalhos](docs/ATALHOS.md): a mesma cábula de `Super+F1`, exportada por `atalhos --markdown`.
-
-**Super+Tab** abre/fecha a vista de workspaces. Super isolado fica livre.
-Os [workspaces vazios](docs/WORKSPACES.md) fecham automaticamente, mantendo uma
-reserva para uso rápido; o «+» e **Super+T** reutilizam essa reserva.
-As descrições da cábula indicam a ação;
-o texto e as teclas adaptam-se à largura da janela.
-
-A área de [janelas minimizadas](docs/MINIMIZADAS.md) é controlada por atalhos:
-**Super+H** minimiza uma janela normal e recupera uma janela da área;
-**Super+Shift+H** entra/sai e **Esc** sai. O rato permite sair ao clicar fora
-das janelas e recuperar janelas pela barra inferior que aparece junto à borda.
-
-No bloco central, a chegada de notificações mantém o relógio visível e atualiza
-o indicador de pendentes. O indicador abre as notificações; o relógio continua
-a abrir o painel com calendário e informação. O painel multimédia requer uma
-fonte de reprodução ativa.
-
-Os dois ajustes visuais são plugins locais ativados em `plugin_settings.json`,
-sem uma cópia modificada da shell do DMS. Para voltar à apresentação original:
-`dms ipc call plugins disable atalhosLegiveis` (fechar e reabrir a cábula) e
-`dms ipc call plugins disable relogioVisivel`. Atualizações que alterem a
-estrutura dos componentes do DMS podem exigir a adaptação destes plugins.
-
-## Fora do âmbito
-
-Não é uma imagem de disco: não inclui projetos, documentos, perfis de browsers,
-cofres KeePass, identidades KeeShare, credenciais (Proton, Tailscale, Wi-Fi),
-chaves SSH/GPG, `/etc/u2f_mappings`, dados de containers/VMs, caches de drivers
-nem os projetos e estados de `ai-local`, beszel e Syncthing. Grupos ASUS/NVIDIA
-exigem seleção explícita e revisão de hardware/assinatura. O inventário de
-serviços observa o estado; a sua ativação só é restaurada onde há manifesto.
-Repositório privado: o perfil `original` contém identificadores de hardware.
+Validar: `python3 scripts/check.py`, `python3 -m unittest discover -s tests` e os
+[scanners e hooks](docs/SECURITY.md). Não aplicar mudanças críticas sem revisão e
+autorização. Não fazer merge automaticamente.

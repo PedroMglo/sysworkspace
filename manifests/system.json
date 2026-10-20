@@ -15,7 +15,7 @@
       "default": true,
       "description": "NVIDIA em s2idle, tuned desligado (conflito com power-profiles-daemon), módulo SELinux",
       "selinux": [
-        "system/selinux/local-powerprofiles.te"
+        "domains/hardware/selinux/local-powerprofiles.te"
       ],
       "disable": [
         "tuned.service"
@@ -82,153 +82,246 @@
     "peripheral-rules": {
       "default": false,
       "description": "Regras udev da máquina original; OpenLogi, powercap e dock Ugreen. Recarregar udev/reiniciar após aplicar."
+    },
+    "nvidia-cdi": {
+      "default": false,
+      "requires_unit": "nvidia-cdi-refresh.service",
+      "description": "CDI NVIDIA: omitir sondagem quando a GPU está ausente do PCI (por exemplo modo Eco), preservando o fluxo normal com GPU presente",
+      "restart": [
+        {
+          "unit": "nvidia-cdi-refresh.path",
+          "watch": [
+            "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+            "/usr/local/libexec/nvidia-cdi-present"
+          ]
+        },
+        {
+          "unit": "nvidia-cdi-refresh.service",
+          "watch": [
+            "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+            "/usr/local/libexec/nvidia-cdi-present"
+          ]
+        }
+      ]
     }
   },
   "files": [
     {
       "path": "/etc/greetd/config.toml",
       "mode": "0o644",
-      "group": "session"
+      "group": "session",
+      "domain": "desktop",
+      "source": "domains/desktop/files/etc/greetd/config.toml"
     },
     {
       "path": "/etc/greetd/dms-hypr.lua",
       "mode": "0o644",
-      "group": "session"
+      "group": "session",
+      "domain": "desktop",
+      "source": "domains/desktop/files/etc/greetd/dms-hypr.lua"
     },
     {
       "path": "/etc/pam.d/greetd",
       "mode": "0o644",
-      "group": "session"
+      "group": "session",
+      "domain": "security",
+      "source": "domains/security/files/etc/pam.d/greetd"
     },
     {
       "path": "/etc/systemd/system/greetd.service.d/10-dms-hypr.conf",
       "mode": "0o644",
-      "group": "session"
+      "group": "session",
+      "domain": "desktop",
+      "source": "domains/desktop/files/etc/systemd/system/greetd.service.d/10-dms-hypr.conf"
     },
     {
       "path": "/usr/local/sbin/dms-greeter-ensure-config",
       "mode": "0o755",
-      "group": "session"
+      "group": "session",
+      "domain": "desktop",
+      "source": "domains/desktop/files/usr/local/sbin/dms-greeter-ensure-config"
     },
     {
       "path": "/usr/local/sbin/restore-gdm",
       "mode": "0o755",
-      "group": "session"
+      "group": "session",
+      "domain": "desktop",
+      "source": "domains/desktop/files/usr/local/sbin/restore-gdm"
     },
     {
       "path": "/etc/modprobe.d/nvidia-s0ix.conf",
       "mode": "0o644",
-      "group": "power"
+      "group": "power",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/modprobe.d/nvidia-s0ix.conf"
     },
     {
       "path": "/usr/local/sbin/proton-tailscale-routing",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/usr/local/sbin/proton-tailscale-routing",
+      "domain": "networking"
     },
     {
       "path": "/etc/systemd/system/proton-tailscale-routing.service",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/proton-tailscale-routing.service",
+      "domain": "networking"
     },
     {
       "path": "/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
+      "domain": "networking"
     },
     {
       "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/dnf/repos.override.d/99-config_manager.repo",
+      "domain": "networking"
     },
     {
       "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/firewalld/zones/FedoraWorkstation.xml",
+      "domain": "networking"
     },
     {
       "path": "/etc/firewalld/zones/tailscale.xml",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/firewalld/zones/tailscale.xml",
+      "domain": "networking"
     },
     {
       "path": "/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
+      "domain": "networking"
     },
     {
       "path": "/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
+      "domain": "networking"
     },
     {
       "path": "/usr/local/sbin/netmap-dump",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/usr/local/sbin/netmap-dump",
+      "domain": "networking"
     },
     {
       "path": "/etc/systemd/system/netmap-dump.service",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/netmap-dump.service",
+      "domain": "networking"
     },
     {
       "path": "/etc/polkit-1/rules.d/50-netmap-dump.rules",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/polkit-1/rules.d/50-netmap-dump.rules",
+      "domain": "networking"
     },
     {
       "path": "/etc/systemd/system/ollama.service.d/override.conf",
       "mode": "0o644",
-      "group": "ollama"
+      "group": "ollama",
+      "domain": "services",
+      "source": "domains/services/files/etc/systemd/system/ollama.service.d/override.conf"
     },
     {
       "path": "/etc/authselect/custom/vfoc-yubikey/password-auth",
       "mode": "0o644",
-      "group": "yubikey"
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth"
     },
     {
       "path": "/etc/pam.d/sudo-yubikey",
       "mode": "0o644",
-      "group": "yubikey"
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/pam.d/sudo-yubikey"
     },
     {
       "path": "/etc/pam.d/sudo-password",
       "mode": "0o644",
-      "group": "yubikey"
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/pam.d/sudo-password"
     },
     {
       "path": "/etc/sudoers.d/90-yubikey-auth",
       "mode": "0o440",
-      "group": "yubikey"
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/sudoers.d/90-yubikey-auth"
     },
     {
       "path": "/etc/sysctl.d/99-swappiness.conf",
       "mode": "0o644",
-      "group": "performance"
+      "group": "performance",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/sysctl.d/99-swappiness.conf"
     },
     {
       "path": "/etc/sysctl.d/99-sys-config-performance.conf",
       "mode": "0o644",
-      "group": "performance"
+      "group": "performance",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/sysctl.d/99-sys-config-performance.conf"
     },
     {
       "path": "/etc/systemd/journald.conf.d/60-storage-limits.conf",
       "mode": "0o644",
-      "group": "journald"
+      "group": "journald",
+      "domain": "services",
+      "source": "domains/services/files/etc/systemd/journald.conf.d/60-storage-limits.conf"
     },
     {
       "path": "/etc/udev/rules.d/70-openlogi.rules",
       "mode": "0o644",
-      "group": "peripheral-rules"
+      "group": "peripheral-rules",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/udev/rules.d/70-openlogi.rules"
     },
     {
       "path": "/etc/udev/rules.d/99-powercap.rules",
       "mode": "0o644",
-      "group": "peripheral-rules"
+      "group": "peripheral-rules",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/udev/rules.d/99-powercap.rules"
     },
     {
       "path": "/etc/udev/rules.d/99-ugreen-pcie-power.rules",
       "mode": "0o644",
-      "group": "peripheral-rules"
+      "group": "peripheral-rules",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/udev/rules.d/99-ugreen-pcie-power.rules"
+    },
+    {
+      "path": "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+      "mode": "0o644",
+      "group": "nvidia-cdi",
+      "source": "domains/hardware/files/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+      "domain": "hardware"
+    },
+    {
+      "path": "/usr/local/libexec/nvidia-cdi-present",
+      "mode": "0o755",
+      "group": "nvidia-cdi",
+      "source": "domains/hardware/files/usr/local/libexec/nvidia-cdi-present",
+      "domain": "hardware"
     }
   ]
 }

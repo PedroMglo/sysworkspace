@@ -1,4 +1,5 @@
 """Testes do helper ficheiros (ações do Dolphin) e dos menus; sem janelas nem notificações reais."""
+from repo_sources import source as repo_source
 import configparser
 import json
 import os
@@ -16,8 +17,8 @@ import xml.dom.minidom
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "home/.local/bin/ficheiros"
-MENUS = ROOT / "home/.local/share/kio/servicemenus"
+SCRIPT = repo_source('.local/bin/ficheiros')
+MENUS = ROOT / "domains/storage/home/.local/share/kio/servicemenus"
 XBEL = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xbel>
 <xbel xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks">
@@ -207,12 +208,12 @@ class Menus(Base):
     def test_menus_registados_no_manifesto_como_executaveis(self):
         manifesto = {e["target"]: e for e in json.loads((ROOT / "manifests/files.json").read_text())["files"]}
         for path in MENUS.glob("*.desktop"):
-            entrada = manifesto[str(path.relative_to(ROOT / "home"))]
+            entrada = manifesto[".local/share/kio/servicemenus/" + path.name]
             self.assertEqual(entrada["mode"], "0o755")
 
     def test_template_matugen_nao_confunde_o_dms(self):
         # O DMS corta o config.toml no primeiro "[config]"/"[templates]" literal (strings.Index).
-        texto = (ROOT / "home/.config/matugen/config.toml").read_text()
+        texto = (repo_source('.config/matugen/config.toml')).read_text()
         for marca in ("[config]", "[templates]"):
             inicio = texto.index(marca)
             self.assertTrue(inicio == 0 or texto[inicio - 1] == "\n", marca)
@@ -317,7 +318,7 @@ class Escolher(Base):
 class Yazi(unittest.TestCase):
     def test_config_valida_e_usa_o_helper(self):
         import tomllib
-        pasta = ROOT / "home/.config/yazi"
+        pasta = ROOT / "domains/storage/home/.config/yazi"
         config = tomllib.loads((pasta / "yazi.toml").read_text())
         teclas = tomllib.loads((pasta / "keymap.toml").read_text())
         self.assertEqual(len(config["mgr"]["ratio"]), 3)
@@ -331,7 +332,7 @@ class Yazi(unittest.TestCase):
 
 
 class Pesquisa(unittest.TestCase):
-    HELPER = ROOT / "home/.local/share/kio_filenamesearch/kio-filenamesearch-grep"
+    HELPER = repo_source('.local/share/kio_filenamesearch/kio-filenamesearch-grep')
 
     @unittest.skipUnless(shutil.which("rg"), "sem ripgrep")
     def test_procura_conteudo_e_respeita_gitignore(self):
@@ -356,7 +357,7 @@ class Terminal(unittest.TestCase):
             falso.write_text('#!/bin/sh\nfor a; do printf "%s\\n" "$a"; done\n')
             falso.chmod(0o755)
             env = dict(os.environ, PATH=f"{pasta}:{os.environ['PATH']}")
-            script = ROOT / "home/.local/bin/abrir-terminal"
+            script = repo_source('.local/bin/abrir-terminal')
             simples = subprocess.run([str(script)], cwd=pasta, env=env, capture_output=True, text=True).stdout
             self.assertEqual(simples.splitlines(), ["start", "--always-new-process", "--cwd", str(pasta)])
             com = subprocess.run([str(script), "-e", "ls", "-l"], cwd=pasta, env=env, capture_output=True, text=True)

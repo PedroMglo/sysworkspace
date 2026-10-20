@@ -1,0 +1,12 @@
+{
+  "id": "mochiSpace",
+  "name": "Mochi bar space",
+  "description": "Publishes only the free geometry of the top bar for Coucou companions, without moving its controls.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "daemon",
+  "component": "./MochiSpace.qml",
+  "icon": "pets",
+  "requires_dms": ">=1.6.0",
+  "permissions": []
+}

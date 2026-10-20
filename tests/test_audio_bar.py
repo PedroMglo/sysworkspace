@@ -1,4 +1,5 @@
 """Microphone changes preserve playback even when Bluetooth replaces its nodes."""
+from repo_sources import source as repo_source
 from copy import deepcopy
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -94,7 +95,7 @@ class AudioServer:
 
 class AudioBarTests(unittest.TestCase):
     def setUp(self):
-        loader = SourceFileLoader('audio_bar', str(ROOT / 'home/.local/bin/audio-barra'))
+        loader = SourceFileLoader('audio_bar', str(repo_source('.local/bin/audio-barra')))
         self.mod = module_from_spec(spec_from_loader(loader.name, loader))
         loader.exec_module(self.mod)
 

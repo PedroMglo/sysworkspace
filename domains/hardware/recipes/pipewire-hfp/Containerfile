@@ -1,0 +1,6 @@
+FROM registry.fedoraproject.org/fedora:44
+RUN dnf install -y gcc gcc-c++ meson ninja-build pkgconf-pkg-config \
+    dbus-devel glib2-devel bluez-libs-devel libusb1-devel sbc-devel \
+    liblc3-devel libsndfile-devel spandsp-devel systemd-devel \
+    alsa-lib-devel && dnf clean all
+WORKDIR /work/pipewire-1.6.9

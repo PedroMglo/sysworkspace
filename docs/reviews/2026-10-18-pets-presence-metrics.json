@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-18",
+  "version": "0.5.1-mochi.4",
+  "controlled_lifecycle": {
+    "baseline_commit": "6275e26e64df6a094dbffa50bf8bdf7cb8b9cbea",
+    "method": "Pure lifecycle simulation; same six identities, 600 seconds, 100 ms time steps and identical snapshots every 10 seconds. Counts recurring-frame demand, not measured compositor frames or CPU.",
+    "cases": {
+      "configured_only": {
+        "before": {
+          "visible": 6,
+          "sleeping": 6,
+          "recurring_frame_seconds": 0
+        },
+        "after": {
+          "visible": 0,
+          "sleeping": 0,
+          "recurring_frame_seconds": 0
+        }
+      },
+      "open_quiet_sessions": {
+        "before": {
+          "visible": 6,
+          "sleeping": 0,
+          "recurring_frame_seconds": 600
+        },
+        "after": {
+          "visible": 6,
+          "sleeping": 6,
+          "recurring_frame_seconds": 60
+        }
+      },
+      "two_working_four_unused": {
+        "before": {
+          "visible": 6,
+          "sleeping": 4,
+          "recurring_frame_seconds": 600
+        },
+        "after": {
+          "visible": 2,
+          "sleeping": 0,
+          "recurring_frame_seconds": 600
+        }
+      }
+    }
+  },
+  "native": {
+    "method": "20 seconds; /proc process tree; CPU relative to one logical CPU; PSS and RSS sums",
+    "controlled_comparison": false,
+    "limits": [
+      "Application versions, restart and real hook/card activity differ.",
+      "No microphone or model generation requested by this measurement.",
+      "Separate Ollama, energy and VRAM excluded."
+    ],
+    "before_mochi_2": {
+      "seconds": 20.037671452999348,
+      "cpu_one_core_percent": 18.36540742087653,
+      "pss_sum_mib": 798.3974609375,
+      "rss_sum_mib": 1676.55859375
+    },
+    "presence_probe": {
+      "start": {
+        "showing": true,
+        "bounds": [
+          2435,
+          2,
+          38,
+          50
+        ]
+      },
+      "quiet_elapsed": 90.65508033999868,
+      "rest": {
+        "showing": true,
+        "bounds": [
+          2258,
+          2,
+          39,
+          50
+        ]
+      },
+      "rest_stable": true,
+      "end": {
+        "showing": false
+      }
+    },
+    "after_mochi_4": {
+      "seconds": 20.04388924700106,
+      "cpu_one_core_percent": 6.036752573760297,
+      "pss_sum_mib": 743.013671875,
+      "rss_sum_mib": 1626.89453125
+    }
+  },
+  "source_commit": "c2211d36d5670096fd08d226cd6a2ef5010be225",
+  "approval_focus": {
+    "state_regression_tests": true,
+    "real_codex_user_confirmation": true,
+    "synthetic_native_attempt": "did not complete: no matching visible accessible marker; no decision clicked"
+  }
+}

@@ -22,6 +22,12 @@ estiverem simultaneamente vazios, esses workspaces visíveis permanecem enquanto
 forem necessários. Não se deslocam janelas nem se desliga um ecrã para os eliminar.
 Só uma reserva é persistente; os vazios inativos adicionais desaparecem.
 
+Na vista geral, `Ctrl+,` abre as preferências. `Tab`/`Shift+Tab` percorrem os
+controlos e `Espaço`/`Enter` alteram a opção focada. `Esc` fecha as preferências
+e devolve o teclado à vista, sem fechar janelas. Os controlos expõem nome,
+função e estado à acessibilidade. A vista, o seu menu e o Alt+Tab usam inglês;
+as chaves persistentes continuam iguais para preservar as preferências.
+
 ## Aplicar e recuperar
 
 Aplicar apenas `conf/workspaces.lua`, `conf/binds.lua` e `spatial/shell.qml` com o

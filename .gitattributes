@@ -11,3 +11,5 @@ archive/** -whitespace
 packages/repos/** -whitespace
 patches/*.patch -whitespace
 *.jpg binary
+# Preserve upstream mail patch context and signatures.
+domains/hardware/recipes/pipewire-hfp/*.patch -whitespace

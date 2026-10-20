@@ -1,4 +1,5 @@
 """Exercita a gestão de minimizadas num Hyprland simulado, sem janelas da sessão."""
+from repo_sources import source as repo_source
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,7 +53,7 @@ local M = dofile(arg[1])
 class Minimized(unittest.TestCase):
     def run_lua(self, body):
         result = subprocess.run(
-            [LUA, '-', str(ROOT / 'home/.config/hypr/conf/minimized.lua')],
+            [LUA, '-', str(repo_source('.config/hypr/conf/minimized.lua'))],
             input=SETUP + '\n' + body, text=True, capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -1,5 +1,12 @@
 # Validação
 
+## Revisão independente de 17 de outubro de 2026
+
+Resultados, medições antes/depois, commits, aplicação e pendências em
+[revisão do desktop](reviews/2026-10-17-desktop.md). As amostras agregadas e o
+benchmark reproduzível acompanham o relatório; capturas e inventários privados
+permanecem locais.
+
 ## Verificação local de 17/10/2026: workspaces vazios
 
 - 13 testes Lua exercitam a política dinâmica, incluindo fecho, movimento e
@@ -39,7 +46,7 @@
 
 ## Verificação local de 17/10/2026: cábula e barra
 
-- `check.py`, `ruff check home/.local/bin/atalhos` e os oito testes de
+- `check.py`, `ruff check domains/desktop/home/.local/bin/atalhos` e os oito testes de
   `test_atalhos.py` passaram. O verificador de atalhos identificou 134 binds,
   sem problemas. O plano limitado aos ficheiros desta alteração terminou sem drift.
 - Inspeção visual da cábula confirmou duas colunas e descrições completas,
@@ -115,8 +122,10 @@ Automático (`check.py` + `unittest`, também no CI):
   desatualizada e binários substituídos; plugins por compilar/carregar;
   componentes não instalados, sem programa, falhados ou a reiniciar; ambiente
   dos portais; GPU do Hyprland por `AQ_DRM_DEVICES` ou pelo card aberto; NVIDIA
-  acordada por um monitor de GPU vs. handle do Hyprland; dependências de
-  atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
+  acordada por um monitor de GPU vs. handle do Hyprland; expectativas de
+  hardware por modelo DMI (GPU ausente, suspensa ou sem driver; PCI/configuração
+  ilegíveis dão desconhecido); recolha `desktop-doctor gpu` sem processos/cache;
+  dependências de atalhos (incluindo `sh -c`, pipes e `wezterm start --`); drift de conteúdo,
   permissões e ausência; crashes antes/durante a sessão; JSON sem títulos de
   janelas e cache 0600; baseline e comparação com relógio simulado;
   transação de sistema interrompida/desfeita; estado da Proton (degradada,

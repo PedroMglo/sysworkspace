@@ -71,7 +71,8 @@ def build():
         paths.append({'name': name, **decision})
     enabled = {}
     for scope in ['user', 'system']:
-        enabled[scope] = observed[scope + '_units']['data']
+        # Transient scopes belong to private snapshots, not the shared baseline.
+        enabled[scope] = [row for row in observed[scope + '_units']['data'] if row['state'] != 'transient']
     coverage = {'schema': 1, 'captured': dt.date.today().isoformat(), 'platform': observed['platform'],
         'requested_packages': sorted(dispositions, key=lambda row: row['name']),
         'configurations': paths,

@@ -1,0 +1,193 @@
+{
+  "base": "03825e8d19d6a7db49dbbb88b3820e0af0236bb5",
+  "files": 165,
+  "symlinks": 10,
+  "original": "0e0f1d7774e7b04f45d76c552068dffcadb5a38ec46c33036b5683bb53140944",
+  "portable": "823d9f3aae0793a54453b8df53778cf3a141c9337e561abf6707e0587b3b6dfb",
+  "links": "9ff1ed3a2594c5eb122aab89a025f6d70cc0570efd26709a1380a0d66facdab6",
+  "system": "c09d130db9e202b96bf040c1a6be197ed5122ef049b3046d12f5805dfb2c9197",
+  "system_contract": [
+    {
+      "path": "/etc/greetd/config.toml",
+      "mode": "0o644",
+      "group": "session",
+      "sha256": "73cc10cfb5b390f3e2293e5ad54f7800ab8d50a4791cc9426d76d190c6484e06"
+    },
+    {
+      "path": "/etc/greetd/dms-hypr.lua",
+      "mode": "0o644",
+      "group": "session",
+      "sha256": "28503ac7d9f319ffae50388a5acdb53a630d2168fd8a7143880e4b01d84b6aa6"
+    },
+    {
+      "path": "/etc/pam.d/greetd",
+      "mode": "0o644",
+      "group": "session",
+      "sha256": "27d2a7e79172caa427267ef40ac54096c07eb7ad6e0306ba46d8bcb8e207943c"
+    },
+    {
+      "path": "/etc/systemd/system/greetd.service.d/10-dms-hypr.conf",
+      "mode": "0o644",
+      "group": "session",
+      "sha256": "fd4ad7c4c422816194210c9b9d9ef1d5f761c2b4987b9be3b53539135fb66ee7"
+    },
+    {
+      "path": "/usr/local/sbin/dms-greeter-ensure-config",
+      "mode": "0o755",
+      "group": "session",
+      "sha256": "33ba8fd9b63b4944a47269553eebd8fca554ff1947683962c60a463d3f1f2b97"
+    },
+    {
+      "path": "/usr/local/sbin/restore-gdm",
+      "mode": "0o755",
+      "group": "session",
+      "sha256": "93aa5672c588f007490232f52f31fea3ea63cabb42e7317329e2186abd072243"
+    },
+    {
+      "path": "/etc/modprobe.d/nvidia-s0ix.conf",
+      "mode": "0o644",
+      "group": "power",
+      "sha256": "5aea6df19ea560e832c391dcd010533abdb46a54c1d1e0c0f3a605258648f687"
+    },
+    {
+      "path": "/usr/local/sbin/proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "c6f5255d8723b88445a7b3841b98e4d2b5de3793694b47ed78029212b0d3c22c"
+    },
+    {
+      "path": "/etc/systemd/system/proton-tailscale-routing.service",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "5b2a9dc7dfc217c54410c932edd0a6639775e155504f41e90a09742139b2116d"
+    },
+    {
+      "path": "/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "bdcd923e29e3b7117597db4d88cb76b4aad4a5d4b0912695c0f83920701a16d8"
+    },
+    {
+      "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "fd833be655a040c0d8b399c5149d1f3a808db1b58e5786e55c8bcabb30fe10d3"
+    },
+    {
+      "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "dfbda30365ee9452299f76b672f4950932ff0497ed5a2773f2081497f239b96c"
+    },
+    {
+      "path": "/etc/firewalld/zones/tailscale.xml",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "ae9596f2c80135cfd0a5357da8c8ecbb3d555cf294bc12695644917d8520b7d0"
+    },
+    {
+      "path": "/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "6955c02d68b06b6f39bb27e167582184dbc1949d3eec2aa723aa9cd4dbc063dc"
+    },
+    {
+      "path": "/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "386a309db7e6fd87f1b57d3911d4eadef3c4897d3e62ffea0d0c14c60b4afccc"
+    },
+    {
+      "path": "/usr/local/sbin/netmap-dump",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "88aab72797dd2d28b8af6663b72cbdcedd9617c221eba6495942bb3d5cf65158"
+    },
+    {
+      "path": "/etc/systemd/system/netmap-dump.service",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "0161138914370691ad565d75cb3f2822bfc7c15adaf03aa8e4023332ab8ebfca"
+    },
+    {
+      "path": "/etc/polkit-1/rules.d/50-netmap-dump.rules",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "4b46ac250e92f455785a71370c27485041f5f3850752a3ead305cb08e9c1c85d"
+    },
+    {
+      "path": "/etc/systemd/system/ollama.service.d/override.conf",
+      "mode": "0o644",
+      "group": "ollama",
+      "sha256": "8146a4bf82b8cce2b5c4d1ed2d16303d8d105839c51c2ce0f694a0b8320a9915"
+    },
+    {
+      "path": "/etc/authselect/custom/vfoc-yubikey/password-auth",
+      "mode": "0o644",
+      "group": "yubikey",
+      "sha256": "1044205c067bc94c9dd7b394ed59678b8528711a51dc4a9c54af826be26158fc"
+    },
+    {
+      "path": "/etc/pam.d/sudo-yubikey",
+      "mode": "0o644",
+      "group": "yubikey",
+      "sha256": "47721d5933e61ede141e4f069a4f0c442b01915c3263084294ab3d7eee1e95d1"
+    },
+    {
+      "path": "/etc/pam.d/sudo-password",
+      "mode": "0o644",
+      "group": "yubikey",
+      "sha256": "4342cb7e03f7e61e5a94566aa95a91bdbfbd31cdd6ca641fdc5dac5fe0a61ed8"
+    },
+    {
+      "path": "/etc/sudoers.d/90-yubikey-auth",
+      "mode": "0o440",
+      "group": "yubikey",
+      "sha256": "159fa73c67f2083d075a03758d1fa79180662e354c0be5700a7b34943b99472b"
+    },
+    {
+      "path": "/etc/sysctl.d/99-swappiness.conf",
+      "mode": "0o644",
+      "group": "performance",
+      "sha256": "236af30e29d3248647fab5398a8b9da5297edba5b4dce93f24b9ca7b5d00190a"
+    },
+    {
+      "path": "/etc/sysctl.d/99-sys-config-performance.conf",
+      "mode": "0o644",
+      "group": "performance",
+      "sha256": "4291855c24831f7f92d6256b87d2612272fbb0fbe1eb1f99b4c2bea64d290175"
+    },
+    {
+      "path": "/etc/systemd/journald.conf.d/60-storage-limits.conf",
+      "mode": "0o644",
+      "group": "journald",
+      "sha256": "385fd4ef91edc1878595faad2fdf37b489a6607251f856dff662b41f0478ab80"
+    },
+    {
+      "path": "/etc/udev/rules.d/70-openlogi.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules",
+      "sha256": "5078cc9701a477edfc04ba88c6a13d6b07a3f317ded953d5b43a4b46942eb53b"
+    },
+    {
+      "path": "/etc/udev/rules.d/99-powercap.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules",
+      "sha256": "5da5a9c54303cf00bb4472fc7a9cfc2fdcc9bf0f63ed45d31c388b46f9c1e1d6"
+    },
+    {
+      "path": "/etc/udev/rules.d/99-ugreen-pcie-power.rules",
+      "mode": "0o644",
+      "group": "peripheral-rules",
+      "sha256": "56647963564a64c12e670d37f1e49c5e9143b04fd7d41e751b0632d193528b2b"
+    }
+  ],
+  "intentional_content_changes": {
+    ".local/bin/desktop-doctor": "Reviewed source adapter or documentation paths; no active deployment.",
+    ".codex/context/sysworkspace.md": "Reviewed source adapter or documentation paths; no active deployment."
+  },
+  "subsequent_additions": [
+    ".local/bin/sysworkspace",
+    ".config/sysworkspace/repository"
+  ]
+}

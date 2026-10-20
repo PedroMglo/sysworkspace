@@ -25,6 +25,19 @@ e repetir o comando Git. A instalação preserva hooks existentes através do
 mecanismo do pre-commit. O ambiente `.venv/`, caches, relatórios e snapshots de
 `local/` estão excluídos do Git.
 
+Se a assinatura SSH pedir `/usr/libexec/openssh/ssh-askpass` e esse executável
+não existir, pode usar-se o diálogo já instalado nesta estação para o comando:
+`SSH_ASKPASS=/usr/libexec/seahorse/ssh-askpass SSH_ASKPASS_REQUIRE=force git commit`.
+O desbloqueio e o toque FIDO ocorrem localmente; não alterar `commit.gpgsign`,
+desativar hooks ou colocar segredos no terminal/chat para contornar a falha.
+
+Se `~/.cache/pre-commit` apontar para um disco externo desligado, manter o
+symlink e executar o comando com `PRE_COMMIT_HOME="$PWD/.cache/pre-commit"`
+a partir deste clone no disco interno. Esta [opção suportada pelo pre-commit](https://pre-commit.com/#managing-ci-caches)
+muda apenas a cache local, já ignorada pelo Git; os mesmos hooks continuam a
+executar. Não permite assinar sem a YubiKey: nesse caso, conservar o índice e
+as alterações até a chave voltar a estar ligada.
+
 ## O que bloqueia cada fase
 
 | Fase | Verificações |
@@ -88,8 +101,12 @@ Os inventários não são uma promessa de ausência de vulnerabilidades no siste
 ## Atualizar validadores
 
 1. Rever releases oficiais, ajustar `requirements/security.in` e regenerar o
-   lock com hashes: `uv pip compile requirements/security.in --generate-hashes
-   --python-version 3.12 --output-file requirements/security.txt`.
+   lock com hashes, usando a cache local do clone quando a global está indisponível:
+   `UV_CACHE_DIR="$PWD/.cache/uv" uv --no-config pip compile requirements/security.in
+   --generate-hashes --python-version 3.12 --default-index https://pypi.org/simple
+   --output-file requirements/security.txt`. Uma atualização transitiva dirigida
+   pode usar `--upgrade-package NOME==VERSÃO`; rever os hashes e confirmar que
+   não foram alteradas outras versões sem intenção.
 2. Rever a origem e ambos os hashes em `requirements/native-tools.json` quando
    houver atualização de Gitleaks/actionlint. Não aceitar binários sem checksum.
 3. Reinstalar as ferramentas, correr os gates e rever o diff numa PR.
@@ -99,3 +116,19 @@ o lock gerado e os hashes; a CI rejeita resoluções incompletas. `CODEOWNERS`
 identifica o proprietário para revisão. Exigir checks/revisões no servidor
 depende das regras e funcionalidades disponíveis no repositório; esta PR não
 altera essas regras nem permite merge automático.
+
+## Domínios e integração opcional
+
+O gate inclui Ruff no pacote `scripts/workstation_core/` e na entrada
+`sysworkspace`; Bandit e Gitleaks continuam a selecionar o código/ficheiros
+versionados. A auditoria de dependências cobre também o lock opcional
+`automation/ansible/requirements.txt`, sem consultar ambientes dos projetos ou o
+Python privado do utilizador. Regenerar com `uv pip compile --generate-hashes
+--python-version 3.12 --output-file automation/ansible/requirements.txt
+automation/ansible/requirements.in` e repetir o audit. O playbook não é executado
+pelos hooks; syntax-check/check/idempotência são ensaiados num ambiente isolado.
+
+As regras RPM verificam todos os ficheiros .repo versionados, independentemente
+da pasta; mover origens para domains não desativa a validação de gpgcheck/HTTPS.
+Os coletores de ownership só publicam campos unidade/scope/pacote/summary e data;
+caminhos locais e propriedades privadas ficam fora do metadado versionado.

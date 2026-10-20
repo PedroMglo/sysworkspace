@@ -1,4 +1,5 @@
-"""Testes do gerador da cábula (home/.local/bin/atalhos) sobre a configuração do repositório."""
+"""Testes do gerador da cábula (domains/desktop/home/.local/bin/atalhos) sobre a configuração do repositório."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -13,8 +14,8 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "home/.local/bin/atalhos"
-CONFIG = ROOT / "home/.config/hypr"
+SCRIPT = repo_source('.local/bin/atalhos')
+CONFIG = ROOT / "domains/desktop/home/.config/hypr"
 
 
 def load():
@@ -40,7 +41,7 @@ class RepoConfig(unittest.TestCase):
                 dst = config / src.relative_to(CONFIG)
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(src.read_bytes())
-            portable = ROOT / "profiles/portable/home/.config/hypr"
+            portable = ROOT / "domains/hardware/profiles/portable/home/.config/hypr"
             for src in portable.rglob("*.lua"):
                 (config / src.relative_to(portable)).write_bytes(src.read_bytes())
             _, problems = self.m.parse(config)

@@ -1,0 +1,40 @@
+# Armazenamento e ficheiros
+
+HOME contém preferências Dolphin/Yazi, menus KIO, o helper `ficheiros` e a unidade
+udiskie. Os destinos mantêm-se em XDG; `manage.py` aplica as fontes declaradas em
+files.json. Temas KDE/Matugen partilhados pertencem ao desktop e são localizados
+pelo catálogo, sem segunda cópia de configuração.
+
+Consultar `paths --domain storage`, `inspect ficheiros` e `audit --json`.
+O audit observa blocos/montagens e fstab com campos selecionados, sem guardar
+sources de rede, passwords, credentials=, UUIDs, discos de VMs ou conteúdo de
+volumes. Montagens de runtime são DYNAMIC. Dados e backups pertencem aos seus
+procedimentos/projetos; o inventário não os torna reproduzíveis.
+
+Alterar preferências no Git, usar plan HOME e testar num HOME temporário.
+Não desmontar discos nem executar ferramentas de escrita para validar esta camada.
+Para novos requisitos de mount/ACL, definir um owner e recuperação antes de adotar.
+[Operações](../../docs/OPERATIONS.md) · [Recuperação](../../docs/RECOVERY.md).
+
+## Entradas fstab e saídas systemd
+
+`generated --json` e `dependencies generator-input:/etc/fstab --reverse --json`
+localizam as unidades cuja propriedade SourcePath reporta /etc/fstab. O catálogo
+marca a entrada MANUAL e as saídas confirmadas DYNAMIC. Não captura o conteúdo de
+fstab nem transforma as montagens observadas em requisitos. A origem RPM do
+systemd-fstab-generator identifica a ferramenta; não torna RPM dono de fstab.
+
+Antes de alterar uma montagem, rever consumidores, disponibilidade do dispositivo,
+permissões, SELinux e procedimento de arranque/recuperação. Preparar backup privado
+do ficheiro com atributos e uma forma de o restaurar fora de uma sessão que dependa
+da montagem. A sintaxe revista e um ensaio numa VM com discos descartáveis devem
+preceder a aplicação; esta consulta não executa mount, umount, fsck ou ferramentas
+de escrita. Caminhos, identidades e credenciais de storage não entram no Git sem
+uma política explícita de seleção.
+
+O rollback do gestor system cobre apenas os alvos que o seu manifesto declara;
+fstab continua fora dele. Repor manualmente um backup não reverte por si o estado
+das montagens ou do arranque. Essa reconciliação exige procedimento e autorização
+adequados ao recurso. A reprodução/recuperação integral de storage permanece
+pendente; [serviços](../services/README.md#unidades-geradas-e-configurações-de-origem)
+explica os limites dos metadados.

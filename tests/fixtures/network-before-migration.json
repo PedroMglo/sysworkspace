@@ -1,0 +1,88 @@
+{
+  "base": "5e67e8d",
+  "files": [
+    {
+      "path": "/usr/local/sbin/proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "c6f5255d8723b88445a7b3841b98e4d2b5de3793694b47ed78029212b0d3c22c"
+    },
+    {
+      "path": "/etc/systemd/system/proton-tailscale-routing.service",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "5b2a9dc7dfc217c54410c932edd0a6639775e155504f41e90a09742139b2116d"
+    },
+    {
+      "path": "/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "bdcd923e29e3b7117597db4d88cb76b4aad4a5d4b0912695c0f83920701a16d8"
+    },
+    {
+      "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "fd833be655a040c0d8b399c5149d1f3a808db1b58e5786e55c8bcabb30fe10d3"
+    },
+    {
+      "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "dfbda30365ee9452299f76b672f4950932ff0497ed5a2773f2081497f239b96c"
+    },
+    {
+      "path": "/etc/firewalld/zones/tailscale.xml",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "ae9596f2c80135cfd0a5357da8c8ecbb3d555cf294bc12695644917d8520b7d0"
+    },
+    {
+      "path": "/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "6955c02d68b06b6f39bb27e167582184dbc1949d3eec2aa723aa9cd4dbc063dc"
+    },
+    {
+      "path": "/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "386a309db7e6fd87f1b57d3911d4eadef3c4897d3e62ffea0d0c14c60b4afccc"
+    },
+    {
+      "path": "/usr/local/sbin/netmap-dump",
+      "mode": "0o755",
+      "group": "network",
+      "sha256": "88aab72797dd2d28b8af6663b72cbdcedd9617c221eba6495942bb3d5cf65158"
+    },
+    {
+      "path": "/etc/systemd/system/netmap-dump.service",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "0161138914370691ad565d75cb3f2822bfc7c15adaf03aa8e4023332ab8ebfca"
+    },
+    {
+      "path": "/etc/polkit-1/rules.d/50-netmap-dump.rules",
+      "mode": "0o644",
+      "group": "network",
+      "sha256": "4b46ac250e92f455785a71370c27485041f5f3850752a3ead305cb08e9c1c85d"
+    }
+  ],
+  "group": {
+    "default": true,
+    "description": "Proton+Tailscale, firewall, LLMNR off, Cockpit local, exportador netmap-dump",
+    "enable": [
+      "proton-tailscale-routing.service",
+      "cockpit.socket"
+    ],
+    "restart": [
+      {
+        "unit": "systemd-resolved.service",
+        "watch": [
+          "/etc/systemd/resolved.conf.d/"
+        ]
+      }
+    ],
+    "reload_firewall": true
+  }
+}

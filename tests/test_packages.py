@@ -12,6 +12,7 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 
 
 def load():
@@ -47,7 +48,7 @@ class PackagesTests(unittest.TestCase):
                 self.assertNotIn(pkg, seen, f"{pkg} em {seen.get(pkg)} e {name}")
                 seen[pkg] = name
             for repo in group.get("repos", []):
-                self.assertTrue((ROOT / "packages/optional-repos" / repo).is_file(), repo)
+                self.assertTrue((ROOT / "domains/packages/optional-repos" / repo).is_file(), repo)
         for e in self.m["installed"]:
             self.assertEqual(seen.get(e["name"]), e["group"], e["name"])
         for cmd, pkg in self.m["comandos"].items():
@@ -65,9 +66,8 @@ class PackagesTests(unittest.TestCase):
 
     def test_doctor_lists_every_repo_launcher_and_wrapper(self):
         dd = self.mod.load_doctor()
-        apps = ROOT / "home/.local/share/applications"
-        self.assertEqual(set(dd.LAUNCHERS), {f.name for f in apps.glob("*.desktop")})
-        bins = {f.name for f in (ROOT / "home/.local/bin").iterdir()}
+        self.assertEqual(set(dd.LAUNCHERS), {Path(p).name for p in self.mod.home_sources(ROOT, '.local/share/applications/')})
+        bins = {Path(p).name for p in self.mod.home_sources(ROOT, '.local/bin/')}
         self.assertLessEqual(set(dd.WRAPPERS), bins)
 
     def test_classify_problems(self):
@@ -124,6 +124,70 @@ class PackagesTests(unittest.TestCase):
         dnf, _, _ = self.dnf(["desktop-base"], locked=True)
         evra = {e["name"]: e["evra"] for e in self.m["installed"]}
         self.assertIn("hyprland-" + evra["hyprland"], dnf)
+
+    def test_manual_package_cannot_be_replaced_by_upstream_asset_or_dnf(self):
+        base, _, _ = self.dnf(['desktop-base'])
+        self.assertIn('--exclude=coucou', base)
+        assets = [{'path': 'coucou-0.5.0-1.x86_64.rpm', 'kind': 'remote-rpm',
+                   'group': 'apps-extra', 'sha256': '0' * 64}]
+        for locked in (False, True):
+            with patch.object(self.mod.json, 'loads', return_value=assets):
+                dnf, _, fetches = self.dnf(['apps-extra'], locked=locked)
+            self.assertIn('--exclude=coucou', dnf)
+            self.assertFalse(any(s.startswith('coucou') or s.endswith('.rpm') for s in dnf))
+            self.assertEqual(fetches, [])
+
+    def test_manual_prerequisite_fails_before_any_install_or_download(self):
+        versions = {e['name']: e['evra'] for e in self.m['installed']}
+        for have, locked in [({}, False), ({'coucou': '0:0.5.0-1.x86_64'}, True)]:
+            with self.subTest(have=have, locked=locked), \
+                    patch.object(self.mod.platform, 'freedesktop_os_release', return_value={'ID': 'fedora', 'VERSION_ID': str(self.m['fedora'])}), \
+                    patch.object(self.mod.platform, 'machine', return_value=self.m['architecture']), \
+                    patch.object(self.mod, 'installed_versions', return_value=have), \
+                    patch.object(self.mod, 'fetch') as fetch, \
+                    patch.object(self.mod.subprocess, 'run') as run, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(SystemExit, 'MANUAL coucou'):
+                    self.mod.cmd_plan(self.m, Args(grupo=['apps-extra'], locked=locked), apply=True)
+                fetch.assert_not_called()
+                run.assert_not_called()
+        self.assertIn('coucou', versions)
+
+    def test_satisfied_manual_prerequisite_is_preserved_in_locked_apply(self):
+        have = {e['name']: e['evra'] for e in self.m['installed']}
+        with patch.object(self.mod.platform, 'freedesktop_os_release', return_value={'ID': 'fedora', 'VERSION_ID': str(self.m['fedora'])}), \
+                patch.object(self.mod.platform, 'machine', return_value=self.m['architecture']), \
+                patch.object(self.mod, 'installed_versions', return_value=have), \
+                patch.object(self.mod, 'fetch') as fetch, \
+                patch.object(self.mod.subprocess, 'run') as run, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.cmd_plan(self.m, Args(grupo=['apps-extra'], locked=True), apply=True), 0)
+        fetch.assert_not_called()
+        dnf = run.call_args.args[0]
+        self.assertIn('--exclude=coucou', dnf)
+        self.assertFalse(any(s.startswith('coucou') for s in dnf))
+
+    def test_manual_ownership_rejects_unknown_or_duplicated_packages(self):
+        for names in (['unknown'], ['coucou', 'coucou'], 'coucou', [None]):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                self.mod.manual_packages({**self.m, 'manual_packages': names}, ['apps-extra'])
+
+    def test_plan_rejects_symlinked_repository_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directories = {key: root / 'domains/packages' / value for key, value in
+                [('repositories', 'repos'), ('optional_repositories', 'optional-repos'), ('keys', 'keys')]}
+            for path in directories.values():
+                path.mkdir(parents=True)
+            private = root / 'private'
+            private.write_text('not a source')
+            (directories['repositories'] / 'example.repo').symlink_to(private)
+            (root / 'manifests').mkdir()
+            (root / 'manifests/assets.json').write_text('[]')
+            manifest = {'grupos': {'base': {'pacotes': []}}, 'installed': []}
+            with patch.object(self.mod, 'ROOT', root), patch.object(self.mod, 'package_directories', return_value=directories):
+                with self.assertRaisesRegex(ValueError, 'regular file'):
+                    self.mod.plan(manifest, ['base'], False)
 
     def test_remote_assets_reject_unsafe_urls_before_fetch(self):
         with tempfile.TemporaryDirectory() as temp:

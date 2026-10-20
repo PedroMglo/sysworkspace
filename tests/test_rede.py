@@ -1,5 +1,6 @@
 """Testes do comando `rede` com um sistema simulado (nenhum comando real é executado,
 exceto no teste do netmap-dump, que só lê estado)."""
+from repo_sources import source as repo_source
 import copy
 import datetime
 import importlib.machinery
@@ -16,9 +17,9 @@ import unittest
 sys.dont_write_bytecode = True  # o rede não tem .py: não deixar __pycache__ em home/.local/bin
 
 ROOT = Path(__file__).resolve().parents[1]
-REDE = ROOT / "home/.local/bin/rede"
-NETMAP_DUMP = ROOT / "system/root/usr/local/sbin/netmap-dump"
-ROUTING = ROOT / "system/root/usr/local/sbin/proton-tailscale-routing"
+REDE = repo_source('.local/bin/rede')
+NETMAP_DUMP = ROOT / "domains/networking/files/usr/local/sbin/netmap-dump"
+ROUTING = ROOT / "domains/networking/files/usr/local/sbin/proton-tailscale-routing"
 
 
 def load_rede():

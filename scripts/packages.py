@@ -37,6 +37,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 import manage
+from workstation_core.sources import home_sources, package_directories, regular_source, source_for
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -93,23 +94,42 @@ def installed_versions(names):
     return out
 
 
+def manual_packages(m, groups):
+    """Selected prerequisites owned by a reviewed manual recipe, never by DNF plan."""
+    declared = m.get('manual_packages', [])
+    if (not isinstance(declared, list) or any(not isinstance(n, str) for n in declared)
+            or len(declared) != len(set(declared)) or not set(declared) <= owners(m).keys()):
+        raise ValueError('manual_packages must contain unique declared package names')
+    selected = {p for group in groups for p in m['grupos'][group]['pacotes']}
+    return sorted(selected.intersection(declared))
+
+
 # ── plan / apply ──
 
 def plan(m, groups, locked):
+    directories = package_directories(ROOT, m)
+    # Installation ownership applies even when another group is selected; DNF
+    # must not change a manual package as an indirect dependency either.
+    manual = set(manual_packages(m, list(m['grupos'])))
     names = [p for g in groups for p in m['grupos'][g]['pacotes']]
     assets = json.loads((ROOT / 'manifests/assets.json').read_text())
     from_assets = {rpm_name(a['path']) for a in assets if a['kind'] == 'remote-rpm'}
     versions = {v['name']: v['evra'] for v in m['installed'] if v['evra'].endswith(('.x86_64', '.noarch'))}
-    specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets]
-    repos = sorted((ROOT / 'packages/repos').glob('*.repo'))
-    repos += [ROOT / 'packages/optional-repos' / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets | manual]
+    repos = sorted(directories['repositories'].glob('*.repo'))
+    repos += [directories['optional_repositories'] / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    keys = sorted(directories['keys'].glob('*'))
+    for source in repos + keys:
+        regular_source(ROOT, str(source.relative_to(ROOT)))
     commands = [['sudo', 'install', '-m', '0644', str(f), '/etc/pki/rpm-gpg/' + f.name]
-                for f in sorted((ROOT / 'packages/keys').glob('*'))]
+                for f in keys]
     commands += [['sudo', 'install', '-m', '0644', str(f), '/etc/yum.repos.d/' + f.name] for f in repos]
     local_rpms, fetches = [], []
     for asset in assets:
         # A manifest cannot escape the repository/cache through absolute paths or '..'.
         manage.safe_path(ROOT, asset['path'])
+        if asset['kind'] in ('rpm', 'remote-rpm') and rpm_name(asset['path']) in manual:
+            continue
         if asset['kind'] == 'public-key':
             if hashlib.sha256((ROOT / asset['path']).read_bytes()).hexdigest() != asset['sha256']:
                 raise SystemExit('Public key checksum mismatch: ' + asset['path'])
@@ -123,6 +143,7 @@ def plan(m, groups, locked):
             fetches.append((asset, f))
             local_rpms.append(str(f))
     options = sorted({o for g in groups for o in m['grupos'][g].get('dnf', [])})
+    options += ['--exclude=' + name for name in sorted(manual)]
     commands.append(['sudo', 'dnf', 'install', *options, *sorted(set(specs)), *local_rpms])
     return commands, fetches
 
@@ -153,6 +174,19 @@ def cmd_plan(m, a, apply):
     groups = select(m, a.grupo, a.todos)
     commands, fetches = plan(m, groups, a.locked)
     print('# grupos:', ', '.join(groups))
+    manual = manual_packages(m, groups)
+    versions = {v['name']: v['evra'] for v in m['installed']}
+    for name in manual:
+        print(f'# MANUAL {name}: preservado; origem/receita em `sysworkspace inspect {name}`; '
+              + ('exigir ' + versions.get(name, 'versão não capturada') if a.locked else 'pré-requisito instalado'))
+    if apply and manual:
+        # Check before downloads, repository writes or DNF; never substitute a
+        # generic upstream release for a manually built/reviewed package.
+        have = installed_versions(manual)
+        for name in manual:
+            if name not in have or a.locked and (name not in versions or have[name] != versions[name]):
+                raise SystemExit(f'MANUAL {name}: restaurar/validar a receita antes de aplicar o grupo; '
+                                 'nenhum comando de instalação executado')
     for asset, f in fetches:
         print('FETCH + SHA256', asset['upstream'], asset['sha256'])
         if apply:
@@ -189,23 +223,22 @@ def cmd_grupos(m):
 # ── verificar ──
 
 def load_doctor():
-    loader = SourceFileLoader('desktop_doctor', str(ROOT / 'home/.local/bin/desktop-doctor'))
+    loader = SourceFileLoader('desktop_doctor', str(source_for(ROOT, '.local/bin/desktop-doctor')))
     mod = module_from_spec(spec_from_loader('desktop_doctor', loader))
     loader.exec_module(mod)
-    mod.HOME = ROOT / 'home'
     return mod
 
 
 def commands_used():
     """Programas que o repositório chama → onde (mesma extração que o desktop-doctor)."""
     dd = load_doctor()
-    refs = {a['program']: set(a['used_by']) for a in dd.collect_actions()}
-    units = ROOT / 'home/.config/systemd/user'
-    for f in sorted(units.rglob('*')):
+    refs = {a['program']: set(a['used_by']) for a in dd.collect_actions(home_sources(ROOT))}
+    prefix = '.config/systemd/user/'
+    for target, f in sorted(home_sources(ROOT, prefix).items()):
         if f.suffix in ('.service', '.conf', '.timer', '.path') and f.is_file():
             for cmd in EXEC_LINE.findall(f.read_text()):
                 for prog in dd.split_commands(cmd):
-                    refs.setdefault(prog, set()).add(f'systemd/{f.relative_to(units)}')
+                    refs.setdefault(prog, set()).add('systemd/' + target.removeprefix(prefix))
     return refs
 
 
