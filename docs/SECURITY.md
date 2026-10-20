@@ -99,3 +99,14 @@ o lock gerado e os hashes; a CI rejeita resoluções incompletas. `CODEOWNERS`
 identifica o proprietário para revisão. Exigir checks/revisões no servidor
 depende das regras e funcionalidades disponíveis no repositório; esta PR não
 altera essas regras nem permite merge automático.
+
+## Domínios e integração opcional
+
+O gate inclui Ruff no pacote `scripts/workstation_core/` e na entrada
+`sysworkspace`; Bandit e Gitleaks continuam a selecionar o código/ficheiros
+versionados. A auditoria de dependências cobre também o lock opcional
+`automation/ansible/requirements.txt`, sem consultar ambientes dos projetos ou o
+Python privado do utilizador. Regenerar com `uv pip compile --generate-hashes
+--python-version 3.12 --output-file automation/ansible/requirements.txt
+automation/ansible/requirements.in` e repetir o audit. O playbook não é executado
+pelos hooks; syntax-check/check/idempotência são ensaiados num ambiente isolado.

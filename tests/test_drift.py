@@ -82,3 +82,8 @@ class DriftTests(unittest.TestCase):
             self.collect(component='nonexistent')
         with self.assertRaises(ValueError):
             self.collect(system_groups=['nonexistent'])
+
+    def test_unimplemented_tool_check_is_unknown_instead_of_clean(self):
+        data = self.collect(component='tool:uv:bandit')
+        self.assertEqual(data['summary']['unknown'], 1)
+        self.assertEqual(data['resources'][0]['status'], 'unknown')

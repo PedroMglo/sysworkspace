@@ -35,6 +35,16 @@ class HostAuditTests(unittest.TestCase):
             path.symlink_to('/etc', target_is_directory=True)
             self.assertEqual(audit.names(path), {'classification': 'EXTERNAL', 'entries': None})
 
+    def test_unreadable_integration_directory_does_not_hide_other_directories(self):
+        def names(path):
+            if path.name == 'private':
+                raise PermissionError()
+            return {'entries': ['unit.container']}
+        with patch.object(audit, 'names', side_effect=names):
+            result = audit.directories([Path('/example/private'), Path('/example/readable')])
+        self.assertFalse(result['/example/private']['available'])
+        self.assertEqual(result['/example/readable']['entries'], ['unit.container'])
+
     def test_ports_show_exposure_without_process_arguments(self):
         raw = 'tcp LISTEN 0 4096 127.0.0.1:9090 0.0.0.0:*\nudp UNCONN 0 0 [::]:5353 [::]:*\n'
         with patch.object(audit, 'command', return_value=raw):

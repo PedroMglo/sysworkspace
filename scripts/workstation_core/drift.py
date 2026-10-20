@@ -89,6 +89,15 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                     ok = enabled if action == 'enable' else current not in ('enabled', 'enabled-runtime')
                     add('service:system:' + unit, 'unknown' if current is None else 'ok' if ok else 'drift',
                         action, current, 'Enablement only; running state is dynamic.')
+    if selected is not None:
+        evaluated = {r['resource'] for r in rows}
+        for resource in data['resources']:
+            if resource['id'] not in selected or resource['id'] in evaluated:
+                continue
+            if resource['kind'] == 'tool' and resource['declarative']:
+                add(resource['id'], 'unknown', reason='Tool drift verification not implemented')
+            elif resource['kind'] in ('system', 'service'):
+                add(resource['id'], 'excluded', reason='Group not selected or enablement not declared')
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 scope=dict(profile=profile, package_groups=wanted_groups, system_groups=chosen, component=component),
                 summary={state: sum(r['status'] == state for r in rows) for state in ('ok', 'drift', 'unknown', 'excluded')},

@@ -96,11 +96,41 @@ def build(root=ROOT):
             for unit in spec.get(action, []):
                 identifier = 'service:system:' + unit
                 if identifier not in resources:
-                    add(identifier, 'service', unit, 'services', 'system',
+                    add(identifier, 'service', unit, resources['system-group:' + group]['domain'], 'system',
                         origin='manifests/system.json', desired=action, group=group, scope='system')
                 elif resources[identifier]['desired'] != action:
                     raise ValueError('Conflicting service ownership: ' + unit)
                 relate('system-group:' + group, identifier, action, 'manifests/system.json')
+    # Unit paths confirm configuration membership, not activation or runtime dependencies.
+    for resource in list(resources.values()):
+        target = resource.get('target', '')
+        for prefix, scope in (('.config/systemd/user/', 'user'), ('/etc/systemd/system/', 'system')):
+            if not target.startswith(prefix):
+                continue
+            unit = target[len(prefix):].split('/')[0].removesuffix('.d')
+            if not unit.endswith(('.service', '.socket', '.timer', '.path', '.target')):
+                continue
+            identifier = 'service:' + scope + ':' + unit
+            if identifier not in resources:
+                add(identifier, 'service', unit, resource['domain'], 'none', 'OBSERVED',
+                    scope=scope, origin=resource['origin'],
+                    purpose='Managed unit configuration; enablement not declared')
+            relate(identifier, resource['id'], 'configured-by', resource['origin'])
+    observed_units = root / 'manifests/observed/services.json'
+    if observed_units.exists():
+        for scope, units in read(root, 'observed/services').items():
+            if scope not in ('user', 'system'):
+                continue
+            for unit in units:
+                if unit['state'] == 'transient':
+                    continue
+                identifier = 'service:' + scope + ':' + unit['unit']
+                if identifier not in resources:
+                    add(identifier, 'service', unit['unit'], 'services', 'none', 'OBSERVED',
+                        scope=scope, origin='manifests/observed/services.json',
+                        purpose='Published unit observation; owner/purpose pending review')
+                resources[identifier]['published_observation'] = dict(unit,
+                    origin='manifests/observed/services.json', captured='unknown; inspect Git history')
     for app in read(root, 'applications')['applications']:
         add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
             'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
@@ -178,7 +208,8 @@ def members(data, identifier):
             continue
         result.add(current)
         pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
-                       r['relation'] in ('includes', 'contains', 'uses-package', 'configures', 'enable', 'disable'))
+                       r['relation'] in ('includes', 'contains', 'uses-package', 'configures',
+                                         'configured-by', 'enable', 'disable'))
     return result
 
 

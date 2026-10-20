@@ -14,6 +14,10 @@
 | Como simular? | `./sysworkspace plan --layer system --system-group network` |
 | Como recuperar? | `./sysworkspace rollback --layer system` mostra o comando; ver RECOVERY |
 
+`inspect service:user:dms.service` localiza os drop-ins geridos sem inferir
+ativação. `inspect command:ip` mostra o provider RPM declarado; confirmar o owner
+real com `rpm -qf` quando necessário.
+
 `list packages` inclui pacotes declarados e observações datadas; `list network`
 filtra o domínio. IDs exatos (`home:.zshrc`, `system:/etc/...`, `package:tailscale`)
 eliminam ambiguidades. `inspect` mostra os membros declarados; `dependencies`
@@ -53,6 +57,8 @@ transferir propriedade por relações de dependência.
 Atualizações de versão e execução de processos não são drift persistente.
 Não se compara nftables/rotas transitórias com snapshots. ROOT?, erros e unidades
 condicionantes desconhecidas dão `unknown`. HOME externo é `excluded`.
+Um tipo gerido sem verificador implementado (por exemplo tooling) devolve
+unknown quando consultado explicitamente; não aparece como limpo.
 O êxito da leitura de um grupo não prova a leitura de todos os outros.
 `--check`: código 0 sem diferenças conhecidas, 1 com drift, 2 com verificações
 incompletas (tem precedência). Sem `--check`, o relatório não falha por diferenças.

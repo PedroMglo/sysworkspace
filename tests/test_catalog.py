@@ -24,6 +24,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(entry['manager'], 'system')
         self.assertEqual(entry['source'], 'domains/networking/files/usr/local/sbin/proton-tailscale-routing')
         self.assertEqual(entry['observed'], 'unknown')
+        service = catalog.resolve(data, 'service:system:proton-tailscale-routing.service')
+        self.assertEqual(service['domain'], 'networking')
         self.assertTrue(any(r['classification'] == 'OBSERVED' for r in data['resources']))
         self.assertFalse(any(r['id'].startswith('tool:python') for r in data['resources']))
 
@@ -56,6 +58,18 @@ class CatalogTests(unittest.TestCase):
         own = catalog.members(data, 'component:tailscale')
         self.assertIn('package:tailscale', own)
         self.assertNotIn('home:.config/Proton/VPN/settings.json', own)
+
+    def test_observed_services_and_managed_dropins_do_not_declare_enablement(self):
+        data = catalog.build()
+        result = catalog.inspect(data, 'service:user:dms.service')
+        service = result['resource']
+        self.assertEqual(service['classification'], 'OBSERVED')
+        self.assertFalse(service['declarative'])
+        self.assertNotIn('desired', service)
+        self.assertIn('home:.config/systemd/user/dms.service.d/10-hyprland.conf',
+                      {r['id'] for r in result['resources']})
+        self.assertEqual(service['observed'], 'unknown')
+        self.assertIn('published_observation', service)
 
     def test_list_and_inspect_json_are_offline(self):
         for command in (['inspect', 'tailscale', '--json'], ['list', 'packages', '--json'], ['docs', '--json']):
