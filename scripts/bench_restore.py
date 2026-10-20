@@ -87,8 +87,13 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(prefix='sysworkspace-baseline-') as temp:
         baseline = Path(temp)
         if args.baseline_ref:
-            archive = subprocess.run(['git', 'archive', args.baseline_ref,
-                'scripts', 'manifests', 'home', 'profiles'], cwd=ROOT, capture_output=True, check=True)
+            tree = subprocess.run(['git', 'ls-tree', '--name-only', '-z', args.baseline_ref],
+                cwd=ROOT, capture_output=True, text=True, check=True)
+            sources = sorted(set(tree.stdout.split('\0')) & {'scripts', 'manifests', 'home', 'profiles', 'domains'})
+            if not {'scripts', 'manifests'} <= set(sources):
+                raise ValueError('Baseline lacks management scripts/manifests')
+            archive = subprocess.run(['git', 'archive', args.baseline_ref, *sources],
+                cwd=ROOT, capture_output=True, check=True)
             with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as files:
                 files.extractall(baseline, filter='data')
         for scenario, budget in BUDGETS.items():
