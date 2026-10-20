@@ -9,7 +9,7 @@ recover           desfaz uma transação interrompida (energia, kill, terminal)
 rollback [DIR]    desfaz a última transação concluída (ou DIR); ficheiros
                   alterados depois dela ficam, salvo --force
 history           transações em /var/backups/fedora-hyprland (sem sudo)
-capture           copia o sistema para system/root (rever git diff a seguir)
+capture           copia o sistema para a origem declarada (rever git diff a seguir)
 
 O trabalho root corre num único sudo (scripts/system_root.py, só stdlib).
 Grupos com "default": false (yubikey) só correm com --group.
@@ -27,6 +27,8 @@ import subprocess
 import sys
 import tempfile
 
+from workstation_core.sources import system_source
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / 'manifests/system.json').read_text())
 USER = os.environ.get('SUDO_USER') or getpass.getuser()
@@ -36,7 +38,10 @@ STATE = Path('/var/lib/fedora-hyprland')
 
 
 def repo_file(path):
-    return ROOT / 'system/root' / path.lstrip('/')
+    entry = next((f for f in MANIFEST['files'] if f['path'] == path), None)
+    if entry is None:
+        raise ValueError('Undeclared system target: ' + path)
+    return system_source(ROOT, entry)
 
 
 def wanted(path):

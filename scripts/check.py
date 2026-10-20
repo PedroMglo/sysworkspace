@@ -10,13 +10,14 @@ import tomllib
 
 import manage
 import packages
+from workstation_core.sources import system_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
     count = 0
-    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system']:
+    for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system', 'domains', 'automation']:
         for path in (ROOT / folder).rglob('*'):
             if not path.is_file() or '__pycache__' in path.parts:
                 continue
@@ -37,7 +38,7 @@ def main():
     system = json.loads((ROOT / 'manifests/system.json').read_text())
     for entry in system['files']:
         assert entry['group'] in system['groups'], entry['path']
-        assert (ROOT / 'system/root' / entry['path'].lstrip('/')).is_file(), entry['path']
+        system_source(ROOT, entry)
     for spec in system['groups'].values():
         for te in spec.get('selinux', []):
             assert (ROOT / te).is_file(), te

@@ -123,57 +123,68 @@
     {
       "path": "/usr/local/sbin/proton-tailscale-routing",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/usr/local/sbin/proton-tailscale-routing"
     },
     {
       "path": "/etc/systemd/system/proton-tailscale-routing.service",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/proton-tailscale-routing.service"
     },
     {
       "path": "/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing"
     },
     {
       "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/dnf/repos.override.d/99-config_manager.repo"
     },
     {
       "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/firewalld/zones/FedoraWorkstation.xml"
     },
     {
       "path": "/etc/firewalld/zones/tailscale.xml",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/firewalld/zones/tailscale.xml"
     },
     {
       "path": "/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/resolved.conf.d/10-no-llmnr.conf"
     },
     {
       "path": "/etc/systemd/system/cockpit.socket.d/10-localhost.conf",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/cockpit.socket.d/10-localhost.conf"
     },
     {
       "path": "/usr/local/sbin/netmap-dump",
       "mode": "0o755",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/usr/local/sbin/netmap-dump"
     },
     {
       "path": "/etc/systemd/system/netmap-dump.service",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/systemd/system/netmap-dump.service"
     },
     {
       "path": "/etc/polkit-1/rules.d/50-netmap-dump.rules",
       "mode": "0o644",
-      "group": "network"
+      "group": "network",
+      "source": "domains/networking/files/etc/polkit-1/rules.d/50-netmap-dump.rules"
     },
     {
       "path": "/etc/systemd/system/ollama.service.d/override.conf",

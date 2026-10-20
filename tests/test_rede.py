@@ -17,8 +17,8 @@ sys.dont_write_bytecode = True  # o rede não tem .py: não deixar __pycache__ e
 
 ROOT = Path(__file__).resolve().parents[1]
 REDE = ROOT / "home/.local/bin/rede"
-NETMAP_DUMP = ROOT / "system/root/usr/local/sbin/netmap-dump"
-ROUTING = ROOT / "system/root/usr/local/sbin/proton-tailscale-routing"
+NETMAP_DUMP = ROOT / "domains/networking/files/usr/local/sbin/netmap-dump"
+ROUTING = ROOT / "domains/networking/files/usr/local/sbin/proton-tailscale-routing"
 
 
 def load_rede():

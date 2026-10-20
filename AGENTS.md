@@ -27,7 +27,7 @@ do Codex e as credenciais permanecem locais.
 - Pacotes/grupos/comandos: `manifests/packages.json`; origens em `packages/`.
 - Preferências HOME: fontes em `home/` e entradas em `manifests/files.json`.
 - Hardware: overrides em `profiles/portable/home/` para outro computador.
-- Sistema: `system/root/`, `manifests/system.json` e os gestores existentes.
+- Sistema: origens `source` em `domains/networking/files/` ou fallback `system/root/`, `manifests/system.json` e os gestores existentes.
 - Aplicações: relacionar pacotes, caminhos e passos locais em
   `manifests/applications.json`.
 - Inventário e coordenação: `scripts/workstation.py`. Snapshots observados em
