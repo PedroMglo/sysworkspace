@@ -126,6 +126,10 @@ O fallback antigo é compatibilidade de leitura, não uma segunda árvore de fon
 `coverage` reporta separadamente fontes em domínios, variantes, leituras disponíveis,
 origens pendentes e relações não resolvidas. Não chama inventário completo à simples
 migração de pastas. `--live` só observa e pode ter verificações indisponíveis.
+`coverage --pending --json` lista IDs, disposições e evidência das pendências.
+Diretórios observados, como `observed-config:Code`, ligam apenas as preferências
+declaradas; o resto continua fora da gestão. O [contrato integral](DELIVERY.md)
+define a aceitação para toda a plataforma, que excede o âmbito desse indicador.
 
 `owners` consulta propriedades selecionadas do systemd e a base RPM; não lê conteúdo
 de unidades nem ambientes. Unidades inválidas/geradas são isoladas para não ocultar
@@ -135,6 +139,35 @@ sem caminhos HOME/projetos. A origem RPM não define intenção de ativação.
 `--write` atualiza só esses metadados sanitizados; rever o diff antes do commit.
 Uma falha na listagem de qualquer scope conserva a baseline publicada. Consultas
 individuais indisponíveis ficam desconhecidas no relatório local.
+
+Templates sem instância também são procurados nos caminhos enumerados por
+`systemd-analyze unit-paths`, pela ordem indicada, sem ler conteúdos. Um ficheiro
+local existente impede atribuir indevidamente a origem ao vendor. A origem abaixo
+de uma máscara é apenas evidência de instalação, nunca configuração efetiva. RPMs
+de várias arquiteturas/versões com o mesmo owner são deduplicados.
+Ver [caminhos de unidades upstream](https://www.freedesktop.org/software/systemd/man/261/systemd.unit.html).
+
+## Diagnósticos privilegiados selecionados
+
+```sh
+sysworkspace audit-privileged --output local/security-policy.json
+# Só quando for necessária autenticação local, com o diálogo nativo:
+SUDO_ASKPASS=/usr/libexec/seahorse/ssh-askpass sysworkspace audit-privileged --authenticate --write --output local/security-policy.json
+sysworkspace inspect ssh
+sysworkspace inspect selinux
+```
+
+Sem `--authenticate`, usa apenas sudo -n, sem diálogos. Com essa opção, uma única
+chamada sudo executa cinco comandos fixos de leitura: nft list tables, sshd -T,
+nomes de ficheiros Polkit a um nível, visudo -c e semodule -lfull. O batch usa
+Python isolado/biblioteca padrão; não importa módulos do checkout como root nem
+aceita comandos do utilizador. Nenhuma política/unidade/configuração é alterada.
+Erros brutos não são publicados e o relatório local usa modo 0600.
+
+`--write` publica só campos selecionados em manifests/observed/security.json;
+módulos da distribuição são resumidos por contagem/prioridade. Uma sonda falhada
+conserva a baseline publicada. Nomes de tabelas/módulos e sintaxe válida não provam
+todas as regras efetivas ou fluxos de autenticação. Não há reconciliação automática.
 
 Relações After/Before/Wants/Requires/PartOf e Install são extraídas de fontes revistas
 com evidência literal. Têm scope declared-source e effective=false: drop-ins,

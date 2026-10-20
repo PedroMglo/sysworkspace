@@ -93,11 +93,12 @@ def collect_paths(home):
     return result
 
 
-def collect_managed(home, profile):
+def collect_managed(home, profile, targets=None):
+    records = manage.items(home, profile, targets) if targets else manage.items(home, profile)
     return [{'target': relative, 'current': current, 'desired': desired,
              'status': 'external' if current['type'] == 'external' else
                        'ok' if current == desired else 'missing' if current['type'] == 'absent' else 'changed'}
-            for relative, _, current, desired, _ in manage.items(home, profile)]
+            for relative, _, current, desired, _ in records]
 
 
 def section(function, *args):

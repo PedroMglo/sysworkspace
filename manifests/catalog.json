@@ -93,7 +93,8 @@
       "purpose": "Zonas persistentes revistas; regras dinâmicas da VPN/runtime pertencem aos respetivos serviços.",
       "resources": [
         "system:/etc/firewalld/zones/FedoraWorkstation.xml",
-        "system:/etc/firewalld/zones/tailscale.xml"
+        "system:/etc/firewalld/zones/tailscale.xml",
+        "observation:security:nft_tables"
       ],
       "notes": [
         "A leitura sem privilégios pode ser indisponível; não inferir firewall desativada."
@@ -167,7 +168,9 @@
       "purpose": "Preferências declaradas opcionais, inscrições e segredos exclusivamente locais.",
       "resources": [
         "system-group:yubikey",
-        "app:keepassxc"
+        "app:keepassxc",
+        "observation:security:polkit_files",
+        "observation:security:sudo_policy_validation"
       ],
       "notes": [
         "Não altera fatores de autenticação. Rever procedimento manual antes de selecionar o grupo."
@@ -200,6 +203,34 @@
       ],
       "notes": [
         "O apontador é renderizado a partir do checkout; captura desativada."
+      ]
+    },
+    {
+      "id": "ssh",
+      "name": "SSH do anfitrião",
+      "domain": "security",
+      "manager": "external",
+      "classification": "OBSERVED",
+      "purpose": "Política SSH selecionada e observada; autenticações e chaves permanecem locais.",
+      "resources": [
+        "observation:security:ssh_policy"
+      ],
+      "notes": [
+        "Observação datada; não prova todas as políticas efetivas."
+      ]
+    },
+    {
+      "id": "selinux",
+      "name": "SELinux do anfitrião",
+      "domain": "security",
+      "manager": "external",
+      "classification": "OBSERVED",
+      "purpose": "Metadados observados de módulos; não declara nem altera política de segurança.",
+      "resources": [
+        "observation:security:selinux_modules"
+      ],
+      "notes": [
+        "Observação datada; não prova todas as políticas efetivas."
       ]
     }
   ],

@@ -16,6 +16,7 @@ Começar por [utilização](GETTING-STARTED.md), [arquitetura](ARCHITECTURE.md) 
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
 | Recuperar | [Recuperação](RECOVERY.md), [restauro completo](RESTORE.md) |
 | Cobertura, auditoria e fases seguintes | [Baseline](AUDIT-2026-10-20.md), [cobertura](COVERAGE.md) |
+| Aceitação da entrega integral | [Contrato e pendências](DELIVERY.md) |
 | Escolha de ferramentas | [Avaliação](TOOLS.md) |
 | Manter fontes e preferências | [Gestão existente](WORKSTATION.md), [manutenção](MAINTENANCE.md) |
 

@@ -5,9 +5,9 @@ import shlex
 import subprocess
 import sys
 
-from . import audit, catalog, coverage, drift, ownership
+from . import audit, catalog, coverage, drift, ownership, privileged_audit
 
-COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners')
+COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners')
 
 
 def add_parsers(subs):
@@ -26,6 +26,12 @@ def add_parsers(subs):
             parser.add_argument('--profile', choices=('original', 'portable'), default='original')
         if command == 'coverage':
             parser.add_argument('--live', action='store_true')
+            parser.add_argument('--privileged', action='store_true', help='Also try fixed read-only sudo -n diagnostics')
+            parser.add_argument('--pending', action='store_true', help='List exact resources requiring review')
+        if command == 'audit-privileged':
+            parser.add_argument('--output', type=Path)
+            parser.add_argument('--authenticate', action='store_true', help='One local askpass authentication for fixed diagnostics')
+            parser.add_argument('--write', action='store_true', help='Publish selected policy metadata; never adopts policy')
         if command == 'owners':
             parser.add_argument('--output', type=Path)
             parser.add_argument('--write', action='store_true', help='Write sanitized provenance observations; never adopts enablement')
@@ -86,7 +92,15 @@ def handle(args, adapter):
         if args.output:
             adapter.write_json(args.output, data)
     elif name == 'coverage':
-        data = coverage.report(adapter.ROOT, args.live)
+        data = coverage.report(adapter.ROOT, args.live or args.privileged, privileged=args.privileged)
+        if args.pending:
+            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'], resources=data['review_resources'])
+    elif name == 'audit-privileged':
+        data = privileged_audit.collect(authenticate=args.authenticate)
+        if args.output:
+            adapter.write_json(args.output, data)
+        if args.write:
+            adapter.write_json(adapter.ROOT / 'manifests/observed/security.json', privileged_audit.publishable(data))
     elif name == 'paths':
         data = coverage.paths(adapter.ROOT, catalog.build(adapter.ROOT), args.profile, args.resource, args.domain)
     elif name == 'owners':
@@ -139,7 +153,7 @@ def handle(args, adapter):
         for row in data['resources']:
             if row['status'] != 'ok':
                 print(row['status'].upper(), row['resource'], row['reason'] or row['current'])
-    elif name == 'audit':
+    elif name in ('audit', 'audit-privileged'):
         for key, value in data['sections'].items():
             print(f'{key:24} {value["classification"]:10} ' + ('available' if value['available'] else 'UNAVAILABLE'))
         for limit in data['limitations']:

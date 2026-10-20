@@ -2,7 +2,7 @@
 from collections import Counter
 from pathlib import Path
 
-from . import audit, catalog
+from . import audit, catalog, privileged_audit
 from .sources import home_source, regular_source
 
 
@@ -33,7 +33,7 @@ def paths(root, data, profile='original', resource=None, domain=None):
     return dict(repository=str(root), profile=profile, domain=domain, resources=rows)
 
 
-def report(root, live=False, home=None):
+def report(root, live=False, home=None, privileged=False):
     data = catalog.build(root)
     mapping = paths(root, data)
     definitions = catalog.read(root, 'catalog')['domain_observations']
@@ -44,6 +44,16 @@ def report(root, live=False, home=None):
         if not names or not set(names) <= known_probes:
             raise ValueError('Unknown/missing probes for domain: ' + domain)
     observation = audit.collect(home or Path.home()) if live else None
+    privileged_observation = privileged_audit.collect() if privileged else None
+    if privileged_observation and observation:
+        for name, value in privileged_observation['sections'].items():
+            if name not in observation['sections'] or value['available']:
+                observation['sections'][name] = value
+    reviews = [dict(resource=r['id'], domain=r['domain'], kind=r['kind'], classification=r['classification'],
+                    evidence=r['origin'], disposition=r.get('observation', {}).get('kind'),
+                    reason='No confirmed installation origin or complete responsibility review; do not adopt automatically')
+               for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and
+               r['kind'] not in ('application', 'component')]
     rows = []
     for domain in catalog.DOMAINS:
         resources = [r for r in data['resources'] if r['domain'] == domain]
@@ -51,8 +61,7 @@ def report(root, live=False, home=None):
                   for name in definitions[domain]}
         rows.append(dict(domain=domain, sources=sum(r['domain'] == domain for r in mapping['resources']),
             classification=dict(Counter(r['classification'] for r in resources)),
-            owner_review=sum(r['manager'] == 'none' and not r.get('origin_owner') and
-                             r['kind'] not in ('application', 'component') for r in resources), probes=probes,
+            owner_review=sum(r['domain'] == domain for r in reviews), probes=probes,
             documentation='domains/' + domain + '/README.md'))
     legacy = [r['source'] for r in mapping['resources'] if not r['source'].startswith('domains/' + r['domain'] + '/')]
     variants = [p for e in catalog.read(root, 'files')['files'] for p in e.get('profiles', {}).values()]
@@ -68,6 +77,8 @@ def report(root, live=False, home=None):
         sources=len(mapping['resources']), domains=rows,
         profile_variants=sum(len(e.get('profiles', {})) for e in catalog.read(root, 'files')['files']),
         live_audit_complete=live_complete,
+        privileged_observation=privileged_observation,
+        review_resources=reviews,
         unresolved_relationships=len(data['unresolved_relationships']),
         limitations=['Domain source migration does not mean every Fedora resource has been adopted.',
             'Owner review, private/manual/external resources and unsupported checks remain explicit.',

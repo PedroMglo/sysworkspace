@@ -186,7 +186,8 @@ def build(root=ROOT):
                 resource['domain_documentation'] = 'domains/' + resource['domain'] + '/README.md'
             relations.append(dict(source=identifier, target=package, relation='provided-by', confidence='confirmed',
                 scope='published-observation', captured_at=observed_owners['captured_at'],
-                evidence='manifests/observed/ownership.json'))
+                evidence='manifests/observed/ownership.json',
+                method=item.get('provider_evidence', 'rpm-fragment')))
     for app in read(root, 'applications')['applications']:
         add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
             'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
@@ -202,6 +203,16 @@ def build(root=ROOT):
             add('tool:' + kind + ':' + name, 'tool', name, 'packages', 'tooling',
                 'MANUAL' if manual else 'MANAGED', origin='manifests/tooling.json',
                 desired=item, tool_kind=kind)
+    security = root / 'manifests/observed/security.json'
+    if security.exists():
+        baseline = read(root, 'observed/security')
+        if baseline.get('schema') != 1:
+            raise ValueError('Unknown security observation schema')
+        for name, value in baseline['sections'].items():
+            add('observation:security:' + name, 'policy-observation', name,
+                'networking' if name == 'nft_tables' else 'security', 'external', value['classification'],
+                origin='manifests/observed/security.json', captured_at=baseline['captured_at'],
+                observed=value, purpose='Selected policy observation; not desired policy or complete authorization proof')
     # Published observations are dated evidence, never desired enable/install state.
     observed = root / 'manifests/observed/coverage.json'
     if observed.exists():
@@ -213,10 +224,18 @@ def build(root=ROOT):
                     origin='manifests/observed/coverage.json',
                     observation=item, captured=coverage['captured'])
         for item in coverage['configurations']:
-            add('observed-config:' + item['name'], 'configuration', item['name'], 'desktop', 'none',
+            identifier = 'observed-config:' + item['name']
+            prefix = '.config/' + item['name']
+            subset = [r['id'] for r in resources.values() if r['kind'] == 'home' and
+                      (r['target'] == prefix or r['target'].startswith(prefix + '/'))]
+            add(identifier, 'configuration', item['name'], 'desktop', 'none',
                 {'private-state': 'SENSITIVE', 'generated-state': 'DYNAMIC', 'workloads': 'EXTERNAL'}.get(item['kind'], 'OBSERVED'),
                 origin='manifests/observed/coverage.json',
-                observation=item, captured=coverage['captured'])
+                observation=item, captured=coverage['captured'], purpose=item['reason'],
+                configuration_coverage='partial' if subset else 'not-adopted',
+                note='Reviewed children do not transfer ownership of the directory or remaining application state.')
+            for child in subset:
+                relate(identifier, child, 'contains-managed-subset', 'manifests/files.json')
     for component in metadata['components']:
         identifier = 'component:' + component['id']
         add(identifier, 'component', component['name'], component['domain'], component['manager'],
@@ -274,7 +293,7 @@ def members(data, identifier):
         result.add(current)
         pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
                        r['relation'] in ('includes', 'contains', 'uses-package', 'configures',
-                                         'configured-by', 'uses-repository', 'enable', 'disable'))
+                                         'configured-by', 'contains-managed-subset', 'uses-repository', 'enable', 'disable'))
     return result
 
 

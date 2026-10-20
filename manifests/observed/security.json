@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "captured_at": "2026-10-20T16:23:34.061168+00:00",
+  "sections": {
+    "nft_tables": {
+      "classification": "DYNAMIC",
+      "available": true,
+      "data": [
+        {
+          "family": "inet",
+          "name": "firewalld"
+        },
+        {
+          "family": "ip",
+          "name": "filter"
+        },
+        {
+          "family": "ip",
+          "name": "nat"
+        },
+        {
+          "family": "ip6",
+          "name": "filter"
+        },
+        {
+          "family": "ip6",
+          "name": "nat"
+        },
+        {
+          "family": "ip",
+          "name": "mangle"
+        },
+        {
+          "family": "ip6",
+          "name": "mangle"
+        },
+        {
+          "family": "ip",
+          "name": "raw"
+        }
+      ]
+    },
+    "ssh_policy": {
+      "classification": "SENSITIVE",
+      "available": true,
+      "data": {
+        "port": "22",
+        "addressfamily": "any",
+        "usepam": "yes",
+        "maxauthtries": "6",
+        "permitrootlogin": "no",
+        "pubkeyauthentication": "yes",
+        "passwordauthentication": "no",
+        "kbdinteractiveauthentication": "no",
+        "x11forwarding": "yes",
+        "strictmodes": "yes",
+        "allowtcpforwarding": "yes"
+      }
+    },
+    "polkit_files": {
+      "classification": "OBSERVED",
+      "available": true,
+      "data": {
+        "entries": [
+          "49-polkit-pkla-compat.rules",
+          "50-netmap-dump.rules",
+          "50-udiskie.rules"
+        ]
+      }
+    },
+    "sudo_policy_validation": {
+      "classification": "SENSITIVE",
+      "available": true,
+      "data": {
+        "syntax_valid": true,
+        "note": "Syntax only; does not prove login or every sudo authorization"
+      }
+    },
+    "selinux_modules": {
+      "classification": "OBSERVED",
+      "available": true,
+      "data": {
+        "count": 444,
+        "priority_400_or_higher": [
+          {
+            "priority": 400,
+            "name": "docker-af-alg-deny",
+            "format": "cil",
+            "disabled": false
+          },
+          {
+            "priority": 400,
+            "name": "docker-af-vsock-deny",
+            "format": "cil",
+            "disabled": false
+          },
+          {
+            "priority": 400,
+            "name": "extra_binsbin",
+            "format": "cil",
+            "disabled": false
+          },
+          {
+            "priority": 400,
+            "name": "extra_varrun",
+            "format": "cil",
+            "disabled": false
+          }
+        ]
+      }
+    }
+  },
+  "note": "Sanitized dated observation only; not desired policy, authorization proof or complete rule contents."
+}

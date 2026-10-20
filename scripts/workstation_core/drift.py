@@ -54,7 +54,8 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                 'ok' if key in keys else 'drift', 'installed',
                 'installed' if key in keys else None, installed.get('error'))
     if relevant('home:'):
-        home_rows = adapter.section(adapter.collect_managed, home, profile)
+        targets = [r['target'] for r in data['resources'] if r['kind'] == 'home' and r['id'] in selected] if selected is not None else None
+        home_rows = adapter.section(adapter.collect_managed, home, profile, targets) if targets else adapter.section(adapter.collect_managed, home, profile)
         if not home_rows['available']:
             for resource in data['resources']:
                 if resource['kind'] == 'home':

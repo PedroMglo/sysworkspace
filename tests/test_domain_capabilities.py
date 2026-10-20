@@ -81,6 +81,22 @@ class ExtendedHostTests(unittest.TestCase):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_observed_directories_locate_only_declared_children_without_adopting_private_state(self):
+        data = catalog.build()
+        view = catalog.inspect(data, 'observed-config:Code')
+        self.assertEqual(view['resource']['configuration_coverage'], 'partial')
+        self.assertFalse(view['resource']['declarative'])
+        self.assertIn('home:.config/Code/User/settings.json', {r['id'] for r in view['resources']})
+        for resource in view['resources']:
+            if resource['kind'] == 'home':
+                self.assertTrue(resource['target'].startswith('.config/Code/'))
+        self.assertEqual(catalog.resolve(data, 'observed-config:BraveSoftware')['configuration_coverage'], 'not-adopted')
+
+    def test_pending_resources_explain_counts_without_adopting_observed_configuration(self):
+        data = coverage.report(ws.ROOT)
+        self.assertEqual(len(data['review_resources']), data['pending']['owner_review'])
+        self.assertIn('observed-config:BraveSoftware', {r['resource'] for r in data['review_resources']})
+
     def test_all_supported_sources_and_profiles_are_in_real_domains(self):
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('offline')):
             data = coverage.report(ws.ROOT)

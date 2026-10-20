@@ -5,6 +5,8 @@ integral do Fedora ainda não. Consultar `./sysworkspace coverage --live --json`
 para distinguir fontes, observação, origem conhecida e responsabilidade pendente.
 A saída deriva dos manifestos e dos resultados das sondas, não de uma marcação manual
 "completo". [ADR 0002](adr/0002-complete-source-domains.md).
+O [contrato de entrega integral](DELIVERY.md) conserva todos os critérios de aceitação;
+o indicador deste comando não é prova da entrega de todo o Fedora.
 
 | Área | Declarativo / owner | Observação e verificação | Lacuna restante |
 | --- | --- | --- | --- |
@@ -58,3 +60,22 @@ Não ensaia uma reinstalação completa de Fedora nem mudanças perigosas na red
 
 Os 23 commits locais anteriores permanecem fora desta PR. Diferenças contra main
 não autorizam restaurar main indiscriminadamente na máquina em utilização.
+
+## Integração e auditoria autenticada
+
+A CLI foi instalada apenas nos dois alvos declarados, com backup HOME, e validada
+fora do checkout; a reaplicação tem zero alterações. São agora 214 fontes e três
+variantes. O motor continua no Git; o launcher só resolve o checkout registado.
+
+A origem RPM está confirmada para 935 unidades. Templates usam a ordem dos caminhos
+de unidades, sem ler conteúdos ou confundir origem com configuração efetiva; owners
+repetidos de RPMs de várias arquiteturas/versões são deduplicados. As 85 consultas
+de propriedades indisponíveis continuam explicitamente distintas dessa origem.
+Restam 174 recursos no indicador de revisão; `coverage --pending` lista os IDs.
+
+As cinco sondas privilegiadas passaram numa chamada autenticada de leitura. A
+baseline sanitizada está em manifests/observed/security.json, consultável no
+catálogo. Inclui tabelas nftables, campos SSH selecionados, nomes Polkit, sintaxe
+sudo e resumo de módulos SELinux. Não captura regras completas nem prova todos
+os efeitos de autorização. Sem credenciais em cache, leituras futuras continuam
+indisponíveis e a baseline datada não substitui uma verificação live.

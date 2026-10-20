@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
 import workstation
 from workstation_core.sources import source_for
+from workstation_core import drift
 
 TARGETS = ['.local/bin/sysworkspace', '.config/sysworkspace/repository']
 
@@ -37,6 +38,8 @@ class CliIntegrationTests(unittest.TestCase):
             result = subprocess.run([str(home / TARGETS[0]), 'paths', '--domain', 'automation', '--json'],
                 cwd=temp, env=env, capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(result.stdout)['repository'], str(manage.ROOT))
+            observed = drift.collect(workstation, home, 'original', component='sysworkspace')
+            self.assertEqual(observed['summary'], {'ok': 2, 'drift': 0, 'unknown': 0, 'excluded': 0})
             manage.rollback(home, backup)
             self.assertFalse(pointer.exists())
             self.assertFalse((home / TARGETS[0]).exists())
