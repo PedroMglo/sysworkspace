@@ -35,6 +35,60 @@ class HostAuditTests(unittest.TestCase):
             path.symlink_to('/etc', target_is_directory=True)
             self.assertEqual(audit.names(path), {'classification': 'EXTERNAL', 'entries': None})
 
+    def test_names_reject_symlinked_home_and_ancestors_before_enumeration(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            external = root / 'external'
+            directory = external / 'account/.config/autostart'
+            directory.mkdir(parents=True)
+            (directory / 'PRIVATE_FILENAME.desktop').touch()
+            (root / 'home').symlink_to(external / 'account', target_is_directory=True)
+            (root / 'ancestor').symlink_to(external, target_is_directory=True)
+            home = root / 'local-home'
+            home.mkdir()
+            (home / '.config').symlink_to(external / 'account/.config', target_is_directory=True)
+            for path in (root / 'home/.config/autostart',
+                         root / 'ancestor/account/.config/autostart', home / '.config/autostart'):
+                with self.subTest(path=path), patch.object(Path, 'iterdir') as enumerate_directory:
+                    self.assertEqual(audit.names(path), {'classification': 'EXTERNAL', 'entries': None})
+                    enumerate_directory.assert_not_called()
+
+    def test_symlinked_ancestor_remains_external_for_missing_or_internal_targets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            (home / 'local-config/autostart').mkdir(parents=True)
+            (home / '.config').symlink_to(home / 'local-config', target_is_directory=True)
+            (home / 'dangling').symlink_to(home / 'missing', target_is_directory=True)
+            for path in (home / '.config/autostart', home / '.config/absent', home / 'dangling/autostart'):
+                with self.subTest(path=path), patch.object(Path, 'iterdir') as enumerate_directory:
+                    self.assertEqual(audit.names(path), {'classification': 'EXTERNAL', 'entries': None})
+                    enumerate_directory.assert_not_called()
+
+    def test_names_preserve_local_empty_missing_and_sorted_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / '.config/autostart'
+            directory.mkdir(parents=True)
+            self.assertEqual(audit.names(directory), {'entries': []})
+            self.assertEqual(audit.names(root / 'absent'), {'entries': [], 'exists': False})
+            for name in ('z.desktop', 'a.desktop'):
+                (directory / name).touch()
+            self.assertEqual(audit.names(directory), {'entries': ['a.desktop', 'z.desktop']})
+
+    def test_directory_probe_reports_external_without_exposing_filenames(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'external/autostart').mkdir(parents=True)
+            (root / 'external/autostart/PRIVATE_FILENAME.desktop').touch()
+            (root / '.config').symlink_to(root / 'external', target_is_directory=True)
+            path = root / '.config/autostart'
+            with patch.object(audit, 'probes', return_value={
+                    'directories': ('OBSERVED', lambda: audit.directories([path]))}):
+                result = audit.collect(root)
+            self.assertEqual(result['sections']['directories']['data'][str(path)],
+                             {'available': True, 'classification': 'EXTERNAL', 'entries': None})
+            self.assertNotIn('PRIVATE_FILENAME', json.dumps(result))
+
     def test_unreadable_integration_directory_does_not_hide_other_directories(self):
         def names(path):
             if path.name == 'private':

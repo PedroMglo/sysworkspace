@@ -24,8 +24,13 @@ def command(argv):
 
 
 def names(path):
-    if path.is_symlink():
-        return {'classification': 'EXTERNAL', 'entries': None}
+    # Keep the lexical path: resolving it would hide a redirected HOME or
+    # .config. Walk from the root so we stop before inspecting descendants
+    # of an external ancestor, even when the final directory does not exist.
+    path = path.absolute()
+    for component in (*reversed(path.parents), path):
+        if component.is_symlink():
+            return {'classification': 'EXTERNAL', 'entries': None}
     try:
         return {'entries': sorted(p.name for p in path.iterdir())}
     except FileNotFoundError:
