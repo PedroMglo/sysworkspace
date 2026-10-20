@@ -5,33 +5,43 @@ computador. A revisão ativa, o SHA do RPM, a fonte assinada e os backups estão
 `packages/coucou-fork.json`. O guia funcional e o trabalho ainda em falta estão em
 `~/Projects/coucou-codex/docs/PETS-ARCHITECTURE.md`.
 
-## Estado atual — 20/10/2026
+## Estado atual — mochi.24
 
-Está ativa permanentemente a **.23**, RPM `62d2bd67e39c…`, com 562 fontes
-congeladas, 1356 testes Rust (10 ignorados), cargo check, 1007 JS, TypeScript,
-Vite e quatro Python. Executável/socket/XDG/DMS reais foram verificados.
-Preferências, 26 mensagens, oito conversas, tarefas e seleção ficaram iguais.
-Os cinco rascunhos atuais passaram fechar/reabrir com dono/CID e texto exatos.
-Após reiniciar o mesmo .23, os 73 caracteres do Ollama reapareceram
-**automaticamente**, sem escrita, com o estado de rascunho recuperado. Nenhuma
-mensagem ou aprovação foi enviada nos ensaios. Backup do launcher:
-`repo-20261020-231450-35rzuef1`; a .22 permanece para recuperação. A fonte da .23 está no commit
-SSH/FIDO assinado e verificado `365589278b4c483badbd7a7116fcc8cf58ae64f1`.
+Está ativa permanentemente a **.24**, RPM `04ea788d9da2…`, com 571 fontes
+congeladas, 1413 testes Rust (10 ignorados), cargo check, 1010 JS, TypeScript,
+Vite e quatro Python. Executável, socket, XDG e ambiente DMS reais verificados.
+Conservou 26 mensagens em 8 conversas, tarefas, seleção e os 25 perfis.
+O Ollama recuperou automaticamente os 73 caracteres na CID original e passou
+fechar/reabrir, sem escrita. Codex abriu, mas o seletor de reabertura não foi
+resolvido pela acessibilidade; Copilot e a reabertura Codex ficam em aceitação
+gráfica pendente, sem regressão demonstrada. Zero envios, decisões de aprovação ou alterações de rede/Bluetooth.
+Os quatro rascunhos dos pets anteriormente ativos ficaram guardados privadamente no projeto;
+o GitHub retirado não foi reaberto. A .23 permanece disponível para recuperação.
 
-A .23 integra vocabulário de voz por pedido, persistência de rascunhos por sessão,
-fábrica de pets, medições internas desligadas por defeito e ativação Wi-Fi
-explícita. Preserva as correções de apresentação da .22, cujo registo assinado
-é `791b8a645ab3bfb166b7d260260db8a075907524`. A aceitação de pedidos nativos,
-hotplug, qualidade humana Bluetooth/Raquel e ação real de Wi-Fi continua parcial.
-Não tratar os testes sintéticos como aceitação física de rede ou voz.
+A .24 reúne os incrementos Sistema Bluetooth de leitura/desativação Wi-Fi e a
+correção do `turn.id` terminal Codex. A desativação Wi-Fi é apenas um controlo
+explícito, sem ações automáticas nem ensaio real que desligue a ligação.
+Os sete widgets direitos mantêm-se e `ownUiComplete=false`. Apresentação,
+pedidos nativos, hotplug e qualidade humana de voz continuam com aceitação parcial.
 
-Por instrução do utilizador, só dois agentes trabalham em grupos completos:
-o integrador assume todo o Sistema e a integração da estação; o outro agente
-assume sessões/execução/conversa/memória/utilização dos pets LLM. O sucessor
-privado do Sistema reúne Bluetooth de leitura e desativação Wi-Fi; passou 1400
-testes Rust (dez ignorados) e cargo check, sem instalação ou mutações reais. O outro grupo prepara correlação de turno Codex e revisão dos
-restantes providers, incluindo desativar temporariamente o pet GitHub preservando
-dados e sem testes reais que consumam quota. Frontend/UX continuam sem prioridade.
+Por pedido explícito do utilizador, a sessão `01a1505c-e9e3-7bd2-87c0-fd9424be0538`
+é o único executor de Sistema, pets LLM, arquitetura, release e anfitrião.
+A sessão integradora anterior parou. O objetivo integral continua ativo;
+não criar agentes. Frontend/UX sem prioridade, salvo bloqueadores de entrega.
+Não consumir quota em ensaios GitHub CLI/Copilot.
+
+### Migração seletiva do pet GitHub
+
+A fábrica desativa temporariamente `integration_github` sem apagar o ID,
+preferências, histórico, tarefas ou credenciais. As consultas e novos pedidos do
+pet ficam bloqueados; o Copilot CLI e as ferramentas nativas dos outros pets
+permanecem. A fonte `home/.config/coucou/settings.json` acompanha a lista ativa revista.
+No HOME foi retirado apenas GitHub; a alteração concorrente que deixou Gravity
+inativo foi preservada e não houve reativação. A aplicação à sessão foi feita com o Coucou parado,
+backup privado, hash do ficheiro original e escrita atómica do JSON derivado do
+ficheiro atual. Compararam-se todos os outros campos e os perfis completos.
+Não aplicar um restauro amplo de definições para repetir esta operação. Os dados
+de conversa/rascunho pertencem à aplicação e não são fontes do anfitrião.
 
 Sistema → Som funciona dentro da ilha. O ensaio silenciou e repôs apenas uma
 saída virtual própria, com confirmação pactl/UI, remoção da saída e manutenção

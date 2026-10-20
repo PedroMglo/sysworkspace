@@ -3,9 +3,7 @@
   "mainPill": "agent_codex",
   "activeIntegrations": [
     "agent_copilot",
-    "agent_antigravity",
     "ai_ollama",
-    "integration_github",
     "integration_spotify"
   ],
   "chatProvider": "codex",
