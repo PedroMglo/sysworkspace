@@ -111,6 +111,20 @@ O realce do teclado e o do rato não se misturam: escolher pelo teclado esconde
 o hover, e só um movimento real do rato (> 3 px) o devolve; cartões a deslizar por
 baixo do cursor parado não contam.
 
+A seleção explícita de um workspace mantém-se até fechar a vista, mesmo se
+chegarem entretanto notificações de foco antigas. Ao confirmar, o carrossel
+centra imediatamente o cartão escolhido e o zoom sai desse cartão. A vista só
+desaparece depois de o compositor confirmar o workspace/janela de destino;
+uma recuperação limitada a 250 ms evita prender a interface se o destino
+desaparecer ou outro painel impedir o foco. A passagem para o lançador ou para
+Alt+Tab não volta a impor a seleção anterior. Esta coordenação corrige o salto
+visual pela origem observado em 20/10/2026, sem retirar as animações.
+
+`tests/test_spatial.py` cobre notificações de foco atrasadas, confirmação rápida,
+pesquisa de janelas, movimento reduzido, destino desaparecido e passagem para
+outra interface. Um ensaio Qt isolado confirma que o cartão fica centrado mesmo
+quando a animação lateral ainda estava a decorrer.
+
 Preferências (botão ⚙ no canto superior direito da vista) em
 `~/.config/quickshell/spatial.json`, fora da pasta da config para não recarregar o
 Quickshell; valores inválidos voltam ao valor por omissão e as alterações à mão
