@@ -118,8 +118,8 @@ config.show_new_tab_button_in_tab_bar = true
 -- Evita vários X espalhados pelas tabs.
 config.show_close_tab_button_in_tabs = false
 
--- Nós próprios mostramos o índice no título da tab.
-config.show_tab_index_in_tab_bar = false
+-- O formatador nativo mostra o índice e respeita os títulos definidos manualmente.
+config.show_tab_index_in_tab_bar = true
 
 config.tab_max_width = 32
 
@@ -644,88 +644,14 @@ config.launch_menu = {
 }
 
 ---------------------------------------------------------------------------
--- HELPERS
----------------------------------------------------------------------------
-
-local function basename(path)
-  if not path then
-    return ''
-  end
-
-  -- remove trailing /
-  path = path:gsub('/$', '')
-
-  return path:match('([^/]+)$') or path
-end
-
----------------------------------------------------------------------------
--- TAB TITLE
+-- TÍTULOS DAS TABS
 --
--- Mostra:
---
--- 1:MOSAIC-LLM
--- 2:ai-local-stack
--- 3:Postgres
---
--- em vez de títulos enormes/desnecessários.
+-- Usar o formatador nativo. O callback síncrono format-tab-title tornou a
+-- interface lenta com várias tabs de agentes a atualizar títulos: cerca de
+-- 100% de um núcleo, contra 25% sem o callback, na revisão de 20/10/2026.
+-- Os títulos definidos manualmente continuam a ter prioridade sobre os das apps.
+-- Ver docs/TERMINAL-PERFORMANCE.md antes de voltar a adicionar este callback.
 ---------------------------------------------------------------------------
-
-wezterm.on('format-tab-title', function(tab)
-  -- Respeita nomes definidos manualmente.
-  if tab.tab_title and #tab.tab_title > 0 then
-    return string.format(
-      ' %d:%s ',
-      tab.tab_index + 1,
-      tab.tab_title
-    )
-  end
-
-  local pane = tab.active_pane
-  local title = ''
-
-  -------------------------------------------------------------------------
-  -- Primeiro tenta mostrar o diretório atual.
-  -------------------------------------------------------------------------
-
-  local cwd = pane.current_working_dir
-
-  if cwd then
-    if type(cwd) == 'userdata' then
-      title = basename(cwd.file_path)
-    else
-      local path =
-        tostring(cwd):gsub('^file://[^/]*', '')
-
-      title = basename(path)
-    end
-  end
-
-  -------------------------------------------------------------------------
-  -- Fallback para o processo.
-  -------------------------------------------------------------------------
-
-  if title == '' then
-    local process = pane.foreground_process_name
-
-    if process and #process > 0 then
-      title = basename(process)
-    end
-  end
-
-  -------------------------------------------------------------------------
-  -- Último fallback.
-  -------------------------------------------------------------------------
-
-  if title == '' then
-    title = 'shell'
-  end
-
-  return string.format(
-    ' %d:%s ',
-    tab.tab_index + 1,
-    title
-  )
-end)
 
 ---------------------------------------------------------------------------
 -- STATUS DIREITO
