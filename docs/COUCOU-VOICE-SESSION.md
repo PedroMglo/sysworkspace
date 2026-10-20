@@ -36,8 +36,11 @@ A fábrica desativa temporariamente `integration_github` sem apagar o ID,
 preferências, histórico, tarefas ou credenciais. As consultas e novos pedidos do
 pet ficam bloqueados; o Copilot CLI e as ferramentas nativas dos outros pets
 permanecem. A fonte `home/.config/coucou/settings.json` acompanha a lista ativa revista.
-No HOME foi retirado apenas GitHub; a alteração concorrente que deixou Gravity
-inativo foi preservada e não houve reativação. A aplicação à sessão foi feita com o Coucou parado,
+Só o pet GitHub deve ser retirado. Após clarificação expressa em 21/10, o
+Gravity foi reposto na lista ativa, na fonte e no HOME, preservando os restantes
+campos e o histórico. A galeria confirmou Gravity presente e GitHub ausente. A
+migração inicial mantivera indevidamente o estado sem Gravity observado na .23;
+não há prova de qual ação gravou essa ausência. A aplicação à sessão foi feita com o Coucou parado,
 backup privado, hash do ficheiro original e escrita atómica do JSON derivado do
 ficheiro atual. Compararam-se todos os outros campos e os perfis completos.
 Não aplicar um restauro amplo de definições para repetir esta operação. Os dados

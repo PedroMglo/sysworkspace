@@ -22,7 +22,7 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "Permanent mochi.24 active; executable/socket/XDG/DMS verified.1413Rust/10ignored,1010JS,4Python/check/TSC/Vite;571 frozen sources. Ollama73chars automatically recovered in exact CID and close/reopen without typing; other native chat readbacks partial, no proven regression. GitHub pet temporarily retired, all25profiles/history/tasks/other settings preserved;4previous active drafts privately backed up; inactive Gravity preserved. No sends/approvals/network/Bluetooth mutations/model/quota tests. All7rightwidgets retained,ownUiComplete=false; native presentation/hotplug acceptance remains partial. Sole owner full goal active; application source signed and verified; focused host registration accompanies this metadata.",
+  "status": "Permanent mochi.24 active; executable/socket/XDG/DMS verified.1413Rust/10ignored,1010JS,4Python/check/TSC/Vite;571 frozen sources. Ollama73chars automatically recovered in exact CID and close/reopen without typing; other native chat readbacks partial, no proven regression. GitHub pet temporarily retired, all25profiles/history/tasks/other settings preserved;4previous active drafts privately backed up; Gravity restored after user clarification; only GitHub pet retired. No sends/approvals/network/Bluetooth mutations/model/quota tests. All7rightwidgets retained,ownUiComplete=false; native presentation/hotplug acceptance remains partial. Sole owner full goal active; application source signed and verified; focused host registration accompanies this metadata.",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
@@ -117,7 +117,7 @@
   },
   "active_runtime": {
     "version": "0.5.1-mochi.24",
-    "pid": 1585124,
+    "pid": 1600842,
     "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.24/usr/bin/coucou",
     "rpm_sha256": "04ea788d9da200308a02d54bed79c6e47c6b844d489edddd4eb702c9d02cc86c",
     "native_acceptance": false,
@@ -531,9 +531,9 @@
     "new_agents": false
   },
   "draft_verification24": {
-    "active_chats": 3,
+    "active_chats": 4,
     "previous_chats_privately_preserved": 4,
-    "inactive_gravity_preserved": true,
+    "inactive_gravity_preserved": false,
     "ollama_characters": 73,
     "typed_after_upgrade": false,
     "journal_and_preferences_byte_equal": true,
@@ -545,9 +545,11 @@
     "ollama_close_reopen": true,
     "pending_native_readbacks": [
       "codex reopen",
-      "copilot"
+      "copilot",
+      "gravity chat"
     ],
-    "scope": "Ollama73char verified automatically; other previous drafts privately preserved; overall UI matrix partial"
+    "scope": "Ollama73char verified automatically; other previous drafts privately preserved; overall UI matrix partial",
+    "gravity_restored": true
   },
   "github_retirement_migration": {
     "applied": true,
@@ -557,6 +559,18 @@
     "credentials_changed": false,
     "settings_before_sha256": "4c056fc834b402d74ecca2c838a7c0db059d287e40934aab90930e99d90d77a0",
     "settings_after_sha256": "71700c3c1d525c35d509eb6790e966b6b39f76cdb0e1bead272c9f58f2a07d9a",
-    "concurrent_inactive_gravity_preserved": true
+    "concurrent_inactive_gravity_preserved": false
+  },
+  "gravity_restoration": {
+    "applied": true,
+    "reason": "Only standalone GitHub pet should be retired; Gravity restored after explicit user clarification",
+    "active": true,
+    "history_and_preferences_unchanged": true,
+    "backup_reference": "project .build/sole-owner24/gravity-restore-20261021-001019",
+    "pid": 1600842,
+    "native_gallery_verified": true,
+    "github_absent": true,
+    "application_documentation_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
+    "documentation_signature_verified": true
   }
 }
