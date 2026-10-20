@@ -32,6 +32,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import uuid
 
 BACKUPS = '/var/backups/fedora-hyprland'
 STATE = '/var/lib/fedora-hyprland'
@@ -58,6 +59,13 @@ def resolve_ids(owner):
     return pwd.getpwnam(user).pw_uid, grp.getgrnam(group or user).gr_gid
 
 
+def normalized_boot_id(value):
+    try:
+        return str(uuid.UUID(value)) if isinstance(value, str) else None
+    except ValueError:
+        return None
+
+
 class Env:
     """Raiz e comandos substituíveis: os testes usam um diretório e comandos simulados."""
 
@@ -69,6 +77,12 @@ class Env:
 
     def p(self, path):
         return self.root / str(path).lstrip('/')
+
+    def boot_id(self):
+        try:
+            return normalized_boot_id(self.p('/proc/sys/kernel/random/boot_id').read_text().strip())
+        except OSError:
+            return None
 
     def say(self, text):
         print(text, file=self.out, flush=True)
@@ -176,6 +190,8 @@ class Transaction:
         summary['dir'] = '/' + str(self.dir.relative_to(self.env.root))
         summary['files_changed'] = sum(1 for f in self.j['files'] if f.get('change'))
         summary['actions_done'] = [describe(a) for a in self.j['actions'] if a['status'] == 'done']
+        if self.j.get('recovery_warnings'):
+            summary['recovery_warnings'] = self.j['recovery_warnings']
         write_json(self.env.p(STATE) / 'last.json', summary)
 
     def backup_path(self, path):
@@ -355,7 +371,7 @@ class Transaction:
                     mark.unlink()
 
     def rollback(self, force=False):
-        """Desfaz ações com estado (ordem inversa), repõe ficheiros e repete os reloads/restarts feitos."""
+        """Restore state, files and runtime, including settings consumed by a later boot."""
         self.save('rolling_back')
         problems = []
         for a in reversed(self.j['actions']):
@@ -369,9 +385,28 @@ class Transaction:
                     a['status'] = 'undo_failed'
                 self.save()
         problems += self.restore_files(force)
+        original_boot = normalized_boot_id(self.j.get('boot_id'))
+        current_boot = self.env.boot_id()
+        crossed_boot = bool(original_boot and current_boot and original_boot != current_boot)
+        restored = [f['path'] for f in self.j['files'] if f['status'] == 'restored' and f.get('change')]
         for a in self.j['actions']:
-            if a['kind'] in REAPPLY and a['status'] in ('done', 'running', 'reapplied'):
+            watched_restored = bool(restored) and ('watch' not in a or any(
+                path.startswith(tuple(a['watch'])) for path in restored))
+            pending_restore = a['kind'] in REAPPLY and a['status'] == 'pending' and watched_restored
+            if pending_restore and not (original_boot and current_boot):
+                warning = 'Journal sem identificação de arranque verificável: rever runtime dos reloads/restarts pendentes após repor ficheiros.'
+                warnings = self.j.setdefault('recovery_warnings', [])
+                if warning not in warnings:
+                    warnings.append(warning)
+                    self.env.say('ATENÇÃO: ' + warning)
+                    self.save()
+            after_boot = pending_restore and crossed_boot
+            if a['kind'] in REAPPLY and (a['status'] in ('done', 'running', 'reapplied') or after_boot):
                 try:
+                    if after_boot:
+                        a.update(status='running', reapplied_after_boot=True)
+                        self.save()  # another interruption must remain recoverable
+                        self.env.say('reaplicar após novo arranque: ' + describe(a))
                     self.do(dict(a))
                     a['status'] = 'reapplied'
                 except Exception as exc:
@@ -512,6 +547,7 @@ def begin(env, tx, wanted):
                 os.fsync(stream.fileno())
         files.append(rec)
     journal = {'version': 2, 'status': 'preparing', 'started': dt.datetime.now().isoformat(timespec='seconds'),
+               'boot_id': env.boot_id(),
                'user': tx.get('user'), 'groups': tx.get('groups', []), 'files': files,
                'actions': [dict(a, status='pending') for a in tx['actions']]}
     t = Transaction(env, directory, journal)
