@@ -55,10 +55,41 @@ def rpm_provider(path):
     process = execute(['rpm', '-qf', path, '--qf', '%{NAME}\t%{SUMMARY}\n'])
     if process.returncode:
         return None
-    fields = process.stdout.strip().split('\t')
+    # Multiple installed architectures/versions can report the same file owner.
+    records = set(process.stdout.strip().splitlines())
+    if len(records) != 1:
+        return None
+    fields = records.pop().split('\t')
     if len(fields) != 2 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9+_.-]*', fields[0]):
         return None
     return dict(package=fields[0], summary=fields[1][:500])
+
+
+def unit_paths(scope):
+    process = execute(['systemd-analyze', '--user' if scope == 'user' else '--system', 'unit-paths'])
+    if process.returncode:
+        raise ValueError('Unit load paths unavailable')
+    paths = [Path(line) for line in process.stdout.splitlines() if line]
+    if not paths or any(not p.is_absolute() for p in paths):
+        raise ValueError('Invalid unit load paths')
+    return paths
+
+
+def origin_file(paths, name):
+    """Origin-only lookup for templates/masked units; never open unit contents."""
+    if not name or Path(name).name != name or name in ('.', '..') or any(c in name for c in '\n\r\0'):
+        raise ValueError('Invalid unit filename')
+    for directory in paths:
+        candidate = directory / name
+        try:
+            candidate.lstat()
+        except FileNotFoundError:
+            continue
+        if candidate.is_symlink() and candidate.readlink() == Path('/dev/null'):
+            continue
+        # RPM queries its file database, not the contents or target of this file.
+        return str(candidate)
+    return None
 
 
 def collect(adapter):
@@ -67,15 +98,24 @@ def collect(adapter):
         listed = adapter.section(adapter.collect_units, scope == 'user')
         names = [r['unit'] for r in listed['data'] or [] if r['state'] != 'transient']
         metadata = adapter.section(unit_metadata, scope, names)
+        locations = adapter.section(unit_paths, scope)
         scopes[scope] = dict(units_available=listed['available'],
-                             metadata_observed=len(metadata['data'] or {}), listed=len(names))
+                             metadata_observed=len(metadata['data'] or {}), listed=len(names),
+                             unit_paths_available=locations['available'])
         for name in names:
             info = (metadata['data'] or {}).get(name)
             path = info.get('FragmentPath') if info else None
+            origin = path if path and path != '/dev/null' else None
+            origin_evidence = 'rpm-fragment'
+            if not origin and locations['available']:
+                located = adapter.section(origin_file, locations['data'], name)
+                origin = located['data']
+                origin_evidence = 'rpm-load-path-candidate; not effective configuration'
             rows.append(dict(unit=name, scope=scope, available=info is not None,
-                             fragment=path, provider=None))
-            if path:
-                paths.add(path)
+                             fragment=path, origin_fragment=origin, provider=None,
+                             provider_evidence=origin_evidence))
+            if origin:
+                paths.add(origin)
         if not listed['available']:
             rows.append(dict(unit=None, scope=scope, available=False, fragment=None, provider=None))
     def provider(path):
@@ -83,7 +123,7 @@ def collect(adapter):
     with ThreadPoolExecutor(max_workers=4) as pool:
         providers = dict(pool.map(provider, sorted(paths)))
     for row in rows:
-        value = providers.get(row['fragment'])
+        value = providers.get(row.get('origin_fragment'))
         if value and value['available']:
             row['provider'] = value['data']
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(), units=rows, scopes=scopes,
@@ -94,5 +134,6 @@ def publishable(data):
     """Public metadata only: no HOME/project fragment paths or service configuration."""
     return dict(schema=1, captured_at=data['captured_at'], note=data['note'],
                 scopes=data.get('scopes', {}),
-                units=[dict(unit=r['unit'], scope=r['scope'], **r['provider'])
+                units=[dict(unit=r['unit'], scope=r['scope'], **r['provider'],
+                            **({'provider_evidence': r['provider_evidence']} if 'provider_evidence' in r else {}))
                        for r in data['units'] if r['unit'] and r['provider']])

@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -58,3 +59,27 @@ class OwnershipTests(unittest.TestCase):
         with patch.object(ownership, 'collect', return_value=data), self.assertRaisesRegex(ValueError, 'baseline preserved'):
             queries.handle(args, adapter)
         adapter.write_json.assert_not_called()
+
+    def test_same_rpm_provider_in_multiple_architectures_is_not_unknown(self):
+        result = subprocess.CompletedProcess([], 0, 'example\tExample\nexample\tExample\n')
+        with patch.object(ownership, 'execute', return_value=result):
+            self.assertEqual(ownership.rpm_provider('/usr/lib/example')['package'], 'example')
+        result.stdout += 'other\tOther owner\n'
+        with patch.object(ownership, 'execute', return_value=result):
+            self.assertIsNone(ownership.rpm_provider('/usr/lib/example'))
+
+    def test_origin_lookup_respects_precedence_and_does_not_read_private_units(self):
+        with tempfile.TemporaryDirectory() as temp:
+            local, vendor = Path(temp) / 'local', Path(temp) / 'vendor'
+            local.mkdir()
+            vendor.mkdir()
+            name = 'example@.service'
+            (local / name).write_text('PRIVATE_VALUE')
+            (vendor / name).write_text('vendor')
+            with patch.object(Path, 'read_text', side_effect=AssertionError('Must not read units')):
+                self.assertEqual(ownership.origin_file([local, vendor], name), str(local / name))
+                (local / name).unlink()
+                (local / name).symlink_to('/dev/null')
+                self.assertEqual(ownership.origin_file([local, vendor], name), str(vendor / name))
+            with self.assertRaises(ValueError):
+                ownership.origin_file([local, vendor], '../private')
