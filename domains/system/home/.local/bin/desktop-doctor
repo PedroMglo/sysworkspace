@@ -4,6 +4,7 @@
   desktop-doctor               verificações com causa e ação sugerida
   desktop-doctor tudo          + versões, monitores, componentes, GPU e fontes
   desktop-doctor --json        o mesmo em JSON estável (schema 1)
+  desktop-doctor gpu [--json]  presença PCI, driver e BIOS; comparação entre arranques
   desktop-doctor baseline [S]  mede S segundos (omissão 30) de CPU/memória da shell,
                                GPU e energia; guarda em ~/.local/state/desktop-doctor/
   desktop-doctor comparar      compara as duas últimas medições (ou: comparar A B)
@@ -33,13 +34,35 @@ from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
 
 HOME = Path.home()
+
+
+def repository(home):
+    explicit = os.environ.get("SYSWORKSPACE_REPO") or os.environ.get("FEDORA_HYPRLAND_REPO")
+    if explicit:
+        root = Path(explicit)
+    else:
+        pointer = home / ".config/sysworkspace/repository"
+        if any(p.is_symlink() for p in (pointer, *pointer.parents)):
+            raise ValueError("Repository registration has a symlink")
+        try:
+            root = Path(pointer.read_text().strip())
+        except FileNotFoundError:
+            root = home / "sysworkspace" if (home / "sysworkspace").is_dir() else home / "fedora-hyprland"
+    if not root.is_absolute() or '..' in root.parts or any(p.is_symlink() for p in (root, *root.parents)):
+        raise ValueError("Invalid repository registration")
+    return root
+
+
+try:
+    REPO = repository(HOME)
+except (OSError, ValueError):
+    REPO = None
+
 PROC = Path("/proc")
 SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
 SYSTEM_TX = Path("/var/lib/fedora-hyprland/last.json")
 PROTON_STATUS = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "protonvpn-app-session/status.json"
-REPO = Path(os.environ.get("SYSWORKSPACE_REPO") or os.environ.get("FEDORA_HYPRLAND_REPO")
-            or (HOME / "sysworkspace" if (HOME / "sysworkspace").is_dir() else HOME / "fedora-hyprland"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "desktop-doctor"
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "desktop-doctor"
 SCHEMA = 1
@@ -56,7 +79,7 @@ LOGS = {
     "hyprland": ["wayland-wm@hyprland.desktop.service"],
     "dms": ["dms.service"],
     "spatial": ["spatial-overview.service"],
-    "portal": ["xdg-desktop-portal.service", "xdg-desktop-portal-hyprland.service",
+    "portal": ["xdg-desktop-portal.service", "plasma-xdg-desktop-portal-kde.service", "xdg-desktop-portal-hyprland.service",
                "xdg-desktop-portal-gtk.service"],
     "proton": ["protonvpn-app.service"],
     "openlogi": ["openlogi-agent.service"],
@@ -75,7 +98,8 @@ NVIDIA_KNOWN = {
 }
 BASELINE_GROUPS = (
     ("Hyprland", lambda c, a: c == "Hyprland"),
-    ("DMS (shell)", lambda c, a: c in ("qs", "quickshell") and ("danklinux" in a or "-c dms" in a)),
+    ("DMS (shell)", lambda c, a: c in ("qs", "quickshell") and
+     any(marker in a for marker in ("danklinux", "-c dms", "/quickshell/dms", "/DankMaterialShell/sysworkspace/"))),
     ("Vista/Alt+Tab", lambda c, a: c in ("qs", "quickshell") and "-c spatial" in a),
     ("Xwayland", lambda c, a: c == "Xwayland"),
     ("dms/dsearch", lambda c, a: c in ("dms", "dsearch")),
@@ -84,7 +108,7 @@ BASELINE_GROUPS = (
 )
 TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
 # Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
-LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "nm-connection-editor.desktop",
+LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "fr.louisraille.coucou.desktop", "nm-connection-editor.desktop",
              "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
 WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
             "ficheiros", "abrir-terminal")
@@ -166,7 +190,12 @@ def load_script(name, path):
     loader = SourceFileLoader(name, str(path))
     module = module_from_spec(spec_from_loader(name, loader))
     sys.dont_write_bytecode = True
-    loader.exec_module(module)
+    previous = list(sys.path)
+    try:
+        sys.path.insert(0, str(path.parent))
+        loader.exec_module(module)
+    finally:
+        sys.path[:] = previous
     return module
 
 
@@ -250,22 +279,73 @@ def proc_env(pid):
     return dict(kv.split("=", 1) for kv in raw.decode(errors="replace").split("\0") if "=" in kv)
 
 
+def collect_hardware():
+    """Só identidade do modelo/BIOS; nunca números de série ou UUIDs."""
+    root = SYS / "class/dmi/id"
+    data = {k: read(root / k) or None for k in ("product_name", "bios_version", "bios_date")}
+    path = HOME / ".config/desktop-doctor/hardware.json"
+    data["expected_gpu_vendors"] = {}
+    try:
+        config = json.loads(path.read_text())
+        if not isinstance(config, dict) or config.get("schema") != 1 or not isinstance(config.get("machines"), dict):
+            raise ValueError("schema/machines inválidos")
+        for model, vendors in config["machines"].items():
+            if not model or not isinstance(vendors, dict) or any(
+                not re.fullmatch(r"0x[0-9a-f]{4}", vendor) or not isinstance(label, str) or not label.strip()
+                for vendor, label in vendors.items()
+            ):
+                raise ValueError("modelo/fornecedores inválidos")
+        if not data["product_name"]:
+            raise ValueError("modelo DMI ilegível; expectativas não verificadas")
+        data["expected_gpu_vendors"] = config["machines"].get(data["product_name"], {})
+        source("hardware.json")
+    except FileNotFoundError:
+        pass  # configuração opcional; não inferir hardware a partir de pacotes instalados
+    except (OSError, ValueError) as e:
+        data["expected_gpu_vendors"] = None
+        source("hardware.json", f"{type(e).__name__}: {e}")
+    return data
+
+
 def collect_gpu(procs):
-    g = {"devices": [], "render": None, "nvidia_holders": []}
+    g = {"devices": [], "render": None, "nvidia_holders": [], "pci_readable": False}
     root = SYS / "bus/pci/devices"
     try:
         entries = sorted(root.iterdir())
     except OSError:
         source("/sys/bus/pci", "ilegível")
         return g
+    g["pci_readable"] = True
+    source("/sys/bus/pci")
     for d in entries:
-        if not read(d / "class").startswith("0x03"):
+        try:
+            pci_class = (d / "class").read_text().strip()
+            if not re.fullmatch(r"0x[0-9a-fA-F]{6}", pci_class):
+                raise ValueError("classe PCI inválida")
+            if not pci_class.startswith("0x03"):
+                continue
+            vendor = (d / "vendor").read_text().strip().lower()
+            if not re.fullmatch(r"0x[0-9a-f]{4}", vendor):
+                raise ValueError("fornecedor PCI inválido")
+        except (OSError, ValueError):
+            if not d.exists():
+                continue  # hot-unplug durante a enumeração
+            g["pci_readable"] = False
+            source("/sys/bus/pci", f"classe/fornecedor ilegível em {d.name}")
             continue
-        vendor = read(d / "vendor")
-        num = lambda f: int(read(d / "power" / f, "0") or 0)
+        try:
+            driver = (d / "driver").readlink().name
+        except FileNotFoundError:
+            driver = None
+        except OSError:
+            driver = "unknown"
+        def num(f):
+            value = read(d / "power" / f)
+            return int(value) if value.isdigit() else 0
         busy = read(d / "gpu_busy_percent")
         g["devices"].append({
-            "pci": d.name, "vendor": VENDORS.get(vendor, vendor),
+            "pci": d.name, "vendor": VENDORS.get(vendor, vendor), "vendor_id": vendor,
+            "driver": driver,
             "nodes": sorted(x.name for x in (d / "drm").iterdir()) if (d / "drm").is_dir() else [],
             "runtime_status": read(d / "power/runtime_status") or None,
             "control": read(d / "power/control") or None,
@@ -334,16 +414,17 @@ def collect_units():
 
 
 def collect_portal():
-    p = {"screencast_version": None, "env": {}, "config": (HOME / ".config/xdg-desktop-portal/hyprland-portals.conf").is_file()}
-    r = sh("portal ScreenCast", "busctl", "--user", "get-property", "org.freedesktop.portal.Desktop",
-           "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast", "version", timeout=4)
-    m = re.match(r"u (\d+)", r.out) if r.ok else None
-    if r.ok and not m:
-        r.why = f"resposta inesperada: {r.out[:60]}"
-    p["screencast_version"] = int(m[1]) if m else None
+    p = {"env": {}, "config": (HOME / ".config/xdg-desktop-portal/hyprland-portals.conf").is_file()}
+    for interface, key in (("ScreenCast", "screencast_version"), ("FileChooser", "filechooser_version")):
+        r = sh("portal " + interface, "busctl", "--user", "get-property", "org.freedesktop.portal.Desktop",
+               "/org/freedesktop/portal/desktop", "org.freedesktop.portal." + interface, "version", timeout=4)
+        m = re.fullmatch(r"u (\d+)\s*", r.out) if r.ok else None
+        if r.ok and not m:
+            r.why = "resposta de versão inesperada"
+        p[key] = int(m[1]) if m else None
     r = sh("systemctl --user show-environment", "systemctl", "--user", "show-environment")
     if r.ok:
-        env = dict(l.split("=", 1) for l in r.out.splitlines() if "=" in l)
+        env = dict(line.split("=", 1) for line in r.out.splitlines() if "=" in line)
         p["env"] = {k: env.get(k) for k in ("XDG_CURRENT_DESKTOP", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "DISPLAY")}
     return p
 
@@ -424,8 +505,8 @@ def active_profile():
 
 
 def collect_drift():
-    if not (REPO / "scripts/manage.py").is_file():
-        source("repositório", f"não encontrado em {REPO} (FEDORA_HYPRLAND_REPO)")
+    if REPO is None or not (REPO / "scripts/manage.py").is_file():
+        source("repositório", "registo indisponível ou checkout sem gestor; rever SYSWORKSPACE_REPO e .config/sysworkspace/repository")
         return None
     t0 = time.monotonic()
     out = {"repo": str(REPO), "profile": active_profile(), "home": [], "system": [], "system_unreadable": []}
@@ -518,13 +599,37 @@ def collect_journal():
             "top": [{"source": s, "message": m, "count": n} for (s, m), n in top]}
 
 
+def collect_mounts():
+    """Read kernel mount metadata only; never probe a failed or remote volume."""
+    def unescape(value):
+        return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), value)
+
+    try:
+        lines = (PROC / "self/mountinfo").read_text().splitlines()
+        shutdown = []
+        for line in lines:
+            fields, fs = line.split(" - ", 1)
+            fields, fs = fields.split(), fs.split()
+            if len(fields) < 6 or len(fs) != 3:
+                raise ValueError("registo mountinfo incompleto")
+            if "shutdown" in fs[2].split(","):
+                shutdown.append({"target": unescape(fields[4]), "device": unescape(fs[1]), "fs": fs[0]})
+        if not lines:
+            raise ValueError("mountinfo vazio")
+    except (OSError, ValueError) as e:
+        source("mountinfo", str(e))
+        return None
+    source("mountinfo")
+    return shutdown
+
+
 def collect():
     SOURCES.clear()
     t0 = time.monotonic()
     procs = collect_procs()
     jobs = {"versions": collect_versions, "hypr": collect_hypr, "units": collect_units, "portal": collect_portal,
             "actions": collect_actions, "drift": collect_drift, "crashes": collect_crashes, "journal": collect_journal,
-            "gpu": lambda: collect_gpu(procs)}
+            "gpu": lambda: collect_gpu(procs), "hardware": collect_hardware, "shutdown_mounts": collect_mounts}
     d = {}
     with cf.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {pool.submit(fn): key for key, fn in jobs.items()}
@@ -562,10 +667,78 @@ def why(*names):
     return "; ".join(f"{n}: {SOURCES[n].why}" for n in names if n in SOURCES and not SOURCES[n].ok)
 
 
+def gpu_checks(d, compositor=True):
+    out = []
+    g = d.get("gpu") or {}
+    expected = (d.get("hardware") or {}).get("expected_gpu_vendors")
+    if not g.get("pci_readable"):
+        chk(out, "gpu_presence", "unknown", "Presença das GPUs", "enumeração PCI incompleta ou indisponível")
+    elif expected is None:
+        chk(out, "gpu_presence", "unknown", "Presença das GPUs", "expectativas de hardware indisponíveis")
+    elif expected:
+        found = {x["vendor_id"] for x in g.get("devices", [])}
+        missing = [label for vendor, label in expected.items() if vendor not in found]
+        if missing:
+            chk(out, "gpu_presence", "bad", "GPU esperada ausente do PCI", ", ".join(missing),
+                "jogos/CUDA nessa GPU indisponíveis; comparar arranques com desktop-doctor gpu; ver docs/HARDWARE.md")
+        else:
+            chk(out, "gpu_presence", "ok", "GPUs esperadas presentes no PCI", ", ".join(expected.values()))
+    else:
+        chk(out, "gpu_presence", "info", "Presença das GPUs", "sem expectativas para este modelo; só dispositivos observados")
+    rnd = g.get("render")
+    if not compositor:
+        pass
+    elif not rnd:
+        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "processo Hyprland não encontrado")
+    elif rnd.get("vendor") == "NVIDIA":
+        chk(out, "gpu_render", "warn", "GPU do Hyprland", f"a NVIDIA desenha o ambiente ({rnd['node']}): gasta bateria",
+            "AQ_DRM_DEVICES deve apontar para a AMD (~/.config/uwsm/env-hyprland)")
+    elif not rnd.get("vendor"):
+        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "dispositivo PCI/DRM não identificado")
+    else:
+        chk(out, "gpu_render", "ok", "GPU do Hyprland", f"{rnd.get('vendor') or '?'} ({rnd.get('node')})")
+    nv = next((x for x in g.get("devices", []) if x["vendor"] == "NVIDIA"), None)
+    if nv:
+        holders = [x for x in g.get("nvidia_holders", []) if not x["benign"]]
+        total = nv["active_ms"] + nv["suspended_ms"]
+        share = f"{100 * nv['suspended_ms'] // total}% do tempo suspensa" if total else ""
+        if not g.get("pci_readable") or nv.get("driver") == "unknown":
+            chk(out, "nvidia", "unknown", "Estado da NVIDIA", "PCI/driver ilegível")
+        elif nv.get("driver") != "nvidia":
+            chk(out, "nvidia", "bad", "NVIDIA sem driver proprietário ligado",
+                f"presente no PCI; driver: {nv.get('driver') or 'nenhum'}",
+                "verificar o módulo para o kernel ativo e o journal; presença PCI não comprova CUDA/offload")
+        elif nv["control"] != "auto":
+            chk(out, "nvidia", "warn", "NVIDIA sem gestão de energia", f"power/control={nv['control']}",
+                "ver /etc/modprobe.d/nvidia-s0ix.conf e a regra udev de runtime PM")
+        elif nv["runtime_status"] == "suspended":
+            chk(out, "nvidia", "ok", "NVIDIA suspensa", share)
+        elif holders:
+            who = ", ".join(f"{x['comm']} ({x['pid']})" for x in holders)
+            hint = "; ".join(x["why"] for x in holders if x["why"])
+            chk(out, "nvidia", "warn", "NVIDIA acordada", f"{nv['runtime_status']}; aberta por {who}; {share}",
+                hint or "fechar o programa que usa a NVIDIA")
+        else:
+            chk(out, "nvidia", "info", "NVIDIA ativa", f"{nv['runtime_status']} sem processos visíveis deste utilizador; {share}",
+                "se continuar: sudo fuser -v /dev/nvidia*")
+
+    return out
+
+
 def checks(d):
     out = []
     v, h = d.get("versions") or {}, d.get("hypr") or {}
     pk = v.get("packages", {})
+
+    mounts = d.get("shutdown_mounts")
+    if mounts is None:
+        chk(out, "mounts", "unknown", "Montagens encerradas pelo kernel", why("mountinfo") or "sem dados")
+    elif mounts:
+        chk(out, "mounts", "bad", "Sistema de ficheiros encerrado pelo kernel",
+            "; ".join(f"{m['device']} em {m['target']} ({m['fs']}, shutdown)" for m in mounts),
+            "preservar dados; verificar ligação e journal; reparar apenas desmontado; ver docs/BAR-DEVICES-KEEPASS.md")
+    else:
+        chk(out, "mounts", "ok", "Montagens sem sinal shutdown", "metadados do kernel; não é um teste de integridade")
 
     # sessão
     hv = h.get("version")
@@ -670,38 +843,15 @@ def checks(d):
     elif p.get("screencast_version") is None:
         chk(out, "portal", "bad", "Portais: ScreenCast não responde", why("portal ScreenCast"),
             "systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal")
+    elif p.get("filechooser_version") is None:
+        chk(out, "portal", "bad", "Portais: FileChooser não responde", why("portal FileChooser"),
+            "desktop-doctor logs portal — rever backend e tema; reiniciar portais só sem capturas/diálogos ativos")
     else:
         chk(out, "portal", "ok", "Portais (partilha de ecrã, ficheiros)",
-            f"ScreenCast v{p['screencast_version']}" + ("" if p.get("config") else "; sem hyprland-portals.conf"))
+            f"ScreenCast v{p['screencast_version']}, FileChooser v{p['filechooser_version']}"
+            + ("" if p.get("config") else "; sem hyprland-portals.conf"))
 
-    # GPU
-    g = d.get("gpu") or {}
-    rnd = g.get("render")
-    if not rnd:
-        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "processo Hyprland não encontrado")
-    elif rnd.get("vendor") == "NVIDIA":
-        chk(out, "gpu_render", "warn", "GPU do Hyprland", f"a NVIDIA desenha o ambiente ({rnd['node']}): gasta bateria",
-            "AQ_DRM_DEVICES deve apontar para a AMD (~/.config/uwsm/env-hyprland)")
-    else:
-        chk(out, "gpu_render", "ok", "GPU do Hyprland", f"{rnd.get('vendor') or '?'} ({rnd.get('node')})")
-    nv = next((x for x in g.get("devices", []) if x["vendor"] == "NVIDIA"), None)
-    if nv:
-        holders = [x for x in g.get("nvidia_holders", []) if not x["benign"]]
-        total = nv["active_ms"] + nv["suspended_ms"]
-        share = f"{100 * nv['suspended_ms'] // total}% do tempo suspensa" if total else ""
-        if nv["control"] != "auto":
-            chk(out, "nvidia", "warn", "NVIDIA sem gestão de energia", f"power/control={nv['control']}",
-                "ver /etc/modprobe.d/nvidia-s0ix.conf e a regra udev de runtime PM")
-        elif nv["runtime_status"] == "suspended":
-            chk(out, "nvidia", "ok", "NVIDIA suspensa", share)
-        elif holders:
-            who = ", ".join(f"{x['comm']} ({x['pid']})" for x in holders)
-            hint = "; ".join(x["why"] for x in holders if x["why"])
-            chk(out, "nvidia", "warn", "NVIDIA acordada", f"{nv['runtime_status']}; aberta por {who}; {share}",
-                hint or "fechar o programa que usa a NVIDIA")
-        else:
-            chk(out, "nvidia", "info", "NVIDIA ativa", f"{nv['runtime_status']} sem processos visíveis deste utilizador; {share}",
-                "se continuar: sudo fuser -v /dev/nvidia*")
+    out.extend(gpu_checks(d))
 
     # ações dos atalhos
     acts = d.get("actions")
@@ -738,7 +888,7 @@ def checks(d):
 
     # última transação do system.py (journal em /var/backups/fedora-hyprland)
     tx = d.get("system_tx")
-    repo = f"cd {REPO} && python3 scripts/system.py"
+    repo = f"cd {shlex.quote(str(REPO))} && python3 scripts/system.py" if REPO else "python3 scripts/system.py (no checkout revisto)"
     if tx and tx.get("status") in ("preparing", "files", "actions", "rolling_back", "rollback_incomplete"):
         chk(out, "system_tx", "bad", "Instalação de /etc ficou a meio",
             f"{tx.get('dir')} em '{tx.get('status')}' desde {tx.get('updated')}" +
@@ -829,7 +979,8 @@ def summary(cs):
 def render(d, full=False):
     v, h = d.get("versions") or {}, d.get("hypr") or {}
     pk = v.get("packages", {})
-    ver = lambda n: (pk.get(n) or "—").split("-")[0]
+    def ver(n):
+        return (pk.get(n) or "—").split("-")[0]
     L = [f"Desktop doctor — {d['when']:%Y-%m-%d %H:%M} · Hyprland {ver('hyprland')} · DMS {ver('dms')} · "
          f"Quickshell {ver('quickshell')} · {d['duration_ms']} ms", ""]
     order = {"bad": 0, "warn": 1, "unknown": 2, "info": 3, "ok": 4}
@@ -876,7 +1027,7 @@ def render(d, full=False):
 
 
 def to_json(d):
-    out = {k: d[k] for k in ("versions", "hypr", "units", "portal", "gpu", "actions", "drift", "crashes",
+    out = {k: d[k] for k in ("versions", "hypr", "units", "portal", "gpu", "hardware", "actions", "drift", "crashes",
                              "journal", "plugins_expected", "stale", "duration_ms", "sources", "checks") if k in d}
     h = out.get("hypr") or {}
     if h:
@@ -974,11 +1125,12 @@ def baseline(seconds=30.0, interval=1.0, sleep=time.sleep):
     nv1 = next((x for x in gpu1["devices"] if x["vendor"] == "NVIDIA"), None)
     mons = [{"name": m.get("name"), "mode": f"{m.get('width')}x{m.get('height')}@{m.get('refreshRate', 0):.0f}",
              "scale": m.get("scale"), "vrr": bool(m.get("vrr"))} for m in hypr.get("monitors") or []]
+    versions = collect_versions()["packages"]
     return {
         "schema": SCHEMA, "kind": "baseline", "when": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "seconds": round(elapsed, 1),
         "context": {
-            "versions": {k: (collect_versions()["packages"].get(k) or "").split("-")[0] for k in ("hyprland", "quickshell", "dms")},
+            "versions": {k: versions.get(k) for k in ("hyprland", "quickshell", "dms")},
             "kernel": os.uname().release, "power_profile": profile, "battery": bat0, "monitors": mons,
             "windows": len(hypr.get("clients") or []), "workspaces": len(hypr.get("workspaces") or []),
         },
@@ -1015,7 +1167,7 @@ def render_baseline(b):
 def compare(a, b):
     ca, cb = a["context"], b["context"]
     L = [f"Antes {a['when'][:16]}  →  depois {b['when'][:16]}", ""]
-    diffs = [k for k in ("versions", "power_profile", "monitors", "kernel") if ca.get(k) != cb.get(k)]
+    diffs = [k for k in ("versions", "power_profile", "monitors", "kernel", "windows", "workspaces") if ca.get(k) != cb.get(k)]
     bsa, bsb = (ca.get("battery") or {}).get("status"), (cb.get("battery") or {}).get("status")
     if bsa != bsb:
         diffs.append("bateria/carregador")
@@ -1068,6 +1220,31 @@ def cmd_logs(args):
     os.execvp(cmd[0], cmd)
 
 
+def cmd_gpu(as_json=False):
+    """Recolha curta, sem NVML, processos, journal, rede ou escrita de cache."""
+    SOURCES.clear()
+    d = {"schema": SCHEMA, "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+         "kernel": os.uname().release, "hardware": collect_hardware(), "gpu": collect_gpu([]),
+         "nvidia_loaded_version": read(SYS / "module/nvidia/version") or None}
+    r = sh("modinfo nvidia", "modinfo", "-k", d["kernel"], "-F", "version", "nvidia")
+    d["nvidia_installed_version"] = r.out if r.ok else None
+    d["checks"] = gpu_checks(d, compositor=False)
+    d["sources"] = {k: {"ok": r.ok, "why": r.why} for k, r in SOURCES.items()}
+    if as_json:
+        print(json.dumps(d, ensure_ascii=False, indent=2))
+    else:
+        print(f"Kernel {d['kernel']} · BIOS {d['hardware']['bios_version'] or 'desconhecida'}")
+        print(f"Módulo NVIDIA: instalado {d['nvidia_installed_version'] or 'desconhecido'}; "
+              f"carregado {d['nvidia_loaded_version'] or 'não'}")
+        for dev in d["gpu"]["devices"]:
+            print(f"  {dev['pci']} {dev['vendor']} · driver {dev['driver'] or 'nenhum'} · {dev['runtime_status']}")
+        for c in d["checks"]:
+            print(f"{ICON[c['level']]} {c['title']} — {c['detail']}")
+            if c["fix"]:
+                print(f"   → {c['fix']}")
+    return 1 if any(c["level"] == "bad" for c in d["checks"]) else 0
+
+
 def main():
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -1081,6 +1258,8 @@ def main():
         cmd_compare(args[1:])
     elif cmd == "logs":
         cmd_logs(args[1:])
+    elif cmd == "gpu":
+        rc = cmd_gpu("--json" in flags)
     elif cmd in ("resumo", "tudo"):
         d = collect()
         data = to_json(d)

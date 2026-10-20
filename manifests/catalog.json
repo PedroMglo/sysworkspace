@@ -22,7 +22,8 @@
     "yubikey": "security",
     "performance": "hardware",
     "peripheral-rules": "hardware",
-    "journald": "services"
+    "journald": "services",
+    "nvidia-cdi": "hardware"
   },
   "components": [
     {
@@ -231,6 +232,50 @@
       ],
       "notes": [
         "Observação datada; não prova todas as políticas efetivas."
+      ]
+    },
+    {
+      "id": "nvidia-cdi",
+      "name": "Presença GPU e CDI NVIDIA",
+      "domain": "hardware",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Grupo opt-in que evita sondagem CDI sem GPU PCI; expectativas de diagnóstico por modelo.",
+      "resources": [
+        "system-group:nvidia-cdi",
+        "home:.config/desktop-doctor/hardware.json"
+      ],
+      "notes": [
+        "Nenhuma alteração de driver/serviço foi aplicada nesta conciliação."
+      ]
+    },
+    {
+      "id": "companions",
+      "name": "Coucou e companions globais",
+      "domain": "desktop",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Preferências globais, atalhos e arranque; código, build e ambientes privados ficam no projeto Coucou.",
+      "resources": [
+        "app:coucou",
+        "app:coucou-voice"
+      ],
+      "notes": [
+        "Receita do fork é manual e datada; o bootstrap oficial não equivale à versão do fork."
+      ]
+    },
+    {
+      "id": "bluetooth-audio",
+      "name": "Áudio Bluetooth e backport HFP",
+      "domain": "hardware",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Backport opcional e limitado à biblioteca revista; wrapper regressa ao vendor se a versão/hash divergir.",
+      "resources": [
+        "app:bluetooth-audio-backport"
+      ],
+      "notes": [
+        "Nenhum plugin, daemon ou dispositivo foi reconfigurado nesta migração."
       ]
     }
   ],

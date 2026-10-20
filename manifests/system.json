@@ -82,6 +82,27 @@
     "peripheral-rules": {
       "default": false,
       "description": "Regras udev da máquina original; OpenLogi, powercap e dock Ugreen. Recarregar udev/reiniciar após aplicar."
+    },
+    "nvidia-cdi": {
+      "default": false,
+      "requires_unit": "nvidia-cdi-refresh.service",
+      "description": "CDI NVIDIA: omitir sondagem quando a GPU está ausente do PCI (por exemplo modo Eco), preservando o fluxo normal com GPU presente",
+      "restart": [
+        {
+          "unit": "nvidia-cdi-refresh.path",
+          "watch": [
+            "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+            "/usr/local/libexec/nvidia-cdi-present"
+          ]
+        },
+        {
+          "unit": "nvidia-cdi-refresh.service",
+          "watch": [
+            "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+            "/usr/local/libexec/nvidia-cdi-present"
+          ]
+        }
+      ]
     }
   },
   "files": [
@@ -287,6 +308,20 @@
       "group": "peripheral-rules",
       "domain": "hardware",
       "source": "domains/hardware/files/etc/udev/rules.d/99-ugreen-pcie-power.rules"
+    },
+    {
+      "path": "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+      "mode": "0o644",
+      "group": "nvidia-cdi",
+      "source": "domains/hardware/files/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+      "domain": "hardware"
+    },
+    {
+      "path": "/usr/local/libexec/nvidia-cdi-present",
+      "mode": "0o755",
+      "group": "nvidia-cdi",
+      "source": "domains/hardware/files/usr/local/libexec/nvidia-cdi-present",
+      "domain": "hardware"
     }
   ]
 }

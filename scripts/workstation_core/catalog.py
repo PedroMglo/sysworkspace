@@ -70,9 +70,11 @@ def build(root=ROOT):
     for group, spec in pk['grupos'].items():
         domain = metadata['package_domains'].get(group, 'packages')
         for name in spec['pacotes']:
-            add('package:' + name, 'package', name, domain, 'packages',
+            manual = name in pk.get('manual_packages', [])
+            add('package:' + name, 'package', name, domain, 'external' if manual else 'packages',
+                'MANUAL' if manual else 'MANAGED',
                 origin='manifests/packages.json', group=group,
-                purpose=spec['descricao'], desired='installed when group selected',
+                purpose=spec['descricao'], desired='manual prerequisite when group selected' if manual else 'installed when group selected',
                 repositories=spec.get('repos', []))
             for repository in spec.get('repos', []):
                 relate('package:' + name, 'repository:' + repository, 'uses-repository', 'manifests/packages.json')
@@ -195,6 +197,14 @@ def build(root=ROOT):
             relate('app:' + app['id'], 'package:' + name, 'uses-package', 'manifests/applications.json')
         for target in app['targets']:
             relate('app:' + app['id'], 'home:' + target, 'configures', 'manifests/applications.json')
+        for source in app.get('provenance', []):
+            path = regular_source(root, source)
+            identifier = 'recipe:' + source
+            if identifier not in resources:
+                add(identifier, 'provenance', path.name, source.split('/')[1], 'external', 'MANUAL',
+                    source=source, origin='manifests/applications.json',
+                    purpose='Reviewed manual installation provenance; never applied by catalog or package adoption')
+            relate('app:' + app['id'], identifier, 'manual-provenance', 'manifests/applications.json')
     tooling = read(root, 'tooling')
     for kind, key in [('vscode', 'vscode_extensions'), ('uv', 'uv_tools'), ('npm', 'npm_packages')]:
         for item in tooling[key]:

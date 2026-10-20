@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -sP
+#!/usr/bin/python3 -I
 """Run the registered sysworkspace checkout from any working directory."""
 import os
 from pathlib import Path
@@ -28,6 +28,6 @@ def repository(home):
 if __name__ == '__main__':
     try:
         root = repository(Path.home())
-        os.execv(sys.executable, [sys.executable, str(root / 'sysworkspace'), *sys.argv[1:]])
+        os.execv(sys.executable, [sys.executable, '-I', str(root / 'sysworkspace'), *sys.argv[1:]])
     except (OSError, ValueError) as error:
         sys.exit(str(error) + '\nSee sysworkspace docs/OPERATIONS.md to register a checkout.')

@@ -1,0 +1,546 @@
+{
+  "schema": 1,
+  "base": "2396f938a59a67dff93bc42726e00cc510ca7956",
+  "incoming": "d5e1da6aa6b85949db92bb288ccdd2b165cf4ff4",
+  "platform": "90d979c6cd66c0c48c545eba3efce954b284a799",
+  "changes": {
+    ".config/hypr/conf/binds.lua": {
+      "before": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "07b76871358b46d0c2c970c7a242e140ba09e143d63e854ae49ae5c7ef220ae7",
+      "after_sha256": "cf95a17d688620665b665ea917c5af4ad1b4c7ca173b85d1808428feec39727e",
+      "incoming_source": "home/.config/hypr/conf/binds.lua",
+      "incoming_sha256": "cf95a17d688620665b665ea917c5af4ad1b4c7ca173b85d1808428feec39727e"
+    },
+    ".config/hypr/conf/rules.lua": {
+      "before": {
+        "target": ".config/hypr/conf/rules.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/rules.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "779f0245c17bccdb9c3c7021a7cb122e52d8d68c2ac4426bf065c697f32ddd2c",
+      "after_sha256": "31d12098196455c986e939d883b2fbb9a7d023de80a0d10d2ed6db45bfb64f4b",
+      "incoming_source": "home/.config/hypr/conf/rules.lua",
+      "incoming_sha256": "31d12098196455c986e939d883b2fbb9a7d023de80a0d10d2ed6db45bfb64f4b"
+    },
+    ".config/quickshell/spatial/Card.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/Card.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/Card.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "74e356bc5f8abda3cb74a74cc1560588cb4ea3f4f3d4c48dae2328cda88c4bba",
+      "after_sha256": "98b1133b918d4191cdf4a6b089271e5d171ea376129f597bf51a14d83b4618d3",
+      "incoming_source": "home/.config/quickshell/spatial/Card.qml",
+      "incoming_sha256": "907a9812c11b3161d9c93397178c4eac1c6381e0e5c50123492fbe3e163cab12"
+    },
+    ".config/quickshell/spatial/OverviewWindow.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/OverviewWindow.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/OverviewWindow.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "4ffc12b86334ea93033b8cd4ff8f602bbc00f374f02c301fd6005213e03e0c37",
+      "after_sha256": "d81eb15e2fa5ac455c64bd7ba7d31ec70452be3654dd3faf5ff85ccaefee1956",
+      "incoming_source": "home/.config/quickshell/spatial/OverviewWindow.qml",
+      "incoming_sha256": "af92bb284bad94c179cb1291ee43cc5e7efff4a049e8bcb1e8ee7a0d9b491b92"
+    },
+    ".config/quickshell/spatial/Prefs.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/Prefs.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/Prefs.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "76eab8e9365997947b84a36d65e4ebdce06fd5535d675b3fbdc9e8c9b2563351",
+      "after_sha256": "47629f500a6a22916fca4ada7a4af40e89dd202f8fb193764fb32acb13c830ca",
+      "incoming_source": "home/.config/quickshell/spatial/Prefs.qml",
+      "incoming_sha256": "47629f500a6a22916fca4ada7a4af40e89dd202f8fb193764fb32acb13c830ca"
+    },
+    ".config/quickshell/spatial/WindowMenu.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/WindowMenu.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/WindowMenu.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "7b42484a81f0a6df8bd1a38a1411cfc4ec5cb59eb6999e0c9f3eb354fc510165",
+      "after_sha256": "a3c733f53f5b29c9b089d9588d5f7ef01a2beb6428974d04af1bf05b22a6895b",
+      "incoming_source": "home/.config/quickshell/spatial/WindowMenu.qml",
+      "incoming_sha256": "a3c733f53f5b29c9b089d9588d5f7ef01a2beb6428974d04af1bf05b22a6895b"
+    },
+    ".config/quickshell/spatial/shell.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/shell.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/shell.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "e1d109b05133a35146f18a3e5607919333036c2ff6629702b46a2c9676b277eb",
+      "after_sha256": "77a4e8733c705b4e19161251daf81c549e7ed2ae55d9bb0f7d2d7bc0e7943bef",
+      "incoming_source": "home/.config/quickshell/spatial/shell.qml",
+      "incoming_sha256": "edf2ad29bd4830dff5dd3a287f2672dd38ba488217b058acf797df9a98da4deb"
+    },
+    ".config/DankMaterialShell/settings.json": {
+      "before": {
+        "target": ".config/DankMaterialShell/settings.json",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/DankMaterialShell/settings.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "currentThemeName",
+          "popupTransparency",
+          "dockTransparency",
+          "floatingWindowTransparency",
+          "cornerRadius",
+          "hyprlandResizeOnBorder",
+          "blurEnabled",
+          "foregroundLayerTransparency",
+          "controlCenterShowMicPercent",
+          "controlCenterWidgets",
+          "showWorkspaceIndex",
+          "workspaceScrolling",
+          "showWorkspaceApps",
+          "workspaceActiveAppHighlightEnabled",
+          "appsDockEnlargeOnHover",
+          "appsDockEnlargePercentage",
+          "appIdSubstitutions",
+          "networkPreference",
+          "cursorSettings",
+          "acLockTimeout",
+          "acPostLockMonitorTimeout",
+          "batteryMonitorTimeout",
+          "batteryLockTimeout",
+          "batterySuspendTimeout",
+          "batteryPostLockMonitorTimeout",
+          "lockBeforeSuspend",
+          "launchPrefix",
+          "showDock",
+          "dockAutoHide",
+          "dockGroupByApp",
+          "dockRestoreSpecialWorkspaceOnClick",
+          "dockBottomGap",
+          "dockMargin",
+          "dockIconSize",
+          "lockScreenShowProfileImage",
+          "lockScreenShowMediaPlayer",
+          "lockScreenShowWeather",
+          "lockPamPath",
+          "lockPamExternallyManaged",
+          "notificationTimeoutLow",
+          "notificationTimeoutNormal",
+          "notificationCompactMode",
+          "osdPowerProfileEnabled",
+          "displayNameMode",
+          "barConfigs",
+          "desktopClockCustomColor",
+          "systemMonitorCustomColor",
+          "builtInPluginSettings",
+          "configVersion",
+          "privacyShowMicIcon",
+          "clockFormat"
+        ]
+      },
+      "before_sha256": "98bba5e7b7980072604f084657871726c1b8b8d119be3fd45818aa1f3bedcbe8",
+      "after_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302",
+      "incoming_source": "home/.config/DankMaterialShell/settings.json",
+      "incoming_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302"
+    },
+    ".config/DankMaterialShell/plugin_settings.json": {
+      "before": {
+        "target": ".config/DankMaterialShell/plugin_settings.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "udiskieMenu",
+          "perfis",
+          "gravacao",
+          "projetos",
+          "atalhosLegiveis",
+          "relogioVisivel",
+          "audioPrivacy",
+          "iaStatus"
+        ]
+      },
+      "after": {
+        "target": ".config/DankMaterialShell/plugin_settings.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "udiskieMenu",
+          "perfis",
+          "gravacao",
+          "projetos",
+          "atalhosLegiveis",
+          "relogioVisivel",
+          "audioPrivacy",
+          "iaStatus",
+          "mochiSpace"
+        ]
+      },
+      "before_sha256": "4123fa2716e22919b5a45406728c2c024d9ce0501d979f5fd201977ea54eea2a",
+      "after_sha256": "daf8ca353eb62bc563628795ded217dcd0563e94cc6d5d08608d16f6af346c18",
+      "incoming_source": "home/.config/DankMaterialShell/plugin_settings.json",
+      "incoming_sha256": "daf8ca353eb62bc563628795ded217dcd0563e94cc6d5d08608d16f6af346c18"
+    },
+    ".local/state/DankMaterialShell/session.json": {
+      "before": {
+        "target": ".local/state/DankMaterialShell/session.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "wallpaperPath",
+          "wallpaperPathLight",
+          "wallpaperPathDark",
+          "perMonitorWallpaper",
+          "monitorWallpapers",
+          "isLightMode",
+          "nightModeEnabled"
+        ]
+      },
+      "after": {
+        "target": ".local/state/DankMaterialShell/session.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "wallpaperPath",
+          "wallpaperPathLight",
+          "wallpaperPathDark",
+          "perMonitorWallpaper",
+          "monitorWallpapers",
+          "isLightMode",
+          "nightModeEnabled",
+          "locale",
+          "timeLocale"
+        ]
+      },
+      "before_sha256": "9f3b80c69b9fa07632b15e3bd9269835f6b0dab7b20e95503816fbb67bef2fbc",
+      "after_sha256": "e987fa0fb7b1b46e9d1005893e76c35c6860fa061b1aecd5455a88b24cc720f8",
+      "incoming_source": "home/.local/state/DankMaterialShell/session.json",
+      "incoming_sha256": "e987fa0fb7b1b46e9d1005893e76c35c6860fa061b1aecd5455a88b24cc720f8"
+    },
+    ".local/bin/desktop-doctor": {
+      "before": {
+        "target": ".local/bin/desktop-doctor",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/desktop-doctor",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "d3fc27a0b7ae86856001ec336955c1a12cf1227cdaf06dca9d19f9d85b2fccf1",
+      "after_sha256": "a5c876a4d765bfe6d4ccf74ba20554033b90046b4673a38507c122168839b972",
+      "incoming_source": "home/.local/bin/desktop-doctor",
+      "incoming_sha256": "884ba9a4e6ba76d6e72e380b68e5c69ff096a5bd40bdabfa614a9c891ae4272e",
+      "adaptation": "Preserve optional source map; follow registered checkout and load modular managers in isolated execution."
+    },
+    ".local/bin/atalhos": {
+      "before": {
+        "target": ".local/bin/atalhos",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/atalhos",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "54841750cf4a1cc6e2d7e12687e798c1d93a4813009867581711c2f78d2003dc",
+      "after_sha256": "b6d4f71c4d27c29c26911e9765478099abf7fa719c432f3ed0e2d0307dd44e7e",
+      "incoming_source": "home/.local/bin/atalhos",
+      "incoming_sha256": "b6d4f71c4d27c29c26911e9765478099abf7fa719c432f3ed0e2d0307dd44e7e"
+    },
+    ".local/bin/screenrec": {
+      "before": {
+        "target": ".local/bin/screenrec",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/screenrec",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b028ee0ef1e432d2c08e96e6f7769bd43efdd4a616d55deaa22250ba96e89b99",
+      "after_sha256": "3379ab6defc0ace302a44a66e45ba04a35ca2087ce083f34e03eaa228db83801",
+      "incoming_source": "home/.local/bin/screenrec",
+      "incoming_sha256": "3379ab6defc0ace302a44a66e45ba04a35ca2087ce083f34e03eaa228db83801"
+    },
+    ".config/atuin/config.toml": {
+      "before": {
+        "target": ".config/atuin/config.toml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/atuin/config.toml",
+        "mode": "0o600",
+        "capture": true
+      },
+      "before_sha256": "e76184f401d322441988f2faa471ae659fa760433eab36bd94930a340cfcbf60",
+      "after_sha256": "e76184f401d322441988f2faa471ae659fa760433eab36bd94930a340cfcbf60",
+      "incoming_source": "home/.config/atuin/config.toml",
+      "incoming_sha256": "e76184f401d322441988f2faa471ae659fa760433eab36bd94930a340cfcbf60"
+    },
+    ".local/bin/ia-barra": {
+      "before": {
+        "target": ".local/bin/ia-barra",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/ia-barra",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b56246dab01104d1c8393a16186c07200f8fb537bb81e1b2c7dfb1c7622f6e91",
+      "after_sha256": "581d40e51324ad5c600bc9753e1f59c163a7300ed5b37eab76e1154a7c2fb02b",
+      "incoming_source": "home/.local/bin/ia-barra",
+      "incoming_sha256": "581d40e51324ad5c600bc9753e1f59c163a7300ed5b37eab76e1154a7c2fb02b"
+    },
+    ".config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml": {
+      "before": {
+        "target": ".config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "7a29ca4106ceaa91a18f778a36219b026beff671fee4ccaf91868230d0cd0718",
+      "after_sha256": "7331e3eb2f515ac0daf529f0bf61eb588bad3f8c005e44cd1404bea1433f2a7b",
+      "incoming_source": "home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+      "incoming_sha256": "7331e3eb2f515ac0daf529f0bf61eb588bad3f8c005e44cd1404bea1433f2a7b"
+    }
+  },
+  "additions": [
+    ".config/hypr/conf/coucou-voice.lua",
+    ".config/desktop-doctor/hardware.json",
+    ".copilot/copilot-instructions.md",
+    ".gemini/GEMINI.md",
+    ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+    ".config/coucou/settings.json",
+    ".local/share/applications/fr.louisraille.coucou.desktop",
+    ".local/share/coucou/Flow/prefs.json",
+    ".config/autostart/Coucou.desktop",
+    ".local/bin/wireplumber-hfp",
+    ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+    ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+    ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+    ".local/bin/coucou-spotify-background",
+    ".config/user-dirs.dirs"
+  ],
+  "added_contracts": {
+    ".config/hypr/conf/coucou-voice.lua": {
+      "entry": {
+        "target": ".config/hypr/conf/coucou-voice.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "3ea3493ad63c4ce487aeebbe3b789d68a9b710c06a254717fb7ed623dc253627"
+    },
+    ".config/desktop-doctor/hardware.json": {
+      "entry": {
+        "target": ".config/desktop-doctor/hardware.json",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "5c310d5660b9192dcec27b5cc24ef533bebb893c5a550f71abb47100fbf575cb"
+    },
+    ".copilot/copilot-instructions.md": {
+      "entry": {
+        "target": ".copilot/copilot-instructions.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6"
+    },
+    ".gemini/GEMINI.md": {
+      "entry": {
+        "target": ".gemini/GEMINI.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6"
+    },
+    ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf": {
+      "entry": {
+        "target": ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "eecd14d77c0188272cc2cc9862006c72aa70307a33f42669164f2450ab99dbf2"
+    },
+    ".config/coucou/settings.json": {
+      "entry": {
+        "target": ".config/coucou/settings.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "language",
+          "mainPill",
+          "activeIntegrations",
+          "chatProvider",
+          "chatModels",
+          "ollamaUrl",
+          "autostart",
+          "companionMode",
+          "companionMotion",
+          "companionTopClearance",
+          "companionBarMode",
+          "spotifyQuietAds",
+          "autoCloseInterval",
+          "voiceIdleSeconds",
+          "voicePetAliases",
+          "edgeVoicePython",
+          "voiceModels",
+          "voiceAsrPython",
+          "voiceAsrModel"
+        ]
+      },
+      "sha256": "317bbae387134c832b58318f2296bf58f9c3dcf2d2de99903c8600e291206d82"
+    },
+    ".local/share/applications/fr.louisraille.coucou.desktop": {
+      "entry": {
+        "target": ".local/share/applications/fr.louisraille.coucou.desktop",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "bce1f0b7c831e9da0b7d3d916ce02b9c03d9999a2c91f2ed1f71091ade7aafe0"
+    },
+    ".local/share/coucou/Flow/prefs.json": {
+      "entry": {
+        "target": ".local/share/coucou/Flow/prefs.json",
+        "mode": "0o644",
+        "capture": true,
+        "json_keys": [
+          "enabled",
+          "cleanup",
+          "summaryEngine",
+          "mic",
+          "edge",
+          "voice",
+          "voiceOutput"
+        ]
+      },
+      "sha256": "4d6191643266c2649c38f4a6bf9c64efb54a951e6d38702ce3c442f73671fd92"
+    },
+    ".config/autostart/Coucou.desktop": {
+      "entry": {
+        "target": ".config/autostart/Coucou.desktop",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "566953d8ae094061c52f31dc5de749805deed47711753119507f5551ce0cf409"
+    },
+    ".local/bin/wireplumber-hfp": {
+      "entry": {
+        "target": ".local/bin/wireplumber-hfp",
+        "mode": "0o755",
+        "capture": false
+      },
+      "sha256": "5562e47c3244ec721809fe030478775762ee1f088fde3cc7180c61295f7529e2"
+    },
+    ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf": {
+      "entry": {
+        "target": ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "0d40c5402bc3cc91b2568b69d3bb45d2bbd76324bcc02faa160707f6e05a09a9"
+    },
+    ".config/DankMaterialShell/plugins/MochiSpace/plugin.json": {
+      "entry": {
+        "target": ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "4a3bcbc00ed43a36176d43297ecea92a4313fc992289933c8e616e17b319452a"
+    },
+    ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml": {
+      "entry": {
+        "target": ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "4ff150f8b047d3a217a163afe52dabdf35b66ac95e7820674c8dcca879754ed7"
+    },
+    ".local/bin/coucou-spotify-background": {
+      "entry": {
+        "target": ".local/bin/coucou-spotify-background",
+        "mode": "0o755",
+        "capture": true
+      },
+      "sha256": "fdfabec342cc2109ddcf2b5e5a61953eef05b365c953329d6c614d353eed5637"
+    },
+    ".config/user-dirs.dirs": {
+      "entry": {
+        "target": ".config/user-dirs.dirs",
+        "mode": "0o600",
+        "capture": false
+      },
+      "sha256": "87899f947e8ced390c0114834ddb0bd86bf6b17d9c1f436a8b18ed5f9103b7aa"
+    }
+  },
+  "system_additions": {
+    "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf": {
+      "entry": {
+        "path": "/etc/systemd/system/nvidia-cdi-refresh.service.d/20-hardware-present.conf",
+        "mode": "0o644",
+        "group": "nvidia-cdi"
+      },
+      "sha256": "f31ae5cfe03ab753eb0e7ba244d5d4692e84637260a0c87e6bb37868a2401ca2"
+    },
+    "/usr/local/libexec/nvidia-cdi-present": {
+      "entry": {
+        "path": "/usr/local/libexec/nvidia-cdi-present",
+        "mode": "0o755",
+        "group": "nvidia-cdi"
+      },
+      "sha256": "5c3460b6c4deced781885f308429c59ab8091caadd27d8cddb127708172ae9aa"
+    }
+  }
+}

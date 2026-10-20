@@ -135,19 +135,30 @@ def atomic_link(path, target):
             os.unlink(temp)
 
 
+def target_selection(targets, only):
+    if targets is not None and only is not None:
+        raise ValueError('Use targets or legacy only, not both')
+    selected = only if only is not None else targets
+    if selected is not None and not selected:
+        raise ValueError('Empty HOME selection; select exact manifest targets')
+    return selected
+
+
 def selected_entries(manifest, targets=None):
+    targets = target_selection(targets, None)
     entries = manifest['files'] + manifest['symlinks']
     names = [e['target'] for e in entries]
     if len(names) != len(set(names)):
         raise ValueError('Duplicate HOME target')
     if targets and not set(targets) <= set(names):
-        raise ValueError('Undeclared HOME targets: ' + ', '.join(sorted(set(targets) - set(names))))
+        raise ValueError('Undeclared HOME targets; select exact manifest targets: ' + ', '.join(sorted(set(targets) - set(names))))
     if any(e.get('repository_template') and e.get('capture') for e in entries):
         raise ValueError('Repository pointer must be non-capturable')
     return [e for e in entries if not targets or e['target'] in targets]
 
 
-def items(home, profile, targets=None):
+def items(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
     manifest = json.loads(MANIFEST.read_text())
     seen = set()
     result = []
@@ -199,7 +210,8 @@ def items(home, profile, targets=None):
     return result
 
 
-def plan(home, profile, targets=None):
+def plan(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
     all_items = items(home, profile, targets) if targets else items(home, profile)
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
@@ -226,7 +238,8 @@ def restore_one(home, backup, record):
         atomic_file(path, data, before['mode'])
 
 
-def apply(home, profile, targets=None):
+def apply(home, profile, targets=None, *, only=None):
+    targets = target_selection(targets, only)
     changes = plan(home, profile, targets) if targets else plan(home, profile)
     if not changes:
         return None
@@ -328,21 +341,27 @@ def main():
     parser.add_argument('--profile', choices=['original', 'portable'], default='original')
     parser.add_argument('--target-home', type=Path, default=Path.home())
     parser.add_argument('--target', action='append', help='Only this declared HOME target; repeatable')
+    parser.add_argument('--only', action='append', help='Legacy plan/apply selection; use --target for new commands')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--write', action='store_true', help='capture only: write reviewed file set')
     parser.add_argument('--force', action='store_true', help='rollback only: overwrite later edits')
     args = parser.parse_args()
+    if args.only is not None and args.action not in ('plan', 'apply'):
+        parser.error('--only is supported by plan/apply; rollback restores its recorded transaction')
+    if args.only is not None and args.target is not None:
+        parser.error('Use --target or --only, not both')
+    targets = args.target if args.target is not None else args.only
     home = args.target_home.absolute()
     if not re.fullmatch(r'/[A-Za-z0-9_./-]+', str(home)) or '..' in home.parts or home == Path('/'):
         parser.error('Target home must be a non-root absolute path without spaces/quotes/metacharacters')
     if home.is_symlink():
         parser.error('Target home must not be a symlink')
     if args.action == 'plan':
-        plan(home, args.profile, args.target)
+        plan(home, args.profile, targets)
     elif args.action == 'apply':
-        apply(home, args.profile, args.target)
+        apply(home, args.profile, targets)
     elif args.action == 'capture':
-        capture(home, args.write, args.target)
+        capture(home, args.write, targets)
     elif args.action == 'rollback':
         if args.target:
             parser.error('Rollback uses the complete transaction; --target is not supported')

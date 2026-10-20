@@ -103,7 +103,7 @@ Item {
 
             MenuEntry {
                 id: eOpen
-                theme: menu.theme; icon: "open_in_new"; label: "Abrir"; current: menu.cur === 0
+                theme: menu.theme; icon: "open_in_new"; label: "Open"; current: menu.cur === 0
                 onActivated: menu.run(a => menu.controller.enterWindow(a))
             }
             MenuEntry {
@@ -111,23 +111,23 @@ Item {
                 theme: menu.theme
                 current: menu.cur === 1
                 icon: menu.ipc.floating ? "grid_view" : "picture_in_picture"
-                label: menu.ipc.floating ? "Encaixar na grelha" : "Tornar flutuante"
+                label: menu.ipc.floating ? "Tile window" : "Float window"
                 onActivated: menu.run(a => menu.controller.toggleFloat(a))
             }
             MenuEntry {
                 id: eMin
-                theme: menu.theme; icon: "minimize"; label: "Minimizar"; current: menu.cur === 2
+                theme: menu.theme; icon: "minimize"; label: "Minimise"; current: menu.cur === 2
                 onActivated: menu.run(a => menu.controller.moveWindow(a, "special:minimized"))
             }
             MenuEntry {
                 id: eNew
-                theme: menu.theme; icon: "add_to_photos"; label: "Mover para novo workspace"; current: menu.cur === 3
+                theme: menu.theme; icon: "add_to_photos"; label: "Move to new workspace"; current: menu.cur === 3
                 onActivated: menu.run(a => menu.controller.moveToNewWorkspace(a, menu.view.monName))
             }
 
             Text {
                 leftPadding: 12; topPadding: 6; bottomPadding: 4
-                text: "Mover para o workspace (tecla 1–9)"
+                text: "Move to workspace (keys 1–9)"
                 color: menu.theme.fgDim
                 font.family: menu.theme.font
                 font.pixelSize: 11
@@ -166,7 +166,7 @@ Item {
             Rectangle { width: parent.width; height: 1; color: Qt.alpha(menu.theme.outline, 0.2) }
             MenuEntry {
                 id: eClose
-                theme: menu.theme; icon: "close"; label: "Fechar janela"; danger: true; current: menu.cur === 4
+                theme: menu.theme; icon: "close"; label: "Close window"; danger: true; current: menu.cur === 4
                 onActivated: menu.run(a => menu.controller.closeWindow(a))
             }
         }

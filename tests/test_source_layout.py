@@ -20,16 +20,25 @@ class SourceLayoutTests(unittest.TestCase):
     def test_migrated_home_payloads_and_profiles_preserve_the_reviewed_contract(self):
         root = manage.ROOT
         before = json.loads((root / 'tests/fixtures/source-layout-before.json').read_text())
+        reconciliation = json.loads((root / 'tests/fixtures/source-reconciliation.json').read_text())
         manifest = json.loads(manage.MANIFEST.read_text())
         for profile in ('original', 'portable'):
             rows = []
             for entry in manifest['files']:
                 source = home_source(root, entry, profile)
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
-                if entry['target'] in before.get('subsequent_additions', []):
+                if entry['target'] in before.get('subsequent_additions', []) + reconciliation['additions']:
                     continue
-                sha = 'explicit-functional-change' if entry['target'] in before['intentional_content_changes'] else hashlib.sha256(source.read_bytes()).hexdigest()
-                rows.append({**{k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}, 'sha256': sha})
+                contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
+                sha = hashlib.sha256(source.read_bytes()).hexdigest()
+                reviewed = reconciliation['changes'].get(entry['target'])
+                if reviewed:
+                    self.assertEqual(contract, reviewed['after'])
+                    self.assertEqual(sha, reviewed['after_sha256'])
+                    contract, sha = reviewed['before'], reviewed['before_sha256']
+                if entry['target'] in before['intentional_content_changes']:
+                    sha = 'explicit-functional-change'
+                rows.append({**contract, 'sha256': sha})
             self.assertEqual(hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(), before[profile])
         links = [{k: v for k, v in e.items() if k != 'domain'} for e in manifest['symlinks']]
         self.assertEqual(hashlib.sha256(json.dumps(links, sort_keys=True).encode()).hexdigest(), before['links'])
@@ -38,6 +47,18 @@ class SourceLayoutTests(unittest.TestCase):
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
                              {k: v for k, v in record.items() if k != 'sha256'})
             self.assertEqual(hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest(), record['sha256'])
+
+    def test_reviewed_additions_preserve_their_source_contract_without_git_history(self):
+        proof = json.loads((manage.ROOT / 'tests/fixtures/source-reconciliation.json').read_text())
+        entries = {e['target']: e for e in json.loads(manage.MANIFEST.read_text())['files']}
+        for target, record in proof['added_contracts'].items():
+            entry = entries[target]
+            self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}, record['entry'])
+            self.assertEqual(hashlib.sha256(home_source(manage.ROOT, entry).read_bytes()).hexdigest(), record['sha256'])
+        for target, record in proof['system_additions'].items():
+            entry = next(e for e in system.MANIFEST['files'] if e['path'] == target)
+            self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')}, record['entry'])
+            self.assertEqual(hashlib.sha256(system.repo_file(target).read_bytes()).hexdigest(), record['sha256'])
 
     def test_checkout_location_is_independent_of_deployment_and_rollback(self):
         with tempfile.TemporaryDirectory() as temp:

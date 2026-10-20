@@ -17,16 +17,26 @@ hl.window_rule({
     match = { class = "^(org.pulseaudio.pavucontrol|com.saivert.pwvucontrol|blueman-manager|nm-connection-editor|solaar|protonvpn-app|xdg-desktop-portal-gtk|org.openlogi.openlogi)$" },
     float = true,
     center = true,
-    size = "960 680",
+    size = "min(960,monitor_w*0.85) min(680,monitor_h*0.8)",
 })
 
--- Diálogo "Abrir/Guardar" do portal KDE (apps Flatpak, Brave, Electron): flutua grande.
+-- Coucou: o hub é uma janela normal; a ilha usa layer-shell.
+hl.window_rule({
+    name = "coucou-hub",
+    match = { class = "^coucou$" },
+    float = true,
+    center = true,
+    size = "min(1100,monitor_w*0.9) min(760,monitor_h*0.85)",
+})
+
+-- Abrir/Guardar: espaço útil sem ocupar mais de metade de um ultrawide.
+-- Os limites relativos continuam a respeitar ecrãs pequenos/escala elevada.
 hl.window_rule({
     name = "portal-ficheiros",
     match = { class = "^(org.freedesktop.impl.portal.desktop.kde|xdg-desktop-portal-kde)$" },
     float = true,
     center = true,
-    size = "monitor_w*0.6 monitor_h*0.7",
+    size = "min(1100,monitor_w*0.8) min(760,monitor_h*0.75)",
 })
 
 -- Progresso de cópias do Dolphin/KIO (sem Plasma não há kuiserver): flutua num canto,

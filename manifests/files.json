@@ -437,7 +437,60 @@
       "source": "domains/desktop/home/.config/DankMaterialShell/settings.json",
       "mode": "0o644",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "json_keys": [
+        "currentThemeName",
+        "popupTransparency",
+        "dockTransparency",
+        "floatingWindowTransparency",
+        "cornerRadius",
+        "hyprlandResizeOnBorder",
+        "blurEnabled",
+        "foregroundLayerTransparency",
+        "controlCenterShowMicPercent",
+        "controlCenterWidgets",
+        "showWorkspaceIndex",
+        "workspaceScrolling",
+        "showWorkspaceApps",
+        "workspaceActiveAppHighlightEnabled",
+        "appsDockEnlargeOnHover",
+        "appsDockEnlargePercentage",
+        "appIdSubstitutions",
+        "networkPreference",
+        "cursorSettings",
+        "acLockTimeout",
+        "acPostLockMonitorTimeout",
+        "batteryMonitorTimeout",
+        "batteryLockTimeout",
+        "batterySuspendTimeout",
+        "batteryPostLockMonitorTimeout",
+        "lockBeforeSuspend",
+        "launchPrefix",
+        "showDock",
+        "dockAutoHide",
+        "dockGroupByApp",
+        "dockRestoreSpecialWorkspaceOnClick",
+        "dockBottomGap",
+        "dockMargin",
+        "dockIconSize",
+        "lockScreenShowProfileImage",
+        "lockScreenShowMediaPlayer",
+        "lockScreenShowWeather",
+        "lockPamPath",
+        "lockPamExternallyManaged",
+        "notificationTimeoutLow",
+        "notificationTimeoutNormal",
+        "notificationCompactMode",
+        "osdPowerProfileEnabled",
+        "displayNameMode",
+        "barConfigs",
+        "desktopClockCustomColor",
+        "systemMonitorCustomColor",
+        "builtInPluginSettings",
+        "configVersion",
+        "privacyShowMicIcon",
+        "clockFormat"
+      ]
     },
     {
       "target": ".config/DankMaterialShell/clsettings.json",
@@ -466,7 +519,8 @@
         "atalhosLegiveis",
         "relogioVisivel",
         "audioPrivacy",
-        "iaStatus"
+        "iaStatus",
+        "mochiSpace"
       ],
       "domain": "desktop"
     },
@@ -545,7 +599,9 @@
         "perMonitorWallpaper",
         "monitorWallpapers",
         "isLightMode",
-        "nightModeEnabled"
+        "nightModeEnabled",
+        "locale",
+        "timeLocale"
       ],
       "domain": "desktop"
     },
@@ -993,7 +1049,7 @@
     {
       "target": ".config/atuin/config.toml",
       "source": "domains/desktop/home/.config/atuin/config.toml",
-      "mode": "0o644",
+      "mode": "0o600",
       "capture": true,
       "domain": "desktop"
     },
@@ -1229,6 +1285,141 @@
       "capture": false,
       "domain": "automation",
       "repository_template": true
+    },
+    {
+      "target": ".config/hypr/conf/coucou-voice.lua",
+      "source": "domains/desktop/home/.config/hypr/conf/coucou-voice.lua",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/desktop-doctor/hardware.json",
+      "source": "domains/hardware/home/.config/desktop-doctor/hardware.json",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "hardware"
+    },
+    {
+      "target": ".copilot/copilot-instructions.md",
+      "source": "domains/automation/home/.codex/AGENTS.md",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "automation"
+    },
+    {
+      "target": ".gemini/GEMINI.md",
+      "source": "domains/automation/home/.codex/AGENTS.md",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "automation"
+    },
+    {
+      "target": ".config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+      "source": "domains/desktop/home/.config/systemd/user/plasma-xdg-desktop-portal-kde.service.d/10-no-portal-theme.conf",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/coucou/settings.json",
+      "source": "domains/desktop/home/.config/coucou/settings.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "language",
+        "mainPill",
+        "activeIntegrations",
+        "chatProvider",
+        "chatModels",
+        "ollamaUrl",
+        "autostart",
+        "companionMode",
+        "companionMotion",
+        "companionTopClearance",
+        "companionBarMode",
+        "spotifyQuietAds",
+        "autoCloseInterval",
+        "voiceIdleSeconds",
+        "voicePetAliases",
+        "edgeVoicePython",
+        "voiceModels",
+        "voiceAsrPython",
+        "voiceAsrModel"
+      ],
+      "domain": "desktop"
+    },
+    {
+      "target": ".local/share/applications/fr.louisraille.coucou.desktop",
+      "source": "domains/desktop/home/.local/share/applications/fr.louisraille.coucou.desktop",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "desktop"
+    },
+    {
+      "target": ".local/share/coucou/Flow/prefs.json",
+      "source": "domains/desktop/home/.local/share/coucou/Flow/prefs.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "enabled",
+        "cleanup",
+        "summaryEngine",
+        "mic",
+        "edge",
+        "voice",
+        "voiceOutput"
+      ],
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/autostart/Coucou.desktop",
+      "source": "domains/desktop/home/.config/autostart/Coucou.desktop",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "desktop"
+    },
+    {
+      "target": ".local/bin/wireplumber-hfp",
+      "source": "domains/hardware/home/.local/bin/wireplumber-hfp",
+      "mode": "0o755",
+      "capture": false,
+      "domain": "hardware"
+    },
+    {
+      "target": ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+      "source": "domains/hardware/home/.config/systemd/user/wireplumber.service.d/20-hfp-backport.conf",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "hardware"
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".local/bin/coucou-spotify-background",
+      "source": "domains/desktop/home/.local/bin/coucou-spotify-background",
+      "mode": "0o755",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/user-dirs.dirs",
+      "source": "domains/storage/home/.config/user-dirs.dirs",
+      "mode": "0o600",
+      "capture": false,
+      "domain": "storage"
     }
   ],
   "symlinks": [

@@ -466,13 +466,13 @@ ShellRoot {
         }
     }
 
-    GlobalShortcut { appid: "spatial"; name: "switch-next"; description: "Alt+Tab: janela seguinte"; onPressed: root.switchStep(1) }
-    GlobalShortcut { appid: "spatial"; name: "switch-prev"; description: "Alt+Tab: janela anterior"; onPressed: root.switchStep(-1) }
+    GlobalShortcut { appid: "spatial"; name: "switch-next"; description: "Alt+Tab: next window"; onPressed: root.switchStep(1) }
+    GlobalShortcut { appid: "spatial"; name: "switch-prev"; description: "Alt+Tab: previous window"; onPressed: root.switchStep(-1) }
     GlobalShortcut { appid: "spatial"; name: "switch-commit"; description: "Alt+Tab: escolher"; onPressed: root.switchCommit() }
-    GlobalShortcut { appid: "spatial"; name: "switch-cancel"; description: "Alt+Tab: cancelar"; onPressed: root.switchReset() }
-    GlobalShortcut { appid: "spatial"; name: "toggle"; description: "Vista geral 3D"; onPressed: root.toggle() }
+    GlobalShortcut { appid: "spatial"; name: "switch-cancel"; description: "Alt+Tab: cancel"; onPressed: root.switchReset() }
+    GlobalShortcut { appid: "spatial"; name: "toggle"; description: "Workspace overview"; onPressed: root.toggle() }
     GlobalShortcut { appid: "spatial"; name: "open"; description: "Abrir a vista geral"; onPressed: root.open() }
-    GlobalShortcut { appid: "spatial"; name: "close"; description: "Fechar a vista geral"; onPressed: root.close() }
+    GlobalShortcut { appid: "spatial"; name: "close"; description: "Close overview"; onPressed: root.close() }
 
     IpcHandler {
         target: "overview"

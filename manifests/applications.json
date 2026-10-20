@@ -192,8 +192,13 @@
         "mediainfo",
         "ddcutil"
       ],
-      "targets": [],
-      "manual": []
+      "targets": [
+        ".local/bin/desktop-doctor",
+        ".config/desktop-doctor/hardware.json"
+      ],
+      "manual": [
+        "desktop-doctor gpu recolhe presença PCI, BIOS e driver sem acordar a GPU; expectativas por modelo DMI e recuperação em docs/HARDWARE.md."
+      ]
     },
     {
       "id": "apps-extra",
@@ -383,6 +388,109 @@
         "O CLI global consta de manifests/tooling.json; autenticação, providers/MCP e sessões permanecem locais.",
         "Novas sessões carregam a regra global. Sessões abertas devem ler os ficheiros atualizados ou reiniciar.",
         "Projetos e ambientes conservam código, dependências, lockfiles e workloads na sua própria gestão."
+      ]
+    },
+    {
+      "id": "coucou",
+      "name": "Coucou: agentes e chat local",
+      "packages": [
+        "coucou"
+      ],
+      "targets": [
+        ".config/coucou/settings.json",
+        ".local/share/applications/fr.louisraille.coucou.desktop",
+        ".config/autostart/Coucou.desktop",
+        ".local/share/coucou/Flow/prefs.json",
+        ".local/bin/coucou-spotify-background"
+      ],
+      "manual": [
+        "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
+        "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
+        "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
+        "Aplicar o fork revisto após o bootstrap oficial; versão, hash e receita em domains/desktop/recipes/coucou-fork.json e docs/COUCOU-COMPANIONS.md. O código permanece no projeto Coucou."
+      ],
+      "provenance": [
+        "domains/desktop/recipes/coucou-fork.json"
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "GitHub Copilot CLI",
+      "packages": [],
+      "targets": [
+        ".copilot/copilot-instructions.md"
+      ],
+      "manual": [
+        "CLI global já instalado em ~/.local/bin/copilot (1.0.98 observado); instalação oficial e migração em docs/COUCOU.md. Autenticação, hooks e sessões permanecem locais.",
+        "Manter ~/.copilot e session-state no disco interno; migração com verificação e rollback em docs/COUCOU.md."
+      ]
+    },
+    {
+      "id": "google-cli",
+      "name": "Google Antigravity CLI (conta pessoal)",
+      "packages": [],
+      "targets": [
+        ".gemini/GEMINI.md"
+      ],
+      "manual": [
+        "Instalação oficial Linux x64 fixada em domains/development/recipes/antigravity-cli.json; procedimento em docs/COUCOU.md.",
+        "Autenticar agy no browser e instalar os hooks Antigravity pelo Coucou; permissões continuam na CLI.",
+        "Gemini CLI legado foi ensaiado, mas o serviço recusou o login desta conta. Credenciais e sessões Google ficam locais."
+      ],
+      "provenance": [
+        "domains/development/recipes/antigravity-cli.json"
+      ]
+    },
+    {
+      "id": "bluetooth-audio-backport",
+      "name": "Bluetooth HFP: PipeWire 1.6.9 backport",
+      "packages": [
+        "pipewire",
+        "wireplumber"
+      ],
+      "targets": [
+        ".local/bin/wireplumber-hfp",
+        ".config/systemd/user/wireplumber.service.d/20-hfp-backport.conf"
+      ],
+      "manual": [
+        "Compilar e instalar apenas o plugin revisto de domains/hardware/recipes/pipewire-hfp; hashes, patches oficiais e rollback documentados nessa pasta.",
+        "O wrapper volta ao plugin da distribuição se a versão RPM ou o hash não corresponder. Atualizações exigem reavaliar a necessidade do backport."
+      ],
+      "provenance": [
+        "domains/hardware/recipes/pipewire-hfp/source.json"
+      ]
+    },
+    {
+      "id": "coucou-voice",
+      "name": "Coucou: conversa com pets e voz pt-PT",
+      "packages": [
+        "coucou"
+      ],
+      "manual": [
+        "Construir o RPM identificado em domains/desktop/recipes/coucou-fork.json no contentor do projeto e instalá-lo após verificar o SHA-256.",
+        "Executar linux/prepare-edge-voice.py no projeto Coucou; este ambiente privado não é uma ferramenta global da conta.",
+        "Raquel é uma voz online do Read Aloud via cliente não oficial; o texto da resposta é enviado à Microsoft, sem chave API configurada.",
+        "Aplicar apenas os quatro alvos revistos e recarregar Hyprland; Super alterna a sessão e preserva as restantes combinações.",
+        "As contas e os tokens Codex/Gravity permanecem nos respetivos CLIs. O treino de nomes guarda apenas transcrições locais.",
+        "Preparar Whisper português com linux/prepare-whisper.py --gpu no projeto; PCM permanece local e as bibliotecas CUDA pertencem ao venv, sem alterações aos drivers.",
+        "Abrigo dos pets na barra e recuperação de clientes abertos no login: comportamento e testes em docs/COUCOU-VOICE-SESSION.md; não requer uma nova configuração de arranque."
+      ],
+      "targets": [
+        ".config/coucou/settings.json",
+        ".local/share/coucou/Flow/prefs.json",
+        ".config/hypr/conf/binds.lua",
+        ".config/hypr/conf/coucou-voice.lua"
+      ]
+    },
+    {
+      "id": "personal-automation",
+      "name": "n8n e Windmill com PostgreSQL pessoal",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Ambiente próprio em /home/pmglo/_projects/automation-stack; Compose, imagens e dados são geridos nesse projeto, sem promoção a pacotes globais.",
+        "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
+        "Usar as entradas n8n e Windmill existentes no KeePassXC; não gerar nem guardar cópias das passwords web no ambiente. Secrets técnicos dos containers permanecem privados no projeto."
       ]
     }
   ]

@@ -10,7 +10,7 @@ import tomllib
 
 import manage
 import packages
-from workstation_core.sources import system_source
+from workstation_core.sources import regular_source, system_source
 from workstation_core import coverage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +49,9 @@ def main():
             assert restart['unit'] and restart['watch'], restart
     application_manifest = json.loads((ROOT / 'manifests/applications.json').read_text())
     assert application_manifest['schema'] == 1
-    known_packages = set(packages.owners(packages.load())) | set(packages.load()['sistema'])
+    package_manifest = packages.load()
+    packages.manual_packages(package_manifest, list(package_manifest['grupos']))
+    known_packages = set(packages.owners(package_manifest)) | set(package_manifest['sistema'])
     files = json.loads((ROOT / 'manifests/files.json').read_text())
     known_targets = {entry['target'] for entry in files['files'] + files['symlinks']}
     seen_apps = set()
@@ -58,6 +60,13 @@ def main():
         seen_apps.add(app['id'])
         assert set(app['packages']) <= known_packages, app['id']
         assert set(app['targets']) <= known_targets, app['id']
+        for source in app.get('provenance', []):
+            recipe = regular_source(ROOT, source)
+            spec = json.loads(recipe.read_text())
+            for patch in spec.get('patches', []):
+                relative = str(recipe.parent.relative_to(ROOT) / patch['path'])
+                path = regular_source(ROOT, relative)
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == patch['sha256'], relative
     with tempfile.TemporaryDirectory() as temp:
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)

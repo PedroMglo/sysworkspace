@@ -22,5 +22,8 @@
   },
   "iaStatus": {
     "enabled": true
+  },
+  "mochiSpace": {
+    "enabled": true
   }
 }

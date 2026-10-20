@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Repository-local entry point; installation does not modify PATH or the host."""
 from pathlib import Path
 import sys
