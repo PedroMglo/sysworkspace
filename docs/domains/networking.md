@@ -1,4 +1,3 @@
 # Networking
 
-A fonte de documentação deste domínio acompanha as configurações:
-[domains/networking/README.md](../../domains/networking/README.md).
+Guia autoritativo junto das fontes: [domínio](../../domains/networking/README.md).

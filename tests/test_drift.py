@@ -18,6 +18,8 @@ class DriftTests(unittest.TestCase):
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
         self.rpm = self.stack.enter_context(patch.object(ws, 'collect_rpm', return_value=[]))
+        self.tools = self.stack.enter_context(patch.object(drift.tool_state, 'observe', return_value={}))
+        self.stack.enter_context(patch.object(drift, 'repository_state', return_value={'type': 'absent'}))
         self.stack.enter_context(patch.object(ws, 'collect_flatpak', return_value=[]))
         self.home = self.stack.enter_context(patch.object(ws, 'collect_managed', return_value=[
             dict(target='.zshrc', status='external', current={'type': 'external'}, desired={'type': 'external'})]))
@@ -83,7 +85,18 @@ class DriftTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.collect(system_groups=['nonexistent'])
 
-    def test_unimplemented_tool_check_is_unknown_instead_of_clean(self):
+    def test_tool_read_failure_is_unknown_instead_of_clean(self):
+        self.tools.side_effect = ValueError('metadata unavailable')
         data = self.collect(component='tool:uv:bandit')
         self.assertEqual(data['summary']['unknown'], 1)
         self.assertEqual(data['resources'][0]['status'], 'unknown')
+
+    def test_tool_presence_version_information_and_manual_provenance(self):
+        self.tools.return_value = {'bandit': {'version': '999', 'registry': 'pypi'}}
+        data = self.collect(component='tool:uv:bandit')
+        self.assertEqual(data['resources'][0]['status'], 'ok')
+        self.assertIn('informational', data['resources'][0]['reason'])
+        self.tools.return_value['bandit']['registry'] = 'manual'
+        self.assertEqual(self.collect(component='tool:uv:bandit')['summary']['unknown'], 1)
+        self.tools.return_value = {}
+        self.assertEqual(self.collect(component='tool:uv:bandit')['summary']['drift'], 1)

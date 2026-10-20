@@ -11,7 +11,7 @@ import tomllib
 import manage
 import packages
 from workstation_core.sources import system_source
-from workstation_core import catalog
+from workstation_core import coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +20,8 @@ def main():
     count = 0
     for folder in ['home', 'profiles', 'scripts', 'manifests', 'tests', 'system', 'domains', 'automation']:
         for path in (ROOT / folder).rglob('*'):
+            if path.is_symlink():
+                raise ValueError('Refusing repository source symlink: ' + str(path))
             if not path.is_file() or '__pycache__' in path.parts:
                 continue
             text = path.read_text()
@@ -30,7 +32,7 @@ def main():
                 tomllib.loads(text)
             elif path.suffix == '.py' or (text.startswith('#!') and 'python' in text.splitlines()[0]):
                 ast.parse(text, filename=str(path))
-            if folder in ('home', 'profiles', 'system'):
+            if folder in ('home', 'profiles', 'system') or (folder == 'domains' and path.suffix != '.md'):
                 assert '/home/pmglo' not in text, str(path)
             count += 1
     for asset in json.loads((ROOT / 'manifests/assets.json').read_text()):
@@ -60,7 +62,8 @@ def main():
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)
             assert paths and all('@HOME@' not in str(item[4]) for item in paths)
-    catalog.build(ROOT)
+    report = coverage.report(ROOT)
+    assert not report['unreferenced_sources'], report['unreferenced_sources']
     print(f'OK: {count} text files; JSON/TOML/Python, home templates, system manifest, manifests and asset hashes')
 
 

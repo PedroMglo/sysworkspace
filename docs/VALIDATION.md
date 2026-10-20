@@ -39,7 +39,7 @@
 
 ## Verificação local de 17/10/2026: cábula e barra
 
-- `check.py`, `ruff check home/.local/bin/atalhos` e os oito testes de
+- `check.py`, `ruff check domains/desktop/home/.local/bin/atalhos` e os oito testes de
   `test_atalhos.py` passaram. O verificador de atalhos identificou 134 binds,
   sem problemas. O plano limitado aos ficheiros desta alteração terminou sem drift.
 - Inspeção visual da cábula confirmou duas colunas e descrições completas,

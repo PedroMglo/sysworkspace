@@ -22,7 +22,7 @@ class DomainSourcesTests(unittest.TestCase):
         for record in old['files']:
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == record['path'])
             self.assertTrue(entry['source'].startswith('domains/networking/files/'))
-            self.assertEqual({k: v for k, v in entry.items() if k != 'source'},
+            self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
                              {k: v for k, v in record.items() if k != 'sha256'})
             self.assertEqual(hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest(), record['sha256'])
             deployed = next(f for f in tx['files'] if f['path'] == entry['path'])

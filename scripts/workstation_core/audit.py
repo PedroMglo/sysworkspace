@@ -8,6 +8,8 @@ import platform
 import stat
 import subprocess
 
+from . import audit_extra
+
 
 def command(argv):
     try:
@@ -124,6 +126,7 @@ def gpu():
 def probes(home):
     """Fixed allowlist. Applications, containers, GPUs and privileged tools are never started."""
     return {
+        **audit_extra.probes(home, command, names, directories, metadata),
         'kernel': ('OBSERVED', lambda: platform.release()),
         'secure_boot': ('OBSERVED', lambda: command(['mokutil', '--sb-state']).strip()),
         'selinux': ('OBSERVED', lambda: command(['getenforce']).strip()),

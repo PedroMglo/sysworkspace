@@ -6,7 +6,7 @@ Esta é a mesma cábula de **Super+F1**, gerada pelo comando `atalhos`.
 Atualizar a partir da configuração do repositório:
 
 ```sh
-python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATALHOS.md
+python3 domains/desktop/home/.local/bin/atalhos --config domains/desktop/home/.config/hypr --markdown > docs/ATALHOS.md
 ```
 
 ## Capturas e gravação

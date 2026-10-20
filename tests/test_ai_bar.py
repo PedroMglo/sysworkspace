@@ -1,4 +1,5 @@
 """AI inventory stays local and actions validate fresh identities before mutations."""
+from repo_sources import source as repo_source
 from contextlib import closing
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -19,7 +20,7 @@ ID = '00000000-0000-4000-8000-000000000001'
 
 
 def load():
-    loader = SourceFileLoader('ai_bar', str(ROOT / 'home/.local/bin/ia-barra'))
+    loader = SourceFileLoader('ai_bar', str(repo_source('.local/bin/ia-barra')))
     module = module_from_spec(spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module
@@ -436,7 +437,7 @@ class AIBar(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required to exercise the QML JavaScript tree')
     def test_session_tree_keeps_all_history_and_ancestors_when_filtering(self):
-        qml = (ROOT / 'home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        qml = (repo_source('.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml')).read_text()
         function = qml.split('    function buildTree(', 1)[1].split('\n    function providerName', 1)[0]
         function = 'function buildTree(' + function
         script = function + '''

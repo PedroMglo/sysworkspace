@@ -47,7 +47,7 @@ não identifica um defeito específico do kernel ou do driver.
 
 ## Aplicação e recuperação
 
-A configuração tem fonte em `home/.config/wezterm/wezterm.lua` e entrada exata
+A configuração tem fonte em `domains/desktop/home/.config/wezterm/wezterm.lua` e entrada exata
 no manifesto HOME. Aplicar só esse alvo:
 
 ```sh

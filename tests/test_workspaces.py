@@ -1,4 +1,5 @@
 """Run the workspace policy against a deferred Hyprland model, without desktop windows."""
+from repo_sources import source as repo_source
 from pathlib import Path
 import shutil
 import subprocess
@@ -129,7 +130,7 @@ dofile(arg[1])
 class Workspaces(unittest.TestCase):
     def run_lua(self, body, dual=False):
         result = subprocess.run(
-            [LUA, '-', str(ROOT / 'home/.config/hypr/conf/workspaces.lua'), 'dual' if dual else 'single'],
+            [LUA, '-', str(repo_source('.config/hypr/conf/workspaces.lua')), 'dual' if dual else 'single'],
             input=SETUP + '\n' + body, text=True, capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)

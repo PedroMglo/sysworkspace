@@ -1,12 +1,15 @@
 """Offline resource view derived from authoritative manifests; never queries the host."""
 import json
 from pathlib import Path
+import hashlib
 
-from .sources import system_source
+from .sources import package_directories, regular_source, system_source
+from . import unit_relations
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
-DOMAINS = ('packages', 'networking', 'security', 'services', 'containers', 'hardware', 'desktop')
+DOMAINS = ('system', 'packages', 'networking', 'security', 'services', 'containers', 'hardware',
+           'desktop', 'storage', 'development', 'automation')
 GUIDES = {'manage': 'docs/WORKSTATION.md', 'system': 'docs/SYSTEM.md',
           'packages': 'docs/RESTORE.md', 'tooling': 'docs/WORKSTATION.md',
           'external': 'docs/OPERATIONS.md', 'none': 'docs/OPERATIONS.md'}
@@ -37,6 +40,7 @@ def build(root=ROOT):
         resources[identifier] = dict(id=identifier, kind=kind, name=name, domain=domain,
             manager=manager, classification=classification, observed='unknown',
             documentation=GUIDES[manager], purpose='Unknown; see documented component relationships',
+            domain_documentation='domains/' + domain + '/README.md',
             declarative=classification == 'MANAGED' and manager not in ('none', 'external'))
         resources[identifier].update(fields)
 
@@ -48,6 +52,21 @@ def build(root=ROOT):
     metadata = read(root, 'catalog')
     if metadata['schema'] != 1:
         raise ValueError('Unknown catalog schema')
+    directories = package_directories(root, pk)
+    for kind, folder in directories.items():
+        for path in sorted(folder.iterdir()):
+            if not path.is_file():
+                continue
+            source = str(path.relative_to(root))
+            regular_source(root, source)
+            is_key = kind == 'keys'
+            identifier = ('rpm-key:' if is_key else 'repository:') + path.name
+            groups = [g for g, spec in pk['grupos'].items() if path.name in spec.get('repos', [])]
+            add(identifier, 'public-key' if is_key else 'repository', path.name, 'packages', 'packages',
+                origin='manifests/packages.json', source=source,
+                target=('/etc/pki/rpm-gpg/' if is_key else '/etc/yum.repos.d/') + path.name,
+                desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': 0o644, 'uid': 0, 'gid': 0},
+                groups=groups, selection='group' if kind == 'optional_repositories' else 'always')
     for group, spec in pk['grupos'].items():
         domain = metadata['package_domains'].get(group, 'packages')
         for name in spec['pacotes']:
@@ -55,6 +74,8 @@ def build(root=ROOT):
                 origin='manifests/packages.json', group=group,
                 purpose=spec['descricao'], desired='installed when group selected',
                 repositories=spec.get('repos', []))
+            for repository in spec.get('repos', []):
+                relate('package:' + name, 'repository:' + repository, 'uses-repository', 'manifests/packages.json')
     for name in pk['sistema']:
         if 'package:' + name not in resources:
             add('package:' + name, 'package', name, 'packages', 'packages',
@@ -74,20 +95,29 @@ def build(root=ROOT):
     files = read(root, 'files')
     for entry in files['files'] + files['symlinks']:
         target = entry['target']
-        add('home:' + target, 'home', target, 'desktop', 'manage',
+        add('home:' + target, 'home', target, entry.get('domain', 'desktop'), 'manage',
             origin='manifests/files.json', source=entry.get('source'), target=target,
             desired=entry, overrides=[str(p.relative_to(root)) for p in
-                sorted((root / 'profiles').glob('*/home/' + target)) if p.is_file()])
+                sorted((root / 'profiles').glob('*/home/' + target)) if p.is_file()] +
+                sorted(entry.get('profiles', {}).values()))
     system = read(root, 'system')
     for name, spec in system['groups'].items():
         add('system-group:' + name, 'system-group', name,
             metadata['system_domains'].get(name, 'services'), 'system',
             purpose=spec['description'], origin='manifests/system.json',
             desired=spec, selection='default' if spec.get('default') else 'explicit')
+        for source in spec.get('selinux', []):
+            path = regular_source(root, source)
+            identifier = 'selinux:' + path.stem
+            if identifier not in resources:
+                add(identifier, 'selinux', path.stem, 'hardware', 'system',
+                    source=source, origin='manifests/system.json', group=name,
+                    desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+            relate('system-group:' + name, identifier, 'contains', 'manifests/system.json')
     for entry in system['files']:
         identifier = 'system:' + entry['path']
         system_source(root, entry)
-        add(identifier, 'system', entry['path'], resources['system-group:' + entry['group']]['domain'],
+        add(identifier, 'system', entry['path'], entry.get('domain', resources['system-group:' + entry['group']]['domain']),
             'system', origin='manifests/system.json', source=entry.get('source', 'system/root' + entry['path']),
             target=entry['path'], desired=entry)
         relate('system-group:' + entry['group'], identifier, 'contains', 'manifests/system.json')
@@ -131,6 +161,32 @@ def build(root=ROOT):
                         purpose='Published unit observation; owner/purpose pending review')
                 resources[identifier]['published_observation'] = dict(unit,
                     origin='manifests/observed/services.json', captured='unknown; inspect Git history')
+    owner_path = root / 'manifests/observed/ownership.json'
+    if owner_path.exists():
+        observed_owners = read(root, 'observed/ownership')
+        if observed_owners.get('schema') != 1:
+            raise ValueError('Unknown ownership observation schema')
+        for item in observed_owners['units']:
+            identifier = 'service:' + item['scope'] + ':' + item['unit']
+            package = 'package:' + item['package']
+            if package not in resources:
+                package = 'observed-package:' + item['package'] if 'observed-package:' + item['package'] in resources else package
+                if package not in resources:
+                    add(package, 'package', item['package'], 'packages', 'external', 'EXTERNAL',
+                        origin='manifests/observed/ownership.json', purpose=item['summary'])
+            if identifier not in resources:
+                add(identifier, 'service', item['unit'], 'services', 'none', 'OBSERVED', scope=item['scope'],
+                    origin='manifests/observed/ownership.json')
+            resource = resources[identifier]
+            resource.update(origin_owner=item['package'], runtime_manager='systemd',
+                purpose=item['summary'], purpose_source='RPM Summary at observation time',
+                activation_intent='declared' if resource.get('desired') else 'not-declared')
+            if not resource['declarative'] and resources[package]['domain'] != 'packages':
+                resource['domain'] = resources[package]['domain']
+                resource['domain_documentation'] = 'domains/' + resource['domain'] + '/README.md'
+            relations.append(dict(source=identifier, target=package, relation='provided-by', confidence='confirmed',
+                scope='published-observation', captured_at=observed_owners['captured_at'],
+                evidence='manifests/observed/ownership.json'))
     for app in read(root, 'applications')['applications']:
         add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
             'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
@@ -166,9 +222,16 @@ def build(root=ROOT):
         add(identifier, 'component', component['name'], component['domain'], component['manager'],
             component['classification'], purpose=component['purpose'],
             origin='manifests/catalog.json', notes=component.get('notes', []))
-        resources[identifier]['documentation'] = 'docs/domains/' + component['domain'] + '.md'
+        resources[identifier]['documentation'] = 'domains/' + component['domain'] + '/README.md'
         for member in component['resources']:
             relate(identifier, member, 'includes', 'manifests/catalog.json')
+    unit_edges, unresolved = unit_relations.collect(root, list(resources.values()))
+    for relation in unit_edges:
+        if relation['target'] not in resources:
+            _, scope, name = relation['target'].split(':', 2)
+            add(relation['target'], 'service', name, 'services', 'none', 'OBSERVED', scope=scope,
+                origin=relation['evidence']['path'], purpose='Referenced unit; configuration and activation unknown')
+    relations.extend(unit_edges)
     for relation in metadata['relations']:
         if relation['confidence'] not in ('confirmed', 'inferred', 'unknown'):
             raise ValueError('Invalid confidence')
@@ -183,11 +246,13 @@ def build(root=ROOT):
             raise ValueError('Invalid domain/classification: ' + item['id'])
         if not (root / item['documentation']).is_file():
             raise ValueError('Missing documentation: ' + item['documentation'])
+        if not (root / item['domain_documentation']).is_file():
+            raise ValueError('Missing domain documentation: ' + item['domain_documentation'])
     for field, groups in [('package_domains', pk['grupos']), ('system_domains', system['groups'])]:
         if not set(metadata[field]) <= set(groups):
             raise ValueError('Unknown group in ' + field)
     return dict(schema=1, resources=sorted(resources.values(), key=lambda r: r['id']),
-                relations=relations)
+                relations=relations, unresolved_relationships=unresolved)
 
 
 def resolve(data, query):
@@ -209,7 +274,7 @@ def members(data, identifier):
         result.add(current)
         pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
                        r['relation'] in ('includes', 'contains', 'uses-package', 'configures',
-                                         'configured-by', 'enable', 'disable'))
+                                         'configured-by', 'uses-repository', 'enable', 'disable'))
     return result
 
 

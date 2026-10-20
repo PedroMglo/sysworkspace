@@ -5,6 +5,8 @@ inventário, catálogo, relações, planos e recuperação. Estado observado nun
 adotado automaticamente como configuração desejada.
 
 ```sh
+./sysworkspace coverage
+./sysworkspace paths --domain networking
 ./sysworkspace list components
 ./sysworkspace inspect tailscale
 ./sysworkspace dependencies routing --mermaid
@@ -20,15 +22,16 @@ adotado automaticamente como configuração desejada.
 | Responsabilidade | Fonte autoritativa | Gestor |
 | --- | --- | --- |
 | Rede privilegiada | `domains/networking/files/`, mapeada por `manifests/system.json` | `system.py` / `system_root.py` |
-| Outras configurações privilegiadas | `system/`, `manifests/system.json` | mesmos gestores, mesmos journals/locks |
-| Preferências da conta | `home/`, `profiles/`, `manifests/files.json` | `manage.py` |
-| Pacotes e aplicações | `packages/`, manifestos packages/flatpak/tooling | `packages.py`, `tooling.py` |
+| Outras configurações privilegiadas | `domains/*/files/`, `manifests/system.json` | mesmos gestores, mesmos journals/locks |
+| Preferências da conta | `domains/*/home/`, `domains/*/profiles/`, `manifests/files.json` | `manage.py` |
+| Pacotes e aplicações | `domains/packages/`, manifestos packages/flatpak/tooling | `packages.py`, `tooling.py` |
 | Consulta transversal | catálogo gerado; metadados adicionais em `manifests/catalog.json` | `workstation_core/`, sem deployment |
 | Estado observado | snapshots privados em `local/`, metadados revistos em `manifests/observed/` | inventário e auditoria |
 
-A [primeira migração física](docs/adr/0001-domain-management.md) agrupa rede e
-separa origem de destino sem alterar a máquina ativa. CLI antiga e gestores
-continuam disponíveis. [Cobertura e fases seguintes](docs/COVERAGE.md) delimitam
+A [organização física por domínios](docs/adr/0002-complete-source-domains.md)
+abrange todas as fontes declaradas, com origens relativas ao checkout e destinos
+Linux explícitos. CLI antiga e gestores continuam disponíveis. `coverage` distingue
+essa migração da adoção declarativa de todo o Fedora, que ainda está incompleta. [Cobertura e fases seguintes](docs/COVERAGE.md) delimitam
 a reprodução suportada; [auditoria](docs/AUDIT-2026-10-20.md) regista a baseline.
 
 Fedora 44, Hyprland + DankMaterialShell e hardware ASUS/AMD/NVIDIA são o ambiente

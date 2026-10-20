@@ -1,7 +1,8 @@
 # Índice da estação
 
 Começar por [utilização](GETTING-STARTED.md), [arquitetura](ARCHITECTURE.md) e
-[ADR da organização](adr/0001-domain-management.md).
+[ADR da organização](adr/0001-domain-management.md) e
+[migração de todas as fontes](adr/0002-complete-source-domains.md).
 
 | Necessidade | Guia |
 | --- | --- |
@@ -21,3 +22,7 @@ Começar por [utilização](GETTING-STARTED.md), [arquitetura](ARCHITECTURE.md) 
 Catálogo vivo: `./sysworkspace list components`; tabela gerada:
 `./sysworkspace docs`; JSON: `./sysworkspace docs --json`.
 Não guardar cópias geradas independentes como novas fontes de verdade.
+
+Domínios adicionais: [sistema](../domains/system/README.md),
+[storage](../domains/storage/README.md), [desenvolvimento](../domains/development/README.md)
+e [automação](../domains/automation/README.md). `paths --domain NOME` mostra as origens reais.

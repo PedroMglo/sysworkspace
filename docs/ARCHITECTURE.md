@@ -3,8 +3,8 @@
 ## Gestão por domínios
 
 A decisão de organização, contratos e migração está no
-[ADR 0001](adr/0001-domain-management.md). `domains/networking/` reúne fontes de
-rede. `source` em `system.json` resolve a origem no Git independentemente do
+[ADR 0001](adr/0001-domain-management.md). `domains/` reúne todas as fontes declaradas por responsabilidade; ver
+[ADR 0002](adr/0002-complete-source-domains.md). `source` em `system.json` resolve a origem no Git independentemente do
 destino Linux. `scripts/workstation_core/` separa catálogo, auditoria, drift,
 consultas e resolução de fontes; os motores de deployment mantêm os seus contratos.
 [Índice](INDEX.md), [operações](OPERATIONS.md) e [cobertura](COVERAGE.md).
@@ -331,3 +331,21 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   - `desktop-doctor baseline [s]` mede CPU/memória por componente, GPU ocupada,
     tempo da NVIDIA ativa e consumo da bateria; `comparar` avisa se o contexto
     (versões, perfil de energia, monitores, carregador) mudou.
+
+
+## Mapeamento autoritativo
+
+HOME: files.json define domain/source/target e profiles por entrada. Sistema:
+system.json define domain/source/path/mode/owner, grupos e ações. Pacotes:
+packages.json define sources dos repos/chaves. O resolvedor comum recusa traversal,
+symlinks e estado local como origem. Testes e coletores usam os mesmos alvos e
+resolvem a fonte, em vez de manter um HOME de cópias no checkout.
+
+`assets/` e `vendor/` permanecem artefactos partilhados/revistos, não uma segunda
+configuração de cada domínio. Os manifestos continuam centrais para evitar que
+cada domínio declare de novo os mesmos pacotes/destinos. Guias autoritativos ficam
+junto das fontes; docs/domains contém apontadores de compatibilidade.
+
+Instalações geradas pelas aplicações e estado externo não são forçados para fontes
+estáticas. As variantes no Git não seguem symlinks privados. Backup/rollback guardam
+os destinos e não dependem de onde a origem passou a viver no repositório.

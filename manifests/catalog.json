@@ -7,7 +7,13 @@
     "virtualizacao": "containers",
     "docker": "containers",
     "hardware-asus": "hardware",
-    "hardware-nvidia": "hardware"
+    "hardware-nvidia": "hardware",
+    "dev": "development",
+    "dev-extra": "development",
+    "tex": "development",
+    "backup": "storage",
+    "armazenamento": "storage",
+    "manutencao": "system"
   },
   "system_domains": {
     "network": "networking",
@@ -223,5 +229,76 @@
         "text": "tailscale0"
       }
     }
-  ]
+  ],
+  "domain_observations": {
+    "system": [
+      "kernel",
+      "boot_policy",
+      "boot_files",
+      "accounts",
+      "host_configuration_names",
+      "update_policy_metadata"
+    ],
+    "packages": [
+      "rpm_repositories",
+      "manual_binaries"
+    ],
+    "networking": [
+      "interfaces",
+      "routing_rules",
+      "routing_tables",
+      "network_devices",
+      "network_profiles",
+      "firewall_zones",
+      "firewall_persistent_zones",
+      "dns_servers",
+      "dns_resolver",
+      "listening_ports",
+      "nft_tables"
+    ],
+    "security": [
+      "selinux",
+      "secure_boot",
+      "auth_profile",
+      "security_permissions",
+      "pam_files",
+      "polkit_files",
+      "ssh_policy"
+    ],
+    "services": [
+      "system_services",
+      "user_services",
+      "system_timers",
+      "user_timers"
+    ],
+    "containers": [
+      "container_integration",
+      "runtime_configuration_names"
+    ],
+    "hardware": [
+      "gpu_drivers",
+      "power",
+      "sysctl",
+      "udev_rules"
+    ],
+    "desktop": [
+      "autostart",
+      "environment_files",
+      "user_services"
+    ],
+    "storage": [
+      "storage",
+      "mounts_runtime",
+      "mounts_persistent"
+    ],
+    "development": [
+      "manual_binaries",
+      "user_services"
+    ],
+    "automation": [
+      "manual_binaries",
+      "autostart",
+      "user_timers"
+    ]
+  }
 }

@@ -10,7 +10,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPATIAL = ROOT / 'home/.config/quickshell/spatial'
+SPATIAL = ROOT / 'domains/desktop/home/.config/quickshell/spatial'
 
 
 def function(source, name):

@@ -3,6 +3,8 @@
 No checkout, sem instalar nada:
 
 ```sh
+./sysworkspace paths --domain networking
+./sysworkspace coverage --live
 ./sysworkspace list components
 ./sysworkspace inspect tailscale
 ./sysworkspace dependencies routing --mermaid

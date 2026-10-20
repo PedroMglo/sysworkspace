@@ -1,0 +1,1105 @@
+#!/usr/bin/python3 -sP
+"""desktop-doctor — saúde do ambiente Hyprland + DMS + Quickshell, recolhida a pedido.
+
+  desktop-doctor               verificações com causa e ação sugerida
+  desktop-doctor tudo          + versões, monitores, componentes, GPU e fontes
+  desktop-doctor --json        o mesmo em JSON estável (schema 1)
+  desktop-doctor baseline [S]  mede S segundos (omissão 30) de CPU/memória da shell,
+                               GPU e energia; guarda em ~/.local/state/desktop-doctor/
+  desktop-doctor comparar      compara as duas últimas medições (ou: comparar A B)
+  desktop-doctor logs NOME     journal desta sessão: hyprland, dms, spatial, portal,
+                               proton, openlogi, rede
+
+Opções: --pausa (espera Enter no fim, para o lançador).
+
+Estados: ✅ confirmado · ⚠️ aviso · ❌ problema · ❔ indisponível · ℹ️ informação.
+Uma fonte que falha (comando em falta, timeout, JSON inválido) dá ❔, nunca ✅.
+Não há serviço nem polling: cada execução recolhe tudo (~1 s) e grava a última saída
+JSON em ~/.cache/desktop-doctor/last.json. A NVIDIA é lida só em /sys e /proc
+(nvidia-smi/NVML acordariam a GPU).
+"""
+import concurrent.futures as cf
+import datetime
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+HOME = Path.home()
+PROC = Path("/proc")
+SYS = Path("/sys")
+OS_RELEASE = Path("/etc/os-release")
+SYSTEM_TX = Path("/var/lib/fedora-hyprland/last.json")
+PROTON_STATUS = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "protonvpn-app-session/status.json"
+REPO = Path(os.environ.get("SYSWORKSPACE_REPO") or os.environ.get("FEDORA_HYPRLAND_REPO")
+            or (HOME / "sysworkspace" if (HOME / "sysworkspace").is_dir() else HOME / "fedora-hyprland"))
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "desktop-doctor"
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "desktop-doctor"
+SCHEMA = 1
+
+ICON = {"ok": "✅", "warn": "⚠️", "bad": "❌", "unknown": "❔", "info": "ℹ️"}
+VENDORS = {"0x1002": "AMD", "0x10de": "NVIDIA", "0x8086": "Intel"}
+PACKAGES = ("hyprland", "aquamarine", "quickshell", "dms", "uwsm", "xdg-desktop-portal",
+            "xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk", "mesa-dri-drivers",
+            "wezterm", "proton-vpn-gnome-desktop", "proton-vpn-gtk-app", "openlogi")
+CORE_UNITS = ("wayland-wm@hyprland.desktop.service", "xdg-desktop-portal.service",
+              "xdg-desktop-portal-hyprland.service", "xdg-desktop-portal-gtk.service")
+UNIT_DIRS = ("graphical-session.target.wants", "timers.target.wants")
+LOGS = {
+    "hyprland": ["wayland-wm@hyprland.desktop.service"],
+    "dms": ["dms.service"],
+    "spatial": ["spatial-overview.service"],
+    "portal": ["xdg-desktop-portal.service", "xdg-desktop-portal-hyprland.service",
+               "xdg-desktop-portal-gtk.service"],
+    "proton": ["protonvpn-app.service"],
+    "openlogi": ["openlogi-agent.service"],
+    "rede": ["rede-vigiar.service"],
+}
+# Processos da shell: o binário substituído por uma atualização indica sessão a reiniciar
+CORE_COMMS = ("Hyprland", "qs", "quickshell", "dms", "Xwayland", "dsearch", "xdg-desktop-por")
+CRASH_EXE = re.compile(r"/(Hyprland|quickshell|qs|dms|Xwayland|xdg-desktop-portal[\w-]*|wezterm-gui|dsearch)$")
+# Processos com a NVIDIA aberta que não a impedem de suspender (enumeração EGL ao arrancar)
+NVIDIA_BENIGN = {"Hyprland": "enumeração EGL ao arrancar; não impede a suspensão"}
+NVIDIA_KNOWN = {
+    "missioncenter-m": "Mission Center: consulta a GPU continuamente (fechar a app)",
+    "nvtop": "nvtop: monitor de GPU",
+    "nvidia-smi": "nvidia-smi",
+    "btop": "btop com o módulo GPU",
+}
+BASELINE_GROUPS = (
+    ("Hyprland", lambda c, a: c == "Hyprland"),
+    ("DMS (shell)", lambda c, a: c in ("qs", "quickshell") and ("danklinux" in a or "-c dms" in a)),
+    ("Vista/Alt+Tab", lambda c, a: c in ("qs", "quickshell") and "-c spatial" in a),
+    ("Xwayland", lambda c, a: c == "Xwayland"),
+    ("dms/dsearch", lambda c, a: c in ("dms", "dsearch")),
+    ("Portais", lambda c, a: c.startswith("xdg-desktop-por")),
+    ("Proton VPN", lambda c, a: "protonvpn" in a),
+)
+TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
+# Lançadores e wrappers que o repositório instala (os de terceiros em ~/.local/share/applications ficam de fora).
+LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "nm-connection-editor.desktop",
+             "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
+WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
+            "ficheiros", "abrir-terminal")
+# Ferramentas de cada ação do `ficheiros` (menus do Dolphin, F no Yazi): ACOES = {'id': (nome, ícone, [ferramentas], …)}.
+ACOES_DEP = re.compile(r"^\s+'[\w-]+': \('[^']*', '[^']*', \[([^\]]*)\]", re.M)
+# Scripts pessoais fora do repositório; a ação que os usa diz o que falta (ficheiros verificar).
+PESSOAIS = {"cloud-upload"}
+SHELL_WORDS = {"sh", "bash", "exec", "env", "uwsm", "app", "--", "true", "false", "test", "[", "if", "then", "fi"}
+# Programas que os wrappers chamam: shell (command -v) e Python (shutil.which, run([...]), cmd = [...], execvp).
+SCRIPT_DEP = re.compile(r"""command -v ([\w.-]+)|shutil\.which\(\s*["']([\w.-]+)|"""
+                        r"""(?:\brun|Popen|lancar|\bcmd\s*=)\(?\s*\[\s*["']([\w.-]+)["']|execvp\(\s*["']([\w.-]+)""")
+
+
+# --------------------------------------------------------------------------- execução
+class R:
+    """Resultado de uma recolha. `why` vazio = dados válidos (mesmo que vazios)."""
+
+    def __init__(self, name, cmd=(), out="", err="", rc=None, ms=0, why=""):
+        self.name, self.cmd, self.out, self.err = name, tuple(cmd), out, err
+        self.rc, self.ms, self.why = rc, ms, why
+
+    @property
+    def ok(self):
+        return not self.why
+
+
+SOURCES = {}
+
+
+def _exec(cmd, timeout):
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+def sh(name, *cmd, timeout=6, ok_rc=(0,)):
+    t0 = time.monotonic()
+    out = err = ""
+    rc, why = None, ""
+    try:
+        p = _exec(list(cmd), timeout)
+        out, err, rc = (p.stdout or "").strip(), (p.stderr or "").strip(), p.returncode
+        if rc not in ok_rc:
+            first = (err.splitlines() or [""])[0][:160]
+            why = f"falhou (código {rc})" + (f": {first}" if first else "")
+    except FileNotFoundError:
+        why = f"comando não instalado ({cmd[0]})"
+    except subprocess.TimeoutExpired:
+        why = f"sem resposta em {timeout}s"
+    except OSError as e:
+        why = f"erro: {e}"
+    r = R(name, cmd, out, err, rc, int((time.monotonic() - t0) * 1000), why)
+    SOURCES[name] = r
+    return r
+
+
+def sh_json(name, *cmd, **kw):
+    r = sh(name, *cmd, **kw)
+    if not r.ok:
+        return None, r
+    try:
+        return json.loads(r.out or "null"), r
+    except json.JSONDecodeError as e:
+        r.why = f"JSON inválido ({e.msg})"
+        return None, r
+
+
+def source(name, why=""):
+    SOURCES[name] = R(name, why=why)
+    return SOURCES[name]
+
+
+def read(path, default=""):
+    try:
+        return Path(path).read_text().strip()
+    except (OSError, UnicodeDecodeError):
+        return default
+
+
+def load_script(name, path):
+    loader = SourceFileLoader(name, str(path))
+    module = module_from_spec(spec_from_loader(name, loader))
+    sys.dont_write_bytecode = True
+    loader.exec_module(module)
+    return module
+
+
+# --------------------------------------------------------------------------- recolha
+def collect_versions():
+    v = {"os": "", "kernel": os.uname().release, "packages": {}, "nvidia_driver": read(SYS / "module/nvidia/version") or None}
+    m = re.search(r'^PRETTY_NAME="?([^"\n]*)', read(OS_RELEASE), re.M)
+    v["os"] = m[1] if m else ""
+    r = sh("rpm -q", "rpm", "-q", "--qf", "%{NAME} %{VERSION}-%{RELEASE}\\n", *PACKAGES, ok_rc=(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12))
+    if r.ok:
+        for line in r.out.splitlines():
+            m = re.match(r"package (\S+) is not installed", line)
+            if m:
+                v["packages"][m[1]] = None
+            elif " " in line:
+                name, ver = line.split(" ", 1)
+                v["packages"].setdefault(name, ver)
+    return v
+
+
+def collect_hypr():
+    h = {}
+    for what in ("version", "configerrors", "monitors", "clients", "workspaces"):
+        data, r = sh_json(f"hyprctl {what}", "hyprctl", what, "-j", timeout=4)
+        h[what] = data if r.ok else None
+    data, r = sh_json("hyprctl plugin list", "hyprctl", "plugin", "list", "-j", timeout=4)
+    h["plugins"] = data if r.ok else None
+    if h["plugins"] is None and r.out.strip().lower().startswith("no plugins"):
+        r.why, h["plugins"] = "", []
+    return h
+
+
+def expected_plugins():
+    text = read(HOME / ".config/hypr/conf/plugins.lua")
+    m = re.search(r"ipairs\(\{([^}]*)\}\)", text)
+    names = re.findall(r'"([\w.-]+\.so)"', m[1]) if m else []
+    off = set(re.findall(r"^\s*([\w.-]+)", read(HOME / ".config/hypr/plugins.off"), re.M))
+    return [{"file": n, "name": re.sub(r"^lib|\.so$", "", n), "disabled": re.sub(r"^lib|\.so$", "", n) in off,
+             "exists": (HOME / ".local/lib/hyprland" / n).is_file()} for n in names]
+
+
+def collect_procs():
+    """Uma passagem por /proc: comandos, binários substituídos e dispositivos abertos."""
+    uid, procs = os.getuid(), []
+    for p in PROC.iterdir():
+        if not p.name.isdigit():
+            continue
+        try:
+            own = p.stat().st_uid == uid
+            comm = (p / "comm").read_text().strip()
+            args = (p / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
+        except OSError:
+            continue
+        item = {"pid": int(p.name), "comm": comm, "args": args, "own": own, "exe": "", "devs": []}
+        if own:
+            try:
+                item["exe"] = os.readlink(p / "exe")
+            except OSError:
+                pass
+            devs = set()
+            try:
+                for fd in os.listdir(p / "fd"):
+                    try:
+                        target = os.readlink(p / "fd" / fd)
+                    except OSError:
+                        continue
+                    if target.startswith(("/dev/dri/", "/dev/nvidia")):
+                        devs.add(target)
+            except OSError:
+                pass
+            item["devs"] = sorted(devs)
+        procs.append(item)
+    return sorted(procs, key=lambda x: x["pid"])
+
+
+def proc_env(pid):
+    try:
+        raw = (PROC / str(pid) / "environ").read_bytes()
+    except OSError:
+        return {}
+    return dict(kv.split("=", 1) for kv in raw.decode(errors="replace").split("\0") if "=" in kv)
+
+
+def collect_gpu(procs):
+    g = {"devices": [], "render": None, "nvidia_holders": []}
+    root = SYS / "bus/pci/devices"
+    try:
+        entries = sorted(root.iterdir())
+    except OSError:
+        source("/sys/bus/pci", "ilegível")
+        return g
+    for d in entries:
+        if not read(d / "class").startswith("0x03"):
+            continue
+        vendor = read(d / "vendor")
+        num = lambda f: int(read(d / "power" / f, "0") or 0)
+        busy = read(d / "gpu_busy_percent")
+        g["devices"].append({
+            "pci": d.name, "vendor": VENDORS.get(vendor, vendor),
+            "nodes": sorted(x.name for x in (d / "drm").iterdir()) if (d / "drm").is_dir() else [],
+            "runtime_status": read(d / "power/runtime_status") or None,
+            "control": read(d / "power/control") or None,
+            "active_ms": num("runtime_active_time"), "suspended_ms": num("runtime_suspended_time"),
+            "busy_percent": int(busy) if busy.isdigit() else None,
+        })
+    hypr = next((p for p in procs if p["comm"] == "Hyprland" and p["own"]), None)
+    if hypr:
+        env = proc_env(hypr["pid"])
+        wanted = [x for x in env.get("AQ_DRM_DEVICES", "").split(":") if x]
+        cards = [x for x in hypr["devs"] if re.match(r"/dev/dri/card\d+$", x)]
+        node = (wanted or cards or [None])[0]
+        dev = next((x for x in g["devices"] if node and Path(node).name in x["nodes"]), None)
+        g["render"] = {"node": node, "aq_drm_devices": wanted, "vendor": dev["vendor"] if dev else None,
+                       "pci": dev["pci"] if dev else None}
+    for p in procs:
+        if any(x.startswith("/dev/nvidia") for x in p["devs"]):
+            g["nvidia_holders"].append({"pid": p["pid"], "comm": p["comm"],
+                                        "benign": p["comm"] in NVIDIA_BENIGN,
+                                        "why": NVIDIA_BENIGN.get(p["comm"]) or NVIDIA_KNOWN.get(p["comm"], "")})
+    return g
+
+
+def managed_units():
+    units = list(CORE_UNITS)
+    for sub in UNIT_DIRS:
+        d = HOME / ".config/systemd/user" / sub
+        if d.is_dir():
+            units += sorted(x.name for x in d.iterdir())
+    return list(dict.fromkeys(units))
+
+
+def parse_show(text):
+    blocks, cur = [], {}
+    for line in text.splitlines() + [""]:
+        if not line.strip():
+            if cur:
+                blocks.append(cur)
+            cur = {}
+        elif "=" in line:
+            k, v = line.split("=", 1)
+            cur[k] = v
+    return blocks
+
+
+def collect_units():
+    units = managed_units()
+    r = sh("systemctl --user show", "systemctl", "--user", "show", "--property",
+           "Id,LoadState,ActiveState,SubState,Result,NRestarts,UnitFileState,ExecStart,ConditionResult", *units)
+    out = []
+    if r.ok:
+        for b in parse_show(r.out):
+            m = re.search(r"path=(\S+)", b.get("ExecStart", ""))
+            exe = m[1] if m else None
+            out.append({"unit": b.get("Id", ""), "load": b.get("LoadState", ""), "active": b.get("ActiveState", ""),
+                        "sub": b.get("SubState", ""), "result": b.get("Result", ""),
+                        "restarts": int(b.get("NRestarts") or 0), "enabled": b.get("UnitFileState", ""),
+                        "exe": exe, "exe_exists": Path(exe).exists() if exe else None,
+                        "condition": b.get("ConditionResult", "")})
+    failed = {}
+    for scope, args in (("user", ["--user"]), ("system", [])):
+        data, rr = sh_json(f"systemctl {scope} --failed", "systemctl", *args, "list-units", "--failed",
+                           "--no-pager", "--output=json")
+        failed[scope] = [u.get("unit") for u in data] if rr.ok and isinstance(data, list) else None
+    return {"units": out, "failed": failed}
+
+
+def collect_portal():
+    p = {"screencast_version": None, "env": {}, "config": (HOME / ".config/xdg-desktop-portal/hyprland-portals.conf").is_file()}
+    r = sh("portal ScreenCast", "busctl", "--user", "get-property", "org.freedesktop.portal.Desktop",
+           "/org/freedesktop/portal/desktop", "org.freedesktop.portal.ScreenCast", "version", timeout=4)
+    m = re.match(r"u (\d+)", r.out) if r.ok else None
+    if r.ok and not m:
+        r.why = f"resposta inesperada: {r.out[:60]}"
+    p["screencast_version"] = int(m[1]) if m else None
+    r = sh("systemctl --user show-environment", "systemctl", "--user", "show-environment")
+    if r.ok:
+        env = dict(l.split("=", 1) for l in r.out.splitlines() if "=" in l)
+        p["env"] = {k: env.get(k) for k in ("XDG_CURRENT_DESKTOP", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "DISPLAY")}
+    return p
+
+
+def split_commands(cmd):
+    """Primeira palavra de cada comando numa string de shell (sh -c, pipes, &&, ;)."""
+    try:
+        words = shlex.split(cmd, posix=True)
+    except ValueError:
+        words = cmd.split()
+    if len(words) >= 3 and words[0] in ("sh", "bash") and words[1] == "-c":
+        return [w for part in re.split(r"\|\||&&|[|;]", words[2]) for w in split_commands(part)]
+    while words and (words[0] in SHELL_WORDS or "=" in words[0]):
+        words = words[1:]
+    if not words or words[0].startswith("$"):
+        return []
+    if words[0] in TERMINALS and "--" in words[1:-1]:
+        # wezterm start -- prog: o terminal e o programa que corre dentro dele
+        return [words[0]] + split_commands(shlex.join(words[words.index("--") + 1:]))
+    return [words[0]]
+
+
+def collect_actions(source_files=None):
+    """Programas que os atalhos, a vista e os lançadores do repositório chamam."""
+    refs = {}
+
+    def entries(prefix, suffix):
+        if source_files is not None:
+            return [(Path(target.removeprefix(prefix + "/")), path) for target, path in sorted(source_files.items())
+                    if target.startswith(prefix + "/") and target.endswith(suffix)]
+        base = HOME / prefix
+        return [(path.relative_to(base), path) for path in sorted(base.rglob("*" + suffix))] if base.is_dir() else []
+
+    def contents(target):
+        if source_files is not None:
+            path = source_files.get(target)
+            return read(path) if path is not None else ""
+        return read(HOME / target)
+
+    def add(prog, where):
+        refs.setdefault(prog, set()).add(where)
+
+    for relative, f in entries(".config/hypr", ".lua"):
+        for m in re.finditer(r'(?:exec_cmd|app)\(\s*"([^"]+)"', f.read_text(errors="replace")):
+            for prog in split_commands(m[1]):
+                add(prog, f"hypr/{relative}")
+    for relative, f in entries(".config/quickshell", ".qml"):
+        for m in re.finditer(r'command:\s*\[\s*"([^"]+)"', f.read_text(errors="replace")):
+            add(m[1], f"quickshell/{relative}")
+    for name in WRAPPERS:
+        for m in SCRIPT_DEP.finditer(contents(".local/bin/" + name)):
+            add(next(g for g in m.groups() if g), f".local/bin/{name}")
+    for m in ACOES_DEP.finditer(contents(".local/bin/ficheiros")):
+        for prog in set(re.findall(r"'([\w.-]+)'", m[1])) - PESSOAIS:
+            add(prog, ".local/bin/ficheiros")
+    wez = contents(".config/wezterm/wezterm.lua")
+    for m in re.finditer(r"\bargs\s*=\s*\{\s*'([^']+)'", wez):
+        add(m[1], "wezterm/launch_menu")
+    for name in LAUNCHERS:
+        for line in contents(".local/share/applications/" + name).splitlines():
+            if line.startswith("Exec="):
+                for prog in split_commands(line[5:]):
+                    add(prog, f"applications/{name}")
+    return [{"program": p, "found": shutil.which(p) is not None or (p.startswith("/") and Path(p).exists()),
+             "used_by": sorted(w)} for p, w in sorted(refs.items())]
+
+
+def active_profile():
+    journals = sorted((HOME / ".local/state/hyprland-setup/backups").glob("repo-*/transaction.json"))
+    for j in reversed(journals):
+        try:
+            meta = json.loads(j.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        if meta.get("status") != "rolled-back":
+            return meta.get("profile", "original")
+    return "original"
+
+
+def collect_drift():
+    if not (REPO / "scripts/manage.py").is_file():
+        source("repositório", f"não encontrado em {REPO} (FEDORA_HYPRLAND_REPO)")
+        return None
+    t0 = time.monotonic()
+    out = {"repo": str(REPO), "profile": active_profile(), "home": [], "system": [], "system_unreadable": []}
+    try:
+        manage = load_script("dd_manage", REPO / "scripts/manage.py")
+        for relative, _path, before, wanted, _ in manage.items(HOME, out["profile"]):
+            if before == wanted:
+                continue
+            if before.get("type") == "absent":
+                kind = "ausente"
+            elif before.get("type") == wanted.get("type") == "file" and before.get("sha256") == wanted.get("sha256"):
+                kind = "permissões"
+            else:
+                kind = "conteúdo"
+            out["home"].append({"path": relative, "kind": kind})
+        system = load_script("dd_system", REPO / "scripts/system.py")
+        for f in system.MANIFEST["files"]:
+            path, mode = f["path"], None
+            try:
+                mode = os.stat(path).st_mode & 0o7777
+                current = Path(path).read_bytes()
+            except FileNotFoundError:
+                out["system"].append({"path": path, "kind": "ausente"})
+                continue
+            except PermissionError:
+                current = None
+            if mode is not None and mode != int(f["mode"], 8):
+                out["system"].append({"path": path, "kind": "permissões", "mode": oct(mode), "wanted": f["mode"]})
+            elif current is None:
+                out["system_unreadable"].append(path)
+            elif current != system.wanted(path):
+                out["system"].append({"path": path, "kind": "conteúdo"})
+    except (OSError, ValueError, KeyError, SyntaxError, ImportError) as e:
+        source("repositório", f"{type(e).__name__}: {e}")
+        return None
+    SOURCES["repositório"] = R("repositório", ms=int((time.monotonic() - t0) * 1000))
+    return out
+
+
+def started_at(pid):
+    """Momento (epoch) em que o processo arrancou, a partir de /proc."""
+    try:
+        ticks = int((PROC / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()[19])
+        btime = int(re.search(r"^btime (\d+)", read(PROC / "stat"), re.M)[1])
+        return btime + ticks // os.sysconf("SC_CLK_TCK")
+    except (OSError, IndexError, ValueError, TypeError):
+        return None
+
+
+def collect_crashes():
+    data, r = sh_json("coredumpctl", "coredumpctl", "list", "--since=-7d", "--json=short", "--no-pager", timeout=8, ok_rc=(0, 1))
+    if r.ok and r.rc == 1:
+        data = []
+    if not r.ok and "No coredumps" in (r.err + r.out):
+        r.why, data = "", []
+    dumps = []
+    for c in data or []:
+        exe = c.get("exe") or ""
+        if CRASH_EXE.search(exe):
+            dumps.append({"exe": Path(exe).name, "time": c.get("time", 0) // 1_000_000, "signal": c.get("sig"), "pid": c.get("pid")})
+    reports = []
+    rd = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "hyprland"
+    week = time.time() - 7 * 86400
+    for f in sorted(rd.glob("hyprlandCrashReport*.txt")) if rd.is_dir() else []:
+        if f.stat().st_mtime >= week:
+            reports.append({"file": str(f), "time": int(f.stat().st_mtime)})
+    return {"coredumps": dumps if data is not None else None, "reports": reports, "session_start": None}
+
+
+def collect_journal():
+    r = sh("journalctl --user -p err", "journalctl", "--user", "-b", "-p", "err", "-o", "json", "-n", "3000",
+           "--no-pager", "--output-fields=MESSAGE,_SYSTEMD_USER_UNIT,SYSLOG_IDENTIFIER,_COMM", timeout=8)
+    if not r.ok:
+        return None
+    by_src, msgs = {}, {}
+    for line in r.out.splitlines():
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        src = e.get("_SYSTEMD_USER_UNIT") or e.get("SYSLOG_IDENTIFIER") or e.get("_COMM") or "?"
+        msg = e.get("MESSAGE")
+        if not isinstance(msg, str):
+            msg = "(binário)"
+        by_src[src] = by_src.get(src, 0) + 1
+        key = (src, re.sub(r"\d+", "N", msg)[:140])
+        msgs[key] = msgs.get(key, 0) + 1
+    top = sorted(msgs.items(), key=lambda kv: -kv[1])[:8]
+    return {"by_source": dict(sorted(by_src.items(), key=lambda kv: -kv[1])),
+            "top": [{"source": s, "message": m, "count": n} for (s, m), n in top]}
+
+
+def collect():
+    SOURCES.clear()
+    t0 = time.monotonic()
+    procs = collect_procs()
+    jobs = {"versions": collect_versions, "hypr": collect_hypr, "units": collect_units, "portal": collect_portal,
+            "actions": collect_actions, "drift": collect_drift, "crashes": collect_crashes, "journal": collect_journal,
+            "gpu": lambda: collect_gpu(procs)}
+    d = {}
+    with cf.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = {pool.submit(fn): key for key, fn in jobs.items()}
+        for fut in cf.as_completed(futures):
+            key = futures[fut]
+            try:
+                d[key] = fut.result()
+            except Exception as e:  # um coletor com bug não pode esconder os outros
+                source(key, f"erro interno: {type(e).__name__}: {e}")
+                d[key] = None
+    d["plugins_expected"] = expected_plugins()
+    for key, path in (("system_tx", SYSTEM_TX), ("proton", PROTON_STATUS)):
+        try:
+            d[key] = json.loads(path.read_text())
+        except (OSError, ValueError):
+            d[key] = None
+    hypr = next((p for p in procs if p["comm"] == "Hyprland" and p["own"]), None)
+    if d.get("crashes") and hypr:
+        d["crashes"]["session_start"] = started_at(hypr["pid"])
+    d["stale"] = [{"pid": p["pid"], "comm": p["comm"], "exe": p["exe"].removesuffix(" (deleted)")}
+                  for p in procs if p["own"] and p["comm"].startswith(CORE_COMMS) and p["exe"].endswith(" (deleted)")]
+    d["when"] = datetime.datetime.now().astimezone()
+    d["duration_ms"] = int((time.monotonic() - t0) * 1000)
+    d["sources"] = {k: {"ok": r.ok, "why": r.why, "rc": r.rc, "ms": r.ms} for k, r in sorted(SOURCES.items())}
+    d["checks"] = checks(d)
+    return d
+
+
+# --------------------------------------------------------------------------- verificações
+def chk(out, key, level, title, detail="", fix=""):
+    out.append({"key": key, "level": level, "title": title, "detail": detail, "fix": fix})
+
+
+def why(*names):
+    return "; ".join(f"{n}: {SOURCES[n].why}" for n in names if n in SOURCES and not SOURCES[n].ok)
+
+
+def checks(d):
+    out = []
+    v, h = d.get("versions") or {}, d.get("hypr") or {}
+    pk = v.get("packages", {})
+
+    # sessão
+    hv = h.get("version")
+    if not hv:
+        chk(out, "session", "unknown", "Sessão Hyprland", why("hyprctl version") or "sem dados")
+    else:
+        installed = (pk.get("hyprland") or "").split("-")[0]
+        if installed and installed != hv.get("version"):
+            chk(out, "session", "warn", "Sessão Hyprland desatualizada",
+                f"a correr {hv.get('version')}, instalado {installed}", "terminar sessão e voltar a entrar")
+        else:
+            chk(out, "session", "ok", "Sessão Hyprland", f"{hv.get('version')} (a correr = instalado)")
+    if d.get("stale"):
+        names = ", ".join(sorted({s["comm"] for s in d["stale"]}))
+        chk(out, "stale", "warn", "Componentes atualizados no disco", f"a correr com o binário antigo: {names}",
+            "terminar sessão e voltar a entrar")
+
+    errs = h.get("configerrors")
+    if errs is None:
+        chk(out, "config", "unknown", "Configuração do Hyprland", why("hyprctl configerrors"))
+    else:
+        errs = [e for e in errs if e.strip()]
+        if errs:
+            chk(out, "config", "bad", "Erros na configuração do Hyprland", f"{len(errs)}: {errs[0][:160]}",
+                "hyprctl configerrors")
+        else:
+            chk(out, "config", "ok", "Configuração do Hyprland", "sem erros")
+
+    # plugins
+    exp, loaded = d.get("plugins_expected") or [], h.get("plugins")
+    off = [p["name"] for p in exp if p.get("disabled")]
+    exp = [p for p in exp if not p.get("disabled")]
+    off_note = f" — desligados em plugins.off: {', '.join(off)}" if off else ""
+    if off and not exp:
+        chk(out, "plugins", "info", "Plugins", off_note.removeprefix(" — "))
+    if exp:
+        if loaded is None:
+            chk(out, "plugins", "unknown", "Plugins", why("hyprctl plugin list"))
+        else:
+            names = {p.get("name") for p in loaded}
+            missing = [p["name"] for p in exp if not p["exists"]]
+            unloaded = [p["name"] for p in exp if p["exists"] and p["name"] not in names]
+            if missing:
+                chk(out, "plugins", "bad", "Plugins por compilar", ", ".join(missing) + " (o build falhou)",
+                    "hypr-plugins-build --force; ver desktop-doctor logs hyprland")
+            elif unloaded:
+                chk(out, "plugins", "bad", "Plugins não carregados", ", ".join(unloaded), "hyprctl reload; hyprctl configerrors")
+            else:
+                chk(out, "plugins", "info" if off else "ok", "Plugins", ", ".join(p["name"] for p in exp) + " carregados" + off_note)
+
+    # componentes
+    u = d.get("units")
+    if not u or not u["units"]:
+        chk(out, "components", "unknown", "Componentes da sessão", why("systemctl --user show") or "sem dados")
+    else:
+        problems, notes = [], []
+        for x in u["units"]:
+            name = x["unit"].removesuffix(".service")
+            if x["load"] == "not-found":
+                problems.append((name, "ativado mas não instalado", f"systemctl --user disable {x['unit']}"))
+            elif x.get("condition") == "no" and x["active"] != "active":
+                notes.append(f"{name} não arrancou (condição: opcional ausente)")
+            elif x["exe"] and x["exe_exists"] is False:
+                problems.append((name, f"programa ausente ({x['exe']})", f"systemctl --user disable {x['unit']}"))
+            elif x["active"] == "failed":
+                problems.append((name, f"falhou ({x['result']})", f"systemctl --user restart {x['unit']}"))
+            elif x["unit"].endswith(".service") and x["active"] != "active":
+                problems.append((name, f"{x['active']}/{x['sub']}", f"systemctl --user start {x['unit']}"))
+            elif x["restarts"]:
+                notes.append(f"{name} reiniciou {x['restarts']}×")
+        if problems:
+            chk(out, "components", "bad" if any("falhou" in p[1] for p in problems) else "warn",
+                "Componentes da sessão", "; ".join(f"{n}: {s}" for n, s, _ in problems),
+                " · ".join(f for _, _, f in problems[:3]))
+        else:
+            chk(out, "components", "warn" if notes else "ok", "Componentes da sessão",
+                f"{len(u['units'])} unidades ativas" + (" — " + "; ".join(notes) if notes else ""),
+                "desktop-doctor logs spatial (ou dms/hyprland)" if notes else "")
+    if u:
+        for scope, label in (("user", "utilizador"), ("system", "sistema")):
+            f = u["failed"].get(scope)
+            key = f"failed_{scope}"
+            if f is None:
+                chk(out, key, "unknown", f"Unidades falhadas ({label})", why(f"systemctl {scope} --failed"))
+            elif f:
+                flag = "--user " if scope == "user" else ""
+                chk(out, key, "bad", f"Unidades falhadas ({label})", ", ".join(f),
+                    f"systemctl {flag}status {f[0]}")
+            else:
+                chk(out, key, "ok", f"Unidades falhadas ({label})", "nenhuma")
+
+    # portal
+    p = d.get("portal") or {}
+    env = p.get("env") or {}
+    missing_env = [k for k in ("XDG_CURRENT_DESKTOP", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE") if not env.get(k)]
+    if not env and not SOURCES.get("systemctl --user show-environment", R("")).ok:
+        chk(out, "portal", "unknown", "Portais (partilha de ecrã, ficheiros)", why("systemctl --user show-environment"))
+    elif missing_env or "Hyprland" not in (env.get("XDG_CURRENT_DESKTOP") or ""):
+        chk(out, "portal", "bad", "Portais: ambiente da sessão incompleto",
+            "faltam no systemd --user: " + ", ".join(missing_env or ["XDG_CURRENT_DESKTOP=Hyprland"]),
+            "terminar sessão e voltar a entrar (o UWSM exporta o ambiente)")
+    elif p.get("screencast_version") is None:
+        chk(out, "portal", "bad", "Portais: ScreenCast não responde", why("portal ScreenCast"),
+            "systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal")
+    else:
+        chk(out, "portal", "ok", "Portais (partilha de ecrã, ficheiros)",
+            f"ScreenCast v{p['screencast_version']}" + ("" if p.get("config") else "; sem hyprland-portals.conf"))
+
+    # GPU
+    g = d.get("gpu") or {}
+    rnd = g.get("render")
+    if not rnd:
+        chk(out, "gpu_render", "unknown", "GPU do Hyprland", "processo Hyprland não encontrado")
+    elif rnd.get("vendor") == "NVIDIA":
+        chk(out, "gpu_render", "warn", "GPU do Hyprland", f"a NVIDIA desenha o ambiente ({rnd['node']}): gasta bateria",
+            "AQ_DRM_DEVICES deve apontar para a AMD (~/.config/uwsm/env-hyprland)")
+    else:
+        chk(out, "gpu_render", "ok", "GPU do Hyprland", f"{rnd.get('vendor') or '?'} ({rnd.get('node')})")
+    nv = next((x for x in g.get("devices", []) if x["vendor"] == "NVIDIA"), None)
+    if nv:
+        holders = [x for x in g.get("nvidia_holders", []) if not x["benign"]]
+        total = nv["active_ms"] + nv["suspended_ms"]
+        share = f"{100 * nv['suspended_ms'] // total}% do tempo suspensa" if total else ""
+        if nv["control"] != "auto":
+            chk(out, "nvidia", "warn", "NVIDIA sem gestão de energia", f"power/control={nv['control']}",
+                "ver /etc/modprobe.d/nvidia-s0ix.conf e a regra udev de runtime PM")
+        elif nv["runtime_status"] == "suspended":
+            chk(out, "nvidia", "ok", "NVIDIA suspensa", share)
+        elif holders:
+            who = ", ".join(f"{x['comm']} ({x['pid']})" for x in holders)
+            hint = "; ".join(x["why"] for x in holders if x["why"])
+            chk(out, "nvidia", "warn", "NVIDIA acordada", f"{nv['runtime_status']}; aberta por {who}; {share}",
+                hint or "fechar o programa que usa a NVIDIA")
+        else:
+            chk(out, "nvidia", "info", "NVIDIA ativa", f"{nv['runtime_status']} sem processos visíveis deste utilizador; {share}",
+                "se continuar: sudo fuser -v /dev/nvidia*")
+
+    # ações dos atalhos
+    acts = d.get("actions")
+    if acts is not None:
+        missing = [a for a in acts if not a["found"]]
+        if missing:
+            chk(out, "actions", "bad", "Programas dos atalhos em falta",
+                "; ".join(f"{a['program']} ({', '.join(a['used_by'][:2])})" for a in missing[:6]),
+                "instalar o pacote ou corrigir o atalho")
+        else:
+            chk(out, "actions", "ok", "Programas dos atalhos", f"{len(acts)} encontrados")
+
+    # drift face ao repositório
+    dr = d.get("drift")
+    if dr is None:
+        chk(out, "drift", "unknown", "Configuração vs repositório", why("repositório"))
+    else:
+        if dr["home"]:
+            lst = ", ".join(f"{x['path']} ({x['kind']})" for x in dr["home"][:4]) + (" …" if len(dr["home"]) > 4 else "")
+            chk(out, "drift_home", "warn", f"HOME difere do repositório ({len(dr['home'])})", lst,
+                f"cd {dr['repo']} && python3 scripts/manage.py plan (aplicar) ou capture (guardar)")
+        else:
+            chk(out, "drift_home", "ok", "HOME = repositório", f"perfil {dr['profile']}")
+        if dr["system"]:
+            lst = ", ".join(f"{x['path']} ({x['kind']})" for x in dr["system"][:4]) + (" …" if len(dr["system"]) > 4 else "")
+            chk(out, "drift_system", "warn", f"/etc difere do repositório ({len(dr['system'])})", lst,
+                f"cd {dr['repo']} && python3 scripts/system.py plan")
+        elif dr["system_unreadable"]:
+            chk(out, "drift_system", "info", "/etc = repositório (parcial)",
+                f"{len(dr['system_unreadable'])} ficheiros só o root lê (permissões verificadas)",
+                f"cd {dr['repo']} && python3 scripts/system.py capture (com sudo)")
+        else:
+            chk(out, "drift_system", "ok", "/etc = repositório", "conteúdo e permissões")
+
+    # última transação do system.py (journal em /var/backups/fedora-hyprland)
+    tx = d.get("system_tx")
+    repo = f"cd {REPO} && python3 scripts/system.py"
+    if tx and tx.get("status") in ("preparing", "files", "actions", "rolling_back", "rollback_incomplete"):
+        chk(out, "system_tx", "bad", "Instalação de /etc ficou a meio",
+            f"{tx.get('dir')} em '{tx.get('status')}' desde {tx.get('updated')}" +
+            (f": {tx['error']}" if tx.get("error") else ""), f"{repo} recover")
+    elif tx and tx.get("status") == "rolled_back":
+        chk(out, "system_tx", "warn", "Última instalação de /etc falhou e foi desfeita",
+            f"{tx.get('error') or 'sem detalhe'} ({tx.get('updated')})", f"{repo} history; corrigir e repetir o apply")
+    elif tx:
+        chk(out, "system_tx", "ok", "Última instalação de /etc", f"{tx.get('status')} em {tx.get('updated')}")
+
+    # launcher do Proton VPN: patches ativos face à versão instalada
+    pv = d.get("proton")
+    installed = ((d.get("versions") or {}).get("packages") or {}).get("proton-vpn-gtk-app")
+    if pv or installed:
+        restart = "systemctl --user restart protonvpn-app"
+        if not pv:
+            chk(out, "proton", "info", "Proton VPN (launcher)", "sem estado: ainda não arrancou pelo protonvpn-app-session", restart)
+        else:
+            bad = [p for p in pv.get("patches", []) if p.get("status") != "aplicado"]
+            recon = [p for p in bad if p.get("impact") == "reconexão"]
+            running = (pv.get("versions") or {}).get("proton-vpn-gtk-app")
+            lst = "; ".join(f"{p['name']}: {p.get('detail') or p['status']}" for p in bad)
+            if recon:
+                chk(out, "proton", "bad", "Proton VPN: reconexão degradada", lst,
+                    "protonvpn-app-session --check; ver docs/ARCHITECTURE.md (Proton VPN)")
+            elif installed and running and not installed.startswith(running + "-"):
+                chk(out, "proton", "warn", "Proton VPN atualizado desde o arranque",
+                    f"a correr {running}, instalado {installed}", "protonvpn-app-session --check; " + restart)
+            elif bad:
+                chk(out, "proton", "warn", "Proton VPN: patches cosméticos inativos", lst, "protonvpn-app-session --check")
+            elif not pv.get("tested"):
+                chk(out, "proton", "warn", "Proton VPN: versão não testada",
+                    ", ".join(f"{k} {v}" for k, v in (pv.get("versions") or {}).items()) + " — patches aplicados",
+                    "verificar a reconexão e acrescentar a versão a TESTED")
+            else:
+                chk(out, "proton", "ok", "Proton VPN (launcher)",
+                    f"{len(pv.get('patches', []))} patches ativos ({running})")
+
+    # crashes
+    c = d.get("crashes")
+    if c is None or c.get("coredumps") is None:
+        chk(out, "crashes", "unknown", "Crashes (7 dias)", why("coredumpctl"))
+    else:
+        items = c["coredumps"] + [{"exe": "Hyprland (relatório)", "time": x["time"]} for x in c["reports"]]
+        if items:
+            counts = {}
+            for x in items:
+                counts[x["exe"]] = counts.get(x["exe"], 0) + 1
+            last = max(items, key=lambda x: x["time"])
+            when = datetime.datetime.fromtimestamp(last["time"]).strftime("%d/%m %H:%M")
+            start = c.get("session_start")
+            now = [x for x in items if start and x["time"] >= start]
+            if now:
+                chk(out, "crashes", "warn", "Crashes nesta sessão",
+                    ", ".join(f"{x['exe']} {datetime.datetime.fromtimestamp(x['time']):%H:%M}" for x in now[-4:]),
+                    "coredumpctl list; coredumpctl info <pid>")
+            else:
+                chk(out, "crashes", "info", "Crashes (7 dias, antes desta sessão)",
+                    ", ".join(f"{k} ×{n}" for k, n in counts.items()) + f"; último {last['exe']} {when}",
+                    "coredumpctl list; coredumpctl info <pid>")
+        else:
+            chk(out, "crashes", "ok", "Crashes (7 dias)", "nenhum da shell")
+
+    # journal
+    j = d.get("journal")
+    if j is None:
+        chk(out, "journal", "unknown", "Erros no journal (sessão)", why("journalctl --user -p err"))
+    else:
+        core = {k: n for k, n in j["by_source"].items() if k in CORE_UNITS or k in ("dms.service", "spatial-overview.service")}
+        total = sum(j["by_source"].values())
+        detail = f"{total} desde o arranque" + (": " + ", ".join(f"{k.removesuffix('.service')} {n}" for k, n in core.items()) if core else "")
+        chk(out, "journal", "warn" if core else "info" if total else "ok", "Erros no journal (sessão)", detail,
+            "desktop-doctor logs " + ("hyprland" if "wayland-wm@hyprland.desktop.service" in core else "dms") if core else "")
+
+    explained = " ".join(c["detail"] for c in out)
+    bad_sources = [k for k, s in d.get("sources", {}).items() if not s["ok"] and f"{k}: " not in explained]
+    if bad_sources:
+        chk(out, "sources", "unknown", "Fontes indisponíveis", "; ".join(f"{k}: {d['sources'][k]['why']}" for k in bad_sources[:5]))
+    return out
+
+
+# --------------------------------------------------------------------------- saída
+def summary(cs):
+    n = {k: sum(1 for c in cs if c["level"] == k) for k in ICON}
+    return " · ".join(f"{n[k]} {ICON[k]}" for k in ("ok", "warn", "bad", "unknown", "info") if n[k])
+
+
+def render(d, full=False):
+    v, h = d.get("versions") or {}, d.get("hypr") or {}
+    pk = v.get("packages", {})
+    ver = lambda n: (pk.get(n) or "—").split("-")[0]
+    L = [f"Desktop doctor — {d['when']:%Y-%m-%d %H:%M} · Hyprland {ver('hyprland')} · DMS {ver('dms')} · "
+         f"Quickshell {ver('quickshell')} · {d['duration_ms']} ms", ""]
+    order = {"bad": 0, "warn": 1, "unknown": 2, "info": 3, "ok": 4}
+    for c in sorted(d["checks"], key=lambda c: order[c["level"]]):
+        L.append(f"{ICON[c['level']]} {c['title']}" + (f" — {c['detail']}" if c["detail"] else ""))
+        if c["fix"] and c["level"] != "ok":
+            L.append(f"   → {c['fix']}")
+    L += ["", "Resumo: " + summary(d["checks"]) + ("" if full else "   (detalhe: desktop-doctor tudo)")]
+    if not full:
+        return "\n".join(L)
+
+    L += ["", "## Versões", f"  {v.get('os', '')} · kernel {v.get('kernel', '')}"
+          + (f" · NVIDIA {v['nvidia_driver']}" if v.get("nvidia_driver") else "")]
+    L += [f"  {n:28} {pk[n] or 'não instalado'}" for n in PACKAGES if n in pk]
+    L += ["", "## Monitores"]
+    for m in h.get("monitors") or []:
+        L.append(f"  {m.get('name')}: {m.get('width')}x{m.get('height')}@{m.get('refreshRate', 0):.0f} "
+                 f"escala {m.get('scale')} · VRR {'sim' if m.get('vrr') else 'não'} · {m.get('description', '')[:50]}")
+    L.append(f"  janelas: {len(h.get('clients') or [])} · workspaces: {len(h.get('workspaces') or [])}")
+    g = d.get("gpu") or {}
+    L += ["", "## GPU"]
+    for x in g.get("devices", []):
+        L.append(f"  {x['vendor']:7} {x['pci']} {','.join(x['nodes'])} · {x['runtime_status']} ({x['control']})"
+                 + (f" · ocupada {x['busy_percent']}%" if x["busy_percent"] is not None else ""))
+    for x in g.get("nvidia_holders", []):
+        L.append(f"  /dev/nvidia* aberto por {x['comm']} ({x['pid']})" + (f" — {x['why']}" if x["why"] else ""))
+    u = d.get("units") or {}
+    L += ["", "## Componentes"]
+    for x in u.get("units", []):
+        L.append(f"  {x['unit']:42} {x['active']}/{x['sub']}" + (f" · reinícios {x['restarts']}" if x["restarts"] else ""))
+    dr = d.get("drift")
+    if dr and (dr["home"] or dr["system"]):
+        L += ["", "## Diferenças face ao repositório"]
+        L += [f"  HOME  {x['path']} ({x['kind']})" for x in dr["home"]]
+        L += [f"  /etc  {x['path']} ({x['kind']})" for x in dr["system"]]
+    j = d.get("journal")
+    if j and j["top"]:
+        L += ["", "## Erros mais frequentes no journal (sessão)"]
+        L += [f"  {x['count']:4}× {x['source']}: {x['message'][:110]}" for x in j["top"]]
+    L += ["", "## Fontes"]
+    L += [f"  {'✓' if s['ok'] else '✗'} {k} ({s['ms']} ms)" + (f" — {s['why']}" if s["why"] else "")
+          for k, s in d["sources"].items()]
+    return "\n".join(L)
+
+
+def to_json(d):
+    out = {k: d[k] for k in ("versions", "hypr", "units", "portal", "gpu", "actions", "drift", "crashes",
+                             "journal", "plugins_expected", "stale", "duration_ms", "sources", "checks") if k in d}
+    h = out.get("hypr") or {}
+    if h:
+        # títulos de janelas podem ter dados pessoais: só classe e workspace
+        out["hypr"] = dict(h, clients=[{"class": c.get("class"), "workspace": (c.get("workspace") or {}).get("name")}
+                                       for c in h.get("clients") or []])
+    out["schema"] = SCHEMA
+    out["generated"] = d["when"].isoformat(timespec="seconds")
+    out["summary"] = {k: sum(1 for c in d["checks"] if c["level"] == k) for k in ICON}
+    return out
+
+
+def save_cache(data):
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = CACHE / "last.json.tmp"
+        tmp.touch(mode=0o600)
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+        tmp.replace(CACHE / "last.json")
+    except OSError:
+        pass
+
+
+# --------------------------------------------------------------------------- baseline
+def cpu_ticks(pid):
+    try:
+        f = (PROC / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+        return int(f[11]) + int(f[12])
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def rss_mb(pid):
+    try:
+        return int((PROC / str(pid) / "statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**20
+    except (OSError, IndexError, ValueError):
+        return 0.0
+
+
+def system_ticks():
+    f = [int(x) for x in read(PROC / "stat").splitlines()[0].split()[1:]]
+    return sum(f), f[3] + f[4]
+
+
+def battery():
+    for d in sorted((SYS / "class/power_supply").glob("*")):
+        if read(d / "type") == "Battery" and read(d / "scope") != "Device":
+            uw = read(d / "power_now")
+            if not uw.isdigit() or uw == "0":
+                cur, volt = read(d / "current_now"), read(d / "voltage_now")
+                uw = str(int(cur) * int(volt) // 10**6) if cur.isdigit() and volt.isdigit() else ""
+            return {"status": read(d / "status"), "capacity": int(read(d / "capacity", "0") or 0),
+                    "watts": int(uw) / 1e6 if uw.isdigit() else None}
+    return None
+
+
+def group_of(comm, args):
+    return next((name for name, test in BASELINE_GROUPS if test(comm, args)), None)
+
+
+def baseline(seconds=30.0, interval=1.0, sleep=time.sleep):
+    procs = [p for p in collect_procs() if p["own"]]
+    hypr = collect_hypr()
+    profile = sh("powerprofilesctl get", "powerprofilesctl", "get").out or None
+    start = {p["pid"]: cpu_ticks(p["pid"]) for p in procs}
+    gpu0, sys0, t0 = collect_gpu([]), system_ticks(), time.monotonic()
+    watts, busy, bat0 = [], {}, battery()
+    steps = max(1, int(seconds / interval))
+    for _ in range(steps):
+        sleep(interval)
+        b = battery()
+        if b and b["watts"] is not None and b["status"] == "Discharging":
+            watts.append(b["watts"])
+        for x in collect_gpu([])["devices"]:
+            if x["busy_percent"] is not None:
+                busy.setdefault(x["vendor"], []).append(x["busy_percent"])
+    gpu1, sys1, elapsed = collect_gpu([]), system_ticks(), time.monotonic() - t0
+    hz = os.sysconf("SC_CLK_TCK")
+    groups, per_proc = {}, []
+    for p in procs:
+        a, b = start.get(p["pid"]), cpu_ticks(p["pid"])
+        if a is None or b is None:
+            continue
+        cpu = 100 * (b - a) / hz / elapsed
+        mem = rss_mb(p["pid"])
+        per_proc.append({"comm": p["comm"], "cpu": round(cpu, 2), "rss_mb": round(mem, 1)})
+        name = group_of(p["comm"], p["args"])
+        if name:
+            gg = groups.setdefault(name, {"cpu": 0.0, "rss_mb": 0.0, "procs": 0})
+            gg["cpu"] += cpu
+            gg["rss_mb"] += mem
+            gg["procs"] += 1
+    total, idle = sys1[0] - sys0[0], sys1[1] - sys0[1]
+    nv0 = next((x for x in gpu0["devices"] if x["vendor"] == "NVIDIA"), None)
+    nv1 = next((x for x in gpu1["devices"] if x["vendor"] == "NVIDIA"), None)
+    mons = [{"name": m.get("name"), "mode": f"{m.get('width')}x{m.get('height')}@{m.get('refreshRate', 0):.0f}",
+             "scale": m.get("scale"), "vrr": bool(m.get("vrr"))} for m in hypr.get("monitors") or []]
+    return {
+        "schema": SCHEMA, "kind": "baseline", "when": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "seconds": round(elapsed, 1),
+        "context": {
+            "versions": {k: (collect_versions()["packages"].get(k) or "").split("-")[0] for k in ("hyprland", "quickshell", "dms")},
+            "kernel": os.uname().release, "power_profile": profile, "battery": bat0, "monitors": mons,
+            "windows": len(hypr.get("clients") or []), "workspaces": len(hypr.get("workspaces") or []),
+        },
+        "cpu_total_percent": round(100 * (total - idle) / total, 1) if total else None,
+        "groups": {k: {"cpu": round(x["cpu"], 2), "rss_mb": round(x["rss_mb"], 1), "procs": x["procs"]} for k, x in groups.items()},
+        "top": sorted(per_proc, key=lambda x: -x["cpu"])[:8],
+        "gpu_busy": {k: {"avg": round(sum(x) / len(x), 1), "max": max(x)} for k, x in busy.items()},
+        "nvidia_active_percent": (min(100.0, round(100 * (nv1["active_ms"] - nv0["active_ms"]) / (elapsed * 1000), 1))
+                                  if nv0 and nv1 else None),
+        "battery_watts": round(sum(watts) / len(watts), 2) if watts else None,
+    }
+
+
+def render_baseline(b):
+    c = b["context"]
+    bat = c.get("battery") or {}
+    L = [f"Medição {b['when'][:16]} · {b['seconds']} s · perfil {c['power_profile']} · "
+         f"bateria {bat.get('capacity', '?')}% {bat.get('status', '')} · {c['windows']} janelas",
+         "  monitores: " + ", ".join(f"{m['name']} {m['mode']} ×{m['scale']}" for m in c["monitors"]), ""]
+    L.append(f"  {'componente':16} {'CPU % (1 núcleo)':>17} {'memória MB':>11}")
+    for k, x in sorted(b["groups"].items(), key=lambda kv: -kv[1]["cpu"]):
+        L.append(f"  {k:16} {x['cpu']:17.2f} {x['rss_mb']:11.0f}")
+    L.append(f"  {'CPU total':16} {b['cpu_total_percent'] or 0:16.1f}% (todos os núcleos)")
+    for k, x in b["gpu_busy"].items():
+        L.append(f"  GPU {k:12} ocupada {x['avg']}% (máx. {x['max']}%)")
+    if b["nvidia_active_percent"] is not None:
+        L.append(f"  NVIDIA ativa     {b['nvidia_active_percent']}% do tempo")
+    L.append(f"  consumo          {b['battery_watts']} W" if b["battery_watts"] is not None else
+             "  consumo          — (só medido a descarregar a bateria)")
+    L += ["", "  processos com mais CPU: " + ", ".join(f"{x['comm']} {x['cpu']}%" for x in b["top"][:5])]
+    return "\n".join(L)
+
+
+def compare(a, b):
+    ca, cb = a["context"], b["context"]
+    L = [f"Antes {a['when'][:16]}  →  depois {b['when'][:16]}", ""]
+    diffs = [k for k in ("versions", "power_profile", "monitors", "kernel") if ca.get(k) != cb.get(k)]
+    bsa, bsb = (ca.get("battery") or {}).get("status"), (cb.get("battery") or {}).get("status")
+    if bsa != bsb:
+        diffs.append("bateria/carregador")
+    if diffs:
+        L += ["⚠️ Contexto diferente (comparação pouco fiável): " + ", ".join(diffs), ""]
+    L.append(f"  {'componente':16} {'CPU antes':>10} {'depois':>8} {'Δ':>7}   {'MB antes':>9} {'depois':>7}")
+    for k in sorted(set(a["groups"]) | set(b["groups"])):
+        x, y = a["groups"].get(k, {"cpu": 0, "rss_mb": 0}), b["groups"].get(k, {"cpu": 0, "rss_mb": 0})
+        L.append(f"  {k:16} {x['cpu']:10.2f} {y['cpu']:8.2f} {y['cpu'] - x['cpu']:+7.2f}   {x['rss_mb']:9.0f} {y['rss_mb']:7.0f}")
+    pairs = (("CPU total %", a["cpu_total_percent"], b["cpu_total_percent"]),
+             ("NVIDIA ativa %", a["nvidia_active_percent"], b["nvidia_active_percent"]),
+             ("consumo W", a["battery_watts"], b["battery_watts"]))
+    for label, x, y in pairs:
+        if x is not None or y is not None:
+            delta = f"{y - x:+.2f}" if x is not None and y is not None else "—"
+            L.append(f"  {label:16} {x if x is not None else '—':>10} {y if y is not None else '—':>8} {delta:>7}")
+    return "\n".join(L)
+
+
+# --------------------------------------------------------------------------- comandos
+def cmd_baseline(args):
+    try:
+        seconds = float(args[0]) if args else 30.0
+    except ValueError:
+        sys.exit("uso: desktop-doctor baseline [segundos]")
+    seconds = min(max(seconds, 5), 600)
+    print(f"A medir {seconds:.0f} s… deixa o portátil em repouso para comparar com rigor.", flush=True)
+    b = baseline(seconds)
+    d = STATE / "baseline"
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / (datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S") + ".json")
+    f.write_text(json.dumps(b, ensure_ascii=False, indent=1))
+    print(render_baseline(b))
+    print(f"\nGuardado em {f}  (comparar: desktop-doctor comparar)")
+
+
+def cmd_compare(args):
+    files = [Path(a) for a in args] if len(args) == 2 else sorted((STATE / "baseline").glob("*.json"))[-2:]
+    if len(files) < 2:
+        sys.exit("São precisas duas medições: desktop-doctor baseline (antes e depois da alteração).")
+    print(compare(*(json.loads(f.read_text()) for f in files)))
+
+
+def cmd_logs(args):
+    if not args or args[0] not in LOGS:
+        sys.exit("uso: desktop-doctor logs " + "|".join(LOGS))
+    cmd = ["journalctl", "--user", "-b", "--no-pager", "-n", "300"]
+    for unit in LOGS[args[0]]:
+        cmd += ["-u", unit]
+    os.execvp(cmd[0], cmd)
+
+
+def main():
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    cmd = args[0] if args else "resumo"
+    rc = 0
+    if cmd in ("-h", "help", "ajuda") or "--help" in flags:
+        print(__doc__)
+    elif cmd == "baseline":
+        cmd_baseline(args[1:])
+    elif cmd == "comparar":
+        cmd_compare(args[1:])
+    elif cmd == "logs":
+        cmd_logs(args[1:])
+    elif cmd in ("resumo", "tudo"):
+        d = collect()
+        data = to_json(d)
+        save_cache(data)
+        if "--json" in flags:
+            print(json.dumps(data, ensure_ascii=False, indent=1))
+        else:
+            print(render(d, full=cmd == "tudo"))
+        rc = 1 if any(c["level"] == "bad" for c in d["checks"]) else 0
+    else:
+        print(__doc__)
+        rc = 2
+    if "--pausa" in flags:
+        try:
+            input("\nEnter para fechar…")
+        except EOFError:
+            pass
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

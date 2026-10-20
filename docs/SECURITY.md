@@ -110,3 +110,8 @@ Python privado do utilizador. Regenerar com `uv pip compile --generate-hashes
 --python-version 3.12 --output-file automation/ansible/requirements.txt
 automation/ansible/requirements.in` e repetir o audit. O playbook não é executado
 pelos hooks; syntax-check/check/idempotência são ensaiados num ambiente isolado.
+
+As regras RPM verificam todos os ficheiros .repo versionados, independentemente
+da pasta; mover origens para domains não desativa a validação de gpgcheck/HTTPS.
+Os coletores de ownership só publicam campos unidade/scope/pacote/summary e data;
+caminhos locais e propriedades privadas ficam fora do metadado versionado.

@@ -1,4 +1,5 @@
 """Workstation inventory must preserve uncertainty, private state and restoration boundaries."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -95,7 +96,7 @@ class WorkstationTests(unittest.TestCase):
                 ws.track_package('--installroot=/tmp/other', 'apps', None, True)
 
     def test_ini_fragment_cannot_capture_keepass_private_identity(self):
-        fragment = (ws.ROOT / 'home/.config/keepassxc/keepassxc.ini').read_text()
+        fragment = (repo_source('.config/keepassxc/keepassxc.ini')).read_text()
         live = fragment + '\n[KeeShare]\nOwn=PRIVATE_IDENTITY\n[Browser]\nCustomProxyLocation=PRIVATE_PATH\n'
         captured = manage.ini_capture(live, fragment)
         self.assertNotIn('PRIVATE', captured)

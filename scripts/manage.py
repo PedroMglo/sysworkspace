@@ -16,6 +16,9 @@ import stat
 import sys
 import tempfile
 
+from workstation_core.paths import safe_path
+from workstation_core.sources import home_source, regular_source
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/files.json'
 INI_GROUP = re.compile(r'\[(.+)\]')
@@ -92,24 +95,6 @@ def ini_capture(current, settings):
     return '\n'.join(captured) + '\n'
 
 
-def safe_path(root, relative):
-    # A target nested below a symlink can escape even when root itself is not
-    # a symlink (for example /tmp/alias/user). Check the entire ancestry.
-    for parent in (root, *root.parents):
-        if parent.is_symlink():
-            raise ValueError(f'Refusing symlink ancestor: {parent}')
-    path = Path(relative)
-    if path.is_absolute() or '..' in path.parts or not path.parts:
-        raise ValueError(f'Unsafe relative path: {relative}')
-    result = root / path
-    # Do not follow parent symlinks, including ones pointing back into HOME.
-    current = root
-    for part in path.parts[:-1]:
-        current /= part
-        if current.is_symlink():
-            raise ValueError(f'Refusing symlink parent: {current}')
-    return result
-
 
 def state(path):
     if path.is_symlink():
@@ -173,10 +158,7 @@ def items(home, profile):
             content = entry['link'].replace('@HOME@', str(home))
             wanted = {'type': 'symlink', 'link': content}
         else:
-            source = safe_path(ROOT, entry['source'])
-            override = ROOT / 'profiles' / profile / 'home' / relative
-            if override.is_file():
-                source = override
+            source = home_source(ROOT, entry, profile)
             text = source.read_text().replace('@HOME@', str(home))
             if 'json_keys' in entry and path.is_file() and not path.is_symlink():
                 # Configure only the selected settings; keep application-owned
@@ -311,7 +293,7 @@ def capture(home, write=False):
         if 'json_keys' in entry:
             data = json.loads(text)
             text = json.dumps({k: data[k] for k in entry['json_keys'] if k in data}, ensure_ascii=False, indent=2) + '\n'
-        source = safe_path(ROOT, entry['source'])
+        source = regular_source(ROOT, entry['source'])
         if entry.get('ini_keys'):
             text = ini_capture(text, source.read_text().replace('@HOME@', str(home)))
         text = text.replace(str(home), '@HOME@')

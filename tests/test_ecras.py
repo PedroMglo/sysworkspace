@@ -1,4 +1,5 @@
 """Testes da CLI ecras com hyprctl e notify-send simulados (não toca nos ecrãs reais)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -12,7 +13,7 @@ from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
-SCRIPT = Path(__file__).resolve().parents[1] / "home/.local/bin/ecras"
+SCRIPT = repo_source('.local/bin/ecras')
 
 
 def load():

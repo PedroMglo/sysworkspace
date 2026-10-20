@@ -1,49 +1,60 @@
 # Cobertura e evolução
 
-Primeira entrega autónoma: auditoria com limites explícitos, ADR, migração física
-de rede, catálogo derivado, consultas, drift selecionado e ponte Ansible de leitura.
-Não representa a adoção declarativa integral de todo o Fedora.
+A organização física das fontes declaradas está concluída; a adoção declarativa
+integral do Fedora ainda não. Consultar `./sysworkspace coverage --live --json`
+para distinguir fontes, observação, origem conhecida e responsabilidade pendente.
+A saída deriva dos manifestos e dos resultados das sondas, não de uma marcação manual
+"completo". [ADR 0002](adr/0002-complete-source-domains.md).
 
-| Área | Declarativo / owner | Observação | Lacuna / próxima decisão |
+| Área | Declarativo / owner | Observação e verificação | Lacuna restante |
 | --- | --- | --- | --- |
-| HOME e desktop | manage, manifest files/perfis, fragmentos INI/JSON | hashes/modos e entradas sem conteúdo | gestão parcial de apps; diretórios externos preservados |
-| Rede persistente própria | system, domínio físico networking e manifesto | interfaces, tabelas/regras, NM tipos de perfil, portas | nftables/polkit sem leitura autorizada; DNS e regras runtime não reconciliados |
-| Pacotes | packages, grupos explícitos e Flatpak | RPM/DNF cacheonly, origens capturadas, nomes de repos | apps manuais sem origem reproduzível; disponibilidade de versões |
-| Tooling global | tooling por tipo; Python user observado | manifesto datado, não recolha recursiva | expandir drift de ferramentas sem adotar ambientes de projetos |
-| Serviços/timers | enable/disable só onde system.json declara | todas as unidades e estados por scope | dependências efetivas systemd e ownership de unidades não declaradas |
-| PAM/YubiKey/SSH/SELinux | grupo manual e módulo local selecionado | perfil, enforcement e permissões/nomes | inscrição privada, regras efetivas e ensaio de autenticação exigem procedimento próprio |
-| Boot/kernel | pacotes/parâmetros declarados pontualmente | versão do kernel, Secure Boot | inventário sanitizado do bootloader/initramfs; reconstrução completa não suportada |
-| Hardware/energia | grupos e overrides selecionados, profiles | sysfs GPU, power, udev, blocos/montagens | perfis por hardware, suspensão e validação do driver não automatizadas |
-| Containers/VMs | instalação global nos grupos | serviços, interfaces do host, nomes de integração | workloads/volumes/redes/dados permanecem nos projetos; metadados acordados pendentes |
-| Storage/utilizadores | sem novo owner nesta entrega | dispositivos, contas/grupos locais e permissões selecionadas | montagem/UIDs/ACLs/sudo efetivo não declarados integralmente |
+| HOME/desktop | manage, fontes em domains, fragmentos INI/JSON e perfis explícitos | hashes/modos; restauração, idempotência e rollback noutro checkout | preferências parciais; diretórios externos preservados |
+| Rede própria | system, fontes networking e manifesto | interfaces/regras/tabelas, NM, DNS, portas, zonas; fontes e enablement declarados | nftables/polkit sem leitura autorizada; regras runtime não reconciliadas |
+| Pacotes/repos/chaves | packages, fontes declaradas no manifesto | RPM/DNF cacheonly e Flatpak; repos/chaves com hash/modo/owner | apps manuais sem origem reproduzível e disponibilidade de versões |
+| Tooling global | tooling por tipo, coletores comuns | presença/origem de extensões/uv/npm; versões informativas | ambientes de projetos excluídos; Python user continua só observado |
+| Serviços/timers | enable/disable só onde system.json declara; ficheiros por gestor | inventário, origem RPM e relações de fontes com evidência | intenção de ativação não é inferida; relações efetivas/geradores pendentes |
+| PAM/YubiKey/SSH/SELinux | grupo manual, fontes security, módulo local hardware | perfil, enforcement, permissões e política SSH se legível | inscrições privadas e políticas efetivas precisam de procedimento próprio |
+| Boot/kernel | requisitos pontuais já declarados | versão, Secure Boot, argumentos permitidos e nomes de boot | reconstrução integral de boot/initramfs não suportada |
+| Hardware/energia | grupos, overrides e variantes por domínio | sysfs GPU, power, sysctl, udev, blocos/montagens | validação de driver/suspensão e hardware de destino continua explícita |
+| Containers/VMs | instalação global nos grupos e referências | serviços/integração do host; workloads excluídos | projetos conservam Compose, redes, volumes, imagens e dados |
+| Storage/contas | preferências de ficheiros em storage; restante observado | blocos/mounts/fstab selecionados, contas/grupos sem shadow | UID/ACL/mounts/contas não são adotados só por terem sido observados |
 
-## Aceitação e evidência
+## Evidência da continuação
 
-1–6: `list`, `inspect`, `dependencies`, `docs`, `discover`, catálogo e probes de
-nomes/estados; testes de catálogo verificam referências/evidência e ausência de
-comandos durante consultas offline. 7: drift explícito, com erro/privacidade
-separados. 8: planos dos gestores e transação dry-run. 9: atalhos e procedimentos
-de recuperação. 10: suite HOME e system_root em diretórios temporários/fake runners,
-com idempotência e rollback; não ensaiada reinstalação completa de Fedora/boot.
-11: suite existente preservada. 12: novos recursos vêm dos manifestos; metadados
-adicionais têm uma fonte, sem alterar todos os módulos.
+Foram movidas mais 204 fontes depois das 11 de rede: **212 origens principais e
+três variantes portáteis**, em onze domínios. O mapa não depende do local do clone
+nem de /tmp. Journals, backups, locks e destinos Linux mantêm-se. Duas fontes HOME
+tiveram alterações intencionais adicionais: o adaptador opcional de fontes do
+scanner desktop-doctor e as referências do contexto Codex; constam da fixture.
 
-## Prioridade das fases seguintes
+A auditoria usa **41 sondas explícitas**. A origem RPM foi confirmada para **842
+unidades, fornecidas por 214 pacotes**; a observação publicada não inclui caminhos
+HOME/projetos nem ambientes. As consultas por unidade são isoladas para uma falha
+não esconder as restantes. RPM owner/summary explicam a origem, sem declarar que
+um serviço deva estar ativo. Nesta captura, 85 consultas de propriedades ficaram
+indisponíveis; casos sem provider confirmado conservam a responsabilidade pendente.
 
-- P1: revisão dirigida dos recursos observados sem owner; contratos de metadados
-  com projetos; auditoria sanitizada de boot, SSH/sudo e firewall privilegiado,
-  preservando unavailable até haver leitura efetiva. Não inferir ausência.
-- P1: decompor enablement de serviços e requisitos de runtime em verificações
-  independentes por recurso; ampliar cobertura declarativa só após adoção revista.
-- P2: próxima migração física de segurança/hardware com consumidores, payloads,
-  capture e rollback provados; continuar a separar origem e destino.
-- P2: primeira role Ansible de escrita apenas para recurso global sem gestor,
-  depois de plano/backup/recuperação e ensaio isolado. Sem concorrência com system.
-- P2: parser de relações systemd para tipos suportados, com evidência exata e
-  tratamento de drop-ins/geradores; não inventar dependências por nomes.
-- P3: contratos de descoberta/owner de binários manuais e drift de tooling.
-  Só acrescentar monitorização periódica/UI/cache após medir custo e necessidade.
+## Aceitação e limites
 
-Cada fase deve preservar comandos, journals/locks e dados privados. Os 23 commits
-locais anteriores não são incorporados nesta PR; diferenças contra essa máquina
-não devem ser "corrigidas" aplicando indiscriminadamente a base main.
+Consultar componentes, fontes, gestores e relações: list/inspect/paths/dependencies,
+com JSON e grafo. Comparar: drift selecionado, com unknown/excluded explícitos.
+Simular: planos e dry-run dos gestores. Recuperar: atalhos e procedimentos
+[RECOVERY](RECOVERY.md). A suite testa restauro HOME, idempotência, rollback,
+transações privilegiadas com runners simulados, captura mapeada e checkout arbitrário.
+Não ensaia uma reinstalação completa de Fedora nem mudanças perigosas na rede ativa.
+
+## Prioridade seguinte para completar o plano principal
+
+1. Rever origens/responsabilidades pendentes e decidir o que é MANAGED, EXTERNAL,
+   MANUAL ou SENSITIVE. Não promover observações automaticamente a estado desejado.
+2. Auditoria dirigida de políticas efetivas de boot, SSH/sudo, firewall/SELinux e
+   contas/storage; manter unknown até haver evidência. Preparar procedimentos de
+   reconstrução/recuperação antes de declarar suporte integral.
+3. Contratos de metadados com projetos, sem assumir código, ambientes ou dados.
+4. Primeira role Ansible de escrita apenas para recurso global sem gestor, com
+   plano/backup/recuperação e testes de falha; sem concorrência com system.
+5. Relações efetivas systemd/geradores e origem de binários manuais; monitorização
+   ou UI apenas após benefício e custo demonstrados.
+
+Os 23 commits locais anteriores permanecem fora desta PR. Diferenças contra main
+não autorizam restaurar main indiscriminadamente na máquina em utilização.

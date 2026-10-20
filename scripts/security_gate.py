@@ -85,12 +85,12 @@ def code():
     run(security_setup.checked_binary('actionlint'), '-color', '-shellcheck=' + shellcheck)
     # Offline: pinned actions and policy are checked without API responses at hook time.
     run(scanner('zizmor'), '--offline', '--no-progress', '--min-severity', 'medium', '.github/workflows')
-    run(shellcheck, '--severity=warning', 'scripts/post-install.sh', 'home/.local/bin/abrir-terminal',
+    run(shellcheck, '--severity=warning', 'scripts/post-install.sh', 'domains/desktop/home/.local/bin/abrir-terminal',
         'domains/networking/files/usr/local/sbin/proton-tailscale-routing',
         'domains/networking/files/usr/local/sbin/netmap-dump',
         'domains/networking/files/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing',
-        'home/.local/bin/solaar-safe', 'home/.local/bin/hypr-plugins-build',
-        'home/.local/bin/performance-run', 'home/.local/share/kio_filenamesearch/kio-filenamesearch-grep')
+        'domains/hardware/home/.local/bin/solaar-safe', 'domains/desktop/home/.local/bin/hypr-plugins-build',
+        'domains/hardware/home/.local/bin/performance-run', 'domains/storage/home/.local/share/kio_filenamesearch/kio-filenamesearch-grep')
 
 
 def main():

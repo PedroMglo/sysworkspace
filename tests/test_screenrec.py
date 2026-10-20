@@ -1,4 +1,5 @@
 """Testes do screenrec com systemd, slurp, vainfo, hyprctl e sysfs simulados (não grava nada)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -14,7 +15,7 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "home/.local/bin/screenrec"
+SCRIPT = repo_source('.local/bin/screenrec')
 
 MONITORS = [
     {"name": "eDP-1", "x": 0, "y": 270, "width": 2880, "height": 1800, "scale": 2.0, "transform": 0, "focused": True},

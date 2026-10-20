@@ -2,6 +2,9 @@
 
 Estado: aceite para a primeira entrega; 20-10-2026.
 
+Continuação: [ADR 0002](0002-complete-source-domains.md) conclui a migração das
+restantes fontes declaradas. Este documento regista a decisão e a primeira fatia.
+
 O coordenador e os gestores já oferecem inventário, planos, fragmentos HOME,
 transações privilegiadas, recuperação e testes. A organização por destino obriga
 porém a procurar uma integração entre vários caminhos. A auditoria encontrou

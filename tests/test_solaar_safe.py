@@ -1,4 +1,5 @@
 """solaar-safe com systemctl/pgrep/notify-send/solaar simulados: o OpenLogi volta sempre."""
+from repo_sources import source as repo_source
 import os
 from pathlib import Path
 import signal
@@ -7,7 +8,7 @@ import tempfile
 import time
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'home/.local/bin/solaar-safe'
+SCRIPT = repo_source('.local/bin/solaar-safe')
 
 SYSTEMCTL = '''#!/bin/sh
 echo "$*" >> "$STATE_DIR/log"

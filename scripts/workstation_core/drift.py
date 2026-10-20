@@ -1,7 +1,20 @@
 """Explicit desired/live comparisons, delegated to the existing read-only managers."""
 import datetime as dt
+from pathlib import Path
 
-from . import catalog
+import manage
+from .paths import safe_path
+
+from . import catalog, tool_state
+
+
+def repository_state(target):
+    path = safe_path(Path('/'), target.lstrip('/'))
+    state = manage.state(path)
+    if state['type'] == 'file':
+        info = path.stat()
+        state.update(uid=info.st_uid, gid=info.st_gid)
+    return state
 
 
 def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), component=None):
@@ -50,6 +63,31 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
             for row in home_rows['data']:
                 state = {'ok': 'ok', 'external': 'excluded'}.get(row['status'], 'drift')
                 add('home:' + row['target'], state, row['desired'], row['current'])
+    if relevant('tool:'):
+        tool_resources = [r for r in data['resources'] if r['kind'] == 'tool' and
+                          (selected is None or r['id'] in selected)]
+        for kind in sorted({r['tool_kind'] for r in tool_resources}):
+            observed = adapter.section(tool_state.observe, kind, home, adapter.query)
+            for resource in (r for r in tool_resources if r['tool_kind'] == kind):
+                if not resource['declarative']:
+                    add(resource['id'], 'excluded', reason='Manual origin; no automatic adoption')
+                    continue
+                name = resource['name'].lower().replace('_', '-') if kind == 'uv' else resource['name'].lower() if kind == 'vscode' else resource['name']
+                current = (observed['data'] or {}).get(name)
+                state = 'unknown' if not observed['available'] or (kind == 'uv' and current and current['registry'] != 'pypi') else 'ok' if current else 'drift'
+                reason = observed.get('error') or ('Origin requires review' if state == 'unknown' else
+                    'Version change is informational' if current and current['version'] != resource['desired']['version'] else None)
+                add(resource['id'], state, resource['desired'], current, reason)
+    for resource in data['resources']:
+        if resource['kind'] not in ('repository', 'public-key') or (selected is not None and resource['id'] not in selected):
+            continue
+        if resource['selection'] == 'group' and not set(resource['groups']) & set(wanted_groups):
+            add(resource['id'], 'excluded', reason='Package group not selected')
+            continue
+        actual = adapter.section(repository_state, resource['target'])
+        expected = dict(type='file', **resource['desired'])
+        add(resource['id'], 'unknown' if not actual['available'] else 'ok' if actual['data'] == expected else 'drift',
+            expected, actual['data'], actual.get('error'))
 
     chosen = list(system_groups) or [g for g, spec in system.MANIFEST['groups'].items() if spec.get('default')]
     unknown = set(chosen) - system.MANIFEST['groups'].keys()
@@ -89,14 +127,16 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                     ok = enabled if action == 'enable' else current not in ('enabled', 'enabled-runtime')
                     add('service:system:' + unit, 'unknown' if current is None else 'ok' if ok else 'drift',
                         action, current, 'Enablement only; running state is dynamic.')
+    for resource in data['resources']:
+        if resource['kind'] == 'selinux' and (selected is None or resource['id'] in selected):
+            add(resource['id'], 'unknown' if resource['group'] in chosen else 'excluded',
+                reason='Effective module/content verification needs privileged review')
     if selected is not None:
         evaluated = {r['resource'] for r in rows}
         for resource in data['resources']:
             if resource['id'] not in selected or resource['id'] in evaluated:
                 continue
-            if resource['kind'] == 'tool' and resource['declarative']:
-                add(resource['id'], 'unknown', reason='Tool drift verification not implemented')
-            elif resource['kind'] in ('system', 'service'):
+            if resource['kind'] in ('system', 'service'):
                 add(resource['id'], 'excluded', reason='Group not selected or enablement not declared')
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 scope=dict(profile=profile, package_groups=wanted_groups, system_groups=chosen, component=component),

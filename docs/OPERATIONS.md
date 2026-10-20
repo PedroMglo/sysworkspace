@@ -57,8 +57,10 @@ transferir propriedade por relações de dependência.
 Atualizações de versão e execução de processos não são drift persistente.
 Não se compara nftables/rotas transitórias com snapshots. ROOT?, erros e unidades
 condicionantes desconhecidas dão `unknown`. HOME externo é `excluded`.
-Um tipo gerido sem verificador implementado (por exemplo tooling) devolve
-unknown quando consultado explicitamente; não aparece como limpo.
+Ferramentas globais têm verificação independente de presença/origem; versões
+atualizadas continuam informativas. Repos e chaves RPM declarados comparam
+conteúdo/modo/owner, sem guardar URLs/configuração live. A política SELinux
+efetiva precisa de leitura privilegiada e continua unknown, sem falso resultado limpo.
 O êxito da leitura de um grupo não prova a leitura de todos os outros.
 `--check`: código 0 sem diferenças conhecidas, 1 com drift, 2 com verificações
 incompletas (tem precedência). Sem `--check`, o relatório não falha por diferenças.
@@ -79,3 +81,37 @@ associações de app onde aplicável; acrescentar só metadados no catálogo. Re
 curadas exigem um caminho de evidência no Git e texto presente nesse ficheiro.
 `check.py` valida referências e evidências. Seguir o padrão de testes em
 `tests/test_catalog.py` e a migração em `tests/test_domain_sources.py`.
+
+## Fontes, caminhos e cobertura real
+
+```sh
+./sysworkspace paths --domain networking --json
+./sysworkspace paths tailscale
+./sysworkspace paths home:.config/hypr/conf/ecras.lua --profile portable
+./sysworkspace coverage --live --json
+./sysworkspace owners --output local/owners.json
+./sysworkspace owners --write --output local/owners.json
+```
+
+`paths` resolve o checkout atual, o domínio, a variante e o destino. Não depende
+de /tmp nem de um nome/local fixo para o clone. Os caminhos obrigatórios do Linux
+são destinos; fontes de HOME, /etc, perfis e pacotes são resolvidas pelos manifestos.
+O fallback antigo é compatibilidade de leitura, não uma segunda árvore de fontes.
+
+`coverage` reporta separadamente fontes em domínios, variantes, leituras disponíveis,
+origens pendentes e relações não resolvidas. Não chama inventário completo à simples
+migração de pastas. `--live` só observa e pode ter verificações indisponíveis.
+
+`owners` consulta propriedades selecionadas do systemd e a base RPM; não lê conteúdo
+de unidades nem ambientes. Unidades inválidas/geradas são isoladas para não ocultar
+as restantes. O relatório local conserva metadados; a observação partilhável em
+`manifests/observed/ownership.json` contém apenas unidade/scope/pacote/summary e data,
+sem caminhos HOME/projetos. A origem RPM não define intenção de ativação.
+`--write` atualiza só esses metadados sanitizados; rever o diff antes do commit.
+Uma falha na listagem de qualquer scope conserva a baseline publicada. Consultas
+individuais indisponíveis ficam desconhecidas no relatório local.
+
+Relações After/Before/Wants/Requires/PartOf e Install são extraídas de fontes revistas
+com evidência literal. Têm scope declared-source e effective=false: drop-ins,
+geradores e estado efetivo podem acrescentar ou substituir relações. Specifiers
+não resolvidos ficam separados; nunca se inventa uma unidade concreta.

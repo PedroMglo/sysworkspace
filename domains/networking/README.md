@@ -3,7 +3,7 @@
 Este domínio reúne as fontes privilegiadas de rede em `files/`. Os caminhos
 abaixo de `files/` correspondem aos destinos Linux; o campo `source` de
 `manifests/system.json` é o mapeamento autoritativo. O gestor é `system.py`.
-Preferências HOME da app Proton e o painel `rede` ainda usam as fontes HOME;
+Preferências HOME da app Proton e o painel `rede` ficam em `home/` deste domínio e usam o mesmo mapa de deployment;
 `./sysworkspace inspect protonvpn` localiza-as, sem criar uma segunda cópia.
 
 | Componente | Finalidade / origem | Validação |
@@ -14,7 +14,7 @@ Preferências HOME da app Proton e o painel `rede` ainda usam as fontes HOME;
 | `files/etc/systemd/resolved.conf.d/` | LLMNR desligado | comparação da fonte; DNS runtime é dinâmico |
 | drop-in Cockpit | socket em localhost | `inspect cockpit`; não abrir acesso remoto |
 | netmap-dump, unidade e polkit | diagnóstico de rede já existente | testes de rede; não recolher dumps no Git |
-| override de repositórios DNF | exclusões revistas dos providers | plano do gestor; origens de pacotes em `packages/` |
+| override de repositórios DNF | exclusões revistas dos providers | plano do gestor; origens de pacotes em `domains/packages/` |
 
 O script de integração usa flock próprio. Para sockets marcados `0x80000/0xff0000`,
 a regra 5190 tenta rotas não-default em main; 5200 usa a tabela Proton. Não remove

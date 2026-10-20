@@ -5,9 +5,9 @@ import shlex
 import subprocess
 import sys
 
-from . import audit, catalog, drift
+from . import audit, catalog, coverage, drift, ownership
 
-COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'drift', 'rollback', 'recover', 'history')
+COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners')
 
 
 def add_parsers(subs):
@@ -20,6 +20,15 @@ def add_parsers(subs):
             parser.add_argument('--classification', choices=catalog.CLASSES)
         if command in ('inspect', 'dependencies'):
             parser.add_argument('resource')
+        if command == 'paths':
+            parser.add_argument('resource', nargs='?')
+            parser.add_argument('--domain', choices=catalog.DOMAINS)
+            parser.add_argument('--profile', choices=('original', 'portable'), default='original')
+        if command == 'coverage':
+            parser.add_argument('--live', action='store_true')
+        if command == 'owners':
+            parser.add_argument('--output', type=Path)
+            parser.add_argument('--write', action='store_true', help='Write sanitized provenance observations; never adopts enablement')
         if command == 'dependencies':
             parser.add_argument('--reverse', action='store_true', help='Incoming relations / potential impact')
             parser.add_argument('--mermaid', action='store_true')
@@ -76,6 +85,19 @@ def handle(args, adapter):
         data = audit.collect(args.target_home.absolute())
         if args.output:
             adapter.write_json(args.output, data)
+    elif name == 'coverage':
+        data = coverage.report(adapter.ROOT, args.live)
+    elif name == 'paths':
+        data = coverage.paths(adapter.ROOT, catalog.build(adapter.ROOT), args.profile, args.resource, args.domain)
+    elif name == 'owners':
+        data = ownership.collect(adapter)
+        if args.output:
+            adapter.write_json(args.output, data)
+        if args.write:
+            public = ownership.publishable(data)
+            if not public['units'] or not all(data['scopes'][s]['units_available'] for s in ('system', 'user')):
+                raise ValueError('Incomplete ownership collection; published baseline preserved')
+            adapter.write_json(adapter.ROOT / 'manifests/observed/ownership.json', public)
     elif name == 'drift':
         data = drift.collect(adapter, args.target_home.absolute(), args.profile, args.grupo,
                              args.todos, args.system_group, args.component)
@@ -87,7 +109,7 @@ def handle(args, adapter):
             data = catalog.dependencies(data, args.resource, args.reverse)
         elif name == 'list':
             category = {'network': 'networking', 'components': 'component', 'services': 'service'}.get(args.category, args.category)
-            kinds = ('package', 'flatpak', 'tool') if args.category == 'packages' else (category,)
+            kinds = ('package', 'flatpak', 'tool', 'repository', 'public-key') if args.category == 'packages' else (category,)
             data = dict(schema=1, resources=[r for r in data['resources'] if
                 (category == 'all' or r['kind'] in kinds or
                  (args.category not in ('packages', 'components', 'services') and r['domain'] == category)) and
@@ -122,6 +144,12 @@ def handle(args, adapter):
             print(f'{key:24} {value["classification"]:10} ' + ('available' if value['available'] else 'UNAVAILABLE'))
         for limit in data['limitations']:
             print(limit)
+        if args.output:
+            print(args.output)
+    elif name == 'owners':
+        print('Units:', len(data['units']))
+        print('RPM provider confirmed:', sum(r['provider'] is not None for r in data['units']))
+        print('Metadata unavailable:', sum(not r['available'] for r in data['units']))
         if args.output:
             print(args.output)
     else:

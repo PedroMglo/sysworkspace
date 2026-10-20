@@ -10,7 +10,6 @@ import shlex
 import subprocess
 import sys
 import sysconfig
-import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/tooling.json'
@@ -29,39 +28,19 @@ def distributions(path):
 
 
 def capture(home):
-    extensions = []
-    path = home / '.vscode/extensions/extensions.json'
-    if path.is_file():
-        for entry in json.loads(path.read_text()):
-            identifier, version = entry['identifier']['id'], entry['version']
-            if re.fullmatch(r'[a-zA-Z0-9-]+\.[a-zA-Z0-9_.-]+', identifier) and VERSION.fullmatch(version):
-                extensions.append({'id': identifier, 'version': version})
-    tools = []
-    for receipt in sorted((home / '.local/share/uv/tools').glob('*/uv-receipt.toml')):
-        tool = tomllib.loads(receipt.read_text()).get('tool', {})
-        installed = {}
-        for site in receipt.parent.glob('lib/python*/site-packages'):
-            installed.update({d['name'].lower().replace('_', '-'): d['version'] for d in distributions(site)})
-        for requirement in tool.get('requirements', []):
-            name = requirement.get('name', '')
-            normalized = name.lower().replace('_', '-')
-            # Receipts with a direct URL/path/git requirement need their own provenance review.
-            registry_only = set(requirement) <= {'name', 'specifier', 'extras', 'marker', 'index'} and not requirement.get('index')
-            if NAME.fullmatch(name) and normalized in installed:
-                tools.append({'name': name, 'version': installed[normalized],
-                              'registry': 'pypi' if registry_only else 'manual'})
-    npm = []
-    try:
-        output = subprocess.run(['npm', 'list', '--global', '--depth=0', '--json'],
-            capture_output=True, text=True, timeout=60, check=True)
-    except FileNotFoundError:
-        output = None
-    if output:
-        for name, entry in json.loads(output.stdout).get('dependencies', {}).items():
-            if re.fullmatch(r'(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9][A-Za-z0-9_.-]*', name):
-                version = entry.get('version', '')
-                if VERSION.fullmatch(version):
-                    npm.append({'name': name, 'version': version})
+    from workstation_core import tool_state
+
+    extensions = [dict(id=name, **fields) for name, fields in tool_state.vscode(home).items()]
+    tools = [dict(name=name, **fields) for name, fields in tool_state.uv(home).items()]
+
+    def query(argv):
+        try:
+            result = subprocess.run(argv, capture_output=True, text=True, timeout=60, check=True)
+        except FileNotFoundError:
+            return '{"dependencies": {}}'
+        return result.stdout
+
+    npm = [dict(name=name, **fields) for name, fields in tool_state.npm(home, query).items()]
     user_site = Path(sysconfig.get_path('purelib', scheme='posix_user'))
     return {'schema': 1, 'captured': dt.date.today().isoformat(),
             'python': f'{sys.version_info.major}.{sys.version_info.minor}',

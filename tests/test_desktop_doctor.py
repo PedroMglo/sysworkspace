@@ -1,4 +1,5 @@
 """Testes do desktop-doctor com /proc, /sys, HOME e comandos simulados (nada do sistema real)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -13,7 +14,7 @@ from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
-SCRIPT = Path(__file__).resolve().parents[1] / "home/.local/bin/desktop-doctor"
+SCRIPT = repo_source('.local/bin/desktop-doctor')
 
 
 def load():

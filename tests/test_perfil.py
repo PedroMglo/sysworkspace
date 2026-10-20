@@ -1,4 +1,5 @@
 """Testes da CLI perfil com powerprofilesctl, dms e hyprctl simulados (não muda a energia real)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -14,8 +15,8 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "home/.local/bin/perfil"
-PERFIS_LUA = ROOT / "home/.config/hypr/conf/perfis.lua"
+SCRIPT = repo_source('.local/bin/perfil')
+PERFIS_LUA = repo_source('.config/hypr/conf/perfis.lua')
 
 
 def load():

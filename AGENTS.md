@@ -19,15 +19,15 @@ tarefa de projeto exige uma alteração deliberada no anfitrião, registar aqui
 apenas essa integração global. Diagnóstico sem mudanças não exige commit.
 
 As instruções globais, contexto, skill e perfil de agente estão documentados em
-`docs/CODEX.md` e têm fontes selecionadas em `home/`. A memória privada completa
+`docs/CODEX.md` e têm fontes selecionadas em `domains/automation/home/`. A memória privada completa
 do Codex e as credenciais permanecem locais.
 
 ## Onde fazer alterações
 
-- Pacotes/grupos/comandos: `manifests/packages.json`; origens em `packages/`.
-- Preferências HOME: fontes em `home/` e entradas em `manifests/files.json`.
-- Hardware: overrides em `profiles/portable/home/` para outro computador.
-- Sistema: origens `source` em `domains/networking/files/` ou fallback `system/root/`, `manifests/system.json` e os gestores existentes.
+- Pacotes/grupos/comandos: `manifests/packages.json`; origens em `domains/packages/`.
+- Preferências HOME: fontes em `domains/*/home/` e entradas em `manifests/files.json`.
+- Hardware: overrides em `domains/*/profiles/portable/home/` para outro computador.
+- Sistema: origens `source` em `domains/*/files/` (fallback legado só para manifestos antigos), `manifests/system.json` e os gestores existentes.
 - Aplicações: relacionar pacotes, caminhos e passos locais em
   `manifests/applications.json`.
 - Inventário e coordenação: `scripts/workstation.py`. Snapshots observados em

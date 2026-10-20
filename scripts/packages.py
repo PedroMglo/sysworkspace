@@ -37,6 +37,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 import manage
+from workstation_core.sources import home_sources, package_directories, regular_source, source_for
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -96,15 +97,19 @@ def installed_versions(names):
 # ── plan / apply ──
 
 def plan(m, groups, locked):
+    directories = package_directories(ROOT, m)
     names = [p for g in groups for p in m['grupos'][g]['pacotes']]
     assets = json.loads((ROOT / 'manifests/assets.json').read_text())
     from_assets = {rpm_name(a['path']) for a in assets if a['kind'] == 'remote-rpm'}
     versions = {v['name']: v['evra'] for v in m['installed'] if v['evra'].endswith(('.x86_64', '.noarch'))}
     specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets]
-    repos = sorted((ROOT / 'packages/repos').glob('*.repo'))
-    repos += [ROOT / 'packages/optional-repos' / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    repos = sorted(directories['repositories'].glob('*.repo'))
+    repos += [directories['optional_repositories'] / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    keys = sorted(directories['keys'].glob('*'))
+    for source in repos + keys:
+        regular_source(ROOT, str(source.relative_to(ROOT)))
     commands = [['sudo', 'install', '-m', '0644', str(f), '/etc/pki/rpm-gpg/' + f.name]
-                for f in sorted((ROOT / 'packages/keys').glob('*'))]
+                for f in keys]
     commands += [['sudo', 'install', '-m', '0644', str(f), '/etc/yum.repos.d/' + f.name] for f in repos]
     local_rpms, fetches = [], []
     for asset in assets:
@@ -189,23 +194,22 @@ def cmd_grupos(m):
 # ── verificar ──
 
 def load_doctor():
-    loader = SourceFileLoader('desktop_doctor', str(ROOT / 'home/.local/bin/desktop-doctor'))
+    loader = SourceFileLoader('desktop_doctor', str(source_for(ROOT, '.local/bin/desktop-doctor')))
     mod = module_from_spec(spec_from_loader('desktop_doctor', loader))
     loader.exec_module(mod)
-    mod.HOME = ROOT / 'home'
     return mod
 
 
 def commands_used():
     """Programas que o repositório chama → onde (mesma extração que o desktop-doctor)."""
     dd = load_doctor()
-    refs = {a['program']: set(a['used_by']) for a in dd.collect_actions()}
-    units = ROOT / 'home/.config/systemd/user'
-    for f in sorted(units.rglob('*')):
+    refs = {a['program']: set(a['used_by']) for a in dd.collect_actions(home_sources(ROOT))}
+    prefix = '.config/systemd/user/'
+    for target, f in sorted(home_sources(ROOT, prefix).items()):
         if f.suffix in ('.service', '.conf', '.timer', '.path') and f.is_file():
             for cmd in EXEC_LINE.findall(f.read_text()):
                 for prog in dd.split_commands(cmd):
-                    refs.setdefault(prog, set()).add(f'systemd/{f.relative_to(units)}')
+                    refs.setdefault(prog, set()).add('systemd/' + target.removeprefix(prefix))
     return refs
 
 

@@ -1,4 +1,5 @@
 """DMS fixes and settings audit operate on disposable sources, never the desktop."""
+from repo_sources import source as repo_source
 import importlib.machinery
 import importlib.util
 from pathlib import Path
@@ -12,7 +13,7 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-loader = importlib.machinery.SourceFileLoader('dms_session_local', str(ROOT / 'home/.local/bin/dms-session-local'))
+loader = importlib.machinery.SourceFileLoader('dms_session_local', str(repo_source('.local/bin/dms-session-local')))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 session = importlib.util.module_from_spec(spec)
 loader.exec_module(session)

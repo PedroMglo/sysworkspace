@@ -12,8 +12,8 @@ não estão declaradas.
 | --- | --- | --- |
 | Grupos de pacotes e versões capturadas | `manifests/packages.json` | sim, com DNF e os repositórios declarados |
 | Aplicações Flatpak e remotes | `manifests/flatpak.json` | sim, pelas regras do gestor de pacotes |
-| Ficheiros e preferências revistas | `manifests/files.json`, `home/`, `profiles/` | sim, com backup e rollback |
-| Configuração e ações do sistema | `manifests/system.json`, `system/` | sim, pela transação privilegiada |
+| Ficheiros e preferências revistas | `manifests/files.json`, `domains/*/home/`, `domains/*/profiles/` | sim, com backup e rollback |
+| Configuração e ações do sistema | `manifests/system.json`, `domains/*/files/` | sim, pela transação privilegiada |
 | Relação entre app, pacotes, ficheiros e passos locais | `manifests/applications.json` | catálogo, validado contra os outros manifestos |
 | Todos os RPM, pedidos DNF, Flatpak e estados de unidades | `local/snapshots/*.json` | inventário para comparar e adotar |
 | Inventário partilhável e decisões de cobertura | `manifests/observed/`, `manifests/capture-policy.json` | metadados e exclusões justificadas |
@@ -73,11 +73,11 @@ pacotes e serviços continuam a ser os da máquina onde o comando corre.
    # Grupo novo: --group produtividade --description "Apps de produtividade"
    ```
 
-3. Rever/criar o `.repo` necessário em `packages/optional-repos/` e associá-lo ao
+3. Rever/criar o `.repo` necessário nas origens declaradas em packages.json (`domains/packages/optional-repos/`) e associá-lo ao
    grupo em `manifests/packages.json`. Um RPM instalado por ficheiro pode precisar
    de um asset com origem e SHA-256; só declarar o nome não preserva esse RPM.
 4. Acrescentar **ficheiros específicos** a `manifests/files.json`; criar as fontes
-   revistas em `home/`. Usar `ini_keys: true` com um fragmento INI de chaves
+   revistas em `domains/DOMINIO/home/`, com domain/source e variantes explícitas. Usar `ini_keys: true` com um fragmento INI de chaves
    selecionadas, ou `json_keys` para selecionar campos JSON. A captura mantém
    apenas essas chaves e o restauro conserva o estado privado já existente.
 5. Registar a app, os pacotes, os caminhos e os passos locais em
@@ -207,8 +207,9 @@ Consulta das opções DNF5: [documentação oficial de repoquery](https://dnf5.r
 
 ## Domínios e consulta central
 
-A rede privilegiada foi movida para `domains/networking/files/`, com o campo
-`source` no manifesto system. Destinos, ações e histórico mantêm-se. Outras fontes
-usam o fallback `system/root`. Ver [decisão e migração](adr/0001-domain-management.md),
-[consultas/drift](OPERATIONS.md) e [cobertura](COVERAGE.md).
-O catálogo é derivado dos manifestos; observações privadas continuam em `local/`.
+Todas as fontes declaradas estão em domains; ver [ADR 0002](adr/0002-complete-source-domains.md).
+`paths --domain NOME` resolve o mapeamento real de origens, variantes e destinos.
+Os gestores mantêm fallback para manifestos antigos, sem manter cópias antigas no
+Git. `coverage --live` expõe lacunas de adoção, probes e responsabilidades.
+O catálogo é derivado dos manifestos; observações privadas continuam em local/.
+[Operações](OPERATIONS.md) · [cobertura atual](COVERAGE.md).

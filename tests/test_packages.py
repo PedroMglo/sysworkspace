@@ -47,7 +47,7 @@ class PackagesTests(unittest.TestCase):
                 self.assertNotIn(pkg, seen, f"{pkg} em {seen.get(pkg)} e {name}")
                 seen[pkg] = name
             for repo in group.get("repos", []):
-                self.assertTrue((ROOT / "packages/optional-repos" / repo).is_file(), repo)
+                self.assertTrue((ROOT / "domains/packages/optional-repos" / repo).is_file(), repo)
         for e in self.m["installed"]:
             self.assertEqual(seen.get(e["name"]), e["group"], e["name"])
         for cmd, pkg in self.m["comandos"].items():
@@ -65,9 +65,8 @@ class PackagesTests(unittest.TestCase):
 
     def test_doctor_lists_every_repo_launcher_and_wrapper(self):
         dd = self.mod.load_doctor()
-        apps = ROOT / "home/.local/share/applications"
-        self.assertEqual(set(dd.LAUNCHERS), {f.name for f in apps.glob("*.desktop")})
-        bins = {f.name for f in (ROOT / "home/.local/bin").iterdir()}
+        self.assertEqual(set(dd.LAUNCHERS), {Path(p).name for p in self.mod.home_sources(ROOT, '.local/share/applications/')})
+        bins = {Path(p).name for p in self.mod.home_sources(ROOT, '.local/bin/')}
         self.assertLessEqual(set(dd.WRAPPERS), bins)
 
     def test_classify_problems(self):
@@ -124,6 +123,23 @@ class PackagesTests(unittest.TestCase):
         dnf, _, _ = self.dnf(["desktop-base"], locked=True)
         evra = {e["name"]: e["evra"] for e in self.m["installed"]}
         self.assertIn("hyprland-" + evra["hyprland"], dnf)
+
+    def test_plan_rejects_symlinked_repository_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directories = {key: root / 'domains/packages' / value for key, value in
+                [('repositories', 'repos'), ('optional_repositories', 'optional-repos'), ('keys', 'keys')]}
+            for path in directories.values():
+                path.mkdir(parents=True)
+            private = root / 'private'
+            private.write_text('not a source')
+            (directories['repositories'] / 'example.repo').symlink_to(private)
+            (root / 'manifests').mkdir()
+            (root / 'manifests/assets.json').write_text('[]')
+            manifest = {'grupos': {'base': {'pacotes': []}}, 'installed': []}
+            with patch.object(self.mod, 'ROOT', root), patch.object(self.mod, 'package_directories', return_value=directories):
+                with self.assertRaisesRegex(ValueError, 'regular file'):
+                    self.mod.plan(manifest, ['base'], False)
 
     def test_remote_assets_reject_unsafe_urls_before_fetch(self):
         with tempfile.TemporaryDirectory() as temp:

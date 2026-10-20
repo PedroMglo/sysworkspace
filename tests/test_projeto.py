@@ -1,4 +1,5 @@
 """Testes do comando projeto com systemd, WezTerm e Hyprland simulados (não abre janelas)."""
+from repo_sources import source as repo_source
 import contextlib
 import io
 import json
@@ -14,8 +15,8 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "home/.local/bin/projeto"
-EXEMPLO = ROOT / "home/.config/projetos.example.toml"
+SCRIPT = repo_source('.local/bin/projeto')
+EXEMPLO = repo_source('.config/projetos.example.toml')
 
 
 def load():

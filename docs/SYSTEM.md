@@ -1,6 +1,6 @@
 # Ficheiros de sistema
 
-`scripts/system.py` gere `/etc` e `/usr/local` a partir das origens `source` (rede em `domains/networking/files/`) ou do fallback `system/root/`
+`scripts/system.py` gere `/etc` e `/usr/local` a partir das origens `source` em `domains/*/files/` (fallback legado só para manifestos antigos)
 segundo `manifests/system.json`. Tudo o que precisa de root corre num único
 `sudo` (toque na YubiKey) através de `scripts/system_root.py` (só stdlib), numa
 transação com journal. `@USER@` é substituído pelo utilizador.

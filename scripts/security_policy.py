@@ -67,6 +67,9 @@ def workflow_issues(text):
 
 def manifest_issues(files):
     issues = []
+    system = json.loads(files.get('manifests/system.json', b'{"files": []}'))
+    overrides = {entry.get('source', 'system/root' + entry['path']) for entry in system['files']
+                 if entry['path'].startswith('/etc/dnf/repos.override.d/')}
     assets = json.loads(files['manifests/assets.json'])
     for asset in assets:
         path = PurePosixPath(asset['path'])
@@ -75,13 +78,18 @@ def manifest_issues(files):
         if not re.fullmatch(r'[0-9a-f]{64}', asset['sha256']):
             issues.append('manifests/assets.json: assets need SHA-256 digests')
     for name, data in files.items():
-        if name.startswith('packages/') and name.endswith('.repo'):
+        if name.endswith('.repo'):
             config = configparser.ConfigParser(interpolation=None)
             config.read_string(data.decode())
             for section in config.sections():
-                if config.get(section, 'gpgcheck', fallback='') != '1':
+                locations = ('baseurl', 'metalink', 'mirrorlist', 'gpgkey')
+                # A declared DNF override may only filter an existing repository.
+                # It inherits signature policy; it must never disable verification.
+                inherited = name in overrides and not any(config.get(section, k, fallback='') for k in locations)
+                signature = config.get(section, 'gpgcheck', fallback='1' if inherited else '')
+                if signature != '1':
                     issues.append(f'{name}: RPM signature verification must be enabled')
-                for key in ('baseurl', 'metalink', 'mirrorlist', 'gpgkey'):
+                for key in locations:
                     value = config.get(section, key, fallback='')
                     if value and any(not url.startswith(('https://', 'file:///etc/pki/rpm-gpg/'))
                                      for url in value.split()):

@@ -1930,5 +1930,10 @@
       "group": "hardware-nvidia"
     }
   ],
-  "build": []
+  "build": [],
+  "sources": {
+    "repositories": "domains/packages/repos",
+    "optional_repositories": "domains/packages/optional-repos",
+    "keys": "domains/packages/keys"
+  }
 }

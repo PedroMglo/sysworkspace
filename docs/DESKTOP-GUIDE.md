@@ -30,24 +30,24 @@ na tag `v1-ambiente-antigo`.
 
 | Camada | Conteúdo | Local |
 | --- | --- | --- |
-| Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `home/.config/hypr/conf/` |
-| Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `home/.local/bin/perfil`, `conf/perfis.lua` |
-| DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `home/.config/DankMaterialShell/`, `hypr/dms/` |
+| Hyprland | ecrãs por papel (`ecras`), input, aparência, workspaces dinâmicos, regras, atalhos (cábula gerada por `atalhos`) | `domains/desktop/home/.config/hypr/conf/` |
+| Perfis | Equilibrado, Autonomia, Desempenho, Apresentação (`perfil`, `Super+Shift+P`, Centro de Controlo) | `domains/hardware/home/.local/bin/perfil`, `conf/perfis.lua` |
+| DMS | painel, launcher, notificações, centro de controlo, bloqueio, temas | `domains/desktop/home/.config/DankMaterialShell/`, `domains/desktop/home/.config/hypr/dms/` |
 | IA na barra | árvore de sessões e subagentes, quotas por provider, definições e estados de modelos locais | `plugins/IAStatus`, `ia-barra`; [funcionamento e limites](AI-PANEL.md) |
 | Legibilidade | cábula com descrições completas e notificações no indicador, preservando o relógio | plugins locais `AtalhosLegiveis` e `RelogioVisivel` |
-| Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `home/.config/quickshell/spatial/`, `spatial.json` |
-| Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | `home/.config/{uwsm,systemd,xdg-desktop-portal}/` |
-| Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | `home/.config/`, `home/.local/` |
-| Gravação | `screenrec` (H.264/AV1 por VA-API na iGPU), `Super+Shift+R`, plugin Gravação na barra | `home/.local/bin/screenrec`, `plugins/Gravacao` |
-| Ficheiros | Dolphin (cores do DMS, ações no botão direito, pesquisa com ripgrep, terminal F4), diálogo de ficheiros KDE para todas as apps, Yazi no terminal com as mesmas ações (`ficheiros`), `Super+E` | `home/.local/bin/ficheiros`, `.local/share/kio/servicemenus/`, `.config/yazi/` |
-| Projetos | `projeto`: sessão WezTerm, editor, docs, estado e ações por projeto; `Super+O`, `Ctrl+Space g` | `home/.local/bin/projeto`, `plugins/Projetos` |
-| Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `home/.local/bin/rede`, `system/` |
-| Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `home/.local/bin/desktop-doctor` |
-| Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `domains/networking/files/`, `system/root/`, `manifests/system.json` |
-| Pacotes | repositórios, chaves, grupos, comando → pacote, versões capturadas, apps Flatpak | `packages/`, `manifests/packages.json`, `manifests/flatpak.json` |
+| Overview 3D e Alt+Tab | Quickshell `spatial` (rato, teclado, pesquisa de janelas, preferências ⚙) | `domains/desktop/home/.config/quickshell/spatial/`, `spatial.json` |
+| Sessão | UWSM, auto-deteção de GPU, portals, serviços e drop-ins do utilizador | fontes HOME em `domains/desktop/`, `domains/services/`, `domains/hardware/` |
+| Apps | WezTerm, Kitty, Proton VPN (wrapper), OpenLogi, Solaar, qt6ct, GTK | fontes por domínio; consultar `./sysworkspace paths` |
+| Gravação | `screenrec` (H.264/AV1 por VA-API na iGPU), `Super+Shift+R`, plugin Gravação na barra | `domains/desktop/home/.local/bin/screenrec`, `plugins/Gravacao` |
+| Ficheiros | Dolphin (cores do DMS, ações no botão direito, pesquisa com ripgrep, terminal F4), diálogo de ficheiros KDE para todas as apps, Yazi no terminal com as mesmas ações (`ficheiros`), `Super+E` | `domains/storage/home/.local/bin/ficheiros`, `.local/share/kio/servicemenus/`, `.config/yazi/` |
+| Projetos | `projeto`: sessão WezTerm, editor, docs, estado e ações por projeto; `Super+O`, `Ctrl+Space g` | `domains/development/home/.local/bin/projeto`, `plugins/Projetos` |
+| Rede | painel `rede`, alertas `rede-vigiar`, Cockpit local | `domains/networking/` |
+| Saúde | `desktop-doctor`: sessão, plugins, componentes, portais, GPU/NVIDIA, atalhos, drift, crashes; medições antes/depois | `domains/system/home/.local/bin/desktop-doctor` |
+| Sistema (`/etc`) | greetd, NVIDIA s0ix, SELinux, routing Proton+Tailscale, firewalld, resolved, Ollama, YubiKey | `domains/*/files/`, `domains/hardware/selinux/`, `manifests/system.json` |
+| Pacotes | repositórios, chaves, grupos, comando → pacote, versões capturadas, apps Flatpak | `domains/packages/`, `manifests/packages.json`, `manifests/flatpak.json` |
 | Estação | inventário RPM/Flatpak/systemd, cobertura, snapshots, comparação e comandos por camada | `scripts/workstation.py`, `manifests/applications.json` |
 | Aplicações adicionais | segurança/YubiKey, shell, desenvolvimento, virtualização, backups e diagnóstico | grupos opcionais em `manifests/packages.json` |
-| Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `home/.config/hypr/conf/plugins.lua`, `home/.local/src/hypr-desktop/` |
+| Barras de título | plugins hyprbars + hypr-desktop (minimizar, arrastar, sem barras duplas) | `domains/desktop/home/.config/hypr/conf/plugins.lua`, `domains/desktop/home/.local/src/hypr-desktop/` |
 | Extras | wallpapers | `assets/` |
 
 ## Reconstruir num Fedora 44 acabado de instalar
