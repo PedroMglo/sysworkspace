@@ -101,8 +101,12 @@ Os inventários não são uma promessa de ausência de vulnerabilidades no siste
 ## Atualizar validadores
 
 1. Rever releases oficiais, ajustar `requirements/security.in` e regenerar o
-   lock com hashes: `uv pip compile requirements/security.in --generate-hashes
-   --python-version 3.12 --output-file requirements/security.txt`.
+   lock com hashes, usando a cache local do clone quando a global está indisponível:
+   `UV_CACHE_DIR="$PWD/.cache/uv" uv --no-config pip compile requirements/security.in
+   --generate-hashes --python-version 3.12 --default-index https://pypi.org/simple
+   --output-file requirements/security.txt`. Uma atualização transitiva dirigida
+   pode usar `--upgrade-package NOME==VERSÃO`; rever os hashes e confirmar que
+   não foram alteradas outras versões sem intenção.
 2. Rever a origem e ambos os hashes em `requirements/native-tools.json` quando
    houver atualização de Gitleaks/actionlint. Não aceitar binários sem checksum.
 3. Reinstalar as ferramentas, correr os gates e rever o diff numa PR.
