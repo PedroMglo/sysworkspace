@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib
 
 from .sources import package_directories, regular_source, system_source
-from . import binary_observations, executable_catalog, generated_units, service_contracts, unit_relations, verification
+from . import binary_observations, executable_catalog, generated_units, ownership_observations, service_contracts, unit_relations, verification
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
@@ -182,33 +182,7 @@ def build(root=ROOT):
                         purpose='Published unit observation; owner/purpose pending review')
                 resources[identifier]['published_observation'] = dict(unit,
                     origin='manifests/observed/services.json', captured='unknown; inspect Git history')
-    owner_path = root / 'manifests/observed/ownership.json'
-    if owner_path.exists():
-        observed_owners = read(root, 'observed/ownership')
-        if observed_owners.get('schema') != 1:
-            raise ValueError('Unknown ownership observation schema')
-        for item in observed_owners['units']:
-            identifier = 'service:' + item['scope'] + ':' + item['unit']
-            package = 'package:' + item['package']
-            if package not in resources:
-                package = 'observed-package:' + item['package'] if 'observed-package:' + item['package'] in resources else package
-                if package not in resources:
-                    add(package, 'package', item['package'], 'packages', 'external', 'EXTERNAL',
-                        origin='manifests/observed/ownership.json', purpose=item['summary'])
-            if identifier not in resources:
-                add(identifier, 'service', item['unit'], 'services', 'none', 'OBSERVED', scope=item['scope'],
-                    origin='manifests/observed/ownership.json')
-            resource = resources[identifier]
-            resource.update(origin_owner=item['package'], runtime_manager='systemd',
-                purpose=item['summary'], purpose_source='RPM Summary at observation time',
-                activation_intent='declared' if resource.get('desired') else 'not-declared')
-            if not resource['declarative'] and resources[package]['domain'] != 'packages':
-                resource['domain'] = resources[package]['domain']
-                resource['domain_documentation'] = 'domains/' + resource['domain'] + '/README.md'
-            relations.append(dict(source=identifier, target=package, relation='provided-by', confidence='confirmed',
-                scope='published-observation', captured_at=observed_owners['captured_at'],
-                evidence='manifests/observed/ownership.json',
-                method=item.get('provider_evidence', 'rpm-fragment')))
+    ownership_observations.project(root, resources, relations, add)
     for app in read(root, 'applications')['applications']:
         add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
             'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
@@ -250,10 +224,12 @@ def build(root=ROOT):
         observed_coverage = coverage
         for item in coverage['requested_packages']:
             if 'package:' + item['name'] not in resources:
-                add('observed-package:' + item['name'], 'package', item['name'], 'packages', 'none',
-                    'MANUAL' if item['kind'] in ('manual-source', 'hardware-manual') else 'OBSERVED',
-                    origin='manifests/observed/coverage.json',
-                    observation=item, captured=coverage['captured'])
+                identifier = 'observed-package:' + item['name']
+                classification = 'MANUAL' if item['kind'] in ('manual-source', 'hardware-manual') else 'OBSERVED'
+                if identifier not in resources:
+                    add(identifier, 'package', item['name'], 'packages', 'none', classification,
+                        origin='manifests/observed/coverage.json')
+                resources[identifier].update(classification=classification, observation=item, captured=coverage['captured'])
         for item in coverage['configurations']:
             identifier = 'observed-config:' + item['name']
             prefix = '.config/' + item['name']

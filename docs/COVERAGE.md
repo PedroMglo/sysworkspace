@@ -42,6 +42,10 @@ fixos de leitura. A baseline confirma origem RPM para **935 unidades de 226 paco
 sem publicar caminhos HOME/projetos. Templates e providers repetidos são tratados;
 85 consultas de propriedades ficaram indisponíveis, separadamente da origem RPM.
 RPM owner/summary não prova propriedade de overrides nem intenção de ativação.
+A observação foi repetida e conserva as mesmas 935 origens únicas. Acrescenta um
+caso ambíguo separado: systemd-network-generator.service associa-se a systemd-networkd
+e systemd-udev. Ambos são apresentados sem escolher um owner ou adotar configuração;
+ambiguous_rpm_origins=1 conserva a pendência e o total de revisões continua 225.
 Os 200 nomes de executáveis têm agora metadados sanitizados explicitamente capturados
 em manifests/observed/executables.json. Destes, 150 têm os âmbitos publicados revistos;
 50 conservam origens por confirmar. Com as 174 revisões anteriores e a unidade de

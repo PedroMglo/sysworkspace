@@ -177,8 +177,10 @@ def handle(args, adapter):
         if args.output:
             adapter.write_json(args.output, data)
         if args.write:
+            if not all(data['scopes'][s]['units_available'] for s in ('system', 'user')):
+                raise ValueError('Incomplete ownership collection; published baseline preserved')
             public = ownership.publishable(data)
-            if not public['units'] or not all(data['scopes'][s]['units_available'] for s in ('system', 'user')):
+            if not public['units'] and not public.get('ambiguous_units'):
                 raise ValueError('Incomplete ownership collection; published baseline preserved')
             adapter.write_json(adapter.ROOT / 'manifests/observed/ownership.json', public)
     elif name == 'drift':
@@ -270,6 +272,7 @@ def handle(args, adapter):
     elif name == 'owners':
         print('Units:', len(data['units']))
         print('RPM provider confirmed:', sum(r['provider'] is not None for r in data['units']))
+        print('RPM path associations ambiguous:', sum(r.get('provider_status') == 'metadata-ambiguous' for r in data['units']))
         print('Metadata unavailable:', sum(not r['available'] for r in data['units']))
         if args.output:
             print(args.output)

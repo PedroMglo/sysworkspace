@@ -395,6 +395,14 @@ não constituem valores efetivos mesclados. Não há outro manifesto de serviço
 outra cópia das declarações HOME. O catálogo expõe os âmbitos separadamente; drift
 verifica os links pelo gestor HOME e mantém o runtime fora do drift permanente.
 
+`ownership` consulta systemd/RPM; `ownership_observations` valida a observação
+fechada e projeta-a offline. Esta responsabilidade sai do corpo do catálogo. A
+extensão opcional ambiguous_units do schema 1 conserva units exclusivamente para
+origens únicas: leitores antigos ignoram os candidatos sem escolher um deles.
+As relações rpm-path-associated-with confirmam uma associação na base RPM, não
+instalação desejada, propriedade única, domínio ou configuração efetiva. Fontes,
+destinos, transações e recuperação não mudam com esta divisão interna.
+
 `executable_catalog` projeta nomes e fornecedores declarados, sem observar a conta.
 `binary_provenance` é o adaptador de leitura explícita: metadados de entradas em
 raízes globais fixas, associação RPM e receipts uv/package.json npm selecionados.

@@ -3,8 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import os
 from pathlib import Path
-import re
 import subprocess
+
+from . import ownership_observations
 
 FIELDS = {'Id', 'Names', 'FragmentPath', 'UnitFileState', 'Transient', 'SourcePath', 'Documentation', 'NeedDaemonReload'}
 
@@ -49,20 +50,36 @@ def unit_metadata(scope, names):
     return result
 
 
-def rpm_provider(path):
+def rpm_candidates(path):
+    """Distinct package names associated with a path; None means unconfirmed."""
     if not path or not Path(path).is_absolute():
         return None
     process = execute(['/usr/bin/rpm', '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', path])
-    if process.returncode:
+    if process.returncode or len(process.stdout.encode('utf-8')) > 65536:
         return None
     # Multiple installed architectures/versions can report the same file owner.
-    records = set(process.stdout.strip().splitlines())
-    if len(records) != 1:
+    records = set(process.stdout.splitlines())
+    if not 1 <= len(records) <= ownership_observations.MAX_PROVIDERS:
         return None
-    fields = records.pop().split('\t')
-    if len(fields) != 2 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9+_.-]*', fields[0]):
+    providers = []
+    try:
+        for record in records:
+            fields = record.split('\t')
+            if len(fields) != 2:
+                return None
+            providers.append(ownership_observations.provider(dict(package=fields[0], summary=fields[1][:500])))
+    except ValueError:
         return None
-    return dict(package=fields[0], summary=fields[1][:500])
+    # Conflicting summaries for one package cannot establish a single record.
+    if len({p['package'] for p in providers}) != len(providers):
+        return None
+    return sorted(providers, key=lambda p: p['package'])
+
+
+def rpm_provider(path):
+    """Compatibility API: only a single unambiguous provider is returned."""
+    providers = rpm_candidates(path)
+    return providers[0] if providers and len(providers) == 1 else None
 
 
 def unit_paths(scope):
@@ -113,27 +130,40 @@ def collect(adapter):
                 origin_evidence = 'rpm-load-path-candidate; not effective configuration'
             rows.append(dict(unit=name, scope=scope, available=info is not None,
                              fragment=path, origin_fragment=origin, provider=None,
+                             provider_candidates=[], provider_status='unconfirmed',
                              provider_evidence=origin_evidence))
             if origin:
                 paths.add(origin)
         if not listed['available']:
             rows.append(dict(unit=None, scope=scope, available=False, fragment=None, provider=None))
     def provider(path):
-        return path, adapter.section(rpm_provider, path)
+        return path, adapter.section(rpm_candidates, path)
     with ThreadPoolExecutor(max_workers=4) as pool:
         providers = dict(pool.map(provider, sorted(paths)))
     for row in rows:
         value = providers.get(row.get('origin_fragment'))
-        if value and value['available']:
-            row['provider'] = value['data']
+        if value:
+            if value['available'] and value['data']:
+                candidates = value['data']
+                row.update(provider_candidates=candidates,
+                    provider=candidates[0] if len(candidates) == 1 else None,
+                    provider_status='metadata-confirmed' if len(candidates) == 1 else 'metadata-ambiguous')
+            elif not value['available']:
+                row['provider_status'] = 'unavailable'
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(), units=rows, scopes=scopes,
-                note='RPM provider/summary are origin evidence, not desired enablement or complete ownership of overrides.')
+                note=ownership_observations.NOTE)
 
 
 def publishable(data):
     """Public metadata only: no HOME/project fragment paths or service configuration."""
-    return dict(schema=1, captured_at=data['captured_at'], note=data['note'],
+    result = dict(schema=1, captured_at=data['captured_at'], note=data['note'],
                 scopes=data.get('scopes', {}),
                 units=[dict(unit=r['unit'], scope=r['scope'], **r['provider'],
                             **({'provider_evidence': r['provider_evidence']} if 'provider_evidence' in r else {}))
                        for r in data['units'] if r['unit'] and r['provider']])
+    ambiguous = [dict(unit=r['unit'], scope=r['scope'], providers=r['provider_candidates'],
+                      provider_evidence=r['provider_evidence']) for r in data['units']
+                 if r['unit'] and r.get('provider_status') == 'metadata-ambiguous']
+    if ambiguous:
+        result['ambiguous_units'] = ambiguous
+    return ownership_observations.validate(result)

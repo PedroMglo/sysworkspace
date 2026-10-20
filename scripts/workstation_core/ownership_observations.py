@@ -1,0 +1,161 @@
+"""Closed RPM unit observations and offline projection, separate from host probes."""
+import datetime as dt
+import json
+import os
+import re
+import stat
+
+from . import unit_relations
+from .paths import safe_path
+
+RELATIVE = 'manifests/observed/ownership.json'
+NOTE = 'RPM provider/summary are origin evidence, not desired enablement or complete ownership of overrides.'
+MAX_UNITS = 4096
+MAX_PROVIDERS = 16
+MAX_BYTES = 2 * 1024 * 1024
+PACKAGE = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
+METHODS = {'rpm-fragment', 'rpm-load-path-candidate; not effective configuration'}
+
+
+def provider(value):
+    package, summary = value['package'], value['summary']
+    if (not isinstance(package, str) or len(package) > 256 or not PACKAGE.fullmatch(package)
+            or not isinstance(summary, str) or len(summary) > 500
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in summary)):
+        raise ValueError('Invalid RPM provider metadata')
+    result = dict(package=package, summary=summary)
+    if result != value:
+        raise ValueError('Unsupported RPM provider fields')
+    return result
+
+
+def identity(row):
+    scope, unit = row['scope'], row['unit']
+    if (scope not in ('system', 'user') or not isinstance(unit, str) or len(unit) > 256
+            or not unit_relations.UNIT.fullmatch(unit)):
+        raise ValueError('Invalid ownership unit identity')
+    return scope, unit
+
+
+def checked_row(row, ambiguous=False):
+    scope, unit = identity(row)
+    result = dict(unit=unit, scope=scope)
+    if ambiguous:
+        values = row['providers']
+        if not isinstance(values, list) or not 2 <= len(values) <= MAX_PROVIDERS:
+            raise ValueError('Invalid ambiguous RPM providers')
+        providers = [provider(p) for p in values]
+        if len({p['package'] for p in providers}) != len(providers):
+            raise ValueError('Duplicate RPM provider name')
+        result['providers'] = sorted(providers, key=lambda p: p['package'])
+    else:
+        result.update(provider({k: row[k] for k in ('package', 'summary')}))
+    if 'provider_evidence' in row:
+        if row['provider_evidence'] not in METHODS:
+            raise ValueError('Invalid RPM evidence method')
+        result['provider_evidence'] = row['provider_evidence']
+    if result != row:
+        raise ValueError('Unsupported or non-canonical ownership unit fields')
+    return result
+
+
+def validate(data):
+    """Schema 1 keeps unique origins in units; old readers ignore ambiguous_units."""
+    try:
+        if type(data['schema']) is not int or data['schema'] != 1 or data['note'] != NOTE:
+            raise ValueError('Unsupported ownership observation schema')
+        try:
+            date = dt.datetime.fromisoformat(data['captured_at'])
+        except ValueError:
+            raise ValueError('Invalid ownership observation date') from None
+        if date.tzinfo is None:
+            raise ValueError('Ownership observation needs a timezone')
+        rows, ambiguous = data['units'], data.get('ambiguous_units', [])
+        if (not isinstance(rows, list) or not isinstance(ambiguous, list)
+                or len(rows) + len(ambiguous) > MAX_UNITS):
+            raise ValueError('Ownership observation unit limit exceeded')
+        rows = [checked_row(row) for row in rows]
+        ambiguous = [checked_row(row, ambiguous=True) for row in ambiguous]
+        if len({identity(row) for row in rows + ambiguous}) != len(rows) + len(ambiguous):
+            raise ValueError('Duplicate or conflicting ownership unit')
+        scopes = data['scopes']
+        if not isinstance(scopes, dict) or set(scopes) - {'system', 'user'}:
+            raise ValueError('Invalid ownership observation scopes')
+        for scope, value in scopes.items():
+            if (set(value) != {'units_available', 'metadata_observed', 'listed', 'unit_paths_available'}
+                    or any(type(value[k]) is not bool for k in ('units_available', 'unit_paths_available'))
+                    or any(type(value[k]) is not int or not 0 <= value[k] <= MAX_UNITS
+                           for k in ('metadata_observed', 'listed'))
+                    or value['metadata_observed'] > value['listed']
+                    or sum(row['scope'] == scope for row in rows + ambiguous) > value['listed']):
+                raise ValueError('Invalid ownership enumeration metadata')
+        result = dict(schema=1, captured_at=data['captured_at'], note=NOTE, scopes=scopes, units=rows)
+        if 'ambiguous_units' in data:
+            result['ambiguous_units'] = ambiguous
+        if result != data:
+            raise ValueError('Unsupported ownership observation fields')
+        return result
+    except (KeyError, TypeError, AttributeError):
+        raise ValueError('Invalid ownership observation; baseline preserved') from None
+
+
+def load(root):
+    path = safe_path(root, RELATIVE)
+    if path.is_symlink():
+        raise ValueError('External ownership observation file')
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, 'rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError('Ownership observation must be regular')
+        data = stream.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError('Ownership observation size limit exceeded')
+    try:
+        return validate(json.loads(data.decode('utf-8')))
+    except (UnicodeError, json.JSONDecodeError):
+        raise ValueError('Invalid ownership observation encoding') from None
+
+
+def project(root, resources, relations, add):
+    snapshot = load(root)
+    if snapshot is None:
+        return
+
+    def package_resource(value, ambiguous):
+        identifier = 'package:' + value['package']
+        observed = 'observed-package:' + value['package']
+        if identifier not in resources and (ambiguous or observed in resources):
+            identifier = observed
+        if identifier not in resources:
+            add(identifier, 'package', value['package'], 'packages', 'none' if ambiguous else 'external',
+                'OBSERVED' if ambiguous else 'EXTERNAL',
+                origin=RELATIVE, purpose=value['summary'])
+        return identifier
+
+    for ambiguous, rows in ((False, snapshot['units']), (True, snapshot.get('ambiguous_units', []))):
+        for row in rows:
+            identifier = 'service:' + row['scope'] + ':' + row['unit']
+            if identifier not in resources:
+                add(identifier, 'service', row['unit'], 'services', 'none', 'OBSERVED', scope=row['scope'], origin=RELATIVE)
+            resource = resources[identifier]
+            method = row.get('provider_evidence', 'rpm-fragment')
+            values = row['providers'] if ambiguous else [{k: row[k] for k in ('package', 'summary')}]
+            resource.update(runtime_manager='systemd', activation_intent='declared' if resource.get('desired') else 'not-declared')
+            if ambiguous:
+                resource.update(origin_candidates=values,
+                    origin_observation=dict(captured_at=snapshot['captured_at'], method=method))
+            for value in values:
+                package = package_resource(value, ambiguous)
+                if not ambiguous:
+                    resource.update(origin_owner=value['package'], purpose=value['summary'],
+                        purpose_source='RPM Summary at observation time')
+                    if not resource['declarative'] and resources[package]['domain'] != 'packages':
+                        resource['domain'] = resources[package]['domain']
+                        resource['domain_documentation'] = 'domains/' + resource['domain'] + '/README.md'
+                relations.append(dict(source=identifier, target=package,
+                    relation='rpm-path-associated-with' if ambiguous else 'provided-by', confidence='confirmed',
+                    scope='published-observation', captured_at=snapshot['captured_at'], evidence=RELATIVE, method=method,
+                    **({'attribution': 'ambiguous', 'effective': False} if ambiguous else {})))
