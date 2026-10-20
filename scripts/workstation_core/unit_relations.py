@@ -12,12 +12,38 @@ DIRECTIVES = {
 UNIT = re.compile(r'[A-Za-z0-9@_.:\\-]+\.(?:service|socket|target|timer|path|mount|automount|swap|slice)\Z')
 
 
-def parse(text):
+def unit_for_target(target):
+    for prefix, scope in (('.config/systemd/user/', 'user'), ('/etc/systemd/system/', 'system')):
+        if target.startswith(prefix):
+            name = target[len(prefix):].split('/')[0].removesuffix('.d')
+            if UNIT.fullmatch(name):
+                return scope, name
+    return None
+
+
+def activation_link(target, link):
+    """Recognize only declared .wants/.requires links to the same named unit."""
+    if not isinstance(link, str) or link == '/dev/null':
+        return None
+    for prefix, scope in (('.config/systemd/user/', 'user'), ('/etc/systemd/system/', 'system')):
+        if not target.startswith(prefix):
+            continue
+        parts = target[len(prefix):].split('/')
+        if len(parts) != 2 or not UNIT.fullmatch(parts[1]) or link.rsplit('/', 1)[-1] != parts[1]:
+            return None
+        for suffix, relation in (('.wants', 'wants'), ('.requires', 'requires')):
+            parent = parts[0].removesuffix(suffix)
+            if parts[0].endswith(suffix) and UNIT.fullmatch(parent):
+                return dict(scope=scope, parent=parent, unit=parts[1], relation=relation)
+    return None
+
+
+def assignments(text):
+    """Selected consumers share logical lines; values remain literal source text."""
     section, pending, first = None, '', ''
-    settings = {}
     for physical in text.splitlines():
         line = physical.strip()
-        if not pending and (not line or line.startswith(('#', ';'))):
+        if not line or line.startswith(('#', ';')):
             continue
         if not pending:
             first = physical
@@ -29,11 +55,17 @@ def parse(text):
             section = line[1:-1]
             continue
         key, separator, value = line.partition('=')
-        key = key.strip()
-        if not separator or key not in DIRECTIVES.get(section, {}):
+        if separator:
+            yield section, key.strip(), value.strip(), first
+
+
+def parse(text):
+    settings = {}
+    for section, key, value, first in assignments(text):
+        if key not in DIRECTIVES.get(section, {}):
             continue
         slot = settings.setdefault((section, key), [])
-        if not value.strip():
+        if not value:
             slot.clear()
         else:
             slot.extend((unit, first) for unit in value.split())
@@ -46,19 +78,17 @@ def collect(root, resources):
     records, unresolved = [], []
     by_target = {r['target']: r for r in resources if r.get('source') and r.get('target')}
     for target, resource in sorted(by_target.items()):
-        for prefix, scope in (('.config/systemd/user/', 'user'), ('/etc/systemd/system/', 'system')):
-            if not target.startswith(prefix):
-                continue
-            unit = target[len(prefix):].split('/')[0].removesuffix('.d')
-            if not UNIT.fullmatch(unit):
-                continue
-            for relation in parse(regular_source(root, resource['source']).read_text()):
-                item = dict(source='service:' + scope + ':' + unit,
-                    target='service:' + scope + ':' + relation['unit'], relation=relation['relation'],
-                    confidence='confirmed', scope='declared-source', effective=False,
-                    evidence={'path': resource['source'], 'text': relation['text']})
-                if relation['resolvable']:
-                    records.append(item)
-                else:
-                    unresolved.append(item)
+        identity = unit_for_target(target)
+        if identity is None:
+            continue
+        scope, unit = identity
+        for relation in parse(regular_source(root, resource['source']).read_text()):
+            item = dict(source='service:' + scope + ':' + unit,
+                target='service:' + scope + ':' + relation['unit'], relation=relation['relation'],
+                confidence='confirmed', scope='declared-source', effective=False,
+                evidence={'path': resource['source'], 'text': relation['text']})
+            if relation['resolvable']:
+                records.append(item)
+            else:
+                unresolved.append(item)
     return records, unresolved

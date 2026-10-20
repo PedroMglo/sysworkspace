@@ -1,0 +1,15 @@
+{
+  "name": "Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2",
+  "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2",
+  "checksum_url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-44-1.7-x86_64-CHECKSUM",
+  "sha256": "28680fe5b371a5a82ebf43a31926e086a168e59949d03969c5093e7071f90b7f",
+  "signer_fingerprint": "36F612DCF27F7D1A48A835E4DBFCF71C6D9F90A6",
+  "schema": 1,
+  "fedora_release": "44",
+  "memory_mib": 2048,
+  "vcpus": 2,
+  "product": "sysworkspace-disposable",
+  "guest_repository": "/home/fedora/sysworkspace-test/repository",
+  "certificate_source": "automation/testing/keys/fedora-44.asc",
+  "certificate_sha256": "93642aec521a1e5e96dd715f7ae0ec0850ebc9de09a94ce03cae5263f26cc18a"
+}

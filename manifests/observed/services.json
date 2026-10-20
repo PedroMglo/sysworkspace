@@ -10,26 +10,6 @@
       "state": "enabled"
     },
     {
-      "unit": "app-Hyprland-brave\\x2dbrowser\\x2dstable-5c54088b.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "app-Hyprland-code-03198cf2.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "app-Hyprland-wezterm-3b9b850d.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "app-Hyprland-wezterm-b6f2171e.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "app-code-13752.scope",
-      "state": "transient"
-    },
-    {
       "unit": "app-geoclue\\x2ddemo\\x2dagent@autostart.service",
       "state": "generated"
     },
@@ -60,10 +40,6 @@
     {
       "unit": "app-nvidia\\x2dsettings\\x2duser@autostart.service",
       "state": "generated"
-    },
-    {
-      "unit": "app-org.chromium.Chromium-10574.scope",
-      "state": "transient"
     },
     {
       "unit": "app-org.freedesktop.problems.applet@autostart.service",
@@ -144,14 +120,6 @@
     {
       "unit": "colord-session.service",
       "state": "static"
-    },
-    {
-      "unit": "dbus-:1.2-org.freedesktop.secrets@0.service",
-      "state": "transient"
-    },
-    {
-      "unit": "dbus-:1.29-org.a11y.atspi.Registry@0.service",
-      "state": "transient"
     },
     {
       "unit": "dbus-broker.service",
@@ -436,10 +404,6 @@
     {
       "unit": "hyprpolkitagent.service",
       "state": "masked"
-    },
-    {
-      "unit": "keepassxc-tray.service",
-      "state": "transient"
     },
     {
       "unit": "keyboxd.service",
@@ -1384,10 +1348,6 @@
       "state": "disabled"
     },
     {
-      "unit": "dbus-:1.3-org.freedesktop.problems@0.service",
-      "state": "transient"
-    },
-    {
       "unit": "dbus-broker.service",
       "state": "enabled"
     },
@@ -1558,14 +1518,6 @@
     {
       "unit": "dnsmasq.service",
       "state": "disabled"
-    },
-    {
-      "unit": "docker-aa219b715eedb01b4ac4f6668d550e5d2eee20d170e2c154369425d93185791c.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "docker-b5293b1d1a4d4b427d8fc58b0c0826569d9554bf06a994a3265727a08b815f3e.scope",
-      "state": "transient"
     },
     {
       "unit": "docker.service",
@@ -2670,14 +2622,6 @@
     {
       "unit": "serial-getty@.service",
       "state": "disabled"
-    },
-    {
-      "unit": "session-3.scope",
-      "state": "transient"
-    },
-    {
-      "unit": "session-4.scope",
-      "state": "transient"
     },
     {
       "unit": "setroubleshootd.service",

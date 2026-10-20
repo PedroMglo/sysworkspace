@@ -49,6 +49,9 @@ Flatpak, os nomes/estados de unidades e os nomes das entradas de `.config` e
 `.local/bin`. Só os ficheiros já declarados são lidos para comparar os hashes.
 Não exporta os conteúdos das configurações descobertas, o ambiente dos serviços,
 o dconf completo, perfis de browsers, keyrings ou dados das apps.
+O inventário de serviços publicado em Git omite unidades transitórias com
+identificadores de processos/sessões; os snapshots locais conservam-nas para
+diagnóstico. Unidades persistentes, mascaradas e de autostart continuam incluídas.
 
 Falhas de recolha aparecem como **indisponível**, nunca como uma instalação vazia.
 Por exemplo, um bus de sessão inacessível não significa que todos os serviços do
@@ -172,12 +175,59 @@ Para desfazer configurações, usar `manage.py rollback --backup DIR` ou
 `system.py rollback`, conforme a camada, como descrito em [RESTORE](RESTORE.md).
 Pacotes não são removidos pelo gestor HOME.
 
+### Aplicar apenas os ficheiros revistos
+
+O gestor HOME aceita `--only` repetido com alvos exatos do manifesto,
+relativos ao HOME. Um nome desconhecido interrompe a operação antes de escrever.
+Os restantes ficheiros nem são lidos para gerar o plano; isto permite preservar
+preferências locais e configurações de outras sessões.
+
+```sh
+python3 scripts/manage.py plan --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+python3 scripts/manage.py apply --only .local/bin/ia-barra \
+  --only .config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml
+```
+
+A transação guarda apenas os alvos selecionados, com os mesmos backups,
+permissões, idempotência e verificações de symlinks do restauro completo.
+`rollback --backup DIR` repõe essa transação inteira; não aceita `--only`.
+Sem seleção explícita, `plan` e `apply` continuam a gerir todo o manifesto.
+
 ## KeePassXC e autenticação
 
 `python3 scripts/workstation.py apps keepassxc` mostra os requisitos e passos.
 As preferências incluem início recolhido no ícone da barra, uma instância e
 integração com o browser. O autostart não fixa o caminho do cofre: abrir uma vez
 a base de dados privada no novo sistema permite ao KeePassXC recordar o caminho.
+
+Na estação ativa, a revisão de 17/10/2026 encontrou um override local de autostart
+que acrescenta o cofre ao `Exec` com `--minimized`. Foi preservado; o caminho
+privado não foi copiado para a fonte genérica. Numa recuperação, se for necessário
+manter essa escolha explícita, editar localmente `Exec=/usr/bin/keepassxc
+--minimized /caminho/local/do/cofre.kdbx`, mantendo o caminho devidamente entre
+aspas se contiver espaços. Rever este alvo antes de o aplicar; o desvio conhecido
+é esperado. A seleção de fatores de autenticação continua exclusivamente local.
+O autostart já tem `capture: false`, para uma captura em lote não importar o
+caminho privado. A fonte genérica continua disponível para novas instalações.
+
+A configuração INI mantém os valores privados através de `ini_keys`; o manifesto
+exige modo 0600. O config do Atuin também usa 0600, preservando a permissão já
+praticada pela aplicação. Históricos, bases de dados e cofres não são capturados.
+
+### Preferências DMS e estado local
+
+`settings.json` usa `json_keys`: só as 50 chaves revistas na fonte são geridas
+e capturadas. A aplicação preserva outras chaves, incluindo `screenPreferences`
+e extensões futuras. `barConfigs` é uma preferência selecionada por inteiro;
+rever a sua disposição antes de aplicar. A forma dos widgets (objeto com
+`id`/`enabled`) e as opções `island*` acompanham a serialização do DMS instalado.
+Não copiar a pasta DMS nem os seus caches recursivamente.
+
+`dms/cursor.lua` é gerado a partir de `cursorSettings`: neste estado,
+`System Default`/24. A revisão encontrou um ficheiro Adwaita antigo, que o DMS
+regenerou ao reler as preferências. Editar apenas o ficheiro gerado faria a
+divergência regressar; a preferência deve ser alterada no DMS e revista na fonte.
 
 O cofre, os backups do cofre, as identidades KeeShare e os scripts pontuais que
 migraram credenciais não entram no repositório. Restaurar preferências não altera

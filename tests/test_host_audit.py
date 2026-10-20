@@ -57,3 +57,10 @@ class HostAuditTests(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs['timeout'], 12)
         self.assertNotIn('shell', run.call_args.kwargs)
         self.assertEqual(run.call_args.kwargs['stdin'], subprocess.DEVNULL)
+
+    def test_partial_metadata_is_not_reported_as_complete_observation(self):
+        with patch.object(audit, 'probes', return_value={'boot_policy': ('OBSERVED', lambda:
+                {'complete_in_supported_scope': False, 'sources': {}})}):
+            value = audit.collect(Path('/unused'))['sections']['boot_policy']
+        self.assertTrue(value['available'])
+        self.assertFalse(value['complete_in_supported_scope'])

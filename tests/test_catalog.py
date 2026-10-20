@@ -59,6 +59,16 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('package:tailscale', own)
         self.assertNotIn('home:.config/Proton/VPN/settings.json', own)
 
+    def test_manual_package_and_recipe_have_explicit_installation_ownership(self):
+        data = catalog.build()
+        resource = catalog.resolve(data, 'package:coucou')
+        self.assertEqual(resource['classification'], 'MANUAL')
+        self.assertEqual(resource['manager'], 'external')
+        self.assertFalse(resource['declarative'])
+        result = catalog.inspect(data, 'coucou')
+        self.assertTrue(any(r['source'] == 'app:coucou' and r['relation'] == 'manual-provenance'
+                            for r in result['relations']))
+
     def test_observed_services_and_managed_dropins_do_not_declare_enablement(self):
         data = catalog.build()
         result = catalog.inspect(data, 'service:user:dms.service')
@@ -72,7 +82,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn('published_observation', service)
 
     def test_list_and_inspect_json_are_offline(self):
-        for command in (['inspect', 'tailscale', '--json'], ['list', 'packages', '--json'], ['docs', '--json']):
+        for command in (['inspect', 'tailscale', '--json'], ['list', 'packages', '--json'], ['list', 'checks', '--json'], ['docs', '--json']):
             with patch.object(ws.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(ws.main(command), 0)
             data = json.loads(output.getvalue())
@@ -80,6 +90,9 @@ class CatalogTests(unittest.TestCase):
             run.assert_not_called()
             if command[:2] == ['list', 'packages']:
                 self.assertIn('package:tailscale', {r['id'] for r in data['resources']})
+            if command[:2] == ['list', 'checks']:
+                self.assertTrue(all(r['kind'] == 'verification' for r in data['resources']))
+                self.assertIn('check:routing', {r['id'] for r in data['resources']})
 
     def test_recovery_preview_never_executes(self):
         for command in (['rollback', '--layer', 'system'], ['recover'],
@@ -97,12 +110,20 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(argv[1:], [str(ws.ROOT / 'scripts/system.py'), 'recover'])
         self.assertTrue(run.call_args.kwargs['check'])
 
+    def test_doctor_distinguishes_legacy_runtime_review_from_interrupted_recovery(self):
+        import system
+        with patch.object(system, 'last_transaction', return_value={
+                'status': 'recovered', 'recovery_warnings': ['Legacy boot history requires runtime review']}), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(ws.main(['doctor', '--json']), 0)
+        result = json.loads(output.getvalue())
+        self.assertFalse(result['recovery_required'])
+        self.assertTrue(result['runtime_review_required'])
+        self.assertTrue(result['recovery_warnings'])
+
     def test_management_document_links_resolve(self):
-        names = ['README.md', 'docs/INDEX.md', 'docs/GETTING-STARTED.md', 'docs/OPERATIONS.md',
-                 'docs/RECOVERY.md', 'docs/COVERAGE.md', 'docs/AUDIT-2026-10-20.md',
-                 'docs/TOOLS.md', 'docs/DESKTOP-GUIDE.md', 'docs/adr/0001-domain-management.md']
-        paths = [ws.ROOT / name for name in names] + list((ws.ROOT / 'docs/domains').glob('*.md'))
-        paths += [ws.ROOT / 'domains/networking/README.md']
+        paths = [ws.ROOT / 'README.md', *(ws.ROOT / 'docs').rglob('*.md'),
+                 *(ws.ROOT / 'domains').rglob('*.md'), *(ws.ROOT / 'automation').rglob('README.md')]
         for path in paths:
             for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
                 if '://' in target or target.startswith('#'):

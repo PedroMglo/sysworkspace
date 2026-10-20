@@ -172,6 +172,8 @@ def collect(home):
         name, (classification, function) = item
         try:
             value = dict(available=True, data=function())
+            if isinstance(value['data'], dict) and type(value['data'].get('complete_in_supported_scope')) is bool:
+                value['complete_in_supported_scope'] = value['data']['complete_in_supported_scope']
         except (OSError, ValueError, KeyError, TypeError) as error:
             value = dict(available=False, data=None, error=type(error).__name__ + ': probe unavailable')
         return name, dict(classification=classification, **value)

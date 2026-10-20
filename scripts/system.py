@@ -239,6 +239,8 @@ def plan(groups):
     t = last_transaction()
     if t:
         print(f'Última transação: {t.get("dir")} — {t.get("status")} ({t.get("updated")})')
+        for warning in t.get('recovery_warnings', []):
+            print('  ATENÇÃO: ' + warning)
         if t.get('status') in INTERRUPTED:
             print('  ATENÇÃO: ficou a meio; correr "python3 scripts/system.py recover" antes do apply.')
 

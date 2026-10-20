@@ -14,3 +14,7 @@ Alterar a origem selecionada, rever os planos de HOME/packages/tooling e validar
 restauro isolado. Versões atualizadas são informação; origens uv manuais precisam
 de revisão, nunca são promovidas automaticamente. Recuperação em
 [RECOVERY](../../docs/RECOVERY.md), com os limites de rollback de pacotes/tooling.
+
+A instalação global Antigravity tem proveniência manual em
+`recipes/antigravity-cli.json`, consultável por `inspect google-cli`. Não captura
+credenciais, hooks privados ou ambientes dos projetos.

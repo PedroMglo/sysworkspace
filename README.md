@@ -9,6 +9,8 @@ adotado automaticamente como configuração desejada.
 ./sysworkspace paths --domain networking
 ./sysworkspace list components
 ./sysworkspace inspect tailscale
+./sysworkspace binary ip --json
+./sysworkspace boot --json
 ./sysworkspace dependencies routing --mermaid
 ./sysworkspace audit --output local/audit.json
 ./sysworkspace drift --grupo rede --json

@@ -255,7 +255,14 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
     browsers nem telemóveis). A NVIDIA nunca é usada. O H.264 por hardware
     precisa do `mesa-va-drivers-freeworld` (RPM Fusion; grupo `desktop-base`).
     `screenrec codec` diz qual e porquê.
-  - Medido no eDP-1 a 60 fps, 15 s (APU em repouso: 6,7–6,9 W):
+  - A gravação usa 30 fps constantes à resolução de origem, H.264 VAAPI com
+    CQP/QP 18 ou libx264 com CRF 18 e 4:2:0. Estes ajustes locais foram adotados
+    nas fontes em 17/10/2026 para preservar a qualidade de texto/interfaces.
+    Não garantem menor consumo num ecrã parado: o modo constante pode produzir
+    mais frames do que a gravação variável guiada por alterações. Nos jogos,
+    30 fps de gravação também não reproduzem a fluidez de um ecrã de 240 Hz.
+  - Referência anterior aos ajustes de 30 fps/qualidade: medido no eDP-1 a
+    60 fps, 15 s (APU em repouso: 6,7–6,9 W). Não descreve o perfil atual:
 
     | Codificador | CPU | APU | Tamanho |
     | --- | --- | --- | --- |
@@ -308,6 +315,14 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   - Diálogo de ficheiros KDE em todas as apps (portal `FileChooser=kde`; as Qt
     já pedem o portal via qt6ct). O terminal das apps KDE (Shift+F4,
     Terminal=true) é `abrir-terminal` → WezTerm.
+    O backend KDE tem uma exceção systemd de tema `gtk3` com estilo Breeze:
+    usar nele qt6ct com `standard_dialogs=xdgdesktopportal` fazia-o consultar
+    o frontend que aguardava o próprio backend, causando timeout de 25 s e
+    ausência de FileChooser. A exceção não altera o tema das restantes apps nem
+    substitui o seletor KDE. `desktop-doctor` consulta as versões de ScreenCast
+    e FileChooser separadamente; um serviço ativo não prova que ambas existam.
+    Abrir/Guardar tem máximo inicial de 1100×760 e limites relativos de 80%×75%
+    do monitor; os painéis de utilitários também cabem em ecrãs menores.
   - Yazi (`yy` no terminal): `F` mostra as mesmas ações num fzf
     (`ficheiros escolher`, filtradas pelo tipo MIME como no Dolphin), `E` mostra
     no Dolphin, `C` abre no VS Code, `g p`/`g r` projetos/este repositório.
@@ -349,3 +364,87 @@ junto das fontes; docs/domains contém apontadores de compatibilidade.
 Instalações geradas pelas aplicações e estado externo não são forçados para fontes
 estáticas. As variantes no Git não seguem symlinks privados. Backup/rollback guardam
 os destinos e não dependem de onde a origem passou a viver no repositório.
+
+A [conciliação das intervenções anteriores](adr/0003-reviewed-reconciliation.md)
+preserva as fontes revistas e os fixes novos de main. Receitas manuais próximas
+do domínio explicam a proveniência sem assumir código/builds de outros projetos.
+`manual_packages` separa instalação manual dos recursos aplicados por DNF; o
+catálogo deriva a propriedade e os planos verificam os pré-requisitos antes de
+instalar. O [ensaio Fedora](../automation/testing/README.md) reconstrói as
+configurações suportadas sem montar diretórios privados do anfitrião.
+
+`unit_relations.unit_for_target` é o contrato partilhado para reconhecer unidades
+e drop-ins pelos destinos Linux. Catálogo, parser de fontes e seleção das consultas
+efetivas usam esse resolvedor. `effective_units` acrescenta observações datadas por
+propriedade e por unidade, sem alterar as relações declaradas nem promover nodos
+observados. Esta camada é de leitura; systemd, HOME e o gestor privilegiado conservam
+as respetivas responsabilidades. Não há um novo ficheiro de dependências desejadas.
+
+`automation/testing/` separa o controlador do ambiente e as verificações guest
+da lógica de deployment. A CLI `test` delega nestes adaptadores, sem duplicar o
+restauro ou as transações. O contentor não instala payloads; a VM aplica só o grupo
+explicitamente selecionado pelo ensaio e prova recuperação após reboot. O
+[ADR 0004](adr/0004-recovery-after-reboot.md) acrescenta boot_id opcional ao journal
+v2, preservando caminhos, locks e recuperação legada com aviso quando o runtime
+não pode ser determinado. Não há reconciliação periódica ou failpoint de produção.
+
+`service_contracts` deriva responsabilidades por unidade dos mesmos recursos e
+relações: fragmentos/drop-ins/máscaras, links de ativação, ações do gestor de sistema,
+origem RPM publicada e runtime systemd. As descrições vêm das fontes revistas e
+não constituem valores efetivos mesclados. Não há outro manifesto de serviços ou
+outra cópia das declarações HOME. O catálogo expõe os âmbitos separadamente; drift
+verifica os links pelo gestor HOME e mantém o runtime fora do drift permanente.
+
+`executable_catalog` projeta nomes e fornecedores declarados, sem observar a conta.
+`binary_provenance` é o adaptador de leitura explícita: metadados de entradas em
+raízes globais fixas, associação RPM e receipts uv/package.json npm selecionados.
+Não lê programas nem executa version probes; links externos permanecem sem inspeção.
+A sanitização da origem uv é partilhada com tool_state. `python_user_provenance`
+indexa apenas os RECORD globais selecionados, com limites e ambiguidades explícitos;
+não carrega pacotes, scripts ou caminhos de projetos registados nesses ficheiros.
+`binary_observations` é o contrato fechado de captura sanitizada: só `binary --write`
+altera manifests/observed/executables.json. Datas e campos selecionados projetam
+relações provided-by e fornecedores OBSERVED quando não existem declarações.
+Nenhum destes módulos instala ferramentas, altera estado desejado ou transfere
+propriedade através de uma associação de fornecedor. Offline e live resolvem o
+mesmo ID de fornecedor; resultados privados mantêm mais detalhe de diagnóstico.
+
+`verification` liga explicitamente os adaptadores de rede e sysctl ao catálogo e
+drift. Não carrega plugins nem contém lógica de aplicação. `sysctl_checks` deriva
+escalares inteiros das fontes geridas, agrega atribuições iguais com a evidência
+de cada origem e rejeita valores/grupos contraditórios. Lê apenas /proc/sys da
+chave selecionada; o âmbito effective-kernel-parameter separa runtime da comparação
+persistente de ficheiros. Sintaxe não suportada falha explicitamente e nunca
+gera ausência fictícia ou uma escrita de correção.
+
+`boot_policy` observa fontes de boot por caminhos Linux fixos, com allowlist de
+valores, ocorrências repetidas e BLS anonimizado. Não executa ferramentas, importa
+estado desejado ou interpreta variáveis. A projeção de auditoria conserva o campo
+legado selected_arguments e acrescenta argument_occurrences para expor duplicados.
+O catálogo permite configuration_locations e procedure para componentes EXTERNAL
+com owner external; não são origens de deployment nem copiam conteúdos. `paths`
+separa esses destinos dos recursos com fonte gerida. A consulta offline não lê o host.
+Metadados parciais propagam complete_in_supported_scope até coverage, separadamente
+da disponibilidade do comando. O [contrato de boot](../domains/system/BOOT.md)
+identifica limitações e a recuperação que ainda exige ferramentas externas.
+
+`generated_units` acrescenta um contrato fechado de observação, separado da origem
+RPM de unidades persistentes. Seleciona unidades enumeradas generated e confirma
+estado/caminho runtime sem abrir fragmentos. SourcePath projeta generated-from
+para uma entrada pública permitida, recurso HOME declarado ou referência opaca.
+Documentation projeta documents-generator; consultas RPM fixas atribuem caminhos
+de inputs/generators, sem transferir a propriedade desses pacotes à saída.
+O JSON observado é autoritativo para essa observação datada; os manifestos de
+deployment continuam autoritativos para as entradas geridas. O catálogo deriva
+as relações com evidência e effective=false. DYNAMIC exclui a saída do drift de
+ficheiros persistentes, mas não fecha a revisão da política da entrada. Freshness,
+disponibilidade e cobertura são dimensões independentes, sem daemon-reload.
+
+`unit_configuration` é a projeção pura das propriedades de caminhos já consultadas
+por effective_units. Constrói um índice de destinos a partir das declarações e
+emite referências a IDs/gestores/fontes base, conservando desconhecidos e categorias
+sem caminhos privados. Não importa o catálogo, lê ficheiros ou acrescenta comandos.
+inspect --live e dependencies --live partilham seleção, consulta e snapshot;
+o primeiro tem uma vista textual orientada à configuração. A comparação lexical
+não é transferida para a lógica de aplicação nem substitui hashes, rollback ou
+validação de conteúdos. Perfis permanecem resolvidos por paths e pelos gestores.

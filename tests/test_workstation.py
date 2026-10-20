@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
+import capture_inventory
 import workstation as ws
 
 
@@ -22,6 +23,21 @@ def snapshot(**sections):
 
 
 class WorkstationTests(unittest.TestCase):
+    def test_published_inventory_omits_transient_scopes_but_snapshots_keep_them(self):
+        units = [{'unit': 'dms.service', 'state': 'enabled'},
+                 {'unit': 'app-private-123.scope', 'state': 'transient'},
+                 {'unit': 'app-example@autostart.service', 'state': 'generated'}]
+        observed = snapshot(user_units=units)
+        observed.update(platform='Fedora test', paths={'available': True, 'data': {'.config': [], '.local/bin': []}})
+        with patch.object(ws, 'inventory', return_value=observed), patch.object(ws, 'query', return_value=''):
+            first = capture_inventory.build()
+            units[1]['unit'] = 'app-private-987.scope'
+            second = capture_inventory.build()
+        self.assertEqual(first, second)
+        published = json.loads(first['services.json'])['user']
+        self.assertEqual([r['unit'] for r in published], ['dms.service', 'app-example@autostart.service'])
+        self.assertEqual(len(observed['user_units']['data']), 3)
+
     def test_failed_collector_is_not_an_empty_installation(self):
         before = snapshot(rpm=[{'name': 'keepassxc', 'arch': 'x86_64', 'evra': '1'}])
         after = snapshot()

@@ -25,6 +25,19 @@ e repetir o comando Git. A instalação preserva hooks existentes através do
 mecanismo do pre-commit. O ambiente `.venv/`, caches, relatórios e snapshots de
 `local/` estão excluídos do Git.
 
+Se a assinatura SSH pedir `/usr/libexec/openssh/ssh-askpass` e esse executável
+não existir, pode usar-se o diálogo já instalado nesta estação para o comando:
+`SSH_ASKPASS=/usr/libexec/seahorse/ssh-askpass SSH_ASKPASS_REQUIRE=force git commit`.
+O desbloqueio e o toque FIDO ocorrem localmente; não alterar `commit.gpgsign`,
+desativar hooks ou colocar segredos no terminal/chat para contornar a falha.
+
+Se `~/.cache/pre-commit` apontar para um disco externo desligado, manter o
+symlink e executar o comando com `PRE_COMMIT_HOME="$PWD/.cache/pre-commit"`
+a partir deste clone no disco interno. Esta [opção suportada pelo pre-commit](https://pre-commit.com/#managing-ci-caches)
+muda apenas a cache local, já ignorada pelo Git; os mesmos hooks continuam a
+executar. Não permite assinar sem a YubiKey: nesse caso, conservar o índice e
+as alterações até a chave voltar a estar ligada.
+
 ## O que bloqueia cada fase
 
 | Fase | Verificações |

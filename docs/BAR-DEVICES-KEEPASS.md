@@ -44,3 +44,22 @@ falha; não usa desmontagem forçada. Montar/desbloquear usa o udiskie e só abr
 o gestor de ficheiros após sucesso e nova validação. Os fatores de um volume
 LUKS ficam no diálogo nativo. Testes cobrem estes casos e o bloqueio de pedidos
 com identificação antiga. O layout vem do DMS instalado, sem cópia do desenho.
+
+## Desligar o dock e recuperar de erros
+
+Antes de desligar o cabo do dock, fechar aplicações que usem o SSD e usar a ação
+de remoção segura. Se a desmontagem falhar por estar ocupado, resolver essa
+utilização antes de retirar o cabo. Caches e perfis apontados para o disco por
+symlink também dependem dele; deixar esses caminhos externos preservados.
+
+Em 17/10/2026, a remoção manual do dock durante escritas deixou a montagem ext4
+com `shutdown` e erros EIO. O `desktop-doctor` passa a detetar esse sinal através
+de `/proc/self/mountinfo`, sem sondar ficheiros no volume e sem o acordar.
+Uma montagem sem esse sinal não constitui prova de integridade do disco.
+
+Recuperação pendente: voltar a ligar o SSD, confirmar a identidade do volume
+(os nomes `/dev/sdX` podem mudar), identificar os processos que o usam e libertar
+a montagem antiga de forma normal. Verificar o sistema de ficheiros apenas
+quando estiver desmontado, com backup dos dados importantes, antes de decidir
+qualquer reparação. Não executar `fsck` numa montagem ativa, desmontagem forçada
+ou reparação automática. Os erros observados não provam avaria física do SSD.

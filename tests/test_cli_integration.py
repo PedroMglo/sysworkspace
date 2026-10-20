@@ -39,7 +39,8 @@ class CliIntegrationTests(unittest.TestCase):
                 cwd=temp, env=env, capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(result.stdout)['repository'], str(manage.ROOT))
             observed = drift.collect(workstation, home, 'original', component='sysworkspace')
-            self.assertEqual(observed['summary'], {'ok': 2, 'drift': 0, 'unknown': 0, 'excluded': 0})
+            self.assertEqual(observed['summary'], {'ok': 2, 'drift': 0, 'unknown': 0, 'excluded': 0,
+                                                   'runtime_differences': 0, 'persistent_drift': 0})
             manage.rollback(home, backup)
             self.assertFalse(pointer.exists())
             self.assertFalse((home / TARGETS[0]).exists())
@@ -49,6 +50,40 @@ class CliIntegrationTests(unittest.TestCase):
         with patch.object(manage, 'state') as state, self.assertRaisesRegex(ValueError, 'Undeclared'):
             manage.apply(Path('/nonexistent/account'), 'original', ['.config/unknown'])
         state.assert_not_called()
+
+    def test_central_launchers_ignore_caller_pythonpath_and_user_site_startup(self):
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
+            base = Path(temp)
+            home = base / 'account'
+            poison = base / 'project-pythonpath'
+            poison.mkdir()
+            (poison / 'platform.py').write_text('raise RuntimeError("caller module loaded")\n')
+            marker = base / 'user-site-executed'
+            for version in ('3.12', '3.13', '3.14'):
+                site = home / '.local/lib' / ('python' + version) / 'site-packages'
+                site.mkdir(parents=True)
+                (site / 'test.pth').write_text('import pathlib; pathlib.Path(' + repr(str(marker)) + ').touch()\n')
+            manage.apply(home, 'original', TARGETS)
+            env = dict(os.environ, HOME=str(home), PYTHONPATH=str(poison))
+            env.pop('SYSWORKSPACE_REPO', None)
+            for launcher in (home / TARGETS[0], manage.ROOT / 'sysworkspace'):
+                result = subprocess.run([str(launcher), 'inspect', 'sysworkspace', '--json'],
+                    cwd=poison, env=env, capture_output=True, text=True, check=True)
+                self.assertEqual(json.loads(result.stdout)['resource']['id'], 'component:sysworkspace')
+                self.assertFalse(marker.exists())
+
+    def test_empty_selection_cannot_apply_all_and_legacy_keyword_is_supported(self):
+        with patch.object(manage, 'state') as state:
+            for method in (manage.items, manage.plan, manage.apply):
+                with self.assertRaisesRegex(ValueError, 'Empty HOME selection'):
+                    method(Path('/nonexistent/account'), 'original', [])
+            with self.assertRaisesRegex(ValueError, 'Empty HOME selection'):
+                manage.apply(Path('/nonexistent/account'), 'original', only=[])
+            state.assert_not_called()
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
+            home = Path(temp)
+            manage.apply(home, 'original', only=TARGETS)
+            self.assertTrue((home / TARGETS[0]).is_file())
 
     def test_central_cli_forwards_selection_and_rejects_other_layers(self):
         with patch.object(workstation.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):

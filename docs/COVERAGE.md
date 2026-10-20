@@ -1,81 +1,114 @@
 # Cobertura e evolução
 
 A organização física das fontes declaradas está concluída; a adoção declarativa
-integral do Fedora ainda não. Consultar `./sysworkspace coverage --live --json`
-para distinguir fontes, observação, origem conhecida e responsabilidade pendente.
-A saída deriva dos manifestos e dos resultados das sondas, não de uma marcação manual
-"completo". [ADR 0002](adr/0002-complete-source-domains.md).
-O [contrato de entrega integral](DELIVERY.md) conserva todos os critérios de aceitação;
-o indicador deste comando não é prova da entrega de todo o Fedora.
+integral do Fedora ainda não. `./sysworkspace coverage --live --json` distingue
+fontes, observação, origem conhecida e responsabilidade pendente. O resultado
+refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
+O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-| Área | Declarativo / owner | Observação e verificação | Lacuna restante |
+| Área | Declarativo / proprietário | Observação e verificação | Lacuna restante |
 | --- | --- | --- | --- |
-| HOME/desktop | manage, fontes em domains, fragmentos INI/JSON e perfis explícitos | hashes/modos; restauração, idempotência e rollback noutro checkout | preferências parciais; diretórios externos preservados |
-| Rede própria | system, fontes networking e manifesto | interfaces/regras/tabelas, NM, DNS, portas, zonas; fontes e enablement declarados | nftables/polkit sem leitura autorizada; regras runtime não reconciliadas |
-| Pacotes/repos/chaves | packages, fontes declaradas no manifesto | RPM/DNF cacheonly e Flatpak; repos/chaves com hash/modo/owner | apps manuais sem origem reproduzível e disponibilidade de versões |
-| Tooling global | tooling por tipo, coletores comuns | presença/origem de extensões/uv/npm; versões informativas | ambientes de projetos excluídos; Python user continua só observado |
-| Serviços/timers | enable/disable só onde system.json declara; ficheiros por gestor | inventário, origem RPM e relações de fontes com evidência | intenção de ativação não é inferida; relações efetivas/geradores pendentes |
-| PAM/YubiKey/SSH/SELinux | grupo manual, fontes security, módulo local hardware | perfil, enforcement, permissões e política SSH se legível | inscrições privadas e políticas efetivas precisam de procedimento próprio |
-| Boot/kernel | requisitos pontuais já declarados | versão, Secure Boot, argumentos permitidos e nomes de boot | reconstrução integral de boot/initramfs não suportada |
-| Hardware/energia | grupos, overrides e variantes por domínio | sysfs GPU, power, sysctl, udev, blocos/montagens | validação de driver/suspensão e hardware de destino continua explícita |
-| Containers/VMs | instalação global nos grupos e referências | serviços/integração do host; workloads excluídos | projetos conservam Compose, redes, volumes, imagens e dados |
-| Storage/contas | preferências de ficheiros em storage; restante observado | blocos/mounts/fstab selecionados, contas/grupos sem shadow | UID/ACL/mounts/contas não são adotados só por terem sido observados |
+| HOME/desktop | manage, fontes em domains, fragmentos INI/JSON e perfis | hashes/modos; Fedora isolado com restauro, idempotência e rollback, também após reboot em VM | preferências parciais; sessão gráfica e diretórios externos fora do ensaio |
+| Rede própria | system, fontes networking e manifesto | regras próprias via rede; zonas permanent/runtime e listeners Cockpit; fontes/enablement | políticas nftables/VPN/serviços e conectividade ainda sem verificador completo |
+| Pacotes/repos/chaves | packages, fontes declaradas no manifesto | RPM/DNF cacheonly, Flatpak; hashes/modos/owners de repos/chaves | disponibilidade de versões; origens manuais e builds não verificados só por presença |
+| Tooling global | tooling por tipo | presença/origem de extensões/uv/npm; Python user via RECORD; versões informativas | metadados Python são observação; origens autónomas/ambíguas por rever; projetos excluídos |
+| Serviços/timers | ações system.json; links .wants/.requires e máscaras HOME explícitos; ficheiros por gestor | responsabilidades por âmbito, origem RPM, relações declaradas/efetivas; entradas e generators documentados para saídas geradas | intenção não inferida de [Install]; runtime, política das entradas e restantes overrides não são assumidos conhecidos |
+| PAM/YubiKey/SSH/SELinux | grupos manuais, fontes security e hardware | authselect, enforcement, permissões, campos SSH, nomes Polkit, visudo e resumo SELinux | inscrições privadas e efeitos completos exigem procedimento próprio |
+| Boot/kernel | ferramentas Fedora conservam a gestão; requisitos pontuais declarados | boot/inspect/paths: runtime, inputs kernel-install, literais GRUB e BLS anonimizado, com leituras parciais explícitas | não resolve bootloader/precedência/UKIs; reconstrução e recuperação por media não provadas |
+| Hardware/energia | grupos opt-in, overrides e variantes | sysfs GPU, power, dois escalares sysctl derivados das fontes, udev, blocos/montagens | runtime não prova precedência externa/persistência; driver, suspensão e hardware de destino exigem validação própria |
+| Containers/VMs | instalação global e referências do host | serviços e integração; workloads excluídos | projetos conservam Compose, redes, volumes, imagens e dados |
+| Storage/contas | preferências storage; restante observado | mounts/fstab selecionados, contas/grupos sem shadow | UID/ACL/mounts/contas não são adotados automaticamente |
 
-## Evidência da continuação
+## Evidência atual
 
-Foram movidas mais 204 fontes depois das 11 de rede: **212 origens principais e
-três variantes portáteis**, em onze domínios. O mapa não depende do local do clone
-nem de /tmp. Journals, backups, locks e destinos Linux mantêm-se. Duas fontes HOME
-tiveram alterações intencionais adicionais: o adaptador opcional de fontes do
-scanner desktop-doctor e as referências do contexto Codex; constam da fixture.
+A [migração física](adr/0002-complete-source-domains.md) abrange onze domínios.
+A [conciliação revista](adr/0003-reviewed-reconciliation.md) incorpora as fontes
+anteriores de d5e1da6, preserva fixes de main e acrescenta integração global sem
+copiar código/ambientes dos projetos. Os históricos originais permanecem intactos.
+Há **234 referências de fontes, 232 origens distintas e três variantes portáteis**,
+zero fontes legadas ou órfãs. A contagem inclui receitas de proveniência; partilhas
+intencionais Copilot/Gemini não são cópias independentes. Os manifestos são autoritativos.
 
-A auditoria usa **41 sondas explícitas**. A origem RPM foi confirmada para **842
-unidades, fornecidas por 214 pacotes**; a observação publicada não inclui caminhos
-HOME/projetos nem ambientes. As consultas por unidade são isoladas para uma falha
-não esconder as restantes. RPM owner/summary explicam a origem, sem declarar que
-um serviço deva estar ativo. Nesta captura, 85 consultas de propriedades ficaram
-indisponíveis; casos sem provider confirmado conservam a responsabilidade pendente.
+A CLI global foi instalada seletivamente nos dois alvos declarados, com backup e
+verificação fora do checkout; a reaplicação foi idempotente. As fontes conciliadas
+agora estão preparadas no worktree. O launcher foi depois reforçado com Python
+isolado e reaplicado só nesse destino, com backup e idempotência; o apontador ficou
+inalterado. O utilizador autorizou entretanto commits assinados e publicação das
+etapas estáveis, continuando o desenvolvimento depois de cada publicação.
+As restantes fontes conciliadas não foram aplicadas em massa.
+
+A auditoria tem **41 sondas explícitas**, mais cinco diagnósticos privilegiados
+fixos de leitura. A baseline confirma origem RPM para **935 unidades de 226 pacotes**,
+sem publicar caminhos HOME/projetos. Templates e providers repetidos são tratados;
+85 consultas de propriedades ficaram indisponíveis, separadamente da origem RPM.
+RPM owner/summary não prova propriedade de overrides nem intenção de ativação.
+Os 200 nomes de executáveis têm agora metadados sanitizados explicitamente capturados
+em manifests/observed/executables.json. Destes, 150 têm os âmbitos publicados revistos;
+50 conservam origens por confirmar. Com as 174 revisões anteriores e a unidade de
+autostart Coucou agora observada, há **225 recursos para revisão** no catálogo
+offline. Os nomes vêm das declarações
+ou de observações publicadas; não significam 200 programas instalados. A captura
+produz 160 relações de fornecedor e 55 distribuições Python observadas, sem adotar
+instalações. `binary` obtém evidência live; só `--write` publica a seleção sanitizada.
+`coverage --pending --json` lista IDs, dimensões e a consulta sugerida.
+
+A captura selecionada generated-units publica **25 unidades**: sete com entrada
+/etc/fstab, 16 autostarts (cinco entradas HOME declaradas, onze inputs globais com
+origem RPM) e duas sem SourcePath. As referências Documentation identificam quatro
+generators; não provam execução histórica. As saídas confirmadas são DYNAMIC;
+as revisões passam a incidir nas entradas e na intenção, sem se fecharem
+automaticamente. A leitura foi completa no âmbito selecionado, com **um metadado
+stale** de Coucou conservado e nenhum reload. Esse aviso continua pendente separado
+das 225 revisões. `generated --check` permite repetir a verificação de leitura.
+
+`inspect --live` acrescenta atribuição lexical de FragmentPath/DropInPaths aos
+destinos declarados, sem abrir conteúdos. A revisão dirigida das outras 21 unidades
+obteve metadados de caminhos completos para 20, incluindo duas máscaras; dez
+fragmentos/máscaras e três drop-ins corresponderam a declarações. Ficaram 28
+referências não inspecionadas: 17 vendor, quatro system-local, seis account/external
+e uma runtime. As categorias são locais de caminho, não prova de origem RPM.
+Quatro snapshots de relações permaneceram incompletos (template, máscaras e unidade
+não encontrada); isso não prova ausência de configuração. Não houve declarações
+não reportadas nas unidades loaded com metadados completos. As revisões continuam
+abertas: correspondência lexical não valida conteúdo nem a política restante.
+
+As cinco sondas privilegiadas passaram numa chamada autenticada autorizada:
+tabelas nftables, campos SSH selecionados, nomes Polkit, sintaxe sudo e resumo de
+módulos SELinux. A baseline sanitizada em manifests/observed/security.json é datada;
+não substitui uma verificação live nem prova todas as regras/autorizações efetivas.
+Sem credenciais em cache, a consulta comum continua indisponível, sem abrir diálogos.
 
 ## Aceitação e limites
 
-Consultar componentes, fontes, gestores e relações: list/inspect/paths/dependencies,
-com JSON e grafo. Comparar: drift selecionado, com unknown/excluded explícitos.
-Simular: planos e dry-run dos gestores. Recuperar: atalhos e procedimentos
-[RECOVERY](RECOVERY.md). A suite testa restauro HOME, idempotência, rollback,
-transações privilegiadas com runners simulados, captura mapeada e checkout arbitrário.
-Não ensaia uma reinstalação completa de Fedora nem mudanças perigosas na rede ativa.
+Consultar: list/inspect/paths/dependencies, com JSON e grafo. Comparar: drift
+selecionado com unknown/excluded. Simular: planos e dry-run dos gestores.
+Recuperar: [RECOVERY](RECOVERY.md), backups/journals legados e testes de conflitos.
+Pacotes MANUAL, como Coucou, são preservados e requerem restauro próprio antes de
+apply quando ausentes ou incompatíveis em modo locked; presença não prova build.
 
-## Prioridade seguinte para completar o plano principal
+O [ensaio rootless Fedora 44](../automation/testing/README.md) comprova restauro
+portable, idempotência, launcher, rollback, construção de 31 payloads privilegiados
+sem instalação e suite. A [VM Fedora](../automation/testing/VM.md) acrescenta
+instalação real de journald, persistência após reboot, rollback HOME/sistema e
+recover de uma interrupção de processo seguida de novo reboot, com renovação do
+serviço ativo. A falha encontrada e a correção estão no [ADR 0004](adr/0004-recovery-after-reboot.md).
+Resultados e contagens datados ficam na auditoria, evitando apresentar uma suite
+anterior como prova do código atual. Não valida PAM efetivo, drivers, bootloader,
+contas/storage nem todos os grupos; não toca nas políticas críticas do anfitrião.
 
-1. Rever origens/responsabilidades pendentes e decidir o que é MANAGED, EXTERNAL,
-   MANUAL ou SENSITIVE. Não promover observações automaticamente a estado desejado.
-2. Auditoria dirigida de políticas efetivas de boot, SSH/sudo, firewall/SELinux e
-   contas/storage; manter unknown até haver evidência. Preparar procedimentos de
-   reconstrução/recuperação antes de declarar suporte integral.
-3. Contratos de metadados com projetos, sem assumir código, ambientes ou dados.
-4. Primeira role Ansible de escrita apenas para recurso global sem gestor, com
-   plano/backup/recuperação e testes de falha; sem concorrência com system.
-5. Relações efetivas systemd/geradores e origem de binários manuais; monitorização
-   ou UI apenas após benefício e custo demonstrados.
+## Próximas provas necessárias
 
-Os 23 commits locais anteriores permanecem fora desta PR. Diferenças contra main
-não autorizam restaurar main indiscriminadamente na máquina em utilização.
+1. Rever origem, finalidade e propriedade dos recursos pendentes. Não promover
+   observações automaticamente a estado desejado.
+2. Completar relações systemd efetivas e verificadores determinísticos das regras
+   próprias de rede/segurança, distinguindo política persistente de runtime.
+3. Preparar/provar procedimentos de reconstrução e recuperação de boot, contas,
+   armazenamento e hardware; inscrições e identidades conservam gestão privada.
+4. Alargar a instalação real dos grupos por perfil/hardware na VM descartável,
+   incluindo falhas e recuperação; journald/HOME portable já têm essa prova limitada.
+5. Ansible de escrita apenas para recurso global concreto sem gestor adequado,
+   com plan/backup/rollback e sem concorrência. UI/monitorização exigem benefício medido.
 
-## Integração e auditoria autenticada
-
-A CLI foi instalada apenas nos dois alvos declarados, com backup HOME, e validada
-fora do checkout; a reaplicação tem zero alterações. São agora 214 fontes e três
-variantes. O motor continua no Git; o launcher só resolve o checkout registado.
-
-A origem RPM está confirmada para 935 unidades. Templates usam a ordem dos caminhos
-de unidades, sem ler conteúdos ou confundir origem com configuração efetiva; owners
-repetidos de RPMs de várias arquiteturas/versões são deduplicados. As 85 consultas
-de propriedades indisponíveis continuam explicitamente distintas dessa origem.
-Restam 174 recursos no indicador de revisão; `coverage --pending` lista os IDs.
-
-As cinco sondas privilegiadas passaram numa chamada autenticada de leitura. A
-baseline sanitizada está em manifests/observed/security.json, consultável no
-catálogo. Inclui tabelas nftables, campos SSH selecionados, nomes Polkit, sintaxe
-sudo e resumo de módulos SELinux. Não captura regras completas nem prova todos
-os efeitos de autorização. Sem credenciais em cache, leituras futuras continuam
-indisponíveis e a baseline datada não substitui uma verificação live.
+Detalhes datados e resultados de cada etapa estão na [auditoria](AUDIT-2026-10-20.md).
+Diferenças contra qualquer branch não autorizam restaurá-la indiscriminadamente
+na máquina em utilização. Merge e mudanças críticas continuam sem autorização.

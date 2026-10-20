@@ -74,13 +74,28 @@ class ExtendedHostTests(unittest.TestCase):
         self.assertNotIn('PRIVATE', json.dumps(data))
 
     def test_boot_arguments_are_allowlisted(self):
-        with patch.object(Path, 'read_text', return_value='root=UUID=PRIVATE_VALUE password=PRIVATE_VALUE audit=1 quiet'), patch.object(Path, 'is_dir', return_value=False):
+        selected = audit_extra.boot_policy.arguments('root=UUID=PRIVATE_VALUE password=PRIVATE_VALUE audit=1 quiet')
+        report = {'efi': {'present': False}, 'sources': {'runtime': {'available': True, 'exists': True, 'data': selected}},
+                  'complete_in_supported_scope': False}
+        with patch.object(audit_extra.boot_policy, 'collect', return_value=report):
             data = audit_extra.kernel_policy()
         self.assertEqual(data['selected_arguments'], {'audit': '1', 'quiet': True})
         self.assertNotIn('PRIVATE', json.dumps(data))
 
 
 class CoverageTests(unittest.TestCase):
+    def test_manual_installation_provenance_is_visible_without_becoming_desired_state(self):
+        data = catalog.build()
+        view = catalog.inspect(data, 'coucou')
+        recipes = [r for r in view['resources'] if r['kind'] == 'provenance']
+        self.assertEqual(len(recipes), 1)
+        self.assertEqual(recipes[0]['source'], 'domains/desktop/recipes/coucou-fork.json')
+        self.assertEqual(recipes[0]['classification'], 'MANUAL')
+        self.assertFalse(recipes[0]['declarative'])
+        self.assertNotIn('desired', recipes[0])
+        report = coverage.report(ws.ROOT)
+        self.assertEqual(report['sources'] - report['unique_sources'], 2)
+
     def test_observed_directories_locate_only_declared_children_without_adopting_private_state(self):
         data = catalog.build()
         view = catalog.inspect(data, 'observed-config:Code')
@@ -96,6 +111,16 @@ class CoverageTests(unittest.TestCase):
         data = coverage.report(ws.ROOT)
         self.assertEqual(len(data['review_resources']), data['pending']['owner_review'])
         self.assertIn('observed-config:BraveSoftware', {r['resource'] for r in data['review_resources']})
+
+    def test_service_review_separates_known_configuration_and_link_intent_from_unknown_origin(self):
+        data = coverage.report(ws.ROOT)
+        service = next(r for r in data['review_resources'] if r['resource'] == 'service:user:protonvpn-app.service')
+        self.assertEqual(service['configuration_managers'], ['manage'])
+        self.assertEqual(service['activation_managers'], ['manage'])
+        self.assertNotIn('activation-intent', service['review_dimensions'])
+        self.assertIn('installation-origin', service['review_dimensions'])
+        self.assertGreater(data['service_responsibilities']['activation_declared'], 0)
+        self.assertEqual(data['service_responsibilities']['runtime_state'], 'not-verified')
 
     def test_all_supported_sources_and_profiles_are_in_real_domains(self):
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('offline')):
@@ -125,3 +150,11 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(result['live_audit_complete'])
         row = next(r for r in result['domains'] if r['domain'] == 'networking')
         self.assertFalse(row['probes']['nft_tables'])
+
+    def test_live_coverage_preserves_partial_metadata_even_when_every_probe_returns(self):
+        observed = {'sections': {name: {'available': True} for name in coverage.audit.probes(Path('/unused'))}}
+        observed['sections']['boot_policy']['complete_in_supported_scope'] = False
+        with patch.object(coverage.audit, 'collect', return_value=observed):
+            value = coverage.report(ws.ROOT, True)
+        self.assertFalse(value['live_audit_complete'])
+        self.assertTrue(value['pending']['live_observations_unverified'])

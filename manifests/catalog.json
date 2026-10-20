@@ -27,6 +27,28 @@
   },
   "components": [
     {
+      "id": "boot",
+      "name": "Arranque Fedora e argumentos do kernel",
+      "domain": "system",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Relacionar argumentos do arranque atual, entradas BLS e fontes das ferramentas de boot Fedora sem adotar identidades ou gerar configurações.",
+      "resources": [],
+      "configuration_locations": [
+        "/proc/cmdline",
+        "/etc/kernel/cmdline",
+        "/usr/lib/kernel/cmdline",
+        "/etc/default/grub",
+        "/boot/loader/entries"
+      ],
+      "observation_command": ["sysworkspace", "boot", "--json"],
+      "procedure": "domains/system/BOOT.md",
+      "notes": [
+        "Localizações convencionais não provam presença nem identificam o bootloader ativo. Alterações de boot exigem revisão e autorização próprias.",
+        "O Fedora e as suas ferramentas de instalação/boot conservam a gestão. Não copiar entradas com UUIDs, GRUBENV, imagens ou credenciais para o Git."
+      ]
+    },
+    {
       "id": "tailscale",
       "name": "Tailscale",
       "domain": "networking",
@@ -35,7 +57,8 @@
       "purpose": "Acesso à tailnet; integração de routing separada do estado autenticado.",
       "resources": [
         "package:tailscale",
-        "component:routing"
+        "component:routing",
+        "service:system:tailscaled.service"
       ],
       "notes": [
         "Login, identidade e política da tailnet são SENSITIVE/EXTERNAL; ativação de tailscaled não está declarada."
@@ -52,7 +75,8 @@
         "package:proton-vpn-gtk-app",
         "home:.config/Proton/VPN/settings.json",
         "home:.config/Proton/VPN/app-config.json",
-        "home:.local/bin/protonvpn-app-session"
+        "home:.local/bin/protonvpn-app-session",
+        "service:user:protonvpn-app.service"
       ],
       "notes": [
         "Autenticação e perfis NetworkManager ficam locais. O estado do kill switch é dinâmico."
@@ -80,7 +104,9 @@
       "manager": "external",
       "classification": "EXTERNAL",
       "purpose": "Gere interfaces e perfis de ligação; não capturar perfis autenticados.",
-      "resources": [],
+      "resources": [
+        "service:system:NetworkManager.service"
+      ],
       "notes": [
         "O catálogo não declara a configuração completa de NetworkManager."
       ]
@@ -95,7 +121,8 @@
       "resources": [
         "system:/etc/firewalld/zones/FedoraWorkstation.xml",
         "system:/etc/firewalld/zones/tailscale.xml",
-        "observation:security:nft_tables"
+        "observation:security:nft_tables",
+        "service:system:firewalld.service"
       ],
       "notes": [
         "A leitura sem privilégios pode ser indisponível; não inferir firewall desativada."
@@ -109,7 +136,8 @@
       "classification": "MANAGED",
       "purpose": "Preferência LLMNR; DNS efetivo pertence a resolved, NetworkManager e VPN.",
       "resources": [
-        "system:/etc/systemd/resolved.conf.d/10-no-llmnr.conf"
+        "system:/etc/systemd/resolved.conf.d/10-no-llmnr.conf",
+        "service:system:systemd-resolved.service"
       ],
       "notes": [
         "Servidores e domínios DNS não são capturados. O alvo de resolv.conf é observado."

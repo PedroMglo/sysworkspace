@@ -18,7 +18,7 @@ class OwnershipTests(unittest.TestCase):
             result = ownership.unit_metadata('system', ['alias.service'])
         self.assertIn('alias.service', result)
         self.assertNotIn('Environment', result['alias.service'])
-        self.assertIn('--property=FragmentPath,Id,Names,Transient,UnitFileState', run.call_args.args[0])
+        self.assertIn('--property=Documentation,FragmentPath,Id,Names,NeedDaemonReload,SourcePath,Transient,UnitFileState', run.call_args.args[0])
 
     def test_one_missing_unit_does_not_hide_other_unit_metadata(self):
         def execute(argv):

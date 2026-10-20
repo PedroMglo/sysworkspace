@@ -3,17 +3,19 @@ import json
 from pathlib import Path
 import re
 
+from . import boot_policy
+
 
 def kernel_policy():
-    allowed = {'quiet', 'rhgb', 'selinux', 'enforcing', 'audit', 'mitigations', 'lockdown',
-               'nvidia_drm.modeset', 'nvidia_drm.fbdev', 'iommu', 'amd_iommu', 'intel_iommu'}
-    result = {}
-    for token in Path('/proc/cmdline').read_text().split():
-        key, _, value = token.partition('=')
-        if key in allowed and re.fullmatch(r'[A-Za-z0-9,_.-]*', value):
-            result[key] = value or True
-    return dict(efi=Path('/sys/firmware/efi').is_dir(), selected_arguments=result,
-                note='Root devices, UUIDs, paths, unrecognized arguments and credentials excluded')
+    data = boot_policy.collect()
+    current = data['sources']['runtime']
+    if not current['available'] or not current['exists']:
+        raise ValueError('Runtime boot metadata unavailable')
+    occurrences = current['data']['selected_arguments']
+    return dict(efi=data['efi']['present'], selected_arguments={k: v[-1] for k, v in occurrences.items()},
+                argument_occurrences=occurrences, sources=data['sources'],
+                complete_in_supported_scope=data['complete_in_supported_scope'],
+                note='selected_arguments preserves the legacy last-token projection; occurrences do not resolve kernel semantics. Root devices, UUIDs, paths and credentials excluded')
 
 
 def mounts(command, persistent=False):

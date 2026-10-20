@@ -139,7 +139,9 @@ python3 domains/desktop/home/.local/bin/atalhos --config domains/desktop/home/.c
 | Dentro da vista geral | Arrastar uma janela | Mover a janela para outro workspace |
 | Dentro da vista geral | Escrever | Pesquisar janelas e aplicações |
 | Dentro da vista geral | Esc | Fechar o menu, limpar a pesquisa ou sair da vista |
-| Dentro da vista geral | Botão ⚙ | Configurar a vista geral e o canto ativo |
+| Dentro da vista geral | Ctrl+, / botão ⚙ | Configurar a vista geral e o canto ativo |
+| Preferências da vista | Tab / Shift+Tab | Navegar entre opções |
+| Preferências da vista | Espaço / Enter | Alterar a opção focada |
 | Com o rato | Canto superior esquerdo | Abrir a vista geral dos workspaces |
 | Com o Alt+Tab aberto | Largar Alt | Ativar a janela selecionada |
 

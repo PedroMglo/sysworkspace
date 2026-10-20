@@ -7,6 +7,10 @@ HOME; pacotes e unidades pertencem aos respetivos gestores. Boot e utilizadores
 observados não são adotados como configuração desejada.
 
 Consultar `list system`, `paths --domain system`, `audit` e `coverage --live`.
+`inspect boot`, `paths boot` e `boot --json` localizam fontes externas e distinguem
+tokens do arranque atual, inputs kernel-install, atribuições GRUB e entradas BLS.
+Procedimentos, fronteiras e recuperação em [BOOT](BOOT.md). Não há deployment ou
+adoção declarativa desses recursos. A leitura não executa ferramentas de boot.
 O audit guarda só parâmetros de kernel selecionados, nomes de boot/configuração,
 metadados de atualização e contas sem shadow, GECOS ou credenciais. Não altera
 bootloader, initramfs, UID, permissões de contas ou definições de atualização.

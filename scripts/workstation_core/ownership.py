@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-FIELDS = {'Id', 'Names', 'FragmentPath', 'UnitFileState', 'Transient'}
+FIELDS = {'Id', 'Names', 'FragmentPath', 'UnitFileState', 'Transient', 'SourcePath', 'Documentation', 'NeedDaemonReload'}
 
 
 def execute(argv):
@@ -33,7 +33,7 @@ def unit_metadata(scope, names):
             for item in pool.map(one, names):
                 result.update(item)
         return result
-    process = execute(['systemctl', *(['--user'] if scope == 'user' else []), 'show', '--no-pager',
+    process = execute(['systemctl', *(['--user'] if scope == 'user' else []), '--no-ask-password', 'show', '--no-pager',
                        '--property=' + ','.join(sorted(FIELDS)), '--', *names])
     result = {}
     for block in process.stdout.split('\n\n'):
@@ -52,7 +52,7 @@ def unit_metadata(scope, names):
 def rpm_provider(path):
     if not path or not Path(path).is_absolute():
         return None
-    process = execute(['rpm', '-qf', path, '--qf', '%{NAME}\t%{SUMMARY}\n'])
+    process = execute(['/usr/bin/rpm', '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', path])
     if process.returncode:
         return None
     # Multiple installed architectures/versions can report the same file owner.

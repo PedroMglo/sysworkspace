@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "fedora_release": "44",
+  "base_image": "registry.fedoraproject.org/fedora@sha256:a58bfac2282d9d234f130f1231ae464017bd13d207ed37abfd6f30e1aa07ed9c",
+  "image_tag": "localhost/sysworkspace-rebuild:fedora44",
+  "packages": ["python3", "python3-pyyaml", "lua", "zsh", "git-core"]
+}

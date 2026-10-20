@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-18",
+  "fork_commit": "eeb784408ae39a62040b7ac4f0409234dc7867ca",
+  "rpm_sha256": "43bf1e0ea88fcbd2dabb4a10b0c8f6558c8813b394d953a81d883e3524a86bb0",
+  "method": "20 seconds; /proc process tree; CPU relative to one logical CPU; PSS and RSS sums",
+  "logical_cpus": 24,
+  "controlled_comparison": false,
+  "limits": [
+    "Restart and card/hook activity differ between samples.",
+    "Separate Ollama, energy and VRAM excluded.",
+    "RSS includes shared pages.",
+    "No ASR generation requested in these samples."
+  ],
+  "samples": {
+    "development": {
+      "seconds": 20.050112251999963,
+      "cpu_one_core_percent": 39.900025992133855,
+      "pss_sum_mib": 692.017578125,
+      "rss_sum_mib": 1628.06640625
+    },
+    "installed_release": {
+      "seconds": 20.04112882299887,
+      "cpu_one_core_percent": 5.289123229344055,
+      "pss_sum_mib": 598.6240234375,
+      "rss_sum_mib": 1458.65234375
+    }
+  }
+}

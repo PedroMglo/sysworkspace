@@ -5,7 +5,7 @@ from pathlib import Path
 import manage
 from .paths import safe_path
 
-from . import catalog, tool_state
+from . import catalog, tool_state, verification
 
 
 def repository_state(target):
@@ -24,9 +24,11 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
     selected = catalog.members(data, catalog.resolve(data, component)['id']) if component else None
     rows = []
 
-    def add(identifier, state, desired=None, current=None, reason=None):
+    def add(identifier, state, desired=None, current=None, reason=None, comparison_scope=None):
         if selected is None or identifier in selected:
             rows.append(dict(resource=identifier, status=state, desired=desired, current=current, reason=reason))
+            if comparison_scope:
+                rows[-1]['comparison_scope'] = comparison_scope
 
     def relevant(prefix):
         return selected is None or any(r.startswith(prefix) for r in selected)
@@ -38,9 +40,12 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
         names = {r['name'] for r in installed['data'] or []}
         for group in wanted_groups:
             for name in manifest['grupos'][group]['pacotes']:
+                manual = name in manifest.get('manual_packages', [])
                 add('package:' + name, 'unknown' if not installed['available'] else
-                    'ok' if name in names else 'drift', 'installed',
-                    'installed' if name in names else None, installed.get('error'))
+                    'ok' if name in names else 'drift', 'installed manually' if manual else 'installed',
+                    'installed' if name in names else None, installed.get('error') or (
+                        'Manual prerequisite; presence does not verify build provenance; never installed by package apply'
+                        if manual else None))
         if selected is not None:
             for resource in data['resources']:
                 if resource['kind'] == 'package' and resource.get('group') not in wanted_groups:
@@ -129,6 +134,12 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                     add('service:system:' + unit, 'unknown' if current is None else 'ok' if ok else 'drift',
                         action, current, 'Enablement only; running state is dynamic.')
     for resource in data['resources']:
+        if resource['kind'] == 'verification' and (selected is None or resource['id'] in selected):
+            if resource['group'] not in chosen:
+                add(resource['id'], 'excluded', reason='System group not selected')
+            else:
+                result = verification.observe(resource, adapter.ROOT)
+                add(resource['id'], result['status'], resource['desired'], result['current'], result['reason'], resource['comparison_scope'])
         if resource['kind'] == 'selinux' and (selected is None or resource['id'] in selected):
             add(resource['id'], 'unknown' if resource['group'] in chosen else 'excluded',
                 reason='Effective module/content verification needs privileged review')
@@ -137,13 +148,32 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
         for resource in data['resources']:
             if resource['id'] not in selected or resource['id'] in evaluated:
                 continue
+            if resource['kind'] == 'executable-name':
+                add(resource['id'], 'excluded', reason='Name is not a desired installation; use the binary provenance query for providers')
+            elif not resource['declarative'] and resource['kind'] in ('python-distribution', 'package', 'tool'):
+                add(resource['id'], 'excluded', reason='Observed provider has no desired installation declaration')
+            elif resource.get('configuration_locations'):
+                add(resource['id'], 'excluded', reason='External configuration has no desired sysworkspace declaration; use the documented observation command')
+            elif resource.get('published_generation', {}).get('confirmed_generated') and not resource['declarative']:
+                add(resource['id'], 'excluded', reason='Generated unit output is runtime metadata; inspect its reported input and documented generator')
+                continue
             if resource['kind'] in ('system', 'service'):
-                add(resource['id'], 'excluded', reason='Group not selected or enablement not declared')
+                intents = resource.get('responsibilities', {}).get('activation', {}).get('declared', [])
+                reason = ('Activation/mask links are checked as files; effective runtime is not permanent drift'
+                          if any(i['kind'].endswith('-link') for i in intents) else
+                          'Group not selected or enablement not declared')
+                add(resource['id'], 'excluded', reason=reason)
+    summary = {state: sum(r['status'] == state for r in rows) for state in ('ok', 'drift', 'unknown', 'excluded')}
+    summary['runtime_differences'] = sum(r['status'] == 'drift' and
+        r.get('comparison_scope') in ('runtime-zone', 'owned-kernel-rules', 'effective-unit', 'effective-kernel-parameter') for r in rows)
+    summary['persistent_drift'] = summary['drift'] - summary['runtime_differences']
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 scope=dict(profile=profile, package_groups=wanted_groups, system_groups=chosen, component=component),
-                summary={state: sum(r['status'] == state for r in rows) for state in ('ok', 'drift', 'unknown', 'excluded')},
+                summary=summary,
                 resources=rows, limitations=[
                     'Only selected package groups; optional unselected packages are not drift.',
-                    'Versions, process state, routes, firewall runtime rules and private state are not reconciled.',
+                    'Owned routing, declared zone/socket policies and selected numeric sysctl scalars are checked; no runtime reconciliation is applied.',
+                    'Summary drift includes both persistent drift and runtime differences, separated by comparison_scope.',
+                    'Versions, process state, transient routes, external nftables/VPN policies and private state are not permanent drift.',
                     'Tool installation provenance and full service contents require separate review.',
                     'No changes applied. ROOT? and failed probes are unknown, not missing.'])

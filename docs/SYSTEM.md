@@ -12,6 +12,7 @@ transação com journal. `@USER@` é substituído pelo utilizador.
 | `network` | routing Proton+Tailscale, zonas firewalld (Wi-Fi sem portas abertas: só DHCPv6, mDNS e SSH/Syncthing a partir da LAN), LLMNR off, Cockpit localhost, netmap-dump + polkit, exclusões dnf (Proton fora do Terra, driver NVIDIA fora do repo CUDA) | ativa routing e cockpit.socket; reload firewalld se `/etc/firewalld/` mudar; reinicia resolved se `resolved.conf.d` mudar |
 | `ollama` | Ollama só em `127.0.0.1` | reinicia se o override mudar; ignorado se não existir |
 | `yubikey` | perfil authselect `vfoc-yubikey`, `pam.d/sudo-{yubikey,password}`, `sudoers.d/90-yubikey-auth` | **manual** (`--group yubikey`) |
+| `nvidia-cdi` | condição de presença de GPU antes da sondagem CDI | **opcional** (`--group nvidia-cdi`); recarrega unidades e reinicia apenas o refresh CDI e o seu observador |
 
 ```sh
 python3 scripts/system.py plan [--group G]          # sem sudo
@@ -68,6 +69,34 @@ simultâneo.
   transação já desfeita para repor só esses).
 - Cópias antigas sem `journal.json` (antes de 10-2026) aparecem como `legado`
   no `history` e restauram-se à mão a partir de `files/`.
+
+## NVIDIA CDI e GPU ausente
+
+Em máquinas onde a NVIDIA pode desaparecer do PCI (por exemplo modo Eco),
+o toolkit instalado pode tentar repetidamente `nvidia-smi` no arranque e deixar
+`nvidia-cdi-refresh.service` e `.path` falhados. O grupo `nvidia-cdi` acrescenta
+uma `ExecCondition` que lê apenas vendor/classe em `/sys/bus/pci/devices`.
+Sem GPU NVIDIA de classe gráfica, a unidade é saltada sem falha; em WSL aceita
+`/dev/dxg`. Erros de leitura são falhas explícitas, não ausência de hardware.
+
+```sh
+python3 scripts/system.py plan --group nvidia-cdi
+python3 scripts/system.py apply --group nvidia-cdi
+systemctl status nvidia-cdi-refresh.service nvidia-cdi-refresh.path
+```
+
+O gestor usa `try-restart` para preservar unidades paradas. Para recuperar
+unidades que já estavam falhadas, depois de aplicar a condição executar
+`sudo systemctl restart nvidia-cdi-refresh.service nvidia-cdi-refresh.path`.
+Sem GPU, o resultado esperado é serviço `inactive` com `Result=exec-condition`
+e observador `.path` em `active/waiting`, sem unidades falhadas.
+
+O grupo exige que o serviço do toolkit exista e não instala drivers, não muda
+o modo de GPU nem interfere com containers em execução. Preserva as condições
+e comandos do pacote. Com GPU presente mas driver avariado, a falha continua
+visível. Depois de reativar a GPU, os eventos de módulos/toolkit continuam a
+pedir atualização; quando necessário, executar `sudo systemctl restart
+nvidia-cdi-refresh.service`. O rollback usa a transação normal de sistema.
 
 ## YubiKey (manual)
 

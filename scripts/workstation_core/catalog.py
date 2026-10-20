@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib
 
 from .sources import package_directories, regular_source, system_source
-from . import unit_relations
+from . import binary_observations, executable_catalog, generated_units, service_contracts, unit_relations, verification
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
@@ -123,6 +123,16 @@ def build(root=ROOT):
             'system', origin='manifests/system.json', source=entry.get('source', 'system/root' + entry['path']),
             target=entry['path'], desired=entry)
         relate('system-group:' + entry['group'], identifier, 'contains', 'manifests/system.json')
+    for definition in verification.definitions(root, system):
+        fields = {k: v for k, v in definition.items() if k not in ('id', 'name', 'domain')}
+        add(definition['id'], 'verification', definition['name'], definition['domain'], 'system',
+            origin='manifests/system.json', purpose='Verify owned policy without reconciling dynamic or external state',
+            **fields)
+        if isinstance(definition['evidence'], list):
+            for item in definition['evidence']:
+                relate(item['resource'], definition['id'], 'validated-by', item)
+        else:
+            relate(definition['configuration'], definition['id'], 'validated-by', definition['evidence'])
     for group, spec in system['groups'].items():
         for action in ('enable', 'disable'):
             for unit in spec.get(action, []):
@@ -133,21 +143,30 @@ def build(root=ROOT):
                 elif resources[identifier]['desired'] != action:
                     raise ValueError('Conflicting service ownership: ' + unit)
                 relate('system-group:' + group, identifier, action, 'manifests/system.json')
-    # Unit paths confirm configuration membership, not activation or runtime dependencies.
+    # Unit files, masks and dependency links have distinct declared scopes.
     for resource in list(resources.values()):
         target = resource.get('target', '')
-        for prefix, scope in (('.config/systemd/user/', 'user'), ('/etc/systemd/system/', 'system')):
-            if not target.startswith(prefix):
-                continue
-            unit = target[len(prefix):].split('/')[0].removesuffix('.d')
-            if not unit.endswith(('.service', '.socket', '.timer', '.path', '.target')):
-                continue
-            identifier = 'service:' + scope + ':' + unit
-            if identifier not in resources:
-                add(identifier, 'service', unit, resource['domain'], 'none', 'OBSERVED',
+        identity = unit_relations.unit_for_target(target)
+        wanted = resource.get('desired')
+        activation = unit_relations.activation_link(target, wanted.get('link') if isinstance(wanted, dict) else None)
+        if identity is None and activation is None:
+            continue
+        scope, unit = identity or (activation['scope'], activation['unit'])
+        identifier = 'service:' + scope + ':' + unit
+        if identifier not in resources:
+            add(identifier, 'service', unit, resource['domain'], 'none', 'OBSERVED',
+                scope=scope, origin=resource['origin'],
+                purpose='Managed unit configuration; effective state unknown')
+        relate(identifier, resource['id'], 'activation-configured-by' if activation else 'configured-by', resource['origin'])
+        if activation:
+            parent = 'service:' + scope + ':' + activation['parent']
+            if parent not in resources:
+                add(parent, 'service', activation['parent'], 'services', 'none', 'OBSERVED',
                     scope=scope, origin=resource['origin'],
-                    purpose='Managed unit configuration; enablement not declared')
-            relate(identifier, resource['id'], 'configured-by', resource['origin'])
+                    purpose='Target of a declared dependency link; activation state unknown')
+            relations.append(dict(source=parent, target=identifier, relation=activation['relation'],
+                confidence='confirmed', scope='declared-link', effective=False,
+                evidence={'path': resource['origin'], 'text': target}))
     observed_units = root / 'manifests/observed/services.json'
     if observed_units.exists():
         for scope, units in read(root, 'observed/services').items():
@@ -225,8 +244,10 @@ def build(root=ROOT):
                 observed=value, purpose='Selected policy observation; not desired policy or complete authorization proof')
     # Published observations are dated evidence, never desired enable/install state.
     observed = root / 'manifests/observed/coverage.json'
+    observed_coverage = {}
     if observed.exists():
         coverage = read(root, 'observed/coverage')
+        observed_coverage = coverage
         for item in coverage['requested_packages']:
             if 'package:' + item['name'] not in resources:
                 add('observed-package:' + item['name'], 'package', item['name'], 'packages', 'none',
@@ -246,12 +267,33 @@ def build(root=ROOT):
                 note='Reviewed children do not transfer ownership of the directory or remaining application state.')
             for child in subset:
                 relate(identifier, child, 'contains-managed-subset', 'manifests/files.json')
+    provenance = binary_observations.load(root)
+    for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,
+                                                    provenance['entries'], binary_observations.RELATIVE):
+        fields = {k: v for k, v in definition.items() if k not in ('id', 'name', 'domain', 'origin')}
+        add(definition['id'], 'executable-name', definition['name'], definition['domain'], 'none', 'OBSERVED',
+            origin=definition['origin'], purpose='Global executable name; declaration/observation is not current provider proof',
+            **fields)
+        for declaration in definition['declarations']:
+            relate(definition['id'], declaration['resource'], declaration['relation'], resources[declaration['resource']]['origin'])
     for component in metadata['components']:
         identifier = 'component:' + component['id']
         add(identifier, 'component', component['name'], component['domain'], component['manager'],
             component['classification'], purpose=component['purpose'],
             origin='manifests/catalog.json', notes=component.get('notes', []))
         resources[identifier]['documentation'] = 'domains/' + component['domain'] + '/README.md'
+        locations = component.get('configuration_locations', [])
+        if locations:
+            if (component['manager'] != 'external' or component['classification'] != 'EXTERNAL'
+                    or any(not isinstance(p, str) or not p.startswith('/') or '..' in Path(p).parts for p in locations)
+                    or len(set(locations)) != len(locations)):
+                raise ValueError('External configuration locations require an external owner and absolute paths')
+            resources[identifier]['configuration_locations'] = locations
+            resources[identifier]['observation_command'] = component.get('observation_command')
+            procedure = component['procedure']
+            if not procedure.endswith('.md') or not (root / procedure).is_file() or Path(procedure).is_absolute() or '..' in Path(procedure).parts:
+                raise ValueError('Missing external component procedure')
+            resources[identifier]['procedure'] = procedure
         for member in component['resources']:
             relate(identifier, member, 'includes', 'manifests/catalog.json')
     unit_edges, unresolved = unit_relations.collect(root, list(resources.values()))
@@ -266,10 +308,13 @@ def build(root=ROOT):
             raise ValueError('Invalid confidence')
         evidence(root, relation['evidence'])
         relations.append(relation)
+    binary_observations.project(resources, relations, add)
+    generated_units.project(root, resources, relations, add)
     for relation in relations:
         for endpoint in ('source', 'target'):
             if relation[endpoint] not in resources:
                 raise ValueError('Unknown relation endpoint: ' + relation[endpoint])
+    service_contracts.annotate(root, resources, relations)
     for item in resources.values():
         if item['domain'] not in DOMAINS or item['classification'] not in CLASSES:
             raise ValueError('Invalid domain/classification: ' + item['id'])
@@ -286,7 +331,7 @@ def build(root=ROOT):
 
 def resolve(data, query):
     resources = data['resources']
-    for identifier in (query, 'component:' + query, 'app:' + query, 'package:' + query):
+    for identifier in (query, 'component:' + query, 'app:' + query, 'package:' + query, 'binary:' + query):
         found = next((r for r in resources if r['id'] == identifier), None)
         if found:
             return found
@@ -303,7 +348,8 @@ def members(data, identifier):
         result.add(current)
         pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
                        r['relation'] in ('includes', 'contains', 'uses-package', 'configures',
-                                         'configured-by', 'contains-managed-subset', 'uses-repository', 'enable', 'disable'))
+                                         'configured-by', 'activation-configured-by', 'contains-managed-subset',
+                                         'manual-provenance', 'uses-repository', 'validated-by', 'enable', 'disable'))
     return result
 
 
@@ -312,8 +358,9 @@ def inspect(data, query):
     identifiers = members(data, resource['id'])
     return dict(resource=resource, resources=[r for r in data['resources'] if r['id'] in identifiers],
                 relations=[r for r in data['relations'] if r['source'] in identifiers or r['target'] in identifiers],
-                procedures={'change': GUIDES[resource['manager']], 'validate': 'docs/OPERATIONS.md',
-                            'recover': 'docs/RECOVERY.md'})
+                procedures={'change': resource.get('procedure', GUIDES[resource['manager']]),
+                            'validate': resource.get('procedure', 'docs/OPERATIONS.md'),
+                            'recover': resource.get('procedure', 'docs/RECOVERY.md')})
 
 
 def dependencies(data, query, reverse=False):

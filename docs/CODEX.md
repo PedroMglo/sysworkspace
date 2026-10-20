@@ -22,7 +22,7 @@ integração do anfitrião entra neste repositório.
 | `~/.agents/skills/sysworkspace-system/SKILL.md` | skill de intervenção no anfitrião |
 | `~/.codex/agents/sysworkspace-maintainer.toml` | perfil de agente de manutenção, com modelo/permissões herdados |
 
-As fontes estão nos mesmos caminhos relativos em `home/` e são declaradas em
+As fontes selecionadas estão em `domains/automation/home/` e são declaradas em
 `manifests/files.json`. Não é exportada a pasta `.codex` completa. Autenticação,
 configuração de providers/MCP, sessões e memória de outros projetos continuam locais.
 

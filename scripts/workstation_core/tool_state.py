@@ -7,6 +7,10 @@ import tooling
 from .paths import safe_path
 
 
+def uv_registry(requirement):
+    return 'pypi' if set(requirement) <= {'name', 'specifier', 'extras', 'marker', 'index'} and not requirement.get('index') else 'manual'
+
+
 def vscode(home):
     path = safe_path(home, '.vscode/extensions/extensions.json')
     if path.is_symlink():
@@ -40,9 +44,8 @@ def uv(home):
         for requirement in info.get('requirements', []):
             name = requirement.get('name', '')
             normal = name.lower().replace('_', '-')
-            registry = set(requirement) <= {'name', 'specifier', 'extras', 'marker', 'index'} and not requirement.get('index')
             if tooling.NAME.fullmatch(name) and normal in installed:
-                result[normal] = dict(version=installed[normal], registry='pypi' if registry else 'manual')
+                result[normal] = dict(version=installed[normal], registry=uv_registry(requirement))
     return result
 
 
