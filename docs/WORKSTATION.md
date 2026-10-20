@@ -204,3 +204,11 @@ de procedimentos próprios. Os seus nomes podem aparecer no inventário sem que
 sejam requisitos automaticamente restauráveis.
 
 Consulta das opções DNF5: [documentação oficial de repoquery](https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html).
+
+## Domínios e consulta central
+
+A rede privilegiada foi movida para `domains/networking/files/`, com o campo
+`source` no manifesto system. Destinos, ações e histórico mantêm-se. Outras fontes
+usam o fallback `system/root`. Ver [decisão e migração](adr/0001-domain-management.md),
+[consultas/drift](OPERATIONS.md) e [cobertura](COVERAGE.md).
+O catálogo é derivado dos manifestos; observações privadas continuam em `local/`.

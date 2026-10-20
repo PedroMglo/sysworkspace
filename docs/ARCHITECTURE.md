@@ -1,5 +1,14 @@
 # Arquitetura
 
+## Gestão por domínios
+
+A decisão de organização, contratos e migração está no
+[ADR 0001](adr/0001-domain-management.md). `domains/networking/` reúne fontes de
+rede. `source` em `system.json` resolve a origem no Git independentemente do
+destino Linux. `scripts/workstation_core/` separa catálogo, auditoria, drift,
+consultas e resolução de fontes; os motores de deployment mantêm os seus contratos.
+[Índice](INDEX.md), [operações](OPERATIONS.md) e [cobertura](COVERAGE.md).
+
 ## Gestão da estação Fedora
 
 `scripts/workstation.py` coordena os gestores `manage.py` (HOME), `packages.py`

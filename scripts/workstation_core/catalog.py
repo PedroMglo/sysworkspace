@@ -1,0 +1,221 @@
+"""Offline resource view derived from authoritative manifests; never queries the host."""
+import json
+from pathlib import Path
+
+from .sources import system_source
+
+ROOT = Path(__file__).resolve().parents[2]
+CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
+DOMAINS = ('packages', 'networking', 'security', 'services', 'containers', 'hardware', 'desktop')
+GUIDES = {'manage': 'docs/WORKSTATION.md', 'system': 'docs/SYSTEM.md',
+          'packages': 'docs/RESTORE.md', 'tooling': 'docs/WORKSTATION.md',
+          'external': 'docs/OPERATIONS.md', 'none': 'docs/OPERATIONS.md'}
+
+
+def read(root, name):
+    return json.loads((root / 'manifests' / (name + '.json')).read_text())
+
+
+def evidence(root, item):
+    """Evidence is repository text, not an executable or a path on the live host."""
+    path = Path(item['path'])
+    if path.is_absolute() or '..' in path.parts or not item['text']:
+        raise ValueError('Invalid evidence path/text')
+    source = root / path
+    if not source.resolve().is_relative_to(root.resolve()) or not source.is_file():
+        raise ValueError('Evidence outside repository or missing: ' + str(path))
+    if item['text'] not in source.read_text():
+        raise ValueError('Stale evidence: ' + str(path))
+
+
+def build(root=ROOT):
+    resources, relations = {}, []
+
+    def add(identifier, kind, name, domain, manager, classification='MANAGED', **fields):
+        if identifier in resources:
+            raise ValueError('Duplicate resource: ' + identifier)
+        resources[identifier] = dict(id=identifier, kind=kind, name=name, domain=domain,
+            manager=manager, classification=classification, observed='unknown',
+            documentation=GUIDES[manager], purpose='Unknown; see documented component relationships',
+            declarative=classification == 'MANAGED' and manager not in ('none', 'external'))
+        resources[identifier].update(fields)
+
+    def relate(source, target, relation, origin):
+        relations.append(dict(source=source, target=target, relation=relation,
+                              confidence='confirmed', evidence=origin))
+
+    pk = read(root, 'packages')
+    metadata = read(root, 'catalog')
+    if metadata['schema'] != 1:
+        raise ValueError('Unknown catalog schema')
+    for group, spec in pk['grupos'].items():
+        domain = metadata['package_domains'].get(group, 'packages')
+        for name in spec['pacotes']:
+            add('package:' + name, 'package', name, domain, 'packages',
+                origin='manifests/packages.json', group=group,
+                purpose=spec['descricao'], desired='installed when group selected',
+                repositories=spec.get('repos', []))
+    for name in pk['sistema']:
+        if 'package:' + name not in resources:
+            add('package:' + name, 'package', name, 'packages', 'packages',
+                origin='manifests/packages.json', purpose='Fedora base prerequisite',
+                desired='base prerequisite; no automatic reinstall')
+    for name, package in pk['comandos'].items():
+        if 'package:' + package not in resources:
+            add('package:' + package, 'package', package, 'packages', 'none', 'OBSERVED',
+                origin='manifests/packages.json', purpose='Command provider; not an installation declaration')
+        add('command:' + name, 'command', name, resources['package:' + package]['domain'], 'packages',
+            'OBSERVED', origin='manifests/packages.json', purpose='Declared RPM command provider; live owner unverified')
+        relate('command:' + name, 'package:' + package, 'provided-by', 'manifests/packages.json')
+    for entry in read(root, 'flatpak').get('apps', []):
+        identifier = 'flatpak:' + ':'.join(entry[k] for k in ('instalacao', 'id', 'branch'))
+        add(identifier, 'flatpak', entry['id'], 'packages', 'packages',
+            origin='manifests/flatpak.json', desired=entry)
+    files = read(root, 'files')
+    for entry in files['files'] + files['symlinks']:
+        target = entry['target']
+        add('home:' + target, 'home', target, 'desktop', 'manage',
+            origin='manifests/files.json', source=entry.get('source'), target=target,
+            desired=entry, overrides=[str(p.relative_to(root)) for p in
+                sorted((root / 'profiles').glob('*/home/' + target)) if p.is_file()])
+    system = read(root, 'system')
+    for name, spec in system['groups'].items():
+        add('system-group:' + name, 'system-group', name,
+            metadata['system_domains'].get(name, 'services'), 'system',
+            purpose=spec['description'], origin='manifests/system.json',
+            desired=spec, selection='default' if spec.get('default') else 'explicit')
+    for entry in system['files']:
+        identifier = 'system:' + entry['path']
+        system_source(root, entry)
+        add(identifier, 'system', entry['path'], resources['system-group:' + entry['group']]['domain'],
+            'system', origin='manifests/system.json', source=entry.get('source', 'system/root' + entry['path']),
+            target=entry['path'], desired=entry)
+        relate('system-group:' + entry['group'], identifier, 'contains', 'manifests/system.json')
+    for group, spec in system['groups'].items():
+        for action in ('enable', 'disable'):
+            for unit in spec.get(action, []):
+                identifier = 'service:system:' + unit
+                if identifier not in resources:
+                    add(identifier, 'service', unit, 'services', 'system',
+                        origin='manifests/system.json', desired=action, group=group, scope='system')
+                elif resources[identifier]['desired'] != action:
+                    raise ValueError('Conflicting service ownership: ' + unit)
+                relate('system-group:' + group, identifier, action, 'manifests/system.json')
+    for app in read(root, 'applications')['applications']:
+        add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
+            'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
+        for name in app['packages']:
+            relate('app:' + app['id'], 'package:' + name, 'uses-package', 'manifests/applications.json')
+        for target in app['targets']:
+            relate('app:' + app['id'], 'home:' + target, 'configures', 'manifests/applications.json')
+    tooling = read(root, 'tooling')
+    for kind, key in [('vscode', 'vscode_extensions'), ('uv', 'uv_tools'), ('npm', 'npm_packages')]:
+        for item in tooling[key]:
+            name = item.get('id', item.get('name'))
+            manual = kind == 'uv' and item.get('registry') != 'pypi'
+            add('tool:' + kind + ':' + name, 'tool', name, 'packages', 'tooling',
+                'MANUAL' if manual else 'MANAGED', origin='manifests/tooling.json',
+                desired=item, tool_kind=kind)
+    # Published observations are dated evidence, never desired enable/install state.
+    observed = root / 'manifests/observed/coverage.json'
+    if observed.exists():
+        coverage = read(root, 'observed/coverage')
+        for item in coverage['requested_packages']:
+            if 'package:' + item['name'] not in resources:
+                add('observed-package:' + item['name'], 'package', item['name'], 'packages', 'none',
+                    'MANUAL' if item['kind'] in ('manual-source', 'hardware-manual') else 'OBSERVED',
+                    origin='manifests/observed/coverage.json',
+                    observation=item, captured=coverage['captured'])
+        for item in coverage['configurations']:
+            add('observed-config:' + item['name'], 'configuration', item['name'], 'desktop', 'none',
+                {'private-state': 'SENSITIVE', 'generated-state': 'DYNAMIC', 'workloads': 'EXTERNAL'}.get(item['kind'], 'OBSERVED'),
+                origin='manifests/observed/coverage.json',
+                observation=item, captured=coverage['captured'])
+    for component in metadata['components']:
+        identifier = 'component:' + component['id']
+        add(identifier, 'component', component['name'], component['domain'], component['manager'],
+            component['classification'], purpose=component['purpose'],
+            origin='manifests/catalog.json', notes=component.get('notes', []))
+        resources[identifier]['documentation'] = 'docs/domains/' + component['domain'] + '.md'
+        for member in component['resources']:
+            relate(identifier, member, 'includes', 'manifests/catalog.json')
+    for relation in metadata['relations']:
+        if relation['confidence'] not in ('confirmed', 'inferred', 'unknown'):
+            raise ValueError('Invalid confidence')
+        evidence(root, relation['evidence'])
+        relations.append(relation)
+    for relation in relations:
+        for endpoint in ('source', 'target'):
+            if relation[endpoint] not in resources:
+                raise ValueError('Unknown relation endpoint: ' + relation[endpoint])
+    for item in resources.values():
+        if item['domain'] not in DOMAINS or item['classification'] not in CLASSES:
+            raise ValueError('Invalid domain/classification: ' + item['id'])
+        if not (root / item['documentation']).is_file():
+            raise ValueError('Missing documentation: ' + item['documentation'])
+    for field, groups in [('package_domains', pk['grupos']), ('system_domains', system['groups'])]:
+        if not set(metadata[field]) <= set(groups):
+            raise ValueError('Unknown group in ' + field)
+    return dict(schema=1, resources=sorted(resources.values(), key=lambda r: r['id']),
+                relations=relations)
+
+
+def resolve(data, query):
+    resources = data['resources']
+    for identifier in (query, 'component:' + query, 'app:' + query, 'package:' + query):
+        found = next((r for r in resources if r['id'] == identifier), None)
+        if found:
+            return found
+    raise ValueError('Unknown resource: ' + query)
+
+
+def members(data, identifier):
+    """Expand membership only; a dependency does not transfer ownership or scope."""
+    result, pending = set(), [identifier]
+    while pending:
+        current = pending.pop()
+        if current in result:
+            continue
+        result.add(current)
+        pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
+                       r['relation'] in ('includes', 'contains', 'uses-package', 'configures', 'enable', 'disable'))
+    return result
+
+
+def inspect(data, query):
+    resource = resolve(data, query)
+    identifiers = members(data, resource['id'])
+    return dict(resource=resource, resources=[r for r in data['resources'] if r['id'] in identifiers],
+                relations=[r for r in data['relations'] if r['source'] in identifiers or r['target'] in identifiers],
+                procedures={'change': GUIDES[resource['manager']], 'validate': 'docs/OPERATIONS.md',
+                            'recover': 'docs/RECOVERY.md'})
+
+
+def dependencies(data, query, reverse=False):
+    identifier = resolve(data, query)['id']
+    # Transitive reachability; cycles terminate and relation types remain explicit.
+    seen, pending, edges = set(), [identifier], []
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        for relation in data['relations']:
+            if relation['target' if reverse else 'source'] == current:
+                edges.append(relation)
+                pending.append(relation['source' if reverse else 'target'])
+    return dict(resource=identifier, reverse=reverse,
+                resources=[r for r in data['resources'] if r['id'] in seen], relations=edges)
+
+
+def mermaid(data):
+    identifiers = {r['id']: 'n' + str(i) for i, r in enumerate(data['resources'])}
+    lines = ['flowchart LR']
+    for resource in data['resources']:
+        # JSON-quoted labels and escaped HTML prevent labels becoming graph syntax.
+        label = resource['id'].replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
+        lines.append(f'  {identifiers[resource["id"]]}["{label}"]')
+    for edge in data['relations']:
+        label = edge['relation'] + ' (' + edge['confidence'] + ')'
+        lines.append(f'  {identifiers[edge["source"]]} -->|{json.dumps(label)}| {identifiers[edge["target"]]}')
+    return '\n'.join(lines)

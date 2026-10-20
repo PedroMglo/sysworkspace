@@ -13,6 +13,7 @@ import sys
 
 import manage
 import packages
+from workstation_core import queries
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -305,6 +306,7 @@ def track_package(name, group, description, write):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
+    queries.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
         p.add_argument('--profile', choices=('original', 'portable'), default='original')
@@ -331,6 +333,8 @@ def main(argv=None):
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.command in queries.COMMANDS:
+        return queries.handle(args, sys.modules[__name__])
     if args.command == 'track-package':
         track_package(args.name, args.group, args.description, args.write)
     elif args.command == 'apps':

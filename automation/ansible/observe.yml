@@ -1,0 +1,29 @@
+---
+- name: Validate sysworkspace through its read-only interface
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Read the validated catalog and transaction summary
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ playbook_dir }}/../../scripts/workstation.py"
+          - doctor
+          - --json
+        expand_argument_vars: false
+      # This exact command only reads. Execute it in --check as well.
+      check_mode: false
+      changed_when: false
+      no_log: true
+      register: sysworkspace_observation
+
+    - name: Validate the management contract
+      ansible.builtin.assert:
+        that:
+          - (sysworkspace_observation.stdout | from_json).catalog == 'valid'
+          - not (sysworkspace_observation.stdout | from_json).recovery_required
+        quiet: true

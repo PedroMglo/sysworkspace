@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "package_domains": {
+    "rede": "networking",
+    "rede-extra": "networking",
+    "seguranca": "security",
+    "virtualizacao": "containers",
+    "docker": "containers",
+    "hardware-asus": "hardware",
+    "hardware-nvidia": "hardware"
+  },
+  "system_domains": {
+    "network": "networking",
+    "session": "desktop",
+    "power": "hardware",
+    "yubikey": "security",
+    "performance": "hardware",
+    "peripheral-rules": "hardware",
+    "journald": "services"
+  },
+  "components": [
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "domain": "networking",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Acesso à tailnet; integração de routing separada do estado autenticado.",
+      "resources": [
+        "package:tailscale",
+        "component:routing"
+      ],
+      "notes": [
+        "Login, identidade e política da tailnet são SENSITIVE/EXTERNAL; ativação de tailscaled não está declarada."
+      ]
+    },
+    {
+      "id": "protonvpn",
+      "name": "Proton VPN",
+      "domain": "networking",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "VPN e kill switch; preferências revistas e wrapper da sessão.",
+      "resources": [
+        "package:proton-vpn-gtk-app",
+        "home:.config/Proton/VPN/settings.json",
+        "home:.config/Proton/VPN/app-config.json",
+        "home:.local/bin/protonvpn-app-session"
+      ],
+      "notes": [
+        "Autenticação e perfis NetworkManager ficam locais. O estado do kill switch é dinâmico."
+      ]
+    },
+    {
+      "id": "routing",
+      "name": "Integração Proton + Tailscale",
+      "domain": "networking",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Encaminhar sockets marcados pelo Tailscale através das regras próprias e da tabela Proton.",
+      "resources": [
+        "system:/usr/local/sbin/proton-tailscale-routing",
+        "system:/etc/systemd/system/proton-tailscale-routing.service",
+        "system:/etc/NetworkManager/dispatcher.d/90-proton-tailscale-routing",
+        "service:system:proton-tailscale-routing.service"
+      ],
+      "notes": []
+    },
+    {
+      "id": "networkmanager",
+      "name": "NetworkManager",
+      "domain": "networking",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Gere interfaces e perfis de ligação; não capturar perfis autenticados.",
+      "resources": [],
+      "notes": [
+        "O catálogo não declara a configuração completa de NetworkManager."
+      ]
+    },
+    {
+      "id": "firewall",
+      "name": "Firewalld e nftables",
+      "domain": "networking",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Zonas persistentes revistas; regras dinâmicas da VPN/runtime pertencem aos respetivos serviços.",
+      "resources": [
+        "system:/etc/firewalld/zones/FedoraWorkstation.xml",
+        "system:/etc/firewalld/zones/tailscale.xml"
+      ],
+      "notes": [
+        "A leitura sem privilégios pode ser indisponível; não inferir firewall desativada."
+      ]
+    },
+    {
+      "id": "dns",
+      "name": "DNS / systemd-resolved",
+      "domain": "networking",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Preferência LLMNR; DNS efetivo pertence a resolved, NetworkManager e VPN.",
+      "resources": [
+        "system:/etc/systemd/resolved.conf.d/10-no-llmnr.conf"
+      ],
+      "notes": [
+        "Servidores e domínios DNS não são capturados. O alvo de resolv.conf é observado."
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit local",
+      "domain": "services",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Administração interativa com socket limitado ao localhost.",
+      "resources": [
+        "package:cockpit",
+        "service:system:cockpit.socket",
+        "system:/etc/systemd/system/cockpit.socket.d/10-localhost.conf"
+      ],
+      "notes": []
+    },
+    {
+      "id": "containers",
+      "name": "Containers e virtualização",
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Runtime global e fronteira com workloads dos projetos.",
+      "resources": [
+        "app:virtualizacao",
+        "app:docker"
+      ],
+      "notes": [
+        "Compose, volumes, redes e dados internos são responsabilidade dos projetos."
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware e energia",
+      "domain": "hardware",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Overrides revistos para energia, drivers e periféricos.",
+      "resources": [
+        "system-group:power",
+        "app:hardware-asus",
+        "app:hardware-nvidia"
+      ],
+      "notes": [
+        "Grupos de hardware exigem seleção explícita; a presença da GPU não implica ativar/sondar o driver."
+      ]
+    },
+    {
+      "id": "authentication",
+      "name": "PAM, sudo e YubiKey",
+      "domain": "security",
+      "manager": "system",
+      "classification": "SENSITIVE",
+      "purpose": "Preferências declaradas opcionais, inscrições e segredos exclusivamente locais.",
+      "resources": [
+        "system-group:yubikey",
+        "app:keepassxc"
+      ],
+      "notes": [
+        "Não altera fatores de autenticação. Rever procedimento manual antes de selecionar o grupo."
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop e shell",
+      "domain": "desktop",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Sessão gráfica e preferências revistas; estado gerado continua a pertencer às aplicações.",
+      "resources": [
+        "system-group:session",
+        "app:terminais",
+        "app:ficheiros"
+      ],
+      "notes": []
+    }
+  ],
+  "relations": [
+    {
+      "source": "component:routing",
+      "target": "component:networkmanager",
+      "relation": "wants",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/networking/files/etc/systemd/system/proton-tailscale-routing.service",
+        "text": "Wants=NetworkManager.service"
+      }
+    },
+    {
+      "source": "component:routing",
+      "target": "component:tailscale",
+      "relation": "before",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/networking/files/etc/systemd/system/proton-tailscale-routing.service",
+        "text": "Before=tailscaled.service"
+      }
+    },
+    {
+      "source": "component:routing",
+      "target": "component:protonvpn",
+      "relation": "uses-routing-table",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/networking/files/usr/local/sbin/proton-tailscale-routing",
+        "text": "PROTON_TABLE=245447468"
+      }
+    },
+    {
+      "source": "component:firewall",
+      "target": "component:tailscale",
+      "relation": "zone-for",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/networking/files/etc/firewalld/zones/tailscale.xml",
+        "text": "tailscale0"
+      }
+    }
+  ]
+}

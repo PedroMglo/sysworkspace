@@ -11,6 +11,7 @@ import tomllib
 import manage
 import packages
 from workstation_core.sources import system_source
+from workstation_core import catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,6 +60,7 @@ def main():
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)
             assert paths and all('@HOME@' not in str(item[4]) for item in paths)
+    catalog.build(ROOT)
     print(f'OK: {count} text files; JSON/TOML/Python, home templates, system manifest, manifests and asset hashes')
 
 
