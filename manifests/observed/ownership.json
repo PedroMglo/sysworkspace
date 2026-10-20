@@ -1,0 +1,5071 @@
+{
+  "schema": 1,
+  "captured_at": "2026-10-20T16:03:51.598701+00:00",
+  "note": "RPM provider/summary are origin evidence, not desired enablement or complete ownership of overrides.",
+  "scopes": {
+    "system": {
+      "units_available": true,
+      "metadata_observed": 681,
+      "listed": 749
+    },
+    "user": {
+      "units_available": true,
+      "metadata_observed": 214,
+      "listed": 231
+    }
+  },
+  "units": [
+    {
+      "unit": "ModemManager.service",
+      "scope": "system",
+      "package": "ModemManager",
+      "summary": "Mobile broadband modem management service"
+    },
+    {
+      "unit": "NetworkManager-dispatcher.service",
+      "scope": "system",
+      "package": "NetworkManager",
+      "summary": "Network connection manager and user applications"
+    },
+    {
+      "unit": "NetworkManager-wait-online.service",
+      "scope": "system",
+      "package": "NetworkManager",
+      "summary": "Network connection manager and user applications"
+    },
+    {
+      "unit": "NetworkManager.service",
+      "scope": "system",
+      "package": "NetworkManager",
+      "summary": "Network connection manager and user applications"
+    },
+    {
+      "unit": "abrt-journal-core.service",
+      "scope": "system",
+      "package": "abrt-addon-ccpp",
+      "summary": "abrt's C/C++ addon"
+    },
+    {
+      "unit": "abrt-oops.service",
+      "scope": "system",
+      "package": "abrt-addon-kerneloops",
+      "summary": "abrt's kerneloops addon"
+    },
+    {
+      "unit": "abrt-pstoreoops.service",
+      "scope": "system",
+      "package": "abrt-addon-pstoreoops",
+      "summary": "abrt's pstore oops addon"
+    },
+    {
+      "unit": "abrt-vmcore.service",
+      "scope": "system",
+      "package": "abrt-addon-vmcore",
+      "summary": "abrt's vmcore addon"
+    },
+    {
+      "unit": "abrt-xorg.service",
+      "scope": "system",
+      "package": "abrt-addon-xorg",
+      "summary": "abrt's Xorg addon"
+    },
+    {
+      "unit": "abrtd.service",
+      "scope": "system",
+      "package": "abrt",
+      "summary": "Automatic bug detection and reporting tool"
+    },
+    {
+      "unit": "accounts-daemon.service",
+      "scope": "system",
+      "package": "accountsservice",
+      "summary": "D-Bus interfaces for querying and manipulating user account information"
+    },
+    {
+      "unit": "akmods-keygen.target",
+      "scope": "system",
+      "package": "akmods",
+      "summary": "Automatic kmods build and install tool"
+    },
+    {
+      "unit": "akmods-shutdown.service",
+      "scope": "system",
+      "package": "akmods",
+      "summary": "Automatic kmods build and install tool"
+    },
+    {
+      "unit": "akmods.service",
+      "scope": "system",
+      "package": "akmods",
+      "summary": "Automatic kmods build and install tool"
+    },
+    {
+      "unit": "alsa-restore.service",
+      "scope": "system",
+      "package": "alsa-utils",
+      "summary": "Advanced Linux Sound Architecture (ALSA) utilities"
+    },
+    {
+      "unit": "alsa-state.service",
+      "scope": "system",
+      "package": "alsa-utils",
+      "summary": "Advanced Linux Sound Architecture (ALSA) utilities"
+    },
+    {
+      "unit": "anaconda-direct.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-fips.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-import-initramfs-certs.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-nm-config.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-nm-disable-autocons-rhel.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-nm-disable-autocons.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-noshell.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-pre.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-s390-device-config-import.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda-sshd.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "anaconda.target",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "arp-ethers.service",
+      "scope": "system",
+      "package": "net-tools",
+      "summary": "Basic networking tools"
+    },
+    {
+      "unit": "asus-shutdown.service",
+      "scope": "system",
+      "package": "asusctl",
+      "summary": "A control daemon, CLI tools, and a collection of crates for interacting with ASUS ROG laptops"
+    },
+    {
+      "unit": "asusd.service",
+      "scope": "system",
+      "package": "asusctl",
+      "summary": "A control daemon, CLI tools, and a collection of crates for interacting with ASUS ROG laptops"
+    },
+    {
+      "unit": "atd.service",
+      "scope": "system",
+      "package": "at",
+      "summary": "Job spooling tools"
+    },
+    {
+      "unit": "audit-rules.service",
+      "scope": "system",
+      "package": "audit-rules",
+      "summary": "audit rules and utilities"
+    },
+    {
+      "unit": "auditd.service",
+      "scope": "system",
+      "package": "audit",
+      "summary": "User space tools for kernel auditing"
+    },
+    {
+      "unit": "auth-rpcgss-module.service",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "authselect-apply-changes.service",
+      "scope": "system",
+      "package": "authselect-libs",
+      "summary": "Utility library used by the authselect tool"
+    },
+    {
+      "unit": "avahi-daemon.service",
+      "scope": "system",
+      "package": "avahi",
+      "summary": "Local network service discovery"
+    },
+    {
+      "unit": "avahi-daemon.socket",
+      "scope": "system",
+      "package": "avahi",
+      "summary": "Local network service discovery"
+    },
+    {
+      "unit": "basic.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "blivet.service",
+      "scope": "system",
+      "package": "blivet-data",
+      "summary": "Data for the blivet python module."
+    },
+    {
+      "unit": "blk-availability.service",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "bluetooth.service",
+      "scope": "system",
+      "package": "bluez",
+      "summary": "Bluetooth utilities"
+    },
+    {
+      "unit": "bluetooth.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "bolt.service",
+      "scope": "system",
+      "package": "bolt",
+      "summary": "Thunderbolt device manager"
+    },
+    {
+      "unit": "boot-complete.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "bootc-destructive-cleanup.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-fetch-apply-updates.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-fetch-apply-updates.timer",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-finalize-staged-hold.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-finalize-staged.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-publish-rhsm-facts.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-root-setup.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-status-updated-onboot.target",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-status-updated.path",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-status-updated.target",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootc-sysusers-shadow-sync.service",
+      "scope": "system",
+      "package": "bootc",
+      "summary": "Bootable container system"
+    },
+    {
+      "unit": "bootloader-update.service",
+      "scope": "system",
+      "package": "bootupd",
+      "summary": "Bootloader updater"
+    },
+    {
+      "unit": "breakpoint-pre-basic.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "breakpoint-pre-mount.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "breakpoint-pre-switch-root.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "breakpoint-pre-udev.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "brltty.service",
+      "scope": "system",
+      "package": "brltty",
+      "summary": "Braille display driver for Linux/Unix"
+    },
+    {
+      "unit": "capsule.slice",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "chrony-wait.service",
+      "scope": "system",
+      "package": "chrony",
+      "summary": "An NTP client/server"
+    },
+    {
+      "unit": "chronyd-restricted.service",
+      "scope": "system",
+      "package": "chrony",
+      "summary": "An NTP client/server"
+    },
+    {
+      "unit": "chronyd.service",
+      "scope": "system",
+      "package": "chrony",
+      "summary": "An NTP client/server"
+    },
+    {
+      "unit": "cockpit-issue.service",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-session-socket-user.service",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-session.socket",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-wsinstance-http.service",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-wsinstance-http.socket",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-wsinstance-https-factory.socket",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit-wsinstance-socket-user.service",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit.service",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "cockpit.socket",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "colord.service",
+      "scope": "system",
+      "package": "colord",
+      "summary": "Color daemon"
+    },
+    {
+      "unit": "console-getty.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "containerd.service",
+      "scope": "system",
+      "package": "containerd.io",
+      "summary": "An industry-standard container runtime"
+    },
+    {
+      "unit": "cpupower.service",
+      "scope": "system",
+      "package": "kernel-tools",
+      "summary": "Assortment of tools for the Linux kernel"
+    },
+    {
+      "unit": "crond.service",
+      "scope": "system",
+      "package": "cronie",
+      "summary": "Cron daemon for executing programs at set times"
+    },
+    {
+      "unit": "cryptsetup-pre.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "cryptsetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "ctrl-alt-del.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "cups-browsed.service",
+      "scope": "system",
+      "package": "cups-browsed",
+      "summary": "Daemon for local auto-installation of remote printers"
+    },
+    {
+      "unit": "cups.path",
+      "scope": "system",
+      "package": "cups",
+      "summary": "CUPS printing system"
+    },
+    {
+      "unit": "cups.service",
+      "scope": "system",
+      "package": "cups",
+      "summary": "CUPS printing system"
+    },
+    {
+      "unit": "cups.socket",
+      "scope": "system",
+      "package": "cups",
+      "summary": "CUPS printing system"
+    },
+    {
+      "unit": "dbus-broker.service",
+      "scope": "system",
+      "package": "dbus-broker",
+      "summary": "Linux D-Bus Message Broker"
+    },
+    {
+      "unit": "dbus-daemon.service",
+      "scope": "system",
+      "package": "dbus-daemon",
+      "summary": "D-BUS message bus"
+    },
+    {
+      "unit": "dbus-org.bluez.service",
+      "scope": "system",
+      "package": "bluez",
+      "summary": "Bluetooth utilities"
+    },
+    {
+      "unit": "dbus-org.fedoraproject.FirewallD1.service",
+      "scope": "system",
+      "package": "firewalld",
+      "summary": "A firewall daemon with D-Bus interface providing a dynamic firewall"
+    },
+    {
+      "unit": "dbus-org.freedesktop.Avahi.service",
+      "scope": "system",
+      "package": "avahi",
+      "summary": "Local network service discovery"
+    },
+    {
+      "unit": "dbus-org.freedesktop.ModemManager1.service",
+      "scope": "system",
+      "package": "ModemManager",
+      "summary": "Mobile broadband modem management service"
+    },
+    {
+      "unit": "dbus-org.freedesktop.home1.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.hostname1.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.import1.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "dbus-org.freedesktop.locale1.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.login1.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.machine1.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "dbus-org.freedesktop.nm-dispatcher.service",
+      "scope": "system",
+      "package": "NetworkManager",
+      "summary": "Network connection manager and user applications"
+    },
+    {
+      "unit": "dbus-org.freedesktop.oom1.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.portable1.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.resolve1.service",
+      "scope": "system",
+      "package": "systemd-resolved",
+      "summary": "Network Name Resolution manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.sysupdate1.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "dbus-org.freedesktop.thermald.service",
+      "scope": "system",
+      "package": "thermald",
+      "summary": "Thermal Management daemon"
+    },
+    {
+      "unit": "dbus-org.freedesktop.timedate1.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dbus.service",
+      "scope": "system",
+      "package": "dbus-broker",
+      "summary": "Linux D-Bus Message Broker"
+    },
+    {
+      "unit": "dbus.socket",
+      "scope": "system",
+      "package": "dbus-common",
+      "summary": "D-BUS message bus configuration"
+    },
+    {
+      "unit": "debug-shell.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "default.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dev-hugepages.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dev-mqueue.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "display-manager.service",
+      "scope": "system",
+      "package": "greetd",
+      "summary": "A generic greeter daemon"
+    },
+    {
+      "unit": "dm-event.service",
+      "scope": "system",
+      "package": "device-mapper-event",
+      "summary": "Device-mapper event daemon"
+    },
+    {
+      "unit": "dm-event.socket",
+      "scope": "system",
+      "package": "device-mapper-event",
+      "summary": "Device-mapper event daemon"
+    },
+    {
+      "unit": "dnf-automatic.service",
+      "scope": "system",
+      "package": "dnf5-plugin-automatic",
+      "summary": "Package manager - automated upgrades"
+    },
+    {
+      "unit": "dnf-automatic.timer",
+      "scope": "system",
+      "package": "dnf5-plugin-automatic",
+      "summary": "Package manager - automated upgrades"
+    },
+    {
+      "unit": "dnf-makecache.service",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf-makecache.timer",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf-system-upgrade-cleanup.service",
+      "scope": "system",
+      "package": "python3-dnf-plugins-core",
+      "summary": "Core Plugins for DNF"
+    },
+    {
+      "unit": "dnf-system-upgrade.service",
+      "scope": "system",
+      "package": "python3-dnf-plugins-core",
+      "summary": "Core Plugins for DNF"
+    },
+    {
+      "unit": "dnf5-automatic.service",
+      "scope": "system",
+      "package": "dnf5-plugin-automatic",
+      "summary": "Package manager - automated upgrades"
+    },
+    {
+      "unit": "dnf5-automatic.timer",
+      "scope": "system",
+      "package": "dnf5-plugin-automatic",
+      "summary": "Package manager - automated upgrades"
+    },
+    {
+      "unit": "dnf5-makecache.service",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf5-makecache.timer",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf5-offline-transaction-cleanup.service",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf5-offline-transaction.service",
+      "scope": "system",
+      "package": "dnf5",
+      "summary": "Command-line package manager"
+    },
+    {
+      "unit": "dnf5daemon-server.service",
+      "scope": "system",
+      "package": "dnf5daemon-server",
+      "summary": "Package management service with a DBus interface"
+    },
+    {
+      "unit": "dnsmasq.service",
+      "scope": "system",
+      "package": "dnsmasq",
+      "summary": "A lightweight DHCP/caching DNS server"
+    },
+    {
+      "unit": "docker.service",
+      "scope": "system",
+      "package": "docker-ce",
+      "summary": "The open-source application container engine"
+    },
+    {
+      "unit": "docker.socket",
+      "scope": "system",
+      "package": "docker-ce",
+      "summary": "The open-source application container engine"
+    },
+    {
+      "unit": "dracut-cmdline.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-initqueue.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-mount.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-pre-mount.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-pre-pivot.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-pre-trigger.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-pre-udev.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-shutdown-onfailure.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "dracut-shutdown.service",
+      "scope": "system",
+      "package": "dracut",
+      "summary": "Initramfs generator using udev"
+    },
+    {
+      "unit": "ead.service",
+      "scope": "system",
+      "package": "iwd",
+      "summary": "Wireless daemon for Linux"
+    },
+    {
+      "unit": "emergency.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "emergency.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "exit.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "factory-reset-now.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "factory-reset.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "fancontrol.service",
+      "scope": "system",
+      "package": "lm_sensors",
+      "summary": "Hardware monitoring tools"
+    },
+    {
+      "unit": "fedora-third-party-refresh.service",
+      "scope": "system",
+      "package": "fedora-third-party",
+      "summary": "Tool for handling third-party RPM and Flatpak repositories in Fedora"
+    },
+    {
+      "unit": "final.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "fips-crypto-policy-overlay.service",
+      "scope": "system",
+      "package": "crypto-policies",
+      "summary": "System-wide crypto policies"
+    },
+    {
+      "unit": "firewalld.service",
+      "scope": "system",
+      "package": "firewalld",
+      "summary": "A firewall daemon with D-Bus interface providing a dynamic firewall"
+    },
+    {
+      "unit": "first-boot-complete.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "flatpak-add-fedora-repos.service",
+      "scope": "system",
+      "package": "flatpak",
+      "summary": "Application deployment framework for desktop apps"
+    },
+    {
+      "unit": "flatpak-system-helper.service",
+      "scope": "system",
+      "package": "flatpak",
+      "summary": "Application deployment framework for desktop apps"
+    },
+    {
+      "unit": "foomaticrip-upgrade.service",
+      "scope": "system",
+      "package": "cups-filters",
+      "summary": "OpenPrinting CUPS filters for CUPS 2.X"
+    },
+    {
+      "unit": "fprintd.service",
+      "scope": "system",
+      "package": "fprintd",
+      "summary": "D-Bus service for Fingerprint reader access"
+    },
+    {
+      "unit": "fsidd.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "fstrim.service",
+      "scope": "system",
+      "package": "util-linux",
+      "summary": "Collection of basic system utilities"
+    },
+    {
+      "unit": "fstrim.timer",
+      "scope": "system",
+      "package": "util-linux",
+      "summary": "Collection of basic system utilities"
+    },
+    {
+      "unit": "fwupd-refresh.service",
+      "scope": "system",
+      "package": "fwupd",
+      "summary": "Firmware update daemon"
+    },
+    {
+      "unit": "fwupd-refresh.timer",
+      "scope": "system",
+      "package": "fwupd",
+      "summary": "Firmware update daemon"
+    },
+    {
+      "unit": "fwupd.service",
+      "scope": "system",
+      "package": "fwupd",
+      "summary": "Firmware update daemon"
+    },
+    {
+      "unit": "gdm.service",
+      "scope": "system",
+      "package": "gdm",
+      "summary": "The GNOME Display Manager"
+    },
+    {
+      "unit": "geoclue.service",
+      "scope": "system",
+      "package": "geoclue2",
+      "summary": "Geolocation service"
+    },
+    {
+      "unit": "getty-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "getty.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "gnome-remote-desktop-configuration.service",
+      "scope": "system",
+      "package": "gnome-remote-desktop",
+      "summary": "GNOME Remote Desktop screen share service"
+    },
+    {
+      "unit": "gnome-remote-desktop.service",
+      "scope": "system",
+      "package": "gnome-remote-desktop",
+      "summary": "GNOME Remote Desktop screen share service"
+    },
+    {
+      "unit": "graphical.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "greetd.service",
+      "scope": "system",
+      "package": "greetd",
+      "summary": "A generic greeter daemon"
+    },
+    {
+      "unit": "grub-boot-indeterminate.service",
+      "scope": "system",
+      "package": "grub2-tools",
+      "summary": "Support tools for GRUB."
+    },
+    {
+      "unit": "grub2-systemd-integration.service",
+      "scope": "system",
+      "package": "grub2-tools",
+      "summary": "Support tools for GRUB."
+    },
+    {
+      "unit": "gssproxy.service",
+      "scope": "system",
+      "package": "gssproxy",
+      "summary": "GSSAPI Proxy"
+    },
+    {
+      "unit": "halt.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "hddtemp.service",
+      "scope": "system",
+      "package": "hddtemp",
+      "summary": "Hard disk temperature tool"
+    },
+    {
+      "unit": "hibernate.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "hostapd.service",
+      "scope": "system",
+      "package": "hostapd",
+      "summary": "IEEE 802.11 AP, IEEE 802.1X/WPA/WPA2/EAP/RADIUS Authenticator"
+    },
+    {
+      "unit": "htcacheclean.service",
+      "scope": "system",
+      "package": "httpd",
+      "summary": "Apache HTTP Server"
+    },
+    {
+      "unit": "httpd.service",
+      "scope": "system",
+      "package": "httpd",
+      "summary": "Apache HTTP Server"
+    },
+    {
+      "unit": "httpd.socket",
+      "scope": "system",
+      "package": "httpd",
+      "summary": "Apache HTTP Server"
+    },
+    {
+      "unit": "hwloc-dump-hwdata.service",
+      "scope": "system",
+      "package": "hwloc",
+      "summary": "Portable Hardware Locality - portable abstraction of hierarchical architectures"
+    },
+    {
+      "unit": "hybrid-sleep.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "hypervfcopyd.service",
+      "scope": "system",
+      "package": "hypervfcopyd",
+      "summary": "Hyper-V FCOPY daemon"
+    },
+    {
+      "unit": "hypervkvpd.service",
+      "scope": "system",
+      "package": "hypervkvpd",
+      "summary": "Hyper-V key value pair (KVP) daemon"
+    },
+    {
+      "unit": "hypervvssd.service",
+      "scope": "system",
+      "package": "hypervvssd",
+      "summary": "Hyper-V VSS daemon"
+    },
+    {
+      "unit": "iio-sensor-proxy.service",
+      "scope": "system",
+      "package": "iio-sensor-proxy",
+      "summary": "IIO accelerometer sensor to input device proxy"
+    },
+    {
+      "unit": "imports-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "imports.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "initrd-cleanup.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-fs.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-parse-etc.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-root-device.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-root-fs.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-switch-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-switch-root.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-udevadm-cleanup-db.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd-usr-fs.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "initrd.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "instperf.service",
+      "scope": "system",
+      "package": "anaconda-core",
+      "summary": "Core of the Anaconda installer"
+    },
+    {
+      "unit": "integritysetup-pre.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "integritysetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "intel_lpmd.service",
+      "scope": "system",
+      "package": "intel-lpmd",
+      "summary": "Intel Low Power Mode Daemon"
+    },
+    {
+      "unit": "ipp-usb.service",
+      "scope": "system",
+      "package": "ipp-usb",
+      "summary": "HTTP reverse proxy, backed by IPP-over-USB connection to device"
+    },
+    {
+      "unit": "irqbalance.service",
+      "scope": "system",
+      "package": "irqbalance",
+      "summary": "IRQ balancing daemon"
+    },
+    {
+      "unit": "iscsi-init.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsi-onboot.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsi-shutdown.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsi-starter.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsi.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsid.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsid.socket",
+      "scope": "system",
+      "package": "iscsi-initiator-utils",
+      "summary": "iSCSI daemon and utility programs"
+    },
+    {
+      "unit": "iscsiuio.service",
+      "scope": "system",
+      "package": "iscsi-initiator-utils-iscsiuio",
+      "summary": "Userspace configuration daemon required for some iSCSI hardware"
+    },
+    {
+      "unit": "iscsiuio.socket",
+      "scope": "system",
+      "package": "iscsi-initiator-utils-iscsiuio",
+      "summary": "Userspace configuration daemon required for some iSCSI hardware"
+    },
+    {
+      "unit": "iwd.service",
+      "scope": "system",
+      "package": "iwd",
+      "summary": "Wireless daemon for Linux"
+    },
+    {
+      "unit": "kexec.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "kmod-static-nodes.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "kvm_stat.service",
+      "scope": "system",
+      "package": "kernel-tools",
+      "summary": "Assortment of tools for the Linux kernel"
+    },
+    {
+      "unit": "lastlog2-import.service",
+      "scope": "system",
+      "package": "liblastlog2",
+      "summary": "lastlog database library and PAM module"
+    },
+    {
+      "unit": "ldconfig.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "libvirt-dbus.service",
+      "scope": "system",
+      "package": "libvirt-dbus",
+      "summary": "libvirt D-Bus API binding"
+    },
+    {
+      "unit": "libvirt-guests.service",
+      "scope": "system",
+      "package": "libvirt-daemon-common",
+      "summary": "Files and utilities used by daemons"
+    },
+    {
+      "unit": "libvirtd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "libvirtd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "libvirtd-tcp.socket",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "libvirtd-tls.socket",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "libvirtd.service",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "libvirtd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon",
+      "summary": "Server side daemon and supporting files for libvirt library"
+    },
+    {
+      "unit": "livesys-late.service",
+      "scope": "system",
+      "package": "livesys-scripts",
+      "summary": "Scripts for auto-configuring live media during boot"
+    },
+    {
+      "unit": "livesys.service",
+      "scope": "system",
+      "package": "livesys-scripts",
+      "summary": "Scripts for auto-configuring live media during boot"
+    },
+    {
+      "unit": "lm_sensors.service",
+      "scope": "system",
+      "package": "lm_sensors",
+      "summary": "Hardware monitoring tools"
+    },
+    {
+      "unit": "local-fs-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "local-fs.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "logrotate.service",
+      "scope": "system",
+      "package": "logrotate",
+      "summary": "Rotates, compresses, removes and mails system log files"
+    },
+    {
+      "unit": "logrotate.timer",
+      "scope": "system",
+      "package": "logrotate",
+      "summary": "Rotates, compresses, removes and mails system log files"
+    },
+    {
+      "unit": "lvm-devices-import.path",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "lvm-devices-import.service",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "lvm2-lvmdbusd.service",
+      "scope": "system",
+      "package": "lvm2-dbusd",
+      "summary": "LVM2 D-Bus daemon"
+    },
+    {
+      "unit": "lvm2-lvmpolld.service",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "lvm2-lvmpolld.socket",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "lvm2-monitor.service",
+      "scope": "system",
+      "package": "lvm2",
+      "summary": "Userland logical volume management tools"
+    },
+    {
+      "unit": "machine.slice",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "machines.target",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "malcontent-timer-extension-agent.service",
+      "scope": "system",
+      "package": "malcontent",
+      "summary": "Parental controls implementation"
+    },
+    {
+      "unit": "malcontent-timerd.service",
+      "scope": "system",
+      "package": "malcontent",
+      "summary": "Parental controls implementation"
+    },
+    {
+      "unit": "malcontent-webd-update.service",
+      "scope": "system",
+      "package": "malcontent",
+      "summary": "Parental controls implementation"
+    },
+    {
+      "unit": "malcontent-webd-update.timer",
+      "scope": "system",
+      "package": "malcontent",
+      "summary": "Parental controls implementation"
+    },
+    {
+      "unit": "malcontent-webd.service",
+      "scope": "system",
+      "package": "malcontent",
+      "summary": "Parental controls implementation"
+    },
+    {
+      "unit": "man-db-cache-update.service",
+      "scope": "system",
+      "package": "man-db",
+      "summary": "Tools for searching and reading man pages"
+    },
+    {
+      "unit": "man-db-restart-cache-update.service",
+      "scope": "system",
+      "package": "man-db",
+      "summary": "Tools for searching and reading man pages"
+    },
+    {
+      "unit": "mcelog.service",
+      "scope": "system",
+      "package": "mcelog",
+      "summary": "Tool to translate x86-64 CPU Machine Check Exception data"
+    },
+    {
+      "unit": "mdcheck_continue.service",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdcheck_continue.timer",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdcheck_start.service",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdcheck_start.timer",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdmonitor-oneshot.service",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdmonitor-oneshot.timer",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "mdmonitor.service",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "me.proton.vpn.split_tunneling.service",
+      "scope": "system",
+      "package": "proton-vpn-daemon",
+      "summary": "proton-vpn-daemon library"
+    },
+    {
+      "unit": "multi-user.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "ndctl-monitor.service",
+      "scope": "system",
+      "package": "ndctl",
+      "summary": "Manage \"libnvdimm\" subsystem devices (Non-volatile Memory)"
+    },
+    {
+      "unit": "netavark-dhcp-proxy.service",
+      "scope": "system",
+      "package": "netavark",
+      "summary": "OCI network stack"
+    },
+    {
+      "unit": "netavark-dhcp-proxy.socket",
+      "scope": "system",
+      "package": "netavark",
+      "summary": "OCI network stack"
+    },
+    {
+      "unit": "netavark-firewalld-reload.service",
+      "scope": "system",
+      "package": "netavark",
+      "summary": "OCI network stack"
+    },
+    {
+      "unit": "netavark-nftables-reload.service",
+      "scope": "system",
+      "package": "netavark",
+      "summary": "OCI network stack"
+    },
+    {
+      "unit": "network-online.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "network-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "network.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "nfs-client.target",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "nfs-idmapd.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "nfs-mountd.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "nfs-server.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "nfs-utils.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "nfsdcld.service",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "nftables.service",
+      "scope": "system",
+      "package": "nftables-services",
+      "summary": "Systemd service for nftables"
+    },
+    {
+      "unit": "nis-domainname.service",
+      "scope": "system",
+      "package": "hostname",
+      "summary": "Utility to set/show the host name or domain name"
+    },
+    {
+      "unit": "nm-priv-helper.service",
+      "scope": "system",
+      "package": "NetworkManager",
+      "summary": "Network connection manager and user applications"
+    },
+    {
+      "unit": "nss-lookup.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "nss-user-lookup.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "numad.service",
+      "scope": "system",
+      "package": "numad",
+      "summary": "NUMA user daemon"
+    },
+    {
+      "unit": "nvidia-cdi-refresh.path",
+      "scope": "system",
+      "package": "nvidia-container-toolkit-base",
+      "summary": "NVIDIA Container Toolkit Base"
+    },
+    {
+      "unit": "nvidia-cdi-refresh.service",
+      "scope": "system",
+      "package": "nvidia-container-toolkit-base",
+      "summary": "NVIDIA Container Toolkit Base"
+    },
+    {
+      "unit": "nvidia-fallback.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia",
+      "summary": "NVIDIA's proprietary display driver for NVIDIA graphic cards"
+    },
+    {
+      "unit": "nvidia-hibernate.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia-power",
+      "summary": "Advanced  power management"
+    },
+    {
+      "unit": "nvidia-persistenced.service",
+      "scope": "system",
+      "package": "nvidia-persistenced",
+      "summary": "Daemon for maintaining persistent driver state"
+    },
+    {
+      "unit": "nvidia-powerd.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia-power",
+      "summary": "Advanced  power management"
+    },
+    {
+      "unit": "nvidia-resume.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia-power",
+      "summary": "Advanced  power management"
+    },
+    {
+      "unit": "nvidia-suspend-then-hibernate.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia-power",
+      "summary": "Advanced  power management"
+    },
+    {
+      "unit": "nvidia-suspend.service",
+      "scope": "system",
+      "package": "xorg-x11-drv-nvidia-power",
+      "summary": "Advanced  power management"
+    },
+    {
+      "unit": "nvmefc-boot-connections.service",
+      "scope": "system",
+      "package": "nvme-cli",
+      "summary": "NVMe management command line interface"
+    },
+    {
+      "unit": "nvmf-autoconnect.service",
+      "scope": "system",
+      "package": "nvme-cli",
+      "summary": "NVMe management command line interface"
+    },
+    {
+      "unit": "nvmf-connect-nbft.service",
+      "scope": "system",
+      "package": "nvme-cli",
+      "summary": "NVMe management command line interface"
+    },
+    {
+      "unit": "nvmf-connect.target",
+      "scope": "system",
+      "package": "nvme-cli",
+      "summary": "NVMe management command line interface"
+    },
+    {
+      "unit": "ostree-boot-complete.service",
+      "scope": "system",
+      "package": "ostree",
+      "summary": "Tool for managing bootable, immutable filesystem trees"
+    },
+    {
+      "unit": "ostree-finalize-staged-hold.service",
+      "scope": "system",
+      "package": "ostree",
+      "summary": "Tool for managing bootable, immutable filesystem trees"
+    },
+    {
+      "unit": "ostree-finalize-staged.service",
+      "scope": "system",
+      "package": "ostree",
+      "summary": "Tool for managing bootable, immutable filesystem trees"
+    },
+    {
+      "unit": "ostree-prepare-root.service",
+      "scope": "system",
+      "package": "ostree",
+      "summary": "Tool for managing bootable, immutable filesystem trees"
+    },
+    {
+      "unit": "ostree-remount.service",
+      "scope": "system",
+      "package": "ostree",
+      "summary": "Tool for managing bootable, immutable filesystem trees"
+    },
+    {
+      "unit": "packagekit-offline-update.service",
+      "scope": "system",
+      "package": "PackageKit",
+      "summary": "Package management service"
+    },
+    {
+      "unit": "packagekit.service",
+      "scope": "system",
+      "package": "PackageKit",
+      "summary": "Package management service"
+    },
+    {
+      "unit": "pam_namespace.service",
+      "scope": "system",
+      "package": "pam",
+      "summary": "An extensible library which provides authentication for applications"
+    },
+    {
+      "unit": "passim.service",
+      "scope": "system",
+      "package": "passim",
+      "summary": "Local caching server"
+    },
+    {
+      "unit": "paths.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "pcscd.service",
+      "scope": "system",
+      "package": "pcsc-lite",
+      "summary": "PC/SC Lite smart card framework and applications"
+    },
+    {
+      "unit": "pcscd.socket",
+      "scope": "system",
+      "package": "pcsc-lite",
+      "summary": "PC/SC Lite smart card framework and applications"
+    },
+    {
+      "unit": "plocate-updatedb.service",
+      "scope": "system",
+      "package": "plocate",
+      "summary": "Much faster locate"
+    },
+    {
+      "unit": "plocate-updatedb.timer",
+      "scope": "system",
+      "package": "plocate",
+      "summary": "Much faster locate"
+    },
+    {
+      "unit": "plymouth-halt.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-kexec.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-poweroff.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-quit-wait.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-quit.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-read-write.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-reboot.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-start.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-switch-root-initramfs.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "plymouth-switch-root.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "podman-auto-update.service",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-auto-update.timer",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-clean-transient.service",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-restart.service",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman.service",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman.socket",
+      "scope": "system",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "polkit-agent-helper.socket",
+      "scope": "system",
+      "package": "polkit",
+      "summary": "An authorization framework"
+    },
+    {
+      "unit": "polkit.service",
+      "scope": "system",
+      "package": "polkit",
+      "summary": "An authorization framework"
+    },
+    {
+      "unit": "power-profiles-daemon.service",
+      "scope": "system",
+      "package": "power-profiles-daemon",
+      "summary": "Makes power profiles handling available over D-Bus"
+    },
+    {
+      "unit": "poweroff.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "printer.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "proc-fs-nfsd.mount",
+      "scope": "system",
+      "package": "nfs-utils",
+      "summary": "NFS utilities and supporting clients and daemons for the kernel NFS server"
+    },
+    {
+      "unit": "proc-sys-fs-binfmt_misc.automount",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "proc-sys-fs-binfmt_misc.mount",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "proton-vpn-kill-switch-boot.service",
+      "scope": "system",
+      "package": "python3-proton-vpn-api-core",
+      "summary": "proton-vpn-api-core library"
+    },
+    {
+      "unit": "psacct.service",
+      "scope": "system",
+      "package": "psacct",
+      "summary": "Utilities for monitoring process activities"
+    },
+    {
+      "unit": "qat.service",
+      "scope": "system",
+      "package": "qatlib-service",
+      "summary": "A daemon for qatlib resources management"
+    },
+    {
+      "unit": "qemu-guest-agent.service",
+      "scope": "system",
+      "package": "qemu-guest-agent",
+      "summary": "QEMU guest agent"
+    },
+    {
+      "unit": "qemu-pr-helper.service",
+      "scope": "system",
+      "package": "qemu-pr-helper",
+      "summary": "qemu-pr-helper utility for qemu"
+    },
+    {
+      "unit": "qemu-pr-helper.socket",
+      "scope": "system",
+      "package": "qemu-pr-helper",
+      "summary": "qemu-pr-helper utility for qemu"
+    },
+    {
+      "unit": "qemu-vmsr-helper.service",
+      "scope": "system",
+      "package": "qemu-system-x86-core",
+      "summary": "QEMU system emulator for x86"
+    },
+    {
+      "unit": "qemu-vmsr-helper.socket",
+      "scope": "system",
+      "package": "qemu-system-x86-core",
+      "summary": "QEMU system emulator for x86"
+    },
+    {
+      "unit": "quotaon-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "raid-check.service",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "raid-check.timer",
+      "scope": "system",
+      "package": "mdadm",
+      "summary": "The mdadm program controls Linux md devices (software RAID arrays)"
+    },
+    {
+      "unit": "rc-local.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "realmd.service",
+      "scope": "system",
+      "package": "realmd",
+      "summary": "Kerberos realm enrollment service"
+    },
+    {
+      "unit": "reboot.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "remote-cryptsetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "remote-fs-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "remote-fs.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "remote-integritysetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "remote-veritysetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "rescue.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "rescue.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "rpc-gssd.service",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "rpc-statd-notify.service",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "rpc-statd.service",
+      "scope": "system",
+      "package": "nfsv3-client-utils",
+      "summary": "NFSv3 client utilities"
+    },
+    {
+      "unit": "rpc_pipefs.target",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "rpcbind.service",
+      "scope": "system",
+      "package": "rpcbind",
+      "summary": "Universal Addresses to RPC Program Number Mapper"
+    },
+    {
+      "unit": "rpcbind.socket",
+      "scope": "system",
+      "package": "rpcbind",
+      "summary": "Universal Addresses to RPC Program Number Mapper"
+    },
+    {
+      "unit": "rpcbind.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "rpm-ostree-bootstatus.service",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostree-countme.service",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostree-countme.timer",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostree-fix-shadow-mode.service",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostreed-automatic.service",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostreed-automatic.timer",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpm-ostreed.service",
+      "scope": "system",
+      "package": "rpm-ostree",
+      "summary": "Hybrid image/package system"
+    },
+    {
+      "unit": "rpmdb-rebuild.service",
+      "scope": "system",
+      "package": "rpm",
+      "summary": "The RPM package management system"
+    },
+    {
+      "unit": "rsyslog.service",
+      "scope": "system",
+      "package": "rsyslog",
+      "summary": "Enhanced system logging and kernel message trapping daemon"
+    },
+    {
+      "unit": "rtkit-daemon.service",
+      "scope": "system",
+      "package": "rtkit",
+      "summary": "Realtime Policy and Watchdog Daemon"
+    },
+    {
+      "unit": "run-vmblock\\x2dfuse.mount",
+      "scope": "system",
+      "package": "open-vm-tools-desktop",
+      "summary": "User experience components for Open Virtual Machine Tools"
+    },
+    {
+      "unit": "runlevel0.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel1.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel2.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel3.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel4.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel5.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "runlevel6.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "selinux-autorelabel-mark.service",
+      "scope": "system",
+      "package": "policycoreutils",
+      "summary": "SELinux policy core utilities"
+    },
+    {
+      "unit": "selinux-autorelabel.service",
+      "scope": "system",
+      "package": "policycoreutils",
+      "summary": "SELinux policy core utilities"
+    },
+    {
+      "unit": "selinux-autorelabel.target",
+      "scope": "system",
+      "package": "policycoreutils",
+      "summary": "SELinux policy core utilities"
+    },
+    {
+      "unit": "selinux-check-proper-disable.service",
+      "scope": "system",
+      "package": "selinux-policy",
+      "summary": "SELinux policy configuration"
+    },
+    {
+      "unit": "setroubleshootd.service",
+      "scope": "system",
+      "package": "setroubleshoot-server",
+      "summary": "SELinux troubleshoot server"
+    },
+    {
+      "unit": "shutdown.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sigpwr.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sleep.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "slices.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "smartcard.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "smartd.service",
+      "scope": "system",
+      "package": "smartmontools",
+      "summary": "Tools for monitoring SMART capable hard disks"
+    },
+    {
+      "unit": "sockets.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "soft-reboot.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sound.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "speech-dispatcherd.service",
+      "scope": "system",
+      "package": "speech-dispatcher",
+      "summary": "To provide a high-level device independent layer for speech synthesis"
+    },
+    {
+      "unit": "spice-vdagentd.service",
+      "scope": "system",
+      "package": "spice-vdagent",
+      "summary": "Agent for Spice guests"
+    },
+    {
+      "unit": "spice-vdagentd.socket",
+      "scope": "system",
+      "package": "spice-vdagent",
+      "summary": "Agent for Spice guests"
+    },
+    {
+      "unit": "spice-webdavd.service",
+      "scope": "system",
+      "package": "spice-webdavd",
+      "summary": "Spice daemon for the DAV channel"
+    },
+    {
+      "unit": "ssh-access.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "ssh-host-keys-migration.service",
+      "scope": "system",
+      "package": "openssh-server",
+      "summary": "An open source SSH server daemon"
+    },
+    {
+      "unit": "sshd-keygen.target",
+      "scope": "system",
+      "package": "openssh-server",
+      "summary": "An open source SSH server daemon"
+    },
+    {
+      "unit": "sshd.service",
+      "scope": "system",
+      "package": "openssh-server",
+      "summary": "An open source SSH server daemon"
+    },
+    {
+      "unit": "sshd.socket",
+      "scope": "system",
+      "package": "openssh-server",
+      "summary": "An open source SSH server daemon"
+    },
+    {
+      "unit": "sssd-autofs.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-autofs.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-kcm.service",
+      "scope": "system",
+      "package": "sssd-kcm",
+      "summary": "An implementation of a Kerberos KCM server"
+    },
+    {
+      "unit": "sssd-kcm.socket",
+      "scope": "system",
+      "package": "sssd-kcm",
+      "summary": "An implementation of a Kerberos KCM server"
+    },
+    {
+      "unit": "sssd-nss.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-nss.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-pac.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-pac.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-pam.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-pam.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-ssh.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-ssh.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-sudo.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd-sudo.socket",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "sssd.service",
+      "scope": "system",
+      "package": "sssd-common",
+      "summary": "Common files for the SSSD"
+    },
+    {
+      "unit": "storage-target-mode.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "suspend-then-hibernate.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "suspend.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "swap.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "switcheroo-control.service",
+      "scope": "system",
+      "package": "switcheroo-control",
+      "summary": "D-Bus service to check the availability of dual-GPU"
+    },
+    {
+      "unit": "sys-fs-fuse-connections.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sys-kernel-config.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sys-kernel-debug.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sys-kernel-tracing.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sysinit.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "syslog.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "system-cockpithttps.slice",
+      "scope": "system",
+      "package": "cockpit-ws",
+      "summary": "Cockpit Web Service"
+    },
+    {
+      "unit": "system-cups.slice",
+      "scope": "system",
+      "package": "cups",
+      "summary": "CUPS printing system"
+    },
+    {
+      "unit": "system-systemd\\x2dcryptsetup.slice",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "system-systemd\\x2dmute\\x2dconsole.slice",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "system-systemd\\x2dveritysetup.slice",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "system-update-cleanup.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "system-update-pre.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "system-update.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "system-xfs_healer.slice",
+      "scope": "system",
+      "package": "xfsprogs",
+      "summary": "Utilities for managing the XFS filesystem"
+    },
+    {
+      "unit": "systemd-ask-password-console.path",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-ask-password-console.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-ask-password-plymouth.path",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "systemd-ask-password-plymouth.service",
+      "scope": "system",
+      "package": "plymouth",
+      "summary": "Graphical Boot Animation and Logger"
+    },
+    {
+      "unit": "systemd-ask-password-wall.path",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-ask-password-wall.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-ask-password.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-battery-check.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-binfmt.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-bless-boot.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-boot-check-no-failures.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-boot-clear-sysfail.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-boot-random-seed.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-boot-update.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-bootctl.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-bsod.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-confext-initrd.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-confext.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-coredump.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-creds.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-exit.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-factory-reset-complete.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-factory-reset-reboot.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-factory-reset-request.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-factory-reset.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-firstboot.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-fsck-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-growfs-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-halt.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-hibernate-clear.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-hibernate-resume.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-hibernate.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-homed-activate.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-homed-firstboot.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-homed.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-hostnamed.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-hostnamed.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-hwdb-update.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-hybrid-sleep.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-importd.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-importd.socket",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-journal-catalog-update.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-journal-flush.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-journald-audit.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-journald-dev-log.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-journald.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-journald.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-kexec.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-localed.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-logind-varlink.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-logind.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-machine-id-commit.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-machined.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-machined.socket",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-modules-load.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-mountfsd.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-mountfsd.socket",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-mute-console.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-networkd-persistent-storage.service",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-networkd-resolve-hook.socket",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-networkd-varlink.socket",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-networkd-wait-online.service",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-networkd.service",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-networkd.socket",
+      "scope": "system",
+      "package": "systemd-networkd",
+      "summary": "System daemon that manages network configurations"
+    },
+    {
+      "unit": "systemd-nsresourced.service",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-nsresourced.socket",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-oomd.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-oomd.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrextend.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrfs-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-file-system.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-firmware-code.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-firmware-config.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-machine-id.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-make-policy.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-secureboot-authority.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock-secureboot-policy.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrlock.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrmachine.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrnvdone.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrphase-factory-reset.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrphase-initrd.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrphase-storage-target-mode.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrphase-sysinit.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrphase.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-pcrproduct.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-portabled.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-poweroff.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-pstore.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-quotacheck-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-random-seed.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-reboot.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-remount-fs.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-repart.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-repart.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-resolved-monitor.socket",
+      "scope": "system",
+      "package": "systemd-resolved",
+      "summary": "Network Name Resolution manager"
+    },
+    {
+      "unit": "systemd-resolved-varlink.socket",
+      "scope": "system",
+      "package": "systemd-resolved",
+      "summary": "Network Name Resolution manager"
+    },
+    {
+      "unit": "systemd-resolved.service",
+      "scope": "system",
+      "package": "systemd-resolved",
+      "summary": "Network Name Resolution manager"
+    },
+    {
+      "unit": "systemd-rfkill.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-rfkill.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-soft-reboot.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-storagetm.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-suspend-then-hibernate.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-suspend.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysctl.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysext-initrd.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-sysext.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-sysext.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-sysupdate-reboot.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysupdate-reboot.timer",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysupdate.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysupdate.timer",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysupdated.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-sysusers.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-time-wait-sync.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-timedated.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-timesyncd.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.timer",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup-dev-early.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup-dev.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tpm2-clear.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tpm2-setup-early.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tpm2-setup.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-udev-load-credentials.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udev-settle.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udev-trigger.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udevd-control.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udevd-kernel.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udevd-varlink.socket",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-udevd.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-update-done.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-update-utmp.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-user-sessions.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-userdb-load-credentials.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-userdbd.service",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-userdbd.socket",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-vconsole-setup.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "systemd-volatile-root.service",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "tailscale-online.target",
+      "scope": "system",
+      "package": "tailscale",
+      "summary": "The easiest, most secure, cross platform way to use WireGuard + oauth2 + 2FA/SSO"
+    },
+    {
+      "unit": "tailscale-wait-online.service",
+      "scope": "system",
+      "package": "tailscale",
+      "summary": "The easiest, most secure, cross platform way to use WireGuard + oauth2 + 2FA/SSO"
+    },
+    {
+      "unit": "tailscaled.service",
+      "scope": "system",
+      "package": "tailscale",
+      "summary": "The easiest, most secure, cross platform way to use WireGuard + oauth2 + 2FA/SSO"
+    },
+    {
+      "unit": "thermald.service",
+      "scope": "system",
+      "package": "thermald",
+      "summary": "Thermal Management daemon"
+    },
+    {
+      "unit": "time-set.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "time-sync.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "timers.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "tmp.mount",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "tpm2.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "tuned.service",
+      "scope": "system",
+      "package": "tuned",
+      "summary": "A dynamic adaptive system tuning daemon"
+    },
+    {
+      "unit": "udisks2.service",
+      "scope": "system",
+      "package": "udisks2",
+      "summary": "Disk Manager"
+    },
+    {
+      "unit": "umount.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "unbound-anchor.service",
+      "scope": "system",
+      "package": "unbound-anchor",
+      "summary": "DNSSEC trust anchor maintaining tool"
+    },
+    {
+      "unit": "unbound-anchor.timer",
+      "scope": "system",
+      "package": "unbound-anchor",
+      "summary": "DNSSEC trust anchor maintaining tool"
+    },
+    {
+      "unit": "upower.service",
+      "scope": "system",
+      "package": "upower",
+      "summary": "Power Management Service"
+    },
+    {
+      "unit": "uresourced.service",
+      "scope": "system",
+      "package": "uresourced",
+      "summary": "Dynamically allocate resources to the active user"
+    },
+    {
+      "unit": "usb-gadget.target",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "usbmuxd.service",
+      "scope": "system",
+      "package": "usbmuxd",
+      "summary": "Daemon for communicating with Apple's iOS devices"
+    },
+    {
+      "unit": "user.slice",
+      "scope": "system",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "var-lib-machines.mount",
+      "scope": "system",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "var-lib-nfs-rpc_pipefs.mount",
+      "scope": "system",
+      "package": "nfs-common-utils",
+      "summary": "Common NFS utilities"
+    },
+    {
+      "unit": "vboxclient.service",
+      "scope": "system",
+      "package": "virtualbox-guest-additions",
+      "summary": "VirtualBox Guest Additions"
+    },
+    {
+      "unit": "vboxservice.service",
+      "scope": "system",
+      "package": "virtualbox-guest-additions",
+      "summary": "VirtualBox Guest Additions"
+    },
+    {
+      "unit": "veritysetup-pre.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "veritysetup.target",
+      "scope": "system",
+      "package": "systemd-udev",
+      "summary": "Rule-based device node and kernel event manager"
+    },
+    {
+      "unit": "vgauthd.service",
+      "scope": "system",
+      "package": "open-vm-tools",
+      "summary": "Open Virtual Machine Tools for virtual machines hosted on VMware"
+    },
+    {
+      "unit": "virt-guest-shutdown.target",
+      "scope": "system",
+      "package": "libvirt-daemon-common",
+      "summary": "Files and utilities used by daemons"
+    },
+    {
+      "unit": "virtchd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-ch",
+      "summary": "Cloud-Hypervisor driver plugin for libvirtd daemon"
+    },
+    {
+      "unit": "virtchd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-ch",
+      "summary": "Cloud-Hypervisor driver plugin for libvirtd daemon"
+    },
+    {
+      "unit": "virtchd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-ch",
+      "summary": "Cloud-Hypervisor driver plugin for libvirtd daemon"
+    },
+    {
+      "unit": "virtchd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-ch",
+      "summary": "Cloud-Hypervisor driver plugin for libvirtd daemon"
+    },
+    {
+      "unit": "virtinterfaced-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-interface",
+      "summary": "Interface driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtinterfaced-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-interface",
+      "summary": "Interface driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtinterfaced.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-interface",
+      "summary": "Interface driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtinterfaced.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-interface",
+      "summary": "Interface driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtlockd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-lock",
+      "summary": "Server side daemon for managing locks"
+    },
+    {
+      "unit": "virtlockd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-lock",
+      "summary": "Server side daemon for managing locks"
+    },
+    {
+      "unit": "virtlockd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-lock",
+      "summary": "Server side daemon for managing locks"
+    },
+    {
+      "unit": "virtlogd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-log",
+      "summary": "Server side daemon for managing logs"
+    },
+    {
+      "unit": "virtlogd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-log",
+      "summary": "Server side daemon for managing logs"
+    },
+    {
+      "unit": "virtlogd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-log",
+      "summary": "Server side daemon for managing logs"
+    },
+    {
+      "unit": "virtlxcd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-lxc",
+      "summary": "LXC driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtlxcd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-lxc",
+      "summary": "LXC driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtlxcd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-lxc",
+      "summary": "LXC driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtlxcd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-lxc",
+      "summary": "LXC driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnetworkd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-network",
+      "summary": "Network driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnetworkd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-network",
+      "summary": "Network driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnetworkd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-network",
+      "summary": "Network driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnetworkd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-network",
+      "summary": "Network driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnodedevd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nodedev",
+      "summary": "Nodedev driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnodedevd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nodedev",
+      "summary": "Nodedev driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnodedevd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nodedev",
+      "summary": "Nodedev driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnodedevd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nodedev",
+      "summary": "Nodedev driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnwfilterd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nwfilter",
+      "summary": "Nwfilter driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnwfilterd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nwfilter",
+      "summary": "Nwfilter driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnwfilterd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nwfilter",
+      "summary": "Nwfilter driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtnwfilterd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-nwfilter",
+      "summary": "Nwfilter driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtproxyd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtproxyd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtproxyd-tcp.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtproxyd-tls.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtproxyd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtproxyd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-proxy",
+      "summary": "Server side daemon providing libvirtd proxy"
+    },
+    {
+      "unit": "virtqemud-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-qemu",
+      "summary": "QEMU driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtqemud-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-qemu",
+      "summary": "QEMU driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtqemud.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-qemu",
+      "summary": "QEMU driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtqemud.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-qemu",
+      "summary": "QEMU driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtsecretd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-secret",
+      "summary": "Secret driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtsecretd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-secret",
+      "summary": "Secret driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtsecretd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-secret",
+      "summary": "Secret driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtsecretd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-secret",
+      "summary": "Secret driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtstoraged-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-storage-core",
+      "summary": "Storage driver plugin including base backends for the libvirtd daemon"
+    },
+    {
+      "unit": "virtstoraged-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-storage-core",
+      "summary": "Storage driver plugin including base backends for the libvirtd daemon"
+    },
+    {
+      "unit": "virtstoraged.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-storage-core",
+      "summary": "Storage driver plugin including base backends for the libvirtd daemon"
+    },
+    {
+      "unit": "virtstoraged.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-storage-core",
+      "summary": "Storage driver plugin including base backends for the libvirtd daemon"
+    },
+    {
+      "unit": "virtvboxd-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-vbox",
+      "summary": "VirtualBox driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtvboxd-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-vbox",
+      "summary": "VirtualBox driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtvboxd.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-vbox",
+      "summary": "VirtualBox driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtvboxd.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-vbox",
+      "summary": "VirtualBox driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtxend-admin.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-libxl",
+      "summary": "Libxl driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtxend-ro.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-libxl",
+      "summary": "Libxl driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtxend.service",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-libxl",
+      "summary": "Libxl driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "virtxend.socket",
+      "scope": "system",
+      "package": "libvirt-daemon-driver-libxl",
+      "summary": "Libxl driver plugin for the libvirtd daemon"
+    },
+    {
+      "unit": "vmtoolsd.service",
+      "scope": "system",
+      "package": "open-vm-tools",
+      "summary": "Open Virtual Machine Tools for virtual machines hosted on VMware"
+    },
+    {
+      "unit": "webui-cockpit-ws.service",
+      "scope": "system",
+      "package": "anaconda-webui",
+      "summary": "Anaconda installer Web interface"
+    },
+    {
+      "unit": "wg-quick.target",
+      "scope": "system",
+      "package": "wireguard-tools",
+      "summary": "Fast, modern, secure VPN tunnel"
+    },
+    {
+      "unit": "wpa_supplicant.service",
+      "scope": "system",
+      "package": "wpa_supplicant",
+      "summary": "WPA/WPA2/IEEE 802.1X Supplicant"
+    },
+    {
+      "unit": "wsdd.service",
+      "scope": "system",
+      "package": "wsdd",
+      "summary": "Web Services Dynamic Discovery host daemon"
+    },
+    {
+      "unit": "xfs_healer_start.service",
+      "scope": "system",
+      "package": "xfsprogs",
+      "summary": "Utilities for managing the XFS filesystem"
+    },
+    {
+      "unit": "zvbid.service",
+      "scope": "system",
+      "package": "zvbi",
+      "summary": "Raw VBI, Teletext and Closed Caption decoding library"
+    },
+    {
+      "unit": "app-graphical.slice",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "app.slice",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "background-graphical.slice",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "background.slice",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "basic.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "bluetooth.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "colord-session.service",
+      "scope": "user",
+      "package": "colord",
+      "summary": "Color daemon"
+    },
+    {
+      "unit": "dbus-broker.service",
+      "scope": "user",
+      "package": "dbus-broker",
+      "summary": "Linux D-Bus Message Broker"
+    },
+    {
+      "unit": "dbus-daemon.service",
+      "scope": "user",
+      "package": "dbus-daemon",
+      "summary": "D-BUS message bus"
+    },
+    {
+      "unit": "dbus-org.bluez.obex.service",
+      "scope": "user",
+      "package": "bluez-obexd",
+      "summary": "Object Exchange daemon for sharing content"
+    },
+    {
+      "unit": "dbus-org.freedesktop.import1.service",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "dbus-org.freedesktop.machine1.service",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "dbus.service",
+      "scope": "user",
+      "package": "dbus-broker",
+      "summary": "Linux D-Bus Message Broker"
+    },
+    {
+      "unit": "dbus.socket",
+      "scope": "user",
+      "package": "dbus-common",
+      "summary": "D-BUS message bus configuration"
+    },
+    {
+      "unit": "default.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "dirmngr.service",
+      "scope": "user",
+      "package": "gnupg2-dirmngr",
+      "summary": "GnuPG network certificate management service"
+    },
+    {
+      "unit": "dirmngr.socket",
+      "scope": "user",
+      "package": "gnupg2-dirmngr",
+      "summary": "GnuPG network certificate management service"
+    },
+    {
+      "unit": "dms.service",
+      "scope": "user",
+      "package": "dms",
+      "summary": "DankMaterialShell - Material 3 inspired shell for Wayland compositors"
+    },
+    {
+      "unit": "dsearch.service",
+      "scope": "user",
+      "package": "danksearch",
+      "summary": "Blazingly fast and efficient file system search tool"
+    },
+    {
+      "unit": "evolution-addressbook-factory.service",
+      "scope": "user",
+      "package": "evolution-data-server",
+      "summary": "Backend data server for Evolution"
+    },
+    {
+      "unit": "evolution-alarm-notify.service",
+      "scope": "user",
+      "package": "evolution-data-server",
+      "summary": "Backend data server for Evolution"
+    },
+    {
+      "unit": "evolution-calendar-factory.service",
+      "scope": "user",
+      "package": "evolution-data-server",
+      "summary": "Backend data server for Evolution"
+    },
+    {
+      "unit": "evolution-source-registry.service",
+      "scope": "user",
+      "package": "evolution-data-server",
+      "summary": "Backend data server for Evolution"
+    },
+    {
+      "unit": "evolution-user-prompter.service",
+      "scope": "user",
+      "package": "evolution-data-server",
+      "summary": "Backend data server for Evolution"
+    },
+    {
+      "unit": "exit.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "flatpak-oci-authenticator.service",
+      "scope": "user",
+      "package": "flatpak",
+      "summary": "Application deployment framework for desktop apps"
+    },
+    {
+      "unit": "flatpak-portal.service",
+      "scope": "user",
+      "package": "flatpak",
+      "summary": "Application deployment framework for desktop apps"
+    },
+    {
+      "unit": "flatpak-session-helper.service",
+      "scope": "user",
+      "package": "flatpak-session-helper",
+      "summary": "User D-Bus service used by flatpak and others"
+    },
+    {
+      "unit": "fumon.service",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "gamemoded.service",
+      "scope": "user",
+      "package": "gamemode",
+      "summary": "Optimize system performance for games on demand"
+    },
+    {
+      "unit": "gcr-ssh-agent.service",
+      "scope": "user",
+      "package": "gcr",
+      "summary": "A library for bits of crypto UI and parsing"
+    },
+    {
+      "unit": "gcr-ssh-agent.socket",
+      "scope": "user",
+      "package": "gcr",
+      "summary": "A library for bits of crypto UI and parsing"
+    },
+    {
+      "unit": "gnome-initial-setup-copy-worker.service",
+      "scope": "user",
+      "package": "gnome-initial-setup",
+      "summary": "Bootstrapping your OS"
+    },
+    {
+      "unit": "gnome-initial-setup-first-login.service",
+      "scope": "user",
+      "package": "gnome-initial-setup",
+      "summary": "Bootstrapping your OS"
+    },
+    {
+      "unit": "gnome-initial-setup.service",
+      "scope": "user",
+      "package": "gnome-initial-setup",
+      "summary": "Bootstrapping your OS"
+    },
+    {
+      "unit": "gnome-keyring-daemon.service",
+      "scope": "user",
+      "package": "gnome-keyring",
+      "summary": "Framework for managing passwords and other secrets"
+    },
+    {
+      "unit": "gnome-keyring-daemon.socket",
+      "scope": "user",
+      "package": "gnome-keyring",
+      "summary": "Framework for managing passwords and other secrets"
+    },
+    {
+      "unit": "gnome-remote-desktop-handover.service",
+      "scope": "user",
+      "package": "gnome-remote-desktop",
+      "summary": "GNOME Remote Desktop screen share service"
+    },
+    {
+      "unit": "gnome-remote-desktop-headless.service",
+      "scope": "user",
+      "package": "gnome-remote-desktop",
+      "summary": "GNOME Remote Desktop screen share service"
+    },
+    {
+      "unit": "gnome-remote-desktop.service",
+      "scope": "user",
+      "package": "gnome-remote-desktop",
+      "summary": "GNOME Remote Desktop screen share service"
+    },
+    {
+      "unit": "gnome-session-basic-services.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-initialized.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-manager.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-monitor.service",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-pre.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-restart-dbus.service",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-services.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-shutdown.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-signal-init.service",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-x11-services-ready.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session-x11-services.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-session.target",
+      "scope": "user",
+      "package": "gnome-session",
+      "summary": "GNOME session manager"
+    },
+    {
+      "unit": "gnome-software.service",
+      "scope": "user",
+      "package": "gnome-software",
+      "summary": "A software center for GNOME"
+    },
+    {
+      "unit": "gnome-user-share-webdav.service",
+      "scope": "user",
+      "package": "gnome-user-share",
+      "summary": "Gnome user file sharing"
+    },
+    {
+      "unit": "gpg-agent-browser.socket",
+      "scope": "user",
+      "package": "gnupg2-gpg-agent",
+      "summary": "GnuPG cryptographic agent"
+    },
+    {
+      "unit": "gpg-agent-extra.socket",
+      "scope": "user",
+      "package": "gnupg2-gpg-agent",
+      "summary": "GnuPG cryptographic agent"
+    },
+    {
+      "unit": "gpg-agent-ssh.socket",
+      "scope": "user",
+      "package": "gnupg2-gpg-agent",
+      "summary": "GnuPG cryptographic agent"
+    },
+    {
+      "unit": "gpg-agent.service",
+      "scope": "user",
+      "package": "gnupg2-gpg-agent",
+      "summary": "GnuPG cryptographic agent"
+    },
+    {
+      "unit": "gpg-agent.socket",
+      "scope": "user",
+      "package": "gnupg2-gpg-agent",
+      "summary": "GnuPG cryptographic agent"
+    },
+    {
+      "unit": "graphical-session-pre.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "graphical-session.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "grub-boot-success.service",
+      "scope": "user",
+      "package": "grub2-tools",
+      "summary": "Support tools for GRUB."
+    },
+    {
+      "unit": "grub-boot-success.timer",
+      "scope": "user",
+      "package": "grub2-tools",
+      "summary": "Support tools for GRUB."
+    },
+    {
+      "unit": "gssuserproxy.service",
+      "scope": "user",
+      "package": "gssproxy",
+      "summary": "GSSAPI Proxy"
+    },
+    {
+      "unit": "gssuserproxy.socket",
+      "scope": "user",
+      "package": "gssproxy",
+      "summary": "GSSAPI Proxy"
+    },
+    {
+      "unit": "gvfs-afc-volume-monitor.service",
+      "scope": "user",
+      "package": "gvfs-afc",
+      "summary": "AFC support for gvfs"
+    },
+    {
+      "unit": "gvfs-daemon.service",
+      "scope": "user",
+      "package": "gvfs",
+      "summary": "Backends for the gio framework in GLib"
+    },
+    {
+      "unit": "gvfs-goa-volume-monitor.service",
+      "scope": "user",
+      "package": "gvfs-goa",
+      "summary": "GOA support for gvfs"
+    },
+    {
+      "unit": "gvfs-gphoto2-volume-monitor.service",
+      "scope": "user",
+      "package": "gvfs-gphoto2",
+      "summary": "gphoto2 support for gvfs"
+    },
+    {
+      "unit": "gvfs-metadata.service",
+      "scope": "user",
+      "package": "gvfs",
+      "summary": "Backends for the gio framework in GLib"
+    },
+    {
+      "unit": "gvfs-mtp-volume-monitor.service",
+      "scope": "user",
+      "package": "gvfs-mtp",
+      "summary": "MTP support for gvfs"
+    },
+    {
+      "unit": "gvfs-udisks2-volume-monitor.service",
+      "scope": "user",
+      "package": "gvfs",
+      "summary": "Backends for the gio framework in GLib"
+    },
+    {
+      "unit": "keyboxd.service",
+      "scope": "user",
+      "package": "gnupg2-keyboxd",
+      "summary": "GnuPG public key material service"
+    },
+    {
+      "unit": "keyboxd.socket",
+      "scope": "user",
+      "package": "gnupg2-keyboxd",
+      "summary": "GnuPG public key material service"
+    },
+    {
+      "unit": "kio-fuse.service",
+      "scope": "user",
+      "package": "kio-fuse",
+      "summary": "KIO FUSE"
+    },
+    {
+      "unit": "libvirt-dbus.service",
+      "scope": "user",
+      "package": "libvirt-dbus",
+      "summary": "libvirt D-Bus API binding"
+    },
+    {
+      "unit": "locale1-x11-sync.service",
+      "scope": "user",
+      "package": "anaconda-live",
+      "summary": "Live installation specific files and dependencies"
+    },
+    {
+      "unit": "localsearch-3.service",
+      "scope": "user",
+      "package": "localsearch",
+      "summary": "Localsearch and metadata extractors"
+    },
+    {
+      "unit": "localsearch-control-3.service",
+      "scope": "user",
+      "package": "localsearch",
+      "summary": "Localsearch and metadata extractors"
+    },
+    {
+      "unit": "localsearch-writeback-3.service",
+      "scope": "user",
+      "package": "localsearch",
+      "summary": "Localsearch and metadata extractors"
+    },
+    {
+      "unit": "machine.slice",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "machines.target",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "mpris-proxy.service",
+      "scope": "user",
+      "package": "bluez",
+      "summary": "Bluetooth utilities"
+    },
+    {
+      "unit": "nwg-panel.service",
+      "scope": "user",
+      "package": "nwg-panel",
+      "summary": "GTK3-based panel for sway and Hyprland Wayland compositors"
+    },
+    {
+      "unit": "obex.service",
+      "scope": "user",
+      "package": "bluez-obexd",
+      "summary": "Object Exchange daemon for sharing content"
+    },
+    {
+      "unit": "onedrive.service",
+      "scope": "user",
+      "package": "onedrive",
+      "summary": "OneDrive Free Client written in D"
+    },
+    {
+      "unit": "orca.service",
+      "scope": "user",
+      "package": "orca",
+      "summary": "Assistive technology for people with visual impairments"
+    },
+    {
+      "unit": "org.freedesktop.IBus.session.GNOME.service",
+      "scope": "user",
+      "package": "ibus",
+      "summary": "Intelligent Input Bus for Linux OS"
+    },
+    {
+      "unit": "org.freedesktop.IBus.session.generic.service",
+      "scope": "user",
+      "package": "ibus",
+      "summary": "Intelligent Input Bus for Linux OS"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.A11ySettings.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.A11ySettings.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Color.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Color.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Datetime.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Datetime.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Housekeeping.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Housekeeping.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Keyboard.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Keyboard.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.MediaKeys.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.MediaKeys.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Power.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Power.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.PrintNotifications.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.PrintNotifications.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Rfkill.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Rfkill.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.ScreensaverProxy.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.ScreensaverProxy.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sharing.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sharing.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Smartcard.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Smartcard.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sound.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Sound.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.UsbProtection.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.UsbProtection.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Wwan.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.Wwan.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.XSettings.service",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.SettingsDaemon.XSettings.target",
+      "scope": "user",
+      "package": "gnome-settings-daemon",
+      "summary": "The daemon sharing settings from GNOME to GTK+/KDE applications"
+    },
+    {
+      "unit": "org.gnome.Shell-disable-extensions.service",
+      "scope": "user",
+      "package": "gnome-shell",
+      "summary": "Window management and application launching for GNOME"
+    },
+    {
+      "unit": "p11-kit-server.service",
+      "scope": "user",
+      "package": "p11-kit-server",
+      "summary": "Server command for p11-kit"
+    },
+    {
+      "unit": "p11-kit-server.socket",
+      "scope": "user",
+      "package": "p11-kit-server",
+      "summary": "Server command for p11-kit"
+    },
+    {
+      "unit": "paths.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "pipewire-pulse.service",
+      "scope": "user",
+      "package": "pipewire-pulseaudio",
+      "summary": "PipeWire PulseAudio implementation"
+    },
+    {
+      "unit": "pipewire-pulse.socket",
+      "scope": "user",
+      "package": "pipewire-pulseaudio",
+      "summary": "PipeWire PulseAudio implementation"
+    },
+    {
+      "unit": "pipewire-session-manager.service",
+      "scope": "user",
+      "package": "wireplumber",
+      "summary": "A modular session/policy manager for PipeWire"
+    },
+    {
+      "unit": "plasma-dolphin.service",
+      "scope": "user",
+      "package": "dolphin",
+      "summary": "KDE File Manager"
+    },
+    {
+      "unit": "plasma-xdg-desktop-portal-kde.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal-kde",
+      "summary": "Backend implementation for xdg-desktop-portal using Qt/KF5"
+    },
+    {
+      "unit": "podman-auto-update.service",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-auto-update.timer",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-clean-transient.service",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-restart.service",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman-user-wait-network-online.service",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman.service",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "podman.socket",
+      "scope": "user",
+      "package": "podman",
+      "summary": "Manage Pods, Containers and Container Images"
+    },
+    {
+      "unit": "printer.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "rygel.service",
+      "scope": "user",
+      "package": "rygel",
+      "summary": "A collection of UPnP/DLNA services"
+    },
+    {
+      "unit": "session-graphical.slice",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "session.slice",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "shutdown.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "smartcard.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sockets.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "sound.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "speech-dispatcher.service",
+      "scope": "user",
+      "package": "speech-dispatcher",
+      "summary": "To provide a high-level device independent layer for speech synthesis"
+    },
+    {
+      "unit": "speech-dispatcher.socket",
+      "scope": "user",
+      "package": "speech-dispatcher",
+      "summary": "To provide a high-level device independent layer for speech synthesis"
+    },
+    {
+      "unit": "spice-vdagent.service",
+      "scope": "user",
+      "package": "spice-vdagent",
+      "summary": "Agent for Spice guests"
+    },
+    {
+      "unit": "ssh-agent.service",
+      "scope": "user",
+      "package": "openssh-clients",
+      "summary": "An open source SSH client applications"
+    },
+    {
+      "unit": "ssh-agent.socket",
+      "scope": "user",
+      "package": "openssh-clients",
+      "summary": "An open source SSH client applications"
+    },
+    {
+      "unit": "syncthing.service",
+      "scope": "user",
+      "package": "syncthing",
+      "summary": "Continuous File Synchronization"
+    },
+    {
+      "unit": "systemd-ask-password.socket",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-exit.service",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-importd.service",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-importd.socket",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-machined.service",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-machined.socket",
+      "scope": "user",
+      "package": "systemd-container",
+      "summary": "Tools for containers and VMs"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.service",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-clean.timer",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "systemd-tmpfiles-setup.service",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "timers.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "tinysparql-xdg-portal-3.service",
+      "scope": "user",
+      "package": "tinysparql",
+      "summary": "Desktop-neutral metadata database and search tool"
+    },
+    {
+      "unit": "tumblerd.service",
+      "scope": "user",
+      "package": "tumbler",
+      "summary": "D-Bus service for applications to request thumbnails"
+    },
+    {
+      "unit": "uresourced.service",
+      "scope": "user",
+      "package": "uresourced",
+      "summary": "Dynamically allocate resources to the active user"
+    },
+    {
+      "unit": "user-dirs-update-gtk.service",
+      "scope": "user",
+      "package": "xdg-user-dirs-gtk",
+      "summary": "Gnome integration of special directories"
+    },
+    {
+      "unit": "wayland-session-shutdown.target",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "wayland-session-waitenv.service",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "wayland-wm-app-daemon.service",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager"
+    },
+    {
+      "unit": "wireplumber.service",
+      "scope": "user",
+      "package": "wireplumber",
+      "summary": "A modular session/policy manager for PipeWire"
+    },
+    {
+      "unit": "xdg-desktop-autostart.target",
+      "scope": "user",
+      "package": "systemd",
+      "summary": "System and Service Manager"
+    },
+    {
+      "unit": "xdg-desktop-portal-gnome.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal-gnome",
+      "summary": "Backend implementation for xdg-desktop-portal using GNOME"
+    },
+    {
+      "unit": "xdg-desktop-portal-gtk.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal-gtk",
+      "summary": "Backend implementation for xdg-desktop-portal using GTK+"
+    },
+    {
+      "unit": "xdg-desktop-portal-hyprland.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal-hyprland",
+      "summary": "xdg-desktop-portal backend for hyprland"
+    },
+    {
+      "unit": "xdg-desktop-portal-rewrite-launchers.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal",
+      "summary": "Portal frontend service to flatpak"
+    },
+    {
+      "unit": "xdg-desktop-portal.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal",
+      "summary": "Portal frontend service to flatpak"
+    },
+    {
+      "unit": "xdg-document-portal.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal",
+      "summary": "Portal frontend service to flatpak"
+    },
+    {
+      "unit": "xdg-permission-store.service",
+      "scope": "user",
+      "package": "xdg-desktop-portal",
+      "summary": "Portal frontend service to flatpak"
+    },
+    {
+      "unit": "xdg-user-dirs.service",
+      "scope": "user",
+      "package": "xdg-user-dirs",
+      "summary": "Handles user special directories"
+    }
+  ]
+}
