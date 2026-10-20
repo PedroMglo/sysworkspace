@@ -101,7 +101,7 @@ python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATA
 | --- | --- | --- |
 |  | Fechar a tampa | Com monitor externo: usar só o externo |
 |  | Abrir a tampa | Voltar a ligar o ecrã do portátil |
-|  | Super+P | Alternar: só o monitor externo / portátil + externo |
+|  | Super+P | Alternar ecrãs: ambos → só portátil → só externo → ambos |
 |  | Super+Shift+P | Alternar perfil: Autonomia / Equilibrado (resto no Centro de Controlo) |
 
 ## Sessão e sistema

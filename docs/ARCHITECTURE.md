@@ -52,8 +52,12 @@ Apps são lançadas com `uwsm app --` para ficarem em scopes próprios.
 - Papéis: `interno` (eDP) e o melhor `externo` (conhecidos primeiro). Os
   workspaces 1–5 vão para o externo, 6–10 para o interno; sem externo, tudo no
   interno. As regras mudam em `ecras.ao_mudar` (após cada aplicação).
-- Modos (`ecras auto|externo|interno|espelho`, `Super+P`): os modos manuais
-  pedem confirmação (notificação de 15 s, reverte sozinho). Tampa fechada com
+- Modos (`ecras auto|externo|interno|espelho`): pela CLI, os modos manuais
+  pedem confirmação (notificação de 15 s, reverte sozinho). `Super+P` percorre
+  ambos → só portátil → só externo → ambos, com efeito imediato e notificação
+  do modo escolhido; salta o portátil se a tampa estiver fechada. Ao desativar
+  um ecrã, os seus workspaces e janelas passam para o ecrã ativo, deixando
+  também de existir uma área desse ecrã para o rato. Tampa fechada com
   externo = só o externo; ligar/desligar um monitor volta a `auto`. O modo vive
   em `$XDG_RUNTIME_DIR/hypr/<instância>/ecras` (morre com a sessão); o refresh
   escolhido (`ecras refresh HZ [MONITOR]`) fica em `~/.local/state/hypr/ecras-refresh`.

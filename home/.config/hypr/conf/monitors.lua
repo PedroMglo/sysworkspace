@@ -212,16 +212,26 @@ local function notify(msg)
     hl.exec_cmd("notify-send -a Ecrãs -i video-display -t 2500 Ecrãs '" .. msg .. "'")
 end
 
-local function toggle_panel()
+local function cycle_displays()
+    st.con = scan()
     if #st.con.externos == 0 then
+        st.modo = "auto"
+        apply()
         notify("Sem monitor externo: o ecrã do portátil fica ligado.")
         return
     end
-    st.modo = st.efetivo == "externo" and "auto" or "externo"
+    local seguinte = { auto = "interno", interno = "externo", externo = "auto", espelho = "interno" }
+    st.modo = seguinte[st.efetivo] or "auto"
+    if st.modo == "interno" and (not st.con.interno or lid_closed()) then st.modo = "externo" end
     apply()
-    notify(st.efetivo == "externo" and "Só o monitor externo." or "Portátil e monitor externo.")
+    local mensagens = {
+        interno = "Só o ecrã do portátil.",
+        externo = "Só o monitor externo.",
+        auto = "Portátil e monitor externo.",
+    }
+    notify(mensagens[st.efetivo])
 end
-hl.bind("SUPER + P", toggle_panel, { description = "Alternar: só o monitor externo / portátil + externo" })
+hl.bind("SUPER + P", cycle_displays, { description = "Alternar ecrãs: ambos → só portátil → só externo → ambos" })
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("perfil alternar"), { description = "Alternar perfil: Autonomia / Equilibrado (resto no Centro de Controlo)" })
 
 -- Hotplug (dock, cabo): esperar que o DRM estabilize. Ligar/desligar um monitor volta a auto.
