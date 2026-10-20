@@ -1,0 +1,33 @@
+#!/usr/bin/python3 -sP
+"""Run the registered sysworkspace checkout from any working directory."""
+import os
+from pathlib import Path
+import sys
+
+
+def repository(home):
+    explicit = os.environ.get('SYSWORKSPACE_REPO')
+    if explicit:
+        root = Path(explicit)
+    else:
+        pointer = home / '.config/sysworkspace/repository'
+        if any(p.is_symlink() for p in (pointer, *pointer.parents)):
+            raise ValueError('Repository registration must not be a symlink')
+        root = Path(pointer.read_text().strip())
+    if not root.is_absolute() or '..' in root.parts:
+        raise ValueError('Repository registration must be an absolute path')
+    if any(p.is_symlink() for p in (root, *root.parents)):
+        raise ValueError('Repository must not have symlink ancestors')
+    for relative in ('sysworkspace', 'scripts/workstation.py', 'manifests/catalog.json'):
+        target = root / relative
+        if not target.is_file() or any(p.is_symlink() for p in (target, *target.parents)):
+            raise ValueError('Registered checkout is unavailable: ' + str(root))
+    return root
+
+
+if __name__ == '__main__':
+    try:
+        root = repository(Path.home())
+        os.execv(sys.executable, [sys.executable, str(root / 'sysworkspace'), *sys.argv[1:]])
+    except (OSError, ValueError) as error:
+        sys.exit(str(error) + '\nSee sysworkspace docs/OPERATIONS.md to register a checkout.')

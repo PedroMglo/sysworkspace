@@ -26,6 +26,8 @@ class SourceLayoutTests(unittest.TestCase):
             for entry in manifest['files']:
                 source = home_source(root, entry, profile)
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
+                if entry['target'] in before.get('subsequent_additions', []):
+                    continue
                 sha = 'explicit-functional-change' if entry['target'] in before['intentional_content_changes'] else hashlib.sha256(source.read_bytes()).hexdigest()
                 rows.append({**{k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}, 'sha256': sha})
             self.assertEqual(hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(), before[profile])

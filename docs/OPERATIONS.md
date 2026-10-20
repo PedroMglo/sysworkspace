@@ -26,7 +26,32 @@ segue relações dirigidas transitivamente, preservando tipos e confiança.
 dependência de execução. Impacto é uma lista de referências conhecidas, não uma
 promessa de completude. Ausência de relação significa desconhecido.
 
-## Contratos e propriedade
+## Registar a CLI na conta
+
+No checkout pretendido, preparar apenas os dois destinos da integração:
+
+```sh
+./sysworkspace plan --layer home --home-target .local/bin/sysworkspace --home-target .config/sysworkspace/repository
+./sysworkspace apply --layer home --home-target .local/bin/sysworkspace --home-target .config/sysworkspace/repository
+cd /tmp
+sysworkspace paths --domain networking
+sysworkspace inspect sysworkspace
+```
+
+O segundo comando instala só estes destinos, com os backups/journal/rollback HOME
+existentes. Não aplica outras preferências. `--home-target` é repetível e exige
+exclusivamente `--layer home`; alvos desconhecidos falham antes de ler destinos.
+O gestor direto aceita `--target` para plan/apply/capture. Rollback usa o journal
+completo, sem seleção parcial. Guardar o caminho de backup impresso para recuperar.
+
+O apontador usa a origem `@REPOSITORY@`, renderizada com o caminho absoluto do
+checkout instalador; não se captura esse caminho para o Git. Depois de mover o
+checkout, rever e aplicar novamente só esses dois alvos. Se o checkout desaparecer,
+o launcher falha com diagnóstico em vez de usar outra versão. Não remover um
+worktree registado antes de apontar para uma versão suportada. `~/.local/bin`
+tem de estar no PATH; não é necessário mudar shell, serviços ou rede.
+
+## Contratos dos gestores
 
 Cada destino tem um só gestor. `manage` gere fragmentos HOME e backups;
 `system` resolve origens e delega a transação privilegiada a `system_root`;

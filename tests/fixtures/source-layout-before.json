@@ -185,5 +185,9 @@
   "intentional_content_changes": {
     ".local/bin/desktop-doctor": "Reviewed source adapter or documentation paths; no active deployment.",
     ".codex/context/sysworkspace.md": "Reviewed source adapter or documentation paths; no active deployment."
-  }
+  },
+  "subsequent_additions": [
+    ".local/bin/sysworkspace",
+    ".config/sysworkspace/repository"
+  ]
 }

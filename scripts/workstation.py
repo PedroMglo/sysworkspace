@@ -261,6 +261,7 @@ def commands(action, layers, args):
         elif layer == 'home':
             command = [sys.executable, str(ROOT / 'scripts/manage.py'), action,
                        '--profile', args.profile, '--target-home', str(args.target_home)]
+            command += [arg for target in getattr(args, 'home_target', []) for arg in ('--target', target)]
             if action == 'capture' and args.write:
                 command += ['--write']
         elif layer == 'tooling':
@@ -318,6 +319,7 @@ def main(argv=None):
             p.add_argument('--todos', action='store_true')
             p.add_argument('--system-group', action='append', default=[])
             p.add_argument('--tool-kind', action='append', choices=['vscode', 'uv', 'npm'], default=[])
+            p.add_argument('--home-target', action='append', default=[], help='Only this HOME target; requires --layer home')
             p.add_argument('--write', action='store_true')
         if command == 'snapshot':
             p.add_argument('--output', type=Path)
@@ -364,6 +366,8 @@ def main(argv=None):
         if args.command == 'apply' and not args.layer:
             parser.error('apply exige --layer explícito (packages, flatpak, home ou system)')
         layers = list(dict.fromkeys(args.layer or LAYERS))
+        if args.home_target and layers != ['home']:
+            parser.error('--home-target requires only --layer home')
         if args.command == 'capture' and not args.write:
             print('Pré-visualização dos comandos; --write captura as camadas selecionadas.')
         for command in commands(args.command, layers, args):

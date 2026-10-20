@@ -186,6 +186,21 @@
         "app:ficheiros"
       ],
       "notes": []
+    },
+    {
+      "id": "sysworkspace",
+      "name": "Gestão central Fedora",
+      "domain": "automation",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "CLI global com checkout explícito e deployment seletivo; não aplica outras preferências HOME.",
+      "resources": [
+        "home:.local/bin/sysworkspace",
+        "home:.config/sysworkspace/repository"
+      ],
+      "notes": [
+        "O apontador é renderizado a partir do checkout; captura desativada."
+      ]
     }
   ],
   "relations": [

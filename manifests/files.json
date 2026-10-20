@@ -1214,6 +1214,21 @@
         "statusLine"
       ],
       "domain": "automation"
+    },
+    {
+      "target": ".local/bin/sysworkspace",
+      "source": "domains/automation/home/.local/bin/sysworkspace",
+      "mode": "0o755",
+      "capture": false,
+      "domain": "automation"
+    },
+    {
+      "target": ".config/sysworkspace/repository",
+      "source": "domains/automation/home/.config/sysworkspace/repository",
+      "mode": "0o600",
+      "capture": false,
+      "domain": "automation",
+      "repository_template": true
     }
   ],
   "symlinks": [

@@ -19,6 +19,9 @@ adotado automaticamente como configuração desejada.
 [Operações](docs/OPERATIONS.md) · [Arquitetura](docs/ARCHITECTURE.md) ·
 [Recuperação](docs/RECOVERY.md) · [Restauro](docs/RESTORE.md)
 
+Para chamar `sysworkspace` de qualquer diretório, usar o
+[registo seletivo da CLI](docs/OPERATIONS.md#registar-a-cli-na-conta).
+
 | Responsabilidade | Fonte autoritativa | Gestor |
 | --- | --- | --- |
 | Rede privilegiada | `domains/networking/files/`, mapeada por `manifests/system.json` | `system.py` / `system_root.py` |

@@ -135,11 +135,23 @@ def atomic_link(path, target):
             os.unlink(temp)
 
 
-def items(home, profile):
+def selected_entries(manifest, targets=None):
+    entries = manifest['files'] + manifest['symlinks']
+    names = [e['target'] for e in entries]
+    if len(names) != len(set(names)):
+        raise ValueError('Duplicate HOME target')
+    if targets and not set(targets) <= set(names):
+        raise ValueError('Undeclared HOME targets: ' + ', '.join(sorted(set(targets) - set(names))))
+    if any(e.get('repository_template') and e.get('capture') for e in entries):
+        raise ValueError('Repository pointer must be non-capturable')
+    return [e for e in entries if not targets or e['target'] in targets]
+
+
+def items(home, profile, targets=None):
     manifest = json.loads(MANIFEST.read_text())
     seen = set()
     result = []
-    for entry in manifest['files'] + manifest['symlinks']:
+    for entry in selected_entries(manifest, targets):
         relative = entry['target']
         if relative in seen:
             raise ValueError(f'Duplicate target: {relative}')
@@ -160,6 +172,10 @@ def items(home, profile):
         else:
             source = home_source(ROOT, entry, profile)
             text = source.read_text().replace('@HOME@', str(home))
+            if entry.get('repository_template'):
+                if entry.get('capture') or '\n' in str(ROOT) or '\r' in str(ROOT):
+                    raise ValueError('Repository pointer must be non-capturable and one line')
+                text = text.replace('@REPOSITORY@', str(ROOT))
             if 'json_keys' in entry and path.is_file() and not path.is_symlink():
                 # Configure only the selected settings; keep application-owned
                 # state that is intentionally excluded from version control.
@@ -183,8 +199,8 @@ def items(home, profile):
     return result
 
 
-def plan(home, profile):
-    all_items = items(home, profile)
+def plan(home, profile, targets=None):
+    all_items = items(home, profile, targets) if targets else items(home, profile)
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
             print(f'PRESERVE {relative} (external parent; destination not followed)')
@@ -210,8 +226,8 @@ def restore_one(home, backup, record):
         atomic_file(path, data, before['mode'])
 
 
-def apply(home, profile):
-    changes = plan(home, profile)
+def apply(home, profile, targets=None):
+    changes = plan(home, profile, targets) if targets else plan(home, profile)
     if not changes:
         return None
     base = home / '.local/state/hyprland-setup/backups'
@@ -274,11 +290,11 @@ def rollback(home, backup, force=False):
     print('Restored', len(metadata['records']), 'paths. Packages and services unchanged.')
 
 
-def capture(home, write=False):
+def capture(home, write=False, targets=None):
     """Recapture only reviewed manifest entries, never recursively scan HOME."""
     updates = []
-    for entry in json.loads(MANIFEST.read_text())['files']:
-        if not entry.get('capture'):
+    for entry in selected_entries(json.loads(MANIFEST.read_text()), targets):
+        if 'link' in entry or not entry.get('capture'):
             continue
         try:
             path = safe_path(home, entry['target'])
@@ -311,6 +327,7 @@ def main():
     parser.add_argument('action', choices=['plan', 'apply', 'capture', 'rollback'])
     parser.add_argument('--profile', choices=['original', 'portable'], default='original')
     parser.add_argument('--target-home', type=Path, default=Path.home())
+    parser.add_argument('--target', action='append', help='Only this declared HOME target; repeatable')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--write', action='store_true', help='capture only: write reviewed file set')
     parser.add_argument('--force', action='store_true', help='rollback only: overwrite later edits')
@@ -321,12 +338,14 @@ def main():
     if home.is_symlink():
         parser.error('Target home must not be a symlink')
     if args.action == 'plan':
-        plan(home, args.profile)
+        plan(home, args.profile, args.target)
     elif args.action == 'apply':
-        apply(home, args.profile)
+        apply(home, args.profile, args.target)
     elif args.action == 'capture':
-        capture(home, args.write)
+        capture(home, args.write, args.target)
     elif args.action == 'rollback':
+        if args.target:
+            parser.error('Rollback uses the complete transaction; --target is not supported')
         if not args.backup:
             parser.error('--backup required')
         rollback(home, args.backup, args.force)
