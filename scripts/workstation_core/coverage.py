@@ -55,6 +55,10 @@ def review_resource(resource):
             activation_managers=sorted({r['manager'] for r in activation}),
             runtime_manager=contract['runtime']['manager'],
             reason='Review ' + ', '.join(dimensions) + '; declared file/link ownership does not prove the remaining scopes')
+        if resource.get('origin_candidates'):
+            row.update(origin_candidates=resource['origin_candidates'],
+                origin_observation=resource['origin_observation'],
+                reason='Multiple RPM names associate with the unit path; no unique installation origin or ownership inferred')
         generation = contract.get('generation')
         if generation and generation['confirmed_generated']:
             dimensions = ['generator-input-ownership', 'remaining-input-configuration', 'generator-input-intent']
@@ -110,6 +114,7 @@ def report(root, live=False, home=None, privileged=False):
         units=len(units), configuration_declared=sum(bool(r['responsibilities']['configuration']['resources']) for r in units),
         activation_declared=sum(bool(r['responsibilities']['activation']['declared']) for r in units),
         rpm_origin_observed=sum(bool(r.get('origin_owner')) for r in units),
+        rpm_origin_ambiguous=sum(bool(r.get('origin_candidates')) for r in units),
         effective_configuration='not-verified', runtime_state='not-verified')
     rows = []
     for domain in catalog.DOMAINS:
@@ -126,6 +131,7 @@ def report(root, live=False, home=None, privileged=False):
     live_complete = all(s['available'] and s.get('complete_in_supported_scope', True)
                         for s in observation['sections'].values()) if observation else None
     pending = dict(owner_review=sum(r['owner_review'] for r in rows),
+                   ambiguous_rpm_origins=responsibilities['rpm_origin_ambiguous'],
                    unresolved_relationships=len(data['unresolved_relationships']),
                    legacy_sources=len(legacy), unreferenced_sources=len(orphans),
                    executable_metadata_incomplete=sum(r.get('published_provenance', {}).get('python_metadata_complete') is False

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "captured_at": "2026-10-20T16:24:29.678282+00:00",
+  "captured_at": "2026-10-20T21:19:08.800974+00:00",
   "note": "RPM provider/summary are origin evidence, not desired enablement or complete ownership of overrides.",
   "scopes": {
     "system": {
@@ -6560,6 +6560,23 @@
       "scope": "user",
       "package": "xdg-user-dirs",
       "summary": "Handles user special directories",
+      "provider_evidence": "rpm-fragment"
+    }
+  ],
+  "ambiguous_units": [
+    {
+      "unit": "systemd-network-generator.service",
+      "scope": "system",
+      "providers": [
+        {
+          "package": "systemd-networkd",
+          "summary": "System daemon that manages network configurations"
+        },
+        {
+          "package": "systemd-udev",
+          "summary": "Rule-based device node and kernel event manager"
+        }
+      ],
       "provider_evidence": "rpm-fragment"
     }
   ]

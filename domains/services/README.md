@@ -63,6 +63,37 @@ As pendências das unidades distinguem instalação, configuração restante e i
 de ativação. Ter uma origem ou link conhecido não fecha automaticamente a revisão,
 não altera classificação e não transforma execução dinâmica em drift persistente.
 
+## Origem RPM e ambiguidades
+
+```sh
+sysworkspace owners --output local/owners.json
+sysworkspace inspect service:system:systemd-network-generator.service --json
+sysworkspace dependencies service:system:systemd-network-generator.service --json
+sysworkspace coverage --pending --json
+```
+
+A base RPM pode associar o mesmo caminho a vários nomes de pacote. O relatório
+live conserva provider=null, provider_candidates e metadata-ambiguous. A captura
+mantém as origens únicas em units e os casos múltiplos numa lista disjunta
+ambiguous_units, opcional no schema 1. Leitores antigos ignoram essa extensão;
+leitores atuais validam identidades, tipos, limites e campos permitidos. Respostas
+indisponíveis ou malformadas não se tornam ausência de instalação.
+
+O catálogo expõe origin_candidates e installation_origin.status=published-rpm-ambiguous.
+As relações rpm-path-associated-with confirmam apenas a associação de caminho na
+base RPM. Não escolhem origin_owner, domínio, finalidade, gestor, declaração de
+instalação ou membros do componente. Os summaries dos candidatos ficam separados;
+as declarações existentes mantêm a sua autoridade. coverage conserva a revisão e
+conta ambiguous_rpm_origins; conhecer candidatos não resolve a responsabilidade.
+
+`ownership.py` é o adaptador live; `ownership_observations.py` valida/publica o
+contrato e projeta o grafo sem consultar o anfitrião. O relatório local fica em
+0600, incluindo caminhos que não entram no Git. O snapshot publicado é datado e
+não atómico. Para modificar a observação, repetir owners com --write e rever o
+diff; para a recuperar, repor o JSON revisto em Git. Isso não altera unidades ou
+pacotes. A API interna rpm_provider mantém o resultado único ou None para os
+coletores existentes. [Testes](../../tests/test_ownership_observations.py).
+
 ## Ficheiros carregados versus declarações
 
 ```sh

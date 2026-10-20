@@ -51,6 +51,9 @@ def annotate(root, resources, relations):
             runtime=dict(manager='systemd', scope=item['scope'], observed='unknown'),
             installation_origin=dict(provider=item.get('origin_owner'),
                                      status='published-rpm-observation' if item.get('origin_owner') else 'unknown'))
+        if item.get('origin_candidates'):
+            item['responsibilities']['installation_origin'].update(status='published-rpm-ambiguous',
+                candidates=item['origin_candidates'], observation=item['origin_observation'])
         if item.get('published_generation'):
             generation = item['published_generation']
             item['responsibilities']['generation'] = dict(generation,

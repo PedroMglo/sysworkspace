@@ -176,7 +176,11 @@ define a aceitação para toda a plataforma, que excede o âmbito desse indicado
 de unidades nem ambientes. Unidades inválidas/geradas são isoladas para não ocultar
 as restantes. O relatório local conserva metadados; a observação partilhável em
 `manifests/observed/ownership.json` contém apenas unidade/scope/pacote/summary e data,
-sem caminhos HOME/projetos. A origem RPM não define intenção de ativação.
+sem caminhos HOME/projetos. A lista units conserva origens únicas; ambiguous_units
+é uma extensão opcional com os candidatos, sem eleger um proprietário. A origem
+RPM não define intenção de ativação. `inspect service:system:systemd-network-generator.service`
+mostra os candidatos publicados e coverage mantém a revisão pendente, com um
+contador separado ambiguous_rpm_origins. [Contrato de origem](../domains/services/README.md#origem-rpm-e-ambiguidades).
 `--write` atualiza só esses metadados sanitizados; rever o diff antes do commit.
 Uma falha na listagem de qualquer scope conserva a baseline publicada. Consultas
 individuais indisponíveis ficam desconhecidas no relatório local.
