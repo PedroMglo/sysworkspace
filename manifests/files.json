@@ -1210,6 +1210,12 @@
       "source": "home/.local/bin/coucou-spotify-background",
       "mode": "0o755",
       "capture": true
+    },
+    {
+      "target": ".config/user-dirs.dirs",
+      "source": "home/.config/user-dirs.dirs",
+      "mode": "0o600",
+      "capture": false
     }
   ],
   "symlinks": [
