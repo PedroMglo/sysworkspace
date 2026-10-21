@@ -483,6 +483,19 @@
         "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
         "Usar as entradas n8n e Windmill existentes no KeePassXC; não gerar nem guardar cópias das passwords web no ambiente. Secrets técnicos dos containers permanecem privados no projeto."
       ]
+    },
+    {
+      "id": "azure-cli",
+      "name": "Azure CLI: Azure e Microsoft Entra",
+      "packages": [
+        "azure-cli"
+      ],
+      "targets": [],
+      "manual": [
+        "Instalar azure-cli dos repositórios assinados Fedora/updates; procedimento e portais em docs/AZURE-FABRIC-TOOLS.md.",
+        "Autenticar interativamente na conta e tenant de destino. Tokens, cache MSAL e credenciais em ~/.azure permanecem locais e não são capturados.",
+        "Usar az ad para utilizadores e grupos Entra; a autorização depende das permissões do tenant. Os portais administrativos são aplicações web."
+      ]
     }
   ]
 }

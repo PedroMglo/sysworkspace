@@ -183,7 +183,8 @@
         "direnv",
         "ripgrep",
         "fd-find",
-        "jq"
+        "jq",
+        "azure-cli"
       ],
       "repos": [
         "vscode.repo"
@@ -1935,6 +1936,11 @@
       "name": "coucou",
       "evra": "0:0.5.1-mochi.6-1.x86_64",
       "group": "apps-extra"
+    },
+    {
+      "name": "azure-cli",
+      "evra": "0:2.83.0-3.fc44.noarch",
+      "group": "dev"
     }
   ],
   "build": []
