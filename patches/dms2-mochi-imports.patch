@@ -1,0 +1,13 @@
+--- a/MochiSpace/MochiSystem.qml
++++ b/MochiSpace/MochiSystem.qml
+@@ -5,8 +5,8 @@
+ import qs.Common
+ import qs.Services
+ import qs.Widgets
+-import qs.Modules.DankBar
+-import qs.Modules.DankBar.Widgets as NativeWidgets
++import qs.Modules.DBar
++import qs.Modules.DBar.Widgets as NativeWidgets
+ import "../Gravacao" as CaptureTools
+ 
+ // Native controls stay owned by DMS. The webview receives display values and

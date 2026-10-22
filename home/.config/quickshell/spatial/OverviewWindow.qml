@@ -34,6 +34,7 @@ PanelWindow {
     readonly property int activeId: hmon && hmon.activeWorkspace ? hmon.activeWorkspace.id : -1
     property int selId: -1
     property bool onNew: false
+    property bool selectionExplicit: false
     // Janela escolhida pelo teclado no cartão central (↑↓/Tab); o rato devolve o realce ao hover.
     property string kbAddress: ""
     property point lastPointer: Qt.point(-1, -1)
@@ -96,6 +97,7 @@ PanelWindow {
             ov.prefsOpen = false;
             ov.lastPointer = Qt.point(-1, -1);
             if (ov.controller.opened) {
+                ov.selectionExplicit = false;
                 ov.onNew = false;
                 ov.selId = ov.activeId;
                 keys.forceActiveFocus();
@@ -107,7 +109,14 @@ PanelWindow {
         }
     }
     onActiveIdChanged: Qt.callLater(syncSelection)
-    function syncSelection() { onNew = false; selId = activeId; }
+    function syncSelection() {
+        // O foco IPC pode estar atrasado ou ser restaurado ao libertar o teclado.
+        // Uma escolha explícita pertence à vista até terminar esta abertura.
+        if (controller.mapped && (!controller.opened || selectionExplicit)) { controller.settle(); return; }
+        onNew = false;
+        selId = activeId;
+        controller.settle();
+    }
     onFocusedMonChanged: if (focusedMon && controller.opened) { keys.forceActiveFocus(); regrab(); }
 
     function readyNow() {
@@ -134,6 +143,7 @@ PanelWindow {
 
     // ── Navegação ────────────────────────────────────────────────────────────────
     function select(i) {
+        selectionExplicit = true;
         if (!carrying) kbAddress = "";
         i = Math.max(0, Math.min(spaces.length, i));
         if (i >= spaces.length) { onNew = true; return; }
@@ -149,7 +159,12 @@ PanelWindow {
     }
     // O novo workspace aparece no carrossel e fica selecionado; a vista continua aberta.
     function createWorkspace() {
-        controller.newWorkspace(monName);
+        controller.addWorkspace(monName, id => {
+            selectionExplicit = true;
+            onNew = false;
+            selId = id;
+            controller.focusWorkspace(id);
+        });
     }
     readonly property bool canRemove: spaces.length > 1
     function removeWorkspace(id) {
@@ -226,6 +241,7 @@ PanelWindow {
         if (i >= spaces.length) {
             controller.addWorkspace(monName, id => {
                 controller.moveWindow(a, id);
+                selectionExplicit = true;
                 onNew = false;
                 selId = id;
                 controller.focusWorkspace(id);
@@ -419,7 +435,7 @@ PanelWindow {
                 id: wall
                 x: 0; y: -ov.topInset
                 width: ov.mw; height: ov.mh
-                layer.enabled: ov.controller.mapped
+                layer.enabled: ov.controller.mapped && !ov.controller.poupanca
                 layer.effect: MultiEffect {
                     blurEnabled: true
                     blurMax: 64

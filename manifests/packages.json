@@ -573,12 +573,12 @@
     },
     {
       "name": "dms",
-      "evra": "0:1.6.3-1.fc44.x86_64",
+      "evra": "0:2.0.0-1.fc44.x86_64",
       "group": "desktop-base"
     },
     {
       "name": "dms-cli",
-      "evra": "0:1.6.3-1.fc44.x86_64",
+      "evra": "0:2.0.0-1.fc44.x86_64",
       "group": "desktop-base"
     },
     {
@@ -588,7 +588,7 @@
     },
     {
       "name": "quickshell",
-      "evra": "0:0.3.2-1.git.20261008.4f508be.fc44.x86_64",
+      "evra": "0:0.3.2-3.git.20261017.2b4501a.fc44.x86_64",
       "group": "desktop-base"
     },
     {

@@ -1,0 +1,152 @@
+{
+  "date": "2026-10-22",
+  "versions": {
+    "dms": "2.0.0-1.fc44",
+    "hyprland": "0.56.2-3.fc44",
+    "coucou": "0.5.1-mochi.30"
+  },
+  "baseline": {
+    "dms_cpu_percent_one_core": {
+      "coucou_active": 102.6,
+      "coucou_paused": 102.1,
+      "coucou_resumed": 102.9
+    },
+    "dms_status_median_ms": 665.3,
+    "hyprland_status_median_ms": 16.05,
+    "spatial_arm_ms": 200,
+    "spatial_open_cpu_percent_one_core": 47.9
+  },
+  "dms_after": {
+    "start": "2026-10-22T21:13:04+01:00",
+    "workspace_changes": 12,
+    "launcher_cycles": 8,
+    "launcher_open_ms": {
+      "median": 31.89,
+      "max": 143.7
+    },
+    "idle_sample_seconds": 30,
+    "dms_cpu_percent_one_core": 17.16,
+    "status_query_ms": {
+      "median": 18.28,
+      "max": 141.66
+    },
+    "errors": {
+      "Binding loop detected": 0,
+      "Count function": 0,
+      "Icon theme index timed out": 0,
+      "is not installed": 0,
+      "TypeError:": 0
+    },
+    "hyprland_config_errors": "",
+    "dms_restarts": 0,
+    "energy": "power-saver",
+    "coucou_bridge_ready": true
+  },
+  "spatial_and_profile_after": {
+    "external_profile_sync_passed": true,
+    "overview": [
+      {
+        "profile": "equilibrado",
+        "opened_at_start_and_end": true,
+        "arm_ms": 231,
+        "armed_by": "ready",
+        "progress": 0.9999999968359375,
+        "cpu_one_core": 59.86
+      },
+      {
+        "profile": "equilibrado",
+        "opened_at_start_and_end": true,
+        "arm_ms": 167,
+        "armed_by": "ready",
+        "progress": 1,
+        "cpu_one_core": 53.82
+      },
+      {
+        "profile": "equilibrado",
+        "opened_at_start_and_end": true,
+        "arm_ms": 0,
+        "armed_by": "ready",
+        "progress": 1,
+        "cpu_one_core": 44.66
+      },
+      {
+        "profile": "autonomia",
+        "opened_at_start_and_end": true,
+        "arm_ms": 58,
+        "armed_by": "reduced-motion",
+        "progress": 1,
+        "cpu_one_core": 62.45
+      },
+      {
+        "profile": "autonomia",
+        "opened_at_start_and_end": true,
+        "arm_ms": 62,
+        "armed_by": "reduced-motion",
+        "progress": 1,
+        "cpu_one_core": 44.32
+      },
+      {
+        "profile": "autonomia",
+        "opened_at_start_and_end": true,
+        "arm_ms": 34,
+        "armed_by": "reduced-motion",
+        "progress": 1,
+        "cpu_one_core": 45.1
+      }
+    ],
+    "new_glyph_warnings": 0,
+    "new_type_errors": 0,
+    "final_profile": "autonomia",
+    "final_energy": "power-saver",
+    "sync_daemon": {
+      "lastExit": 0,
+      "running": false,
+      "pending": false,
+      "energy": 0
+    }
+  },
+  "backups_latest_first": [
+    "repo-20261022-212452-ei9lt1ms",
+    "repo-20261022-212335-hx5id8k1",
+    "repo-20261022-212258-9644ncxf",
+    "repo-20261022-212108-v3040x18",
+    "repo-20261022-211009-6_dti60l",
+    "repo-20261022-210524-umo2e7eh",
+    "repo-20261022-210115-tbk4kued"
+  ],
+  "scope": [
+    "No package/driver update or Coucou build replacement.",
+    "Coucou processes and its DMS bridge remain active.",
+    "Power saving was explicitly selected by the user; profile synchronization now follows it.",
+    "CPU values are percentages of one core, not total-machine utilization.",
+    "Different activity and power profiles affect CPU comparisons; these are session observations, not frame-rate benchmarks."
+  ],
+  "after_final_restart": {
+    "seconds": 30,
+    "dms_cpu_percent_one_core": 14.92,
+    "ipc_median_ms": 17.63,
+    "ipc_max_ms": 24.33,
+    "errors": {
+      "Binding loop detected": 0,
+      "Count function": 0,
+      "Icon theme index timed out": 0,
+      "TypeError:": 0,
+      "is not installed": 0
+    },
+    "dms_restarts": 0,
+    "profile": "autonomia",
+    "energy": "power-saver",
+    "coucou_bridge_ready": true,
+    "sync_daemon": {
+      "lastExit": 0,
+      "running": false,
+      "pending": false,
+      "energy": 0
+    },
+    "hyprland_errors": ""
+  },
+  "automated_tests": {
+    "passed": 450,
+    "command": "python3 -m unittest discover -s tests"
+  }
+}

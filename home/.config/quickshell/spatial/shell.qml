@@ -15,6 +15,7 @@ ShellRoot {
     property bool armed: false
     property real progress: 0
     property string pendingWindow: ""
+    property int pendingWorkspace: 0
     property string lastAction: "loaded"
     property var views: []
     property real rounding: 10
@@ -40,7 +41,7 @@ ShellRoot {
     readonly property var motionPref: prefs.movimentoReduzido === true || prefs.movimentoReduzido === false ? prefs.movimentoReduzido : "auto"
     // "auto": segue o DMS (Definições → Tipografia e movimento → Reduzir movimento, ou animações desligadas).
     readonly property bool reducedMotion: motionPref === "auto"
-        ? (theme.settings.reduceMotion === true || theme.settings.animationSpeed === 0) : motionPref
+        ? (root.poupanca || theme.settings.reduceMotion === true || theme.settings.animationSpeed === 0) : motionPref
     readonly property string typeSearch: prefs.procura === "aplicacoes" ? "aplicacoes" : "janelas"
     readonly property bool showHelp: typeof prefs.ajuda === "boolean" ? prefs.ajuda : true
     readonly property string prefsPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quickshell/spatial.json"
@@ -103,6 +104,11 @@ ShellRoot {
         if (opened && mapped && !armed && views.every(v => v.readyNow())) arm();
     }
     Timer { id: refreshDebounce; interval: 80; onTriggered: Hyprland.refreshToplevels() }
+    // Limite de recuperação se o destino desaparecer ou outro painel impedir o foco.
+    Timer {
+        id: exitTimeout; interval: 250
+        onTriggered: { root.lastAction = "close-focus-timeout"; root.finishClose(); }
+    }
 
     // Arredondamento e borda reais do Hyprland (o DMS pode alterá-los).
     Process {
@@ -120,6 +126,7 @@ ShellRoot {
 
     Connections {
         target: Hyprland
+        function onActiveToplevelChanged() { Qt.callLater(root.settle); }
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 decoProc.running = true;
@@ -145,25 +152,36 @@ ShellRoot {
         anim.stop();
         progress = 0;
         armed = false;
+        exitTimeout.stop();
         pendingWindow = "";
+        pendingWorkspace = 0;
         lastAction = "open";
         statsItem.openedAt = Date.now();
         opened = true;
         mapped = true;
-        armTimeout.restart();
-        Qt.callLater(checkArm);
+        // No zoom in reduced-motion mode: show the grid immediately and let
+        // snapshots arrive asynchronously instead of waiting for every image.
+        if (reducedMotion) arm();
+        else { armTimeout.restart(); Qt.callLater(checkArm); }
     }
     function arm() {
         if (!opened || armed) return;
         statsItem.armMs = Date.now() - statsItem.openedAt;
-        statsItem.armedBy = armTimeout.running ? "ready" : "timeout";
+        statsItem.armedBy = reducedMotion ? "reduced-motion" : armTimeout.running ? "ready" : "timeout";
         armed = true;
         armTimeout.stop();
         if (reducedMotion) { anim.stop(); progress = 1; return; }
         animate(1, 400, Easing.OutQuart);
     }
-    function close() {
+    function close(keepSelection) {
         if (!opened) return;
+        const target = pendingWindow ? Hyprland.toplevels.values.find(t => addr(t) === pendingWindow) : null;
+        const view = target && target.workspace ? views.find(v => v.hmon === target.workspace.monitor)
+                                               : views.find(v => v.focusedMon);
+        pendingWorkspace = keepSelection === false ? 0
+                         : target && target.workspace && target.workspace.id > 0 ? target.workspace.id
+                         : view ? (view.onNew ? view.activeId : view.selId) : 0;
+        if (view && pendingWorkspace > 0) { view.onNew = false; view.selId = pendingWorkspace; }
         lua("minimized.set_overview(false)");
         opened = false;
         lastAction = "close";
@@ -180,9 +198,35 @@ ShellRoot {
     }
     function settle() {
         if (opened || progress > 0.001) return;
+        if (!mapped) return;
+        const target = pendingWindow ? Hyprland.toplevels.values.find(t => addr(t) === pendingWindow) : null;
+        const workspace = Hyprland.workspaces.values.find(w => w.id === pendingWorkspace);
+        if ((target && Hyprland.activeToplevel !== target)
+            || (workspace && workspace.monitor && workspace.monitor.activeWorkspace?.id !== pendingWorkspace)) {
+            // A vista ainda cobre o ecrã com o cartão de destino: só a retirar
+            // depois de o compositor confirmar o foco, evitando mostrar a origem.
+            if (!exitTimeout.running) {
+                exitTimeout.start();
+                if (target) focusWindow(pendingWindow);
+                else {
+                    // Confirmar no compositor: o modelo IPC pode estar atrasado.
+                    // Repetir o workspace já ativo acionaria workspace_back_and_forth.
+                    lua(`local m = hl.get_active_monitor()
+                        if not m or not m.active_workspace or m.active_workspace.id ~= ${pendingWorkspace} then
+                            hl.dispatch(hl.dsp.focus({ workspace = ${pendingWorkspace} }))
+                        end`);
+                }
+            }
+            return;
+        }
+        finishClose();
+    }
+    function finishClose() {
+        exitTimeout.stop();
         mapped = false;
         armed = false;
-        if (pendingWindow) { focusWindow(pendingWindow); pendingWindow = ""; }
+        pendingWindow = "";
+        pendingWorkspace = 0;
     }
     function toggle() { opened ? close() : open(); }
 
@@ -250,7 +294,7 @@ ShellRoot {
     function moveToNewWorkspace(a, monitor) { addWorkspace(monitor, id => moveWindow(a, id)); }
     function enterWindow(a) { focusWindow(a); pendingWindow = a; close(); }
     function search(text) {
-        close();
+        close(false);
         Quickshell.execDetached(text ? ["dms", "ipc", "call", "spotlight", "openQuery", text]
                                      : ["dms", "ipc", "call", "spotlight", "open"]);
     }
@@ -361,7 +405,7 @@ ShellRoot {
     function switchStep(dir) {
         const s = switcherState;
         if (!s.open) {
-            if (opened) close();
+            if (opened) close(false);
             s.inMinimized = Hyprland.focusedMonitor?.lastIpcObject?.specialWorkspace?.name === "special:minimized";
             const items = switchItems(s.inMinimized);
             if (items.length === 0) return;

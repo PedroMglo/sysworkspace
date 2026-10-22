@@ -128,6 +128,101 @@ A configuração versionada não escolhe um cofre nem contém credenciais. A
 base de dados, os fatores de desbloqueio e a seleção da YubiKey permanecem
 locais. O arranque da aplicação e o desbloqueio do cofre são operações distintas.
 
+## Estabilidade do DMS 2 e integração Coucou
+
+A revisão de 22/10/2026 encontrou o DMS 2.0.0 com aproximadamente um núcleo
+ocupado, ciclos em `workspaceList`, erros contínuos do plugin de atalhos e
+timeouts na indexação de ícones. Suspender o Coucou e os processos WebKit não
+alterou essa carga do DMS. A instalação do DMS 2 em 21/10 às 06:47 coincide com
+o início dos erros; a configuração visual do Hyprland era anterior.
+
+`dms-session-local` reconhece agora a estrutura 2.x, mantendo as correções 1.6
+apenas para a estrutura antiga. Prepara uma cópia identificada pelo conteúdo em
+cache, sem modificar o RPM. Na versão 2 aplica três alterações revistas:
+
+- Atualiza os registos dos slots de workspaces depois da avaliação do binding,
+  conservando a identidade dos slots sem criar dependências circulares.
+- Com `QS_ICON_THEME` explícito, usa o fornecedor nativo de ícones do Qt através
+  do fallback já existente em `Paths`, evitando a varredura QML dos temas.
+- Dimensiona as linhas da cábula pela altura das descrições com quebra de linha.
+  O plugin `AtalhosLegiveis` conserva o endpoint de estado sem timers nem busca
+  recursiva na árvore de objetos.
+
+O drop-in `40-native-icons.conf` seleciona o tema instalado `Papirus-Dark`.
+Nesta política, a seleção de ícones é feita pelo ambiente do serviço; mudar o
+tema de ícones requer rever esse drop-in e reiniciar o DMS. As cores e o tema
+visual do desktop continuam a ser geridos pelo DMS. Sem `QS_ICON_THEME`, o
+indexador original mantém-se disponível. Os patches recusam estruturas
+desconhecidas; `--check` deve ser executado após atualizar o pacote. O arranque
+tem fallback para a shell original para não impedir o acesso ao desktop.
+
+Aplicação seletiva, com backups pelo gestor HOME:
+
+```sh
+python3 home/.local/bin/dms-session-local --check
+python3 scripts/manage.py plan --only .local/bin/dms-session-local \
+  --only .config/systemd/user/dms.service.d/40-native-icons.conf \
+  --only .config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml
+python3 scripts/manage.py apply --only .local/bin/dms-session-local \
+  --only .config/systemd/user/dms.service.d/40-native-icons.conf \
+  --only .config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml
+systemctl --user daemon-reload
+systemctl --user restart dms.service
+perfil equilibrado
+```
+
+A integração local do Coucou também usava imports anteriores ao DMS 2. O patch
+revisto em `patches/dms2-mochi-imports.patch` migra apenas esses dois imports para
+`DBar`, sem copiar configurações privadas nem alterar a build do Coucou:
+
+```sh
+patch --dry-run -p1 -d "$HOME/.config/dms/plugins" < patches/dms2-mochi-imports.patch
+patch --forward --backup -p1 -d "$HOME/.config/dms/plugins" < patches/dms2-mochi-imports.patch
+dms ipc call plugins reload mochiSpace
+dms ipc call pets-system readiness
+```
+
+Rever/reaplicar este patch se uma instalação da integração repuser o ficheiro
+antigo. `ready: true` confirma o carregamento dos controlos nativos; não é uma
+afirmação de que todas as funcionalidades do fork foram validadas.
+
+O daemon `PerfilSync` acompanha os sinais de `PowerProfiles` mesmo quando o
+Centro de Controlo está fechado. Invoca `perfil sincronizar`, que adota a escolha
+externa sem a escrever de novo no daemon: `power-saver` → `autonomia`, `balanced`
+→ `equilibrado`, `performance` → `desempenho`. Um lock serializa estas mudanças
+com os comandos manuais. Um sinal balanced conserva o modo Apresentação.
+A fragmentação JSON do manifesto só acrescenta `perfilSync`, preservando os
+estados dos outros plugins. A aplicação usa os alvos de PerfilSync, o fragmento
+`.config/dms/plugin_settings.json` e `.local/bin/perfil`; depois, carregar o
+plugin com `dms ipc call plugins enable perfilSync`.
+
+A vista `Super+Tab` também usava a fonte no antigo `DankCommon`. O caminho foi
+corrigido para `DCommon`, instalado no DMS 2; a fonte errada produzia avisos
+repetidos de glyphs num log de centenas de MB. No perfil Autonomia, o modo de
+movimento automático mostra a grelha imediatamente, com snapshots assíncronos,
+sem blur/sombras nem previews ao vivo. A preferência explícita de movimento
+continua a ser respeitada. Foram preservadas as correções de seleção/saída da
+vista que já estavam aplicadas na estação (revisão `efb8892`). Aplicar apenas os
+ficheiros spatial alterados e reiniciar `spatial-overview.service` limpa o
+estado gráfico anterior, sem reiniciar a sessão.
+
+Após aplicação, verificar `hyprctl configerrors`, ausência de novos erros de
+binding/Count/indexação no journal, latência IPC, CPU sustentado, abertura e
+fecho do lançador e trocas de workspace com Coucou ativo. Testar também uma
+mudança externa para balanced e o regresso a power-saver, confirmando os perfis
+Equilibrado e Autonomia sem chamar `perfil` para os selecionar. Os testes QML
+usam runtime temporário e plataforma offscreen. As capturas ficam privadas.
+As medições estão em `docs/reports/dms-stability-2026-10-22.json` e validam a
+sessão observada; não são garantia sobre versões futuras.
+
+Recuperação: usar `scripts/manage.py rollback --backup DIR` nas transações
+correspondentes, da mais recente para a mais antiga. Os nomes das transações
+desta tarefa constam do relatório de validação. O patch da integração pode ser
+revertido com `patch -R -p1 -d "$HOME/.config/dms/plugins" < patches/dms2-mochi-imports.patch`.
+Depois, executar `systemctl --user daemon-reload` e reiniciar `dms.service` e
+`spatial-overview.service`. Se PerfilSync tiver sido removido pelo rollback,
+descarregá-lo antes de restaurar os ficheiros (`dms ipc call plugins disable perfilSync`).
+
 ## Ferramentas e extensões
 
 ```sh

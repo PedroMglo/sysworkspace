@@ -505,7 +505,7 @@
       "capture": true
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
+      "target": ".config/dms/plugins/Perfis/PerfisWidget.qml",
       "source": "home/.config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
       "mode": "0o644",
       "capture": true
@@ -1041,13 +1041,13 @@
       "capture": true
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "target": ".config/dms/plugins/AtalhosLegiveis/plugin.json",
       "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
       "mode": "0o644",
       "capture": true
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "target": ".config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
       "source": "home/.config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
       "mode": "0o644",
       "capture": true
@@ -1216,6 +1216,33 @@
       "source": "home/.config/user-dirs.dirs",
       "mode": "0o600",
       "capture": false
+    },
+    {
+      "target": ".config/systemd/user/dms.service.d/40-native-icons.conf",
+      "source": "home/.config/systemd/user/dms.service.d/40-native-icons.conf",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/dms/plugins/PerfilSync/plugin.json",
+      "source": "home/.config/dms/plugins/PerfilSync/plugin.json",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/dms/plugins/PerfilSync/PerfilSync.qml",
+      "source": "home/.config/dms/plugins/PerfilSync/PerfilSync.qml",
+      "mode": "0o644",
+      "capture": true
+    },
+    {
+      "target": ".config/dms/plugin_settings.json",
+      "source": "home/.config/dms/perfil-sync-settings.json",
+      "mode": "0o600",
+      "capture": true,
+      "json_keys": [
+        "perfilSync"
+      ]
     }
   ],
   "symlinks": [

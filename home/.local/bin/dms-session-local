@@ -29,6 +29,68 @@ EDITOR_OLD = '''                        sourceComponent: IslandHomeLayoutEditor 
                         }'''
 EDITOR_NEW = EDITOR_OLD.replace('                            settingKey:',
                                '                            barId: widgetsTab.selectedBarId\n                            settingKey:')
+WORKSPACES = Path('Widgets/WorkspaceSwitcherModel.qml')
+SLOT_OLD = '''        if (slot.ws !== ws)
+            slot.ws = ws;'''
+SLOT_NEW = '''        // Do not read/write slot.ws while evaluating workspaceList: doing so
+        // makes the list depend on the records it replaces (QML binding loop).
+        Qt.callLater(function() {
+            if (slot.ws !== ws)
+                slot.ws = ws;
+        });'''
+ICONS = Path('Services/IconThemeService.qml')
+ICON_OLD = '''    function _rebuild() {
+        if (!_initialized || _probing)'''
+ICON_NEW = '''    function _rebuild() {
+        // QS_ICON_THEME selects Qt's native icon provider for this session.
+        // Avoid streaming every inherited theme file through the GUI thread.
+        if (Quickshell.env("QS_ICON_THEME")) {
+            _publishIndex(managedTheme, Object.create(null));
+            return;
+        }
+        if (!_initialized || _probing)'''
+KEYBINDS = Path('Modals/KeybindsContent.qml')
+KEY_HEIGHT = 'implicitHeight: Math.max(Theme.menuItemHeight, keycapsCol.implicitHeight + Theme.spacingS * 2)'
+KEY_HEIGHT_NEW = 'implicitHeight: Math.max(Theme.menuItemHeight, keycapsCol.implicitHeight + Theme.spacingS * 2, keybindDescription.implicitHeight + Theme.spacingS * 2)'
+KEY_LABEL = '''                // Description / Action (Leading)
+                StyledText {
+                    Layout.fillWidth: true'''
+KEY_LABEL_NEW = KEY_LABEL.replace('                    Layout.fillWidth:',
+                                  '                    id: keybindDescription\n                    Layout.fillWidth:')
+KEY_WRAP = '''                    elide: Text.ElideRight
+                    wrapMode: Text.NoWrap'''
+KEY_WRAP_NEW = '''                    elide: Text.ElideNone
+                    wrapMode: Text.Wrap'''
+
+
+def replace_reviewed(text, old, new, name):
+    if text.count(new) == 1 and old not in text:
+        return text, 'already-patched'
+    if text.count(old) != 1:
+        raise ValueError(f'{name} changed; review the DMS 2 fix')
+    return text.replace(old, new, 1), 'patched'
+
+
+def patched_icons(text):
+    return replace_reviewed(text, ICON_OLD, ICON_NEW, 'IconThemeService')
+
+
+def patched_keybinds(text):
+    status = 'already-patched'
+    for old, new in [(KEY_HEIGHT, KEY_HEIGHT_NEW), (KEY_LABEL, KEY_LABEL_NEW),
+                     (KEY_WRAP, KEY_WRAP_NEW)]:
+        text, result = replace_reviewed(text, old, new, 'KeybindsContent')
+        if result == 'patched':
+            status = result
+    return text, status
+
+
+def patched_workspaces(text):
+    if text.count(SLOT_NEW) == 1:
+        return text, 'already-patched'
+    if text.count(SLOT_OLD) != 1:
+        raise ValueError('WorkspaceSwitcherModel changed; review the slot update fix')
+    return text.replace(SLOT_OLD, SLOT_NEW, 1), 'patched'
 
 
 def patched_widget(text):
@@ -48,6 +110,11 @@ def patched_editor(text):
 
 
 def fixes(source):
+    if (source / WORKSPACES).is_file():
+        # DMS 2 moved the bar/editor. The 1.6 patches must not disable 2.x fixes.
+        return {WORKSPACES: patched_workspaces((source / WORKSPACES).read_text()),
+                ICONS: patched_icons((source / ICONS).read_text()),
+                KEYBINDS: patched_keybinds((source / KEYBINDS).read_text())}
     return {WIDGET: patched_widget((source / WIDGET).read_text()),
             EDITOR: patched_editor((source / EDITOR).read_text())}
 

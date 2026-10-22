@@ -32,6 +32,7 @@ class FakeSys:
         self.dms_ok = dms_ok
 
     def run(self, cmd, **kw):
+        cmd = list(cmd)
         self.calls.append(list(cmd))
         if cmd[:2] == ["powerprofilesctl", "set"]:
             self.energia = cmd[2]
@@ -127,10 +128,41 @@ class PerfilTests(unittest.TestCase):
         self.fake.dms_ok = False
         self.fake.calls.clear()
         with patch.object(self.mod.time, "sleep"), \
-                patch.object(self.mod.time, "monotonic", side_effect=[0, 10, 20, 40]):
+                patch.object(self.mod.time, "monotonic", side_effect=[0, 10, 20, 40, 41, 42]):
             self.call("arrancar")
-        self.assertEqual(len(self.fake.named("dms")), 3)
-        self.assertTrue(self.state.read_text().startswith("perfil\tequilibrado\n"))
+        self.assertEqual(len(self.fake.named("dms")), 4)
+        self.assertTrue(self.state.read_text().startswith("perfil\tapresentacao\n"))
+
+    def test_external_saving_mode_updates_appearance_without_resetting_energy(self):
+        self.fake.energia = "power-saver"
+        self.assertEqual(self.call("sincronizar")[0], 0)
+        self.assertEqual(self.mod.ler()[0], "autonomia")
+        self.assertEqual(self.fake.named("powerprofilesctl"), [["powerprofilesctl", "get"]])
+        self.assertEqual(self.fake.named("hyprctl"), [["hyprctl", "reload"]])
+        self.fake.calls.clear()
+        self.call("sincronizar")
+        self.assertEqual(self.fake.named("hyprctl"), [])
+
+    def test_external_profiles_are_adopted_in_both_directions(self):
+        for energy, expected in [("power-saver", "autonomia"),
+                                 ("performance", "desempenho"), ("balanced", "equilibrado")]:
+            self.fake.energia = energy
+            self.assertEqual(self.call("sincronizar")[0], 0)
+            self.assertEqual(self.mod.ler()[0], expected)
+        self.assertFalse(any(c[:2] == ["powerprofilesctl", "set"] for c in self.fake.calls))
+
+    def test_balanced_signal_preserves_presentation(self):
+        self.call("apresentacao")
+        self.fake.calls.clear()
+        self.call("sincronizar")
+        self.assertEqual(self.mod.ler()[0], "apresentacao")
+        self.assertFalse(self.fake.named("dms"))
+
+    def test_unknown_external_profile_does_not_change_desired_state(self):
+        self.call("autonomia")
+        self.fake.energia = "unknown"
+        self.assertEqual(self.call("sincronizar")[0], 1)
+        self.assertEqual(self.mod.ler()[0], "autonomia")
 
     def test_unknown_profile_in_file_falls_back(self):
         self.state.parent.mkdir(parents=True)
