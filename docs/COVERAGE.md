@@ -44,6 +44,17 @@ Lua desconhecido é recusado. Estes resultados não são cobertura integral da e
 
 ## Evidência atual
 
+A fonte 4af855094101b476f58ea074bacb395d7a8e398f passou 1406 testes nativos e
+Fedora isolado (29 skips neste último), gates/scanners e 849 links locais. O
+limite absoluto de desempenho passou, mas a comparação com main encontrou uma
+regressão de restauro ainda por resolver. A branch é trabalho em curso, não
+entrega pronta para merge. [Resultados](VALIDATION.md#kitty-opcional-e-três-políticas-de-preservação--22-10-2026).
+
+A revisão seguinte preserva Terminal, GitHub e projetos.toml, totalizando 55
+políticas e 217 revisões. Não altera fontes, requisitos, bytes privados ou gestores
+dos subconjuntos. Kitty permanece opcional, com fallback e tema fornecido pelo
+caller; não foi instalado ou ativado. [Decisão](adr/0013-application-local-state.md#terminal-github-e-registo-de-projetos--22-10-2026).
+
 A fonte 09c51e02f0c5a001933c8df7afb53b8abddf4c95 passou 1406 testes nativos
 sem skips/Fedora isolado com 29 skips, gate/scanners, índice e Ruff dos 177 Python.
 A VM firewall-zones passou três arranques com firewalld/nftables reais, tráfego
@@ -312,10 +323,10 @@ parciais, perfis, fontes desconhecidas, metadados stale/incompletos ou generator
 não confirmado também conservam revisão. paths localiza o input reportado sem
 expandir apply/capture/drift. [Contrato](../domains/services/README.md#política-dos-inputs-autostart-declarados).
 
-A fila tem **220 recursos pendentes: 62 configurações, 66 pacotes, 40 unidades e
+A fila tem **217 recursos pendentes: 59 configurações, 66 pacotes, 40 unidades e
 52 nomes de executáveis**. A copropriedade do fragmento foi revista; as restantes
-responsabilidades conservam os seus limites. O catálogo conserva
-2450 recursos/2120 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
+responsabilidades conservam os seus limites. O catálogo tem agora
+2452 recursos/2127 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
 ou relações por resolver. As cinco decisões seguintes preservam nvim/uwsm/portais/
 cava/solaar pelo contrato existente, sem novos alvos ou requisitos.
 A revisão do seed KeePassXC reabriu uma intenção privada não demonstrada; quatro

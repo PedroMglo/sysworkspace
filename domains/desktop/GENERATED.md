@@ -288,6 +288,14 @@ anterior. Kitty usa um stub exit-only no PATH do sandbox para satisfazer a dete�
 do consumidor; não foi instalado ou validado um cliente Kitty real. Não se provam
 renderização, reload, ativação de KITTY_HYPRLAND_THEME ou arranque da sessão.
 
+A [revisão de 22-10](../../docs/adr/0014-terminal-theme-seeds.md#kitty-opcional-e-input-manual--22-10-2026)
+define Kitty como alternativa opcional: o fallback não depende do tema ou de um
+export de sessão. Não há instalação/ativação automática declarada. A consulta
+nativa não encontrou RPM/entrada nos locais globais suportados; isso não prova
+outros caminhos ou ambientes. Só o comentário do input foi corrigido, sem mudar
+diretivas, seeds, gerador, UWSM ou a sessão. Parser/renderização futuros requerem
+uma adoção explícita; o stub continua a provar apenas o percurso de geração.
+
 Uma revisão seguinte confirmou o namespace XDG dms nas fontes públicas e aliases
 legados na estação. O [ADR 0015](../../docs/adr/0015-dux-namespace-migration.md)
 prepara as fontes e os 24 destinos canónicos, com schemas/settings convertidos,

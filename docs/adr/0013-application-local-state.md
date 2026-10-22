@@ -239,3 +239,23 @@ ficheiro não selecionado; não prova herança pela sessão. As consultas/testes
 política não leem HOME, executam aplicações ou expandem deployment/capture.
 [Ambiente/diagnóstico e recuperação](../../domains/system/README.md#inputs-de-ambiente-e-diagnóstico-da-conta),
 [sessão e recuperação](../../domains/desktop/README.md#restante-estado-hyprland-quickshell-e-matugen).
+
+## Terminal, GitHub e registo de projetos — 22-10-2026
+
+Três decisões seguintes preservam os namespaces Terminal/GitHub e o registo
+projetos.toml. Existem agora 55 políticas e 217 revisões pendentes: 59 de
+configuração, 66 pacotes, 40 unidades e 52 nomes executáveis. O catálogo tem
+2452 recursos/2127 relações; as 245 referências/242 fontes mantêm-se.
+
+Terminal mantém Starship como subconjunto HOME, com STARSHIP_CONFIG no input
+público partilhado de ambiente. GitHub conserva SENSITIVE; gh já pertence ao
+grupo dev e só referencia esse input. O agrupamento project-launcher referencia
+apenas o helper e exemplo existentes. Não há novos pacotes, destinos ou writers
+declarativos, leitura de credenciais/registro, enumeração ou adoção de projetos.
+As classificações e responsabilidades anteriores dos subconjuntos mantêm-se.
+
+As fontes de ambiente e do helper sustentam os mapeamentos, sem provar ambiente
+herdado, conteúdo privado, autoria histórica ou instalação. As novas consultas
+não mudam a resolução de inspect gh, que continua a identificar o pacote.
+Recuperação do input/helper usa HOME; credenciais e registo pessoal exigem
+recuperação privada. [Consulta e fronteiras](../../domains/development/README.md#github-cli-e-registo-de-projetos).

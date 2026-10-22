@@ -58,6 +58,8 @@ continuam, sem publicar as alterações seguintes durante essa suspensão.
 Em 22-10, o utilizador autorizou a continuação e aplicação das mudanças deste
 objetivo, mantendo a proibição de commits. Essa autorização permite avançar com
 planos concretos, validação e recuperação; não substitui essas verificações.
+O pedido posterior de 22-10 autoriza os commits assinados e o envio da branch
+para o remoto, para prosseguir com a worktree limpa; não autoriza merge.
 
 A preparação Coucou foi validada sem escrita na estação e com publicação de
 ficheiros literais/ativação HOME/rollback em VM. Não equivale a reconstruir a
@@ -66,8 +68,8 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2450 recursos/2120 relações e 245 referências/242 fontes em onze domínios;
-as 220 revisões de propriedade/política permanecem pendentes. As 52 políticas locais
+2452 recursos/2127 relações e 245 referências/242 fontes em onze domínios;
+as 217 revisões de propriedade/política permanecem pendentes. As 55 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -125,7 +127,7 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Rever as 220 entradas pendentes: 62
+1. **Responsabilidades e cobertura.** Rever as 217 entradas pendentes: 59
    configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
    finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
    das observações e referências systemd ainda não inspecionadas. A copropriedade
@@ -139,8 +141,12 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    Seis decisões de preservação MIME/Qt/Proton/rclone ficaram revistas, com os
    gestores anteriores dos subconjuntos preservados. Isso não prova os bytes,
    handlers/plugins efetivos, configurações privadas ou instalador histórico.
-2. **Aplicações e geração.** Fechar a ativação Kitty ainda desconhecida e a
-   integração gráfica suportada que os sandboxes não provam. A reconciliação
+2. **Aplicações e geração.** Validar a integração gráfica suportada que os
+   sandboxes não provam. Kitty é uma alternativa opcional, com fallback e input
+   de tema manual, sem requisito de instalação ou ativação automática; a
+   [decisão revista](adr/0014-terminal-theme-seeds.md#kitty-opcional-e-input-manual--22-10-2026)
+   distingue ausência nos locais suportados de estado de outras sessões. Uma
+   adoção futura exige seleção/parser próprios. A reconciliação
    DMS/Coucou/Mochi, incluindo versão/provedor, preferências e componentes ativos,
    está excluída por instrução do utilizador, sem constituir bloqueio deste objetivo.
    O [ADR 0015](adr/0015-dux-namespace-migration.md) prepara os 24 mapeamentos

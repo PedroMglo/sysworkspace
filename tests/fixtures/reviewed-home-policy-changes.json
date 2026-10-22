@@ -455,6 +455,21 @@
       "source_before": "domains/desktop/home/.config/gtk-3.0/dank-colors.css",
       "source_after": "domains/desktop/seeds/gtk/dank-colors.css",
       "reason": "Public GTK dark/light templates map the complete palette. Preserve existing generation and mode;seed only absence. Unchanged initial CSS source shared with GTK4;Linux target and recovery paths unchanged."
+    },
+    ".config/kitty/kitty.conf": {
+      "before": {
+        "target": ".config/kitty/kitty.conf",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/kitty/kitty.conf",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "22aacac9f5597a36dbabff164947c0fc691bad74ceb3a2fbfb9192a4381dcbbc",
+      "after_sha256": "f614057cf91feef090f16d49051d1d377924901650f8afce89813bcb5e668f58",
+      "reason": "Comment-only clarification: envinclude consumes caller-supplied configuration; no Hyprland-only activation source is declared. All executable directives, fallback colors, targets, modes and capture/seed policies remain identical. Kitty remains optional; no native deployment or session environment change."
     }
   },
   "additions": {

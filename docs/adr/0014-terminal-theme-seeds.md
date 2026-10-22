@@ -67,6 +67,37 @@ KITTY_HYPRLAND_THEME; a origem/ativação desse input continua por confirmar.
 [configuração WezTerm](https://wezterm.org/config/files.html). A classificação
 dos outputs não preenche essa lacuna nem prova reconstrução da sessão gráfica.
 
+### Kitty opcional e input manual — 22-10-2026
+
+A consulta nativa RPM declarou kitty/kitty-kitten não instalados. O verificador
+existente de binários confirmou ausência nos seis locais globais suportados,
+sem executar programas ou seguir destinos externos. WezTerm foi confirmado por
+RPM; packages.json/app:terminais não acrescentam Kitty como requisito. A variável
+KITTY_HYPRLAND_THEME estava ausente no processo de diagnóstico, o que não prova
+o ambiente de outras sessões/processos. Não se recolheram ambientes completos.
+
+O contrato pretendido fica explícito em applications.json: Kitty é alternativa
+opcional, com fallback autónomo e sem ativação automática do tema pelo restauro.
+envinclude consome conteúdo de configuração de variáveis, não um booleano ou um
+nome de ficheiro; o nome KITTY_HYPRLAND_THEME não impõe uma condição de desktop.
+Não se encontrou esse export nas fontes Git ou nos diretórios vendor selecionados
+de UWSM/DMS, sem generalizar a procura a todos os inputs da máquina. A origem
+histórica continua desconhecida; não é necessária para reconstruir o fallback.
+
+Foi corrigido apenas o comentário enganador de kitty.conf; todas as diretivas,
+paleta, destinos, modos e políticas dos seeds permanecem iguais. A fixture de
+migração conserva os hashes anterior/posterior e confirma essa revisão explícita.
+Não instalar Kitty ou criar um export UWSM/global apenas para ativar uma alternativa
+não selecionada. Uma adoção futura requer requisito/seleção próprios, revisão do
+conteúdo permitido e parser/renderização nativos; não foi executado um parser
+Kitty real nesta revisão. A geração com stub mantém o seu âmbito anterior.
+
+Para alterar/recuperar o fallback, usar paths e o gestor HOME apenas no target
+kitty.conf. Alterar um seed não reescreve outputs existentes. Uma ativação futura
+tem de escolher explicitamente o âmbito do chamador, preservar outras sessões e
+ter recuperação própria do ambiente/processos; rollback HOME não revoga ambientes
+herdados. Não houve aplicação nativa, launch ou alteração de UWSM/Coucou/DMS.
+
 ## Extensão aos outputs Neovim
 
 A revisão posterior de matugen/configs/neovim.toml confirma dois outputs

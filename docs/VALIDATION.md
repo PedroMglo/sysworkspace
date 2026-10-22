@@ -1,5 +1,41 @@
 # Validação
 
+## Kitty opcional e três políticas de preservação — 22-10-2026
+
+A revisão de Kitty alterou só um comentário: as diretivas são idênticas, o pacote
+não é requisito e não foi encontrado por RPM ou nos locais globais suportados.
+Não se prova outro ambiente ou instalação fora desses locais. Não houve instalação,
+ativação ou validação nativa do parser; o fallback dispensa o input manual de tema.
+
+Passaram os 42 testes existentes de source-layout, application-state e restore,
+check.py e diff-check. A comparação offline confirma que retirar apenas as três
+políticas Terminal/GitHub/projetos.toml reabre exatamente essas três revisões;
+todos os recursos declarativos, fontes, classificações e gestores dos subconjuntos
+continuam iguais. github-cli seleciona só o input de ambiente existente e
+project-launcher só o helper/exemplo; inspect gh conserva o pacote. A consulta não
+lê conteúdos privados ou executa projetos. São 2452 recursos/2127 relações,
+245 referências/242 fontes, 55 políticas e 217 revisões pendentes.
+
+A fonte 4af855094101b476f58ea074bacb395d7a8e398f passou novamente 1406 testes
+nativos sem skips e 1406 Fedora 44 isolados com 29 skips, gates/scanners e
+849 links Markdown locais. Benchmark absoluto: restore 2,4611 s / 25,1 MiB;
+diff 0,0637 s / 34,0 MiB. O contentor reconstruiu os 34 payloads sem instalação
+no anfitrião. Os únicos ajustes posteriores são documentação de resultados.
+
+A comparação adicional de cinco amostras com main 1941eed1aecc107a727a79e581124e6b0f73f6b9
+**falhou o limite relativo de restauro**: 1,6832 s contra 0,1185 s, embora ambos
+cumpram o teto absoluto. O perfil local identifica serialização repetida do
+journal, validação de caminhos e abertura repetida de política SELinux entre os
+custos; a recuperação durável acrescenta garantias que a base não tinha. A
+publicação é trabalho em curso: não declarar o orçamento comparativo aprovado
+nem enfraquecer fsync, checks ou recuperação para o fazer passar. Otimização e
+revalidação comparativa continuam pendentes antes da revisão para merge.
+
+O pedido posterior autoriza commits assinados e publicação da branch, sem merge.
+A revisão não modifica a configuração ativa do anfitrião. Os ensaios de firewall
+e autenticação abaixo conservam o seu âmbito; não foram alterados por metadados
+de preservação ou pelo comentário Kitty. O objetivo integral permanece aberto.
+
 ## Firewall real na VM e bundles partilhados — 22-10-2026
 
 A fonte 09c51e02f0c5a001933c8df7afb53b8abddf4c95 passou 1406 testes nativos

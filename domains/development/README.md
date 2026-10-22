@@ -53,3 +53,25 @@ seleção explícita, ou recuperação pelo seu repositório/backup privado. Nã
 nvim recursivamente ou seguir links para resolver a lacuna. Alterações dos seeds
 usam o plano e rollback HOME existentes; retirar a política reabre só a revisão
 administrativa, sem remover os ficheiros da máquina.
+
+## GitHub CLI e registo de projetos
+
+`inspect github-cli` relaciona o pacote `gh` já declarado no grupo dev com o input
+público `50-config-layout.conf`, cuja fonte pertence ao domínio system. O contrato
+[GH_CONFIG_DIR](https://cli.github.com/manual/gh_help_environment) seleciona
+`.config/GitHub/gh`; o ambiente pode sobrepor outros valores. A política preserva
+o restante namespace GitHub como SENSITIVE, sem ler hosts.yml, tokens, keyrings,
+extensões ou identidade ativa. Não prova qual o processo que o escreveu.
+
+`paths github-cli` encontra o input; alterá-lo exige o plano e rollback HOME
+existentes. Restaurar esse input não restaura autenticação: recuperar a conta
+localmente pelo [procedimento nativo](https://cli.github.com/manual/gh_auth_login)
+e armazenamento seguro, sem exportar credenciais para Git.
+
+`inspect project-launcher` relaciona somente o helper global `projeto`, o exemplo
+publicável e a política de preservação de `projetos.toml`. O helper resolve
+PROJETOS_CONFIG, depois XDG_CONFIG_HOME e HOME/.config; o nome observado não prova
+o caminho efetivo nem o conteúdo. A configuração pessoal e os seus backups ficam
+locais. Não executar init/verificar/ações durante inventário: podem enumerar pastas
+ou iniciar programas. Reconstruir o helper/exemplo usa HOME; reconstruir projetos,
+ambientes e dados cabe aos respetivos repositórios, sem os promover ao anfitrião.

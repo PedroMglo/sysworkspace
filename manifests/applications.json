@@ -109,7 +109,8 @@
         ".config/konsolerc"
       ],
       "manual": [
-        "Ficheiros de shell pessoais precisam de revisão antes de serem adotados; podem conter variáveis privadas."
+        "Ficheiros de shell pessoais precisam de revisão antes de serem adotados; podem conter variáveis privadas.",
+        "Kitty é uma alternativa opcional sem requisito de instalação nesta aplicação. O fallback de kitty.conf é autónomo; envinclude KITTY_HYPRLAND_THEME só consome configuração fornecida explicitamente pelo chamador, não um booleano ou caminho. Não existe export automático desse input nas fontes de sessão revistas. Rever fonte e âmbito de sessão antes de qualquer ativação futura; não inferir Hyprland/GNOME pelo nome da variável."
       ],
       "local_config_namespaces": [
         {
@@ -122,11 +123,11 @@
         },
         {
           "name": "kitty",
-          "reason": "kitty.conf continua no gestor HOME; os temas declarados são seeds e a geração posterior pertence ao DMS. Preservar o restante estado local do terminal/utilizador. A origem/ativação de KITTY_HYPRLAND_THEME mantém revisão independente.",
+          "reason": "kitty.conf mantém o gestor HOME e um fallback estático; os temas declarados são seeds com escrita posterior DMS/Matugen. Kitty é uma alternativa opcional, sem requisito de instalação ou ativação automática declarada. envinclude KITTY_HYPRLAND_THEME reserva configuração fornecida explicitamente pelo chamador; não define origem histórica ou estado de todas as sessões. Preservar o restante estado local do terminal/utilizador, sem capturar perfis ou iniciar o cliente.",
           "references": [
             "https://sw.kovidgoyal.net/kitty/conf/"
           ],
-          "reviewed_at": "2026-10-21"
+          "reviewed_at": "2026-10-22"
         },
         {
           "name": "konsolerc",
@@ -136,6 +137,14 @@
             "https://docs.kde.org/stable_kf6/en/konsole/konsole/profiles.html"
           ],
           "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "Terminal",
+          "reason": "Preservar o restante namespace partilhado da conta para terminais. Apenas a preferência Starship já declarada conserva o gestor HOME; o input 50-config-layout.conf define STARSHIP_CONFIG para esse caminho. Isso não transforma toda a pasta numa configuração de uma só aplicação, prova valores herdados, atribui o escritor dos outros ficheiros ou adota dados da sessão. Não ler/capturar o restante estado ou iniciar prompts/comandos para esta política.",
+          "references": [
+            "https://starship.rs/config/"
+          ],
+          "reviewed_at": "2026-10-22"
         }
       ]
     },
@@ -1275,6 +1284,56 @@
           "references": [
             "https://raw.githubusercontent.com/InioX/matugen/main/src/util/config.rs",
             "https://github.com/InioX/matugen"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "github-cli",
+      "name": "GitHub CLI e registo privado da conta",
+      "domain": "development",
+      "packages": [
+        "gh"
+      ],
+      "targets": [
+        ".config/environment.d/50-config-layout.conf"
+      ],
+      "manual": [
+        "A instalação gh já pertence ao grupo dev; esta aplicação só a referencia. O gestor HOME instala o input público GH_CONFIG_DIR, apontando para HOME/.config/GitHub/gh. Consultar domains/development/README.md; não copiar hosts.yml, tokens, sessões, keyrings ou extensões privadas.",
+        "Restaurar o input não autentica a conta. Autenticar/recuperar credenciais localmente pelo procedimento nativo gh e armazenamento seguro, sem exportar tokens. Overrides por ambiente e outros consumidores do namespace GitHub permanecem separados; não inferir identidade ativa ou escritor histórico."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "GitHub",
+          "reason": "Preservar o namespace privado/partilhado da conta sem captura ou deployment dos conteúdos. O source público 50-config-layout.conf seleciona o subdiretório gh pelo contrato GH_CONFIG_DIR; DNF/RPM conserva a instalação declarada de gh e outros consumidores podem usar o mesmo namespace. Não atribuir escrita exclusiva, ler credenciais ou inferir identidade ativa/ambiente efetivo pela pasta. A classificação SENSITIVE e a recuperação privada mantêm-se.",
+          "references": [
+            "https://cli.github.com/manual/gh_help_environment",
+            "https://cli.github.com/manual/gh_auth_login"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "project-launcher",
+      "name": "Lançador global e registo local de projetos",
+      "domain": "development",
+      "packages": [],
+      "targets": [
+        ".local/bin/projeto",
+        ".config/projetos.example.toml"
+      ],
+      "manual": [
+        "HOME gere o lançador global projeto e apenas o exemplo publicável. O registo projetos.toml permanece privado/local, com precedência PROJETOS_CONFIG, depois XDG_CONFIG_HOME e HOME/.config. Consultar domains/development/README.md.",
+        "Não executar projeto init/verificar ou ações de projeto durante inventário: init enumera pastas locais e ações podem iniciar editores/unidades/comandos. O utilizador mantém o registo e backups próprios; cada projeto conserva código, ambientes, serviços e dados. O exemplo não reconstrói esses workloads."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "projetos.toml",
+          "reason": "Preservar o registo local de projetos/utilizador, sem o copiar para Git ou promover ambientes a requisitos globais. O lançador versionado define os overrides PROJETOS_CONFIG/XDG_CONFIG_HOME; esta política só cobre o nome convencional observado, não resolve o path efetivo nem confirma conteúdos, projetos existentes ou autor histórico. O gestor HOME conserva apenas o helper e o exemplo já declarados. Não enumerar projetos, abrir o registo ou executar init/ações para validar metadados.",
+          "references": [
+            "https://github.com/PedroMglo/sysworkspace"
           ],
           "reviewed_at": "2026-10-22"
         }
