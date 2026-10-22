@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "changes": {
+    "/etc/sysctl.d/99-sys-config-performance.conf": {
+      "before_sha256": "4291855c24831f7f92d6256b87d2612272fbb0fbe1eb1f99b4c2bea64d290175",
+      "after_sha256": "63bef86305041979d197b908cabfe805e82ffa2acdc3a085a46a2ab97256abfc",
+      "reason": "Remove the duplicate vm.swappiness assignment; 99-swappiness.conf remains its only desired source. Destinations, metadata and desired scalar values stay unchanged."
+    }
+  }
+}

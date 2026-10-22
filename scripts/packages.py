@@ -38,6 +38,9 @@ from urllib.parse import urlsplit
 
 import manage
 from workstation_core.sources import home_sources, package_directories, regular_source, source_for
+from workstation_core.package_metadata import DEPENDENCY_REASONS as DEPENDENCY_REASONS
+from workstation_core.package_metadata import observed_repository as observed_repository, origin_rows as origin_rows
+from workstation_core import repository_bootstrap
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -108,6 +111,7 @@ def manual_packages(m, groups):
 
 def plan(m, groups, locked):
     directories = package_directories(ROOT, m)
+    repository_bootstrap.key_links(ROOT, m)
     # Installation ownership applies even when another group is selected; DNF
     # must not change a manual package as an indirect dependency either.
     manual = set(manual_packages(m, list(m['grupos'])))
@@ -118,6 +122,7 @@ def plan(m, groups, locked):
     specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets | manual]
     repos = sorted(directories['repositories'].glob('*.repo'))
     repos += [directories['optional_repositories'] / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    repos = list(dict.fromkeys(repos))  # Several groups may share the same repository.
     keys = sorted(directories['keys'].glob('*'))
     for source in repos + keys:
         regular_source(ROOT, str(source.relative_to(ROOT)))
@@ -187,20 +192,28 @@ def cmd_plan(m, a, apply):
             if name not in have or a.locked and (name not in versions or have[name] != versions[name]):
                 raise SystemExit(f'MANUAL {name}: restaurar/validar a receita antes de aplicar o grupo; '
                                  'nenhum comando de instalação executado')
+    # Preserve plan()'s Python command API, while routing all privileged file IO
+    # through the same lock/journal/recovery engine as system.py.
+    repositories = [cmd for cmd in commands if cmd[1] == 'install']
+    payload = repository_bootstrap.transaction(ROOT, repositories, key_links=repository_bootstrap.key_links(ROOT, m))
+    repository_bootstrap.describe(payload)
+    if apply:
+        try:
+            repository_bootstrap.apply(ROOT, payload)
+        except subprocess.CalledProcessError as error:
+            print('Bootstrap de repositórios falhou; downloads e DNF não foram executados. '
+                  'Consultar system.py history/recover/rollback antes de repetir.', file=sys.stderr)
+            return error.returncode if error.returncode > 0 else 1
     for asset, f in fetches:
         print('FETCH + SHA256', asset['upstream'], asset['sha256'])
         if apply:
             fetch(asset, f)
     for cmd in commands:
+        if cmd[1] == 'install':
+            continue  # represented by the single shared transaction above
         print(shlex.join(cmd), flush=True)
         if not apply:
             continue
-        if cmd[1] == 'install':
-            existing, source = Path(cmd[-1]), Path(cmd[-2])
-            if existing.exists():
-                if existing.read_bytes() == source.read_bytes():
-                    continue
-                raise SystemExit('Existing repository differs; review/preserve it before replacing: ' + str(existing))
         subprocess.run(cmd, check=True)
     if not apply:
         print('Só o plano. "apply" executa estes comandos; o DNF pede confirmação da transação.')
@@ -398,17 +411,29 @@ def cmd_compat(m, guardar):
 def cmd_capture(m):
     names = list(owners(m))
     now = installed_versions(names)
-    m['installed'] = [{'name': n, 'evra': now[n], 'group': g} for n, g in owners(m).items() if n in now]
-    m['captured'] = datetime.date.today().isoformat()
-    MANIFEST.write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n')
-    r = run(['dnf', 'repoquery', '--installed', '--qf', '%{name}\t%{evr}.%{arch}\t%{from_repo}\n', *now], timeout=180)
-    # Pacotes da instalação do Fedora aparecem com o id (hash) do repositório do instalador.
-    rows = sorted({tuple(re.sub(r'^(anaconda|[0-9a-f]{32})$', 'fedora', c) for c in x.split('\t'))
-                   for x in r.stdout.splitlines() if x.count('\t') == 2})
-    if r.returncode == 0 and rows:
-        ORIGINS.write_text('name\tversion_arch\trepository\n' + ''.join('\t'.join(x) + '\n' for x in rows))
-    print(f'{len(m["installed"])} pacotes capturados ({len(names) - len(now)} declarados não instalados)'
-          + ('' if rows else '; origens não atualizadas (dnf repoquery falhou)'))
+    if not now:
+        print('Sem versões instaladas confirmadas; baseline preservada.')
+        return 1
+    r = run(['dnf', '--cacheonly', 'repoquery', '--installed', '--qf',
+             '%{name}\t%{evr}.%{arch}\t%{from_repo}\n', *now], timeout=180)
+    if r.returncode:
+        print('Consulta de origens DNF indisponível; baseline preservada.')
+        return 1
+    try:
+        rows = origin_rows(r.stdout)
+        if not {(name, version.removeprefix('0:')) for name, version in now.items()} <= {
+                row[:2] for row in rows}:
+            raise ValueError('Consulta de origens DNF incompleta; baseline preservada.')
+    except ValueError as error:
+        print(str(error))
+        return 1
+    captured = dict(m, installed=[{'name': n, 'evra': now[n], 'group': g}
+                                 for n, g in owners(m).items() if n in now],
+                    captured=datetime.date.today().isoformat())
+    manage.atomic_file(ORIGINS, ('name\tversion_arch\trepository\n' + ''.join('\t'.join(x) + '\n' for x in rows)).encode(), 0o600)
+    manage.atomic_file(MANIFEST, (json.dumps(captured, indent=2, ensure_ascii=False) + '\n').encode(), 0o600)
+    m.update(captured)
+    print(f'{len(m["installed"])} pacotes capturados ({len(names) - len(now)} declarados não instalados)')
     return 0
 
 

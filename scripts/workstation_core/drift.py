@@ -8,13 +8,30 @@ from .paths import safe_path
 from . import catalog, tool_state, verification
 
 
-def repository_state(target):
+def repository_state(target, existing_key_link=None):
+    if existing_key_link is not None:
+        # The stdlib root helper also supplies the bounded, read-only key parser.
+        # No privileged process, command, lock or transaction is started here.
+        import system_root
+        try:
+            return system_root.bootstrap_state(system_root.Env(), target, existing_key_link)
+        except system_root.StepError as error:
+            raise ValueError(str(error)) from None
     path = safe_path(Path('/'), target.lstrip('/'))
     state = manage.state(path)
     if state['type'] == 'file':
         info = path.stat()
         state.update(uid=info.st_uid, gid=info.st_gid)
     return state
+
+
+def file_difference(current, desired):
+    if not isinstance(current, dict) or not isinstance(desired, dict) or 'type' not in current or 'type' not in desired:
+        return []
+    if current['type'] != desired['type']:
+        return ['type']
+    return [label for key, label in (('sha256', 'content'), ('mode', 'mode'), ('uid', 'uid'), ('gid', 'gid'), ('link', 'link'))
+            if current.get(key) != desired.get(key)]
 
 
 def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), component=None):
@@ -26,7 +43,12 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
 
     def add(identifier, state, desired=None, current=None, reason=None, comparison_scope=None):
         if selected is None or identifier in selected:
+            differences = file_difference(current, desired) if state == 'drift' else []
+            if differences and reason is None:
+                reason = 'Declared file differs in: ' + ', '.join(differences)
             rows.append(dict(resource=identifier, status=state, desired=desired, current=current, reason=reason))
+            if differences:
+                rows[-1]['difference_fields'] = differences
             if comparison_scope:
                 rows[-1]['comparison_scope'] = comparison_scope
 
@@ -62,13 +84,28 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
         targets = [r['target'] for r in data['resources'] if r['kind'] == 'home' and r['id'] in selected] if selected is not None else None
         home_rows = adapter.section(adapter.collect_managed, home, profile, targets) if targets else adapter.section(adapter.collect_managed, home, profile)
         if not home_rows['available']:
+            isolated = []
             for resource in data['resources']:
-                if resource['kind'] == 'home':
-                    add(resource['id'], 'unknown', reason=home_rows.get('error'))
-        else:
-            for row in home_rows['data']:
-                state = {'ok': 'ok', 'external': 'excluded'}.get(row['status'], 'drift')
-                add('home:' + row['target'], state, row['desired'], row['current'])
+                if resource['kind'] != 'home' or (selected is not None and resource['id'] not in selected):
+                    continue
+                single = adapter.section(adapter.collect_managed, home, profile, [resource['target']])
+                matching = [row for row in single['data'] or [] if row['target'] == resource['target']] if single['available'] else []
+                if len(matching) == 1:
+                    isolated.extend(matching)
+                else:
+                    add(resource['id'], 'unknown', reason=single.get('error') or 'Incomplete HOME comparison for selected target')
+            home_rows = dict(data=isolated)
+        fragments = {r['target']: r['comparison_scope'] for r in data['resources']
+                     if r.get('comparison_scope') in ('dms-user-window-rules', 'dms-layout-state', 'toml-keys')}
+        for row in home_rows['data']:
+            state = {'ok': 'ok', 'external': 'excluded'}.get(row['status'], 'drift')
+            bootstrap = row['desired'].get('install_policy') == 'create-only'
+            fragment = fragments.get(row['target'])
+            add('home:' + row['target'], state, row['desired'], row['current'],
+                reason=('Only a regular file is required; content and mode belong to the application after creation' if bootstrap
+                        else 'User DMS-RULE blocks and file mode compared; reserved automatic rule output preserved' if fragment == 'dms-user-window-rules'
+                        else 'Two xray inputs and file mode compared; generated geometry/targets preserved; DMS regeneration required for input changes' if fragment else None),
+                comparison_scope='bootstrap-file' if bootstrap else fragment)
     if relevant('tool:'):
         tool_resources = [r for r in data['resources'] if r['kind'] == 'tool' and
                           (selected is None or r['id'] in selected)]
@@ -83,17 +120,39 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                 state = 'unknown' if not observed['available'] or (kind == 'uv' and current and current['registry'] != 'pypi') else 'ok' if current else 'drift'
                 reason = observed.get('error') or ('Origin requires review' if state == 'unknown' else
                     'Version change is informational' if current and current['version'] != resource['desired']['version'] else None)
-                add(resource['id'], state, resource['desired'], current, reason)
+                python = resource['desired'].get('python') if kind == 'uv' else None
+                scope = None
+                if python and current and state == 'ok':
+                    scope = 'uv-python-selector'
+                    version = current.get('python_version')
+                    if version is None:
+                        state, reason = 'unknown', 'Package present; requested Python cannot be verified from public pyvenv metadata'
+                    elif version != python and not version.startswith(python + '.'):
+                        state, reason = 'drift', 'Installed tool Python metadata differs from the declared selector; no changes applied'
+                    else:
+                        reason = (reason + '; ' if reason else '') + 'Python matches selected pyvenv metadata; interpreter bytes/application not executed'
+                add(resource['id'], state, resource['desired'], current, reason, scope)
     for resource in data['resources']:
         if resource['kind'] not in ('repository', 'public-key') or (selected is not None and resource['id'] not in selected):
             continue
         if resource['selection'] == 'group' and not set(resource['groups']) & set(wanted_groups):
             add(resource['id'], 'excluded', reason='Package group not selected')
             continue
-        actual = adapter.section(repository_state, resource['target'])
+        alias = resource.get('existing_key_link')
+        actual = (adapter.section(repository_state, resource['target'], alias) if alias
+                  else adapter.section(repository_state, resource['target']))
         expected = dict(type='file', **resource['desired'])
-        add(resource['id'], 'unknown' if not actual['available'] else 'ok' if actual['data'] == expected else 'drift',
-            expected, actual['data'], actual.get('error'))
+        current = actual['data']
+        comparable = current.get('key_target', current) if current and alias else current
+        state = 'unknown' if not actual['available'] else 'ok' if comparable == expected else 'drift'
+        scope = 'reviewed-public-key-alias' if current and current.get('type') == 'symlink' and alias else None
+        reason = actual.get('error')
+        if scope:
+            reason = ('Reviewed public key alias preserved; regular sibling hash/mode/owner compared; no signature/trust proof'
+                      if state == 'ok' else 'Reviewed public key sibling differs in content, mode or owner; preserve and review')
+        add(resource['id'], state, expected, current, reason, scope)
+        if state == 'drift' and scope:
+            rows[-1]['difference_fields'] = file_difference(comparable, expected)
 
     chosen = list(system_groups) or [g for g, spec in system.MANIFEST['groups'].items() if spec.get('default')]
     unknown = set(chosen) - system.MANIFEST['groups'].keys()
@@ -120,12 +179,24 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
         for group in applicable:
             result = adapter.section(system.diff, [group])
             for entry in system.files_for([group]):
-                if not result['available']:
-                    add('system:' + entry['path'], 'unknown', reason=result.get('error'))
+                identifier = 'system:' + entry['path']
+                if selected is not None and identifier not in selected:
+                    continue
+                # A refused path must not hide independent selected targets.
+                # The strict group plan/apply and privilege boundary are unchanged.
+                single = (adapter.section(system.compare_file, entry) if not result['available'] else
+                          dict(available=True, data=next(row for row in result['data'] if row[1]['path'] == entry['path'])))
+                if not single['available']:
+                    add(identifier, 'unknown', reason=single.get('error'))
                 else:
-                    state = next(state for state, item, content in result['data'] if item['path'] == entry['path'])
+                    state = single['data'][0]
                     add('system:' + entry['path'], 'ok' if state == 'OK' else 'unknown' if state == 'ROOT?' else 'drift',
-                        entry, state)
+                        entry, state, {
+                            'ROOT?': 'Current system file content is unknown without the required read access',
+                            'CREATE': 'Declared system target is absent',
+                            'UPDATE': 'Declared system file content differs',
+                            'MODE': 'Declared system file mode or owner differs',
+                            'SYMLINK': 'Expected a regular system file; symbolic target content was not read'}.get(state))
             for action in ('enable', 'disable'):
                 for unit in system.MANIFEST['groups'][group].get(action, []):
                     current = states.get(unit, 'not-found') if units['available'] else None
@@ -165,14 +236,16 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                 add(resource['id'], 'excluded', reason=reason)
     summary = {state: sum(r['status'] == state for r in rows) for state in ('ok', 'drift', 'unknown', 'excluded')}
     summary['runtime_differences'] = sum(r['status'] == 'drift' and
-        r.get('comparison_scope') in ('runtime-zone', 'owned-kernel-rules', 'effective-unit', 'effective-kernel-parameter') for r in rows)
+        r.get('comparison_scope') in ('runtime-zone', 'owned-kernel-rules', 'effective-unit',
+                                     'effective-kernel-parameter', 'effective-driver-parameter',
+                                     'effective-resolver-global') for r in rows)
     summary['persistent_drift'] = summary['drift'] - summary['runtime_differences']
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 scope=dict(profile=profile, package_groups=wanted_groups, system_groups=chosen, component=component),
                 summary=summary,
                 resources=rows, limitations=[
                     'Only selected package groups; optional unselected packages are not drift.',
-                    'Owned routing, declared zone/socket policies and selected numeric sysctl scalars are checked; no runtime reconciliation is applied.',
+                    'Owned routing, zone/socket/global LLMNR policies, numeric sysctl scalars and the declared NVIDIA S0ix parameter are checked; no runtime reconciliation is applied.',
                     'Summary drift includes both persistent drift and runtime differences, separated by comparison_scope.',
                     'Versions, process state, transient routes, external nftables/VPN policies and private state are not permanent drift.',
                     'Tool installation provenance and full service contents require separate review.',

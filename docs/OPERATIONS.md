@@ -4,10 +4,19 @@
 | --- | --- |
 | Onde está o Tailscale? | `./sysworkspace inspect tailscale` |
 | Que ficheiros controlam DNS? | `./sysworkspace inspect dns` |
+| Que decisão de routing ocorre em IPv4/IPv6? | `./sysworkspace audit --probe routing_decisions --json` |
+| Que opções globais o firewalld reporta, sem ler ficheiros privados? | `./sysworkspace audit --probe firewalld_configuration --json`; [âmbito e limites](../domains/networking/FIREWALL.md#oito-opções-globais-pela-cli) |
+| Como consultar só a rede? | `./sysworkspace audit --domain networking --json` |
+| O resolved carregou o LLMNR declarado? | `./sysworkspace drift --component check:resolved:llmnr --system-group network --check --json` |
 | Porque existe o serviço de routing? | `./sysworkspace inspect routing` |
 | Que aplicação fornece um executável? | `./sysworkspace binary NOME --json` |
+| Quem gere o ficheiro de um executável? | `./sysworkspace inspect binary:NOME --json` → configuration_responsibilities |
+| Quem é responsável pelo restante estado de uma aplicação? | `./sysworkspace inspect observed-config:Code --json` → remaining_configuration_policy |
+| Quem gere a integração AI Local no anfitrião? | `./sysworkspace inspect ai-local --json`; [fronteiras e fontes](../domains/containers/AI-LOCAL.md) |
+| Onde se configuram Docker, Podman e libvirt? | `./sysworkspace inspect docker-host --json`, `paths podman-host` e `inspect libvirt-host --live --origins`; [contratos e limites](../domains/containers/HOST.md) |
 | Onde estão os argumentos de boot e quais foram lidos? | `./sysworkspace inspect boot`; `./sysworkspace boot --json` |
 | De onde vem uma unidade gerada? | `./sysworkspace generated --json`; `inspect service:SCOPE:UNIDADE` |
+| Onde altero o input de um autostart gerado? | `./sysworkspace paths service:user:app-Coucou@autostart.service --json`; [política declarada](../domains/services/README.md#política-dos-inputs-autostart-declarados) |
 | Quais os fragmentos/drop-ins carregados que correspondem ao Git? | `./sysworkspace inspect COMPONENTE --live` |
 | Que relações estão comprovadas? | `./sysworkspace dependencies routing --json` |
 | O que pode referenciar este recurso? | `./sysworkspace dependencies protonvpn --reverse` |
@@ -15,7 +24,10 @@
 | O que foi apenas observado? | `./sysworkspace list all --classification OBSERVED` |
 | O que está fora dos manifestos? | `./sysworkspace discover` |
 | Que diferenças são determinísticas? | `./sysworkspace drift --grupo rede --json` |
+| Onde altero o input de um verificador? | `./sysworkspace paths check:sysctl:vm.swappiness --json` ou `paths check:routing` |
 | Como simular? | `./sysworkspace plan --layer system --system-group network` |
+| Como verificar o artefacto manual do Coucou? | `./sysworkspace prepare coucou --rpm FILE`; [âmbito e ativação](../domains/desktop/COUCOU.md) |
+| Como verificar um candidato RPM manual? | `./sysworkspace prepare dbeaver --rpm FILE`; [contrato e limites](../domains/packages/MANUAL-RPM.md) |
 | Como recuperar? | `./sysworkspace rollback --layer system` mostra o comando; ver RECOVERY |
 
 `inspect service:user:dms.service` localiza os drop-ins geridos sem inferir
@@ -27,6 +39,20 @@ sanitizada em manifests/observed/executables.json; inspect/dependencies passam a
 mostrar evidência datada, sem declarar instalações. O [contrato de proveniência](../domains/packages/README.md#origem-de-executáveis)
 separa nomes, fontes revistas, metadados RPM/uv/npm/Python user, aliases e estado não verificado.
 
+`configuration_responsibilities` separa ficheiros/chaves declarados e restante
+estado da aplicação. Uma política application-local é uma decisão de preservação
+em applications.json; não prova autoria, presença, integridade ou instalação.
+Em Code, keepassxc e BraveSoftware, o restante estado fica local; os subconjuntos
+HOME e o tooling conservam os seus gestores. Outros namespaces permanecem por
+rever. A [política por aplicação](adr/0013-application-local-state.md) não alarga
+captura, deployment ou leitura de links externos.
+
+`inspect observed-config:kdeglobals --json` mostra separadamente as chaves INI
+HOME e a política unselected-fields para o restante ficheiro partilhado KDE.
+`inspect app:dms` localiza a política da família Dux; `inspect dms` continua a
+selecionar o componente funcional com os ficheiros autoritativos. Estas consultas
+são offline e não iniciam aplicações, seguem aliases ou aprovam diferenças nativas.
+
 `list packages` inclui pacotes declarados e observações datadas; `list network`
 filtra o domínio. IDs exatos (`home:.zshrc`, `system:/etc/...`, `package:tailscale`)
 eliminam ambiguidades. `inspect` mostra os membros declarados; `dependencies`
@@ -34,6 +60,37 @@ segue relações dirigidas transitivamente, preservando tipos e confiança.
 `before` é ordenação e `zone-for` é associação; nenhuma significa por si só uma
 dependência de execução. Impacto é uma lista de referências conhecidas, não uma
 promessa de completude. Ausência de relação significa desconhecido.
+
+Em plan/apply/capture, --json mostra apenas comandos estruturados, com
+execute=false; não executa gestores nem compara alvos. Usar plan sem --json
+para o plano efetivo. [Contrato e compatibilidade](WORKSTATION.md#reproduzir-num-novo-fedora).
+Nas consultas, como drift e inspect, --json conserva o resultado de leitura.
+
+`plan --component mime --layer home` deriva os alvos HOME do catálogo e delega
+em manage.py plan. --layer home é obrigatório; outras camadas e recursos sem
+alvos HOME são recusados. --home-target pode restringir esses membros, sem
+acrescentar alvos externos. --json inclui catalog_selection e continua sem
+executar gestores ou consultar HOME. A seleção por componente só foi acrescentada
+ao plan; apply/capture conservam os seletores explícitos existentes.
+[MIME, Qt e restantes âmbitos](../domains/desktop/PREFERENCES.md).
+
+`prepare` delega no procedimento revisto e valida por omissão sem publicar a aplicação,
+podendo usar temporários privados. No modo versioned-user-prefix, `--write`
+publica apenas um prefixo novo; ativação/rollback dos launchers usa o gestor HOME.
+`prepare --json` só mostra o comando e recusa a combinação com --write. A preparação
+não prova registo/rebuild da fonte, dependências de runtime ou integração gráfica.
+O modo rpm-artifact-review de DBeaver/Docker Sandbox recusa --write: verifica o RPM
+explícito, sem downloads, instalação, extração ou hooks. [Procedimento](../domains/packages/MANUAL-RPM.md).
+
+Outputs DYNAMIC com installation_policy=create-only mostram em paths o
+source_role=initial-seed e o application_writer. O gestor manage cria o ficheiro
+apenas quando ausente; o seed não é uma paleta ou preferência a reaplicar.
+Drift bootstrap-file verifica presença/tipo, preservando conteúdo e modo
+regenerados. [Contrato e alteração dos inputs DMS](../domains/desktop/GENERATED.md).
+`inspect dms` reúne as preferências declaradas, seeds, input persistente de
+atalhos e integração de serviço. O âmbito é parcial: os restantes ficheiros da
+aplicação não são adotados. `test --environment dms-outputs --scenario bindings`
+pré-visualiza a prova de edição, captura e reconstrução num HOME temporário.
 
 ## Registar a CLI na conta
 
@@ -75,6 +132,14 @@ Cada destino tem um só gestor. `manage` gere fragmentos HOME e backups;
 existentes. `catalog.json` acrescenta domínio, finalidade, agrupamentos e evidência;
 não se acrescentam aí conteúdos, pacotes desejados ou listas alternativas de destinos.
 
+Para Atuin/OpenLogi, modificar a fonte em domains/*/fragments/ indicada por
+`paths`; install_policy=toml-fragment seleciona as folhas dessa fonte. Rever
+`plan --layer home --home-target .config/atuin/config.toml` antes da aplicação.
+toml_initial_keys só fornece metadados de criação: não força esses campos num
+ficheiro existente nem os captura da conta. Os outros valores ficam locais.
+A captura é seletiva/tipada; o backup e rollback continuam a abranger o ficheiro
+inteiro. Não editar cópias independentes em Ansible. [Contrato e migração](adr/0016-partial-toml-preferences.md).
+
 MANAGED tem declaração num gestor (pode exigir seleção explícita); OBSERVED é
 metadado sem adoção; EXTERNAL pertence a outra autoridade; DYNAMIC é runtime;
 UNMANAGED é candidato sem gestão demonstrada; MANUAL precisa de procedimento;
@@ -82,6 +147,12 @@ SENSITIVE assinala uma fronteira de privacidade. Não são provas de presença n
 rótulos de segurança. Uma app pode ter preferências MANAGED e credenciais SENSITIVE.
 Os nomes em `/usr/local/bin` no audit são candidatos: cruzar com o catálogo antes
 de concluir que não têm gestor. Recursos descobertos nunca são adotados sozinhos.
+
+Unidades reconciliadas por uma aplicação têm service_policies em applications.json.
+`inspect openlogi` e `paths service:user:openlogi-agent.service` identificam a
+preferência de ativação, o drop-in e o procedimento, mantendo o runtime desconhecido
+no catálogo offline. Os antigos targets da unidade/link OpenLogi são recusados
+para nova escrita HOME. [Migração e primeira ativação](../domains/hardware/OPENLOGI.md).
 
 ## Drift
 
@@ -112,6 +183,14 @@ antes de qualquer download/escrita. Não instala um upstream diferente sobre um 
 `--check`: código 0 sem diferenças conhecidas, 1 com drift, 2 com verificações
 incompletas (tem precedência). Sem `--check`, o relatório não falha por diferenças.
 Não há reconciliação automática, timer novo ou monitor residente.
+
+Se o plano estrito de um grupo de sistema falhar numa leitura, drift tenta
+comparar individualmente os restantes alvos selecionados com o mesmo gestor.
+Cada recusa de path ou falta de leitura permanece unknown nesse recurso. Não
+pede sudo nem contorna recusas de paths, plan/apply, backups ou recuperação.
+Um resultado parcialmente comparável não torna o grupo aplicável. O
+[diagnóstico de rede](../domains/networking/DIAGNOSTICS.md) mostra o caso do alias
+/usr/local/sbin nesta estação e a distinção entre erro de caminho e leitura root.
 
 `list checks` mostra verificações derivadas das fontes de rede: regras próprias,
 política permanente/carregada das zonas e listeners Cockpit. Podem ser filtradas
@@ -157,6 +236,11 @@ Componentes EXTERNAL com localizações documentadas, como boot, aparecem em
 external_locations, separados dos resources que têm fonte de deployment no Git.
 source=null exprime essa fronteira; os caminhos não são relocalizados nem adotados.
 
+Para verificadores, paths inclui só os inputs das relações validated-by confirmadas
+e apresenta source_references. Isso não muda catalog.members, seleção de grupos,
+aplicação ou drift; outras dependências/relações inferidas não ganham fontes.
+O filtro de domínio filtra também as referências, além das linhas de ficheiro.
+
 `boot --json --output local/boot-policy.json` consulta tokens permitidos de runtime,
 inputs kernel-install, literais GRUB e entradas BLS anonimizadas. `--check` devolve
 2 se a leitura suportada ficar incompleta; 0 não prova capacidade de arrancar.
@@ -171,16 +255,29 @@ parcial; uma sonda disponível não a transforma em cobertura live completa.
 Diretórios observados, como `observed-config:Code`, ligam apenas as preferências
 declaradas; o resto continua fora da gestão. O [contrato integral](DELIVERY.md)
 define a aceitação para toda a plataforma, que excede o âmbito desse indicador.
+configuration_responsibilities discrimina IDs, gestores e scope dos filhos:
+file, link-only, ini-keys ou json-keys. remaining_configuration continua unknown.
+Um domínio único desses filhos é contexto de navegação, identificado por
+domain_basis=declared-configuration-subset; não classifica o restante estado.
+Namespaces mistos conservam declared_configuration_domains e um fallback por rever.
 
-`owners` consulta propriedades selecionadas do systemd e a base RPM; não lê conteúdo
+No drift de ficheiros, difference_fields apresenta dimensões verificadas, sem
+conteúdos ou valores adicionais na razão. Uma diferença de tipo não implica que
+mode/uid/gid tenham sido comparados. ROOT? identifica conteúdo sem acesso suficiente;
+não significa alvo ausente. Rever a causa antes de reconciliar um snapshot gerado.
+
+`owners` normal consulta propriedades selecionadas do systemd e a base RPM; não lê conteúdo
 de unidades nem ambientes. Unidades inválidas/geradas são isoladas para não ocultar
 as restantes. O relatório local conserva metadados; a observação partilhável em
 `manifests/observed/ownership.json` contém apenas unidade/scope/pacote/summary e data,
 sem caminhos HOME/projetos. A lista units conserva origens únicas; ambiguous_units
 é uma extensão opcional com os candidatos, sem eleger um proprietário. A origem
 RPM não define intenção de ativação. `inspect service:system:systemd-network-generator.service`
-mostra os candidatos publicados e coverage mantém a revisão pendente, com um
-contador separado ambiguous_rpm_origins. [Contrato de origem](../domains/services/README.md#origem-rpm-e-ambiguidades).
+mostra os candidatos publicados. A revisão opt-in owners --verify-shared UNIT
+confirma o hash limitado de um fragmento vendor e todos os registos RPM; --write
+acrescenta apenas essa prova datada à entrada existente. Não lê ambientes ou
+atribui um instalador único. coverage separa rpm_origin_shared de
+ambiguous_rpm_origins. [Contrato e compatibilidade](../domains/services/PROVENANCE.md#copropriedade-de-um-fragmento-vendor).
 `--write` atualiza só esses metadados sanitizados; rever o diff antes do commit.
 Uma falha na listagem de qualquer scope conserva a baseline publicada. Consultas
 individuais indisponíveis ficam desconhecidas no relatório local.
@@ -201,6 +298,13 @@ Metadados incompletos preservam a baseline; metadados completos mas stale conser
 fresh=false. `--check` devolve 2 nos dois casos. Não há reload nem aplicação de
 entradas. [Contrato, âmbito e recuperação](../domains/services/README.md#unidades-geradas-e-configurações-de-origem).
 
+generation.input_policy mostra o gestor e intenção literal dos inputs HOME completos
+suportados, com comando de plano exato e validação pelo drift HOME. A revisão é
+da política declarada e do generator documentado; não prova condições satisfeitas,
+conteúdo efetivo ou execução. paths encontra esses inputs reportados sem alargar
+seleção de deployment; fontes parciais/variantes e metadados incompletos/stale ficam
+por rever. O estado privado da aplicação conserva responsabilidade separada.
+
 Templates sem instância também são procurados nos caminhos enumerados por
 `systemd-analyze unit-paths`, pela ordem indicada, sem ler conteúdos. Um ficheiro
 local existente impede atribuir indevidamente a origem ao vendor. A origem abaixo
@@ -213,7 +317,7 @@ Ver [caminhos de unidades upstream](https://www.freedesktop.org/software/systemd
 ```sh
 sysworkspace audit-privileged --output local/security-policy.json
 # Só quando for necessária autenticação local, com o diálogo nativo:
-SUDO_ASKPASS=/usr/libexec/seahorse/ssh-askpass sysworkspace audit-privileged --authenticate --write --output local/security-policy.json
+sysworkspace audit-privileged --authenticate --write --output local/security-policy.json
 sysworkspace inspect ssh
 sysworkspace inspect selinux
 ```
@@ -224,6 +328,14 @@ nomes de ficheiros Polkit a um nível, visudo -c e semodule -lfull. O batch usa
 Python isolado/biblioteca padrão; não importa módulos do checkout como root nem
 aceita comandos do utilizador. Nenhuma política/unidade/configuração é alterada.
 Erros brutos não são publicados e o relatório local usa modo 0600.
+
+O frontend explicitamente definido em SUDO_ASKPASS é respeitado. Se a variável
+estiver ausente e /usr/libexec/seahorse/ssh-askpass estiver instalado, só o processo
+do diagnóstico recebe esse frontend nativo. Não instala programas, muda sudo/PAM,
+exporta variáveis globais ou interfere com SSH_ASKPASS/assinatura. Sem frontend
+disponível, ou perante recusa/timeout, a leitura fica indisponível; não há fallback
+para pedir passwords no chat. Para outro frontend já instalado, definir
+SUDO_ASKPASS apenas no comando pretendido.
 
 `--write` publica só campos selecionados em manifests/observed/security.json;
 módulos da distribuição são resumidos por contagem/prioridade. Uma sonda falhada
@@ -274,3 +386,41 @@ A prova cobre só os âmbitos indicados, não a reinstalação integral do Fedor
 O `doctor --json` também distingue transação interrompida (`recovery_required`)
 de avisos que pedem revisão do runtime (`runtime_review_required`), conforme
 o [procedimento de recuperação](RECOVERY.md).
+Inclui o histórico HOME de leitura; metadados indisponíveis mantêm
+recovery_status_complete=false. history/recover aceitam --layer home; system
+continua a omissão. --dry-run --execute valida a recuperação HOME sem escrever.
+O cenário explícito VM home-recovery ensaia dois cortes abruptos em fixtures,
+separadamente dos reboots normais do cenário journald.
+VM network-routing usa um único arranque e namespace dummy para o helper IPv4
+real. [Contrato de routing e limites externos](../domains/networking/ROUTING.md).
+
+## Fontes de unidades e ficheiros vendor
+
+`inspect service:user:perfil-sessao.service --json` mostra deployment_origin
+derivado do Git, separado de installation_origin e configuração efetiva.
+`inspect service:user:perfil-sessao.service --live --origins` acrescenta associação
+RPM só aos caminhos públicos vendor reportados. --origins exige --live; --check
+conserva os desconhecidos e exige associações únicas no âmbito pedido. Não prova
+a unidade inteira ou integridade dos bytes. [Contrato](../domains/services/PROVENANCE.md).
+
+`inspect service:user:ai-local-telemetry-authority.service --json` distingue
+base_fragment (Stack), activation.policy_authority (Stack) e implementação
+(Resource Governor), com referências commitadas e hashes. Isso não declara o
+valor de ativação desejado, a revisão instalada ou os overrides restantes.
+As relações de autoridade são consultáveis em dependencies --reverse sem
+expandir a seleção dos gestores. [Fronteira](../domains/containers/AI-LOCAL.md).
+
+O ensaio `test --environment vm --scenario storage-mounts --json` pré-visualiza
+uma montagem Btrfs loop sintética dentro da VM; --execute inicia só esse guest.
+O gestor system valida candidatos /etc/fstab com findmnt --verify antes de alterar
+alvos, caso esse ficheiro venha a ser declarado. Isso não acrescenta uma declaração
+nativa ou executa montagens no plan. [Contrato, recuperação e limites](../domains/storage/RECOVERY.md).
+
+
+## Pedidos de ativação e guias associados
+
+inspect service:system:netmap-dump.service --json mostra os pedidos condicionais
+em responsibilities.activation.request_routes e os guias relacionados em
+related_procedures. A intenção de enablement, autorização e runtime continuam
+separados. Não se executam serviços para gerar estes campos e a seleção de
+plan/apply não é ampliada. [Contrato e estado observado](../domains/networking/DIAGNOSTICS.md#pedidos-de-ativação-e-observação-de-22-10-2026).

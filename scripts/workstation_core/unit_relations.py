@@ -10,6 +10,7 @@ DIRECTIVES = {
     'Install': {'WantedBy': 'wanted-by', 'RequiredBy': 'required-by'},
 }
 UNIT = re.compile(r'[A-Za-z0-9@_.:\\-]+\.(?:service|socket|target|timer|path|mount|automount|swap|slice)\Z')
+TIMER_CONTRACT = 'https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html'
 
 
 def unit_for_target(target):
@@ -74,6 +75,30 @@ def parse(text):
             for (section, key), values in settings.items() for unit, origin in values]
 
 
+def timer_activation(text, unit, fragment=False):
+    """Selected timer setting/default, never a merged or loaded trigger claim."""
+    if not unit.endswith('.timer'):
+        return []
+    explicit = [(value, first) for section, key, value, first in assignments(text)
+                if section == 'Timer' and key == 'Unit']
+    if explicit:
+        value, first = explicit[-1]
+        # Do not guess scalar/reset semantics for multiple or empty assignments,
+        # expand specifiers, or turn an invalid Unit= into the naming default.
+        valid = (len(explicit) == 1 and len(value) <= 255 and bool(UNIT.fullmatch(value))
+                 and not value.endswith('.timer') and not value.rsplit('.', 1)[0].endswith('@'))
+        return [dict(unit=value or '<empty Unit=>', relation='triggers', text=first,
+                     resolvable=valid, derivation='timer-unit-setting')]
+    header = next((line for line in text.splitlines() if line.strip() == '[Timer]'), None)
+    if not fragment or header is None:
+        return []
+    target = unit.removesuffix('.timer') + '.service'
+    return [dict(unit=target, relation='triggers', text=header,
+                 resolvable=bool(UNIT.fullmatch(target)) and len(target) <= 255
+                            and not unit.removesuffix('.timer').endswith('@'),
+                 derivation='systemd-timer-name-default')]
+
+
 def collect(root, resources):
     records, unresolved = [], []
     by_target = {r['target']: r for r in resources if r.get('source') and r.get('target')}
@@ -82,11 +107,18 @@ def collect(root, resources):
         if identity is None:
             continue
         scope, unit = identity
-        for relation in parse(regular_source(root, resource['source']).read_text()):
+        text = regular_source(root, resource['source']).read_text()
+        timer = timer_activation(text, unit, fragment=target.endswith('/' + unit))
+        for relation in [*parse(text), *timer]:
             item = dict(source='service:' + scope + ':' + unit,
                 target='service:' + scope + ':' + relation['unit'], relation=relation['relation'],
                 confidence='confirmed', scope='declared-source', effective=False,
                 evidence={'path': resource['source'], 'text': relation['text']})
+            if relation.get('derivation'):
+                item['derivation'] = relation['derivation']
+                item['evidence']['contract'] = TIMER_CONTRACT
+                if relation['derivation'] == 'systemd-timer-name-default':
+                    item['scope'] = 'declared-timer-default'
             if relation['resolvable']:
                 records.append(item)
             else:

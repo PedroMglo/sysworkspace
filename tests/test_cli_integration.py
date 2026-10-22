@@ -25,7 +25,7 @@ class CliIntegrationTests(unittest.TestCase):
     def test_global_entry_runs_outside_checkout_and_rolls_back_only_selected_targets(self):
         with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
             home = Path(temp) / 'account'
-            unrelated = home / '.config/DankMaterialShell/settings.json'
+            unrelated = home / '.config/dms/settings.json'
             unrelated.parent.mkdir(parents=True)
             unrelated.write_text('private invalid JSON must not be read')
             backup = manage.apply(home, 'original', TARGETS)
@@ -50,6 +50,25 @@ class CliIntegrationTests(unittest.TestCase):
         with patch.object(manage, 'state') as state, self.assertRaisesRegex(ValueError, 'Undeclared'):
             manage.apply(Path('/nonexistent/account'), 'original', ['.config/unknown'])
         state.assert_not_called()
+
+    def test_real_component_plan_ignores_unrelated_private_configuration_and_creates_no_backups(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary) / 'account'
+            unrelated = home / '.config/dms/settings.json'
+            unrelated.parent.mkdir(parents=True)
+            unrelated.write_text('private invalid JSON must not be read')
+            mime = home / '.config/mimeapps.list'
+            mime.write_text('[Default Applications]\ninode/directory=fixture.desktop;\n[Private]\nuntouched=fixture\n')
+            before = {str(p.relative_to(home)): p.read_bytes() for p in home.rglob('*') if p.is_file()}
+            result = subprocess.run([sys.executable, '-I', str(workstation.ROOT / 'sysworkspace'),
+                'plan', '--component', 'mime', '--layer', 'home', '--target-home', str(home)],
+                cwd=temporary, capture_output=True, text=True, check=True)
+            after = {str(p.relative_to(home)): p.read_bytes() for p in home.rglob('*') if p.is_file()}
+            self.assertEqual(after, before)
+            self.assertFalse((home / '.local').exists())
+            self.assertIn('.config/mimeapps.list', result.stdout)
+            self.assertIn('.config/hyprland-mimeapps.list', result.stdout)
+            self.assertNotIn('.config/dms/settings.json', result.stdout)
 
     def test_central_launchers_ignore_caller_pythonpath_and_user_site_startup(self):
         with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):

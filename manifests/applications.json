@@ -21,7 +21,28 @@
         "Restaurar o cofre a partir de armazenamento privado e abri-lo uma vez para guardar o caminho e a seleção da YubiKey.",
         "O arranque usa o ícone da barra. O cofre, a cache, os segredos de challenge-response e as identidades KeeShare não são versionados.",
         "A autenticação da base de dados depende do próprio cofre. Aplicar preferências não remove palavras-passe nem reprograma a YubiKey."
-      ]
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "keepassxc",
+          "reason": "Só as preferências INI selecionadas e os alvos explícitos pertencem ao gestor HOME. Preservar o restante estado local da aplicação, identidades e seleção de cofres; não capturar, adotar ou reproduzir por este namespace.",
+          "references": [
+            "https://keepassxc.org/docs/KeePassXC_UserGuide",
+            "https://github.com/keepassxreboot/keepassxc/blob/develop/src/core/Config.cpp"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "Yubico",
+          "reason": "Preservar localmente inscrições, identidades e estado privado no namespace Yubico. pam-u2f documenta aqui o authfile individual por omissão; isso não atribui todos os ficheiros ao KeePassXC nem prova inscrição, writer atual ou funcionamento da chave. Não ler/capturar o namespace. Os quatro inputs PAM/sudo declarados continuam no gestor system e o restauro de inscrições é privado, com revisão de origem/hostname/permissões e confirmação física.",
+          "references": [
+            "https://developers.yubico.com/pam-u2f/index.html",
+            "https://github.com/Yubico/pam-u2f"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ],
+      "domain": "security"
     },
     {
       "id": "brave",
@@ -32,6 +53,17 @@
       "targets": [],
       "manual": [
         "Entrar na conta ou sincronização e instalar a extensão KeePassXC-Browser; o perfil, cookies e credenciais ficam fora do Git."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "BraveSoftware",
+          "reason": "Preservar perfis, cookies, contas, dados e preferências do browser sob gestão local da aplicação/utilizador. A instalação declarada e a sincronização/autenticação manual não autorizam copiar ou restaurar os perfis pelo sysworkspace.",
+          "references": [
+            "https://github.com/brave/brave-core/blob/master/chromium_src/chrome/common/chrome_paths_linux.cc",
+            "https://support.brave.com/hc/en-us/articles/360044860011-How-Do-I-Use-Command-Line-Flags-in-Brave"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
@@ -45,11 +77,22 @@
       ],
       "manual": [
         "Restaurar extensões com scripts/tooling.py; configurações num diretório externo são preservadas sem seguir o symlink. Contas, MCP e armazenamento de extensões ficam locais."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "Code",
+          "reason": "O fragmento User/settings.json e as extensões declaradas conservam os seus gestores. Preservar o restante estado local da aplicação, contas, perfis, MCP e armazenamento de extensões, sem seguir diretórios externos nem assumir configuração de projetos.",
+          "references": [
+            "https://code.visualstudio.com/docs/configure/settings",
+            "https://code.visualstudio.com/docs/setup/portable"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
       "id": "terminais",
-      "name": "WezTerm e Zsh",
+      "name": "Preferências WezTerm/Kitty e Zsh",
       "packages": [
         "wezterm",
         "zsh"
@@ -59,15 +102,46 @@
         ".config/kitty/kitty.conf",
         ".zshrc",
         ".config/environment.d/50-config-layout.conf",
-        ".config/Terminal/starship/starship.toml"
+        ".config/Terminal/starship/starship.toml",
+        ".config/wezterm/colors/dank-theme.toml",
+        ".config/kitty/dank-tabs.conf",
+        ".config/kitty/dank-theme.conf",
+        ".config/konsolerc"
       ],
       "manual": [
         "Ficheiros de shell pessoais precisam de revisão antes de serem adotados; podem conter variáveis privadas."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "wezterm",
+          "reason": "A configuração Lua declarada continua no gestor HOME e o tema declarado é um seed com geração DMS. Preservar o restante estado local do terminal/utilizador; não inferir configuração efetiva, diretórios externos, fontes ou sessão a partir do namespace.",
+          "references": [
+            "https://wezterm.org/config/files.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "kitty",
+          "reason": "kitty.conf continua no gestor HOME; os temas declarados são seeds e a geração posterior pertence ao DMS. Preservar o restante estado local do terminal/utilizador. A origem/ativação de KITTY_HYPRLAND_THEME mantém revisão independente.",
+          "references": [
+            "https://sw.kovidgoyal.net/kitty/conf/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "konsolerc",
+          "reason": "Gerir apenas as chaves INI declaradas pelo gestor HOME; preservar o restante conteúdo local do Konsole. Os perfis em XDG_DATA_HOME/konsole conservam revisão própria; esta política não declara perfis, efetividade ou escritor atual.",
+          "references": [
+            "https://develop.kde.org/docs/features/configuration/introduction/",
+            "https://docs.kde.org/stable_kf6/en/konsole/konsole/profiles.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
       "id": "ficheiros",
-      "name": "Dolphin e Yazi",
+      "name": "Dolphin, KIO, preferências KDE partilhadas e Yazi",
       "packages": [
         "dolphin",
         "yazi",
@@ -76,10 +150,60 @@
       "targets": [
         ".config/dolphinrc",
         ".config/kdeglobals",
-        ".local/bin/ficheiros"
+        ".local/bin/ficheiros",
+        ".config/yazi/yazi.toml",
+        ".config/yazi/keymap.toml",
+        ".config/kservicemenurc",
+        ".config/baloofilerc"
       ],
       "manual": [
-        "Correr scripts/post-install.sh para preparar locais e caches do desktop."
+        "Correr scripts/post-install.sh para preparar locais e caches do desktop.",
+        "kdeglobals e as preferências KIO são partilhadas por aplicações KDE. Esta entrada reúne a política administrativa, sem atribuir um escritor exclusivo. As chaves INI declaradas continuam em files.json; o restante conteúdo fica local. Não confundir configuração literal com valores efetivos da hierarquia KConfig ou com execução de Baloo."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "yazi",
+          "reason": "yazi.toml e keymap.toml declarados conservam o gestor HOME. Preservar o restante estado local, temas/plugins adicionais e dados da aplicação/utilizador; não adotar plugins, diretórios externos ou configurações internas dos projetos.",
+          "references": [
+            "https://yazi-rs.github.io/docs/configuration/overview/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "dolphinrc",
+          "reason": "Gerir apenas as chaves INI declaradas pelo gestor HOME. Preservar os restantes campos locais do Dolphin; não capturar histórico, locais privados ou geometria, nem inferir valores efetivos a partir de um único ficheiro.",
+          "references": [
+            "https://develop.kde.org/docs/features/configuration/introduction/",
+            "https://develop.kde.org/docs/administration/kiosk/introduction/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "kdeglobals",
+          "reason": "Preservar os campos não selecionados do ficheiro KDE partilhado; apenas as chaves INI declaradas pertencem ao gestor HOME. A política administrativa não atribui um escritor exclusivo ao Dolphin nem substitui a hierarquia KConfig, defaults, overrides ou imutabilidade.",
+          "references": [
+            "https://develop.kde.org/docs/features/configuration/introduction/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "kservicemenurc",
+          "reason": "Preservar os campos não selecionados de preferências KIO de menus de serviço. As chaves INI declaradas continuam no gestor HOME; o restante estado é partilhado pelas aplicações KDE/utilizador. Não instalar ou executar ações de menus nesta revisão.",
+          "references": [
+            "https://develop.kde.org/docs/features/configuration/introduction/",
+            "https://raw.githubusercontent.com/KDE/kio/master/src/widgets/kfileitemactions.cpp"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "baloofilerc",
+          "reason": "Preservar os campos não selecionados da configuração Baloo; apenas as chaves INI declaradas ficam no gestor HOME. Não capturar índices ou caminhos privados nem deduzir instalação, execução ou efetividade da indexação pela existência deste nome.",
+          "references": [
+            "https://develop.kde.org/docs/features/configuration/introduction/",
+            "https://community.kde.org/Baloo/Configuration"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
@@ -91,9 +215,58 @@
         "loupe"
       ],
       "targets": [
-        ".config/mimeapps.list"
+        ".config/mimeapps.list",
+        ".config/hyprland-mimeapps.list"
       ],
-      "manual": []
+      "manual": [],
+      "local_config_namespaces": [
+        {
+          "name": "mimeapps.list",
+          "reason": "Política administrativa partilhada de associações MIME: o gestor HOME gere apenas as chaves INI declaradas. Preservar as restantes associações e escolhas locais, que podem ser escritas por várias aplicações/utilizador; este agrupamento não atribui um escritor exclusivo, precedência efetiva ou aplicação predefinida instalada.",
+          "references": [
+            "https://specifications.freedesktop.org/mime-apps/latest/file.html",
+            "https://specifications.freedesktop.org/mime-apps/latest/default.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "hyprland-mimeapps.list",
+          "reason": "Preservar escolhas locais não selecionadas no ficheiro MIME específico da sessão. Apenas os defaults declarados ficam no gestor HOME; não acrescentar/remover associações neste ficheiro específico do desktop. XDG_CURRENT_DESKTOP e a disponibilidade dos handlers determinam a consulta efetiva, que esta política não executa ou prova.",
+          "references": [
+            "https://specifications.freedesktop.org/mime-apps/latest/file.html",
+            "https://specifications.freedesktop.org/mime-apps/latest/default.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "arkrc",
+          "reason": "Preservar preferências e estado local Ark/KConfig, sem adotar valores observados. O schema público ark.kcfg nomeia arkrc; isso não prova origem dos bytes ou writer atual. A instalação declarada permanece em packages; preferências publicáveis futuras exigem seleção explícita, sem capturar recentes, caminhos privados ou segredos de arquivos.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/ark/master/kerfuffle/ark.kcfg",
+            "https://develop.kde.org/docs/features/configuration/introduction/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "okularrc",
+          "reason": "Preservar estado/preferências locais da shell Okular e possíveis listas de documentos recentes. A shell usa KSharedConfig por omissão com identidade de aplicação okular; não se infere autoria dos bytes nativos nem configuração efetiva. Não capturar ficheiros, caminhos privados, sessões ou assinaturas digitais; instalação/MIME declarados conservam os seus gestores.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/okular/master/shell/shell.cpp",
+            "https://raw.githubusercontent.com/KDE/okular/master/aboutdata.h",
+            "https://raw.githubusercontent.com/KDE/kconfig/master/src/core/kconfig.cpp"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "okularpartrc",
+          "reason": "Preservar preferências/estado local da parte Okular. O código público escolhe okularpartrc por omissão, admite override e guarda configurações; isto não identifica writer atual, conteúdo nativo ou estado efetivo. Não capturar documentos, recentes, certificados, caminhos privados ou dados das aplicações embutidas; gerir preferências futuras apenas por seleção revista.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/okular/master/part/part.cpp",
+            "https://raw.githubusercontent.com/KDE/okular/master/shell/shell.cpp"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ]
     },
     {
       "id": "rede",
@@ -110,6 +283,17 @@
       ],
       "manual": [
         "Autenticar no Proton e executar tailscale up. Credenciais e estado das ligações não são copiados."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "Proton",
+          "reason": "Os dois ficheiros VPN explicitamente declarados conservam o gestor HOME e o respetivo contrato integral. Preservar todo o restante namespace Proton, autenticações e estado local, sem captura ou reconciliação. Não importar módulos Proton (path_config pode criar diretórios), iniciar a aplicação, alterar kill switch, ligar/desligar VPN ou inferir a origem dos bytes instalados. Esta política não cobre todos os mecanismos privados fora de .config.",
+          "references": [
+            "https://raw.githubusercontent.com/ProtonVPN/python-proton-core/stable/proton/utils/environment.py",
+            "https://raw.githubusercontent.com/ProtonVPN/proton-vpn-gtk-app/stable/proton/vpn/app/gtk/config.py"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
@@ -121,11 +305,50 @@
       ],
       "targets": [
         ".config/openlogi/config.toml",
-        ".local/bin/solaar-safe"
+        ".local/bin/solaar-safe",
+        ".config/systemd/user/openlogi-agent.service.d/session-lifetime.conf"
       ],
       "manual": [
-        "Usar o perfil portable em hardware diferente e emparelhar os dispositivos localmente."
-      ]
+        "Usar o perfil portable em hardware diferente e emparelhar os dispositivos localmente.",
+        "Numa instalação nova, abrir a GUI localmente após rever preferências/drop-in; o agente materializa launch_at_login. Validar enablement sem confundir ficheiro existente com ativação bem sucedida; ver domains/hardware/OPENLOGI.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "openlogi",
+          "reason": "O fragmento TOML HOME gere apenas as preferências revistas, incluindo bindings do hardware original; o perfil portable omite dispositivos. schema_version é inicial e não é reconciliado/capturado. Preservar seleção de dispositivo, identidades, links, capacidades e restante estado da aplicação; não alterar emparelhamentos, emitir eventos de input ou iniciar a aplicação. A unidade e ativação são reconciliadas pela aplicação, conforme service_policies; o drop-in da sessão continua no gestor HOME.",
+          "references": [
+            "https://github.com/AprilNEA/OpenLogi/blob/v0.8.3/docs/CONFIGURATION.md"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "solaar",
+          "reason": "Preservar a configuração restante do Solaar e os seus identificadores/capacidades de dispositivos sob gestão da aplicação/utilizador. O pacote, solaar-safe, preferências OpenLogi e regras udev declaradas conservam os gestores existentes. Não capturar config.yaml/config.json, emparelhamentos, regras privadas ou executar ações em periféricos; novos campos públicos exigem revisão específica. Esta decisão não atribui o criador atual nem prova o caminho efetivo.",
+          "references": [
+            "https://raw.githubusercontent.com/pwr-Solaar/Solaar/master/lib/solaar/configuration.py"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ],
+      "service_policies": [
+        {
+          "scope": "user",
+          "unit": "openlogi-agent.service",
+          "preference_target": ".config/openlogi/config.toml",
+          "preference_key": [
+            "app_settings",
+            "launch_at_login"
+          ],
+          "procedure": "domains/hardware/OPENLOGI.md",
+          "reason": "OpenLogi0.8.3 owns its generated user unit and autostart links;HOME owns the reviewed preference and session drop-in only",
+          "references": [
+            "https://github.com/AprilNEA/OpenLogi/blob/v0.8.3/crates/openlogi-agent/src/autostart/linux.rs",
+            "https://github.com/AprilNEA/OpenLogi/blob/v0.8.3/packaging/linux/systemd/openlogi-agent.service"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ],
+      "domain": "hardware"
     },
     {
       "id": "shell",
@@ -139,14 +362,27 @@
         "git-delta",
         "fastfetch"
       ],
-      "targets": [],
+      "targets": [
+        ".config/atuin/config.toml"
+      ],
       "manual": [
         "Rever .zshrc, identidades e histórico antes de adotar configurações; o histórico Atuin não é copiado."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "atuin",
+          "reason": "Apenas enter_accept é preferência HOME gerida pelo fragmento TOML. sync.records é metadado inicial da fonte, não reconciliado nem capturado em ficheiros existentes. Preservar configuração restante, filtros privados, headers de autenticação, credenciais, identidades, chaves e histórico; não iniciar Atuin, sincronizar ou adotar contas.",
+          "references": [
+            "https://docs.atuin.sh/main/configuration/config/"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
       "id": "virtualizacao",
       "name": "Virtualização e containers",
+      "domain": "containers",
       "packages": [
         "libvirt",
         "virt-manager",
@@ -156,7 +392,45 @@
       ],
       "targets": [],
       "manual": [
-        "Redes, imagens de containers, discos de VMs e a pertença a grupos locais exigem configuração no destino."
+        "Redes, imagens de containers, discos de VMs e a pertença a grupos locais exigem configuração no destino.",
+        "Preservar namespaces privados da conta; instalação global não restaura ligações, autenticações, XML ou discos. Procedimento e fontes em domains/containers/HOST.md; não executar consultas API ou importar workloads para validar estas políticas."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "containers",
+          "reason": "Preservar o namespace partilhado pelas ferramentas containers da conta, incluindo overrides, ligações e possíveis autenticações. A decisão administrativa não atribui autoria exclusiva ao Podman ou a um projeto. Defaults globais continuam nos pacotes; qualquer override global público exige seleção e fonte próprias. Não ler/copiar auth.json, seguir symlinks, inicializar storage ou importar Quadlets, redes, imagens e workloads dos projetos.",
+          "references": [
+            "https://docs.podman.io/en/latest/markdown/podman.1.html",
+            "https://raw.githubusercontent.com/containers/image/main/docs/containers-auth.json.5.md"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "libvirt",
+          "reason": "Preservar configuração de cliente, aliases, ligações e estado privado da conta. O cliente admite configuração XDG e variáveis; a presença do namespace não escolhe system/session nem o modo dos daemons. Configuração global do anfitrião exige revisão separada; XML, segredos, redes e discos das VMs continuam nos projetos e backups privados. Não ligar a sockets, executar virsh ou capturar o namespace para esta decisão.",
+          "references": [
+            "https://libvirt.org/uri.html",
+            "https://libvirt.org/daemons.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "gnome-boxes",
+          "reason": "Preservar estado local Boxes e referências aos guests; a presença do diretório não prova que a aplicação esteja instalada. Não acrescentar pacote, importar XML, imagens ou dados. A reconstrução de cada VM segue o responsável pelo workload e o seu backup privado de configuração/disco, fora do sysworkspace; não executar o procedimento como diagnóstico.",
+          "references": [
+            "https://help.gnome.org/gnome-boxes/backup.html",
+            "https://help.gnome.org/gnome-boxes/disk-images.html"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "virt-viewer",
+          "reason": "Preservar preferências e estado privado do visualizador na conta. O código upstream 11.0 localiza virt-viewer/settings no diretório XDG; isso não prova conteúdo, writer atual ou igualdade com o binário instalado. Instalar o pacote declarado não restaura ligações, credenciais, sessões ou guests. Não abrir consolas, carregar ficheiros de ligação ou capturar o namespace.",
+          "references": [
+            "https://gitlab.com/virt-viewer/virt-viewer/-/raw/v11.0/src/virt-viewer-app.c"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
@@ -172,6 +446,17 @@
       "targets": [],
       "manual": [
         "Criar credenciais de rclone/OneDrive, configurar repositórios Borg/Restic e emparelhar Syncthing localmente. Nenhum destino, token ou chave de backup é exportado."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "rclone",
+          "reason": "Preservar a configuração rclone, destinos, tokens e restante estado local. O programa pode atualizar tokens e renomear o seu ficheiro; não copiar para Git, substituir por symlink, montar remotes ou executar config/listagens. Caminhos alternativos --config/RCLONE_CONFIG e configurações de projetos mantêm gestão própria; o nome observado não prova o caminho efetivo ou o instalador histórico.",
+          "references": [
+            "https://rclone.org/docs/#config-config-file",
+            "https://rclone.org/install/"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
       ]
     },
     {
@@ -198,6 +483,24 @@
       ],
       "manual": [
         "desktop-doctor gpu recolhe presença PCI, BIOS e driver sem acordar a GPU; expectativas por modelo DMI e recuperação em docs/HARDWARE.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "htop",
+          "reason": "Preservar as preferências locais do htop sem as capturar ou promover a configuração desejada. HTOPRC pode selecionar outro caminho; a política deste namespace não afirma configuração carregada, processos observados, capabilities ou origem histórica. Não iniciar o monitor durante a consulta.",
+          "references": [
+            "https://raw.githubusercontent.com/htop-dev/htop/main/htop.1.in"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "desktop-doctor",
+          "reason": "O input hardware.json declarado conserva a fonte no domínio hardware e o gestor HOME. Preservar o restante namespace de diagnóstico da conta sem capturar expectativas adicionais, caminhos privados, relatórios ou credenciais. O código local lê explicitamente HOME/.config/desktop-doctor/hardware.json; esta política não executa o diagnóstico, resolve ambiente efetivo, transfere caches/medições ou prova o hardware da máquina.",
+          "references": [
+            "https://github.com/PedroMglo/sysworkspace"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
       ]
     },
     {
@@ -401,13 +704,16 @@
         ".local/share/applications/fr.louisraille.coucou.desktop",
         ".config/autostart/Coucou.desktop",
         ".local/share/coucou/Flow/prefs.json",
-        ".local/bin/coucou-spotify-background"
+        ".local/bin/coucou-spotify-background",
+        ".local/bin/coucou",
+        ".local/libexec/coucou-dms-environment"
       ],
       "manual": [
         "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
         "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
         "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
-        "Aplicar o fork revisto após o bootstrap oficial; versão, hash e receita em domains/desktop/recipes/coucou-fork.json e docs/COUCOU-COMPANIONS.md. O código permanece no projeto Coucou."
+        "Versão, hash e preparação do prefixo em domains/desktop/recipes/coucou-fork.json e domains/desktop/COUCOU.md. O código/build permanece no projeto Coucou; a fonte exata mochi.25 ainda está por registar.",
+        "Preparar o prefixo fixado com sysworkspace prepare coucou --rpm FILE; --write publica apenas ficheiros da aplicação. Rever separadamente a ativação HOME por alvo; o RPM de sistema é um fallback preservado."
       ],
       "provenance": [
         "domains/desktop/recipes/coucou-fork.json"
@@ -491,6 +797,487 @@
         "Ambiente próprio em /home/pmglo/_projects/automation-stack; Compose, imagens e dados são geridos nesse projeto, sem promoção a pacotes globais.",
         "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
         "Usar as entradas n8n e Windmill existentes no KeePassXC; não gerar nem guardar cópias das passwords web no ambiente. Secrets técnicos dos containers permanecem privados no projeto."
+      ]
+    },
+    {
+      "id": "btop",
+      "name": "Btop: monitor de recursos",
+      "packages": [
+        "btop"
+      ],
+      "targets": [
+        ".config/btop/btop.conf"
+      ],
+      "manual": [
+        "O ficheiro de preferências declarado conserva o gestor HOME. Logs, temas adicionais e restantes dados locais pertencem à aplicação/utilizador; diagnosticar sem arrancar o monitor ou alterar capabilities, privilégios ou processos."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "btop",
+          "reason": "O btop.conf declarado conserva o gestor HOME e seleciona o tema builtin Default. Preservar logs, temas adicionais e restantes dados locais, sem interpretar dados de execução, listas de processos ou mudanças de privilégios como configuração desejada.",
+          "references": [
+            "https://github.com/aristocratos/btop#configurability"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ]
+    },
+    {
+      "id": "dms",
+      "name": "Dux Shell / DMS, Dux Search e dgop",
+      "packages": [
+        "dms",
+        "dms-cli",
+        "quickshell",
+        "matugen",
+        "danksearch",
+        "dgop"
+      ],
+      "targets": [],
+      "manual": [
+        "Consultar component:dms e domains/desktop/GENERATED.md para os ficheiros selecionados e os respetivos gestores. Os destinos não são repetidos aqui. ADR 0015 distingue o namespace canónico dms dos aliases legados; esta política não migra caminhos, aplica preferências ou segue symlinks.",
+        "Preservar estado não selecionado, histórico, plugins adicionais, índices e preferências locais. Bind/API, caminhos de indexação, versões/origens e efeitos dos plugins mantêm validação própria; a documentação upstream não prova a configuração efetiva da estação."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "dms",
+          "reason": "Namespace canónico Dux Shell: os ficheiros/chaves declarados e outputs gerados conservam os seus gestores e contratos. Preservar o restante estado da aplicação/utilizador; não capturar plugins adicionais, histórico ou identidades nem reconciliar preferências por esta política.",
+          "references": [
+            "https://duxlabs.dev/docs/getting-started",
+            "https://github.com/duxlabs-dev/dux-shell"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "DankMaterialShell",
+          "reason": "Preservar o namespace legado DMS e o seu eventual alias sem seguir, substituir, remover ou copiar o destino. ADR 0015 define os destinos canónicos preparados em dms; a política não presume igualdade, migração concluída ou propriedade dos bytes atuais.",
+          "references": [
+            "https://duxlabs.dev/docs/getting-started",
+            "https://github.com/duxlabs-dev/dux-shell"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "danksearch",
+          "reason": "Preservar o namespace legado de pesquisa e eventuais aliases sem os seguir. Não capturar índices, caminhos de pesquisa ou configurações locais; o namespace atual dsearch e a disponibilidade de versões/origens têm revisão separada. Não inferir serviço ou API ativo.",
+          "references": [
+            "https://duxlabs.dev/docs/1.6/danksearch/configuration",
+            "https://duxlabs.dev/docs/dsearch/configuration"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "dsearch",
+          "reason": "Preservar a configuração local do Dux Search e os seus índices fora da gestão de preferências HOME. Não adotar caminhos de indexação, bind/API, defaults ou overrides -c por observação do namespace. Esta decisão não declara serviço instalado ou em execução.",
+          "references": [
+            "https://duxlabs.dev/docs/dsearch/configuration"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "dgop",
+          "reason": "Preservar cores, atalhos e restantes preferências locais dgop. Não adotar processos, métricas, exposição da API, privilégios ou defaults como configuração desejada; os requisitos globais declarados conservam o gestor de pacotes.",
+          "references": [
+            "https://duxlabs.dev/docs/dgop/configuration"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ]
+    },
+    {
+      "id": "dbeaver",
+      "name": "DBeaver Community",
+      "domain": "development",
+      "packages": [],
+      "targets": [],
+      "provenance": [
+        "domains/development/recipes/dbeaver-rpm.json"
+      ],
+      "manual": [
+        "Candidato RPM manual; instalação observada mantém revisão. Consultar domains/development/DBEAVER.md e a relação manual-artifact-candidate; packages/targets vazios não acrescentam requisitos ou deployment."
+      ]
+    },
+    {
+      "id": "docker-sbx",
+      "name": "Docker Sandbox (candidato RPM manual)",
+      "domain": "containers",
+      "packages": [],
+      "targets": [],
+      "provenance": [
+        "domains/containers/recipes/docker-sbx-rpm.json"
+      ],
+      "manual": [
+        "Candidato RPM manual; instalação observada mantém revisão. Consultar domains/containers/DOCKER-SANDBOX.md e a relação manual-artifact-candidate; packages/targets vazios não acrescentam requisitos ou deployment."
+      ]
+    },
+    {
+      "id": "qt-preferences",
+      "name": "Preferências Qt5ct/Qt6ct",
+      "domain": "desktop",
+      "packages": [
+        "qt6ct"
+      ],
+      "targets": [
+        ".config/qt5ct/qt5ct.conf",
+        ".config/qt5ct/colors/CosmicLight.conf",
+        ".config/qt5ct/colors/CosmicDark.conf",
+        ".config/qt6ct/qt6ct.conf"
+      ],
+      "manual": [
+        "Consultar domains/desktop/PREFERENCES.md e component:qt-settings. As fontes/seleções permanecem em files.json; este agrupamento não instala Qt5ct nem altera QT_QPA_PLATFORMTHEME. Validar aplicações reais separadamente."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "qt5ct",
+          "reason": "Preservar o restante namespace de preferências Qt5ct/utilizador. O fragmento INI qt5ct.conf e as duas paletas declaradas continuam no gestor HOME; esta decisão não prova Qt5ct instalado, plugin carregado ou igualdade com o estado local.",
+          "references": [
+            "https://sourceforge.net/projects/qt5ct/"
+          ],
+          "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "qt6ct",
+          "reason": "O ficheiro qt6ct.conf declarado integralmente continua no gestor HOME. Preservar o restante namespace, incluindo estilos/paletas adicionais, sem o percorrer ou capturar. A existência de configurações não prova o plugin Qt efetivo, a seleção por ambiente ou compatibilidade com cada aplicação.",
+          "references": [
+            "https://raw.githubusercontent.com/trialuser02/qt6ct/master/README",
+            "https://raw.githubusercontent.com/trialuser02/qt6ct/master/src/qt6ct-common/qt6ct.cpp"
+          ],
+          "reviewed_at": "2026-10-21"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama global: candidato upstream",
+      "domain": "services",
+      "packages": [],
+      "targets": [],
+      "provenance": [
+        "domains/services/recipes/ollama-release.json"
+      ],
+      "manual": [
+        "Consultar domains/services/OLLAMA.md. Candidato de leitura, sem novo pacote, deployment ou ativação; biblioteca global e serviço mantêm revisão e os modelos permanecem externos."
+      ]
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep: ferramenta global e estado privado",
+      "domain": "security",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/development/GLOBAL-TOOL-STATE.md para alterar/validar/recuperar. Política de preservação do estado local, sem nova instalação, captura ou adoção de configuração."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": ".semgrep",
+          "reason": "Preservar apenas como estado local da aplicação o namespace .semgrep observado em XDG_CONFIG_HOME. O contrato upstream usa-o quando XDG_CONFIG_HOME é um diretório válido; sem isso usa HOME/.semgrep, e SEMGREP_SETTINGS_FILE pode mudar o ficheiro efetivo. Settings/logs podem incluir identidade e token; não ler, capturar, versionar ou restaurar autenticação pelo sysworkspace. A ferramenta global continua no gestor tooling; regras/resultados dos projetos ficam nos projetos.",
+          "references": [
+            "https://github.com/semgrep/semgrep/blob/v1.168.0/cli/src/semgrep/env.py",
+            "https://github.com/semgrep/semgrep/blob/v1.168.0/cli/src/semgrep/settings.py"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "poetry",
+      "name": "Poetry: configuração global da conta",
+      "domain": "development",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/development/GLOBAL-TOOL-STATE.md para alterar/validar/recuperar. Política de preservação do estado local, sem nova instalação, captura ou adoção de configuração."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "pypoetry",
+          "reason": "Preservar o namespace global pypoetry sem captura. Poetry documenta config.toml e auth.toml, keyring e overrides POETRY_CONFIG_DIR; fontes/credentials podem coexistir e não foram lidas. Não se declara instalação global do Poetry ou configuração desejada. poetry.toml, pyproject.toml, lockfiles, ambientes e dependências continuam em cada projeto. Preferências globais publicáveis exigem uma seleção futura explícita; auth.toml/keyring permanecem privados.",
+          "references": [
+            "https://python-poetry.org/docs/configuration/",
+            "https://python-poetry.org/docs/repositories/"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno: estado local do cliente API",
+      "domain": "development",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/development/GLOBAL-TOOL-STATE.md para alterar/validar/recuperar. Política de preservação do estado local, sem nova instalação, captura ou adoção de configuração."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "bruno",
+          "reason": "Preservar o namespace bruno observado como estado privado. O app Electron de nome bruno usa userData/electron-store para preferências que podem incluir proxy autenticado e referências a certificados; não copiar stores, cookies, sessões ou credenciais. A associação é uma política administrativa revista, não prova do writer, instalador ou versão atual. Coleções, ambientes, pedidos e ficheiros .env pertencem aos projetos; o AppImage observado conserva revisão de origem e não é requisito novo.",
+          "references": [
+            "https://github.com/usebruno/bruno/blob/main/packages/bruno-electron/package.json",
+            "https://github.com/usebruno/bruno/blob/main/packages/bruno-electron/src/store/preferences.js",
+            "https://github.com/usebruno/bruno/blob/main/packages/bruno-electron/src/index.js"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "fabric-cli",
+      "name": "Microsoft Fabric CLI",
+      "domain": "development",
+      "packages": [],
+      "targets": [
+        ".config/fab/config.json"
+      ],
+      "manual": [
+        "Consultar domains/development/FABRIC-CLI.md. Tooling gere a instalação global e o pedido Python declarado; manage gere só o campo JSON revisto.",
+        "A preferência permite fallback de autenticação em texto simples quando a cifra falha; não autentica, altera ou restaura contas/caches. Rever o backend de segredos na máquina de destino."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "fab",
+          "reason": "Preservar a autenticação, cache.bin, auth.json, contextos de sessão e restantes preferências como estado local da aplicação. Só encryption_fallback_enabled e o modo de config.json estão declarados no HOME; não enumerar ou capturar o restante namespace nem os workspaces/artefactos remotos dos projetos.",
+          "references": [
+            "https://microsoft.github.io/fabric-cli/essentials/file_storage/",
+            "https://microsoft.github.io/fabric-cli/troubleshooting/"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "nvim",
+      "name": "Neovim: instalação global, seeds e configuração local",
+      "domain": "development",
+      "packages": [
+        "neovim"
+      ],
+      "targets": [
+        ".config/nvim/colors/dms.lua",
+        ".config/nvim/lua/lualine/themes/dms.lua"
+      ],
+      "manual": [
+        "Os dois temas são apenas seeds HOME; Matugen conserva a geração posterior. init.lua, plugins e restantes preferências não estão reconstruídos pelo Git. Rever a configuração local ou o respetivo repositório privado, incluindo NVIM_APPNAME/XDG e dependências, sem copiar ambientes ou executar plugins. Ver domains/development/README.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "nvim",
+          "reason": "Os dois temas declarados continuam seeds HOME, sem reconciliar outputs existentes; preservar o restante namespace do editor/utilizador. Não executar init.lua, plugins, LSPs ou ler projetos para atribuir origem. NVIM_APPNAME e XDG podem selecionar outra raiz; esta política convencional não verifica a raiz nativa nem reproduz configuração/plugins privados.",
+          "references": [
+            "https://raw.githubusercontent.com/neovim/neovim/master/runtime/doc/starting.txt"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "uwsm",
+      "name": "UWSM: ambiente da sessão e estado local",
+      "domain": "desktop",
+      "packages": [
+        "uwsm"
+      ],
+      "targets": [
+        ".config/uwsm/env-hyprland"
+      ],
+      "manual": [
+        "Apenas env-hyprland declarado usa o gestor HOME; restantes inputs/overrides de ambiente ficam locais. Rever a precedência XDG e o âmbito de cada variável antes de selecionar novos campos. Não carregar/sourcing dos inputs ou reiniciar a sessão para testar o catálogo. Ver domains/desktop/PREFERENCES.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "uwsm",
+          "reason": "O ficheiro env-hyprland declarado continua no gestor HOME; preservar os restantes inputs e overrides locais UWSM, sem capturar ambientes ou credenciais. As raízes XDG/env/env.d e perfis da shell têm precedência própria; uma política sobre o namespace não prova valores carregados, variáveis exportadas ou autoria dos outros ficheiros.",
+          "references": [
+            "https://github.com/Vladimir-csp/uwsm#4-environments-and-shell-profile"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "desktop-portals",
+      "name": "XDG Desktop Portal: seleção de backend e restantes preferências",
+      "domain": "desktop",
+      "packages": [
+        "xdg-desktop-portal"
+      ],
+      "targets": [
+        ".config/xdg-desktop-portal/hyprland-portals.conf"
+      ],
+      "manual": [
+        "HOME gere apenas hyprland-portals.conf. Preservar restantes preferências da conta/distribuição e validar backend efetivo separadamente; permissões, documentos e sessões dos portais não pertencem à captura deste namespace. Ver domains/desktop/PREFERENCES.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "xdg-desktop-portal",
+          "reason": "O input hyprland-portals.conf mantém o gestor HOME; preservar as restantes preferências locais e a seleção por desktop/XDG. Não inferir backend efetivo a partir de um único ficheiro, capturar permissões/documentos/sessões ou iniciar backends. Esta política administrativa não altera os defaults do sistema.",
+          "references": [
+            "https://flatpak.github.io/xdg-desktop-portal/docs/portals.conf.html"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "cava",
+      "name": "CAVA: preferências locais observadas",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "A presença de uma entrada observada não declara instalação ou origem. Preservar a configuração do visualizador; não iniciar captura de áudio ou copiar configurações de Coucou/projetos. Uma fonte pública reproduzível exige seleção e revisão próprias. Ver domains/desktop/PREFERENCES.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "cava",
+          "reason": "Preservar o namespace local observado do visualizador, sem adotar configurações, cores, dispositivos ou uma instalação global. O upstream cria config no primeiro arranque e admite -p; a política convencional não identifica o ficheiro efetivo. Coucou e outros projetos conservam as suas integrações e dados.",
+          "references": [
+            "https://github.com/karlstav/cava#configuration"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "gtk-settings",
+      "name": "Configuração partilhada GTK",
+      "domain": "desktop",
+      "packages": [
+        "gtk3",
+        "gtk4"
+      ],
+      "targets": [
+        ".config/gtk-3.0/dank-colors.css",
+        ".config/gtk-4.0/dank-colors.css",
+        ".config/gtk-4.0/gtk.css"
+      ],
+      "manual": [
+        "O gestor HOME conserva o import GTK4 e os dois seeds de cores existentes. A política restante é partilhada entre aplicações/utilizador, sem identificar um escritor exclusivo ou preferências efetivas de portais/XSettings/temas.",
+        "Não capturar settings.ini, favoritos, dados dos seletores ou outros ficheiros por pertencerem ao diretório GTK. Consultar domains/desktop/PREFERENCES.md; a geração e Coucou/DMS mantêm os seus limites."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "gtk-3.0",
+          "reason": "Preservar o restante namespace GTK3 partilhado pela conta e aplicações. O seed de cores declarado conserva o gestor HOME e escritor posterior; os restantes ficheiros/valores não são adotados nem considerados efetivos por existirem nesta localização. Não capturar preferências, favoritos ou estado privado; não executar aplicações ou geração DMS.",
+          "references": [
+            "https://docs.gtk.org/gtk3/class.Settings.html"
+          ],
+          "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "gtk-4.0",
+          "reason": "Preservar o restante namespace GTK4 partilhado, sem promover preferências locais a desejado ou atribuir um escritor exclusivo. O import versionado e seed de cores mantêm os seus contratos. Portais/XSettings, temas, settings.ini e overrides de aplicações podem contribuir para valores efetivos; não os resolver, capturar ou reconciliar nesta política.",
+          "references": [
+            "https://docs.gtk.org/gtk4/class.Settings.html"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "sysworkspace-account",
+      "name": "Registo local do sysworkspace",
+      "domain": "automation",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "O componente sysworkspace seleciona apenas o launcher e registo HOME existentes. O template repository é renderizado a partir do checkout e não é capturado; SYSWORKSPACE_REPO pode selecionar outro checkout sem esta política inferir o ambiente ativo.",
+        "Preservar o restante estado administrativo local. Registar/mudar checkout pelos alvos exatos e backup/rollback HOME em docs/OPERATIONS.md, sem copiar .codex, logs, credenciais ou namespaces de projetos."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "sysworkspace",
+          "reason": "Preservar o restante namespace administrativo da conta. O registo repository já declarado conserva o gestor HOME, repository_template e capture=false; esta decisão não acrescenta fontes, copia paths nativos ou declara qual checkout está efetivamente a ser usado. Outros estados e credenciais permanecem locais, sem captura ou deployment recursivo.",
+          "references": [
+            "https://github.com/PedroMglo/sysworkspace"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "systemd-user",
+      "name": "Namespace partilhado systemd da conta",
+      "domain": "services",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Decisão administrativa para preservar o restante .config/systemd; cada ficheiro/unidade conserva a sua responsabilidade própria. Não atribui ao sysworkspace a escrita de unidades de aplicações ou projetos, nem transfere as fontes HOME declaradas para outro gestor.",
+        "Consultar inspect observed-config:systemd e inspect service:user:NOME --live. A revisão das origens, overrides e intenções individuais mantém-se; não capturar diretórios, Environment/credenciais ou gerar enablement a partir do estado observado. Recuperar cada recurso pelo seu gestor/journal ou procedimento privado; sem reload/start/enable nesta política."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "systemd",
+          "reason": "Preservar a configuração restante da conta, partilhada entre administrador, aplicações e projetos, sem a capturar ou declarar um escritor exclusivo. Fontes/links HOME selecionados mantêm os seus gestores; unidades externas, credenciais e outputs runtime continuam separados. A política do namespace não resolve instalação, ativação ou configuração efetiva de cada unidade.",
+          "references": [
+            "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "account-environment",
+      "name": "Inputs persistentes de ambiente da conta",
+      "domain": "system",
+      "packages": [],
+      "targets": [
+        ".config/environment.d/50-config-layout.conf"
+      ],
+      "manual": [
+        "O gestor HOME instala somente 50-config-layout.conf, com os dois caminhos públicos GH_CONFIG_DIR e STARSHIP_CONFIG já declarados. Consultar domains/system/README.md. Outros ficheiros e variáveis ficam na gestão do administrador/aplicações, sem inferir valores carregados por systemd, UWSM ou shell.",
+        "Não capturar environment.d, exportar o ambiente do gestor/processos ou fazer daemon-reload/import-environment para validar esta política. Rever consumidores e precedência antes de alterações; backup/rollback HOME só cobre o ficheiro selecionado, não o ambiente de processos já iniciados."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "environment.d",
+          "reason": "Preservar o restante diretório partilhado de atribuições persistentes da conta; apenas o input 50-config-layout.conf declarado pertence ao gestor HOME. Administrador e aplicações conservam responsabilidade por outros ficheiros, incluindo possíveis segredos. O generator systemd e a precedência entre raízes/nomes não provam que um valor é herdado por toda a sessão; esta política não enumera conteúdos, define variáveis ou altera o ambiente carregado.",
+          "references": [
+            "https://raw.githubusercontent.com/systemd/systemd/v259/man/environment.d.xml",
+            "https://raw.githubusercontent.com/systemd/systemd/v259/src/environment-d-generator/environment-d-generator.c"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "desktop-session-state",
+      "name": "Restante estado partilhado Hyprland, Quickshell e Matugen",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Agrupamento administrativo de preservação, sem targets/pacotes próprios ou escritor exclusivo. Consultar inspect/paths observed-config:hypr, observed-config:quickshell e observed-config:matugen para os subconjuntos existentes. Fontes, perfis, seeds, outputs e serviços declarados mantêm os seus gestores; não duplicar aqui os mapeamentos HOME.",
+        "Preservar configurações adicionais, shells, plugins, templates, hooks, logs e caminhos privados. Não iniciar geradores/apps, carregar Lua/QML, recarregar o compositor ou reconciliar DMS/Coucou/Mochi. Recuperação por recurso/backups próprios; o agrupamento não seleciona aplicação HOME nem prova a sessão efetiva."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "hypr",
+          "reason": "Preservar o restante namespace partilhado Hyprland/integrações. Os ficheiros, perfis, fragmentos persistentes e seeds declarados conservam os contratos existentes; não atribuir um escritor único a toda a pasta. Includes Lua, plugins, código de projetos e configuração efetiva exigem revisão própria. Não executar ou capturar ficheiros adicionais, seguir aliases ou reconciliar a integração Coucou/DMS nesta decisão.",
+          "references": [
+            "https://wiki.hypr.land/Configuring/Start/"
+          ],
+          "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "quickshell",
+          "reason": "Preservar configurações e código QML adicionais na conta, sem os executar ou transferir shells de projetos para sysworkspace. O subconjunto spatial declarado mantém o gestor HOME. A procura XDG, seleção por -c e caminho explícito -p documentados não provam qual shell está carregada, a origem do código ou a instalação efetiva. Não capturar outras shells, plugins, segredos ou estado runtime.",
+          "references": [
+            "https://quickshell.org/docs/v0.2.1/guide/introduction/"
+          ],
+          "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "matugen",
+          "reason": "Preservar templates, hooks e configuração adicionais locais. config.toml e o template Konsole declarados conservam o gestor HOME; outputs com contratos próprios conservam os respetivos escritores. A fonte upstream admite caminho explícito de configuração e default de plataforma; não executar o gerador ou hooks, adotar outputs como inputs, inferir flags carregadas ou reconciliar DMS/Coucou. Imagens/caches e caminhos privados continuam locais.",
+          "references": [
+            "https://raw.githubusercontent.com/InioX/matugen/main/src/util/config.rs",
+            "https://github.com/InioX/matugen"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
       ]
     }
   ]

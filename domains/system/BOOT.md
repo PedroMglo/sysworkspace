@@ -97,7 +97,60 @@ instalação; não assumir nomes de discos/UUIDs a partir de outra máquina. Rei
 firmware/shim/GRUB ou reconstruir initramfs requer um plano separado. O rollback de
 system.py não desfaz essas operações de ferramentas externas.
 
-Os [ensaios de VM](../../automation/testing/VM.md) comprovam leitura destas fontes
-num guest descartável e estabilidade após reboot. Não comprovam reconstrução de
-bootloader, recuperação por media, UKIs, Secure Boot ou o hardware da estação.
-Essas provas permanecem no [contrato integral](../../docs/DELIVERY.md).
+O cenário journald dos [ensaios de VM](../../automation/testing/VM.md) comprova
+leitura destas fontes num guest e estabilidade após reboot. Não comprova uma
+alteração persistente de boot. O cenário separado abaixo exercita esse percurso.
+
+## Ensaio isolado de argumentos BLS
+
+```sh
+sysworkspace test --environment vm --scenario boot-arguments --json
+# Só a VM descartável; rever o plano antes de --execute:
+sysworkspace test --environment vm --scenario boot-arguments --execute
+```
+
+São quatro arranques e três reboots normais. A guarda verifica conta/root, caminho
+do guest, SMBIOS, identidade root e Fedora antes de ferramentas ou ficheiros.
+O teste requer grubby nativo, uma entrada BLS Type 1 literal e o kernel por omissão
+igual ao que já corre no guest. Inputs ambíguos, expansão de variáveis, symlinks,
+ficheiros especiais, permissões inseguras ou entradas duplicadas para essa imagem
+são recusados. Não instala um bootloader ou escolhe outro kernel.
+O caminho apresentado por grubby pode ser relativo ao boot ou conter um prefixo
+/boot repetido nesta imagem cloud. A fixture normaliza apenas esses formatos
+limitados e exige a imagem regular existente e uma única entrada correspondente;
+não muda paths BLS ou segue symlinks para corrigir a instalação.
+
+A ferramenta responsável continua a ser grubby, com --update-kernel dirigido a
+um único índice nativo, sem ALL ou mudança de default. ID/índice e imagem atual
+são verificados antes/depois; o caminho apresentado não é usado como seletor.
+O [contrato grubby](https://github.com/rhboot/grubby/blob/main/grubby.8) admite
+índices. A fixture congela o conjunto de entradas; não é um mecanismo de exclusão
+mútua com instalações concorrentes de kernels numa máquina em utilização.
+O único argumento acrescentado
+é um marcador sysworkspace.test com a identidade descartável. --no-etc-grub-update
+e verificações dos inputs limitam o âmbito; não se copiam entradas do anfitrião.
+Preimages/metadados e checkpoint ficam privados no guest, antes da escrita. O
+relatório publica apenas resultados, versão do kernel e tipo de firmware observado.
+
+No primeiro arranque verifica idempotência e a distinção entre persistência e
+runtime: escrever o argumento não altera /proc/cmdline. Após reboot confirma o
+marcador recebido. Um segundo argumento sintético simula outra alteração; a
+remoção nativa do primeiro deve preservá-lo. O segundo é depois limpo pelo seu
+nome exato, sem repor um snapshot completo por cima de outras escolhas.
+
+Segue-se uma interrupção de processo depois da escrita nativa, antes do checkpoint
+de conclusão. O próximo boot pode consumir esse estado preparado. A recuperação
+remove apenas o marcador próprio e é idempotente; o quarto arranque confirma a
+sua ausência efetiva. Todas as fases verificam SELinux Enforcing; entradas não
+selecionadas, argumentos anteriores, inputs administrativos e default mantêm-se.
+O adaptador público boot continua a omitir os marcadores fora da sua allowlist.
+
+O teste distingue o backup privado de configuração de uma reinstalação do sistema.
+GRUBENV inclui estado dinâmico e não é restaurado indiscriminadamente. Não prova
+arranque UEFI/Secure Boot, UKIs, geração de initramfs, novos kernels, drivers,
+falhas que impeçam chegar a SSH, corte de energia ou recuperação por media.
+Não prova a reposição de atributos históricos fora dos modos/ownership verificados
+ou de todo o estado dinâmico do bootloader. O checkpoint pertence só ao ensaio;
+não acrescenta recuperação de boot ao gestor system.py nem muda os seus journals.
+A máquina real conserva fontes externas e autorização própria para alterações;
+os restantes requisitos continuam no [contrato integral](../../docs/DELIVERY.md).

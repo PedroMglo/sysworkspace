@@ -94,6 +94,11 @@ def render(units):
             for declaration in (reference or {}).get('declarations', []):
                 lines.append(f'  {role}: {declaration["resource"]}; manager={declaration["manager"]}; '
                              + ('default source=' + declaration['default_source'] if declaration['default_source'] else 'link declared in manifest'))
+            rpm = (reference or {}).get('rpm_origin')
+            if rpm:
+                names = ', '.join(p['package'] for p in rpm.get('providers', []))
+                lines.append(f'  {role} RPM: {rpm["status"]}' + ('; ' + rpm['public_path'] if rpm.get('public_path') else '')
+                             + ('; candidates=' + names if names else '') + '; content not verified')
         categories = value.get('uninspected_categories', {})
         if categories:
             lines.append('  Uninspected references: ' + ', '.join(f'{k}={v}' for k, v in sorted(categories.items())))

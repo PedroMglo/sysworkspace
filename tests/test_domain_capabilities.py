@@ -1,5 +1,6 @@
 """Coverage, systemd evidence and tool metadata must stay explicit and private."""
 import contextlib
+from collections import defaultdict
 import io
 import json
 from pathlib import Path
@@ -84,6 +85,89 @@ class ExtendedHostTests(unittest.TestCase):
 
 
 class CoverageTests(unittest.TestCase):
+    def test_verifier_paths_use_only_confirmed_input_relations_without_expanding_membership(self):
+        data = catalog.build()
+        for query, targets in [
+                ('check:sysctl:vm.swappiness', {'system:/etc/sysctl.d/99-swappiness.conf'}),
+                ('check:routing', {'system:/usr/local/sbin/proton-tailscale-routing'}),
+                ('check:firewalld:tailscale:permanent', {'system:/etc/firewalld/zones/tailscale.xml'})]:
+            with self.subTest(query=query), patch.object(ws.subprocess, 'run', side_effect=AssertionError('offline')):
+                before = catalog.members(data, query)
+                result = coverage.paths(ws.ROOT, data, resource=query)
+                self.assertEqual({r['resource'] for r in result['resources']}, targets)
+                self.assertEqual({r['source'] for r in result['source_references']}, targets)
+                self.assertTrue(all(r['target'] == query and r['relation'] == 'validated-by'
+                                    for r in result['source_references']))
+                self.assertEqual(catalog.members(data, query), before)
+                self.assertFalse(targets & before, 'A path query must not alter deployment selection')
+        result = coverage.paths(ws.ROOT, data, resource='check:routing', domain='security')
+        self.assertEqual(result['resources'], [])
+        self.assertEqual(result['source_references'], [])
+
+    def test_unrelated_dependency_does_not_become_a_verifier_input_path(self):
+        data = catalog.build()
+        for relation, confidence in [('after', 'confirmed'), ('validated-by', 'inferred')]:
+            data['relations'].append(dict(source='home:.zshrc', target='check:sysctl:vm.swappiness',
+                                          relation=relation, confidence=confidence, evidence='fixture'))
+        result = coverage.paths(ws.ROOT, data, resource='check:sysctl:vm.swappiness')
+        self.assertEqual([r['resource'] for r in result['resources']], ['system:/etc/sysctl.d/99-swappiness.conf'])
+
+    def test_partial_configuration_navigation_uses_declared_scope_without_adopting_the_remainder(self):
+        data = catalog.build()
+        for name, domain, remaining, manager in [
+                ('Proton', 'networking', 'application-local', 'external'),
+                ('baloofilerc', 'storage', 'application-local', 'external'),
+                ('openlogi', 'hardware', 'application-local', 'external')]:
+            with self.subTest(name=name):
+                resource = catalog.resolve(data, 'observed-config:' + name)
+                self.assertEqual(resource['domain'], domain)
+                self.assertEqual(resource['domain_basis'], 'declared-configuration-subset')
+                responsibilities = resource['configuration_responsibilities']
+                self.assertTrue(responsibilities['resources'])
+                self.assertEqual(responsibilities['remaining_configuration'], remaining)
+                self.assertTrue(all(r['manager'] == 'manage' for r in responsibilities['resources']))
+                self.assertEqual(resource['manager'], manager)
+                self.assertFalse(resource['declarative'])
+                self.assertNotIn('desired', resource)
+
+    def test_shared_domain_policy_preserves_mixed_subsets_and_private_unknowns(self):
+        data = catalog.build()
+        mixed = catalog.resolve(data, 'observed-config:systemd')
+        self.assertGreater(len(mixed['declared_configuration_domains']), 1)
+        self.assertEqual(mixed['domain_basis'], 'declared-application-local-policy')
+        self.assertEqual(mixed['domain'], 'services')
+        responsibilities = mixed['configuration_responsibilities']
+        self.assertEqual(responsibilities['remaining_configuration'], 'application-local')
+        self.assertGreater(len({r['domain'] for r in responsibilities['resources']}), 1)
+        self.assertIn('not live creator', responsibilities['remaining_configuration_policy']['scope'])
+        private = catalog.resolve(data, 'observed-config:Codex')
+        self.assertEqual(private['classification'], 'SENSITIVE')
+        self.assertEqual(private['configuration_responsibilities']['resources'], [])
+        self.assertEqual(private['configuration_responsibilities']['remaining_configuration'], 'unknown')
+
+    def test_exact_file_aliases_do_not_inflate_owner_review_or_source_counts(self):
+        data = coverage.report(ws.ROOT)
+        aliases = {row['alias']: row['resource'] for row in data['configuration_query_aliases']}
+        for name in ('user-dirs.dirs', 'projetos.example.toml'):
+            self.assertEqual(aliases['observed-config:' + name], 'home:.config/' + name)
+            self.assertNotIn('observed-config:' + name, {r['resource'] for r in data['review_resources']})
+        mapping = coverage.paths(ws.ROOT, catalog.build())['resources']
+        source_ids = [row['resource'] for row in mapping]
+        for alias, canonical in aliases.items():
+            self.assertNotIn(alias, source_ids)
+            self.assertEqual(source_ids.count(canonical), 1)
+        sources = defaultdict(set)
+        for row in mapping:
+            sources[row['source']].add(row['resource'])
+        shared = {source: resources for source, resources in sources.items() if len(resources) > 1}
+        self.assertEqual(shared, {
+            'domains/automation/home/.codex/AGENTS.md': {
+                'home:.codex/AGENTS.md', 'home:.copilot/copilot-instructions.md', 'home:.gemini/GEMINI.md'},
+            'domains/desktop/seeds/gtk/dank-colors.css': {
+                'home:.config/gtk-3.0/dank-colors.css', 'home:.config/gtk-4.0/dank-colors.css'},
+        })
+        self.assertEqual(data['sources'] - data['unique_sources'], sum(len(ids) - 1 for ids in shared.values()))
+
     def test_manual_installation_provenance_is_visible_without_becoming_desired_state(self):
         data = catalog.build()
         view = catalog.inspect(data, 'coucou')
@@ -93,8 +177,9 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(recipes[0]['classification'], 'MANUAL')
         self.assertFalse(recipes[0]['declarative'])
         self.assertNotIn('desired', recipes[0])
-        report = coverage.report(ws.ROOT)
-        self.assertEqual(report['sources'] - report['unique_sources'], 2)
+        mapping = coverage.paths(ws.ROOT, data)['resources']
+        self.assertEqual([row['resource'] for row in mapping if row['source'] == recipes[0]['source']],
+                         [recipes[0]['id']])
 
     def test_observed_directories_locate_only_declared_children_without_adopting_private_state(self):
         data = catalog.build()
@@ -110,7 +195,7 @@ class CoverageTests(unittest.TestCase):
     def test_pending_resources_explain_counts_without_adopting_observed_configuration(self):
         data = coverage.report(ws.ROOT)
         self.assertEqual(len(data['review_resources']), data['pending']['owner_review'])
-        self.assertIn('observed-config:BraveSoftware', {r['resource'] for r in data['review_resources']})
+        self.assertIn('observed-config:Codex', {r['resource'] for r in data['review_resources']})
 
     def test_service_review_separates_known_configuration_and_link_intent_from_unknown_origin(self):
         data = coverage.report(ws.ROOT)

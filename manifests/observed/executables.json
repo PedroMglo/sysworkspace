@@ -231,6 +231,63 @@
       ]
     },
     {
+      "name": "agy",
+      "captured_at": "2026-10-21T04:17:13.299573+00:00",
+      "python_metadata_complete": true,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
       "name": "atalhos",
       "captured_at": "2026-10-20T19:12:40.908971+00:00",
       "python_metadata_complete": true,
@@ -4386,6 +4443,69 @@
       ]
     },
     {
+      "name": "grim",
+      "captured_at": "2026-10-21T04:17:13.608256+00:00",
+      "python_metadata_complete": null,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "grim"
+          },
+          "provider_status": "metadata-confirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "grim"
+          },
+          "provider_status": "metadata-confirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
       "name": "gs",
       "captured_at": "2026-10-20T19:12:41.357689+00:00",
       "python_metadata_complete": true,
@@ -7139,6 +7259,69 @@
       ]
     },
     {
+      "name": "loginctl",
+      "captured_at": "2026-10-21T04:17:13.770345+00:00",
+      "python_metadata_complete": null,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "systemd"
+          },
+          "provider_status": "metadata-confirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "systemd"
+          },
+          "provider_status": "metadata-confirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
       "name": "magick",
       "captured_at": "2026-10-20T19:12:41.615842+00:00",
       "python_metadata_complete": true,
@@ -8135,6 +8318,63 @@
     {
       "name": "performance-run",
       "captured_at": "2026-10-20T19:12:41.718902+00:00",
+      "python_metadata_complete": true,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
+      "name": "pet-desktop",
+      "captured_at": "2026-10-21T04:17:12.980318+00:00",
       "python_metadata_complete": true,
       "candidates": [
         {
@@ -11902,6 +12142,69 @@
       ]
     },
     {
+      "name": "wlrctl",
+      "captured_at": "2026-10-21T04:17:13.928150+00:00",
+      "python_metadata_complete": null,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "wlrctl"
+          },
+          "provider_status": "metadata-confirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "wlrctl"
+          },
+          "provider_status": "metadata-confirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
       "name": "wsdump",
       "captured_at": "2026-10-20T19:12:42.173955+00:00",
       "python_metadata_complete": true,
@@ -11961,6 +12264,69 @@
           "execute_bits": null,
           "provider": null,
           "provider_status": "unconfirmed",
+          "directory_alias_of": "system-bin"
+        }
+      ]
+    },
+    {
+      "name": "wtype",
+      "captured_at": "2026-10-21T04:17:13.447275+00:00",
+      "python_metadata_complete": null,
+      "candidates": [
+        {
+          "location": "account-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "account-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-bin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "wtype"
+          },
+          "provider_status": "metadata-confirmed"
+        },
+        {
+          "location": "system-local-bin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed"
+        },
+        {
+          "location": "system-local-sbin",
+          "available": true,
+          "entry_type": "absent-in-this-location",
+          "execute_bits": null,
+          "provider": null,
+          "provider_status": "unconfirmed",
+          "directory_alias_of": "system-local-bin"
+        },
+        {
+          "location": "system-sbin",
+          "available": true,
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "wtype"
+          },
+          "provider_status": "metadata-confirmed",
           "directory_alias_of": "system-bin"
         }
       ]

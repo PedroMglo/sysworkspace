@@ -32,7 +32,7 @@ class Runner:
         self.active = {'gdm.service'}
         self.modules = {}
 
-    def __call__(self, cmd, cwd=None):
+    def __call__(self, cmd, cwd=None, timeout=None):
         self.calls.append(cmd)
         line = ' '.join(cmd)
         if any(f in line for f in self.fail):
@@ -161,10 +161,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def flaky(env, path, *a):
+        def flaky(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 raise OSError('disco cheio')
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', flaky):
             self.assertEqual(sr.apply(self.env, self.tx()), 1)
         self.assertEqual(self.snapshot(), before)
@@ -210,10 +210,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def killed(env, path, *a):
+        def killed(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 os.kill(os.getpid(), signal.SIGTERM)
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', killed):
             self.assertEqual(sr.apply(self.env, self.tx()), 1)
         self.assertEqual(self.snapshot(), before)
@@ -224,10 +224,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def crash(env, path, *a):
+        def crash(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 raise Crash()
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', crash), self.assertRaises(Crash):
             sr.apply(self.env, self.tx())
         self.assertEqual(self.journal()[0]['status'], 'files')

@@ -122,6 +122,9 @@ def seed_config(run_id, client_public, host_private, host_public):
     return {'users': [{'name': 'fedora', 'groups': ['wheel'], 'shell': '/bin/bash', 'lock_passwd': True,
                       'sudo': ['ALL=(ALL) NOPASSWD:ALL'], 'ssh_authorized_keys': [client_public]}],
         'disable_root': True, 'ssh_pwauth': False, 'ssh_deletekeys': True,
+        # The identity guard uses SMBIOS/UUID and a root-owned marker, not DNS.
+        # Avoid an unrelated early hostname change in the isolated guest.
+        'preserve_hostname': True,
         'ssh_keys': {'ed25519_private': host_private, 'ed25519_public': host_public},
         'ssh_publish_hostkeys': {'enabled': False}, 'ssh_quiet_keygen': True,
         'package_update': False, 'package_upgrade': False,

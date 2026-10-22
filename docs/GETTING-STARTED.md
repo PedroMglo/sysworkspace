@@ -21,6 +21,11 @@ leituras da máquina. `audit` e `inventory` são observações locais; os manife
 continuam a definir o desejado. `plan` delega nos gestores sem aplicar.
 
 Para reconstrução, selecionar camadas e perfil seguindo [RESTORE](RESTORE.md).
+O gestor HOME requer o runtime python3-tomlkit do grupo default gestao para
+fragmentos TOML. Verificar/instalar esse requisito antes do restauro HOME numa
+estação nova; a ausência falha explicitamente. Em ambientes de projeto isolados,
+usar requirements/runtime.txt com --require-hashes. Não instalar essa dependência
+no user site para contornar o launcher isolado. [Contrato](adr/0016-partial-toml-preferences.md).
 Testar primeiro HOME temporário: `python3 scripts/manage.py plan --target-home
 /tmp/sysworkspace-test-home --profile portable`. A suite faz restauro, segunda
 aplicação e rollback com diretórios temporários; não usar a rede ativa como ensaio.
@@ -29,3 +34,10 @@ A aplicação de `/etc`, autenticação, boot, rede e drivers requer revisão pr
 Os comandos antigos `python3 scripts/workstation.py ...`, `manage.py`,
 `packages.py`, `system.py` e `tooling.py` continuam disponíveis. A entrada nova
 é local ao repositório e não altera PATH nem configurações globais.
+
+
+Nos comandos de gestão, --grupo/--todos só selecionam packages, --system-group
+seleciona system e --tool-kind seleciona tooling; flags para uma camada ausente
+são recusadas. Um --target-home alternativo exige apenas --layer home e não isola
+outras operações. Perfil portable afeta só HOME. [Migração dos seletores antes
+ignorados](adr/0023-layer-selector-contract.md) e [percurso de restauro por etapas](RESTORE.md).

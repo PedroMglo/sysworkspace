@@ -23,10 +23,12 @@ import os
 from pathlib import Path
 import pwd
 import grp
+import stat
 import subprocess
 import sys
 import tempfile
 
+import system_root as root_helper
 from workstation_core.sources import system_source
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,7 @@ USER = os.environ.get('SUDO_USER') or getpass.getuser()
 HELPER = ROOT / 'scripts/system_root.py'
 BACKUPS = Path('/var/backups/fedora-hyprland')
 STATE = Path('/var/lib/fedora-hyprland')
+SYMLINK = object()
 
 
 def repo_file(path):
@@ -69,15 +72,26 @@ def selected(groups):
 
 
 def live(path, sudo_cache):
-    if path in sudo_cache:
-        return sudo_cache[path]
     try:
-        with open(path, 'rb') as stream:
+        target = root_helper.managed_target(path)
+        info = os.lstat(target)
+        if stat.S_ISLNK(info.st_mode):
+            return SYMLINK
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('Declared system target is not a regular file: ' + str(target))
+        if path in sudo_cache:
+            return sudo_cache[path]
+        fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError('Declared system target changed type: ' + str(target))
             return stream.read()
+    except root_helper.StepError as exc:
+        raise ValueError(str(exc)) from None
     except FileNotFoundError:
         return None
     except PermissionError:
-        return PermissionError
+        return sudo_cache.get(path, PermissionError)
 
 
 def read_privileged(paths):
@@ -85,13 +99,45 @@ def read_privileged(paths):
     pam_u2f prints "Please touch..." on stdout, so only the JSON line is parsed."""
     if not paths:
         return {}
-    script = 'import base64,json,sys,os\nprint(json.dumps({p: base64.b64encode(open(p,"rb").read()).decode() if os.path.exists(p) else None for p in sys.argv[1:]}))'
-    out = subprocess.run(['sudo', sys.executable, '-c', script, *paths], capture_output=True, text=True, check=True)
+    paths = [str(path) for path in paths]
+    if not set(paths) <= {entry['path'] for entry in MANIFEST['files']}:
+        raise ValueError('Privileged read requires declared system targets')
+    for path in paths:
+        try:
+            root_helper.managed_target(path)
+        except root_helper.StepError as exc:
+            raise ValueError(str(exc)) from None
+        except PermissionError:
+            pass  # The independent root reader checks inaccessible ancestry.
+    script = '''
+import base64, json, os, runpy, stat, sys
+helper = runpy.run_path(sys.argv[1], run_name='_sysworkspace_read_system')
+def read(path):
+    path = helper['managed_target'](path)
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("Declared target is not a regular file")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("Declared target changed type")
+        return base64.b64encode(stream.read()).decode()
+print(json.dumps({path: read(path) for path in sys.argv[2:]}))
+'''
+    out = subprocess.run(['sudo', sys.executable, '-I', '-c', script, str(HELPER), *paths], capture_output=True, text=True, check=True)
     return {p: (base64.b64decode(v) if v is not None else None) for p, v in json.loads(next(line for line in out.stdout.splitlines() if line.startswith('{'))).items()}
 
 
 def files_for(groups):
-    return [f for f in MANIFEST['files'] if f['group'] in groups]
+    entries = [f for f in MANIFEST['files'] if f['group'] in groups]
+    for entry in entries:
+        if 'validation' in entry and (entry['validation'] != 'systemd-unit'
+                                     or not root_helper.systemd_unit_target(entry['path'])):
+            raise ValueError('Unsupported system file validation contract')
+    return entries
 
 
 def owner_ids(entry):
@@ -103,34 +149,47 @@ def meta_ok(path, entry):
     """Modo e dono veem-se com stat mesmo quando o conteúdo só é legível pelo root;
     None se nem a pasta é atravessável (firewalld/zones)."""
     try:
-        st = os.lstat(path)
+        st = os.lstat(root_helper.managed_target(path))
     except PermissionError:
         return None
     return (st.st_mode & 0o7777, st.st_uid, st.st_gid) == (int(entry['mode'], 8), *owner_ids(entry))
 
 
-def diff(groups, privileged=False):
-    """(estado, entrada, conteúdo atual): CREATE, UPDATE, MODE (modo/dono), OK, ROOT? (conteúdo por ver)."""
+def compare_file(entry, cache=None):
+    """Read one selected entry using the same strict path/type protections."""
+    current = live(entry['path'], cache if cache is not None else {})
+    if current is SYMLINK:
+        state = 'SYMLINK'
+    elif current is None:
+        state = 'CREATE'
+    elif current is not PermissionError and current != wanted(entry['path']):
+        state = 'UPDATE'
+    elif meta_ok(entry['path'], entry) is False:
+        state = 'MODE'
+    elif current is PermissionError:
+        state = 'ROOT?'
+    else:
+        state = 'OK'
+    return state, entry, current
+
+
+def capture_allowed(entry):
+    allowed = entry.get('capture', True)
+    if type(allowed) is not bool:
+        raise ValueError('System capture policy must be boolean: ' + entry['path'])
+    return allowed
+
+
+def diff(groups, privileged=False, *, for_capture=False):
+    """(estado, entrada, conteúdo atual); a strict plan still fails on unsafe paths."""
     entries = files_for(groups)
+    if for_capture:
+        entries = [entry for entry in entries if capture_allowed(entry)]
     cache = {}
     if privileged:
         blocked = [f['path'] for f in entries if live(f['path'], {}) is PermissionError]
         cache = read_privileged(blocked)
-    changes = []
-    for f in entries:
-        current = live(f['path'], cache)
-        if current is None:
-            state = 'CREATE'
-        elif current is not PermissionError and current != wanted(f['path']):
-            state = 'UPDATE'
-        elif meta_ok(f['path'], f) is False:
-            state = 'MODE'
-        elif current is PermissionError:
-            state = 'ROOT?'
-        else:
-            state = 'OK'
-        changes.append((state, f, current))
-    return changes
+    return [compare_file(entry, cache) for entry in entries]
 
 
 def te_sha(te):
@@ -171,6 +230,8 @@ def transaction(groups, compile_selinux=True):
         data = wanted(f['path'])
         files.append({'path': f['path'], 'group': f['group'], 'mode': f['mode'], 'owner': f.get('owner', 'root:root'),
                       'sha256': hashlib.sha256(data).hexdigest(), 'content_b64': base64.b64encode(data).decode()})
+        if 'validation' in f:
+            files[-1]['validation'] = f['validation']
     return {'version': 2, 'user': USER, 'groups': groups, 'files': files,
             'actions': actions_for(groups, compile_selinux)}
 
@@ -196,6 +257,8 @@ def predict(groups, changes=None):
             where = ', '.join(a['watch'])
             why = {'RUN': f'muda {where}', 'MAYBE': f'só se ficheiros ROOT? em {where} mudarem',
                    'ok': f'nada muda em {where}'}[state]
+            if kind == 'restart' and a.get('unit') == 'systemd-sysctl.service':
+                why += '; guarda escalares sysctl próprios antes dos ficheiros; rollback protege alterações posteriores'
         elif kind == 'enable':
             now = unit_state(a['unit'])
             state = 'ok' if now in ('enabled', 'enabled-runtime', 'static', 'alias') else 'RUN'
@@ -232,6 +295,9 @@ def plan(groups):
     for state, f, _ in changes:
         extra = f' (quer {f["mode"][2:]} {f.get("owner", "root:root")})' if state == 'MODE' else ''
         print(f'  {state:7} [{f["group"]}] {f["path"]}{extra}')
+        physical = root_helper.managed_target(f['path'])
+        if physical != Path(f['path']):
+            print(f'           alvo físico: {physical} (alias Fedora validado)')
     print('Ações')
     for state, g, label, why in predict(groups, changes):
         print(f'  {state:7} [{g}] {label} — {why}')
@@ -243,6 +309,39 @@ def plan(groups):
             print('  ATENÇÃO: ' + warning)
         if t.get('status') in INTERRUPTED:
             print('  ATENÇÃO: ficou a meio; correr "python3 scripts/system.py recover" antes do apply.')
+    valid = True
+    rules = [f for f in files_for(groups) if root_helper.is_udev_rule(f['path'])]
+    if rules:
+        print('Validação estática udev (fontes desejadas; sem reload/trigger)')
+        for entry in rules:
+            ok = root_helper.verify_udev_rule(root_helper.Env(), entry['path'], wanted(entry['path']))
+            valid = valid and ok
+            print(f'  {"OK" if ok else "FAIL":7} {entry["path"]}')
+        print('Falha inclui parser/nomes/estilo inválidos, verificador indisponível ou timeout; requer udevadm verify (systemd 254+).')
+    if any(f['path'] == '/etc/fstab' for f in files_for(groups)):
+        ok = root_helper.verify_fstab(root_helper.Env(), wanted('/etc/fstab'))
+        valid = valid and ok
+        print(f'  {"OK" if ok else "FAIL":7} /etc/fstab — findmnt --verify do candidato; sem montagem/reload')
+        print('Valida sintaxe/usabilidade visíveis agora; não prova arranque, montagem futura ou recuperação de dados.')
+    zones = {f['path']: wanted(f['path']) for f in files_for(groups) if root_helper.firewalld_zone_target(f['path'])}
+    if zones:
+        ok = root_helper.verify_firewalld_zones(root_helper.Env(), zones)
+        valid = valid and ok
+        print(f'  {"OK" if ok else "FAIL":7} {len(zones)} zonas — firewall-offline-cmd --check-config em Bubblewrap; sem reload')
+        print('Só candidatos e definições vendor; sem overrides privados, daemon, regras carregadas ou prova de tráfego/VPN.')
+    if any(f['path'] == '/etc/docker/daemon.json' for f in files_for(groups)):
+        ok = root_helper.verify_docker_config(root_helper.Env(), wanted('/etc/docker/daemon.json'))
+        valid = valid and ok
+        print(f'  {"OK" if ok else "FAIL":7} /etc/docker/daemon.json — dockerd --validate em Bubblewrap; sem daemon/API')
+        print('Não verifica flags do serviço, configuração carregada, runtime/GPU ou workloads. Sem reload/restart automático.')
+    for entry in files_for(groups):
+        if 'validation' not in entry:
+            continue
+        ok = root_helper.verify_systemd_unit(root_helper.Env(), entry['path'], wanted(entry['path']))
+        valid = valid and ok
+        print(f'  {"OK" if ok else "FAIL":7} {entry["path"]} — systemd-analyze verify em Bubblewrap; sem ativação')
+        print('Só a unidade candidata: sem drop-ins/contas do anfitrião, daemon, enable/restart ou prova de runtime/GPU.')
+    return 0 if valid else 1
 
 
 def nothing_to_do(groups):
@@ -257,6 +356,7 @@ def sudo_helper(*args):
 def apply(groups, dry=False):
     if dry:
         tx = transaction(groups, compile_selinux=False)
+        tx['preflight_performed'] = False
         for f in tx['files']:
             f.pop('content_b64')
         print(json.dumps(tx, indent=1, ensure_ascii=False))
@@ -300,7 +400,10 @@ def history():
 
 def capture(groups, write):
     n = 0
-    for state, f, current in diff(groups, privileged=True):
+    for entry in files_for(groups):
+        if not capture_allowed(entry):
+            print('PRESERVADO', entry['path'], '(capture=false; conteúdo não lido nem capturado)')
+    for state, f, current in diff(groups, privileged=True, for_capture=True):
         if state in ('UPDATE', 'ROOT?') and isinstance(current, bytes):
             n += 1
             print('CAPTURE', f['path'])
@@ -308,6 +411,8 @@ def capture(groups, write):
                 repo_file(f['path']).write_bytes(current.replace(USER.encode(), b'@USER@') if b'subject.user' in current else current)
         elif state == 'CREATE':
             print('AUSENTE', f['path'], '(não existe no sistema)')
+        elif state == 'SYMLINK':
+            print('PRESERVADO', f['path'], '(symlink; destino não lido nem capturado)')
     print(n, 'alterações' + (' escritas; rever git diff.' if write else '; usar --write para guardar.'))
 
 
@@ -336,4 +441,9 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f'Comando falhou (código {exc.returncode}); operação não concluída.')
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))

@@ -412,6 +412,27 @@ class IntegrationTests(RedeCase):
         self.fake.responses["ip -j -4 rule"] = cp(json.dumps(rules))
         self.assertEqual(self.check(self.collect(), "integration")["level"], "warn")
 
+    def test_rules_between_owned_priorities_can_shadow_the_proton_lookup(self):
+        for priority in (5191, 5195, 5199):
+            with self.subTest(priority=priority):
+                rules = RULES4 + [{"priority": priority, "src": "all", "table": "main",
+                                   "fwmark": "0x80000", "fwmask": "0xff0000"}]
+                self.assertTrue(any(str(priority) in problem for problem in self.probs(rules)))
+        unrelated = RULES4 + [{"priority": 5195, "src": "all", "table": "7", "fwmark": "0x1", "fwmask": "0xff"}]
+        self.assertEqual(self.probs(unrelated), [])
+        later = RULES4 + [{"priority": 5201, "src": "all", "table": "main"}]
+        self.assertEqual(self.probs(later), [])
+
+    def test_priority_zero_is_only_exempt_for_the_standard_local_lookup(self):
+        for rule in ({"priority": 0, "src": "all", "table": "main"},
+                     {"priority": 0, "src": "all", "table": "local", "goto": 32766},
+                     {"priority": 0, "src": "all", "action": "blackhole"}):
+            with self.subTest(rule=rule):
+                self.assertTrue(self.probs([*RULES4, rule]))
+        rules = copy.deepcopy(RULES4)
+        rules[0]['protocol'] = 'kernel'
+        self.assertEqual(self.probs(rules), [])
+
     def test_marked_traffic_leaking_is_bad(self):
         self.fake.responses["ip -j -4 route get 1.1.1.1 mark 0x80000"] = cp(route("1.1.1.1", "wlp1s0"))
         self.assertEqual(self.check(self.collect(), "integration")["level"], "bad")
@@ -445,14 +466,71 @@ class EgressTests(RedeCase):
         self.assertEqual(self.check(d, "egress4")["level"], "ok")
         self.assertEqual(self.check(d, "proton")["level"], "warn")
 
-    def test_dns_on_physical_is_bad(self):
+    def test_root_domain_overrides_physical_default_route_for_generic_names(self):
         j = json.loads(healthy()["resolvectl status --json=short"].stdout)
         j[3]["defaultRoute"] = True
         self.fake.responses["resolvectl status --json=short"] = cp(json.dumps(j))
-        self.assertEqual(self.check(self.collect(), "dns")["level"], "bad")
+        data = self.collect()
+        self.assertEqual(self.check(data, "dns")["level"], "ok")
+        self.assertEqual([x['dev'] for x in self.rede.generic_dns_links(data['dns'])], ['proton0'])
+        self.assertIn('sem queries', self.check(data, 'dns')['detail'])
+
+    def test_equal_root_domains_select_all_matching_links(self):
+        j = json.loads(healthy()["resolvectl status --json=short"].stdout)
+        j[3]['searchDomains'] = [{'name': '.', 'routeOnly': True}]
+        self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(j))
+        data = self.collect()
+        self.assertEqual(self.check(data, 'dns')['level'], 'bad')
+        self.assertEqual({x['dev'] for x in self.rede.generic_dns_links(data['dns'])}, {'proton0', 'wlp1s0'})
+
+    def test_default_routes_apply_when_no_root_domain_is_configured(self):
+        j = json.loads(healthy()['resolvectl status --json=short'].stdout)
+        j[1]['searchDomains'] = []
+        j[3]['defaultRoute'] = True
+        self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(j))
+        self.assertEqual(self.check(self.collect(), 'dns')['level'], 'bad')
+
+    def test_global_dns_is_fallback_without_root_match_and_not_bound_to_a_link(self):
+        j = json.loads(healthy()['resolvectl status --json=short'].stdout)
+        j[0]['servers'] = [{'addressString': '192.0.2.53'}]
+        self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(j))
+        self.assertEqual(self.check(self.collect(), 'dns')['level'], 'ok')
+        j[1]['searchDomains'] = []
+        self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(j))
+        data = self.collect()
+        self.assertEqual(self.check(data, 'dns')['level'], 'warn')
+        self.assertIn('(global)', {x['dev'] for x in self.rede.generic_dns_links(data['dns'])})
+
+    def test_no_explicit_generic_upstream_does_not_claim_resolution_is_impossible(self):
+        j = json.loads(healthy()['resolvectl status --json=short'].stdout)
+        j[1]['searchDomains'] = []
+        j[1]['defaultRoute'] = False
+        self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(j))
+        c = self.check(self.collect(), 'dns')
+        self.assertEqual(c['level'], 'warn')
+        self.assertIn('fallback não determinado', c['detail'])
+
+    def test_malformed_dns_selections_remain_unknown(self):
+        for wrong in ([None], [{'ifname': 'PRIVATE', 'servers': ['PRIVATE']}],
+                      [{'ifname': 'PRIVATE', 'servers': [{'addressString': 'PRIVATE'}], 'defaultRoute': 'yes'}],
+                      [{'servers': False}], [{'servers': [{'addressString': 'PRIVATE'}], 'searchDomains': False}],
+                      [{'servers': [{'addressString': 'PRIVATE'}], 'searchDomains': [{'name': 'PRIVATE', 'routeOnly': 'yes'}]}]):
+            self.fake.responses['resolvectl status --json=short'] = cp(json.dumps(wrong))
+            with self.subTest(data=wrong):
+                data = self.collect()
+                self.assertEqual(self.check(data, 'dns')['level'], 'unknown')
+                self.assertNotIn('PRIVATE', self.check(data, 'dns')['detail'])
+
+    def test_route_results_describe_their_single_destination_scope(self):
+        data = self.collect()
+        for key in ('egress4', 'ipv6'):
+            c = self.check(data, key)
+            self.assertNotIn('sem fugas', c['title'])
+            self.assertIn('um destino', c['detail'])
+            self.assertIn('sem envio de tráfego', c['detail'])
 
     def test_reverse_dns_zones_summarized(self):
-        ts = [l for l in self.collect()["dns"] if l["dev"] == "tailscale0"][0]
+        ts = [link for link in self.collect()["dns"] if link["dev"] == "tailscale0"][0]
         self.assertEqual(ts["domains"], "exemplo.ts.net (+64 zonas reversas)")
 
     def test_cockpit_exposed(self):
@@ -595,7 +673,7 @@ class SnapshotTests(RedeCase):
         changed, diff, had_old, sections = self.snap()
         self.assertTrue(changed and had_old)
         self.assertEqual(sections, ["nftables"])
-        self.assertTrue(any("192.0.2.99" in l for l in diff))
+        self.assertTrue(any("192.0.2.99" in line for line in diff))
         self.assertIn("192.0.2.99", (self.rede.DOCS / "alteracoes.md").read_text())
 
     def test_source_becoming_available_is_baseline(self):
@@ -628,7 +706,7 @@ class WatchTests(RedeCase):
         self.assertEqual(self.notifications(), [])
         self.rede.cmd_vigiar()
         crit = [n for n in self.notifications() if "critical" in n]
-        self.assertTrue(any("IPv4 sem fugas" in n[-1] for n in crit))
+        self.assertTrue(any("Rota IPv4 consultada" in n[-1] for n in crit))
         n = len(self.notifications())
         self.rede.cmd_vigiar()
         self.assertEqual(len(self.notifications()), n)

@@ -13,7 +13,8 @@
     "tex": "development",
     "backup": "storage",
     "armazenamento": "storage",
-    "manutencao": "system"
+    "manutencao": "system",
+    "gestao": "automation"
   },
   "system_domains": {
     "network": "networking",
@@ -23,9 +24,42 @@
     "performance": "hardware",
     "peripheral-rules": "hardware",
     "journald": "services",
-    "nvidia-cdi": "hardware"
+    "nvidia-cdi": "hardware",
+    "docker-daemon": "containers",
+    "ollama-service": "services",
+    "libvirt-usb-access": "containers"
   },
   "components": [
+    {
+      "id": "accounts",
+      "name": "Contas, grupos e identidades subordinadas",
+      "domain": "system",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Pré-condições de conta para reconstrução HOME e runtimes rootless; observar tabelas locais sem adotar identidades, privilégios ou alocações.",
+      "resources": [],
+      "configuration_locations": [
+        "/etc/passwd",
+        "/etc/group",
+        "/etc/subuid",
+        "/etc/subgid",
+        "/etc/login.defs",
+        "/etc/nsswitch.conf"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "audit",
+        "--probe",
+        "accounts",
+        "--json"
+      ],
+      "procedure": "domains/system/ACCOUNTS.md",
+      "notes": [
+        "O instalador Fedora e ferramentas nativas conservam a escrita; nenhuma conta ou pertença a grupos é desejada por observar estes metadados.",
+        "A sonda lê só passwd/group e entradas subuid/subgid do UID selecionado. Não consulta NSS, shadow/gshadow, credenciais, HOME ou workloads.",
+        "Grupos do processo e tabelas persistentes têm âmbitos distintos; backend subid e conflitos globais de ranges não são verificados."
+      ]
+    },
     {
       "id": "boot",
       "name": "Arranque Fedora e argumentos do kernel",
@@ -41,7 +75,11 @@
         "/etc/default/grub",
         "/boot/loader/entries"
       ],
-      "observation_command": ["sysworkspace", "boot", "--json"],
+      "observation_command": [
+        "sysworkspace",
+        "boot",
+        "--json"
+      ],
       "procedure": "domains/system/BOOT.md",
       "notes": [
         "Localizações convencionais não provam presença nem identificam o bootloader ativo. Alterações de boot exigem revisão e autorização próprias.",
@@ -76,11 +114,14 @@
         "home:.config/Proton/VPN/settings.json",
         "home:.config/Proton/VPN/app-config.json",
         "home:.local/bin/protonvpn-app-session",
-        "service:user:protonvpn-app.service"
+        "service:user:protonvpn-app.service",
+        "service:system:proton-vpn-kill-switch-boot.service"
       ],
       "notes": [
-        "Autenticação e perfis NetworkManager ficam locais. O estado do kill switch é dinâmico."
-      ]
+        "Autenticação e perfis NetworkManager ficam locais. O estado do kill switch é dinâmico.",
+        "O RPM python3-proton-vpn-api-core observado fornece backends NetworkManager e firewall, além da unidade de boot; presença de código/unidade não prova backend ativo ou proteção efetiva. Contrato e revisão em domains/networking/VPN.md."
+      ],
+      "procedure": "domains/networking/VPN.md"
     },
     {
       "id": "routing",
@@ -117,15 +158,45 @@
       "domain": "networking",
       "manager": "system",
       "classification": "MANAGED",
+      "procedure": "domains/networking/FIREWALL.md",
       "purpose": "Zonas persistentes revistas; regras dinâmicas da VPN/runtime pertencem aos respetivos serviços.",
       "resources": [
         "system:/etc/firewalld/zones/FedoraWorkstation.xml",
         "system:/etc/firewalld/zones/tailscale.xml",
+        "component:firewalld-platform",
         "observation:security:nft_tables",
         "service:system:firewalld.service"
       ],
       "notes": [
         "A leitura sem privilégios pode ser indisponível; não inferir firewall desativada."
+      ]
+    },
+    {
+      "id": "firewalld-platform",
+      "name": "Inputs globais e definições externas do firewalld",
+      "domain": "networking",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Opções globais, serviços, outras zonas e policies fora das duas fontes geridas; referências convencionais, sem presença ou política efetiva inferida.",
+      "resources": [],
+      "configuration_locations": [
+        "/etc/firewalld/firewalld.conf",
+        "/etc/firewalld/services",
+        "/usr/lib/firewalld/services",
+        "/etc/firewalld/zones",
+        "/usr/lib/firewalld/zones",
+        "/etc/firewalld/policies",
+        "/usr/lib/firewalld/policies",
+        "/etc/firewalld/direct.xml",
+        "/etc/firewalld/ipsets"
+      ],
+      "procedure": "domains/networking/FIREWALL.md",
+      "notes": [
+        "RPM conserva as definições vendor; ficheiros locais podem vir do administrador ou das interfaces firewalld. O escritor e intenção de cada override permanecem por rever.",
+        "Não capturar diretórios, regras privadas ou outputs nft. paths não verifica presença e não expande deployment/capture para estas localizações."
+      ],
+      "observation_command": [
+        "sysworkspace", "audit", "--probe", "firewalld_configuration", "--json"
       ]
     },
     {
@@ -166,11 +237,15 @@
       "purpose": "Runtime global e fronteira com workloads dos projetos.",
       "resources": [
         "app:virtualizacao",
-        "app:docker"
+        "app:docker",
+        "component:docker-host",
+        "component:podman-host",
+        "component:libvirt-host"
       ],
       "notes": [
         "Compose, volumes, redes e dados internos são responsabilidade dos projetos."
-      ]
+      ],
+      "procedure": "domains/containers/HOST.md"
     },
     {
       "id": "hardware",
@@ -199,11 +274,15 @@
         "system-group:yubikey",
         "app:keepassxc",
         "observation:security:polkit_files",
-        "observation:security:sudo_policy_validation"
+        "observation:security:sudo_policy_validation",
+        "package:pam-u2f",
+        "package:pamu2fcfg"
       ],
       "notes": [
-        "Não altera fatores de autenticação. Rever procedimento manual antes de selecionar o grupo."
-      ]
+        "Catalog queries do not change authentication. Applying the opt-in inputs can affect sudo immediately; authselect selection and generated outputs have separate native management and backups. Review the manual procedure before any authorized deployment.",
+        "The disposable authentication VM proves profile generation, four files, idempotence and recovery with real tools; its missing pam_u2f module, NOPASSWD access and lack of hardware/password login tests remain explicit. Enrollment and identities stay private."
+      ],
+      "procedure": "domains/security/AUTHENTICATION.md"
     },
     {
       "id": "desktop",
@@ -239,13 +318,30 @@
       "name": "SSH do anfitrião",
       "domain": "security",
       "manager": "external",
-      "classification": "OBSERVED",
-      "purpose": "Política SSH selecionada e observada; autenticações e chaves permanecem locais.",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar inputs globais OpenSSH/crypto-policies e a unidade vendor; política observada não é configuração desejada nem prova todos os contextos Match.",
       "resources": [
-        "observation:security:ssh_policy"
+        "observation:security:ssh_policy",
+        "service:system:sshd.service"
       ],
       "notes": [
-        "Observação datada; não prova todas as políticas efetivas."
+        "RPM fornece inputs vendor; overrides locais, precedência e política completa exigem revisão. Paths EXTERNAL não são instalados pelo catálogo.",
+        "O auditor delega em sshd -T sem contexto -C e publica só campos selecionados. Seleção vazia, malformada ou repetida fica indisponível; múltiplos Port exigem schema revisto.",
+        "A baseline é datada; leitura indisponível não é ausência. Chaves, identidades e configuração pessoal SSH não são capturadas."
+      ],
+      "procedure": "domains/security/SSH.md",
+      "configuration_locations": [
+        "/etc/ssh/sshd_config",
+        "/etc/ssh/sshd_config.d",
+        "/etc/crypto-policies/config",
+        "/etc/crypto-policies/back-ends/opensshserver.config"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "audit",
+        "--probe",
+        "ssh_policy",
+        "--json"
       ]
     },
     {
@@ -305,6 +401,621 @@
       "notes": [
         "Nenhum plugin, daemon ou dispositivo foi reconfigurado nesta migração."
       ]
+    },
+    {
+      "id": "dms",
+      "name": "Dux Shell (DMS / DankMaterialShell): declared account integration",
+      "query_aliases": [
+        "component:dux"
+      ],
+      "procedure": "domains/desktop/README.md",
+      "domain": "desktop",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Reviewed DMS preferences, persistent shortcut inputs, bootstrap outputs and declared service integration; remaining application state is outside this subset.",
+      "resources": [
+        "home:.config/hypr/hyprland.lua",
+        "home:.config/hypr/dms/binds.lua",
+        "home:.config/hypr/dms/binds-user.lua",
+        "home:.config/hypr/dms/colors.lua",
+        "home:.config/hypr/dms/cursor.lua",
+        "home:.config/hypr/dms/layout.lua",
+        "home:.config/hypr/dms/windowrules.lua",
+        "home:.config/dms/settings.json",
+        "home:.config/dms/clsettings.json",
+        "home:.config/dms/monitors.json",
+        "home:.config/dms/plugin_settings.json",
+        "home:.config/dms/.firstlaunch",
+        "home:.config/dms/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
+        "home:.config/dms/plugins/UdiskieMenu/plugin.json",
+        "home:.config/dms/plugins/Gravacao/GravacaoWidget.qml",
+        "home:.config/dms/plugins/Gravacao/plugin.json",
+        "home:.config/dms/plugins/Projetos/ProjetosLauncher.qml",
+        "home:.config/dms/plugins/Projetos/plugin.json",
+        "home:.config/dms/plugins/Perfis/PerfisWidget.qml",
+        "home:.config/dms/plugins/Perfis/plugin.json",
+        "home:.local/state/dms/session.json",
+        "home:.local/bin/dms-session-local",
+        "home:.config/dms/plugins/AtalhosLegiveis/plugin.json",
+        "home:.config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+        "home:.config/dms/plugins/RelogioVisivel/plugin.json",
+        "home:.config/dms/plugins/RelogioVisivel/RelogioVisivel.qml",
+        "home:.config/dms/plugins/AudioPrivacy/plugin.json",
+        "home:.config/dms/plugins/AudioPrivacy/AudioPrivacy.qml",
+        "home:.config/dms/plugins/IAStatus/plugin.json",
+        "home:.config/dms/plugins/IAStatus/IAStatusWidget.qml",
+        "home:.config/dms/plugins/MochiSpace/plugin.json",
+        "home:.config/dms/plugins/MochiSpace/MochiSpace.qml",
+        "home:.config/nvim/colors/dms.lua",
+        "home:.config/nvim/lua/lualine/themes/dms.lua",
+        "home:.config/gtk-3.0/dank-colors.css",
+        "home:.config/gtk-4.0/dank-colors.css",
+        "home:.config/gtk-4.0/gtk.css",
+        "package:dms",
+        "package:dms-cli",
+        "package:matugen",
+        "service:user:dms.service"
+      ],
+      "notes": [
+        "MANAGED describes this declared subset, not the entire DMS directory.",
+        "colors/cursor use creation-only seeds; binds-user.lua is a persistent reviewed input.",
+        "DMS UI writes persistent preferences; preview/capture reviewed inputs before restore.",
+        "Packages retain the packages manager; application credentials/state remain local.",
+        "Canonical Dux2 XDG targets are prepared; legacy aliases/journals remain literal and the native session was not reconfigured.",
+        "json_initial_keys seeds version metadata without reconciling live versions; first-launch marker is creation-only.",
+        "The two declared Neovim outputs are initial seeds owned subsequently by Dux Shell / Matugen. Native sandbox generation is proved; editor/base46/lualine activation and the installed template settings-path incompatibility remain unproved. See docs/adr/0014-terminal-theme-seeds.md.",
+        "GTK3/GTK4 palettes share one initial seed and belong subsequently to DMS/Matugen. The declared GTK4 import remains a managed input; isolated dark/light generation and immediate GTK CSS loads do not prove live rendering or the complete session."
+      ]
+    },
+    {
+      "id": "pet-desktop",
+      "name": "Interação gráfica dos assistentes CLI",
+      "domain": "automation",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Interface local explícita para consultar janelas Hyprland e operar um alvo escolhido; capturas e conteúdo acessível permanecem privados.",
+      "resources": [
+        "home:.local/bin/pet-desktop",
+        "home:.codex/AGENTS.md",
+        "package:hyprland",
+        "package:grim",
+        "package:wtype",
+        "package:wlrctl",
+        "package:python3-gobject",
+        "package:systemd"
+      ],
+      "procedure": "domains/automation/README.md",
+      "notes": [
+        "Fonte global revista de 642d74b; o manifesto HOME define origem/destino e o gestor transacional. A versão nativa coincidiu por SHA-256 em 21-10; não foi reinstalada nesta conciliação.",
+        "wtype fornece escrita; wlrctl, no grupo manutencao, fornece click/scroll. AT-SPI é opcional e depende do suporte da aplicação. Os restantes comandos exigem a sessão Hyprland desbloqueada e ecrã ligado.",
+        "Os testes usam mocks e diretórios temporários; não provam interação com cada aplicação nem uma sessão gráfica completa. Coucou permanece uma integração externa separada."
+      ]
+    },
+    {
+      "id": "netmap",
+      "name": "Mapa e diagnóstico de rede",
+      "domain": "networking",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Reunir o exportador privilegiado, autorização Polkit e diagnóstico da conta; não gere políticas VPN/firewall nem transforma relatórios em requisitos.",
+      "resources": [
+        "system:/usr/local/sbin/netmap-dump",
+        "system:/etc/polkit-1/rules.d/50-netmap-dump.rules",
+        "service:system:netmap-dump.service",
+        "home:.local/bin/rede",
+        "service:user:rede-vigiar.service",
+        "service:user:rede-vigiar.timer"
+      ],
+      "procedure": "domains/networking/DIAGNOSTICS.md",
+      "notes": [
+        "A gestão de cada recurso é indicada no seu próprio contrato: system para o exportador/Polkit e manage para fontes/links HOME.",
+        "A relação do timer e chamadas de scripts descrevem fontes revistas; não provam execução, enablement ou integridade do estado carregado. /run/netmap e relatórios da conta permanecem locais."
+      ]
+    },
+    {
+      "id": "ai-local",
+      "name": "AI Local: integração externa com o anfitrião",
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Relacionar o bridge Ollama e a telemetria dos projetos AI Local com os serviços do anfitrião e a afinação global já declarada.",
+      "resources": [
+        "service:user:ai-local-ollama-unix-bridge.service",
+        "service:user:ai-local-telemetry-authority.service",
+        "service:system:ollama.service"
+      ],
+      "configuration_locations": [
+        "/etc/systemd/system/ollama.service.d/90-ai-local.conf"
+      ],
+      "procedure": "domains/containers/AI-LOCAL.md",
+      "notes": [
+        "A documentação ai-local-stack atribui à Stack a instalação do bridge e supervisão da telemetria; a implementação da telemetria pertence a PedroMglo/ai-local-resource-governor. Referência documental ee1834ee48dd5c915016f3c5bdb055962a5cffa9; não identifica a revisão dos bytes instalados.",
+        "O grupo system ollama conserva o override.conf de afinação; ollama-service prepara o fragmento base opt-in sem adoção nativa. 90-ai-local.conf é integração da Stack; restantes drop-ins e intenção de ativação mantêm revisão independente.",
+        "Este componente é uma referência de responsabilidades. Código, geração, artefactos, Compose, ambientes, identidades e dados dos workloads permanecem nos seus projetos."
+      ]
+    },
+    {
+      "id": "openlogi",
+      "name": "OpenLogi",
+      "domain": "hardware",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Application-owned HID agent and autostart, with reviewed HOME preferences, session drop-in and host udev integration",
+      "resources": [
+        "package:openlogi",
+        "home:.config/openlogi/config.toml",
+        "service:user:openlogi-agent.service",
+        "system:/etc/udev/rules.d/70-openlogi.rules"
+      ],
+      "procedure": "domains/hardware/OPENLOGI.md",
+      "configuration_locations": [
+        "/usr/lib/systemd/user/openlogi-agent.service"
+      ],
+      "notes": [
+        "The application owns its account unit and activation links;HOME does not overwrite or delete them.",
+        "Preference/output ownership is a reviewed policy,not native writer or binary source proof."
+      ]
+    },
+    {
+      "id": "profiles",
+      "name": "Perfis da sessão e pedidos de energia",
+      "domain": "hardware",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Preferências e helper HOME para aparência, pedidos de energia e limpeza de Apresentação;daemon e runtime permanecem separados",
+      "query_aliases": [
+        "component:perfil"
+      ],
+      "resources": [
+        "home:.local/bin/perfil",
+        "home:.local/bin/performance-run",
+        "home:.config/systemd/user/perfil-sessao.service",
+        "home:.config/hypr/conf/perfis.lua",
+        "home:.config/dms/plugins/Perfis/PerfisWidget.qml",
+        "home:.config/dms/settings.json",
+        "package:power-profiles-daemon",
+        "service:system:power-profiles-daemon.service"
+      ],
+      "procedure": "domains/hardware/PROFILES.md",
+      "notes": [
+        "The user unit cannot order the system daemon through After=;powerprofilesctl is the client boundary.",
+        "Temporary holds and manual runtime changes are not permanent configuration drift."
+      ]
+    },
+    {
+      "id": "ai-local-stack",
+      "name": "AI Local Stack: autoridade de integração",
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Projeto externo com autoridade documentada;sem adoção de código,dados,lifecycle ou estado pelo sysworkspace",
+      "resources": [],
+      "procedure": "domains/containers/AI-LOCAL.md",
+      "notes": [
+        "Referências de autoridade por responsabilidade;não provam revisão dos bytes instalados ou ativação desejada."
+      ],
+      "external_repository": "PedroMglo/ai-local-stack"
+    },
+    {
+      "id": "ai-local-resource-governor",
+      "name": "AI Local Resource Governor: implementação da telemetria",
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Projeto externo com autoridade documentada;sem adoção de código,dados,lifecycle ou estado pelo sysworkspace",
+      "resources": [],
+      "procedure": "domains/containers/AI-LOCAL.md",
+      "notes": [
+        "Referências de autoridade por responsabilidade;não provam revisão dos bytes instalados ou ativação desejada."
+      ],
+      "external_repository": "PedroMglo/ai-local-resource-governor"
+    },
+    {
+      "id": "mime",
+      "name": "Associações MIME e aplicações predefinidas",
+      "domain": "desktop",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Gerir apenas associações INI declaradas; restante estado partilhado preservado e resolução XDG efetiva separada.",
+      "resources": [
+        "home:.config/mimeapps.list",
+        "home:.config/hyprland-mimeapps.list"
+      ],
+      "procedure": "domains/desktop/PREFERENCES.md",
+      "notes": [
+        "O componente seleciona só os dois fragmentos HOME; não instala handlers ou assume qual aplicação será escolhida em runtime."
+      ]
+    },
+    {
+      "id": "qt-settings",
+      "name": "Preferências Qt e paletas declaradas",
+      "domain": "desktop",
+      "manager": "manage",
+      "classification": "MANAGED",
+      "purpose": "Localizar as quatro fontes Qt existentes e o requisito Qt6ct, sem adotar o restante namespace ou inferir o plugin efetivo.",
+      "resources": [
+        "app:qt-preferences"
+      ],
+      "procedure": "domains/desktop/PREFERENCES.md",
+      "notes": [
+        "Qt5ct não é acrescentado como requisito; preferências de outras aplicações Qt continuam fora desta seleção."
+      ]
+    },
+    {
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "procedure": "domains/containers/HOST.md",
+      "id": "docker-host",
+      "name": "Docker Engine no anfitrião",
+      "purpose": "Pacotes globais, serviço/socket Docker e containerd; fonte daemon.json opt-in, configuração efetiva e workloads externos.",
+      "resources": [
+        "app:docker",
+        "service:system:docker.service",
+        "service:system:docker.socket",
+        "service:system:containerd.service",
+        "system-group:docker-daemon"
+      ],
+      "configuration_locations": [
+        "/etc/containerd/config.toml",
+        "/etc/systemd/system/docker.service.d",
+        "/etc/systemd/system/containerd.service.d",
+        "/etc/nvidia-container-runtime/config.toml"
+      ],
+      "notes": [
+        "Caminhos convencionais de configuração, sem confirmação do --config-file ou dos valores carregados.",
+        "A presença da integração NVIDIA não identifica o escritor histórico de daemon.json.",
+        "Não gere Docker Sandbox/Desktop, contextos, credenciais, Compose, imagens, volumes ou workloads.",
+        "daemon.json tem fonte Git revista e captura proibida; instalação opt-in não ativa o daemon nem prova configuração carregada."
+      ]
+    },
+    {
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "procedure": "domains/containers/HOST.md",
+      "id": "podman-host",
+      "name": "Podman no anfitrião",
+      "purpose": "Runtime nativo, API e manutenção systemd selecionada nos âmbitos system/user; Quadlet mantém os workloads nos projetos.",
+      "resources": [
+        "package:podman-compose",
+        "package:distrobox",
+        "service:system:podman.service",
+        "service:system:podman.socket",
+        "service:system:podman-auto-update.service",
+        "service:system:podman-auto-update.timer",
+        "service:system:podman-restart.service",
+        "service:system:podman-clean-transient.service",
+        "service:user:podman.service",
+        "service:user:podman.socket",
+        "service:user:podman-auto-update.service",
+        "service:user:podman-auto-update.timer",
+        "service:user:podman-restart.service",
+        "service:user:podman-clean-transient.service",
+        "service:user:podman-user-wait-network-online.service"
+      ],
+      "configuration_locations": [
+        "/usr/share/containers/containers.conf",
+        "/etc/containers/containers.conf",
+        "/etc/containers/containers.conf.d",
+        "/usr/share/containers/storage.conf",
+        "/etc/containers/storage.conf",
+        "/etc/containers/registries.conf",
+        "/etc/containers/registries.conf.d",
+        "/etc/containers/policy.json",
+        "/etc/containers/systemd",
+        "/usr/share/containers/systemd"
+      ],
+      "notes": [
+        "A associação ao pacote Podman deriva da proveniência RPM das unidades quando disponível; não se exige uma captura completa nem se acrescentam requisitos.",
+        "Serviços API e auto-update podem estar instalados sem estarem ativos; utilização local Podman não exige um daemon permanente.",
+        "Overrides XDG, flags e variáveis podem alterar os defaults; não se lê auth.json nem estado dos workloads."
+      ]
+    },
+    {
+      "domain": "containers",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "procedure": "domains/containers/HOST.md",
+      "id": "libvirt-host",
+      "name": "Libvirt no anfitrião",
+      "purpose": "Pacotes e controlos globais monolíticos/modulares selecionados; sessões, definições de VM, redes e dados pertencem aos respetivos projetos.",
+      "resources": [
+        "package:libvirt",
+        "package:virt-manager",
+        "package:virt-viewer",
+        "service:system:libvirtd.service",
+        "service:system:libvirtd.socket",
+        "service:system:libvirtd-ro.socket",
+        "service:system:libvirtd-admin.socket",
+        "service:system:virtqemud.service",
+        "service:system:virtqemud.socket",
+        "service:system:virtqemud-ro.socket",
+        "service:system:virtqemud-admin.socket",
+        "service:system:virtnetworkd.service",
+        "service:system:virtnetworkd.socket",
+        "service:system:virtnetworkd-ro.socket",
+        "service:system:virtnetworkd-admin.socket",
+        "service:system:virtstoraged.service",
+        "service:system:virtstoraged.socket",
+        "service:system:virtstoraged-ro.socket",
+        "service:system:virtstoraged-admin.socket",
+        "service:system:virtproxyd.service",
+        "service:system:virtproxyd.socket",
+        "service:system:virtproxyd-ro.socket",
+        "service:system:virtproxyd-admin.socket",
+        "service:system:libvirtd-tcp.socket",
+        "service:system:libvirtd-tls.socket",
+        "service:system:virtproxyd-tcp.socket",
+        "service:system:virtproxyd-tls.socket",
+        "service:system:virtlogd.service",
+        "service:system:virtlogd.socket",
+        "service:system:virtlogd-admin.socket",
+        "service:system:virtlockd.service",
+        "service:system:virtlockd.socket",
+        "service:system:virtlockd-admin.socket",
+        "service:system:libvirt-guests.service",
+        "component:libvirt-usb-access"
+      ],
+      "configuration_locations": [
+        "/etc/libvirt/libvirtd.conf",
+        "/etc/libvirt/virtqemud.conf",
+        "/etc/libvirt/virtnetworkd.conf",
+        "/etc/libvirt/virtstoraged.conf",
+        "/etc/libvirt/virtproxyd.conf",
+        "/etc/libvirt/virtlogd.conf",
+        "/etc/libvirt/virtlockd.conf",
+        "/etc/libvirt/qemu.conf",
+        "/etc/libvirt/libvirt.conf"
+      ],
+      "notes": [
+        "Ter unidades monolíticas e modulares instaladas não prova o modo em uso nem autoriza a sua migração.",
+        "A seleção cobre controlos centrais system; outros drivers e daemons user precisam de consulta explícita.",
+        "Não invoca virsh, abre sockets de gestão, enumera segredos ou lê XML/discos dos guests.",
+        "Nove caminhos globais têm associação RPM revista em 22-10-2026; isto não prova bytes, atributos nativos, instalador histórico ou defaults em uso. Ver a tabela do procedimento.",
+        "A observação systemd de 22-10 distingue sockets modulares system ativos de libvirtd inativo; é estado observado e não intenção declarada de ativação. Nenhuma API ou guest foi consultado."
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama no anfitrião",
+      "domain": "services",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar o runtime global manual, o serviço base e a afinação declarada; separar artefacto público dos modelos e integrações externas.",
+      "resources": [
+        "app:ollama",
+        "service:system:ollama.service",
+        "system-group:ollama",
+        "system-group:ollama-service"
+      ],
+      "configuration_locations": [
+        "/usr/local/bin/ollama",
+        "/usr/local/lib/ollama",
+        "/etc/systemd/system/ollama.service"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "binary",
+        "ollama",
+        "--json"
+      ],
+      "procedure": "domains/services/OLLAMA.md",
+      "notes": [
+        "O grupo system ollama gere a afinação já declarada. ollama-service prepara o fragmento base opt-in com PATH público fixo e capture=false; não instala runtime, conta ou modelos, nem ativa/reinicia o serviço. As bibliotecas e o candidato público conservam revisão separada.",
+        "A integração da Stack é consultável em component:ai-local. Não se importam modelos, bibliotecas de workloads, credenciais ou configurações privadas desses projetos."
+      ]
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep: ferramenta global e estado privado",
+      "domain": "security",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Relacionar a instalação global uv já declarada e a preservação do estado local do scanner, sem gerir regras/resultados dos projetos.",
+      "resources": [
+        "app:semgrep",
+        "tool:uv:semgrep"
+      ],
+      "procedure": "domains/development/GLOBAL-TOOL-STATE.md",
+      "notes": [
+        "O namespace observado tem política explícita de preservação; não identifica o criador/writer atual, conteúdo ou integridade. Paths/variáveis podem alterar destinos; não foram resolvidos ou lidos inputs privados.",
+        "Sem novos pacotes/targets ou deployment. Autenticação fica local e o estado interno dos projetos permanece nos seus repositórios/ambientes."
+      ]
+    },
+    {
+      "id": "poetry",
+      "name": "Poetry: configuração global da conta",
+      "domain": "development",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar a configuração global e a fronteira de credenciais do Poetry sem converter ferramentas, configurações ou ambientes de projetos em requisitos do anfitrião.",
+      "resources": [
+        "app:poetry"
+      ],
+      "procedure": "domains/development/GLOBAL-TOOL-STATE.md",
+      "notes": [
+        "O namespace observado tem política explícita de preservação; não identifica o criador/writer atual, conteúdo ou integridade. Paths/variáveis podem alterar destinos; não foram resolvidos ou lidos inputs privados.",
+        "Sem novos pacotes/targets ou deployment. Autenticação fica local e o estado interno dos projetos permanece nos seus repositórios/ambientes."
+      ]
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno: estado local do cliente API",
+      "domain": "development",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Documentar a preservação dos stores locais do cliente API e separar preferências/autenticação da conta de coleções e ambientes dos projetos.",
+      "resources": [
+        "app:bruno"
+      ],
+      "procedure": "domains/development/GLOBAL-TOOL-STATE.md",
+      "notes": [
+        "O namespace observado tem política explícita de preservação; não identifica o criador/writer atual, conteúdo ou integridade. Paths/variáveis podem alterar destinos; não foram resolvidos ou lidos inputs privados.",
+        "Sem novos pacotes/targets ou deployment. Autenticação fica local e o estado interno dos projetos permanece nos seus repositórios/ambientes."
+      ]
+    },
+    {
+      "id": "fabric-cli",
+      "name": "Microsoft Fabric CLI global",
+      "domain": "development",
+      "manager": "tooling",
+      "classification": "MANAGED",
+      "purpose": "Localizar a instalação global uv e a única preferência JSON revista; autenticação e recursos Fabric dos projetos mantêm gestão externa.",
+      "resources": [
+        "app:fabric-cli",
+        "tool:uv:ms-fabric-cli"
+      ],
+      "procedure": "domains/development/FABRIC-CLI.md",
+      "observation_command": [
+        "sysworkspace",
+        "binary",
+        "fab",
+        "--json"
+      ],
+      "notes": [
+        "A versão e o pedido Python têm autoridade única em tooling.json. O ficheiro parcial tem source em domains/development/fragments/ e deployment HOME normal.",
+        "A opção não prova que a cache está cifrada ou em texto simples. Não executar auth/status/login nem comandos de cloud para inventariar o anfitrião; cache, identidade e dados ficam privados."
+      ]
+    },
+    {
+      "id": "dnf-policy",
+      "name": "Políticas próprias de repositórios DNF",
+      "domain": "packages",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Exclusões declaradas para Proton/Terra e drivers NVIDIA/CUDA; resolução configurada pela libdnf5, sem executar transações.",
+      "resources": [
+        "system:/etc/dnf/repos.override.d/99-config_manager.repo",
+        "check:dnf:terra:excludepkgs",
+        "check:dnf:cuda-fedora44-x86_64:excludepkgs",
+        "component:dnf-inputs"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "repositories",
+        "--json"
+      ],
+      "procedure": "domains/packages/POLICY.md",
+      "notes": [
+        "O destino Linux, bytes, grupo network e históricos permanecem. O grupo é uma seleção legada ampla; consultar o plano, não aplicar rede para testar DNF.",
+        "system é o escritor declarativo do ficheiro completo. config-manager é um editor administrativo alternativo, nunca reconciliação concorrente; alterações exigem revisão antes de atualizar a fonte.",
+        "Leitura por libdnf5 em sandbox sem plugins/rede/escrita nativa. Não prova flags de uma futura transação, disponibilidade, chaves confiáveis ou instalador histórico."
+      ]
+    },
+    {
+      "id": "dnf-inputs",
+      "name": "Inputs externos de configuração DNF",
+      "domain": "packages",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar defaults/drop-ins da distribuição e configuração administrativa externa sem os promover a requisitos.",
+      "resources": [],
+      "configuration_locations": [
+        "/etc/dnf/dnf.conf",
+        "/etc/dnf/libdnf5.conf.d",
+        "/usr/share/dnf5/libdnf.conf.d",
+        "/etc/dnf/repos.override.d",
+        "/usr/share/dnf5/repos.override.d"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "repositories",
+        "--json"
+      ],
+      "procedure": "domains/packages/POLICY.md",
+      "notes": [
+        "A biblioteca oficial lê estes inputs; caminhos convencionais não provam presença ou origem histórica.",
+        "A consulta não atribui cada opção a um destes ficheiros. RPM confirma apenas ownership administrativo de paths consultados, sem verificar conteúdo ou intenção."
+      ]
+    },
+    {
+      "id": "ssh-local",
+      "name": "SSH local e outputs do systemd-ssh-generator",
+      "domain": "security",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Relacionar o socket AF_UNIX local, o alias runtime e inputs externos do gerador sem os adotar como ficheiros persistentes.",
+      "resources": [
+        "service:system:sshd-unix-local.socket",
+        "service:system:sshd-unix-local@.service",
+        "service:system:sshd@.service"
+      ],
+      "configuration_locations": [
+        "/usr/lib/systemd/system-generators/systemd-ssh-generator",
+        "/usr/lib/systemd/system/sshd@.service",
+        "/run/systemd/generator/sshd-unix-local.socket",
+        "/run/systemd/generator/sshd-unix-local@.service",
+        "/proc/cmdline"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "generated",
+        "--alias",
+        "sshd-unix-local@.service",
+        "--json"
+      ],
+      "procedure": "domains/security/SSH-LOCAL.md",
+      "notes": [
+        "Saídas runtime e localizações convencionais são referências, não deployment. SourcePath vazio não significa ausência de inputs.",
+        "systemd.ssh_auto é observado só como argumento público; endpoints ssh_listen e credenciais não são capturados. Não há nova intenção de enablement ou pacote pessoal.",
+        "Associação de programa/template por RPM e alias observado em 22-10-2026 não provam execução histórica, bytes carregados, políticas Match ou segurança de todos os listeners."
+      ]
+    },
+    {
+      "id": "optional-ssd",
+      "name": "Integração opcional do SSD externo",
+      "domain": "storage",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar unidade/helper/regra do anfitrião e preparar candidatos privados sem montar discos, gerir dados ou adotar os binds dos projetos.",
+      "resources": [
+        "service:system:sdisk-ssd-ext-attach.service",
+        "service:system:mnt-sdisk\\x2dssd\\x2dext.mount"
+      ],
+      "configuration_locations": [
+        "/etc/systemd/system/sdisk-ssd-ext-attach.service",
+        "/usr/local/sbin/sdisk-ssd-ext-attach",
+        "/etc/udev/rules.d/85-sdisk-ssd-ext-attach.rules",
+        "/etc/fstab"
+      ],
+      "reconstruction_sources": [
+        {
+          "source": "domains/storage/recipes/optional-ssd/templates/attach.service.j2",
+          "target": "/etc/systemd/system/sdisk-ssd-ext-attach.service"
+        },
+        {
+          "source": "domains/storage/recipes/optional-ssd/templates/attach.rules.j2",
+          "target": "/etc/udev/rules.d/85-sdisk-ssd-ext-attach.rules"
+        },
+        {
+          "source": "domains/storage/recipes/optional-ssd/templates/attach.sh.j2",
+          "target": "/usr/local/sbin/sdisk-ssd-ext-attach"
+        }
+      ],
+      "procedure": "domains/storage/OPTIONAL-SSD.md",
+      "notes": [
+        "Gestão nativa manual; Ansible só renderiza ficheiros privados em local/. Não há apply, nova intenção de enablement ou segundo writer dos destinos.",
+        "UUID e escolhas de targets ficam em parâmetros locais; exemplo fictício e account_mounts vazio. Binds da conta/projetos não são requisitos pessoais por observação.",
+        "Coucou/vfoc e dados dos projetos permanecem excluídos de reconciliação; não executar o helper durante inventário. A regra de permissões libvirt é uma responsabilidade separada, em component:libvirt-usb-access; não depende da montagem."
+      ]
+    },
+    {
+      "id": "libvirt-usb-access",
+      "name": "Permissões USB para libvirt",
+      "domain": "containers",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Preservar de forma opt-in uma política local revista de permissões do nó USB; não atribui guests, monta volumes ou declara o acesso efetivo.",
+      "resources": [
+        "system-group:libvirt-usb-access"
+      ],
+      "procedure": "domains/containers/LIBVIRT-USB.md",
+      "notes": [
+        "Fonte única em containers/files; destino Linux e ordenação 99 preservados. Sem captura automática, Ansible ou segundo writer.",
+        "Os seletores são VID/PID públicos e abrangem dispositivos correspondentes; não são identidade única nem uma escolha de VM.",
+        "libvirt deve existir no NSS para validação/resolução; o grupo, membros e acesso a sockets não são criados ou adotados. ACL, SELinux e política efetiva continuam separados."
+      ]
     }
   ],
   "relations": [
@@ -347,6 +1058,491 @@
         "path": "domains/networking/files/etc/firewalld/zones/tailscale.xml",
         "text": "tailscale0"
       }
+    },
+    {
+      "source": "home:.config/hypr/dms/cursor.lua",
+      "target": "home:.config/dms/settings.json",
+      "relation": "reads-preferences-from",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "generateCursorConfig usa cursorSettings e systemDefaultCursorTheme"
+      },
+      "scope": "cursorSettings is selected; systemDefaultCursorTheme and other settings remain outside this adoption",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/cursor.lua",
+      "target": "package:dms",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "/usr/share/quickshell/dms/Services/HyprlandService.qml"
+      },
+      "scope": "Installed source capability; not execution history",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/colors.lua",
+      "target": "package:dms-cli",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "a CLI pertence a"
+      },
+      "scope": "Synchronous generate proved in an isolated sandbox; UI queue paths not fully proved",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/colors.lua",
+      "target": "package:dms",
+      "relation": "uses-generator-template",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "O template e a configuração Matugen pertencem ao RPM dms"
+      },
+      "scope": "RPM ownership and installed template mapping",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/colors.lua",
+      "target": "package:matugen",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "Matugen é 4.2.0-1.fc44"
+      },
+      "scope": "Installed native generator; no managed input theme inferred",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/hyprland.lua",
+      "target": "home:.config/hypr/dms/binds-user.lua",
+      "relation": "loads-when-present",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/home/.config/hypr/hyprland.lua",
+        "text": "require(\"dms.binds-user\")"
+      },
+      "condition": "package.searchpath finds the optional persistent user input"
+    },
+    {
+      "source": "home:.config/hypr/dms/windowrules.lua",
+      "target": "package:dms",
+      "relation": "automatic-rule-maintained-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "CompositorService.applyDmsWindowFloatingRule"
+      },
+      "scope": "Reserved ID dms-floating-windows only; not user-rule intent or execution history",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/windowrules.lua",
+      "target": "package:dms-cli",
+      "relation": "edited-with",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "O cenário rules, com --execute, usa a CLI nativa"
+      },
+      "scope": "Explicit native rule edits/listing proved only in isolated synthetic HOME; no window effects proved",
+      "inspected_version": "DMS/dms-cli 1.6.3-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/layout.lua",
+      "target": "package:dms",
+      "relation": "regenerated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "doGenerateLayoutConfig, setLayoutXray e setLayoutBarXray"
+      },
+      "scope": "Selected installed functions proved only with synthetic dependencies in isolated Qt; not full service/session",
+      "inspected_version": "Dux Shell / dms 2.0.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/hypr/dms/layout.lua",
+      "target": "home:.config/dms/settings.json",
+      "relation": "geometry-generated-from",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/GENERATED.md",
+        "text": "doGenerateLayoutConfig deriva geometria de Theme.windowRadius"
+      },
+      "scope": "Static public Theme/SettingsData dependency; declared JSON selection only; native probe uses synthetic Theme and does not adopt generated geometry or all settings",
+      "inspected_version": "Dux Shell / dms 2.0.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "service:system:netmap-dump.service",
+      "target": "system:/usr/local/sbin/netmap-dump",
+      "relation": "invokes",
+      "confidence": "confirmed",
+      "scope": "declared-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/networking/files/etc/systemd/system/netmap-dump.service",
+        "text": "ExecStart=/usr/local/sbin/netmap-dump"
+      }
+    },
+    {
+      "source": "service:user:rede-vigiar.service",
+      "target": "home:.local/bin/rede",
+      "relation": "invokes",
+      "confidence": "confirmed",
+      "scope": "declared-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/networking/home/.config/systemd/user/rede-vigiar.service",
+        "text": "ExecStart=%h/.local/bin/rede vigiar"
+      }
+    },
+    {
+      "source": "service:user:protonvpn-app.service",
+      "target": "home:.local/bin/protonvpn-app-session",
+      "relation": "invokes",
+      "confidence": "confirmed",
+      "scope": "declared-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/networking/home/.config/systemd/user/protonvpn-app.service",
+        "text": "ExecStart=%h/.local/bin/protonvpn-app-session --start-minimized"
+      }
+    },
+    {
+      "source": "service:system:proton-tailscale-routing.service",
+      "target": "system:/usr/local/sbin/proton-tailscale-routing",
+      "relation": "invokes",
+      "confidence": "confirmed",
+      "scope": "declared-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/networking/files/etc/systemd/system/proton-tailscale-routing.service",
+        "text": "ExecStart=/usr/local/sbin/proton-tailscale-routing apply"
+      }
+    },
+    {
+      "source": "home:.local/bin/rede",
+      "target": "service:system:netmap-dump.service",
+      "relation": "may-request-start",
+      "confidence": "confirmed",
+      "scope": "declared-command",
+      "effective": false,
+      "condition": "load_netmap(refresh=True); authorization and command success remain runtime conditions",
+      "evidence": {
+        "path": "domains/networking/home/.local/bin/rede",
+        "text": "sh(\"netmap-dump (atualizar)\", \"systemctl\", \"start\", \"--no-ask-password\", \"netmap-dump.service\", timeout=30)"
+      }
+    },
+    {
+      "source": "component:dms",
+      "target": "package:dms",
+      "relation": "namespace-defined-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0015-dux-namespace-migration.md",
+        "text": "Common/Paths.qml"
+      },
+      "scope": "Public XDG suffix dms in installed Paths.qml; not ownership of all namespace contents, historical migration execution or plugin runtime proof",
+      "inspected_version": "Dux Shell / dms 2.0.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "observed-config:DankMaterialShell",
+      "target": "component:dms",
+      "relation": "legacy-namespace-alias-observed",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0015-dux-namespace-migration.md",
+        "text": "symlinks dms"
+      },
+      "scope": "Dated lstat/readlink observation of the selected config namespace only; no traversal, file ownership, creator, contents or deployment membership inferred",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "service:user:perfil-sessao.service",
+      "target": "home:.local/bin/perfil",
+      "relation": "executes",
+      "confidence": "confirmed",
+      "scope": "declared-unit-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/hardware/home/.config/systemd/user/perfil-sessao.service",
+        "text": "ExecStart=%h/.local/bin/perfil arrancar"
+      }
+    },
+    {
+      "source": "home:.local/bin/perfil",
+      "target": "service:system:power-profiles-daemon.service",
+      "relation": "requests-profile",
+      "confidence": "confirmed",
+      "scope": "declared-client-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/hardware/home/.local/bin/perfil",
+        "text": "run(\"powerprofilesctl\", \"set\", alvo)"
+      }
+    },
+    {
+      "source": "home:.local/bin/perfil",
+      "target": "component:dms",
+      "relation": "calls-ipc",
+      "confidence": "confirmed",
+      "scope": "declared-client-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/hardware/home/.local/bin/perfil",
+        "text": "run(\"dms\", \"ipc\", \"call\", *args)"
+      }
+    },
+    {
+      "source": "home:.local/bin/performance-run",
+      "target": "service:system:power-profiles-daemon.service",
+      "relation": "requests-profile-hold",
+      "confidence": "confirmed",
+      "scope": "declared-client-command",
+      "effective": false,
+      "evidence": {
+        "path": "domains/hardware/home/.local/bin/performance-run",
+        "text": "exec powerprofilesctl launch --profile performance"
+      }
+    },
+    {
+      "source": "service:user:ai-local-ollama-unix-bridge.service",
+      "target": "component:ai-local-stack",
+      "relation": "unit-fragment-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O Stack gera e instala o fragmento user do bridge Ollama.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "config/services/ollama_host.py",
+            "sha256": "e8431acdb6ea100f5945a195646602efd198651b464598d1621f0ce169cec73d"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:user:ai-local-ollama-unix-bridge.service",
+      "target": "component:ai-local-stack",
+      "relation": "unit-activation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O Stack controla a ativação do bridge pela sua configuração e lifecycle.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "config/services/ollama_host.py",
+            "sha256": "e8431acdb6ea100f5945a195646602efd198651b464598d1621f0ce169cec73d"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:user:ai-local-telemetry-authority.service",
+      "target": "component:ai-local-stack",
+      "relation": "unit-fragment-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O Stack gera e instala o fragmento user da autoridade de telemetria.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "scripts/docker/host_services.py",
+            "sha256": "c48a0e5e614dc8b4647b5524da99c7e46e6a604511d701e0564aabbb39df5982"
+          },
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "config/host-integration.json",
+            "sha256": "4a35f9eab16a7229d0e0aac7a02cf657760f2a13cf94f473d8751f7ed4faa946"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:user:ai-local-telemetry-authority.service",
+      "target": "component:ai-local-stack",
+      "relation": "unit-activation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O Stack controla a ativação da telemetria conforme o contrato de host services.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "scripts/docker/host_services.py",
+            "sha256": "c48a0e5e614dc8b4647b5524da99c7e46e6a604511d701e0564aabbb39df5982"
+          },
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "config/host-integration.json",
+            "sha256": "4a35f9eab16a7229d0e0aac7a02cf657760f2a13cf94f473d8751f7ed4faa946"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:user:ai-local-telemetry-authority.service",
+      "target": "component:ai-local-resource-governor",
+      "relation": "unit-implementation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O Resource Governor é responsável pela implementação da autoridade de telemetria.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-resource-governor",
+            "revision": "a183a059710e4d19bfd1ba0573c124bae0dea176",
+            "path": "AGENTS.md",
+            "sha256": "6d2e8c6f8e79a96d52d566faa6e0a950cb54d9e3fd9595682a7f253ac878e473"
+          }
+        ]
+      }
+    },
+    {
+      "source": "home:.config/nvim/colors/dms.lua",
+      "target": "package:dms-cli",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0014-terminal-theme-seeds.md",
+        "text": "matugen/configs/neovim.toml"
+      },
+      "scope": "Installed public template mapping and isolated file generation; editor execution, IPC and activation unproved",
+      "inspected_version": "dms/dms-cli 2.0.0-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/nvim/lua/lualine/themes/dms.lua",
+      "target": "package:dms-cli",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0014-terminal-theme-seeds.md",
+        "text": "matugen/configs/neovim.toml"
+      },
+      "scope": "Installed public template mapping and isolated file generation; editor execution, IPC and activation unproved",
+      "inspected_version": "dms/dms-cli 2.0.0-1.fc44; matugen 4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "system:/etc/pam.d/sudo-yubikey",
+      "target": "package:pam-u2f",
+      "relation": "references-pam-module",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/security/files/etc/pam.d/sudo-yubikey",
+        "text": "pam_u2f.so"
+      },
+      "scope": "Declared PAM input references the module; custom template branch depends on authselect features. Module execution and authentication are not proved."
+    },
+    {
+      "source": "system:/etc/authselect/custom/vfoc-yubikey/password-auth",
+      "target": "package:pam-u2f",
+      "relation": "references-pam-module",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth",
+        "text": "pam_u2f.so"
+      },
+      "scope": "Declared PAM input references the module; custom template branch depends on authselect features. Module execution and authentication are not proved."
+    },
+    {
+      "source": "home:.config/gtk-3.0/dank-colors.css",
+      "target": "package:dms-cli",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0014-terminal-theme-seeds.md",
+        "text": "matugen/configs/gtk3-dark.toml"
+      },
+      "scope": "Public installed dark/light output mapping and isolated file generation;not native session state or rendering",
+      "inspected_version": "dms/dms-cli2.0.0-1.fc44;matugen4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/gtk-4.0/dank-colors.css",
+      "target": "package:dms-cli",
+      "relation": "generated-by",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "docs/adr/0014-terminal-theme-seeds.md",
+        "text": "matugen/configs/gtk3-dark.toml"
+      },
+      "scope": "Public installed dark/light output mapping and isolated file generation;not native session state or rendering",
+      "inspected_version": "dms/dms-cli2.0.0-1.fc44;matugen4.2.0-1.fc44",
+      "inspected_at": "2026-10-21"
+    },
+    {
+      "source": "home:.config/gtk-4.0/gtk.css",
+      "target": "home:.config/gtk-4.0/dank-colors.css",
+      "relation": "imports",
+      "confidence": "confirmed",
+      "evidence": {
+        "path": "domains/desktop/home/.config/gtk-4.0/gtk.css",
+        "text": "@import url(\"dank-colors.css\");"
+      },
+      "scope": "Declared relative CSS import;isolated native load tested,not proof of application rendering"
+    },
+    {
+      "source": "service:system:sshd-unix-local@.service",
+      "target": "service:system:sshd@.service",
+      "relation": "observed-runtime-alias-of",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-runtime-link-metadata",
+      "inspected_at": "2026-10-22",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "/run/systemd/generator/sshd-unix-local@.service → /usr/lib/systemd/system/sshd@.service."
+      }
+    },
+    {
+      "source": "service:system:sdisk-ssd-ext-attach.service",
+      "target": "service:system:mnt-sdisk\\x2dssd\\x2dext.mount",
+      "relation": "mount-target-reference",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-helper-mountpoint; conventional unit name, not systemd dependency or activation proof",
+      "inspected_at": "2026-10-22",
+      "evidence": {
+        "path": "domains/storage/OPTIONAL-SSD.md",
+        "text": "O helper original faz findmnt/mountpoint e mount por target; não formata o disco."
+      }
     }
   ],
   "domain_observations": {
@@ -360,16 +1556,19 @@
     ],
     "packages": [
       "rpm_repositories",
-      "manual_binaries"
+      "manual_binaries",
+      "rpm_repository_policy"
     ],
     "networking": [
       "interfaces",
       "routing_rules",
       "routing_tables",
+      "routing_decisions",
       "network_devices",
       "network_profiles",
       "firewall_zones",
       "firewall_persistent_zones",
+      "firewalld_configuration",
       "dns_servers",
       "dns_resolver",
       "listening_ports",

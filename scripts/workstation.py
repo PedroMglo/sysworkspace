@@ -13,7 +13,7 @@ import sys
 
 import manage
 import packages
-from workstation_core import queries
+from workstation_core import audit, queries
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -88,8 +88,10 @@ def collect_paths(home):
     """Names only: never read arbitrary application config or executables."""
     result = {}
     for relative in ('.config', '.local/bin', 'bin', '.local/share/applications'):
-        base = home / relative
-        result[relative] = sorted(p.name for p in base.iterdir()) if base.is_dir() else []
+        entries = audit.names(home / relative)['entries']
+        if entries is None:
+            raise ValueError('Inventário de caminhos externo; não seguido: ' + relative)
+        result[relative] = entries
     return result
 
 
@@ -97,7 +99,7 @@ def collect_managed(home, profile, targets=None):
     records = manage.items(home, profile, targets) if targets else manage.items(home, profile)
     return [{'target': relative, 'current': current, 'desired': desired,
              'status': 'external' if current['type'] == 'external' else
-                       'ok' if current == desired else 'missing' if current['type'] == 'absent' else 'changed'}
+                       'ok' if manage.matches(current, desired) else 'missing' if current['type'] == 'absent' else 'changed'}
             for relative, _, current, desired, _ in records]
 
 
@@ -139,7 +141,7 @@ def discoveries(data):
     known_bin = {Path(p).name for p in targets if p.startswith('.local/bin/')}
     return {
         'packages': sorted({row['name'] for row in (requested['data'] or [])
-                            if row['reason'].lower() == 'user' and row['name'] not in declared})
+                            if row['reason'].lower() not in packages.DEPENDENCY_REASONS and row['name'] not in declared})
                     if requested['available'] else None,
         'configurations': sorted(set(paths['data']['.config']) - known_config) if paths['available'] else None,
         'scripts': sorted(set(paths['data']['.local/bin']) - known_bin) if paths['available'] else None,
@@ -256,7 +258,8 @@ def commands(action, layers, args):
         if layer == 'packages':
             command = [sys.executable, str(ROOT / 'scripts/packages.py'), action]
             if action != 'capture':
-                command += ['--todos'] if args.todos else [arg for group in args.grupo for arg in ('--grupo', group)]
+                command += (['--todos'] if args.todos else [])
+                command += [arg for group in args.grupo for arg in ('--grupo', group)]
         elif layer == 'flatpak':
             command = [sys.executable, str(ROOT / 'scripts/packages.py'), 'flatpak', action]
         elif layer == 'home':
@@ -271,6 +274,9 @@ def commands(action, layers, args):
                 if not args.tool_kind:
                     raise ValueError('A camada tooling exige --tool-kind vscode, uv ou npm')
                 command += [arg for kind in args.tool_kind for arg in ('--kind', kind)]
+            elif action == 'plan':
+                command += [arg for kind in args.tool_kind for arg in ('--kind', kind)]
+            command += [arg for name in getattr(args, 'tool', []) for arg in ('--tool', name)]
             if action == 'capture' and args.write:
                 command += ['--write']
         else:
@@ -278,6 +284,8 @@ def commands(action, layers, args):
             command += [arg for group in args.system_group for arg in ('--group', group)]
             if action == 'capture' and args.write:
                 command += ['--write']
+        if layer in ('packages', 'tooling') and action != 'capture' and getattr(args, 'locked', False):
+            command += ['--locked']
         result.append(command)
     return result
 
@@ -311,17 +319,24 @@ def main(argv=None):
     queries.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
-        p.add_argument('--profile', choices=('original', 'portable'), default='original')
-        p.add_argument('--target-home', type=Path, default=Path.home())
-        p.add_argument('--json', action='store_true')
+        p.add_argument('--profile', choices=('original', 'portable'), default='original',
+                       help='Perfil HOME; não seleciona hardware ou grupos do sistema')
+        p.add_argument('--target-home', type=Path, default=Path.home(),
+                       help='HOME observado/gerido; não isola pacotes ou sistema da máquina ativa')
+        p.add_argument('--json', action='store_true', help=(
+            'Commands-only preview; executes nothing' if command in ('plan', 'apply', 'capture') else 'Output JSON'))
         if command in ('plan', 'apply', 'capture'):
             p.add_argument('--layer', action='append', choices=LAYERS)
-            p.add_argument('--grupo', action='append', default=[])
-            p.add_argument('--todos', action='store_true')
-            p.add_argument('--system-group', action='append', default=[])
+            p.add_argument('--grupo', action='append', default=[], help='Grupo de pacotes, além dos grupos por omissão')
+            p.add_argument('--todos', action='store_true', help='Todos os grupos de pacotes não manuais; --grupo pode incluir um manual explícito')
+            p.add_argument('--system-group', action='append', default=[], help='Grupo do gestor system; não seleciona pacotes')
             p.add_argument('--tool-kind', action='append', choices=['vscode', 'uv', 'npm'], default=[])
+            p.add_argument('--tool', action='append', default=[], help='Exact declared tool name; only tooling and one --tool-kind')
+            p.add_argument('--locked', action='store_true', help='Captured package/tool versions; availability is not guaranteed')
             p.add_argument('--home-target', action='append', default=[], help='Only this HOME target; requires --layer home')
             p.add_argument('--write', action='store_true')
+        if command == 'plan':
+            p.add_argument('--component', help='Catalog resource/component; requires only --layer home')
         if command == 'snapshot':
             p.add_argument('--output', type=Path)
     p = subs.add_parser('diff')
@@ -367,8 +382,40 @@ def main(argv=None):
         if args.command == 'apply' and not args.layer:
             parser.error('apply exige --layer explícito (packages, flatpak, home ou system)')
         layers = list(dict.fromkeys(args.layer or LAYERS))
+        for flag, values, layer in (('--grupo', args.grupo, 'packages'), ('--todos', args.todos, 'packages'),
+                                    ('--system-group', args.system_group, 'system'),
+                                    ('--tool-kind', args.tool_kind, 'tooling')):
+            if values and layer not in layers:
+                parser.error(f'{flag} requires --layer {layer}; selectors for other layers are not forwarded')
+        if args.command == 'capture' and (args.grupo or args.todos or args.tool_kind):
+            parser.error('capture does not support --grupo/--todos/--tool-kind selection; no partial capture is promised')
+        if args.target_home.absolute() != Path.home().absolute() and layers != ['home']:
+            parser.error('--target-home for another HOME requires only --layer home; it does not isolate other layers')
+        if args.profile != 'original' and 'home' not in layers:
+            parser.error('--profile selects HOME configuration and requires the home layer')
+        if args.write and args.command != 'capture':
+            parser.error('--write requires capture; apply already executes its explicitly selected layers')
+        if args.tool and (args.command == 'capture' or layers != ['tooling'] or len(args.tool_kind) != 1):
+            parser.error('--tool requires plan/apply, only --layer tooling and exactly one --tool-kind')
+        if args.locked and (args.command == 'capture' or not set(layers) & {'packages', 'tooling'}):
+            parser.error('--locked requires plan/apply with packages or tooling; other layers have no version selection')
+        selection = None
+        if getattr(args, 'component', None) is not None:
+            if layers != ['home']:
+                parser.error('--component requires only --layer home for plan')
+            selection = queries.home_plan_selection(ROOT, args.component, args.home_target)
+            args.home_target = selection['home_targets']
         if args.home_target and layers != ['home']:
             parser.error('--home-target requires only --layer home')
+        if args.json:
+            if args.write:
+                parser.error('--json is a commands-only preview; omit it to execute --write')
+            preview = dict(commands=commands(args.command, layers, args), execute=False,
+                scope='Commands only; no manager runs, target validation, live comparison or effect simulation')
+            if selection:
+                preview['catalog_selection'] = selection
+            print(json.dumps(preview, indent=2, ensure_ascii=False))
+            return 0
         if args.command == 'capture' and not args.write:
             print('Pré-visualização dos comandos; --write captura as camadas selecionadas.')
         for command in commands(args.command, layers, args):

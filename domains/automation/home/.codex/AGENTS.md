@@ -39,3 +39,21 @@ Transmitir esta regra e a fronteira de projetos a qualquer agente que participe
 numa intervenção. O coordenador garante o commit final, respeitando o âmbito de
 cada agente. Se houver um bloqueio real ao registo, indicar o que falta antes de
 declarar a intervenção concluída.
+
+## Interagir com as aplicações através dos pets
+
+Na sessão Hyprland desta estação, `pet-desktop --help` descreve as ferramentas
+locais disponíveis aos assistentes CLI. Começar por `pet-desktop status` e
+`pet-desktop windows`, escolher o endereço exato da janela e usar esse alvo para
+capturar, focar, escrever, enviar teclas, clicar ou deslocar. As coordenadas são
+relativas à janela, em píxeis lógicos. Para interfaces acessíveis, `inspect --pid`
+lista os controlos; `press` e `fill` exigem o caminho do nó e o nome exato revisto.
+
+Preferir CLI, API local ou acessibilidade quando permitirem verificar o resultado.
+Se for necessário controlo visual, capturar a janela e observar antes de agir;
+voltar a observar depois para confirmar o resultado real. Uma captura é a região
+visível: janelas sobrepostas podem aparecer. Não adivinhar controlos ou declarar
+sucesso só porque um comando de rato/teclado terminou. As capturas são privadas,
+não as versionar. Ferramentas gráficas exigem a sessão desbloqueada e suporte da
+aplicação/compositor. Se faltarem, explicar a limitação e continuar pela via CLI
+quando possível. Mantêm-se as permissões e decisões nativas do agente.

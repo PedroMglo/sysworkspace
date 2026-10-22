@@ -41,7 +41,7 @@ class PackagesTests(unittest.TestCase):
     def test_manifest_is_consistent(self):
         g = self.m["grupos"]
         self.assertTrue(g["desktop-base"]["omissao"])
-        self.assertEqual([k for k, v in g.items() if v.get("omissao")], ["desktop-base"])
+        self.assertEqual([k for k, v in g.items() if v.get("omissao")], ["desktop-base", "gestao"])
         seen = {}
         for name, group in g.items():
             for pkg in group["pacotes"]:
@@ -61,7 +61,8 @@ class PackagesTests(unittest.TestCase):
         text = out.getvalue()
         self.assertRegex(text, r"btop +btop \(desktop-base\) +wezterm/launch_menu")
         self.assertRegex(text, r"vainfo +libva-utils \(desktop-base\) +\.local/bin/screenrec")
-        self.assertRegex(text, r"openlogi-agent +openlogi \(perifericos\) +systemd/openlogi-agent\.service")
+        # The application owns its generated ExecStart/unit; the command provider remains explicit.
+        self.assertEqual(self.m['comandos']['openlogi-agent'], 'openlogi')
         self.assertRegex(text, r"screenrec +script do repositório")
 
     def test_doctor_lists_every_repo_launcher_and_wrapper(self):
@@ -91,8 +92,8 @@ class PackagesTests(unittest.TestCase):
 
     def test_select_groups(self):
         s = self.mod.select
-        self.assertEqual(s(self.m, [], False), ["desktop-base"])
-        self.assertEqual(s(self.m, ["dev", "rede"], False), ["desktop-base", "rede", "dev"])
+        self.assertEqual(s(self.m, [], False), ["desktop-base", "gestao"])
+        self.assertEqual(s(self.m, ["dev", "rede"], False), ["desktop-base", "rede", "dev", "gestao"])
         self.assertEqual(s(self.m, [], True), [g for g, v in self.m["grupos"].items() if not v.get("manual")])
         self.assertNotIn("hardware-nvidia", s(self.m, [], True))
         self.assertIn("hardware-nvidia", s(self.m, ["hardware-nvidia"], False))

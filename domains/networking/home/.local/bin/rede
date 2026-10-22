@@ -367,8 +367,8 @@ def egress_text(route):
 def nm_info():
     a = sh("nmcli ligações ativas", "nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "con", "show", "--active")
     b = sh("nmcli perfis", "nmcli", "-t", "-f", "NAME,TYPE", "con", "show")
-    active = [l.split(":") for l in a.out.splitlines()] if a.ok else None
-    saved = [l.split(":") for l in b.out.splitlines()] if b.ok else None
+    active = [line.split(":") for line in a.out.splitlines()] if a.ok else None
+    saved = [line.split(":") for line in b.out.splitlines()] if b.ok else None
     return active, saved
 
 
@@ -383,22 +383,52 @@ def dns_links():
     data, r = sh_json("resolvectl", "resolvectl", "status", "--json=short")
     if not r.ok:
         return None
-    if not isinstance(data, list):
-        r.why = "JSON inesperado"
+    if not isinstance(data, list) or len(data) > 4096:
+        r.why = "JSON de DNS inesperado"
         return None
     links = []
-    for x in data:
-        servers = [s.get("addressString", "") for s in (x.get("servers") or []) if isinstance(s, dict)]
-        if not servers:
-            continue
-        dev = x.get("ifname") or "(global)"
-        names = [("~" if dm.get("routeOnly") else "") + dm.get("name", "") for dm in (x.get("searchDomains") or [])
-                 if isinstance(dm, dict)]
-        reverse = [n for n in names if n.endswith((".in-addr.arpa", ".ip6.arpa"))]
-        doms = " ".join([n for n in names if n not in reverse] + ([f"(+{len(reverse)} zonas reversas)"] if reverse else []))
-        links.append({"dev": dev, "servers": " ".join(servers), "default": bool(x.get("defaultRoute", dev == "(global)")),
-                      "domains": doms})
+    try:
+        for x in data:
+            if not isinstance(x, dict):
+                raise ValueError("scope")
+            records = x.get("servers", [])
+            if records is None:
+                records = []
+            if not isinstance(records, list) or any(not isinstance(v, dict) or
+                    not isinstance(v.get("addressString"), str) or not v["addressString"] for v in records):
+                raise ValueError("servers")
+            if not records:
+                continue
+            dev = x.get("ifname", "(global)")
+            if not isinstance(dev, str) or not dev or (dev != "(global)" and type(x.get("defaultRoute")) is not bool):
+                raise ValueError("link route")
+            domains = x.get("searchDomains", [])
+            if domains is None:
+                domains = []
+            if not isinstance(domains, list) or any(not isinstance(dm, dict) or
+                    not isinstance(dm.get("name"), str) or not dm["name"] or
+                    type(dm.get("routeOnly", False)) is not bool for dm in domains):
+                raise ValueError("domains")
+            names = [("~" if dm.get("routeOnly") else "") + dm["name"] for dm in domains]
+            reverse = [n for n in names if n.endswith((".in-addr.arpa", ".ip6.arpa"))]
+            doms = " ".join([n for n in names if n not in reverse] + ([f"(+{len(reverse)} zonas reversas)"] if reverse else []))
+            links.append({"dev": dev, "servers": " ".join(v["addressString"] for v in records),
+                          "default": x.get("defaultRoute", dev == "(global)"),
+                          "root_domain": any(dm["name"] == "." for dm in domains), "domains": doms})
+    except (ValueError, TypeError):
+        r.why = "Formato de DNS não suportado; seleção desconhecida"
+        return None
     return links
+
+
+def generic_dns_links(links):
+    """Configuration selection for names outside more-specific routing domains.
+
+    A root routing domain wins over DefaultRoute and unscoped global servers.
+    Equal root matches are parallel, not first-wins. This sends no DNS query.
+    """
+    root = [link for link in links if link.get("root_domain")]
+    return root or [link for link in links if link["default"] or link["dev"] == "(global)"]
 
 
 def proton_info(active):
@@ -689,15 +719,20 @@ def validate_integration(rules4):
             diffs.append("seletores/ações a mais: " + ", ".join(extra))
         if diffs:
             probs.append(f"regra {exp['priority']}: " + "; ".join(diffs))
-    first = min(e["priority"] for e in INTEGRATION_RULES)
+    last = max(e["priority"] for e in INTEGRATION_RULES)
+    owned = {e["priority"] for e in INTEGRATION_RULES}
     mark = int(TS_FWMARK, 16)
     for r in rules4:
         pr = r.get("priority", 0)
-        if pr == 0 or pr >= first:
+        # The first lookup may fall through (main default is suppressed), so
+        # a foreign rule between the owned priorities can intercept traffic too.
+        standard_local = (pr == 0 and r.get("table") == "local" and r.get("src", "all") == "all"
+                          and set(r) <= {"priority", "table", "src", "protocol"})
+        if standard_local or pr in owned or pr >= last:
             continue
         if rule_matches_mark(r, mark):
             desc = " ".join(f"{k} {v}" for k, v in r.items() if k != "priority" and v is not None) or "?"
-            probs.append(f"a regra {pr} ({desc}) vem antes e pode desviar o tráfego da Tailscale")
+            probs.append(f"a regra {pr} ({desc}) vem antes da regra {last} e pode desviar o tráfego da Tailscale")
     return probs
 
 
@@ -724,20 +759,20 @@ def checks(d):
     k4, dev4 = classify_egress(eg["v4"])
     probe4 = "route get: Internet IPv4"
     if k4 == "vpn":
-        add(ok, f"Proton VPN ligada — {p['vpn'] or dev4}", f"testado: o tráfego IPv4 sai por {dev4}", "proton")
+        add(ok, f"Proton VPN ligada — {p['vpn'] or dev4}", f"rota consultada para um destino IPv4: {dev4}; não prova o túnel ou o firewall", "proton")
     elif k4 == "unknown" and d["nm_active"] is None:
         add(unk, "Proton VPN", why(probe4, "nmcli ligações ativas"), "proton")
     else:
         add(warn, "Proton VPN desligada", "com o kill switch avançado não há internet até voltar a ligar", "proton")
 
     if k4 == "unknown":
-        add(unk, "IPv4 sem fugas", why(probe4), "egress4")
+        add(unk, "Rota IPv4 consultada", why(probe4), "egress4")
     elif k4 in ("vpn", "blocked"):
-        add(ok, "IPv4 sem fugas", f"testado: Internet IPv4 → {egress_text(eg['v4'])}", "egress4")
+        add(ok, "Rota IPv4 consultada", f"ip route get, um destino IPv4 → {egress_text(eg['v4'])}; sem envio de tráfego ou teste do firewall", "egress4")
     elif k4 == "physical":
-        add(bad, "IPv4 sem fugas", f"o tráfego IPv4 sai diretamente por {dev4}, sem VPN", "egress4")
+        add(bad, "Rota IPv4 consultada", f"rota consultada aponta diretamente para {dev4}, sem VPN; transmissão/firewall não testados", "egress4")
     else:
-        add(warn, "IPv4 sem fugas", f"o tráfego IPv4 sai por {egress_text(eg['v4'])}", "egress4")
+        add(warn, "Rota IPv4 consultada", f"rota consultada: {egress_text(eg['v4'])}; transmissão/firewall não testados", "egress4")
 
     settings_ok = src.get("Proton settings.json") and src["Proton settings.json"].ok
     if not settings_ok or d["nm_active"] is None:
@@ -752,26 +787,30 @@ def checks(d):
 
     k6, dev6 = classify_egress(eg["v6"])
     if k6 == "unknown":
-        add(unk, "IPv6 sem fugas", why("route get: Internet IPv6"), "ipv6")
+        add(unk, "Rota IPv6 consultada", why("route get: Internet IPv6"), "ipv6")
     elif k6 in ("vpn", "blocked"):
-        add(ok, "IPv6 sem fugas", f"testado: Internet IPv6 → {egress_text(eg['v6'])}", "ipv6")
+        add(ok, "Rota IPv6 consultada", f"ip route get, um destino IPv6 → {egress_text(eg['v6'])}; sem envio de tráfego ou teste do firewall", "ipv6")
     elif k6 == "physical":
-        add(bad, "IPv6 sem fugas", f"o tráfego IPv6 sai diretamente por {dev6}, sem VPN", "ipv6")
+        add(bad, "Rota IPv6 consultada", f"rota consultada aponta diretamente para {dev6}, sem VPN; transmissão/firewall não testados", "ipv6")
     else:
-        add(warn, "IPv6 sem fugas", f"o tráfego IPv6 sai por {egress_text(eg['v6'])}", "ipv6")
+        add(warn, "Rota IPv6 consultada", f"rota consultada: {egress_text(eg['v6'])}; transmissão/firewall não testados", "ipv6")
 
     dns = d["dns"]
     if dns is None:
-        add(unk, "DNS sem fugas", why("resolvectl"), "dns")
+        add(unk, "Seleção DNS genérica", why("resolvectl"), "dns")
     else:
-        leak = [l["dev"] for l in dns if l["default"] and is_physical(l["dev"])]
-        dflt = [f"{l['dev']} → {l['servers']}" for l in dns if l["default"]]
-        if leak:
-            add(bad, "DNS sem fugas", "DNS genérico pela placa física: " + ", ".join(leak), "dns")
-        elif not dflt:
-            add(warn, "DNS sem fugas", "nenhum servidor DNS genérico (nomes fora da tailnet não resolvem)", "dns")
+        selected = generic_dns_links(dns)
+        physical = [link["dev"] for link in selected if link["dev"] != "(global)" and is_physical(link["dev"])]
+        dflt = [f"{link['dev']} → {link['servers']}" for link in selected]
+        scope = "; seleção para nomes fora dos domínios específicos, sem queries nem teste de tráfego/firewall"
+        if physical:
+            add(bad, "Seleção DNS genérica", "resolved seleciona interfaces físicas: " + ", ".join(physical) + scope, "dns")
+        elif not selected:
+            add(warn, "Seleção DNS genérica", "sem upstream genérico explícito; fallback não determinado" + scope, "dns")
+        elif any(link["dev"] == "(global)" for link in selected):
+            add(warn, "Seleção DNS genérica", "servidor global sem interface atribuída: " + ", ".join(dflt) + scope, "dns")
         else:
-            add(ok, "DNS sem fugas", "DNS genérico: " + ", ".join(dflt), "dns")
+            add(ok, "Seleção DNS genérica", "resolved seleciona: " + ", ".join(dflt) + scope, "dns")
 
     ts = d["ts"]
     if ts is None:
@@ -807,7 +846,7 @@ def checks(d):
     if ck is None:
         add(unk, "Cockpit só local", why("ss :9090 (Cockpit)"), "cockpit")
     else:
-        exposed = [l for l in ck if not re.search(r"127\.0\.0\.1:9090|\[::1\]:9090", l)]
+        exposed = [line for line in ck if not re.search(r"127\.0\.0\.1:9090|\[::1\]:9090", line)]
         add(bad if exposed else ok, "Cockpit só local (http://localhost:9090)",
             ("exposto: " + " ".join(exposed)) if exposed else ("à escuta só em localhost" if ck else "não está à escuta"), "cockpit")
 
@@ -861,7 +900,7 @@ class Out:
     def code(self, s):
         if not s:
             return
-        self.lines += (["```", s, "```", ""] if self.md else ["    " + l for l in s.splitlines()])
+        self.lines += (["```", s, "```", ""] if self.md else ["    " + line for line in s.splitlines()])
 
     def text(self):
         return "\n".join(self.lines) + "\n"
@@ -931,7 +970,8 @@ def render(d, md=False, full=False):
         o.na(src["resolvectl"].why)
     else:
         o.table(["Interface", "Servidores", "DNS genérico", "Domínios"],
-                [[l["dev"], l["servers"], "sim" if l["default"] else "não", l["domains"]] for l in d["dns"]])
+                [[link["dev"], link["servers"], "sim" if link in generic_dns_links(d["dns"]) else "não", link["domains"]] for link in d["dns"]])
+        o.p("DNS genérico: seleção para nomes fora dos domínios específicos; não testa queries nem tráfego/firewall.")
 
     o.h2("Routing — regras (ip rule), por ordem de prioridade")
     if d["rules4"] is None:
@@ -948,7 +988,7 @@ def render(d, md=False, full=False):
             o.kv("Tabela " + name, "" if txt else "vazia/inexistente")
             o.code(txt)
         else:
-            dflt = [l for l in txt.splitlines() if l.startswith(("default", "unreachable"))]
+            dflt = [line for line in txt.splitlines() if line.startswith(("default", "unreachable"))]
             o.kv("Tabela " + name, f"{len(txt.splitlines())} rotas; " + ("; ".join(dflt) or "sem default"))
 
     p = d["proton"]
@@ -1216,8 +1256,9 @@ def save_snapshot(d, quiet=False):
         (HIST / f"{name}.config.txt").write_text(fp)
         last_fp.write_text(fp)
         if old and comparable and sections:
-            pick = lambda src: fp_text({k: src.get(k, "") for k in sections})
-            diff = [l for l in difflib.unified_diff(pick(old_parts).splitlines(), pick(new_parts).splitlines(),
+            def pick(src):
+                return fp_text({k: src.get(k, "") for k in sections})
+            diff = [line for line in difflib.unified_diff(pick(old_parts).splitlines(), pick(new_parts).splitlines(),
                                                     "antes", "agora", lineterm="", n=1)]
             with open(DOCS / "alteracoes.md", "a") as f:
                 f.write(f"\n## {d['when']:%Y-%m-%d %H:%M}\n\n```diff\n" + "\n".join(diff[:300]) + "\n```\n")

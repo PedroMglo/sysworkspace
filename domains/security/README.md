@@ -15,3 +15,22 @@ Alterar: preparar fontes, selecionar o grupo explícito, rever plano e validar n
 ambiente apropriado antes da máquina real. Não testar autenticação bloqueando o login
 ativo. Validadores Git em [SECURITY](../../docs/SECURITY.md); recuperação em [RECOVERY](../../docs/RECOVERY.md).
 A auditoria não valida todas as regras SELinux, SSH, sudo ou a posse física da chave.
+
+[Autenticação](AUTHENTICATION.md) distingue inputs versionados de outputs gerados
+por authselect, inscrições privadas e dois históricos de recuperação. O cenário
+VM authentication usa ferramentas reais para preview, instalação, seleção e
+recuperação após reboot; a imagem não tem pam_u2f.so e não testa passwords/chave.
+Não altera autenticação na estação.
+
+[SSH](SSH.md) identifica inputs OpenSSH/crypto-policies externos e a unidade
+vendor, separando metadados RPM, observação selecionada e política efetiva.
+O auditor recusa seleção vazia/ambígua; o fixture usa OpenSSH nativo isolado.
+
+O autostart KeePassXC usa um seed em seeds/autostart, apenas quando o alvo está
+ausente. O ficheiro privado existente e o seu modo são preservados; capture=false
+impede importar seleções locais. A fonte não prova login, tray ou autenticação.
+[Decisão e recuperação](../../docs/adr/0019-private-autostart-seed.md).
+
+[Semgrep global e estado privado](../development/GLOBAL-TOOL-STATE.md) distingue
+a ferramenta uv já declarada de settings/identidade/token locais. As regras e
+resultados dos projetos conservam os seus próprios gestores.

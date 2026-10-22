@@ -39,7 +39,11 @@ Linux explícitos. CLI antiga e gestores continuam disponíveis. `coverage` dist
 essa migração da adoção declarativa de todo o Fedora, que ainda está incompleta. [Cobertura e fases seguintes](docs/COVERAGE.md) delimitam
 a reprodução suportada; [auditoria](docs/AUDIT-2026-10-20.md) regista a baseline.
 
-Fedora 44, Hyprland + DankMaterialShell e hardware ASUS/AMD/NVIDIA são o ambiente
+As fontes e os 24 mapeamentos HOME Dux 2 usam agora os caminhos canónicos dms;
+a migração está preparada no Git, com aliases e históricos legados preservados.
+[Decisão, aplicação controlada e limites](docs/adr/0015-dux-namespace-migration.md).
+
+Fedora 44, Hyprland + DMS/Dux Shell e hardware ASUS/AMD/NVIDIA são o ambiente
 observado, não requisitos universais. O [guia do desktop](docs/DESKTOP-GUIDE.md)
 conserva funcionalidades, atalhos e detalhes existentes.
 

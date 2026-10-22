@@ -25,13 +25,19 @@ do Codex e as credenciais permanecem locais.
 ## Onde fazer alterações
 
 - Pacotes/grupos/comandos: `manifests/packages.json`; origens em `domains/packages/`.
-- Preferências HOME: fontes em `domains/*/home/` e entradas em `manifests/files.json`.
+- Preferências HOME: fontes em `domains/*/home/`, fragmentos em `domains/*/fragments/` e entradas em `manifests/files.json`.
 - Hardware: overrides em `domains/*/profiles/portable/home/` para outro computador.
 - Sistema: origens `source` em `domains/*/files/` (fallback legado só para manifestos antigos), `manifests/system.json` e os gestores existentes.
 - Aplicações: relacionar pacotes, caminhos e passos locais em
   `manifests/applications.json`.
 - Inventário e coordenação: `scripts/workstation.py`. Snapshots observados em
   `local/` não são requisitos de instalação nem entram no Git.
+- Transações HOME: `scripts/workstation_core/home_transactions.py`; planos,
+  formatos e IO em `scripts/manage.py`. Contrato e journals antigos em
+  `docs/adr/0009-durable-home-recovery.md`; não remover o lock para o contornar.
+- Metadados HOME: `scripts/workstation_core/home_metadata.py` e
+  `docs/adr/0010-home-inode-metadata.md`; snapshots de atributos são privados,
+  nunca configuração desejada no Git. Schema=3 exige o gestor atualizado.
 
 Ao gerir uma alteração do sistema através deste projeto, atualizar as fontes e
 os manifestos correspondentes. Usar `plan` para rever a aplicação e os mecanismos

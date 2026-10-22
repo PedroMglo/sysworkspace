@@ -1,9 +1,11 @@
 # Coucou nesta estação
 
 O Coucou é uma aplicação global, registada no grupo opcional `apps-extra`.
-A receita atual fixa o fork `0.5.1-mochi.6`; fonte, pacote, validação e recuperação
-estão em [coucou-fork.json](../domains/desktop/recipes/coucou-fork.json) e
-[COUCOU-VOICE-SESSION](COUCOU-VOICE-SESSION.md). A instalação é MANUAL:
+A [integração atual](../domains/desktop/COUCOU.md) distingue o prefixo por utilizador
+mochi.25, a ativação pelo gestor HOME e o RPM mochi.6 preservado como fallback.
+A fonte exata de mochi.25 ainda está por registar no projeto da aplicação.
+Este guia conserva preferências e procedimentos históricos; não aplicar em bloco
+sem conciliação seletiva com a versão em uso. A instalação é MANUAL:
 `manual_packages` no manifesto de pacotes preserva `coucou` e exclui-o do DNF.
 O plano explica esse pré-requisito; apply recusa um pacote ausente, ou uma versão
 diferente com `--locked`, antes de descarregar ou instalar qualquer coisa.

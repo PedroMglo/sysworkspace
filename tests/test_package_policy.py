@@ -1,0 +1,101 @@
+"""Native lifecycle decisions must not adopt observations or erase open scopes."""
+import copy
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import capture_inventory
+import workstation
+from workstation_core import catalog, coverage, package_policy
+
+
+class PackageLifecycleTests(unittest.TestCase):
+    def test_offline_inspect_assigns_only_native_transactions_without_desired_installation(self):
+        with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('offline only')):
+            data = catalog.build()
+            for name, disposition in (('kernel', 'distribution-base'), ('dracut-live', 'preserve-observed')):
+                view = catalog.inspect(data, 'observed-package:' + name)
+                resource = view['resource']
+                policy = resource['package_responsibilities']
+                self.assertEqual(policy['lifecycle']['manager'], 'rpm-dnf')
+                self.assertEqual(policy['lifecycle']['disposition'], disposition)
+                self.assertEqual(policy['desired_installation'], 'not-declared')
+                self.assertEqual(policy['historical_origin'], 'not-established-by-policy')
+                self.assertEqual(policy['effective_state'], 'not-verified')
+                self.assertEqual(resource['manager'], 'none')
+                self.assertFalse(resource['declarative'])
+                self.assertNotIn('desired', resource)
+                self.assertNotIn('origin_owner', resource)
+
+    def test_review_queue_keeps_configuration_recovery_and_history_separate_from_lifecycle(self):
+        report = coverage.report(workstation.ROOT)
+        pending = {r['resource']: r for r in report['review_resources']}
+        for name in ('kernel', 'grubby', 'anaconda-install-env-deps'):
+            row = pending['observed-package:' + name]
+            self.assertEqual(row['review_dimensions'],
+                             ['installation-origin', 'configuration-ownership', 'rebuild-recovery'])
+            self.assertEqual(row['package_responsibilities']['lifecycle']['manager'], 'rpm-dnf')
+        self.assertFalse(report['complete'])
+
+    def test_manual_hardware_external_and_desired_packages_do_not_inherit_base_policy(self):
+        data = catalog.build()
+        for identifier in ('observed-package:dbeaver-ce', 'observed-package:docker-sbx',
+                           'observed-package:nvidia-container-toolkit', 'package:wireguard-tools',
+                           'package:dnf5'):
+            resource = catalog.resolve(data, identifier)
+            self.assertNotIn('package_responsibilities', resource)
+
+    def test_policy_change_cannot_relabel_an_old_observation_or_bypass_first_match(self):
+        decisions = capture_inventory.policy()['packages']
+        self.assertIsNone(package_policy.responsibilities(dict(name='kernel', kind='review'), decisions))
+        self.assertIsNone(package_policy.responsibilities(dict(name='unreviewed', kind='base'), decisions))
+        conditional = dict(pattern='kernel', kind='base', reason='Requires evidence', installation_reason='User')
+        self.assertIsNone(package_policy.responsibilities(dict(name='kernel', kind='base'), [conditional, *decisions]))
+
+    def test_invalid_administrative_metadata_fails_catalog_and_capture_before_queries(self):
+        for change in (dict(manager='packages'), dict(disposition='install'), dict(reviewed_at='2026-02-30'),
+                       dict(references=['file:///etc/shadow']), dict(references=['https://user:secret@example.org/']),
+                       dict(reason=''), dict(extra=True)):
+            policy = capture_inventory.policy()
+            policy['packages'][0]['lifecycle'].update(change)
+            real = catalog.read
+
+            def read(root, name):
+                return copy.deepcopy(policy) if name == 'capture-policy' else real(root, name)
+
+            with self.subTest(change=change), patch.object(catalog, 'read', side_effect=read), \
+                    patch.object(workstation.subprocess, 'run', side_effect=AssertionError('no query')):
+                with self.assertRaises(ValueError):
+                    catalog.build()
+                with patch.object(capture_inventory.json, 'loads', return_value=policy):
+                    with patch.object(workstation, 'inventory', side_effect=AssertionError('no host inventory')):
+                        with self.assertRaises(ValueError):
+                            capture_inventory.build()
+
+    def test_lifecycle_policy_requires_supported_family_and_unconditional_review(self):
+        for change in (dict(kind='manual-source'), dict(installation_reason='User'), dict(pattern='[')):
+            policy = capture_inventory.policy()
+            policy['packages'][0].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                package_policy.validate(policy)
+        for schema in (True, 2, None):
+            with self.subTest(schema=schema), self.assertRaises(ValueError):
+                package_policy.validate(dict(schema=schema, packages=[]))
+
+    def test_classifier_stays_shared_and_published_observations_do_not_gain_desired_fields(self):
+        self.assertIs(capture_inventory.classify_package, package_policy.classify_package)
+        policy = capture_inventory.policy()
+        before = json.dumps(policy, sort_keys=True)
+        for name in ('kernel', 'dracut-live'):
+            result = capture_inventory.classify_package(name, {}, policy['packages'])
+            self.assertEqual(set(result), {'kind', 'reason'})
+            self.assertEqual(capture_inventory.classify_package(name, {name: 'explicit'}, policy['packages']),
+                             dict(kind='managed', reason='explicit'))
+        self.assertEqual(json.dumps(policy, sort_keys=True), before)
+
+
+if __name__ == '__main__':
+    unittest.main()

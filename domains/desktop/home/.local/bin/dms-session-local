@@ -10,6 +10,12 @@ import sys
 import tempfile
 
 SOURCE = Path('/usr/share/quickshell/dms')
+MODERN_WIDGET = Path('Modules/DBar/SectionEntry.qml')
+MODERN_EDITOR = Path('Modules/Settings/Widgets/IslandHomeCard.qml')
+MODERN_MARKERS = {
+    MODERN_WIDGET: 'visible: active && widgetLoader.widgetEnabled && !inOverflow',
+    MODERN_EDITOR: 'barId: root.store.config?.id ?? ""',
+}
 WIDGET = Path('Modules/DankBar/WidgetHost.qml')
 EDITOR = Path('Modules/Settings/WidgetsTab.qml')
 OLD = '''    Binding {
@@ -48,6 +54,18 @@ def patched_editor(text):
 
 
 def fixes(source):
+    if (source / MODERN_WIDGET).is_file():
+        if (source / WIDGET).exists():
+            raise ValueError('Both legacy and redesigned widget hosts exist; review the package')
+        # Dux 2 moved both consumers. No legacy patch is applied to this layout;
+        # these exact source markers are a compatibility check, not a UI proof.
+        result = {}
+        for relative, marker in MODERN_MARKERS.items():
+            text = (source / relative).read_text()
+            if text.count(marker) != 1 or OLD in text:
+                raise ValueError(f'{relative} changed; review the redesigned DMS layout')
+            result[relative] = (text, 'upstream-redesigned')
+        return result
     return {WIDGET: patched_widget((source / WIDGET).read_text()),
             EDITOR: patched_editor((source / EDITOR).read_text())}
 
@@ -55,6 +73,8 @@ def fixes(source):
 def prepare(source, cache):
     """Content keyed copies also refresh when an unrelated packaged QML file changes."""
     patched = fixes(source)
+    if all(status == 'upstream-redesigned' for _, status in patched.values()):
+        return source, {str(path): status for path, (_, status) in patched.items()}
     fingerprint = hashlib.sha256()
     for text, _ in patched.values():
         fingerprint.update(text.encode())
@@ -93,7 +113,10 @@ def main():
             return 1
         # Keep the desktop available after an unsupported package update.
         os.execv('/usr/bin/dms', ['dms', 'run', '--session'])
-    os.execv('/usr/bin/dms', ['dms', '--config', str(target), 'run', '--session'])
+    if target == SOURCE:
+        os.execv('/usr/bin/dms', ['dms', 'run', '--session'])
+    else:
+        os.execv('/usr/bin/dms', ['dms', '--config', str(target), 'run', '--session'])
 
 
 if __name__ == '__main__':

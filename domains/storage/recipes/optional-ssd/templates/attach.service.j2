@@ -1,0 +1,8 @@
+[Unit]
+Description=Mount optional SAN_DISK_SSD and its data directories when present
+After=local-fs.target
+ConditionPathExists=/dev/disk/by-uuid/{{ optional_ssd.uuid }}
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/sdisk-ssd-ext-attach

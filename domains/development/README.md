@@ -10,6 +10,13 @@ O código, lockfiles, venvs, Compose, dados e ferramentas locais de cada projeto
 continuam nesse projeto. `projetos.example.toml` é um exemplo, não uma adoção dos
 ambientes. Diretórios externos de preferências são preservados conforme o manifesto.
 
+Os dois outputs Neovim do DMS ficam em `seeds/nvim/`: o gestor cria-os apenas
+quando ausentes e não captura nem substitui a geração posterior. Consultar
+`paths home:.config/nvim/colors/dms.lua` e
+`paths home:.config/nvim/lua/lualine/themes/dms.lua` para o mapeamento.
+Matugen é o escritor posterior; o contrato, recuperação e limites da prova
+estão no [ADR 0014](../../docs/adr/0014-terminal-theme-seeds.md#extensão-aos-outputs-neovim).
+
 Alterar a origem selecionada, rever os planos de HOME/packages/tooling e validar
 restauro isolado. Versões atualizadas são informação; origens uv manuais precisam
 de revisão, nunca são promovidas automaticamente. Recuperação em
@@ -18,3 +25,31 @@ de revisão, nunca são promovidas automaticamente. Recuperação em
 A instalação global Antigravity tem proveniência manual em
 `recipes/antigravity-cli.json`, consultável por `inspect google-cli`. Não captura
 credenciais, hooks privados ou ambientes dos projetos.
+
+[DBeaver](DBEAVER.md) tem uma receita de candidato RPM manual e verificação pela
+CLI, sem novo requisito de instalação ou captura de ligações/workspaces privados.
+
+[Semgrep, Poetry e Bruno](GLOBAL-TOOL-STATE.md) têm políticas de preservação e
+procedimentos para o estado global da conta. A instalação Semgrep já declarada
+conserva tooling; tokens, stores e ambientes dos projetos ficam separados.
+
+[Microsoft Fabric CLI](FABRIC-CLI.md) reúne instalação global uv, pedido Python
+portátil e um campo JSON público em fragments/fab. Autenticação, cache, contextos
+e recursos cloud não são capturados nem geridos por este repositório.
+
+
+## Restante configuração Neovim
+
+inspect nvim e paths nvim relacionam o pacote global já declarado, os dois seeds
+e a política de preservação do restante namespace em applications.json. Não
+executam init.lua, plugins, LSPs ou clientes de pacotes. O
+[manual upstream](https://raw.githubusercontent.com/neovim/neovim/master/runtime/doc/starting.txt)
+distingue as raízes XDG e NVIM_APPNAME; o path convencional não prova a raiz nativa.
+Projetos, configurações externas e respetivos gestores conservam o seu âmbito.
+
+O Git cria apenas os dois temas quando ausentes; não reconstrói o editor pessoal
+com todos os plugins ou preferências. Esses inputs exigem revisão pública e
+seleção explícita, ou recuperação pelo seu repositório/backup privado. Não copiar
+nvim recursivamente ou seguir links para resolver a lacuna. Alterações dos seeds
+usam o plano e rollback HOME existentes; retirar a política reabre só a revisão
+administrativa, sem remover os ficheiros da máquina.

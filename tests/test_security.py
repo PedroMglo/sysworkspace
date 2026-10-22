@@ -209,6 +209,20 @@ class GitleaksIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(findings, [])
 
+    def test_installer_origin_metadata_label_keeps_the_same_narrow_exception(self):
+        rows = ''.join(name + '\t0:1.13-27.fc44.x86_64\tx86_64\tinstaller-origin-unconfirmed'
+                       '\tDependency\tdistribution-dependency\n' for name in ('stoken-libs', 'volume_key-libs'))
+        status, findings = self.scan(rows)
+        self.assertEqual(status, 0)
+        self.assertEqual(findings, [])
+
+    def test_a_secret_appended_to_an_installer_metadata_row_is_not_exempted(self):
+        synthetic = ''.join(chr(65 + (i * 17) % 26) + chr(97 + (i * 7) % 26) for i in range(20)) + '79315'
+        status, findings = self.scan('stoken-libs\t0:1.13-27.fc44.x86_64\tx86_64\tinstaller-origin-unconfirmed'
+                                    '\tDependency\tdistribution-dependency\tapi_key = "' + synthetic + '"\n')
+        self.assertEqual(status, 1)
+        self.assertTrue(any(row['RuleID'] == 'generic-api-key' for row in findings))
+
     def test_secret_on_another_line_in_same_inventory_still_fails(self):
         synthetic = ''.join(chr(65 + (index * 17) % 26) + chr(97 + (index * 7) % 26) for index in range(20)) + '79315'
         status, findings = self.scan('api_key = "' + synthetic + '"\n')

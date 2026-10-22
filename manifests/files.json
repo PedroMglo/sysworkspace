@@ -3,6 +3,13 @@
   "template_home": "@HOME@",
   "files": [
     {
+      "target": ".config/hypr/dms/binds-user.lua",
+      "source": "domains/desktop/home/.config/hypr/dms/binds-user.lua",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
       "target": ".config/hypr/hyprland.lua",
       "source": "domains/desktop/home/.config/hypr/hyprland.lua",
       "mode": "0o644",
@@ -91,31 +98,37 @@
     },
     {
       "target": ".config/hypr/dms/colors.lua",
-      "source": "domains/desktop/home/.config/hypr/dms/colors.lua",
+      "source": "domains/desktop/seeds/hypr/dms/colors.lua",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "DankMaterialShell / Matugen"
     },
     {
       "target": ".config/hypr/dms/cursor.lua",
-      "source": "domains/desktop/home/.config/hypr/dms/cursor.lua",
+      "source": "domains/desktop/seeds/hypr/dms/cursor.lua",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "DankMaterialShell"
     },
     {
       "target": ".config/hypr/dms/layout.lua",
-      "source": "domains/desktop/home/.config/hypr/dms/layout.lua",
+      "source": "domains/desktop/fragments/hypr/dms/layout.lua",
       "mode": "0o644",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "dms_layout_state": true
     },
     {
       "target": ".config/hypr/dms/windowrules.lua",
-      "source": "domains/desktop/home/.config/hypr/dms/windowrules.lua",
+      "source": "domains/desktop/fragments/hypr/dms/windowrules.lua",
       "mode": "0o644",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "dms_window_rules": true
     },
     {
       "target": ".config/hypr/theme/colors.css",
@@ -314,13 +327,6 @@
       "domain": "storage"
     },
     {
-      "target": ".config/systemd/user/openlogi-agent.service",
-      "source": "domains/hardware/home/.config/systemd/user/openlogi-agent.service",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "hardware"
-    },
-    {
       "target": ".config/systemd/user/rede-vigiar.service",
       "source": "domains/networking/home/.config/systemd/user/rede-vigiar.service",
       "mode": "0o644",
@@ -433,28 +439,19 @@
       "domain": "hardware"
     },
     {
-      "target": ".config/DankMaterialShell/settings.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/settings.json",
+      "target": ".config/dms/settings.json",
+      "source": "domains/desktop/home/.config/dms/settings.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop",
       "json_keys": [
         "currentThemeName",
         "popupTransparency",
-        "dockTransparency",
         "floatingWindowTransparency",
-        "cornerRadius",
         "hyprlandResizeOnBorder",
         "blurEnabled",
         "foregroundLayerTransparency",
-        "controlCenterShowMicPercent",
         "controlCenterWidgets",
-        "showWorkspaceIndex",
-        "workspaceScrolling",
-        "showWorkspaceApps",
-        "workspaceActiveAppHighlightEnabled",
-        "appsDockEnlargeOnHover",
-        "appsDockEnlargePercentage",
         "appIdSubstitutions",
         "networkPreference",
         "cursorSettings",
@@ -466,15 +463,7 @@
         "batteryPostLockMonitorTimeout",
         "lockBeforeSuspend",
         "launchPrefix",
-        "showDock",
-        "dockAutoHide",
-        "dockGroupByApp",
-        "dockRestoreSpecialWorkspaceOnClick",
-        "dockBottomGap",
-        "dockMargin",
-        "dockIconSize",
         "lockScreenShowProfileImage",
-        "lockScreenShowMediaPlayer",
         "lockScreenShowWeather",
         "lockPamPath",
         "lockPamExternallyManaged",
@@ -484,31 +473,51 @@
         "osdPowerProfileEnabled",
         "displayNameMode",
         "barConfigs",
-        "desktopClockCustomColor",
-        "systemMonitorCustomColor",
         "builtInPluginSettings",
-        "configVersion",
-        "privacyShowMicIcon",
-        "clockFormat"
+        "clockFormat",
+        "lockScreenWidgetInstances",
+        "radiusStrength",
+        "blurBorderEnabled",
+        "dockConfigs",
+        "blurBorderSeeded",
+        "acProfileName",
+        "batteryProfileName"
+      ],
+      "json_initial_keys": [
+        "configVersion"
       ]
     },
     {
-      "target": ".config/DankMaterialShell/clsettings.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/clsettings.json",
+      "target": ".config/dms/clsettings.json",
+      "source": "domains/desktop/home/.config/dms/clsettings.json",
       "mode": "0o644",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "json_keys": [
+        "maxHistory",
+        "maxEntrySize",
+        "autoClearDays",
+        "clearAtStartup",
+        "disabled",
+        "maxPinned"
+      ]
     },
     {
-      "target": ".config/DankMaterialShell/monitors.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/monitors.json",
+      "target": ".config/dms/monitors.json",
+      "source": "domains/desktop/home/.config/dms/monitors.json",
       "mode": "0o644",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "json_keys": [
+        "configurations"
+      ],
+      "json_initial_keys": [
+        "version"
+      ]
     },
     {
-      "target": ".config/DankMaterialShell/plugin_settings.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugin_settings.json",
+      "target": ".config/dms/plugin_settings.json",
+      "source": "domains/desktop/home/.config/dms/plugin_settings.json",
       "mode": "0o644",
       "capture": true,
       "json_keys": [
@@ -525,71 +534,73 @@
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/.firstlaunch",
-      "source": "domains/desktop/home/.config/DankMaterialShell/.firstlaunch",
+      "target": ".config/dms/.firstlaunch",
+      "source": "domains/desktop/seeds/dms/.firstlaunch",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "Dux Shell / FirstLaunchService"
+    },
+    {
+      "target": ".config/dms/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/UdiskieMenu/UdiskieMenuWidget.qml",
+      "target": ".config/dms/plugins/UdiskieMenu/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/UdiskieMenu/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
+      "target": ".config/dms/plugins/Gravacao/GravacaoWidget.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/Gravacao/GravacaoWidget.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Gravacao/GravacaoWidget.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/Gravacao/GravacaoWidget.qml",
+      "target": ".config/dms/plugins/Gravacao/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/Gravacao/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Gravacao/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/Gravacao/plugin.json",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
-    },
-    {
-      "target": ".config/DankMaterialShell/plugins/Projetos/ProjetosLauncher.qml",
-      "source": "domains/development/home/.config/DankMaterialShell/plugins/Projetos/ProjetosLauncher.qml",
+      "target": ".config/dms/plugins/Projetos/ProjetosLauncher.qml",
+      "source": "domains/development/home/.config/dms/plugins/Projetos/ProjetosLauncher.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "development"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Projetos/plugin.json",
-      "source": "domains/development/home/.config/DankMaterialShell/plugins/Projetos/plugin.json",
+      "target": ".config/dms/plugins/Projetos/plugin.json",
+      "source": "domains/development/home/.config/dms/plugins/Projetos/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "development"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/Perfis/PerfisWidget.qml",
+      "target": ".config/dms/plugins/Perfis/PerfisWidget.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/Perfis/PerfisWidget.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/Perfis/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/Perfis/plugin.json",
+      "target": ".config/dms/plugins/Perfis/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/Perfis/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".local/state/DankMaterialShell/session.json",
-      "source": "domains/desktop/home/.local/state/DankMaterialShell/session.json",
+      "target": ".local/state/dms/session.json",
+      "source": "domains/desktop/home/.local/state/dms/session.json",
       "mode": "0o644",
       "capture": true,
       "json_keys": [
@@ -603,7 +614,19 @@
         "locale",
         "timeLocale"
       ],
-      "domain": "desktop"
+      "domain": "desktop",
+      "json_initial_keys": [
+        "configVersion"
+      ]
+    },
+    {
+      "target": ".config/gtk-4.0/dank-colors.css",
+      "source": "domains/desktop/seeds/gtk/dank-colors.css",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "Dux Shell / Matugen"
     },
     {
       "target": ".config/gtk-4.0/gtk.css",
@@ -635,24 +658,30 @@
     },
     {
       "target": ".config/wezterm/colors/dank-theme.toml",
-      "source": "domains/desktop/home/.config/wezterm/colors/dank-theme.toml",
+      "source": "domains/desktop/seeds/wezterm/colors/dank-theme.toml",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "DankMaterialShell / Matugen"
     },
     {
       "target": ".config/kitty/dank-tabs.conf",
-      "source": "domains/desktop/home/.config/kitty/dank-tabs.conf",
+      "source": "domains/desktop/seeds/kitty/dank-tabs.conf",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "DankMaterialShell / Matugen"
     },
     {
       "target": ".config/kitty/dank-theme.conf",
-      "source": "domains/desktop/home/.config/kitty/dank-theme.conf",
+      "source": "domains/desktop/seeds/kitty/dank-theme.conf",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "DankMaterialShell / Matugen"
     },
     {
       "target": ".config/kitty/kitty.conf",
@@ -670,13 +699,19 @@
     },
     {
       "target": ".config/openlogi/config.toml",
-      "source": "domains/hardware/home/.config/openlogi/config.toml",
+      "source": "domains/hardware/fragments/openlogi/config.toml",
       "mode": "0o600",
       "capture": true,
       "domain": "hardware",
       "profiles": {
-        "portable": "domains/hardware/profiles/portable/home/.config/openlogi/config.toml"
-      }
+        "portable": "domains/hardware/profiles/portable/fragments/openlogi/config.toml"
+      },
+      "install_policy": "toml-fragment",
+      "toml_initial_keys": [
+        [
+          "schema_version"
+        ]
+      ]
     },
     {
       "target": ".config/Proton/VPN/settings.json",
@@ -1010,10 +1045,12 @@
     },
     {
       "target": ".config/autostart/org.keepassxc.KeePassXC.desktop",
-      "source": "domains/security/home/.config/autostart/org.keepassxc.KeePassXC.desktop",
+      "source": "domains/security/seeds/autostart/org.keepassxc.KeePassXC.desktop",
       "mode": "0o644",
       "capture": false,
-      "domain": "security"
+      "domain": "security",
+      "install_policy": "create-only",
+      "application_writer": "Local user / KeePassXC autostart preferences"
     },
     {
       "target": ".zshrc",
@@ -1048,10 +1085,17 @@
     },
     {
       "target": ".config/atuin/config.toml",
-      "source": "domains/desktop/home/.config/atuin/config.toml",
+      "source": "domains/desktop/fragments/atuin/config.toml",
       "mode": "0o600",
       "capture": true,
-      "domain": "desktop"
+      "domain": "desktop",
+      "install_policy": "toml-fragment",
+      "toml_initial_keys": [
+        [
+          "sync",
+          "records"
+        ]
+      ]
     },
     {
       "target": ".config/qt5ct/colors/CosmicLight.conf",
@@ -1069,24 +1113,30 @@
     },
     {
       "target": ".config/gtk-3.0/dank-colors.css",
-      "source": "domains/desktop/home/.config/gtk-3.0/dank-colors.css",
+      "source": "domains/desktop/seeds/gtk/dank-colors.css",
       "mode": "0o644",
-      "capture": true,
-      "domain": "desktop"
+      "capture": false,
+      "domain": "desktop",
+      "install_policy": "create-only",
+      "application_writer": "Dux Shell / Matugen"
     },
     {
       "target": ".config/nvim/colors/dms.lua",
-      "source": "domains/development/home/.config/nvim/colors/dms.lua",
+      "source": "domains/development/seeds/nvim/colors/dms.lua",
       "mode": "0o644",
-      "capture": true,
-      "domain": "development"
+      "capture": false,
+      "domain": "development",
+      "install_policy": "create-only",
+      "application_writer": "Dux Shell / Matugen"
     },
     {
       "target": ".config/nvim/lua/lualine/themes/dms.lua",
-      "source": "domains/development/home/.config/nvim/lua/lualine/themes/dms.lua",
+      "source": "domains/development/seeds/nvim/lua/lualine/themes/dms.lua",
       "mode": "0o644",
-      "capture": true,
-      "domain": "development"
+      "capture": false,
+      "domain": "development",
+      "install_policy": "create-only",
+      "application_writer": "Dux Shell / Matugen"
     },
     {
       "target": ".config/Code/User/settings.json",
@@ -1178,29 +1228,29 @@
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/AtalhosLegiveis/plugin.json",
+      "target": ".config/dms/plugins/AtalhosLegiveis/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/AtalhosLegiveis/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "target": ".config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
+      "target": ".config/dms/plugins/RelogioVisivel/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/RelogioVisivel/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/RelogioVisivel/RelogioVisivel.qml",
+      "target": ".config/dms/plugins/RelogioVisivel/RelogioVisivel.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/RelogioVisivel/RelogioVisivel.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
@@ -1227,15 +1277,15 @@
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/AudioPrivacy/plugin.json",
+      "target": ".config/dms/plugins/AudioPrivacy/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/AudioPrivacy/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
+      "target": ".config/dms/plugins/AudioPrivacy/AudioPrivacy.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/AudioPrivacy/AudioPrivacy.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
@@ -1248,15 +1298,15 @@
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/IAStatus/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/plugin.json",
+      "target": ".config/dms/plugins/IAStatus/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/IAStatus/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
+      "target": ".config/dms/plugins/IAStatus/IAStatusWidget.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/IAStatus/IAStatusWidget.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
@@ -1269,6 +1319,13 @@
       "json_keys": [
         "statusLine"
       ],
+      "domain": "automation"
+    },
+    {
+      "target": ".local/bin/pet-desktop",
+      "source": "domains/automation/home/.local/bin/pet-desktop",
+      "mode": "0o755",
+      "capture": false,
       "domain": "automation"
     },
     {
@@ -1394,15 +1451,15 @@
       "domain": "hardware"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/MochiSpace/plugin.json",
+      "target": ".config/dms/plugins/MochiSpace/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/MochiSpace/plugin.json",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
     },
     {
-      "target": ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
-      "source": "domains/desktop/home/.config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
+      "target": ".config/dms/plugins/MochiSpace/MochiSpace.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/MochiSpace/MochiSpace.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"
@@ -1420,6 +1477,30 @@
       "mode": "0o600",
       "capture": false,
       "domain": "storage"
+    },
+    {
+      "target": ".local/libexec/coucou-dms-environment",
+      "source": "domains/desktop/home/.local/libexec/coucou-dms-environment",
+      "mode": "0o755",
+      "capture": false,
+      "domain": "desktop"
+    },
+    {
+      "target": ".local/bin/coucou",
+      "source": "domains/desktop/home/.local/bin/coucou",
+      "mode": "0o755",
+      "capture": false,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/fab/config.json",
+      "source": "domains/development/fragments/fab/config.json",
+      "mode": "0o600",
+      "capture": true,
+      "json_keys": [
+        "encryption_fallback_enabled"
+      ],
+      "domain": "development"
     }
   ],
   "symlinks": [
@@ -1432,11 +1513,6 @@
       "target": ".config/systemd/user/graphical-session.target.wants/dsearch.service",
       "link": "/usr/lib/systemd/user/dsearch.service",
       "domain": "desktop"
-    },
-    {
-      "target": ".config/systemd/user/graphical-session.target.wants/openlogi-agent.service",
-      "link": "/usr/lib/systemd/user/openlogi-agent.service",
-      "domain": "hardware"
     },
     {
       "target": ".config/systemd/user/graphical-session.target.wants/perfil-sessao.service",

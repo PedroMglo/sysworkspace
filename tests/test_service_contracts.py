@@ -88,6 +88,31 @@ class ServiceContractsTests(unittest.TestCase):
                                  (prefix + 'example.timer', '../example.timer')]:
                 self.assertIsNone(unit_relations.activation_link(target, link))
 
+    def test_declared_deployment_origin_is_not_conflated_with_historical_installer_or_runtime(self):
+        item = self.unit('perfil-sessao.service')
+        contract = item['responsibilities']
+        origin = contract['deployment_origin']
+        self.assertEqual(origin['status'], 'declared')
+        self.assertEqual(origin['candidates'][0]['manager'], 'manage')
+        self.assertEqual(origin['candidates'][0]['manifest'], 'manifests/files.json')
+        self.assertEqual(origin['candidates'][0]['kind'], 'full-fragment')
+        self.assertEqual(origin['historical_creator'], 'unverified')
+        self.assertEqual(origin['effective_content'], 'unverified')
+        self.assertEqual(contract['installation_origin']['status'], 'unknown')
+        mask = self.unit('swaync.service')['responsibilities']['deployment_origin']
+        self.assertEqual(mask['candidates'][0]['kind'], 'mask-link')
+        self.assertEqual(self.unit('dms.service')['responsibilities']['deployment_origin']['status'], 'not-declared')
+
+    def test_partial_and_dynamic_units_do_not_become_full_deployment_origins(self):
+        base = dict(id='home:example', target='.config/systemd/user/example.service', source='domains/services/unit',
+                    manager='manage', declarative=True, desired={})
+        self.assertEqual(service_contracts.deployment_origin([dict(base, desired=dict(install_policy='replace'))])['status'], 'declared')
+        for desired in (dict(json_keys=['Description']), dict(ini_keys=True), dict(install_policy='toml-fragment'),
+                        dict(install_policy='create-only')):
+            with self.subTest(desired=desired):
+                self.assertEqual(service_contracts.deployment_origin([dict(base, desired=desired)])['status'], 'not-declared')
+        self.assertEqual(service_contracts.deployment_origin([base, dict(base, id='other')])['status'], 'ambiguous')
+
     def test_logical_lines_ignore_comment_blocks_and_preserve_reset_and_evidence(self):
         text = '[Unit]\nAfter=old.service\nAfter=\nAfter=first.service \\\n# comment in continuation\n; another comment\n second.service\nDescription=old\nDescription=\nDescription=Selected \\\n# ignored\n source\n[Service]\nEnvironment=PRIVATE_NOT_EXPORTED\nExecStart=/private/command\n'
         self.assertEqual([r['unit'] for r in unit_relations.parse(text)], ['first.service', 'second.service'])

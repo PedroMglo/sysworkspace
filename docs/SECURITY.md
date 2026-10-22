@@ -38,6 +38,13 @@ muda apenas a cache local, já ignorada pelo Git; os mesmos hooks continuam a
 executar. Não permite assinar sem a YubiKey: nesse caso, conservar o índice e
 as alterações até a chave voltar a estar ligada.
 
+Se o disco de destino tiver sido retirado definitivamente, distinguir esse caso
+de uma indisponibilidade temporária. Depois de confirmar o alvo e que se trata
+apenas de cache gerada de pre-commit/uv, pode substituir-se o link quebrado por
+um diretório local privado com modo 0700. Não seguir nem remover o destino, nem
+tratar essa cache como configuração desejada ou dados a migrar. A alternativa
+PRE_COMMIT_HOME continua disponível; ambas conservam os hooks e a assinatura.
+
 ## O que bloqueia cada fase
 
 | Fase | Verificações |
@@ -66,9 +73,11 @@ versionados; não pesquisa diretórios privados do computador. O hook de commit
 analisa o índice mesmo que o ficheiro no disco entretanto tenha sido limpo.
 
 Há uma exceção na regra genérica do Gitleaks apenas para linhas TSV completas
-de três dependências Fedora (`libyubikey`, `stoken-libs`, `volume_key-libs`).
-Um teste de integração confirma que outra linha com um segredo simulado no
-mesmo inventário continua a bloquear a publicação.
+de três nomes RPM (`libyubikey`, `stoken-libs`, `volume_key-libs`), com razão
+Dependency e origem literal fedora ou installer-origin-unconfirmed. O segundo
+rótulo não prova origem Fedora. A linha tem campos e formato limitados; os testes
+de integração confirmam que um segredo simulado noutra linha, ou acrescentado à
+mesma linha de metadados, continua a bloquear a publicação.
 
 Os repositórios RPM exigem `gpgcheck=1` e transporte HTTPS ou chaves públicas
 locais. Os assets exigem SHA-256 e caminhos sem traversal. Todos os pacotes
@@ -93,9 +102,12 @@ existir na base. Só as métricas são publicadas como artifact por sete dias.
 Desempenho GPU/Hyprland e alterações reais do sistema continuam a exigir ensaios
 locais adequados ao hardware.
 
-A auditoria online cobre o lockfile das ferramentas de segurança. O código dos
-gestores usa a biblioteca padrão; pacotes RPM, extensões, ferramentas observadas
-e aplicações autenticadas exigem os seus mecanismos de atualização e revisão.
+A auditoria online cobre os locks de segurança (incluindo requirements/runtime.in)
+e do piloto Ansible. O runtime HOME acrescenta TOML Kit para edição parcial,
+fixado com hashes em requirements/runtime.txt e fornecido no Fedora por
+python3-tomlkit. [Contrato e isolamento](adr/0016-partial-toml-preferences.md).
+Pacotes RPM, extensões, ferramentas observadas e aplicações autenticadas exigem
+os seus mecanismos de atualização e revisão.
 Os inventários não são uma promessa de ausência de vulnerabilidades no sistema.
 
 ## Atualizar validadores

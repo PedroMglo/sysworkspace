@@ -13,7 +13,9 @@ def definitions(resources, observations, provenance=(), published_origin=None):
 
     def entry(name, domain='development', origin='manifests/observed/coverage.json'):
         return entries.setdefault(name, dict(id='binary:' + name, name=name, domain=domain,
-            origin=origin, declarations=[], published_name_observation=None))
+            origin=origin, declarations=[], published_name_observation=None,
+            configuration_responsibilities=dict(resources=[], remaining_entries='unreviewed',
+                live_integrity='not-verified', installation_history='not-established')))
 
     for resource in resources:
         target = PurePosixPath(resource.get('target', ''))
@@ -21,6 +23,13 @@ def definitions(resources, observations, provenance=(), published_origin=None):
             item = entry(target.name, resource['domain'], resource['origin'])
             item['declarations'].append(dict(resource=resource['id'], relation='configured-by',
                                             location=LOCATIONS[str(target.parent)]))
+            if resource['kind'] in ('home', 'system'):
+                scope = ('bootstrap-file' if resource.get('installation_policy') == 'create-only'
+                         else 'link-only' if 'link' in resource.get('desired', {}) else 'file')
+                item['configuration_responsibilities']['resources'].append(dict(
+                    resource=resource['id'], manager=resource['manager'], domain=resource['domain'],
+                    location=LOCATIONS[str(target.parent)], target=str(target), scope=scope,
+                    source=resource.get('source'), evidence=resource['origin']))
         if resource['kind'] == 'command' and NAME.fullmatch(resource['name']):
             entry(resource['name'], resource['domain'], resource['origin'])['declarations'].append(
                 dict(resource=resource['id'], relation='declared-provider', location=None))

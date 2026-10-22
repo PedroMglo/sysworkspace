@@ -11,16 +11,16 @@ declara, nunca à totalidade deste contrato.
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
 | --- | --- | --- |
-| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/npm/Python user e captura sanitizada datada em manifests/observed | parcial: 50 origens de executáveis, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
+| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/npm/Python user e captura sanitizada datada em manifests/observed | parcial: 52 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
 | 2. Encontrar ficheiros | paths, fontes em onze domínios, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados; restantes caminhos mantêm-se não inspecionados |
-| 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros, links/ações, runtime, origem RPM e entradas de unidades geradas | parcial: política das entradas, restante configuração e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
+| 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM e política de quatro inputs autostart completos e um bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |
 | 5. Identificar o versionado | manifestos e classes do catálogo | implementado no âmbito declarado; observação não é requisito |
 | 6. Identificar observado sem gestor | discover e coverage --pending | mecanismo implementado; revisão dos casos concretos pendente |
-| 7. Comparar desejado/real | drift HOME/sistema/enablement/pacotes/repos/Flatpak/tooling, seis checks de rede e dois sysctl derivados das fontes | parcial: regras próprias/zonas/socket e escalares kernel selecionados; restantes políticas efetivas, boot/contas/storage continuam pendentes |
-| 8. Simular alterações | gestores, seleção de camadas/grupos/alvos e dry-run privilegiado | implementado com limites; não garante efeitos futuros de pacotes/serviços |
-| 9. Consultar rollback | RECOVERY, journals legados, testes de conflitos e recuperação real após reboot em VM | implementado HOME/sistema; runtime legado pode exigir revisão; pacotes/tooling têm recuperação própria |
-| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/31 payloads; VM com HOME portable, instalação real de journald, idempotência, dois reboots, rollback e recover após interrupção | comprovado nesse âmbito; bootloader, contas, storage, hardware e restantes grupos não estão provados |
+| 7. Comparar desejado/real | drift HOME/sistema/enablement/pacotes/repos/Flatpak/tooling, sete checks de rede, dois sysctl e flag S0ix NVIDIA derivados das fontes | parcial: regras próprias/zonas/socket/LLMNR global carregado, escalares kernel e parâmetro NVIDIA selecionados; restantes políticas efetivas, boot/contas/storage continuam pendentes |
+| 8. Simular alterações | gestores, seleção de camadas/grupos/alvos e dry-run privilegiado; CLI recusa seletores ignorados/HOME temporário com outras camadas | implementado com limites; JSON só mostra comandos; não garante efeitos futuros de pacotes/serviços |
+| 9. Consultar rollback | RECOVERY, journals legados, conflitos e recuperação real após reboot/cortes; HOME schema=3 inclui ownership, SELinux, ACL de acesso e user.* | comprovado nos atributos suportados; journals antigos não recuperam atributos históricos ausentes; namespaces de privilégio/integridade têm procedimento próprio; pacotes/tooling têm recuperação própria |
+| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, firewall-zones, storage-mounts, boot-arguments, authentication, accounts e package-repositories: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético, recuperação de identidade/ownership/subids e bootstrap de 12 repos/chaves | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação/recuperação de bootloader, Secure Boot/UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
 | 11. Evitar regressões | suite, scanners, CI Python 3.12/3.14 e benchmark | verificar em cada alteração; testes não provam sozinhos a entrega integral |
 | 12. Extensibilidade | fontes por domínio, mapeamentos e metadados autoritativos | implementado para tipos existentes; novo tipo exige adaptador e testes |
 
@@ -32,6 +32,12 @@ hardware/energia/storage e desktop/conta pertencem ao objetivo. [COVERAGE](COVER
 separa gestão, observação e lacunas por área. Sondas privilegiadas selecionadas não
 provam todos os efeitos de autenticação, firewall ou políticas SELinux.
 
+HOME tem rollback com backups completos e proteção de edições posteriores. O
+[ADR 0009](adr/0009-durable-home-recovery.md) acrescenta recover, progresso durável
+e exclusão de escritores novos, preservando alvos pending independentes. A prova
+de processo e o cenário separado de dois cortes em VM Btrfs passaram, com âmbito explícito;
+a recuperação privilegiada e estes fixtures não provam toda a conta ou a estação.
+
 A CLI global está instalada seletivamente e foi verificada fora do checkout. As
 fontes reorganizadas não foram aplicadas em massa. Os commits locais anteriores e
 outros worktrees estão preservados. As fontes de d5e1da6 foram conciliadas com
@@ -40,6 +46,64 @@ ver [ADR 0003](adr/0003-reviewed-reconciliation.md). O utilizador autorizou comm
 assinados e publicação de cada etapa estável, com continuação do desenvolvimento
 depois. A [PR 16](https://github.com/PedroMglo/sysworkspace/pull/16) conserva o âmbito
 da entrega em progresso; publicação e CI não provam a conclusão integral.
+A [proveniência por âmbito](../domains/services/PROVENANCE.md) deriva fontes de
+deployment e acrescenta associação RPM vendor opt-in, separadas de histórico,
+integridade e política efetiva. A revisão continua com 235 pendências; metadados
+novos não fecham automaticamente esses âmbitos. A atualização atual da fila está
+na ordem de conclusão abaixo.
+
+As PRs 16 e 17 foram entretanto integradas pelo utilizador. A instrução seguinte
+suspendeu novos commits até pedido explícito; a implementação e os ensaios locais
+continuam, sem publicar as alterações seguintes durante essa suspensão.
+Em 22-10, o utilizador autorizou a continuação e aplicação das mudanças deste
+objetivo, mantendo a proibição de commits. Essa autorização permite avançar com
+planos concretos, validação e recuperação; não substitui essas verificações.
+
+A preparação Coucou foi validada sem escrita na estação e com publicação de
+ficheiros literais/ativação HOME/rollback em VM. Não equivale a reconstruir a
+aplicação. Por instrução posterior do utilizador, a reconciliação Coucou/Mochi
+fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alterar
+fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
+antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
+de conclusão da reconstrução suportada do anfitrião. O catálogo tem
+2450 recursos/2120 relações e 245 referências/242 fontes em onze domínios;
+as 220 revisões de propriedade/política permanecem pendentes. As 52 políticas locais
+têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
+sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
+`inspect ai-local` localiza as responsabilidades externas documentadas e o
+override global de afinação. Os drop-ins por atribuir e as revisões dos artefactos
+continuam pendentes; referências a projetos não são adoção dos seus workloads.
+As autoridades de fragmento/ativação dos dois serviços user e a implementação
+da telemetria têm agora cinco relações verificadas em fontes Git externas fixadas.
+Isso não prova os bytes instalados nem encerra as revisões dos restantes âmbitos.
+
+Os candidatos oficiais das versões observadas de DBeaver/Docker Sandbox têm
+receitas e verificação CLI de bytes/cabeçalho, sem instalação. As relações são
+manuais e não efetivas; origem histórica, intenção e recuperação dos dados continuam
+pendentes. [Contrato RPM](../domains/packages/MANUAL-RPM.md).
+
+O [Ollama global](../domains/services/OLLAMA.md) tem agora componente, receita de
+candidato upstream fixada e verificação de arquivo/membro em sandbox. O executável
+coincidiu com o membro oficial. O serviço base tem agora fonte opt-in no gestor
+system, com PATH público fixo, capture=false e parser nativo em sandbox; não foi
+adotado. O bundle completo passou reconstrução/cliente e recuperação manual de
+gerações num prefixo Fedora UID1000; os 19 regulares/nove links coincidem com os
+nomes nativos esperados. Instalação privilegiada, SELinux, durabilidade, upgrade
+entre releases, conta, daemon/GPU e intenção de adoção continuam por provar. Não acrescenta requisitos ou
+fecha revisões de responsabilidade; modelos e AI Local conservam gestão externa.
+
+`inspect netmap` reúne as fontes e responsabilidades do diagnóstico de rede;
+o grafo inclui chamadas condicionais e ativação por timer com evidência. A prova
+VM confirma default, Unit= e override sem iniciar os serviços sintéticos.
+Drift isola erros de leitura por ficheiro quando um grupo falha, mantendo o
+plano/apply estrito. O [alias Fedora /usr/local/sbin](adr/0012-fedora-local-sbin-alias.md)
+tem agora resolução exata, confiança root e pin físico em novos journals, com
+recuperação legada preservada. Não foi migrada a topologia nativa nem aplicado
+o grupo network. A leitura autenticada da regra Polkit confirmou bytes renderizados,
+modo e dono; o contexto SELinux difere do default apenas no campo user.
+O lote posterior consultou quatro decisões para um sujeito local ativo: 0/0/2/2,
+sem ações; outros contextos Polkit e o contexto SELinux completo permanecem separados. Esta etapa
+não fecha essas políticas ou origens.
 
 Ansible é prioritário para recursos globais sem gestor adequado. O piloto de
 observação está validado; uma role de escrita exige recurso concreto e recuperação
@@ -49,19 +113,206 @@ monitorização nova precisam de benefício demonstrado. Comparação em [TOOLS]
 
 ## Ordem de conclusão
 
-1. Rever as 225 pendências de propriedade e política das entradas, sem tratar
-   todas as diferenças como erro na máquina. Preservar a conciliação revista.
-2. Completar relações efetivas e verificadores determinísticos das integrações
-   próprias. Não transformar snapshots de rotas temporárias em intenção.
-3. Provar recuperação de boot, contas, armazenamento e hardware; procedimentos
-   separados para inscrições, identidades e recursos externos.
-4. Alargar o [ensaio em VM](../automation/testing/VM.md) por perfil/hardware e
-   restantes grupos. A prova atual instala journald e restaura HOME portable;
-   o contentor continua a cobrir a suite e os payloads sem os instalar. Não testar
-   alterações perigosas na rede/autenticação ativa.
-5. Verificar este contrato e todas as exigências de segurança e documentação
-   contra evidência atual; criar commits assinados, atualizar PR e verificar CI
-   em cada etapa estável. Não declarar a entrega completa apenas por publicar.
+O [contrato de metadados HOME](adr/0010-home-inode-metadata.md) foi implementado e
+provado com SELinux enforcing e dois cortes em VM. A aplicação nativa anterior
+de rede mantém o journal antigo, sem contexto histórico anterior à substituição;
+não foi migrada nem transformada numa prova que não tinha. Journals novos usam
+schema=3 e as limitações de namespaces/filesystems permanecem explícitas.
+
+Esta é a fila do objetivo integral, não apenas da última etapa. A revisão de
+responsabilidades já começou. As contagens medem a baseline publicada; novos
+diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisão
+exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
+manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
+
+1. **Responsabilidades e cobertura.** Rever as 220 entradas pendentes: 62
+   configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
+   finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
+   das observações e referências systemd ainda não inspecionadas. A copropriedade
+   [RPM do network-generator](../domains/services/PROVENANCE.md#copropriedade-de-um-fragmento-vendor)
+   foi revista por hashes coincidentes de ambos os providers; deixou de ser uma
+   ambiguidade de associação, sem provar instalador, política completa ou ativação.
+   Não atribuir origem histórica por nomes, hashes ou journals sem essa evidência.
+   As 14 decisões de ciclo de vida base/installer distinguem DNF/RPM dos âmbitos
+   ainda abertos de origem, configuração e recuperação; a fila não é encerrada
+   por essa atribuição administrativa limitada.
+   Seis decisões de preservação MIME/Qt/Proton/rclone ficaram revistas, com os
+   gestores anteriores dos subconjuntos preservados. Isso não prova os bytes,
+   handlers/plugins efetivos, configurações privadas ou instalador histórico.
+2. **Aplicações e geração.** Fechar a ativação Kitty ainda desconhecida e a
+   integração gráfica suportada que os sandboxes não provam. A reconciliação
+   DMS/Coucou/Mochi, incluindo versão/provedor, preferências e componentes ativos,
+   está excluída por instrução do utilizador, sem constituir bloqueio deste objetivo.
+   O [ADR 0015](adr/0015-dux-namespace-migration.md) prepara os 24 mapeamentos
+   canónicos, preferências convertidas e helper compatível. Essa preparação
+   histórica não é aplicada agora ao projeto em desenvolvimento.
+   A comparação nativa anterior registou nove diferenças; a gramática Dux revista resolveu
+   o unknown de layout e o plano dos 35 targets concluiu. Esses resultados mantêm
+   o âmbito histórico e não originam reconciliação atual.
+   Os dois temas Neovim têm agora seeds com escritor DMS/Matugen e geração real
+   isolada; o plano nativo seletivo preserva ambos sem alterações. A execução do
+   editor e a incompatibilidade de paths do template instalado continuam por validar.
+   GTK3/GTK4 partilham um seed sem reconciliar outputs existentes; o target GTK4
+   satisfaz o import versionado num HOME novo. O ensaio carrega CSS nativo no seed
+   e nos dois modos gerados, sem provar aparência ou aplicação na sessão ativa.
+   Preservar Coucou/Mochi sem reconciliação, conforme a exclusão acima.
+   KeePassXC é um bootstrap sem captura/reconciliação
+   do ficheiro privado existente; a fonte genérica não prova a sua política efetiva.
+   Atuin/OpenLogi têm agora [fragmentos TOML parciais](adr/0016-partial-toml-preferences.md)
+   preparados; o plano nativo seletivo encontrou zero diferenças nas folhas/modos,
+   sem escrita necessária. Efeitos das aplicações continuam por validar. A
+   unidade/ativação OpenLogi já têm [escritor único na aplicação](adr/0017-application-service-ownership.md);
+   origem do fragmento, restantes drop-ins e efeitos reais continuam por rever.
+3. **Rede e segurança.** Completar relações efetivas e verificadores determinísticos
+   das políticas próprias VPN/firewall, DNS e IPv6. A prova IPv4 não prova o kill
+   switch externo; leitura DNS não prova ausência de fugas. Rever o âmbito persistente
+   de PAM/sudo/SSH/Polkit/YubiKey/SELinux e procedimentos privados necessários,
+   sem testar bloqueios de login ou desconexões na estação.
+   O [validador firewalld](../domains/networking/FIREWALL.md) agora verifica as
+   zonas candidatas com o parser oficial isolado no plan/preflight. A aceitação
+   nativa e os controlos negativos não provam ruleset carregado ou tráfego/VPN.
+   A VM firewall-zones passou depois com os dois XML, nftables e tráfego sintético
+   IPv4/IPv6, três arranques, rollback e recover de publicação parcial consumida
+   antes do reload. Recuperou os seis pré-requisitos sem atualizar/remover a base.
+   Isso prova aquele percurso no guest 2.4.0; não o kill switch ou todo o firewall
+   2.4.4 da estação. O bundle PAM foi novamente ensaiado após partilhar o helper.
+   firewalld-platform referencia os inputs globais/overrides pelo contrato
+   externo existente. Cinco definições vendor coincidem com digests RPM locais;
+   os inputs /etc protegidos continuam unknown, sem inferir ausência ou defaults.
+   A API nativa reportou origem vendor/defaults dos cinco objetos permanentes,
+   sem acesso root ou conteúdos; runtime, disco/overrides e regras efetivas
+   mantêm verificação separada.
+   audit --probe firewalld_configuration consulta oito escalares do modelo da
+   API nativa, com valores/formato filtrados, owner estável e leitura parcial
+   explícita. É observação DYNAMIC; não há configuração desejada, drift/reconciliação
+   automática ou prova de todas as opções/efeitos do daemon.
+   [SSH local gerado](../domains/security/SSH-LOCAL.md) distingue o socket AF_UNIX
+   e o alias runtime do template vendor, com consulta de metadados explícita e
+   inputs documentados no contrato v259. Não copia outputs para /etc, infere
+   listener TCP ou declara intenção de ativação; políticas privadas continuam separadas.
+   O [procedimento authselect](../domains/security/AUTHENTICATION.md) e a VM
+   authentication provam os quatro inputs, preview/seleção nativos, dois históricos
+   de recuperação e interrupção antes da ativação. A extensão de pré-requisitos
+   instala pam_u2f assinado no guest, verifica digest/loader/labels e recupera a
+   baseline de pacotes. O cenário estendido provou com pamtester Fedora chamadas PAM
+   e identidade sintética: password correta/incorreta e ausência de inscrição,
+   repetidas após reboot, incluindo acct_mgmt nos casos positivos e recuperação
+   das tabelas ativas de contas, sem alterar a estação. Login completo, identidades
+   reais, sucesso com chave, greeter/Cockpit e recuperação offline continuam por provar.
+   O [mapa SSH](../domains/security/SSH.md) localiza quatro inputs externos e a
+   unidade vendor. O filtro foi ensaiado com OpenSSH real isolado e recusa seleção
+   vazia/ambígua. A atualização privilegiada posterior passou nas cinco sondas
+   com Seahorse, sem alterações dos campos face à baseline de 20-10. Isto não
+   prova contextos Match da estação, política/recuperação SSH ou autorização Polkit
+   completas. Os conteúdos protegidos dos inputs permanecem uma revisão separada.
+4. **Boot, contas, storage e hardware.** Definir intenção e autoridade onde só há
+   observação; documentar e provar os procedimentos suportados de reconstrução e
+   recuperação. Incluir mounts/UID/permissões, drivers, energia/suspensão e udev,
+   com distinção entre ficheiros verificáveis e efeitos em dispositivos reais.
+   O [check S0ix NVIDIA](../domains/hardware/README.md#flag-s0ix-nvidia-fonte-e-parâmetro-carregado)
+   deriva o valor da fonte existente e lê um parâmetro carregado, sem NVML/modprobe.
+   Fonte+runtime passaram nativamente; isso não prova capacidades, suspensão,
+   consumo, initramfs ou reprodução do driver numa instalação nova.
+   A [receita do SSD opcional](../domains/storage/OPTIONAL-SSD.md) separa regra,
+   unidade/helper, parâmetros privados e fstab manual. Ansible prepara candidatos
+   privados e tem ensaio sintético; não instala ou monta, nem reconcilia Coucou ou
+   dados dos projetos. Adoção e recuperação nativa continuam por validar.
+   [accounts](../domains/system/ACCOUNTS.md) documenta agora a conta de destino e
+   acrescenta membros locais/grupos do processo e subid à sonda existente, sem
+   adotar privilégios ou criar contas na estação. O cenário VM accounts prova
+   criação/remoção/recriação de uma identidade sintética, preservação de ownership,
+   ACL/xattr/contexto, intervalos locais e recuperação parcial após reboot.
+   Identidades/fatores reais, outros backends e migração de IDs/dados continuam por provar.
+   Inscrições, identidades, segredos e dados conservam procedimentos separados.
+   O [ensaio storage-mounts](../domains/storage/RECOVERY.md) prova agora fstab e
+   um filesystem Btrfs loop sintético, retenção de dados, rollback e recover após
+   reboot; não adota as entradas nativas nem prova os discos e dados da estação.
+   [boot-arguments](../domains/system/BOOT.md#ensaio-isolado-de-argumentos-bls) prova
+   um marcador por grubby em quatro arranques, distinguindo estado persistente de
+   runtime e preservando outros argumentos. Não prova bootloader/firmware/media,
+   Secure Boot, UKIs, initramfs, novos kernels ou os drivers do anfitrião.
+5. **Pacotes, ferramentas globais e integrações externas.** Confirmar origens
+   manuais e disponibilidade das fontes/versões necessárias à reinstalação.
+   As [políticas próprias DNF](../domains/packages/POLICY.md) passaram fisicamente
+   para packages sem mudar payload/destino/grupo. libdnf5 fornece a consulta isolada
+   e os dois verificadores derivados, incluindo bypass configurado. Listas adicionais
+   não são adotadas; ausência de repo não cria um requisito. Plugins, flags de uma
+   futura transação, disponibilidade, instalador e efeitos continuam separados.
+   A conciliação do [FAB global](../domains/development/FABRIC-CLI.md) preserva a
+   preferência pública preparada noutro checkout e acrescenta pedido Python uv
+   portátil e seleção exata de ferramenta. Plano HOME zero e dois recursos ok
+   no drift não provam reinstalação, autenticação ou recursos remotos. A política
+   local não inventa uma observação na baseline anterior nem fecha outras revisões.
+   Delimitar a configuração global de containers/libvirt e overrides de serviços
+   externos. Os três [componentes do anfitrião](../domains/containers/HOST.md)
+   reúnem agora 47 unidades, 23 caminhos externos e uma fonte daemon.json Docker/NVIDIA
+   revista e opt-in. O [contrato Docker](../domains/containers/DOCKER-CONFIG.md)
+   usa o gestor system exclusivo, captura proibida e parser no plano/preflight;
+   composição NVIDIA e recuperação são ensaiadas em isolamento. Adoção, flags,
+   atributos e GPU/runtime continuam por validar, assim como a política efetiva libvirt.
+   Quatro políticas da conta preservam namespaces containers/libvirt/Boxes/virt-viewer
+   sem gerir os seus dados ou acrescentar pacotes. Candidatos na cache DNF para os
+   dez requisitos globais não provam artefactos disponíveis ou reinstalação.
+   A [regra USB libvirt](../domains/containers/LIBVIRT-USB.md) tem fonte system
+   opt-in revista, separada de montagens e guests. A ordenação nativa 99 fica
+   preservada; ACL, SELinux e passthrough efetivos continuam por validar, sem
+   atribuir a esta regra o controlo completo do runtime.
+   Os nove inputs libvirt têm providers RPM associados e o âmbito system usa
+   sockets modulares QEMU na observação datada. A comparação autenticada posterior
+   com o verificador RPM passou nos nove ficheiros, com scripts/plugins desativados
+   e cabeçalhos estáveis. Preservam-se os defaults em DNF/RPM, sem os copiar para
+   Git; configuração efetiva, SELinux e intenção de ativação continuam separados.
+   Fechar também as responsabilidades externas desconhecidas,
+   incluindo AI Local. Workloads, imagens,
+   volumes, ambientes e dados dos projetos continuam nos respetivos gestores.
+6. **Reconstrução e recuperação em isolamento.** Alargar o
+   [ensaio VM](../automation/testing/VM.md) aos restantes grupos suportados e perfis,
+   com falhas, idempotência, rollback/recover e limites por hardware/filesystem.
+   Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, authentication, accounts e package-repositories têm provas
+   delimitadas; construir 34 payloads no contentor não prova a sua instalação.
+7. **Adoção local controlada.** Para cada fonte preparada que precise de instalação,
+   rever consumidores, destino Linux, permissões/SELinux, plano, backup e recuperação;
+   verificar depois só a alteração autorizada. A organização física do Git já cobre
+   onze domínios. Paths obrigatórios Linux e históricos de recuperação permanecem;
+   não mover a máquina para imitar o Git nem aplicar todas as fontes em massa.
+   A autorização de continuação desta sessão cobre as mudanças revistas deste
+   objetivo; preservar seleção, preflight, backups e possibilidade de recuperação.
+   A adoção seletiva de desktop-doctor, atalhos e contexto sysworkspace já passou
+   com backup HOME/schema=3, plano posterior zero e preflight rollback, sem reload.
+   Em 22-10, helper perfil e perfil-sessao também foram instalados seletivamente,
+   com parser nativo, plano posterior zero e preflight rollback; não houve execução
+   do helper ou recarga do gestor. A leitura posterior encontra a unidade já sem
+   recarga pendente e com os settings selecionados atualizados, sem ação nossa ou
+   atribuição do momento/autor; os efeitos de energia/IPC continuam por validar.
+   O plano integral anterior tinha
+   19 diferenças; não foi repetido sobre Coucou, nem autoriza aplicação em lote.
+8. **Integrações maduras e contratos.** Reavaliar as lacunas concretas contra a
+   comparação de [ferramentas](TOOLS.md). O piloto Ansible é de observação; uma role
+   de escrita só se justifica com recurso sem gestor adequado e recuperação provada.
+   Atribuir um único escritor por recurso e conservar restrições Cockpit. Instalar
+   todas as ferramentas ou introduzir Terraform/OpenTofu sem recursos não é requisito.
+   O [bootstrap RPM](../domains/packages/REPOSITORIES.md) passa a delegar ficheiros
+   no motor system existente, sem sudo install avulsos nem novo escritor Ansible.
+   Criação exclusiva, preservação de publicações independentes e recuperação após
+   saída abrupta têm testes temporários e [prova privilegiada em três boots](../domains/packages/VALIDATION.md):
+   12 ficheiros, SELinux, rollback e recuperação de staging/publicação independente.
+   A comparação nativa passou em dez regulares e dois aliases públicos revistos,
+   sem escritas. Isto não prova DNF, scriptlets, disponibilidade ou confiança de chaves.
+9. **Aceitação e entrega Git.** Confrontar os doze critérios acima com evidência
+   atual, rever documentação/paths, segredos, compatibilidade e performance.
+   Separar o trabalho acumulado em commits coerentes quando o utilizador levantar
+   a suspensão; manter assinatura/hooks, publicar e verificar CI/PR e respetiva
+   revisão. Merge só por pedido. Testes verdes ou publicação não fecham, por si,
+   as lacunas anteriores.
+
+   O [guia de restauro](RESTORE.md) foi revisto para seleções explícitas e passou
+   o exemplo MIME portable num HOME temporário com idempotência/rollback. O
+   [contrato CLI](adr/0023-layer-selector-contract.md) recusa flags antes ignoradas
+   e impede que target-home sugira isolamento de pacotes/system. A suite atual
+   passou 1406 testes nativos/Fedora, incluindo as políticas dos namespaces
+   partilhados e a rejeição de metadados desconhecidos. O input de ambiente
+   passou o generator nativo isolado, precedência sintética e rollback; isso
+   não fecha os restantes critérios.
 
 Alterações críticas na máquina e merge continuam a exigir autorização explícita.
 Preparação no Git e diagnósticos não autorizam aplicação automática dessas mudanças.

@@ -20,4 +20,7 @@ require("dms.colors")
 require("dms.layout")
 require("dms.cursor")
 require("dms.binds")
+if package.searchpath("dms.binds-user", package.path) then
+    require("dms.binds-user")
+end
 require("dms.windowrules")

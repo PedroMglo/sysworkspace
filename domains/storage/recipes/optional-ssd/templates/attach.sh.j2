@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+disk_uuid=/dev/disk/by-uuid/{{ optional_ssd.uuid }}
+disk_mount=/mnt/sdisk-ssd-ext
+
+[[ -b $disk_uuid ]] || exit 0
+
+if ! /usr/bin/findmnt -rn -t ext4 -M "$disk_mount" >/dev/null; then
+    /usr/bin/mount "$disk_mount"
+fi
+
+account_targets=({% for target in optional_ssd.account_mounts | default([]) %} {{ (optional_ssd.user_home ~ '/' ~ target) | quote }}{% endfor %})
+for target in "${account_targets[@]}"; do
+    if ! /usr/bin/mountpoint -q "$target"; then
+        /usr/bin/mount "$target"
+    fi
+done

@@ -29,16 +29,26 @@ class SysctlChecksTests(unittest.TestCase):
             with self.subTest(text=text[:70]), self.assertRaises(ValueError):
                 checks.assignments(text)
 
-    def test_identical_assignments_share_one_check_with_all_source_evidence(self):
+    def test_duplicate_assignments_are_rejected_even_when_values_are_identical(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             first = self.source(root, '90-one.conf', 'vm.swappiness=20\n')
             second = self.source(root, '99-two.conf', '# selected\nvm.swappiness=20\n')
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                checks.definitions(root, {'files': [first, second]})
+            first = self.source(root, '90-one.conf', 'vm.swappiness=20\nvm.swappiness=20\n')
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                checks.definitions(root, {'files': [first]})
+
+    def test_each_parameter_has_one_authoritative_source_and_can_change_independently(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = self.source(root, '99-swappiness.conf', 'vm.swappiness=37\n')
+            second = self.source(root, '99-performance.conf', 'vm.vfs_cache_pressure=100\n')
             result = checks.definitions(root, {'files': [first, second]})
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]['desired'], 20)
-        self.assertEqual(len(result[0]['evidence']), 2)
-        self.assertEqual([r['line'] for r in result[0]['evidence']], [1, 2])
+        self.assertEqual({r['key']: r['desired'] for r in result},
+                         {'vm.swappiness': 37, 'vm.vfs_cache_pressure': 100})
+        self.assertTrue(all(len(r['evidence']) == 1 for r in result))
 
     def test_conflicting_values_or_group_owners_fail_before_any_native_query(self):
         for text, group in [('vm.swappiness=30', 'performance'), ('vm.swappiness=20', 'other')]:
@@ -61,6 +71,7 @@ class SysctlChecksTests(unittest.TestCase):
         for resource in rows:
             self.assertEqual(resource['domain'], 'hardware')
             self.assertEqual(resource['comparison_scope'], 'effective-kernel-parameter')
+            self.assertEqual(len(resource['evidence']), 1)
             for item in resource['evidence']:
                 self.assertIn(resource['id'], catalog.members(data, item['resource']))
                 text = (ws.ROOT / item['path']).read_text().splitlines()[item['line'] - 1]

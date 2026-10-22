@@ -32,6 +32,61 @@ LIMITATIONS = [
 ]
 
 
+def runtime_alias(scope, unit):
+    """Explicit one-link metadata query; never loads an instance or reads unit bodies."""
+    identity(scope, unit)
+    report = dict(schema=1, scope=scope, unit=unit,
+        observation_scope='Selected runtime alias metadata only; not generator execution, effective load precedence, authentication or desired policy',
+        captured_at=dt.datetime.now(dt.timezone.utc).isoformat(), complete=False,
+        classification=None, phase=None, runtime_location=None, vendor_target=None,
+        listed_state=None, providers=None)
+    try:
+        process = ownership.execute(['/usr/bin/systemctl', '--no-ask-password', 'list-unit-files',
+                                     '--output=json', '--no-pager', *(['--user'] if scope == 'user' else []), '--', unit])
+        if process.returncode or len(process.stdout.encode()) > 65536:
+            raise ValueError('Unit file listing unavailable')
+        rows = json.loads(process.stdout)
+        if (not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict)
+                or rows[0].get('unit_file') != unit or rows[0].get('state') != 'alias'):
+            raise ValueError('Selected unit is not a listed alias')
+        base = Path('/run/systemd') if scope == 'system' else Path('/run/user') / str(os.getuid()) / 'systemd'
+        found = []
+        for suffix, phase in (('', 'normal'), ('.early', 'early'), ('.late', 'late')):
+            candidate = safe_path(Path('/'), str(base / ('generator' + suffix) / unit).lstrip('/'))
+            try:
+                info = candidate.lstat()
+            except FileNotFoundError:
+                continue
+            found.append((candidate, info, phase))
+        if len(found) != 1:
+            raise ValueError('Runtime alias is absent or has multiple phase candidates')
+        path, before, phase = found[0]
+        if not stat.S_ISLNK(before.st_mode) or before.st_uid != (0 if scope == 'system' else os.getuid()):
+            raise ValueError('Runtime alias is redirected or has an unexpected owner/type')
+        target = path.readlink()
+        vendor = Path('/usr/lib/systemd') / ('user' if scope == 'user' else 'system')
+        if (target.parent != vendor or not unit_relations.UNIT.fullmatch(target.name)
+                or target.suffix != Path(unit).suffix):
+            raise ValueError('Only exact public vendor unit targets are supported')
+        target = safe_path(Path('/'), str(target).lstrip('/'))
+        info = target.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o22:
+            raise ValueError('Runtime alias vendor target has unsupported metadata')
+        after = path.lstat()
+        if (before.st_dev, before.st_ino, before.st_uid, before.st_mode, before.st_ctime_ns) != (
+                after.st_dev, after.st_ino, after.st_uid, after.st_mode, after.st_ctime_ns):
+            raise ValueError('Runtime alias changed during observation')
+        providers = ownership.rpm_candidates(str(target))
+        location = str(path) if scope == 'system' else '@XDG_RUNTIME_DIR@/systemd/' + path.parent.name + '/' + unit
+        report.update(complete=bool(providers), classification='DYNAMIC', phase=phase,
+            runtime_location=location, vendor_target=str(target), listed_state='alias', providers=providers)
+        if not providers:
+            report['reason'] = 'Runtime alias metadata observed; RPM association unconfirmed, not absent'
+    except (OSError, ValueError, TypeError, AttributeError):
+        report['reason'] = 'Runtime alias metadata unavailable, changed or unsupported; not evidence of absence. No raw paths/errors retained'
+    return report
+
+
 def identity(scope, unit):
     if scope not in ('system', 'user') or not isinstance(unit, str) or len(unit) > 255 or not unit_relations.UNIT.fullmatch(unit):
         raise ValueError('Invalid generated unit identity')

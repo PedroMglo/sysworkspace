@@ -10,8 +10,9 @@ import tomllib
 
 import manage
 import packages
+import system_root
 from workstation_core.sources import regular_source, system_source
-from workstation_core import coverage
+from workstation_core import coverage, manual_apps
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,6 +42,9 @@ def main():
     system = json.loads((ROOT / 'manifests/system.json').read_text())
     for entry in system['files']:
         assert entry['group'] in system['groups'], entry['path']
+        assert type(entry.get('capture', True)) is bool, entry['path']
+        if 'validation' in entry:
+            assert entry['validation'] == 'systemd-unit' and system_root.systemd_unit_target(entry['path']), entry['path']
         system_source(ROOT, entry)
     for spec in system['groups'].values():
         for te in spec.get('selinux', []):
@@ -63,6 +67,7 @@ def main():
         for source in app.get('provenance', []):
             recipe = regular_source(ROOT, source)
             spec = json.loads(recipe.read_text())
+            manual_apps.contract(ROOT, spec)
             for patch in spec.get('patches', []):
                 relative = str(recipe.parent.relative_to(ROOT) / patch['path'])
                 path = regular_source(ROOT, relative)

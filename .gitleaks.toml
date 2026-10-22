@@ -4,9 +4,9 @@ title = "sysworkspace: default detections with reviewed RPM metadata exceptions"
 useDefault = true
 
 [[allowlists]]
-description = "Three Fedora dependency names match generic-api-key; only complete generated TSV rows are metadata"
+description = "Three RPM dependency names match generic-api-key; only complete Fedora or unconfirmed installer metadata rows"
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''(?:^|/)manifests/observed/rpm\.tsv$''']
 regexTarget = "line"
-regexes = ['''^\n?\+?(?:libyubikey|stoken-libs|volume_key-libs)\t[0-9]+:[0-9][0-9A-Za-z.+~_-]*\.(?:x86_64|noarch|i686)\t(?:x86_64|noarch|i686)\tfedora\tDependency\tdistribution-dependency\r?\n?$''']
+regexes = ['''^\n?\+?(?:libyubikey|stoken-libs|volume_key-libs)\t[0-9]+:[0-9][0-9A-Za-z.+~_-]*\.(?:x86_64|noarch|i686)\t(?:x86_64|noarch|i686)\t(?:fedora|installer-origin-unconfirmed)\tDependency\tdistribution-dependency\r?\n?$''']

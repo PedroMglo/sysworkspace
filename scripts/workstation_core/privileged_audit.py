@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 
@@ -14,6 +15,7 @@ READ_COMMANDS = (
     ('/usr/sbin/visudo', '-c'),
     ('/usr/sbin/semodule', '-lfull'),
 )
+SEAHORSE_ASKPASS = Path('/usr/libexec/seahorse/ssh-askpass')
 
 
 def authenticated_command():
@@ -31,10 +33,15 @@ for argv in commands:
         rows.append(dict(argv=argv, available=False, output=None))
 print(json.dumps(rows))
 '''.replace('COMMANDS', repr(READ_COMMANDS))
+    environment = dict(os.environ, LC_ALL='C', LANG='C')
+    # This optional native frontend affects only the explicit diagnostic child,
+    # never global sudo policy/session, SSH signing or noninteractive inventory.
+    if 'SUDO_ASKPASS' not in environment and SEAHORSE_ASKPASS.is_file():
+        environment['SUDO_ASKPASS'] = str(SEAHORSE_ASKPASS)
     try:
         result = subprocess.run(['sudo', '-A', '--', '/usr/bin/python3', '-I', '-c', script],
             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=180,
-            env=dict(os.environ, LC_ALL='C', LANG='C'))
+            env=environment)
         if result.returncode:
             raise ValueError('Local authentication or diagnostic batch unavailable')
         values = {tuple(r['argv']): r for r in json.loads(result.stdout)}

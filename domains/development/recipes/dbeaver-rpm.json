@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "application": "dbeaver",
+  "version": "26.1.4",
+  "artifact": {
+    "url": "https://github.com/dbeaver/dbeaver/releases/download/26.1.4/dbeaver-ce-26.1.4-linux-x86_64.rpm",
+    "size": 125142071,
+    "sha256": "d49eec1f0b27df6ddf1a7221c1c93a12e515ad6d3f36e420ea02c3489c000332",
+    "checksum_source": "https://api.github.com/repos/dbeaver/dbeaver/releases/tags/26.1.4"
+  },
+  "rpm": {
+    "name": "dbeaver-ce",
+    "evra": "0:26.1.4-stable.x86_64"
+  },
+  "reviewed_at": "2026-10-21",
+  "procedure": "domains/development/DBEAVER.md",
+  "install": {
+    "mode": "rpm-artifact-review"
+  },
+  "limitations": [
+    "Candidato oficial revisto; não identifica o ficheiro que originou a instalação atual nem declara intenção de reinstalação.",
+    "Verificação de bytes e cabeçalho; assinatura, segurança da versão, dependências e integridade instalada não são provadas.",
+    "Uma transação DNF e a recuperação dos dados precisam de revisão e autorização separadas; esta receita não instala ou executa a aplicação."
+  ]
+}

@@ -16,6 +16,14 @@ Não desmontar discos nem executar ferramentas de escrita para validar esta cama
 Para novos requisitos de mount/ACL, definir um owner e recuperação antes de adotar.
 [Operações](../../docs/OPERATIONS.md) · [Recuperação](../../docs/RECOVERY.md).
 
+A [integração opcional do SSD](OPTIONAL-SSD.md) reúne unidade/helper/udev e fstab.
+Templates de reconstrução têm paths consultáveis, mas permanecem MANUAL. Ansible
+só prepara candidatos privados; não monta discos nem gere dados dos projetos.
+
+[Montagens persistentes e recuperação](RECOVERY.md) descreve autoridade, validação
+prévia com libmount e o cenário VM storage-mounts, limitado a um filesystem
+sintético no guest. Não declara novas montagens no anfitrião.
+
 ## Entradas fstab e saídas systemd
 
 `generated --json` e `dependencies generator-input:/etc/fstab --reverse --json`

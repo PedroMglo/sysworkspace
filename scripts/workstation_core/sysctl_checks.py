@@ -41,8 +41,7 @@ def definitions(root, manifest):
                 item = result[key]
                 if item['desired'] != row['value'] or item['group'] != entry['group']:
                     raise ValueError('Conflicting sysctl values or group ownership: ' + key)
-                if evidence not in item['evidence']:
-                    item['evidence'].append(evidence)
+                raise ValueError('Duplicate sysctl assignment; one authoritative source is required: ' + key)
             else:
                 result[key] = dict(id='check:sysctl:' + key, name='Effective kernel parameter ' + key,
                     domain=entry.get('domain', 'hardware'), group=entry['group'], key=key,

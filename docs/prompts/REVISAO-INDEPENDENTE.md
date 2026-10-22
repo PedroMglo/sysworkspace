@@ -95,9 +95,9 @@ Hyprland em cada monitor e os especiais. A limpeza automática preserva janelas.
 
 Pontos de entrada úteis:
 
-- `domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml`
+- `domains/desktop/home/.config/dms/plugins/IAStatus/IAStatusWidget.qml`
 - `domains/desktop/home/.local/bin/ia-barra` e `tests/test_ai_bar.py`
-- `domains/desktop/home/.config/DankMaterialShell/plugins/UdiskieMenu/`
+- `domains/desktop/home/.config/dms/plugins/UdiskieMenu/`
 - `domains/desktop/home/.local/bin/audio-barra` e `tests/test_audio_bar.py`
 - `domains/desktop/home/.config/hypr/conf/workspaces.lua` e `tests/test_workspaces.py`
 - `domains/desktop/home/.config/quickshell/spatial/` e `domains/desktop/home/.local/bin/dms-session-local`

@@ -1,0 +1,155 @@
+# Origem declarada e proveniência das unidades
+
+Uma unidade pode ter fonte Git conhecida, instalação histórica desconhecida,
+drop-ins do pacote e estado runtime separado. Nenhuma dessas dimensões substitui
+as restantes. O sysworkspace usa systemd e RPM para as observar; não introduz um
+segundo gestor de serviços nem transforma observações em deployment.
+
+## Fonte autoritativa de deployment
+
+`inspect service:user:perfil-sessao.service --json` distingue:
+
+- responsibilities.deployment_origin: manifesto, fonte, target e gestor do
+  fragmento integral ou máscara declarados; não identifica quem criou o ficheiro
+  instalado nem verifica o conteúdo efetivo.
+- responsibilities.installation_origin: associação RPM publicada, ambiguidade
+  ou desconhecido; uma fonte própria não inventa um instalador histórico.
+- configuration/activation/runtime: ficheiros selecionados, intenção e execução
+  continuam âmbitos separados. Outros overrides podem permanecer desconhecidos.
+
+A origem de deployment é derivada de files.json/system.json, sem outro manifesto.
+Fragmentos parciais, seeds e um drop-in isolado não provam autoridade sobre a
+unidade inteira. Mais de um fragmento/máscara elegível é ambiguidade, não escolha
+silenciosa. A fila de revisão conserva o restante âmbito desconhecido.
+
+## Caminhos carregados e associação RPM
+
+```sh
+sysworkspace inspect service:user:perfil-sessao.service --live --origins
+sysworkspace inspect service:system:systemd-journald.service --live --origins --json --check
+```
+
+--origins exige --live e é opt-in: a inspeção normal conserva os seus comandos e
+formato. A partir dos mesmos FragmentPath/DropInPaths, consulta apenas caminhos
+canónicos de unidades/drop-ins em /usr/lib/systemd/system ou /usr/lib/systemd/user,
+conforme o gestor selecionado. Não procura instâncias para templates, abre unidades/EnvironmentFiles ou percorre
+HOME/projetos. A comparação do adaptador é lexical e não valida a resolução de links. Caminhos privados,
+/etc, /run, outros prefixos e representações não canónicas ficam fora desta consulta.
+
+ownership.rpm_candidates reutiliza o RPM nativo, só com -qf e formato de nome/summary.
+--noplugins e os ficheiros RPM de sistema explícitos excluem plugins e configurações
+RPM da conta deste comando. Não há instalação, execução de scripts de pacote,
+importação de chaves ou mudança de confiança. Uma associação continua a ser
+metadado da base RPM, não verificação dos bytes/symlinks, instalador histórico ou
+autoridade sobre overrides locais. Os destinos não se tornam desejados.
+
+O resultado por referência é associated, ambiguous, unconfirmed ou
+unsupported-vendor-path. Só uma associação confirmada por metadados permite
+publicar o caminho vendor tipado; ambiguidades conservam todos os candidatos.
+Uma consulta sem resultado não publica o caminho nem transforma falha em ausência.
+Mesmo com associação, status=uninspected/content_verified=false permanecem: não
+foi inspecionado o conteúdo ou determinada a política efetiva desse ficheiro.
+
+A seleção mantém o limite de unidades existente. Há cache por caminho e até 256
+consultas vendor distintas por snapshot; indisponibilidade do probe interrompe as
+consultas seguintes. Campos incompletos, unidade não loaded ou limite excedido
+mantêm a cobertura parcial. --check exige metadata systemd completa/atual e,
+quando pedido, associação vendor única em todo o âmbito suportado. Exit=0 não
+prova que a unidade inteira esteja gerida, segura ou a funcionar corretamente.
+As leituras systemd/RPM são separadas e não atómicas; atualizações ou mudanças
+locais podem ocorrer entre elas. Datas e freshness não são provas dos bytes.
+
+## Validar e recuperar
+
+### Copropriedade de um fragmento vendor
+
+```sh
+sysworkspace owners --verify-shared systemd-network-generator.service --json
+# Só a revisão selecionada é acrescentada à baseline existente:
+sysworkspace owners --verify-shared systemd-network-generator.service --write --json
+sysworkspace inspect service:system:systemd-network-generator.service --json
+```
+
+Esta seleção explícita é diferente da consulta de metadados normal. Confirma
+LoadState/FragmentPath exatos em /usr/lib/systemd/{system,user}/UNIT, múltiplos
+nomes RPM e SHA256 coincidente do ficheiro regular com todos os registos RPM.
+O hash lê até 64 KiB, sem interpretar/exportar bytes. Recusa symlinks/pais externos,
+ficheiros não root ou graváveis por grupo/outros, FIFO, tamanho excessivo, mudança
+durante leitura, ghost/config files, algoritmo diferente e instâncias duplicadas
+ou incompletas. Os comandos RPM continuam a ser consultas com plugins/macros da
+conta excluídos; não há rpm --verify, scripts, restart, reload ou leitura de ambientes.
+--scope user seleciona um fragmento vendor de utilizador; exige --verify-shared.
+
+Os [query formats RPM](https://rpm.org/docs/latest/man/rpm-queryformat.7) extraem
+os campos do cabeçalho. SHA256 coincidente com a base RPM não prova assinatura,
+repositório confiável ou instalador histórico. As leituras RPM/systemd/ficheiro
+são separadas, sem snapshot atómico do sistema. FragmentPath não prova quais bytes
+o systemd tem em memória. --output guarda um relatório privado 0600.
+
+O bloco opcional shared_fragment fica na entrada ambiguous_units existente de
+manifests/observed/ownership.json: método/data, path vendor público fixo, SHA256 e
+instâncias package/EVR/arch/digest/flags. Só se publica quando os candidatos e a
+origem da baseline ainda coincidem. A data global, enumeração e outros registos
+permanecem; a revisão tem data própria. Campos privados/desconhecidos são recusados.
+Não cria requisitos de instalação ou enablement nem escolhe um único owner.
+
+inspect expõe origin_owners e installation_origin.status=published-rpm-shared-fragment,
+mantendo provider=null, candidatos e âmbitos históricos/efetivos unverified. coverage
+separa rpm_origin_shared das associações ainda ambíguas. A unidade sai apenas da
+fila de origem RPM desconhecida, pelo mesmo critério dos providers únicos; a
+revisão não resolve configuração completa, ativação, runtime ou o objetivo integral.
+A consulta live --origins continua só por metadados e pode mostrar vários candidatos;
+não lê hashes automaticamente nem trata uma revisão publicada como prova atual.
+
+O leitor atualizado aceita baselines schema=1 anteriores. Leitores estritos antigos
+podem recusar o novo bloco: usar o coordenador atualizado ou repor a baseline
+compatível, sem apagar os dois candidatos ou alterar a máquina. A captura integral
+owners --write não transporta revisões de bytes antigas; repetir a revisão explícita
+se necessária. Para desfazer só esta anotação, retirar shared_fragment/repor a versão
+revista da observação; locks, journals e recuperação HOME/system não mudam.
+
+Em 22-10, systemd-networkd e systemd-udev 259.10-1.fc44/x86_64 registaram o mesmo
+fragmento regular, flags=0, com SHA256 coincidente. A publicação acrescentou apenas
+o bloco selecionado, conservando a baseline de 20-10. Isto documenta copropriedade
+RPM datada e não atribui a esses pacotes a gestão de overrides locais.
+
+A fonte 55786c667c1bcec341fcc75f7b3e4d42c62a904f passou 1314 testes nativos
+e Fedora 44 (26 skips), além dos scanners. Doze testes novos cobrem schema,
+publicação seletiva/recusa sem escrita, privacidade, digests, mudança de bytes e
+substituição do inode. A suite completa detetou um acoplamento de LoadState ao
+contrato de unidades geradas; a correção limitou esse campo ao opt-in e preservou
+a seleção normal. [Resultados](../../docs/VALIDATION.md#copropriedade-rpm-de-fragmentos--22-10-2026).
+
+Testes usam fixtures de propriedades/RPM, falhas, ambiguidades, paths privados,
+orçamento/cache e JSON/texto. A VM consulta a unidade vendor journald já ativa e
+confirma associação ao RPM systemd, preservando o serviço. Não inicia aplicações.
+
+Não há apply/rollback novo: são consultas de leitura. Relatórios --output ficam
+privados e não são estado desejado. Fontes e recuperação dos gestores continuam
+pelos procedimentos existentes; esta extensão não muda locks ou journals.
+Para resolver um desconhecido, rever o âmbito concreto e a autoridade competente;
+não capturar o conteúdo privado nem adotar uma associação RPM como política.
+
+## Autoridade de projetos externos
+
+As relações unit-fragment-authority, unit-activation-authority e
+unit-implementation-authority identificam responsabilidades diferentes. O alvo
+deve ser um componente EXTERNAL/external com external_repository explícito.
+Não se deduz um projeto pelo nome da unidade. Só confidence=confirmed,
+scope=reviewed-project-contract e effective=false projetam autoridade;
+hipóteses continuam apenas no grafo.
+
+evidence.external_references guarda 1–8 referências com repository, revision de
+40 hex, path público relativo e sha256 do ficheiro. Pelo menos uma identifica o
+repositório da autoridade; os outros podem corroborar configuração e implementação.
+A auditoria lê objetos Git commitados e calcula o hash, sem adotar alterações de
+outras sessões. A CI valida formato e evidência local, sem importar clones externos
+ou alegar que o SHA corresponde ao artefacto instalado. A referência é verificável
+com `git -C CAMINHO show REVISAO:FICHEIRO | sha256sum`, sem executar o projeto.
+
+Um fragmento/máscara local ou uma declaração local de ativação conflituam com
+uma autoridade externa para o mesmo âmbito. Drop-ins independentes conservam os
+seus gestores. A implementação pode ter outro owner, como na telemetria AI Local.
+Estas relações não expandem catalog.members, não acrescentam deployment e não
+declaram enable/disable: a intenção privada do projeto continua fora do sysworkspace.
+Histórico, integridade e restantes overrides mantêm os desconhecidos/revisões.

@@ -360,7 +360,7 @@ def main(argv):
         for p in problems:
             print(f"! {p}", file=sys.stderr)
         return 0
-    out = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "DankMaterialShell/cheatsheets"
+    out = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "dms/cheatsheets"
     out.mkdir(parents=True, exist_ok=True)
     target = out / "hyprland-local.json"
     text = json.dumps(sheet, ensure_ascii=False, indent=1) + "\n"

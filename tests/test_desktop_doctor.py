@@ -157,6 +157,18 @@ class FakeSystem:
 
 
 class DoctorTests(unittest.TestCase):
+    def test_drift_uses_bootstrap_scope_for_regenerated_application_files(self):
+        self.dd.REPO = Path(__file__).resolve().parents[1]
+        manager = self.dd.load_script('bootstrap_manage', self.dd.REPO / 'scripts/manage.py')
+        desired = dict(type='file', install_policy='create-only', seed=dict(type='file', sha256='seed', mode=0o644))
+        rows = [('.config/generated.lua', None, dict(type='file', sha256='regenerated', mode=0o600), desired, None),
+                ('.config/missing.lua', None, dict(type='absent'), desired, None)]
+        fake_system = SimpleNamespace(MANIFEST=dict(files=[]))
+        with patch.object(manager, 'items', return_value=rows), patch.object(
+                self.dd, 'load_script', side_effect=[manager, fake_system]):
+            result = self.dd.collect_drift()
+        self.assertEqual(result['home'], [dict(path='.config/missing.lua', kind='ausente')])
+
     def test_registration_and_modular_manager_work_from_an_isolated_installed_script(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp)
@@ -485,6 +497,24 @@ assert len(rows) == 1
         (self.fs.home / ".local/bin/screenrec").write_text("command -v wf-recorder >/dev/null || exit 1\n")
         c = self.run_checks()[1]["actions"]
         self.assertIn("wf-recorder (.local/bin/screenrec)", c["detail"])
+
+    def test_external_global_references_survive_without_entering_declared_source_audit(self):
+        bins = self.fs.home / ".local/bin"
+        bins.mkdir(parents=True)
+        (bins / "coucou").write_text("command -v companion-dependency\n")
+        (bins / "pet-desktop").write_text("command -v pet-dependency\n")
+        apps = self.fs.home / ".local/share/applications"
+        apps.mkdir(parents=True)
+        (apps / "Coucou.desktop").write_text("[Desktop Entry]\nExec=external-coucou-provider %f\n")
+        live = {row["program"] for row in self.dd.collect_actions()}
+        for name in ("companion-dependency", "pet-dependency", "external-coucou-provider"):
+            self.assertIn(name, live)
+        declared = self.fs.root / "declared.lua"
+        declared.write_text('app("reviewed-program")\n')
+        reviewed = {row["program"] for row in self.dd.collect_actions({".config/hypr/conf/test.lua": declared})}
+        self.assertIn("reviewed-program", reviewed)
+        for name in ("companion-dependency", "pet-dependency", "external-coucou-provider"):
+            self.assertNotIn(name, reviewed)
 
     def test_python_wrappers_desktop_entries_and_wezterm_menu_are_checked(self):
         bin_ = self.fs.home / ".local/bin"

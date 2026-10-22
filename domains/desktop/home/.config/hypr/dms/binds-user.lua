@@ -1,0 +1,2 @@
+-- Persistent user keybind overrides edited by DMS.
+-- Review and capture this input after changing shortcuts; defaults stay in binds.lua.

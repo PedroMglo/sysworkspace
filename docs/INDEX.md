@@ -6,27 +6,82 @@ Começar por [utilização](GETTING-STARTED.md), [arquitetura](ARCHITECTURE.md) 
 Continuação: [conciliação e instalações manuais](adr/0003-reviewed-reconciliation.md).
 [Recuperação após reboot](adr/0004-recovery-after-reboot.md) documenta a garantia
 adicional e a compatibilidade dos journals.
+[Recuperação de sysctl](adr/0005-sysctl-runtime-recovery.md) acrescenta proteção
+dos valores efetivos e a prova isolada do grupo performance.
+[Seeds de outputs](adr/0006-application-output-seeds.md) separa criação inicial
+de geração pela aplicação, com preservação e rollback.
+[Fragmentos DMS](adr/0007-dms-rule-fragments.md) separa regras persistentes da
+regra automática no mesmo destino, sem mudar o protocolo de recuperação.
+[Inputs de layout](adr/0008-dms-layout-inputs.md) separa preferências xray dos
+valores gerados, mantendo um fallback inicial revisto e ensaio Qt isolado.
+[Recuperação HOME durável](adr/0009-durable-home-recovery.md) define fases por alvo,
+lock, dry-run e migração de journals antigos sem inferir propriedade por hashes.
+[Metadados HOME](adr/0010-home-inode-metadata.md) acrescenta contexto SELinux,
+ACL/user.* e ownership ao protocolo privado, com compatibilidade explícita.
+[Preparação de aplicações manuais](adr/0011-manual-application-prefix.md) separa
+prefixo imutável de ativação HOME e registo da fonte da aplicação.
+[Alias local Fedora](adr/0012-fedora-local-sbin-alias.md) resolve sbin → bin com
+confiança root e pin físico, preservando journals e backups lógicos antigos.
+[Estado local das aplicações](adr/0013-application-local-state.md) separa as
+preferências declaradas da política explícita de preservação do restante namespace.
+[Temas de terminal](adr/0014-terminal-theme-seeds.md) estende os seeds aos outputs
+Kitty/WezTerm, mantendo configuração persistente e geração separadas.
+[Migração Dux](adr/0015-dux-namespace-migration.md) regista a compatibilidade do
+helper e a transição pendente dos destinos XDG, sem seguir aliases da aplicação.
+[Preferências TOML parciais](adr/0016-partial-toml-preferences.md) conserva o
+estado privado/gerado de Atuin e OpenLogi com TOML Kit e o mesmo protocolo HOME.
+[Unidades escritas pelas aplicações](adr/0017-application-service-ownership.md)
+retira a duplicação HOME da unidade/ativação OpenLogi e preserva a recuperação.
+[Autostart privado KeePassXC](adr/0019-private-autostart-seed.md) conserva a escolha
+local e limita a fonte genérica à criação inicial.
 
 | Necessidade | Guia |
 | --- | --- |
 | Consultar componentes, origens e relações | [Operações](OPERATIONS.md) |
 | Rede, Proton/Tailscale, firewall e DNS | [Domínio físico de rede](../domains/networking/README.md) |
+| Quem executa o diagnóstico de rede e como recuperar | [Netmap, Polkit, rede e timers](../domains/networking/DIAGNOSTICS.md) |
+| Regras próprias Proton/Tailscale e limites do kill switch | [Contrato, escritores e ensaio em namespace](../domains/networking/ROUTING.md) |
+| Zonas firewalld, validação antes da escrita e recuperação | [Fontes e parser oficial isolado](../domains/networking/FIREWALL.md) |
 | Segurança e autenticação | [Domínio](domains/security.md), [controlos do repositório](SECURITY.md) |
+| Inputs PAM/sudo, perfil authselect e recuperação separada | [Procedimento e ensaio authentication](../domains/security/AUTHENTICATION.md) |
+| SSH, fontes globais, crypto-policies e limites Match | [Responsabilidades e diagnóstico OpenSSH](../domains/security/SSH.md) |
+| Porque existem sshd-unix-local.socket e o seu alias de template | [Gerador, inputs e consulta de alias runtime](../domains/security/SSH-LOCAL.md) |
 | Serviços e Cockpit | [Domínio](domains/services.md), [gestor privilegiado](SYSTEM.md) |
 | Dependências efetivas de serviços | [Consulta systemd limitada e datada](../domains/services/README.md#dependências-efetivas) |
 | Quem gere o ficheiro, a ativação e o runtime de uma unidade | [Responsabilidade por unidade](../domains/services/README.md#responsabilidade-por-unidade) |
+| Fonte Git versus origem histórica e drop-ins do pacote | [Proveniência de unidades por âmbito](../domains/services/PROVENANCE.md) |
 | Que ficheiros carregados correspondem às fontes Git | [Inspeção live de caminhos e limites](../domains/services/README.md#ficheiros-carregados-versus-declarações) |
 | De onde vêm montagens e autostarts gerados | [Entradas, generators e saídas dinâmicas](../domains/services/README.md#unidades-geradas-e-configurações-de-origem) |
 | Pacotes e tooling | [Domínio](domains/packages.md) |
+| Bootstrap de repositórios/chaves com journal e recuperação | [Operação](../domains/packages/REPOSITORIES.md), [ADR](adr/0021-repository-bootstrap-transactions.md), [Ensaio VM](../automation/testing/VM.md#cenário-package-repositories), [Resultados](../domains/packages/VALIDATION.md) |
+| Exclusões Proton/Terra e NVIDIA/CUDA; opções DNF configuradas | [Responsabilidades e consulta libdnf5](../domains/packages/POLICY.md), [ADR](adr/0022-dnf-configured-policy.md) |
+| Verificar candidatos RPM de DBeaver/Docker Sandbox | [Verificação sem instalação](../domains/packages/MANUAL-RPM.md) |
 | Que aplicação fornece um binário | [Proveniência por nome e âmbito](../domains/packages/README.md#origem-de-executáveis) |
 | Containers e projetos | [Domínio](domains/containers.md) |
+| Configuração global Docker/Podman/libvirt e serviços selecionados | [Controlos do anfitrião](../domains/containers/HOST.md) |
+| Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md) |
+| Regra USB libvirt, âmbito de permissões e recuperação sem guests | [Fonte opt-in e limites](../domains/containers/LIBVIRT-USB.md) |
+| Ollama global, candidato fixado e serviço base opt-in | [Operação](../domains/services/OLLAMA.md), [ADR](adr/0020-ollama-base-service.md) |
+| Semgrep, Poetry e Bruno: gestores globais, estado privado e projetos | [Políticas, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md) |
+| Microsoft Fabric CLI global, Python uv e preferência parcial | [Responsabilidades, planos selecionados e recuperação](../domains/development/FABRIC-CLI.md) |
 | Hardware e energia | [Domínio](domains/hardware.md), [diagnóstico](HARDWARE.md) |
+| Quem controla aparência, energia e saída de Apresentação | [Perfis, clientes e limites de recuperação](../domains/hardware/PROFILES.md) |
 | Fontes de boot, argumentos e recuperação | [Contrato do domínio system](../domains/system/BOOT.md) |
+| Conta de destino, grupos, subuid/subgid e limites de restauro | [Procedimento e consulta de contas](../domains/system/ACCOUNTS.md) |
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
+| Preparar Coucou e selecionar a versão global | [Prefixo manual e ativação HOME](../domains/desktop/COUCOU.md) |
+| Preferências DMS versus outputs gerados | [Inputs, seeds e recuperação](../domains/desktop/GENERATED.md) |
+| Paletas GTK3/GTK4 e import antes do arranque DMS | [Fonte partilhada, geração e prova GTK](adr/0014-terminal-theme-seeds.md#extensão-às-paletas-gtk-e-ao-import-gtk4) |
+| Associações MIME, Qt e estado restante | [Gestores, fontes e políticas de preservação](../domains/desktop/PREFERENCES.md) |
+| Seletores CLI, HOME temporário e migração de comandos ignorados | [Contrato de camadas](adr/0023-layer-selector-contract.md) |
 | Recuperar | [Recuperação](RECOVERY.md), [restauro completo](RESTORE.md) |
-| Cobertura, auditoria e fases seguintes | [Baseline](AUDIT-2026-10-20.md), [cobertura](COVERAGE.md) |
+| Cobertura, auditoria e fases seguintes | [Baseline](AUDIT-2026-10-20.md), [21-10](AUDIT-2026-10-21.md), [22-10](AUDIT-2026-10-22.md), [cobertura](COVERAGE.md) |
+| Autoridades de fragmento, ativação e implementação externas | [Contrato e referências imutáveis](../domains/services/PROVENANCE.md#autoridade-de-projetos-externos) |
+| Serviços AI Local e afinação Ollama do anfitrião | [Referências e responsabilidades externas](../domains/containers/AI-LOCAL.md) |
 | Aceitação da entrega integral | [Contrato e pendências](DELIVERY.md) |
 | Ensaiar restauro em Fedora isolado | [Contentor](../automation/testing/README.md), [VM com reboots e recover](../automation/testing/VM.md) |
+| Alterar/recuperar montagens persistentes | [Autoridade, preflight e ensaio storage-mounts](../domains/storage/RECOVERY.md) |
+| SSD opcional, udev/helper e candidatos privados por Ansible | [Fontes, fronteiras e renderização sem deployment](../domains/storage/OPTIONAL-SSD.md) |
 | Escolha de ferramentas | [Avaliação](TOOLS.md) |
 | Manter fontes e preferências | [Gestão existente](WORKSTATION.md), [manutenção](MAINTENANCE.md) |
 

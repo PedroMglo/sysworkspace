@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import uuid
 
@@ -64,15 +65,29 @@ def create_command(spec, name):
         '/bin/bash', '-c', 'python3 scripts/check.py && python3 automation/testing/rebuild_check.py && python3 -m unittest discover -s tests']
 
 
+def bundle_command(spec, name):
+    # Disk-backed private overlay: the pinned bundle exceeds the default tmpfs.
+    # Remains rootless UID1000, no capabilities/network/devices/host mounts.
+    command = create_command(spec, name)
+    command = [value for value in command if value != '--read-only' and not value.startswith('--tmpfs=')]
+    return command[:-3] + ['/usr/bin/python3', '-I', 'automation/testing/ollama_bundle.py',
+                           '--artifact', '/artifact.tar.zst']
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--build', action='store_true')
+    parser.add_argument('--scenario', choices=('ollama-bundle',))
+    parser.add_argument('--candidate', type=Path)
     args = parser.parse_args(argv)
     spec = environment()
+    if args.candidate is not None and args.scenario != 'ollama-bundle':
+        parser.error('--candidate requires --scenario ollama-bundle')
+    creator = bundle_command if args.scenario == 'ollama-bundle' else create_command
     if not args.run:
         print(json.dumps(dict(build=build_command(spec) if args.build else None,
-            create=create_command(spec, 'sysworkspace-rebuild-UNIQUE'), execute=False,
+            create=creator(spec, 'sysworkspace-rebuild-UNIQUE'), execute=False,
             source='Reviewed Git index only; no host mounts or credentials'), indent=2))
         return 0
     if os.geteuid() == 0:
@@ -80,33 +95,62 @@ def main(argv=None):
     container = None
     report = dict(schema=1, passed=False, environment=spec,
                   head=execute(['git', 'rev-parse', 'HEAD']).strip())
+    if args.scenario:
+        report['scenario'] = args.scenario
     try:
         with tempfile.TemporaryDirectory(prefix='sysworkspace-export-') as temp:
             report['source_tree'] = export_index(ROOT, Path(temp))
+            artifact = None
+            if args.scenario == 'ollama-bundle':
+                if args.candidate is None:
+                    raise ValueError('Ollama bundle test requires an explicit pinned --candidate')
+                sys.path.insert(0, str(ROOT / 'scripts'))
+                from workstation_core.artifact_review import snapshot
+                from workstation_core.manual_apps import contract
+                recipe = json.loads((ROOT / 'domains/services/recipes/ollama-release.json').read_text())
+                pinned = contract(ROOT, recipe)
+                # Separate from /workspace: this public artifact is never a Git source.
+                artifact = Path(temp) / 'ollama-test-artifact.tar.zst'
+                snapshot(args.candidate, artifact, size=pinned['artifact_size'], sha256=pinned['artifact_sha256'])
+                artifact.chmod(0o444)
+                report['artifact_sha256'] = pinned['artifact_sha256']
             if args.build:
                 print('Building the test-only Fedora image...', flush=True)
                 execute(build_command(spec))
             report['image_id'] = execute(['podman', 'image', 'inspect', spec['image_tag'], '--format', '{{.Id}}']).strip()
             name = 'sysworkspace-rebuild-' + uuid.uuid4().hex[:12]
-            container = execute(create_command(spec, name)).strip()
+            container = execute(creator(spec, name)).strip()
             if not re.fullmatch(r'[0-9a-f]{64}', container):
                 raise ValueError('Invalid test container identity')
-            execute(['podman', 'cp', str(Path(temp)) + '/.', container + ':/workspace'])
+            if artifact is not None:
+                # Move out before the source copy so the artifact cannot appear there.
+                with tempfile.TemporaryDirectory(prefix='sysworkspace-public-artifact-') as public:
+                    copied = Path(public) / artifact.name
+                    artifact.rename(copied)
+                    execute(['podman', 'cp', str(Path(temp)) + '/.', container + ':/workspace'])
+                    execute(['podman', 'cp', str(copied), container + ':/artifact.tar.zst'])
+            else:
+                execute(['podman', 'cp', str(Path(temp)) + '/.', container + ':/workspace'])
             print('Running the network-isolated rebuild and test suite...', flush=True)
             report['log'] = execute(['podman', 'start', '--attach', container], transcript=True)
             # A stopped container's state, rather than start/attach alone, proves success.
             status = json.loads(execute(['podman', 'inspect', container, '--format', '{{json .State}}']))
             report['exit_code'] = status['ExitCode']
             report['passed'] = report['exit_code'] == 0
+            if args.scenario == 'ollama-bundle':
+                result = json.loads(report['log'])
+                if result.get('passed') is not True or result.get('artifact_sha256') != report['artifact_sha256']:
+                    raise ValueError('Bundle report does not prove the pinned artifact')
+                report['bundle'] = result
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
-        report['error'] = str(error)
+        report.update(passed=False, error=str(error))
     finally:
         if container and re.fullmatch(r'[0-9a-f]{64}', container):
             try:
                 execute(['podman', 'rm', '--force', container])
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 report.update(passed=False, cleanup_error=str(error))
-        output = ROOT / 'local/fedora-rebuild-report.json'
+        output = ROOT / ('local/fedora-ollama-bundle-report.json' if args.scenario else 'local/fedora-rebuild-report.json')
         if any(p.is_symlink() for p in (output, *output.parents)):
             raise ValueError('Report destination has a symlink')
         output.parent.mkdir(parents=True, exist_ok=True)

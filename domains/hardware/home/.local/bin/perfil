@@ -9,8 +9,9 @@
   perfil arrancar         início de sessão (perfil-sessao.service): sai da Apresentação
                           e reaplica a energia do perfil
 
-O perfil é o único dono do power-profiles-daemon: a troca automática AC/bateria do DMS
-está desligada (settings.json: acProfileName/batteryProfileName vazios).
+O perfil pede energia ao daemon de sistema através de powerprofilesctl. A política
+revista desliga a troca automática AC/bateria do DMS (acProfileName/batteryProfileName
+vazios); outros clientes e performance-run podem alterar energia runtime.
 """
 import json
 import os
@@ -73,9 +74,15 @@ def energia():
 
 def definir_energia(alvo):
     out = run("powerprofilesctl", "set", alvo)
-    if (not out or out.returncode != 0) and alvo != "balanced":
+    if out and out.returncode == 0:
+        return True
+    if alvo != "balanced":
         print(f"perfil: energia {alvo} indisponível; a usar balanced", file=sys.stderr)
-        run("powerprofilesctl", "set", "balanced")
+        out = run("powerprofilesctl", "set", "balanced")
+        if out and out.returncode == 0:
+            return True
+    print("perfil: não foi possível aplicar o perfil de energia", file=sys.stderr)
+    return False
 
 
 def dms(*args, espera=0):
@@ -99,18 +106,25 @@ def notificar(perfil):
 
 def aplicar(novo):
     atual, anterior = ler()
-    definir_energia(PERFIS[novo]["energia"])
+    energia_ok = definir_energia(PERFIS[novo]["energia"])
+    sessao_ok = True
     if novo == "apresentacao" and atual != "apresentacao":
-        dms("notifications", "enableDoNotDisturbIndefinitely")
-        dms("inhibit", "enable")
+        notificacoes_ok = dms("notifications", "enableDoNotDisturbIndefinitely")
+        inibicao_ok = dms("inhibit", "enable")
+        sessao_ok = notificacoes_ok and inibicao_ok
     elif atual == "apresentacao" and novo != "apresentacao":
-        dms("notifications", "disableDoNotDisturb")
-        dms("inhibit", "disable")
+        notificacoes_ok = dms("notifications", "disableDoNotDisturb")
+        inibicao_ok = dms("inhibit", "disable")
+        sessao_ok = notificacoes_ok and inibicao_ok
+    if not sessao_ok:
+        # Conservar o estado que permite repetir a transição após recuperar o IPC.
+        return False
     gravar(novo, atual if atual != novo else anterior)
     if PERFIS[novo]["aspeto"] != PERFIS[atual]["aspeto"]:
         run("hyprctl", "reload")
     if novo != atual:
         notificar(novo)
+    return energia_ok and sessao_ok
 
 
 def arrancar():
@@ -118,15 +132,18 @@ def arrancar():
     session.json, por isso são desligados aqui) e a energia do perfil é reaposta."""
     atual, anterior = ler()
     if atual != "apresentacao":
-        definir_energia(PERFIS[atual]["energia"])
-        return
+        return definir_energia(PERFIS[atual]["energia"])
     novo = anterior if anterior != "apresentacao" else PADRAO
+    energia_ok = definir_energia(PERFIS[novo]["energia"])
+    notificacoes_ok = dms("notifications", "disableDoNotDisturb", espera=30)
+    # A falha de DND não deve impedir a tentativa independente de libertar a inibição.
+    inibicao_ok = dms("inhibit", "disable")
+    if not notificacoes_ok or not inibicao_ok:
+        return False
     gravar(novo, atual)
-    definir_energia(PERFIS[novo]["energia"])
     if PERFIS[novo]["aspeto"] != PERFIS[atual]["aspeto"]:
         run("hyprctl", "reload")
-    if dms("notifications", "disableDoNotDisturb", espera=30):
-        dms("inhibit", "disable")
+    return energia_ok and notificacoes_ok and inibicao_ok
 
 
 def estado():
@@ -154,17 +171,13 @@ def main(argv):
         print("Perfis: " + ", ".join(PERFIS))
         return 0
     if args[0] in PERFIS:
-        aplicar(args[0])
-        return 0
+        return 0 if aplicar(args[0]) else 1
     if args[0] == "alternar":
-        aplicar("autonomia" if ler()[0] == "equilibrado" else "equilibrado")
-        return 0
+        return 0 if aplicar("autonomia" if ler()[0] == "equilibrado" else "equilibrado") else 1
     if args[0] == "voltar":
-        aplicar(ler()[1])
-        return 0
+        return 0 if aplicar(ler()[1]) else 1
     if args[0] == "arrancar":
-        arrancar()
-        return 0
+        return 0 if arrancar() else 1
     print(__doc__.strip(), file=sys.stderr)
     return 2
 

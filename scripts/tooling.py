@@ -27,11 +27,20 @@ def distributions(path):
     return sorted(result.values(), key=lambda row: row['name'].lower())
 
 
-def capture(home):
+def capture(home, uv_python=None):
     from workstation_core import tool_state
 
+    if uv_python is not None and not isinstance(uv_python, dict):
+        raise ValueError('Declared uv Python requests must be a mapping')
+    requests = tool_state.python_requests(dict(uv_tools=[dict(name=name, python=version)
+        for name, version in (uv_python or {}).items()]))
     extensions = [dict(id=name, **fields) for name, fields in tool_state.vscode(home).items()]
-    tools = [dict(name=name, **fields) for name, fields in tool_state.uv(home).items()]
+    # Resolved interpreter versions/paths are observations, not portable requests.
+    tools = [dict(name=name, version=fields['version'], registry=fields['registry'])
+             for name, fields in tool_state.uv(home).items()]
+    for tool in tools:
+        if tool['name'] in requests:
+            tool['python'] = requests[tool['name']]
 
     def query(argv):
         try:
@@ -51,7 +60,28 @@ def capture(home):
                     'Accounts, direct URLs, tokens, caches and extension storage are excluded.'}
 
 
-def plan(data, kinds, locked=False):
+def selected_tools(data, kinds, only):
+    if not only:
+        return data
+    if len(kinds) != 1:
+        raise ValueError('--tool requires exactly one explicit kind')
+    kind = kinds[0]
+    field = {'vscode':'vscode_extensions', 'uv':'uv_tools', 'npm':'npm_packages'}[kind]
+    identity = 'id' if kind == 'vscode' else 'name'
+    wanted = set(only)
+    rows = [r for r in data[field] if r[identity] in wanted]
+    if {r[identity] for r in rows} != wanted:
+        raise ValueError('Unknown selected tool')
+    if kind == 'uv' and any(r['registry'] != 'pypi' for r in rows):
+        raise ValueError('Selected tool has manual origin; review its installation procedure')
+    return dict(data, **{field:rows})
+
+
+def plan(data, kinds, locked=False, only=()):
+    from workstation_core import tool_state
+
+    data = selected_tools(data, kinds, only)
+    requests = tool_state.python_requests(data) if 'uv' in kinds else {}
     commands = []
     for kind in kinds:
         if kind == 'vscode':
@@ -70,7 +100,8 @@ def plan(data, kinds, locked=False):
                 if not NAME.fullmatch(entry['name']) or not VERSION.fullmatch(entry['version']):
                     raise ValueError('Invalid Python tool specification')
                 spec = entry['name'] + ('==' + entry['version'] if locked else '')
-                commands.append(['uv', 'tool', 'install', spec])
+                python = requests.get(entry['name'].lower().replace('_', '-'))
+                commands.append(['uv', 'tool', 'install', *(['--python', python] if python else []), spec])
         else:
             for entry in data['npm_packages']:
                 if not re.fullmatch(r'(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9][A-Za-z0-9_.-]*', entry['name']):
@@ -86,11 +117,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['capture', 'plan', 'apply', 'requirements'])
     parser.add_argument('--kind', action='append', choices=['vscode', 'uv', 'npm'])
+    parser.add_argument('--tool', action='append', default=[], help='Exact declared name/extension ID; one explicit --kind required')
     parser.add_argument('--locked', action='store_true')
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.tool and (args.action not in ('plan', 'apply') or not args.kind or len(args.kind) != 1):
+        parser.error('--tool requires plan/apply and exactly one --kind')
     if args.action == 'capture':
-        data = capture(Path.home())
+        from workstation_core import tool_state
+
+        if MANIFEST.is_symlink():
+            raise ValueError('Refusing external tooling manifest')
+        previous = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else {}
+        data = capture(Path.home(), uv_python=tool_state.python_requests(previous))
         for key in ['vscode_extensions', 'uv_tools', 'npm_packages', 'python_user']:
             print(key, len(data[key]))
         if args.write:
@@ -107,7 +146,7 @@ def main(argv=None):
         return 0
     if args.action == 'apply' and not args.kind:
         parser.error('apply requires an explicit --kind')
-    commands = plan(data, args.kind or ['vscode', 'uv', 'npm'], args.locked)
+    commands = plan(data, args.kind or ['vscode', 'uv', 'npm'], args.locked, only=args.tool)
     for command in commands:
         print(shlex.join(command), flush=True)
         if args.action == 'apply':

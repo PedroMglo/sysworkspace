@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "libcbor",
+      "evra": "0:0.13.0-2.fc44.x86_64",
+      "filename": "libcbor-0.13.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libcbor-0.13.0-2.fc44.x86_64.rpm",
+      "size": 36819,
+      "sha256": "e5ed0379715086b19c4cf34ba02b5df1543e0648fe8bb1e0b0e7df315b508bc6"
+    },
+    {
+      "name": "libfido2",
+      "evra": "0:1.16.0-5.fc44.x86_64",
+      "filename": "libfido2-1.16.0-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libfido2-1.16.0-5.fc44.x86_64.rpm",
+      "size": 107020,
+      "sha256": "e71e9bb6308be5a693c69f4fac0460e58b5ed58b8fe164e162a6d959a9085f36"
+    },
+    {
+      "name": "pam-u2f",
+      "evra": "0:1.4.0-3.fc44.x86_64",
+      "filename": "pam-u2f-1.4.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pam-u2f-1.4.0-3.fc44.x86_64.rpm",
+      "size": 47072,
+      "sha256": "55eb25b5e389c63cf59868321b9a26999cd79d8f5ff358f6b714eb5d3af14e3b"
+    },
+    {
+      "name": "pamtester",
+      "evra": "0:0.1.2-30.fc44.x86_64",
+      "filename": "pamtester-0.1.2-30.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pamtester-0.1.2-30.fc44.x86_64.rpm",
+      "size": 23149,
+      "sha256": "553d623392cfe1e7e215194805b9e7a5c7c9e3cd51343c807e748ba6fa7dccb0"
+    }
+  ]
+}

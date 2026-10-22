@@ -28,5 +28,10 @@ jobs:
         run: |
           python -m venv .venv/security
           .venv/security/bin/python -m pip install --require-hashes -r requirements/security.txt
+      - name: Install the optional locked renderer for the integration fixture
+        if: matrix.python == '3.14'
+        run: |
+          python -m venv .venv/ansible
+          .venv/ansible/bin/python -m pip install --require-hashes -r automation/ansible/requirements.txt
       - run: .venv/security/bin/python scripts/check.py
       - run: .venv/security/bin/python -m unittest discover -s tests -v

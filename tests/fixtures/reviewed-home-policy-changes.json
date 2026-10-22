@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "changes": {
+    ".config/hypr/dms/colors.lua": {
+      "before": {
+        "target": ".config/hypr/dms/colors.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/dms/colors.lua",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "DankMaterialShell / Matugen"
+      },
+      "before_sha256": "a856d22be80c2d2963802da742f9e1dc23c79704cb8e0069eb5cd785806646a5",
+      "after_sha256": "a856d22be80c2d2963802da742f9e1dc23c79704cb8e0069eb5cd785806646a5",
+      "reason": "Reviewed output: seed an absent module, preserve later application generation; no full-file capture or hash/mode reconciliation."
+    },
+    ".config/hypr/dms/cursor.lua": {
+      "before": {
+        "target": ".config/hypr/dms/cursor.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/dms/cursor.lua",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "DankMaterialShell"
+      },
+      "before_sha256": "6fbdc65e7ba7f35e062197e7800d581856217482e8e4ad15f9f18766dccad434",
+      "after_sha256": "6fbdc65e7ba7f35e062197e7800d581856217482e8e4ad15f9f18766dccad434",
+      "reason": "Reviewed output: seed an absent module, preserve later application generation; no full-file capture or hash/mode reconciliation."
+    },
+    ".local/bin/desktop-doctor": {
+      "before": {
+        "target": ".local/bin/desktop-doctor",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/desktop-doctor",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "a5c876a4d765bfe6d4ccf74ba20554033b90046b4673a38507c122168839b972",
+      "after_sha256": "9a928c114bb7e2997edf79179caf0a3fcb5baa2e90fea5c505dc385b25823caa",
+      "reason": "Use the shared HOME comparison contract, preserve installed Coucou/pet-desktop integration references and audit only selected manifest sources in source-file mode. pet-desktop and Coucou launchers are now explicit declared HOME sources; the external desktop launcher remains separate."
+    },
+    ".config/hypr/hyprland.lua": {
+      "before": {
+        "target": ".config/hypr/hyprland.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/hyprland.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "fa786cf0701d4e6bfe7bb57ec2bec24166d0a122ce1411cf6151d4ac39d020ab",
+      "after_sha256": "028b23c40f361c9172a04aebde90b449fdebff531bd499c9e812b4e3936815e8",
+      "reason": "Load persistent DMS user overrides after the base binds, with a missing-file guard for selective/legacy migration; install the input first and remove it last on rollback."
+    },
+    ".config/hypr/dms/windowrules.lua": {
+      "before": {
+        "target": ".config/hypr/dms/windowrules.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/dms/windowrules.lua",
+        "mode": "0o644",
+        "capture": true,
+        "dms_window_rules": true
+      },
+      "before_sha256": "6e4403312b09e66fa77276390b08e7d558604bd072d731ae5fce31052a0c902b",
+      "after_sha256": "37665b8f5e81c660bba69b2e347dd074aaf34e05e70f11bfaebbb5312c63b744",
+      "reason": "Persistent user-rule fragment only; native DMS owns dms-floating-windows. Preserve automatic rule blocks on reapply and exclude them from capture; retain legacy full-file backups and explicit conflict protection."
+    },
+    ".config/hypr/dms/layout.lua": {
+      "before": {
+        "target": ".config/hypr/dms/layout.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/dms/layout.lua",
+        "mode": "0o644",
+        "capture": true,
+        "dms_layout_state": true
+      },
+      "before_sha256": "5627abde43ca393d63bc8b0824a2099503240a92f581bfb1711472a98ed8dc53",
+      "after_sha256": "5627abde43ca393d63bc8b0824a2099503240a92f581bfb1711472a98ed8dc53",
+      "reason": "Same reviewed initial Lua bytes, now a two-boolean xray input fragment plus initial fallback. Preserve generated geometry/targets when inputs match; capture only input changes into the reviewed fallback. DMS regeneration is explicit and never started by HOME apply."
+    },
+    ".local/bin/rede": {
+      "before": {
+        "target": ".local/bin/rede",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/rede",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b2a9287d3808ec796ed54c05e61444ddb93c304af9037e3bc5837af909a63692",
+      "after_sha256": "df4657c37e4274ef363f2d28f53e75a34d0b0e17a4ff8aebf89b2cc24bc6f821",
+      "reason": "Read-only diagnostic: detect potentially shadowing rules between the two owned priorities and nonstandard priority-zero entries. Installer, marks, table IDs, paths and active network remain unchanged. Rename legacy comprehension variables and a local lambda for the full Ruff check, without changing their behavior. Reviewed DNS generic selection now gives root domains precedence, retains tied matches and reports incomplete data as unknown. Route/DNS labels state their observation scope without claiming packet or leak tests; no network mutation."
+    },
+    ".local/bin/ia-barra": {
+      "before": {
+        "target": ".local/bin/ia-barra",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/ia-barra",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "581d40e51324ad5c600bc9753e1f59c163a7300ed5b37eab76e1154a7c2fb02b",
+      "after_sha256": "657942ba54865511c6948305a6da3862f551d21d5bdf2268f9a0bdc91a3262c4",
+      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+    },
+    ".codex/AGENTS.md": {
+      "before": {
+        "target": ".codex/AGENTS.md",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".codex/AGENTS.md",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
+      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
+      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+    },
+    ".copilot/copilot-instructions.md": {
+      "before": {
+        "target": ".copilot/copilot-instructions.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "after": {
+        "target": ".copilot/copilot-instructions.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
+      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
+      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+    },
+    ".gemini/GEMINI.md": {
+      "before": {
+        "target": ".gemini/GEMINI.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "after": {
+        "target": ".gemini/GEMINI.md",
+        "mode": "0o644",
+        "capture": false
+      },
+      "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
+      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
+      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+    },
+    ".config/kitty/dank-tabs.conf": {
+      "before": {
+        "target": ".config/kitty/dank-tabs.conf",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/kitty/dank-tabs.conf",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "DankMaterialShell / Matugen"
+      },
+      "before_sha256": "64366bb7100ca3364d846414409207656cf8e26429e5aa55d47d5821a208a0a6",
+      "after_sha256": "64366bb7100ca3364d846414409207656cf8e26429e5aa55d47d5821a208a0a6",
+      "reason": "Installed public DMS Matugen config explicitly maps this generated terminal output. Preserve existing generation; seed only absence; persistent inputs remain separate. Bytes and Linux target unchanged."
+    },
+    ".config/kitty/dank-theme.conf": {
+      "before": {
+        "target": ".config/kitty/dank-theme.conf",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/kitty/dank-theme.conf",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "DankMaterialShell / Matugen"
+      },
+      "before_sha256": "1a72332f1ea0f17699454a8bea84d391241eafc7eec5a72aafe5d8315149ce96",
+      "after_sha256": "1a72332f1ea0f17699454a8bea84d391241eafc7eec5a72aafe5d8315149ce96",
+      "reason": "Installed public DMS Matugen config explicitly maps this generated terminal output. Preserve existing generation; seed only absence; persistent inputs remain separate. Bytes and Linux target unchanged."
+    },
+    ".config/wezterm/colors/dank-theme.toml": {
+      "before": {
+        "target": ".config/wezterm/colors/dank-theme.toml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/wezterm/colors/dank-theme.toml",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "DankMaterialShell / Matugen"
+      },
+      "before_sha256": "cef46fdf302e1785362af2e035a8bbb4326434f30bb41aa29e16933a64448e4e",
+      "after_sha256": "cef46fdf302e1785362af2e035a8bbb4326434f30bb41aa29e16933a64448e4e",
+      "reason": "Installed public DMS Matugen config explicitly maps this generated terminal output. Preserve existing generation; seed only absence; persistent inputs remain separate. Bytes and Linux target unchanged."
+    },
+    ".config/atuin/config.toml": {
+      "before": {
+        "target": ".config/atuin/config.toml",
+        "mode": "0o600",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/atuin/config.toml",
+        "mode": "0o600",
+        "capture": true,
+        "install_policy": "toml-fragment",
+        "toml_initial_keys": [
+          [
+            "sync",
+            "records"
+          ]
+        ]
+      },
+      "before_sha256": "e76184f401d322441988f2faa471ae659fa760433eab36bd94930a340cfcbf60",
+      "after_sha256": "b074d5e9f9256dd59394994b548d4e3d3d0b7a52dbffdb0aebda596d08b35fce",
+      "reason": "Partial TOML through TOML Kit preserves unselected account/device state, comments and application schema. Initial metadata remains Git-only on creation/capture; exact targets/modes/legacy journals unchanged. Capture exports only typed reviewed fragment leaves, never Atuin credentials/history or OpenLogi identity/capability caches.",
+      "history": [
+        {
+          "after": {
+            "target": ".config/atuin/config.toml",
+            "mode": "0o600",
+            "capture": false
+          },
+          "after_sha256": "e76184f401d322441988f2faa471ae659fa760433eab36bd94930a340cfcbf60",
+          "reason": "Disable whole-file capture: Atuin configuration supports authentication-bearing extra_headers. Keep reviewed source and install behavior; native account/history/key data are not read or adopted. Partial TOML preference management remains unreviewed."
+        }
+      ],
+      "source_before": "domains/desktop/home/.config/atuin/config.toml",
+      "source_after": "domains/desktop/fragments/atuin/config.toml",
+      "profiles": {}
+    },
+    ".local/bin/dms-session-local": {
+      "before": {
+        "target": ".local/bin/dms-session-local",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/dms-session-local",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b2aeae7e4b44da335ca92b95512f5c48c6003ee2559dbad8e72c10005a17bb99",
+      "after_sha256": "91d547ec2ae05919c86f4dac3fabac976313671dcd84642761cda780f9ddf3c3",
+      "reason": "Reviewed Dux2 source layout: preserve legacy patches; validate redesigned consumers and delegate to packaged CLI without cache or config override. No native deployment."
+    },
+    ".local/bin/atalhos": {
+      "before": {
+        "target": ".local/bin/atalhos",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/atalhos",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b6d4f71c4d27c29c26911e9765478099abf7fa719c432f3ed0e2d0307dd44e7e",
+      "after_sha256": "01e6ab19713c019c34085315f7eee3dd0e3e4701209a5c8fad1a50ada782cab9",
+      "reason": "Reviewed Dux2 canonical XDG consumer path; preserve logic and existing preferences; no native deployment."
+    },
+    ".config/quickshell/spatial/Theme.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/Theme.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/Theme.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "6c27f863177b51ef7e7b1919b19560df155d91b78728fa4827c3fb6fd9797b8f",
+      "after_sha256": "7890c5b46b8151d2d186ff66be48867fe79e75147f3504e2567b13b974ec32fc",
+      "reason": "Reviewed Dux2 canonical XDG consumer path; preserve logic and existing preferences; no native deployment."
+    },
+    ".config/hypr/conf/plugins.lua": {
+      "before": {
+        "target": ".config/hypr/conf/plugins.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/plugins.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "b46aca73596b2f09ff0f9742fee87377ac43b4a32cc3a925aaea640eecefedf3",
+      "after_sha256": "f5f4a91ead4ff2f08911956f8aa9c17e88646b9fe8412b0dec40aa67239b69d3",
+      "reason": "Reviewed Dux2 canonical XDG consumer path; preserve logic and existing preferences; no native deployment."
+    },
+    ".config/nvim/colors/dms.lua": {
+      "before": {
+        "target": ".config/nvim/colors/dms.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/nvim/colors/dms.lua",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "Dux Shell / Matugen"
+      },
+      "before_sha256": "1247b75a1257a230014f2a1de9f0d89f4d981bc3b83dd788552fbd58f911f13e",
+      "after_sha256": "5c423bfd6f4c1a1a8cbc434407a42811bdfe644f2505f7539e5c973822b19579",
+      "reason": "Public installed DMS Matugen config maps the complete Neovim output. Seed only absence; preserve subsequent application generation and local mode. Linux target unchanged; the prior reviewed canonical XDG seed edit is retained without native deployment.",
+      "source_before": "domains/development/home/.config/nvim/colors/dms.lua",
+      "source_after": "domains/development/seeds/nvim/colors/dms.lua"
+    },
+    ".config/openlogi/config.toml": {
+      "before": {
+        "target": ".config/openlogi/config.toml",
+        "mode": "0o600",
+        "capture": true
+      },
+      "before_sha256": "d9fdfde5f55a9d668b073cf737dae046a5cf0f8f544ac9dcfab08f80227e1b49",
+      "after": {
+        "target": ".config/openlogi/config.toml",
+        "mode": "0o600",
+        "capture": true,
+        "install_policy": "toml-fragment",
+        "toml_initial_keys": [
+          [
+            "schema_version"
+          ]
+        ]
+      },
+      "after_sha256": "44fba556a7e6e10ac1002d0a61502cee98f77b264b5229a145593e58769e742f",
+      "source_before": "domains/hardware/home/.config/openlogi/config.toml",
+      "source_after": "domains/hardware/fragments/openlogi/config.toml",
+      "profiles": {
+        "portable": {
+          "source_before": "domains/hardware/profiles/portable/home/.config/openlogi/config.toml",
+          "source_after": "domains/hardware/profiles/portable/fragments/openlogi/config.toml",
+          "before_sha256": "6fdd112a29365660eee20bc3d959fa90ec4a25ad1ca755ca4d66dd59bb2e7cab",
+          "after_sha256": "2bdb641a3a739cd2be7144578343b6068b8d618d08076ac57566530ee4587422"
+        }
+      },
+      "reason": "Partial TOML through TOML Kit preserves unselected account/device state, comments and application schema. Initial metadata remains Git-only on creation/capture; exact targets/modes/legacy journals unchanged. Capture exports only typed reviewed fragment leaves, never Atuin credentials/history or OpenLogi identity/capability caches."
+    },
+    ".local/bin/perfil": {
+      "before": {
+        "target": ".local/bin/perfil",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "face5dd336fe0d81a9b6d886f737c72779f1b14d48bd2b8e1736f5f050d42266",
+      "after": {
+        "target": ".local/bin/perfil",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after_sha256": "6b8d6e9939710924f15368997f7fd3404baa8816d8abadc85c8222bc06b9b018",
+      "reason": "Correct user/system scope ordering and report bounded runtime failures while attempting both presentation cleanups;no native energy or session changes"
+    },
+    ".config/systemd/user/perfil-sessao.service": {
+      "before": {
+        "target": ".config/systemd/user/perfil-sessao.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "f5c24bfecb5696172e233e64bc14effec991b53e97918fdf85409513c1f9248d",
+      "after": {
+        "target": ".config/systemd/user/perfil-sessao.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after_sha256": "32005ec711dad7e2eb639c5bfa36beb51c8ed00e2b7ec156fb0d756b725c954b",
+      "reason": "Correct user/system scope ordering and report bounded runtime failures while attempting both presentation cleanups;no native energy or session changes"
+    },
+    ".config/autostart/org.keepassxc.KeePassXC.desktop": {
+      "before": {
+        "target": ".config/autostart/org.keepassxc.KeePassXC.desktop",
+        "mode": "0o644",
+        "capture": false
+      },
+      "after": {
+        "target": ".config/autostart/org.keepassxc.KeePassXC.desktop",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "Local user / KeePassXC autostart preferences"
+      },
+      "before_sha256": "2788f018dfc69b4b9066ddad50dca4d9ddb314f1dac55594bf143a58ce644dd8",
+      "after_sha256": "2788f018dfc69b4b9066ddad50dca4d9ddb314f1dac55594bf143a58ce644dd8",
+      "source_before": "domains/security/home/.config/autostart/org.keepassxc.KeePassXC.desktop",
+      "source_after": "domains/security/seeds/autostart/org.keepassxc.KeePassXC.desktop",
+      "reason": "Known private local database selection remains authoritative in an existing autostart file. Use the unchanged generic source only to bootstrap an absent target; never capture or reconcile existing private startup content/mode."
+    },
+    ".config/nvim/lua/lualine/themes/dms.lua": {
+      "before": {
+        "target": ".config/nvim/lua/lualine/themes/dms.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "e71385eddb288008b8165dfccb1d99d3130bcbd29ef490f4aa078b2efba6cf28",
+      "after": {
+        "target": ".config/nvim/lua/lualine/themes/dms.lua",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "Dux Shell / Matugen"
+      },
+      "after_sha256": "e71385eddb288008b8165dfccb1d99d3130bcbd29ef490f4aa078b2efba6cf28",
+      "source_before": "domains/development/home/.config/nvim/lua/lualine/themes/dms.lua",
+      "source_after": "domains/development/seeds/nvim/lua/lualine/themes/dms.lua",
+      "reason": "Public installed DMS Matugen config maps the complete Neovim output. Seed only absence; preserve subsequent application generation and local mode. Linux target unchanged; the prior reviewed canonical XDG seed edit is retained without native deployment."
+    },
+    ".config/gtk-3.0/dank-colors.css": {
+      "before": {
+        "target": ".config/gtk-3.0/dank-colors.css",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/gtk-3.0/dank-colors.css",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "Dux Shell / Matugen"
+      },
+      "before_sha256": "8e5df05b0bc75443bd7e0b7cbdf65209548e412daa0c403d00e3b31efb952171",
+      "after_sha256": "8e5df05b0bc75443bd7e0b7cbdf65209548e412daa0c403d00e3b31efb952171",
+      "source_before": "domains/desktop/home/.config/gtk-3.0/dank-colors.css",
+      "source_after": "domains/desktop/seeds/gtk/dank-colors.css",
+      "reason": "Public GTK dark/light templates map the complete palette. Preserve existing generation and mode;seed only absence. Unchanged initial CSS source shared with GTK4;Linux target and recovery paths unchanged."
+    }
+  },
+  "additions": {
+    ".config/hypr/dms/binds-user.lua": {
+      "entry": {
+        "target": ".config/hypr/dms/binds-user.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "1762f301c263c8ef20f529547ce9df249cc62365bd33a3da24fc77973c8d5de0",
+      "reason": "Explicit empty default for a new installation; no live shortcut content captured or adopted. Existing input must be reviewed before restore."
+    },
+    ".local/bin/pet-desktop": {
+      "entry": {
+        "target": ".local/bin/pet-desktop",
+        "mode": "0o755",
+        "capture": false
+      },
+      "sha256": "1ad343aaeb043b726d5ce23ac8c16d5d9d08793cae1d9960a7ecd8d71bce8816",
+      "reason": "Reviewed global Hyprland interaction helper from 642d74b, identical to the installed executable. Source is versioned code; screenshots, accessibility content and application data remain private. No GUI interaction or deployment performed."
+    },
+    ".local/libexec/coucou-dms-environment": {
+      "entry": {
+        "target": ".local/libexec/coucou-dms-environment",
+        "mode": "0o755",
+        "capture": false
+      },
+      "sha256": "319673d3b00e13f45c14d19b2ff2e19b960cd22402dd0b0bbca95fbf7742a5c0",
+      "reason": "Reviewed Coucou global integration from the dedicated worktree; source matches native bytes. Artifact/receipt payload verified separately. No native activation or private settings captured; app source commit remains explicitly pending."
+    },
+    ".local/bin/coucou": {
+      "entry": {
+        "target": ".local/bin/coucou",
+        "mode": "0o755",
+        "capture": false
+      },
+      "sha256": "e2bb3a9a1c3adfcb8d9be44da15fb3e730381c40c954c95ab6fb7a984c64070c",
+      "reason": "Reviewed Coucou global integration from the dedicated worktree; source matches native bytes. Artifact/receipt payload verified separately. No native activation or private settings captured; app source commit remains explicitly pending."
+    },
+    ".config/gtk-4.0/dank-colors.css": {
+      "entry": {
+        "target": ".config/gtk-4.0/dank-colors.css",
+        "mode": "0o644",
+        "capture": false,
+        "install_policy": "create-only",
+        "application_writer": "Dux Shell / Matugen"
+      },
+      "sha256": "8e5df05b0bc75443bd7e0b7cbdf65209548e412daa0c403d00e3b31efb952171",
+      "reason": "The existing declared GTK4 gtk.css imports this generated palette. Bootstrap its absence before the consumer,sharing the unchanged reviewed GTK seed;DMS/Matugen owns subsequent output;no new preference or native deployment."
+    },
+    ".config/fab/config.json": {
+      "reason": "Reconcile the explicitly reviewed public FAB preference from the other checkout without capturing authentication, caches or remote resources; this is an addition after the physical migration baseline.",
+      "entry": {
+        "target": ".config/fab/config.json",
+        "mode": "0o600",
+        "capture": true,
+        "json_keys": [
+          "encryption_fallback_enabled"
+        ]
+      },
+      "sha256": "a842e2bf36ff88906304e5d1318175f466689acfc797d3eacc86af598d3a4c6c"
+    }
+  },
+  "retired": {
+    ".config/systemd/user/openlogi-agent.service": {
+      "kind": "files",
+      "after_target": ".config/systemd/user/udiskie.service",
+      "before": {
+        "target": ".config/systemd/user/openlogi-agent.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "reason": "OpenLogi0.8.3 reconciles its user unit and enablement from launch_at_login;remove the duplicate HOME writer;preserve native resources and historical recovery",
+      "source_before": "domains/hardware/home/.config/systemd/user/openlogi-agent.service",
+      "before_sha256": "8e76efdd00c6baa51cd8c4c921fa405a3ac75b08b81235157b5279c17681902e"
+    },
+    ".config/systemd/user/graphical-session.target.wants/openlogi-agent.service": {
+      "kind": "symlinks",
+      "after_target": ".config/systemd/user/graphical-session.target.wants/dsearch.service",
+      "before": {
+        "target": ".config/systemd/user/graphical-session.target.wants/openlogi-agent.service",
+        "link": "/usr/lib/systemd/user/openlogi-agent.service"
+      },
+      "reason": "OpenLogi0.8.3 reconciles its user unit and enablement from launch_at_login;remove the duplicate HOME writer;preserve native resources and historical recovery"
+    }
+  }
+}

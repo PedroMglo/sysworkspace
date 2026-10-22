@@ -10,6 +10,10 @@
       "state": "enabled"
     },
     {
+      "unit": "app-Coucou@autostart.service",
+      "state": "generated"
+    },
+    {
       "unit": "app-geoclue\\x2ddemo\\x2dagent@autostart.service",
       "state": "generated"
     },
@@ -1154,6 +1158,10 @@
     {
       "unit": "bootc-fetch-apply-updates.timer",
       "state": "disabled"
+    },
+    {
+      "unit": "bootc-finalize-staged-hold.service",
+      "state": "static"
     },
     {
       "unit": "bootc-finalize-staged.service",

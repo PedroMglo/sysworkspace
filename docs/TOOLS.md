@@ -7,7 +7,7 @@ pacote global, serviço ou UI.
 
 | Ferramenta | Capacidade e ganho concreto | Sobreposição, segurança e custo de manutenção | Git, drift, validação e recuperação | Decisão / Fedora |
 | --- | --- | --- | --- | --- |
-| Ansible | módulos maduros para configuração do anfitrião e orquestração multi-host | YAML/collections e versões exigem manutenção; become e logs/diffs podem revelar dados; não escrever destinos já geridos | playbooks em Git, check/diff conforme módulo; validação e idempotência não equivalem a transação/rollback geral | prioridade para futuros recursos sem dono; piloto local só de leitura |
+| Ansible | módulos maduros para configuração do anfitrião e orquestração multi-host | YAML/collections e versões exigem manutenção; become e logs/diffs podem revelar dados; não escrever destinos já geridos | playbooks em Git, check/diff conforme módulo; validação e idempotência não equivalem a transação/rollback geral | observação e renderização local privada do SSD; nenhum destino nativo adotado |
 | Chezmoi | templates e gestão de dotfiles em várias máquinas | sobrepõe-se a manage.py; migração precisa preservar fragmentos INI/JSON, symlinks externos e backups; scripts/hooks precisam de revisão | source state em Git, diff e apply dry-run; não importar a expectativa de journal privilegiado | manter HOME existente; não instalar sem benefício concreto demonstrado |
 | Nix / Home Manager | ambientes e gerações declarativas; HM standalone em Linux | nova linguagem, store, instalação/daemon e integração com software Fedora/GPU aumentam custo; sobreposição de HOME e pacotes | configuração em Git, builds e gerações; rollback HM não recupera PAM, DNS ou dados do Fedora | não migrar o anfitrião; avaliar apenas para ambiente concreto isolado |
 | Terraform | ciclo de vida de recursos via providers e estado | sem recurso remoto concreto nesta missão; usar provisioners para /etc acrescentaria dois mecanismos e estado potencialmente sensível | plan/refresh e state em backend próprio; reverter código não desfaz operações nem restaura dados | não introduzir; só com recursos de infraestrutura identificados |
@@ -16,6 +16,11 @@ pacote global, serviço ou UI.
 | Semaphore UI | executar playbooks/tarefas a partir de Git com histórico e inventários | adiciona servidor, DB, credenciais, runners, atualizações e superfície de ataque; prematuro para uma workstation | UI/histórico não substituem validação/backup do playbook; permissões e templates definem alcance | adiar até haver necessidade multi-host/equipa ou workflows concretos |
 | DNF/Flatpak/systemd e gestores atuais | integração Fedora, manifests revistos, fragmentos HOME e transação privilegiada já testados | manter contratos explícitos em vez de reescrever o motor de rollback | planos, checksums, journals e testes existentes; lacunas de rollback de pacotes/tooling documentadas | continuam owners dos seus recursos |
 | bootc/rpm-ostree | deployment de sistemas por imagem | mudança do modelo do sistema operativo, não uma reorganização do checkout | gerações de imagem não substituem backups de dados nem todos os procedimentos de boot | fora da primeira entrega numa instalação Fedora convencional |
+
+A validação de zonas passa pelo cliente oficial firewall-offline-cmd --check-config
+numa sandbox Bubblewrap. O gestor system mantém o deployment/journal; o parser
+especializado valida os candidatos sem substituir esse contrato ou criar outro
+writer. [Âmbito e limites da integração](../domains/networking/FIREWALL.md).
 
 ## Piloto Ansible
 

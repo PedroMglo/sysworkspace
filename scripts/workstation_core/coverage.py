@@ -10,7 +10,7 @@ def unreferenced(root, sources):
     known = set(sources)
     result = []
     for domain in (root / 'domains').iterdir():
-        for folder in ('home', 'files', 'profiles', 'selinux', 'repos', 'optional-repos', 'keys'):
+        for folder in ('home', 'seeds', 'fragments', 'files', 'profiles', 'selinux', 'repos', 'optional-repos', 'keys'):
             for path in (domain / folder).rglob('*'):
                 if not path.is_file() or '__pycache__' in path.parts or path.suffix in ('.pyc', '.md'):
                     continue
@@ -22,6 +22,28 @@ def unreferenced(root, sources):
 
 def paths(root, data, profile='original', resource=None, domain=None):
     chosen = catalog.members(data, catalog.resolve(data, resource)['id']) if resource else None
+    verifiers = {r['id'] for r in data['resources'] if chosen is not None
+                 and r['id'] in chosen and r['kind'] == 'verification'}
+    source_ids = {r['id'] for r in data['resources'] if not domain or r['domain'] == domain}
+    references = [edge for edge in data['relations'] if edge['relation'] == 'validated-by'
+                  and edge['confidence'] == 'confirmed' and edge['target'] in verifiers
+                  and edge['source'] in source_ids]
+    reported_inputs = {r['id']: r['published_generation']['input']['resource'] for r in data['resources']
+                       if r['kind'] == 'service' and r.get('published_generation', {}).get('confirmed_generated')}
+    input_references = [edge for edge in data['relations'] if chosen is not None
+                        and edge['source'] in chosen and edge['relation'] == 'generated-from'
+                        and edge['confidence'] == 'confirmed' and edge['target'] in source_ids
+                        and reported_inputs.get(edge['source']) == edge['target']
+                        and any(r['id'] == edge['target'] and r['kind'] == 'home' for r in data['resources'])]
+    application_inputs = {r['id']: r['service_ownership_policy']['preference']['resource']
+                          for r in data['resources'] if r.get('service_ownership_policy')}
+    input_references += [edge for edge in data['relations'] if chosen is not None
+                         and edge['source'] in chosen and edge['relation'] == 'activation-input'
+                         and edge['confidence'] == 'confirmed' and edge['target'] in source_ids
+                         and application_inputs.get(edge['source']) == edge['target']]
+    if chosen is not None:
+        chosen.update(edge['source'] for edge in references)
+        chosen.update(edge['target'] for edge in input_references)
     entries = {e['target']: e for e in catalog.read(root, 'files')['files']}
     rows = []
     for item in data['resources']:
@@ -30,12 +52,50 @@ def paths(root, data, profile='original', resource=None, domain=None):
         source = home_source(root, entries[item['target']], profile) if item['kind'] == 'home' else regular_source(root, item['source'])
         rows.append(dict(resource=item['id'], domain=item['domain'], source=str(source.relative_to(root)),
                          absolute_source=str(source), target=item.get('target'), manager=item['manager']))
+        if item.get('installation_policy') == 'create-only':
+            rows[-1].update(installation_policy='create-only', source_role='initial-seed',
+                            application_writer=item['application_writer'])
+        elif item.get('comparison_scope') == 'dms-user-window-rules':
+            rows[-1].update(source_role='persistent-rule-fragment',
+                            comparison_scope=item['comparison_scope'],
+                            application_owned_rule_ids=item['application_owned_rule_ids'])
+        elif item.get('comparison_scope') == 'dms-layout-state':
+            rows[-1].update(source_role='persistent-state-and-initial-fallback',
+                            comparison_scope=item['comparison_scope'],
+                            managed_input_fields=item['managed_input_fields'],
+                            application_owned_output=item['application_owned_output'], activation=item['activation'])
     external = [dict(resource=item['id'], domain=item['domain'], manager=item['manager'], target=target,
                      source=None, procedure=item['procedure'])
                 for item in data['resources'] if item.get('configuration_locations')
                 and (chosen is None or item['id'] in chosen) and (not domain or item['domain'] == domain)
                 for target in item['configuration_locations']]
-    return dict(repository=str(root), profile=profile, domain=domain, resources=rows, external_locations=external)
+    reconstruction = [dict(resource=item['id'], domain=item['domain'], manager='external',
+        source=reference['source'], absolute_source=str(regular_source(root, reference['source'])),
+        target=reference['target'], classification='MANUAL', deployment=False,
+        native_path_verified=False, source_role='reconstruction-template', procedure=item['procedure'])
+        for item in data['resources'] if item.get('reconstruction_sources')
+        and (chosen is None or item['id'] in chosen) and (not domain or item['domain'] == domain)
+        for reference in item['reconstruction_sources']]
+    resources = {item['id']: item for item in data['resources']}
+    local = []
+    for policy in data.get('application_local_policies', []):
+        identifier = 'observed-config:' + policy['name']
+        observed = resources.get(identifier)
+        policy_domain = observed['domain'] if observed else policy['domain']
+        if ((chosen is not None and identifier not in chosen and policy['application'] not in chosen)
+                or (domain and policy_domain != domain)):
+            continue
+        local.append(dict(application=policy['application'], namespace=policy['name'],
+            account_relative_target='.config/' + policy['name'], anchor='HOME', domain=policy_domain,
+            manager='external', source=None, policy_origin=policy['origin'], scope_kind=policy['scope_kind'],
+            observed_resource=identifier if observed else None,
+            observed_classification=observed['classification'] if observed else None,
+            native_path_verified=False, deployment=False,
+            scope='Declared preservation namespace only; HOME convention, effective application path not resolved; declared managed subsets retain their own writers'))
+    return dict(repository=str(root), profile=profile, domain=domain, resources=rows,
+                external_locations=external, application_local_locations=local,
+                reconstruction_sources=reconstruction,
+                source_references=references + input_references)
 
 
 def review_resource(resource):
@@ -43,7 +103,22 @@ def review_resource(resource):
         classification=resource['classification'], evidence=resource['origin'],
         disposition=resource.get('observation', {}).get('kind'),
         reason='No confirmed installation origin or complete responsibility review; do not adopt automatically')
-    if resource['kind'] == 'service':
+    if resource['kind'] == 'package' and resource.get('package_responsibilities'):
+        row.update(review_dimensions=['installation-origin', 'configuration-ownership', 'rebuild-recovery'],
+            package_responsibilities=resource['package_responsibilities'],
+            reason='Native package lifecycle and preservation are reviewed; historical origin, configuration and recovery remain separate')
+    elif resource['kind'] == 'configuration':
+        contract = resource['configuration_responsibilities']
+        row.update(review_dimensions=['remaining-configuration-ownership' if contract['resources']
+                                      else 'configuration-ownership'],
+            declared_configuration_resources=contract['resources'],
+            declared_configuration_domains=resource['declared_configuration_domains'],
+            configuration_managers=sorted({r['manager'] for r in contract['resources']}),
+            remaining_configuration=contract['remaining_configuration'],
+            domain_basis=resource['domain_basis'],
+            reason='Declared subsets have explicit managers; remaining configuration ownership is unknown'
+                   if contract['resources'] else 'No declared configuration subset; no application owner inferred from a name')
+    elif resource['kind'] == 'service':
         contract = resource['responsibilities']
         files = contract['configuration']['resources']
         activation = contract['activation']['declared']
@@ -51,6 +126,10 @@ def review_resource(resource):
         if not activation:
             dimensions.append('activation-intent')
         row.update(review_dimensions=dimensions,
+            declared_deployment=contract.get('deployment_origin'),
+            reviewed_fragment_authority=contract['configuration'].get('base_fragment'),
+            reviewed_activation_authority=contract['activation'].get('policy_authority'),
+            known_activation_requests=contract['activation'].get('request_routes', []),
             configuration_managers=sorted({r['manager'] for r in files}),
             activation_managers=sorted({r['manager'] for r in activation}),
             runtime_manager=contract['runtime']['manager'],
@@ -67,9 +146,16 @@ def review_resource(resource):
             row.update(review_dimensions=dimensions, input_reference=generation['input'],
                 documented_generators=generation['documented_generators'], published_captured_at=generation['captured_at'],
                 reason='Generated output has no persistent unit installation to adopt; review its input policy/ownership and documented generator separately')
+            if generation.get('input_policy', {}).get('available'):
+                row.update(review_dimensions=['generated-metadata-review'],
+                           declared_input_policy=generation['input_policy'],
+                           reason='Input ownership and selected literal intent are declared; metadata does not confirm the complete, fresh supported XDG generator contract')
     elif resource['kind'] == 'executable-name':
+        files = resource['configuration_responsibilities']['resources']
         row.update(review_dimensions=['current-entry-type', 'installation-origin'],
             declaration_resources=[d['resource'] for d in resource['declarations']],
+            declared_configuration_resources=files,
+            configuration_managers=sorted({r['manager'] for r in files}),
             suggested_query=['sysworkspace', 'binary', resource['name'], '--json'],
             reason='Name/declaration only; query bounded global entry metadata before assigning a provider')
         if resource.get('published_provenance'):
@@ -78,6 +164,8 @@ def review_resource(resource):
                        unresolved_locations=binary_observations.unresolved(value),
                        published_captured_at=value['captured_at'],
                        reason='Published entry metadata still has unconfirmed/ambiguous scopes; no automatic adoption')
+        if files:
+            row['reason'] += '; declared file managers are known for the listed resources only; installation history remains unconfirmed'
     return row
 
 
@@ -98,8 +186,9 @@ def report(root, live=False, home=None, privileged=False):
             if name not in observation['sections'] or value['available']:
                 observation['sections'][name] = value
     reviews = [review_resource(r)
-               for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and
+               for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and not r.get('origin_owners') and
                not r.get('provenance_review_complete') and
+               not r.get('generated_input_policy_review', {}).get('complete') and
                r['kind'] not in ('application', 'component')]
     units = [r for r in data['resources'] if r['kind'] == 'service']
     generated = [r for r in units if r.get('published_generation')]
@@ -108,13 +197,16 @@ def report(root, live=False, home=None, privileged=False):
             if r.get('published_observation', {}).get('state') == 'generated' or r.get('published_generation')),
         metadata_stale=sum(r['published_generation']['fresh'] is not True for r in generated),
         declared_input_references=sum(bool(r['published_generation']['input']['resource']) for r in generated),
+        declared_input_policies=sum(r['responsibilities']['generation'].get('input_policy', {}).get('available', False) for r in generated),
+        input_policy_reviewed=sum(r.get('generated_input_policy_review', {}).get('complete', False) for r in generated),
         source_input_not_reported=sum(r['published_generation']['input']['kind'] == 'not-reported' for r in generated),
         note='Loaded generated outputs and their reported inputs; ownership/intent review remains separate')
     responsibilities = dict(scope='Catalog units; offline declarations and published RPM origin only',
         units=len(units), configuration_declared=sum(bool(r['responsibilities']['configuration']['resources']) for r in units),
         activation_declared=sum(bool(r['responsibilities']['activation']['declared']) for r in units),
-        rpm_origin_observed=sum(bool(r.get('origin_owner')) for r in units),
-        rpm_origin_ambiguous=sum(bool(r.get('origin_candidates')) for r in units),
+        rpm_origin_observed=sum(bool(r.get('origin_owner') or r.get('origin_owners')) for r in units),
+        rpm_origin_shared=sum(bool(r.get('origin_coownership')) for r in units),
+        rpm_origin_ambiguous=sum(bool(r.get('origin_candidates')) and not r.get('origin_coownership') for r in units),
         effective_configuration='not-verified', runtime_state='not-verified')
     rows = []
     for domain in catalog.DOMAINS:
@@ -148,6 +240,10 @@ def report(root, live=False, home=None, privileged=False):
         privileged_observation=privileged_observation,
         review_resources=reviews,
         service_responsibilities=responsibilities,
+        configuration_query_aliases=[dict(alias=alias, resource=r['id'], authority=r['origin'])
+            for r in data['resources'] if r['kind'] == 'home' for alias in r.get('query_aliases', [])],
+        component_query_aliases=[dict(alias=alias, resource=r['id'], authority=r['origin'])
+            for r in data['resources'] if r['kind'] == 'component' for alias in r.get('query_aliases', [])],
         generated_units=generation_summary,
         executable_names=dict(count=sum(r['kind'] == 'executable-name' for r in data['resources']),
             with_published_provenance=sum(bool(r.get('published_provenance')) for r in data['resources']),

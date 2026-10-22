@@ -9,25 +9,19 @@ import sys
 
 import packages
 import workstation
+from workstation_core import package_policy
+from workstation_core.package_policy import classify_package
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'manifests/observed'
 
 
 def policy():
-    return json.loads((ROOT / 'manifests/capture-policy.json').read_text())
-
-
-def classify_package(name, declared, decisions):
-    if name in declared:
-        return {'kind': 'managed', 'reason': declared[name]}
-    for decision in decisions:
-        if re.fullmatch(decision['pattern'], name):
-            return {'kind': decision['kind'], 'reason': decision['reason']}
-    return {'kind': 'review', 'reason': 'Origem ou finalidade ainda sem procedimento revisto.'}
+    return package_policy.validate(json.loads((ROOT / 'manifests/capture-policy.json').read_text()))
 
 
 def build():
+    decisions = policy()
     observed = workstation.inventory(Path.home(), 'original')
     required = ['rpm', 'requested', 'flatpak', 'user_units', 'system_units', 'paths']
     missing = [name for name in required if not observed[name]['available']]
@@ -35,29 +29,24 @@ def build():
         raise ValueError('Inventário incompleto; baseline preservado: ' + ', '.join(missing))
     manifest = packages.load()
     declared = packages.owners(manifest)
-    decisions = policy()
     origins = workstation.query(['dnf', '--cacheonly', 'repoquery', '--installed', '--qf',
         '%{name}\t%{evr}.%{arch}\t%{from_repo}\t%{reason}\n'], timeout=180)
     by_version = {}
-    for line in origins.splitlines():
-        fields = line.split('\t')
-        if len(fields) == 4:
-            name, version, repository, reason = fields
-            repository = re.sub(r'^(anaconda|[0-9a-f]{32})$', 'fedora', repository)
-            by_version[(name, version)] = (repository, reason)
+    for name, version, repository, reason in packages.origin_rows(origins, with_reason=True):
+        by_version[(name, version)] = (repository, reason)
     rpm = ['name\tevra\tarch\trepository\treason\tdisposition']
     dispositions = []
     for row in observed['rpm']['data']:
-        decision = classify_package(row['name'], declared, decisions['packages'])
         repository, reason = by_version.get((row['name'], row['evra'].removeprefix('0:')), ('unknown', 'unknown'))
+        decision = classify_package(row['name'], declared, decisions['packages'], reason)
         if row['name'] in manifest['sistema']:
             decision = {'kind': 'base', 'reason': 'Dependência declarada da instalação base Fedora.'}
-        elif reason.lower() != 'user' and decision['kind'] == 'review':
+        elif reason.lower() in packages.DEPENDENCY_REASONS and decision['kind'] == 'review':
             decision = {'kind': 'distribution-dependency', 'reason': 'Dependência ou grupo resolvido pelo gestor de pacotes.'}
         rpm.append('\t'.join([row['name'], row['evra'], row['arch'], repository, reason, decision['kind']]))
     for row in observed['requested']['data']:
-        if row['reason'].lower() == 'user':
-            dispositions.append({'name': row['name'], **classify_package(row['name'], declared, decisions['packages'])})
+        if row['reason'].lower() not in packages.DEPENDENCY_REASONS:
+            dispositions.append({'name': row['name'], **classify_package(row['name'], declared, decisions['packages'], row['reason'])})
     paths = []
     managed = json.loads((ROOT / 'manifests/files.json').read_text())['files']
     prefixes = {Path(entry['target']).parts[1] for entry in managed if entry['target'].startswith('.config/')}

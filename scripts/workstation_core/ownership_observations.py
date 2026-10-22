@@ -15,6 +15,50 @@ MAX_PROVIDERS = 16
 MAX_BYTES = 2 * 1024 * 1024
 PACKAGE = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
 METHODS = {'rpm-fragment', 'rpm-load-path-candidate; not effective configuration'}
+SHARED_METHOD = 'rpm-associated-file-sha256'
+
+
+def shared_fragment(value, scope, unit, providers):
+    """Dated public file/digest evidence; never a sole installer or activation policy."""
+    if not isinstance(value, dict) or set(value) != {'method', 'captured_at', 'path', 'sha256', 'instances'}:
+        raise ValueError('Unsupported shared RPM fragment evidence')
+    try:
+        date = dt.datetime.fromisoformat(value['captured_at'])
+    except (TypeError, ValueError):
+        raise ValueError('Invalid shared RPM observation date') from None
+    expected = '/usr/lib/systemd/' + ('user' if scope == 'user' else 'system') + '/' + unit
+    digest = value['sha256']
+    instances = value['instances']
+    if (value['method'] != SHARED_METHOD or date.tzinfo is None or value['path'] != expected
+            or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)
+            or not isinstance(instances, list) or not 2 <= len(instances) <= MAX_PROVIDERS):
+        raise ValueError('Invalid shared RPM fragment identity or digest')
+    names = []
+    for item in instances:
+        if not isinstance(item, dict) or set(item) != {'package', 'evr', 'arch', 'sha256', 'file_flags'}:
+            raise ValueError('Unsupported shared RPM instance fields')
+        if (not isinstance(item['package'], str) or not PACKAGE.fullmatch(item['package'])
+                or not isinstance(item['evr'], str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+~^:-]{0,127}', item['evr'])
+                or not isinstance(item['arch'], str) or not re.fullmatch(r'[A-Za-z0-9_]{1,32}', item['arch'])
+                or item['sha256'] != digest or type(item['file_flags']) is not int or item['file_flags'] != 0):
+            raise ValueError('Invalid shared RPM instance or nonmatching file digest')
+        names.append(item['package'])
+    if names != sorted({p['package'] for p in providers}):
+        raise ValueError('Shared fragment must account for every distinct published RPM candidate')
+    return value
+
+
+def with_shared_review(snapshot, row):
+    """Attach only the selected review; preserve the older enumeration and all other rows."""
+    row = checked_row(row, ambiguous=True)
+    if 'shared_fragment' not in row:
+        raise ValueError('A shared review needs matching file digest evidence')
+    result = json.loads(json.dumps(validate(snapshot)))
+    previous = next((item for item in result.get('ambiguous_units', []) if identity(item) == identity(row)), None)
+    if previous is None or previous['providers'] != row['providers'] or previous.get('provider_evidence', 'rpm-fragment') != 'rpm-fragment':
+        raise ValueError('Published candidates differ or are unavailable; refresh and review ownership metadata first')
+    previous['shared_fragment'] = row['shared_fragment']
+    return validate(result)
 
 
 def provider(value):
@@ -54,6 +98,10 @@ def checked_row(row, ambiguous=False):
         if row['provider_evidence'] not in METHODS:
             raise ValueError('Invalid RPM evidence method')
         result['provider_evidence'] = row['provider_evidence']
+    if 'shared_fragment' in row:
+        if not ambiguous or row.get('provider_evidence', 'rpm-fragment') != 'rpm-fragment':
+            raise ValueError('Shared fragment evidence requires multiple RPMs at the fragment path')
+        result['shared_fragment'] = shared_fragment(row['shared_fragment'], scope, unit, result['providers'])
     if result != row:
         raise ValueError('Unsupported or non-canonical ownership unit fields')
     return result
@@ -147,6 +195,9 @@ def project(root, resources, relations, add):
             if ambiguous:
                 resource.update(origin_candidates=values,
                     origin_observation=dict(captured_at=snapshot['captured_at'], method=method))
+                if row.get('shared_fragment'):
+                    resource['origin_coownership'] = row['shared_fragment']
+                    resource['origin_owners'] = [value['package'] for value in values]
             for value in values:
                 package = package_resource(value, ambiguous)
                 if not ambiguous:
@@ -158,4 +209,7 @@ def project(root, resources, relations, add):
                 relations.append(dict(source=identifier, target=package,
                     relation='rpm-path-associated-with' if ambiguous else 'provided-by', confidence='confirmed',
                     scope='published-observation', captured_at=snapshot['captured_at'], evidence=RELATIVE, method=method,
-                    **({'attribution': 'ambiguous', 'effective': False} if ambiguous else {})))
+                    **({'attribution': 'shared-fragment' if row.get('shared_fragment') else 'ambiguous',
+                        'effective': False} if ambiguous else {}),
+                    **({'reviewed_at': row['shared_fragment']['captured_at'], 'review_method': SHARED_METHOD}
+                       if row.get('shared_fragment') else {})))

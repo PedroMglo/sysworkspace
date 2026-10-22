@@ -95,10 +95,149 @@ class WorkstationTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         run.assert_not_called()
 
+    def test_wrong_layer_selectors_fail_before_commands_or_managers_including_json(self):
+        options = [(['--grupo', 'rede'], 'system'), (['--grupo', 'apps'], 'home'),
+                   (['--todos'], 'flatpak'), (['--todos'], 'system'),
+                   (['--system-group', 'network'], 'packages'), (['--system-group', 'power'], 'home'),
+                   (['--tool-kind', 'uv'], 'system'), (['--tool-kind', 'npm'], 'packages'),
+                   (['--profile', 'portable'], 'system')]
+        for action in ('plan', 'apply', 'capture'):
+            for selected, layer in options:
+                for json_output in ([], ['--json']):
+                    with self.subTest(action=action, selected=selected, layer=layer, json=json_output), \
+                            patch.object(ws, 'commands', side_effect=AssertionError('No delegation')), \
+                            patch.object(ws.subprocess, 'run', side_effect=AssertionError('No manager')), \
+                            contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+                        ws.main([action, '--layer', layer, *selected, *json_output])
+                    self.assertEqual(raised.exception.code, 2)
+
+    def test_alternate_home_cannot_suggest_isolation_for_live_system_or_package_layers(self):
+        for action in ('plan', 'apply', 'capture'):
+            for layers in (['system'], ['packages'], ['tooling'], ['flatpak'], ['home', 'system']):
+                argv = [action, '--target-home', '/tmp/fixture-only-account', '--json']
+                argv += [argument for layer in layers for argument in ('--layer', layer)]
+                with self.subTest(action=action, layers=layers), \
+                        patch.object(ws.subprocess, 'run', side_effect=AssertionError('No manager')), \
+                        patch.object(ws, 'commands', side_effect=AssertionError('No delegation')), \
+                        contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+                    ws.main(argv)
+                self.assertIn('does not isolate other layers', error.getvalue())
+
+    def test_unimplemented_capture_selection_and_non_capture_write_are_rejected(self):
+        for layer, selected in [('packages', ['--grupo', 'rede']), ('packages', ['--todos']),
+                                ('tooling', ['--tool-kind', 'uv'])]:
+            with self.subTest(layer=layer, selected=selected), \
+                    patch.object(ws.subprocess, 'run', side_effect=AssertionError('No capture')), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                ws.main(['capture', '--layer', layer, '--write', *selected])
+        for action in ('plan', 'apply'):
+            with self.subTest(action=action), patch.object(ws.subprocess, 'run') as run, \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                ws.main([action, '--layer', 'home', '--write'])
+            run.assert_not_called()
+
+    def test_explicit_multi_layer_selectors_and_manual_package_group_survive_forwarding(self):
+        args = ['apply', '--layer', 'packages', '--layer', 'system', '--layer', 'tooling',
+                '--grupo', 'hardware-nvidia', '--todos', '--system-group', 'journald', '--tool-kind', 'uv', '--json']
+        with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Preview only')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(ws.main(args), 0)
+        report = json.loads(output.getvalue())
+        self.assertFalse(report['execute'])
+        packages, system, tooling = report['commands']
+        self.assertEqual(packages[-3:], ['--todos', '--grupo', 'hardware-nvidia'])
+        self.assertEqual(system[-2:], ['--group', 'journald'])
+        self.assertEqual(tooling[-2:], ['--kind', 'uv'])
+        # The package manager keeps its own default/manual group policy.
+        manifest = ws.packages.load()
+        self.assertNotIn('hardware-nvidia', ws.packages.select(manifest, [], True))
+        self.assertIn('hardware-nvidia', ws.packages.select(manifest, ['hardware-nvidia'], True))
+
+    def test_isolated_home_keeps_its_profile_and_target_without_running_other_layers(self):
+        for action in ('plan', 'apply', 'capture'):
+            with self.subTest(action=action), patch.object(ws.subprocess, 'run') as run, \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(ws.main([action, '--layer', 'home', '--target-home', '/tmp/fixture-account',
+                                          '--profile', 'portable', '--home-target', '.local/bin/rede', '--json']), 0)
+            command, = json.loads(output.getvalue())['commands']
+            self.assertIn('manage.py', command[1])
+            self.assertEqual(command[command.index('--profile') + 1], 'portable')
+            self.assertEqual(command[command.index('--target-home') + 1], '/tmp/fixture-account')
+            self.assertEqual(command[-2:], ['--target', '.local/bin/rede'])
+            run.assert_not_called()
+
     def test_capture_preview_executes_nothing(self):
         with patch.object(ws.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(ws.main(['capture']), 0)
         run.assert_not_called()
+
+    def test_orchestrator_json_previews_never_run_a_manager(self):
+        for action in ('plan', 'apply', 'capture'):
+            with self.subTest(action=action), patch.object(ws.subprocess, 'run') as run, \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(ws.main([action, '--layer', 'home', '--home-target', '.local/bin/rede', '--json']), 0)
+            data = json.loads(output.getvalue())
+            self.assertFalse(data['execute'])
+            self.assertIn('no manager runs', data['scope'])
+            self.assertEqual(len(data['commands']), 1)
+            self.assertEqual(data['commands'][0][-2:], ['--target', '.local/bin/rede'])
+            self.assertEqual(data['commands'][0][2], action)
+            run.assert_not_called()
+
+    def test_json_and_write_are_rejected_before_any_manager_runs(self):
+        for action in ('plan', 'apply', 'capture'):
+            with self.subTest(action=action), patch.object(ws.subprocess, 'run') as run, \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                ws.main([action, '--layer', 'home', '--json', '--write'])
+            self.assertEqual(error.exception.code, 2)
+            run.assert_not_called()
+
+    def test_component_home_plan_json_resolves_only_declared_targets_without_running_managers(self):
+        with patch.object(ws.subprocess, 'run') as run, patch.object(
+                ws.manage, 'items', side_effect=AssertionError('No live target inspection')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(ws.main(['plan', '--component', 'mime', '--layer', 'home', '--json']), 0)
+        preview = json.loads(output.getvalue())
+        self.assertFalse(preview['execute'])
+        self.assertEqual(preview['catalog_selection']['resource'], 'component:mime')
+        self.assertEqual(preview['catalog_selection']['home_targets'],
+                         ['.config/hyprland-mimeapps.list', '.config/mimeapps.list'])
+        command, = preview['commands']
+        self.assertEqual(command[2], 'plan')
+        self.assertEqual(command[-4:], ['--target', '.config/hyprland-mimeapps.list', '--target', '.config/mimeapps.list'])
+        run.assert_not_called()
+
+    def test_component_plan_can_only_narrow_targets_and_delegates_to_the_existing_home_manager(self):
+        args = ['plan', '--component', 'mime', '--layer', 'home']
+        with patch.object(ws.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ws.main([*args, '--home-target', '.config/mimeapps.list']), 0)
+        command = run.call_args.args[0]
+        self.assertEqual(command[2], 'plan')
+        self.assertEqual(command[-2:], ['--target', '.config/mimeapps.list'])
+        with patch.object(ws.subprocess, 'run') as run, self.assertRaisesRegex(ValueError, 'outside'):
+            ws.main([*args, '--home-target', '.config/Proton/VPN/settings.json'])
+        run.assert_not_called()
+
+    def test_component_plan_rejects_empty_undeclared_or_other_layers_before_any_manager(self):
+        for argv in (['plan', '--component', 'mime'],
+                     ['plan', '--component', 'mime', '--layer', 'system'],
+                     ['apply', '--component', 'mime', '--layer', 'home'],
+                     ['capture', '--component', 'mime', '--layer', 'home']):
+            with self.subTest(argv=argv), patch.object(ws.subprocess, 'run') as run, \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                ws.main(argv)
+            run.assert_not_called()
+        for resource in ('observed-config:rclone', 'component:does-not-exist', ''):
+            with self.subTest(resource=resource), patch.object(ws.subprocess, 'run') as run, self.assertRaises(ValueError):
+                ws.main(['plan', '--component', resource, '--layer', 'home'])
+            run.assert_not_called()
+
+    def test_explicit_apply_without_json_keeps_its_execution_contract(self):
+        with patch.object(ws.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ws.main(['apply', '--layer', 'home', '--home-target', '.local/bin/rede']), 0)
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][-2:], ['--target', '.local/bin/rede'])
+        self.assertTrue(run.call_args.kwargs['check'])
 
     def test_adoption_preview_does_not_write_or_install(self):
         with tempfile.TemporaryDirectory() as temp:

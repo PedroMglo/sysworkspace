@@ -1,0 +1,94 @@
+---
+- name: Render optional storage candidates inside the ignored checkout directory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    optional_ssd_candidate_dir: "{{ playbook_dir }}/../../local/optional-ssd-rendered"
+    optional_ssd_template_dir: "{{ playbook_dir }}/../../domains/storage/recipes/optional-ssd/templates"
+  tasks:
+    - name: Validate explicitly supplied private storage parameters
+      ansible.builtin.assert:
+        that:
+          - optional_ssd is defined and optional_ssd is mapping
+          - optional_ssd.keys() | list | difference(['uuid', 'user_home', 'account_mounts']) | length == 0
+          - optional_ssd.uuid is string and optional_ssd.uuid is match('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z')
+          - optional_ssd.user_home is string and optional_ssd.user_home is match('^/home/[A-Za-z_][A-Za-z0-9_.-]{0,63}\Z')
+          - optional_ssd.account_mounts | default([]) | type_debug == 'list'
+          - optional_ssd.account_mounts | default([]) | length <= 8
+          - optional_ssd.account_mounts | default([]) | unique | length == optional_ssd.account_mounts | default([]) | length
+        quiet: true
+      no_log: true
+
+    - name: Validate only explicit account relative mount targets
+      ansible.builtin.assert:
+        that:
+          - item is string and item is match('^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*\Z')
+          - "'..' not in item.split('/') and '.' not in item.split('/')"
+        quiet: true
+      loop: "{{ optional_ssd.account_mounts | default([]) }}"
+      no_log: true
+
+    - name: Inspect candidate directories without following redirects
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ playbook_dir }}/../../local"
+        - "{{ optional_ssd_candidate_dir }}"
+      register: optional_ssd_directories
+      no_log: true
+
+    - name: Refuse candidate directory symlinks and non directories
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists or (item.stat.isdir | default(false) and not item.stat.islnk | default(false))
+        quiet: true
+      loop: "{{ optional_ssd_directories.results }}"
+      no_log: true
+
+    - name: Prepare private candidate directory only
+      ansible.builtin.file:
+        path: "{{ optional_ssd_candidate_dir }}"
+        state: directory
+        mode: '0700'
+        follow: false
+
+    - name: Inspect existing candidate files without following links or reading contents
+      ansible.builtin.stat:
+        path: "{{ optional_ssd_candidate_dir }}/{{ item }}"
+        follow: false
+        get_checksum: false
+        get_mime: false
+      loop:
+        - sdisk-ssd-ext-attach.service
+        - 85-sdisk-ssd-ext-attach.rules
+        - sdisk-ssd-ext-attach
+      register: optional_ssd_existing_candidates
+      no_log: true
+
+    - name: Refuse redirected or non regular candidate files before backups
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists or (item.stat.isreg | default(false) and not item.stat.islnk | default(false))
+        quiet: true
+      loop: "{{ optional_ssd_existing_candidates.results }}"
+      no_log: true
+
+    - name: Render private candidates with backups and no published diff
+      ansible.builtin.template:
+        src: "{{ optional_ssd_template_dir }}/{{ item.src }}"
+        dest: "{{ optional_ssd_candidate_dir }}/{{ item.dest }}"
+        mode: '0600'
+        follow: false
+        backup: true
+        unsafe_writes: false
+        validate: "{{ '/usr/bin/env -i LC_ALL=C /usr/bin/bash --noprofile --norc -n %s' if item.dest == 'sdisk-ssd-ext-attach' else omit }}"
+      loop:
+        - {src: 'attach.service.j2', dest: 'sdisk-ssd-ext-attach.service'}
+        - {src: 'attach.rules.j2', dest: '85-sdisk-ssd-ext-attach.rules'}
+        - {src: 'attach.sh.j2', dest: 'sdisk-ssd-ext-attach'}
+      diff: false
+      no_log: true

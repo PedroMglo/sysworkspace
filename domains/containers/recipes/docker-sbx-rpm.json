@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "application": "docker-sbx",
+  "version": "0.34.0",
+  "artifact": {
+    "url": "https://github.com/docker/sbx-releases/releases/download/v0.34.0/DockerSandboxes-linux-amd64-rockylinux8.rpm",
+    "size": 53696612,
+    "sha256": "c9e9b481ff7ac08318b6526871e82e36c1cb8713d202e1eab7aebcdc931893b6",
+    "checksum_source": "https://api.github.com/repos/docker/sbx-releases/releases/tags/v0.34.0"
+  },
+  "rpm": {
+    "name": "docker-sbx",
+    "evra": "0:0.34.0-1.el8.x86_64"
+  },
+  "reviewed_at": "2026-10-21",
+  "procedure": "domains/containers/DOCKER-SANDBOX.md",
+  "install": {
+    "mode": "rpm-artifact-review"
+  },
+  "limitations": [
+    "Candidato oficial revisto; não identifica o ficheiro que originou a instalação atual nem declara intenção de reinstalação.",
+    "Verificação de bytes e cabeçalho; assinatura, segurança da versão, dependências e integridade instalada não são provadas.",
+    "Uma transação DNF e a recuperação dos dados precisam de revisão e autorização separadas; esta receita não instala ou executa a aplicação."
+  ]
+}
