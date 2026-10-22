@@ -1,5 +1,43 @@
 # Validação
 
+## Referência versionada do benchmark HOME — 22-10-2026
+
+O utilizador aprovou a calibração explícita do novo protocolo em
+[ADR 0024](adr/0024-versioned-restoration-benchmark.md). A referência fixa é
+232a9e7e7a807227a6104e7952f0a8a22fd15ba9; os tetos absolutos e a regra 2×/100 ms
+mantêm-se. O relatório schema=2 distingue base principal, alternativa e comparação
+que governa a recusa. A identificação do journal é um controlo de formato; os
+testes e VMs anteriores continuam a sustentar as garantias de recuperação.
+
+Cinco amostras nativas Python 3.14.8 deram restore 3,1603 s / 25,3 MiB, referência
+aprovada 3,0574 s e base antiga 0,1321 s: passou os limites, mostrando a diferença
+de 23,91× para o legado e 1,034× para o novo contrato. Diff 0,0680 s / 34,4 MiB,
+comparado com a base principal 0,0648 s, também passou. Não se atribui a diferença
+legada apenas ao protocolo, porque as fontes/manifestos também evoluíram.
+
+Outro ensaio de três amostras, com 232a9e7 como base principal e a referência
+legada deliberadamente fornecida como alternativa, passou em 3,1335 s: selecionou
+a principal e não exportou/mediu a alternativa. Os testes exercitam também a
+recusa de uma regressão nessa situação; não basta verificar o caso que passa.
+Não houve alterações ao motor HOME, fontes desejadas ou configuração nativa.
+Passaram os 19 testes direcionados e Ruff dos dois Python alterados. O controlo
+negativo integral sem referência alternativa terminou com código 1 e exigiu
+explicitamente uma referência compatível; não omitiu a falha por cumprir o teto.
+Cinco amostras adicionais em Python 3.12.13 nativo passaram: restore 3,0498 s /
+25,4 MiB, razão 1,0001× para a referência aprovada e 21,83× para o legado; diff
+0,0578 s / 34,4 MiB. Os tempos nativos diferem do ensaio Bubblewrap/tmpfs acima;
+não se generaliza uma medição entre ambientes ou runners.
+
+A árvore preparada b1fa8609daed2b640e026a6a22e0272b56b85c9a passou 1431 testes
+nativos sem skips, scanners e gate do índice. O Fedora 44 isolado passou os
+mesmos 1431 testes com 29 skips e construiu os 34 payloads sem os instalar no
+anfitrião. Passaram Ruff dos Python alterados e 862 alvos locais de links Markdown
+(sem validar âncoras ou URLs externos). O benchmark absoluto do gate passou em
+3,0244 s / 25,7 MiB e diff 0,0675 s / 34,5 MiB. As únicas alterações posteriores
+a estes ensaios são documentação dos resultados; a CI remota ainda será verificada.
+Não houve mudança de fontes/gestores desejados, políticas nativas ou workloads.
+As 217 revisões de responsabilidade continuam abertas; esta calibração não as fecha.
+
 ## Identidade da reposição HOME e journals compactos — 22-10-2026
 
 Um controlo negativo em diretórios temporários reproduziu a remoção indevida de

@@ -306,8 +306,8 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    sem escritas. Isto não prova DNF, scriptlets, disponibilidade ou confiança de chaves.
 9. **Aceitação e entrega Git.** Confrontar os doze critérios acima com evidência
    atual, rever documentação/paths, segredos, compatibilidade e performance.
-   Separar o trabalho acumulado em commits coerentes quando o utilizador levantar
-   a suspensão; manter assinatura/hooks, publicar e verificar CI/PR e respetiva
+   O utilizador levantou a suspensão; manter commits coerentes, assinatura/hooks,
+   publicar e verificar CI/PR e respetiva
    revisão. Merge só por pedido. Testes verdes ou publicação não fecham, por si,
    as lacunas anteriores.
 
@@ -315,10 +315,20 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    o exemplo MIME portable num HOME temporário com idempotência/rollback. O
    [contrato CLI](adr/0023-layer-selector-contract.md) recusa flags antes ignoradas
    e impede que target-home sugira isolamento de pacotes/system. A suite atual
-   passou 1406 testes nativos/Fedora, incluindo as políticas dos namespaces
+   passou 1431 testes nativos/Fedora, incluindo as políticas dos namespaces
    partilhados e a rejeição de metadados desconhecidos. O input de ambiente
    passou o generator nativo isolado, precedência sintética e rollback; isso
    não fecha os restantes critérios.
+
+   A [PR 18](https://github.com/PedroMglo/sysworkspace/pull/18) reúne a continuação,
+   ainda em rascunho e sem merge. O novo protocolo HOME passou provas adicionais
+   de preservação de identidade após unlink interrompido, em processos e VMs.
+   O utilizador aprovou a [referência versionada do benchmark](adr/0024-versioned-restoration-benchmark.md):
+   os limites absolutos/relativos mantêm-se, a base antiga continua medida e a
+   alternativa não pode contornar uma regressão entre contratos iguais. Os ensaios
+   locais passaram; a CI remota desta implementação ainda tem de ser confirmada.
+   Esta etapa não altera as 217 revisões, políticas críticas ou restantes provas
+   de reconstrução pendentes acima.
 
 Alterações críticas na máquina e merge continuam a exigir autorização explícita.
 Preparação no Git e diagnósticos não autorizam aplicação automática dessas mudanças.

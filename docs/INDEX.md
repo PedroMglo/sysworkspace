@@ -74,6 +74,7 @@ local e limita a fonte genérica à criação inicial.
 | Paletas GTK3/GTK4 e import antes do arranque DMS | [Fonte partilhada, geração e prova GTK](adr/0014-terminal-theme-seeds.md#extensão-às-paletas-gtk-e-ao-import-gtk4) |
 | Associações MIME, Qt e estado restante | [Gestores, fontes e políticas de preservação](../domains/desktop/PREFERENCES.md) |
 | Seletores CLI, HOME temporário e migração de comandos ignorados | [Contrato de camadas](adr/0023-layer-selector-contract.md) |
+| Desempenho do novo protocolo HOME, referência aprovada e recusas | [Contrato do benchmark](adr/0024-versioned-restoration-benchmark.md) |
 | Recuperar | [Recuperação](RECOVERY.md), [restauro completo](RESTORE.md) |
 | Cobertura, auditoria e fases seguintes | [Baseline](AUDIT-2026-10-20.md), [21-10](AUDIT-2026-10-21.md), [22-10](AUDIT-2026-10-22.md), [cobertura](COVERAGE.md) |
 | Autoridades de fragmento, ativação e implementação externas | [Contrato e referências imutáveis](../domains/services/PROVENANCE.md#autoridade-de-projetos-externos) |

@@ -28,13 +28,16 @@ jobs:
       - name: Measure and enforce budgets
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Explicitly approved recovery contract; ADR 0024. Never reset automatically.
+          RESTORE_CONTRACT_BASELINE_SHA: 232a9e7e7a807227a6104e7952f0a8a22fd15ba9
         run: |
           args=()
           if [[ -n "$BASE_SHA" ]]; then
-            args+=(--baseline-ref "$BASE_SHA")
+            args+=(--baseline-ref "$BASE_SHA" --contract-baseline-ref "$RESTORE_CONTRACT_BASELINE_SHA")
           fi
           .venv/runtime/bin/python scripts/bench_restore.py --samples 5 --output local/performance/ci.json "${args[@]}"
       - name: Store metrics without application data
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: restoration-performance

@@ -96,9 +96,14 @@ A política bloqueia eventos privilegiados e aumento de permissões nestes workf
 
 O ensaio mede restauro, idempotência e rollback de um HOME temporário, mais a
 comparação de 5000 pacotes simulados. Limites absolutos: restauro 5 s/128 MiB;
-diff 1 s/128 MiB. Na PR também compara o restauro com o SHA imutável da base:
-falha se ficar mais de 2× e mais de 100 ms lento. O diff só tem comparação se já
-existir na base. Só as métricas são publicadas como artifact por sete dias.
+diff 1 s/128 MiB. Na PR também mede o SHA imutável da base: falha se ficar mais
+de 2× e mais de 100 ms lento contra uma referência do mesmo contrato. Quando a
+base tem o protocolo antigo, só a referência explicitamente aprovada no workflow
+pode calibrar o novo; a diferença para a base continua visível. A alternativa não
+contorna regressões de contrato igual, perda do contrato ou tetos absolutos.
+[Decisão, compatibilidade e limites](adr/0024-versioned-restoration-benchmark.md).
+O diff só tem comparação se já existir na base. Só as métricas são publicadas
+como artifact por sete dias, incluindo a tentativa quando o benchmark falha.
 Desempenho GPU/Hyprland e alterações reais do sistema continuam a exigir ensaios
 locais adequados ao hardware.
 
@@ -113,8 +118,8 @@ Os inventários não são uma promessa de ausência de vulnerabilidades no siste
 O job de desempenho instala apenas requirements/runtime.txt num venv próprio e
 executa o benchmark com esse intérprete. A instalação usa hashes; não depende
 do Python global ou do ambiente dos scanners. A mesma fonte runtime continua
-incluída no lock de segurança e na auditoria. Os limites absolutos/relativos e
-a comparação com o SHA imutável da base não mudam.
+incluída no lock de segurança e na auditoria. Os limites absolutos/relativos
+mantêm-se; a referência aplicável ao novo protocolo segue a decisão acima.
 
 A auditoria de 22-10 sinalizou virtualenv 21.14.8 no lock; a atualização dirigida
 para 21.14.11 e respetivos hashes mantém as restantes versões. A restrição mínima
