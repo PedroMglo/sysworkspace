@@ -17,8 +17,7 @@ PluginComponent {
     property int tab: 0
     property string message: ""
     property string requestedInput: ""
-    property var inputPanel: null
-    property int inputActions: 0
+    property bool inputSelectionHook: false
 
     readonly property var recordings: {
         const rows = [];
@@ -59,46 +58,6 @@ PluginComponent {
         message = "A trocar o microfone e a preservar a saída de som…";
         route.running = true;
     }
-    function attachInputActions(item) {
-        if (!item) return;
-        if (item.itemAt !== undefined && item.model !== undefined && item.count !== undefined
-                && !(item.data || []).some(child => child.objectName === "audio-input-watch"))
-            inputWatch.createObject(item, {repeater: item});
-        // Keep the native selector, pins, volume and layout. Intercept only its
-        // device click, before DMS changes the default and Bluetooth profiles.
-        if (item.modelData?.name && item.modelData?.audio && !item.modelData.isSink) {
-            for (const area of item.children || []) {
-                if (area.containsMouse === undefined || !(area.anchors?.rightMargin > 0)) continue;
-                if ((area.children || []).some(child => child.objectName === "audio-input-action")) continue;
-                inputAction.createObject(area, {deviceRow: item});
-                inputActions++;
-            }
-        }
-        for (const child of item.children || []) attachInputActions(child);
-    }
-    Component {
-        id: inputWatch
-        Connections {
-            objectName: "audio-input-watch"
-            required property var repeater
-            target: repeater
-            function onItemAdded(index, item) { Qt.callLater(() => root.attachInputActions(item)); }
-        }
-    }
-    Component {
-        id: inputAction
-        MouseArea {
-            objectName: "audio-input-action"
-            required property var deviceRow
-            anchors.fill: parent
-            z: 10
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            // Keep intercepting while busy so the underlying native handler
-            // cannot start a second, unsynchronised source/profile change.
-            onClicked: root.selectInput(deviceRow.modelData?.name)
-        }
-    }
     function openAudio(indicator) {
         const widget = indicator || attachments[0]?.widget;
         if (!widget) return;
@@ -112,31 +71,23 @@ PluginComponent {
         audioPopup.toggle();
     }
     function connectIndicator(widget) {
+        if (!widget) return;
+        attachments = attachments.filter(a => !!a.widget);
+        micIcons = micIcons.filter(icon => !!icon);
         if (attachments.some(a => a.widget === widget)) return;
         const connection = indicatorConnection.createObject(root, {indicator: widget});
         attachments.push({widget: widget, connection: connection});
         attachments = attachments.slice();
-        adjustMicIcons(widget);
+        Qt.callLater(() => root.adjustMicIcons(widget?.visualContent || widget));
     }
     function adjustMicIcons(item) {
+        if (!item) return;
         if ((item.name === "mic" || item.name === "mic_off") && !micIcons.includes(item)) {
             item.name = Qt.binding(() => !root.microphones.length || root.muted ? "mic_off" : "mic");
             micIcons.push(item);
         }
         for (const child of item.children || []) adjustMicIcons(child);
         if (item.item) adjustMicIcons(item.item);
-    }
-    function scan(item, seen) {
-        if (!item || typeof item !== "object" || seen.has(item)) return;
-        seen.add(item);
-        if (item.showMicIcon !== undefined && item.hasActivePrivacy !== undefined && item.activeCount !== undefined)
-            connectIndicator(item);
-        for (const name of ["children", "data"]) {
-            const list = item[name];
-            if (list && typeof list !== "function" && typeof list.length === "number")
-                for (let i = 0; i < list.length; ++i) scan(list[i], seen);
-        }
-        for (const child of [item.item, item.contentItem]) scan(child, seen);
     }
     Component {
         id: indicatorConnection
@@ -145,18 +96,9 @@ PluginComponent {
             target: indicator
             function onClicked() { root.openAudio(indicator); }
             function onRightClicked() { root.toggleMicrophones(); }
-        }
-    }
-    Timer {
-        interval: 1500
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            root.attachments = root.attachments.filter(a => !!a.widget);
-            for (const window of KeyboardFocus.barWindows) root.scan(window.contentItem, new Set());
-            for (const attachment of root.attachments) root.adjustMicIcons(attachment.widget);
-            root.attachInputActions(root.inputPanel);
+            function onVisualContentChanged() {
+                Qt.callLater(() => root.adjustMicIcons(indicator?.visualContent || indicator));
+            }
         }
     }
     Process {
@@ -180,7 +122,7 @@ PluginComponent {
         function status(): string {
             return JSON.stringify({indicators: root.attachments.length, micIcons: root.micIcons.length, selectedInput: root.selectedInput,
                 usedInputs: root.usedInputs, muted: root.muted, recordings: root.recordings.length,
-                visible: audioPopup.shouldBeVisible, busy: route.running, inputActions: root.inputActions, message: root.message});
+                visible: audioPopup.shouldBeVisible, busy: route.running, inputSelectionHook: root.inputSelectionHook, message: root.message});
         }
     }
     PluginPopout {
@@ -251,14 +193,21 @@ PluginComponent {
                     width: parent.width
                     enabled: !route.running
                     sourceComponent: root.tab === 0 ? inputs : outputs
-                    onLoaded: {
-                        root.inputPanel = root.tab === 0 ? item : null;
-                        root.inputActions = 0;
-                        Qt.callLater(() => root.attachInputActions(root.inputPanel));
-                    }
-                    Component.onDestruction: root.inputPanel = null
                 }
-                Component { id: inputs; AudioInputDetail {} }
+                Component {
+                    id: inputs
+                    AudioInputDetail {
+                        id: inputDetail
+                        Component.onDestruction: root.inputSelectionHook = false
+                        Component.onCompleted: {
+                            // New DMS 2 hook; native selection is the safe fallback.
+                            if ("inputSelectionHandler" in inputDetail) {
+                                inputDetail.inputSelectionHandler = name => root.selectInput(name);
+                                root.inputSelectionHook = true;
+                            }
+                        }
+                    }
+                }
                 Component { id: outputs; AudioOutputDetail {} }
             }
         }

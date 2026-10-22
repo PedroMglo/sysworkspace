@@ -138,7 +138,7 @@ o início dos erros; a configuração visual do Hyprland era anterior.
 
 `dms-session-local` reconhece agora a estrutura 2.x, mantendo as correções 1.6
 apenas para a estrutura antiga. Prepara uma cópia identificada pelo conteúdo em
-cache, sem modificar o RPM. Na versão 2 aplica três alterações revistas:
+cache, sem modificar o RPM. Na versão 2 aplica cinco alterações revistas:
 
 - Atualiza os registos dos slots de workspaces depois da avaliação do binding,
   conservando a identidade dos slots sem criar dependências circulares.
@@ -147,6 +147,11 @@ cache, sem modificar o RPM. Na versão 2 aplica três alterações revistas:
 - Dimensiona as linhas da cábula pela altura das descrições com quebra de linha.
   O plugin `AtalhosLegiveis` conserva o endpoint de estado sem timers nem busca
   recursiva na árvore de objetos.
+- Regista o indicador nativo diretamente no daemon AudioPrivacy quando o widget
+  ou o plugin é criado/recarregado, sem varrer a barra num timer.
+- Acrescenta um callback opcional ao seletor de entrada nativo. Só o painel do
+  AudioPrivacy fornece esse callback; os restantes seletores mantêm o fluxo
+  original. Evita procurar e sobrepor MouseAreas na árvore do painel.
 
 O drop-in `40-native-icons.conf` seleciona o tema instalado `Papirus-Dark`.
 Nesta política, a seleção de ícones é feita pelo ambiente do serviço; mudar o
@@ -214,6 +219,38 @@ Equilibrado e Autonomia sem chamar `perfil` para os selecionar. Os testes QML
 usam runtime temporário e plataforma offscreen. As capturas ficam privadas.
 As medições estão em `docs/reports/dms-stability-2026-10-22.json` e validam a
 sessão observada; não são garantia sobre versões futuras.
+
+A CPU e a latência IPC mais baixas não bastaram para demonstrar fluidez visual.
+A investigação posterior isolou o `AudioPrivacy`: percorria toda a árvore de
+objetos da barra a cada 1500 ms, no thread gráfico. Com Coucou suspenso ou a
+ponte Mochi desativada, continuaram a existir pausas de cerca de 100–134 ms.
+Ao desativar só AudioPrivacy, o maior intervalo observado passou a 19 ms e o
+utilizador confirmou uma melhoria clara. O plugin corrigido e reativado usa
+registo por eventos e conserva microfone, encaminhamento de entrada e avisos
+nativos de câmara/partilha. Foi confirmada a ligação ao indicador, o callback
+do seletor e a recuperação após reload. O utilizador voltou a confirmar a
+fluidez com o plugin ativo.
+
+Aplicar esta revisão e verificar o estado:
+
+```sh
+python3 scripts/manage.py apply --only .local/bin/dms-session-local \
+  --only .config/dms/plugins/AudioPrivacy/AudioPrivacy.qml \
+  --only .config/dms/plugins/AudioPrivacy/plugin.json
+systemctl --user restart dms.service
+dms ipc call audio-privacy status
+```
+
+O AudioPrivacy 1.2 requer DMS 2. Se tiver sido desativado durante o diagnóstico,
+reativar com `dms ipc call plugins enable audioPrivacy`.
+Não é preciso alterar a build Coucou, drivers ou o perfil power-saver escolhido.
+As amostras finais em repouso tiveram máximos de 20–23 ms e zero intervalos
+acima de 25 ms. Há picos pontuais na abertura de painéis (até 211 ms na primeira
+sequência e 34–99 ms nas repetições); isto não é uma garantia de latência zero.
+O probe temporário mede intervalos do callback QML, não FPS do monitor, e é
+removido com a sua entrada de configuração ao terminar. Os avisos transitórios
+de arranque do modelo de workspaces e TrayMenuManager ficam identificados no
+relatório; não foram classificados como corrigidos por esta revisão.
 
 Recuperação: usar `scripts/manage.py rollback --backup DIR` nas transações
 correspondentes, da mais recente para a mais antiga. Os nomes das transações

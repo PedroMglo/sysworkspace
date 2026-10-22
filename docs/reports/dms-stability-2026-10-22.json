@@ -106,6 +106,11 @@
     }
   },
   "backups_latest_first": [
+    "repo-20261022-214745-gin606bb",
+    "repo-20261022-214432-5jsp2smp",
+    "repo-20261022-214408-bux08fiz",
+    "repo-20261022-214342-k1re0hzj",
+    "repo-20261022-214153-o_3tfnw5",
     "repo-20261022-212452-ei9lt1ms",
     "repo-20261022-212335-hx5id8k1",
     "repo-20261022-212258-9644ncxf",
@@ -148,5 +153,149 @@
   "automated_tests": {
     "passed": 450,
     "command": "python3 -m unittest discover -s tests"
+  },
+  "audio_privacy_follow_up": {
+    "cause": "AudioPrivacy recursively traversed the entire DMS bar object tree every 1500 ms on the GUI thread.",
+    "method": "Temporary QML FrameAnimation in the DMS bar scene recorded Date.now() callback gaps. This detects GUI stalls, not actual display FPS. Temporary plugin and settings are removed after measurement.",
+    "bridge_ab": {
+      "baseline": {
+        "frames": 340,
+        "p50": 16,
+        "p95": 17,
+        "max": 104,
+        "over25": 3,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "without_mochi_bridge": {
+        "frames": 341,
+        "p50": 17,
+        "p95": 17,
+        "max": 134,
+        "over25": 3,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "restored": {
+        "frames": 364,
+        "p50": 16,
+        "p95": 18,
+        "max": 105,
+        "over25": 4,
+        "graphicsApi": 3,
+        "attached": true
+      }
+    },
+    "coucou_process_pause_ab": {
+      "sample_seconds_each": 4,
+      "active_max_ms": 110,
+      "paused_max_ms": 109,
+      "resumed_max_ms": 115,
+      "over25_each": 3
+    },
+    "audio_privacy_disabled": {
+      "sample_seconds": 5,
+      "max_gap_ms": 19,
+      "over25": 0,
+      "user_feedback": "Melhorou claramente"
+    },
+    "corrected_plugin_enabled": {
+      "idle_previous": {
+        "frames": 805,
+        "p50": 17,
+        "p95": 18,
+        "max": 23,
+        "over25": 0,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "during_popups": {
+        "frames": 600,
+        "p50": 15,
+        "p95": 18,
+        "max": 211,
+        "over25": 9,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "idle_final": {
+        "frames": 712,
+        "p50": 16,
+        "p95": 18,
+        "max": 20,
+        "over25": 0,
+        "graphicsApi": 3,
+        "attached": true
+      }
+    },
+    "warm_popup_cycles": {
+      "launcher": {
+        "frames": 258,
+        "p50": 2,
+        "p95": 19,
+        "max": 87,
+        "over25": 6,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "audio-privacy": {
+        "frames": 234,
+        "p50": 14,
+        "p95": 18,
+        "max": 34,
+        "over25": 3,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "powerprofile": {
+        "frames": 200,
+        "p50": 16,
+        "p95": 18,
+        "max": 38,
+        "over25": 3,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "notifications": {
+        "frames": 264,
+        "p50": 5,
+        "p95": 17,
+        "max": 99,
+        "over25": 6,
+        "graphicsApi": 3,
+        "attached": true
+      },
+      "control-center": {
+        "frames": 228,
+        "p50": 14,
+        "p95": 18,
+        "max": 46,
+        "over25": 4,
+        "graphicsApi": 3,
+        "attached": true
+      }
+    },
+    "user_feedback_after_reenable": "Sim, mantém-se fluido",
+    "functionality": {
+      "native_indicators_connected": 1,
+      "mic_icons_bound": 2,
+      "input_selection_hook": true,
+      "microphone_muting_unchanged": true,
+      "native_camera_and_screenshare_warnings_preserved": true,
+      "coucou_bridge_ready": true,
+      "power_profile": "power-saver",
+      "perfil_sync_last_exit": 0,
+      "dms_automatic_restarts": 0
+    },
+    "limits": [
+      "Isolated stalls still occur when opening native popups: up to 211 ms in the mixed first-opening sample; repeated popup maxima ranged 34–99 ms. The recurring 1.5-second stalls are absent in the idle samples with the plugin enabled.",
+      "Startup journal still contains upstream TrayMenuManager signal mismatch and transient WorkspaceSwitcherModel null-record warnings; no repeated idle binding-loop or AudioPrivacy errors were observed.",
+      "No guarantee is made about all applications, first-load costs or future DMS versions."
+    ],
+    "automated_tests": {
+      "passed": 451,
+      "qml_lifecycle_orders_verified": true
+    },
+    "temporary_probe_removed": true
   }
 }

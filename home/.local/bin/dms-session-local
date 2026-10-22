@@ -61,6 +61,41 @@ KEY_WRAP = '''                    elide: Text.ElideRight
                     wrapMode: Text.NoWrap'''
 KEY_WRAP_NEW = '''                    elide: Text.ElideNone
                     wrapMode: Text.Wrap'''
+PRIVACY_FACTORY = Path('Modules/SurfaceWidgets/SurfaceWidgetFactory.qml')
+PRIVACY_OLD = '''        PrivacyIndicator {
+            widgetThickness: surfaceContext.widgetThickness
+            section: root.getWidgetSection(parent) || "right"
+            parentScreen: surfaceContext.screen
+        }'''
+PRIVACY_HOOK = '''            // Register this exact widget when either side is created/reloaded.
+            readonly property var audioPrivacyExtension: PluginService.pluginDaemonInstances.audioPrivacy ?? null
+            function registerAudioPrivacy() {
+                if (audioPrivacyExtension)
+                    audioPrivacyExtension.connectIndicator(sysworkspacePrivacyIndicator);
+            }
+            onAudioPrivacyExtensionChanged: Qt.callLater(registerAudioPrivacy)
+            Component.onCompleted: Qt.callLater(registerAudioPrivacy)'''
+PRIVACY_NEW = PRIVACY_OLD.replace('        PrivacyIndicator {',
+                                  '        PrivacyIndicator {\n            id: sysworkspacePrivacyIndicator\n' + PRIVACY_HOOK)
+
+AUDIO_INPUT = Path('Modules/ControlCenter/Details/AudioInputDetail.qml')
+AUDIO_PROPERTY = '    readonly property string title: I18n.tr("Audio Input")'
+AUDIO_PROPERTY_NEW = AUDIO_PROPERTY + '\n    property var inputSelectionHandler: null'
+AUDIO_SELECT = '                                AudioService.setDefaultSourceByName(modelData.name);'
+AUDIO_SELECT_NEW = '''                                if (root.inputSelectionHandler)
+                                    root.inputSelectionHandler(modelData.name);
+                                else
+                                    AudioService.setDefaultSourceByName(modelData.name);'''
+
+
+def patched_audio_input(text):
+    status = 'already-patched'
+    for old, new in [(AUDIO_PROPERTY, AUDIO_PROPERTY_NEW), (AUDIO_SELECT, AUDIO_SELECT_NEW)]:
+        # The property marker is intentionally retained in the replacement.
+        if new in text:
+            continue
+        text, status = replace_reviewed(text, old, new, 'audio input selection')
+    return text, status
 
 
 def replace_reviewed(text, old, new, name):
@@ -73,6 +108,10 @@ def replace_reviewed(text, old, new, name):
 
 def patched_icons(text):
     return replace_reviewed(text, ICON_OLD, ICON_NEW, 'IconThemeService')
+
+
+def patched_privacy_factory(text):
+    return replace_reviewed(text, PRIVACY_OLD, PRIVACY_NEW, 'privacy indicator factory')
 
 
 def patched_keybinds(text):
@@ -114,7 +153,9 @@ def fixes(source):
         # DMS 2 moved the bar/editor. The 1.6 patches must not disable 2.x fixes.
         return {WORKSPACES: patched_workspaces((source / WORKSPACES).read_text()),
                 ICONS: patched_icons((source / ICONS).read_text()),
-                KEYBINDS: patched_keybinds((source / KEYBINDS).read_text())}
+                KEYBINDS: patched_keybinds((source / KEYBINDS).read_text()),
+                PRIVACY_FACTORY: patched_privacy_factory((source / PRIVACY_FACTORY).read_text()),
+                AUDIO_INPUT: patched_audio_input((source / AUDIO_INPUT).read_text())}
     return {WIDGET: patched_widget((source / WIDGET).read_text()),
             EDITOR: patched_editor((source / EDITOR).read_text())}
 
