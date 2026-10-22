@@ -44,6 +44,14 @@ Lua desconhecido é recusado. Estes resultados não são cobertura integral da e
 
 ## Evidência atual
 
+A fonte 33f7eafd749268488b3189997b13c5000602fb2e passou 1412 testes nativos
+e Fedora isolado (29 skips), gate/scanners/índice e as duas VMs HOME: seis
+arranques/quatro cortes abruptos no total. O restauro passa a proteger também
+o inode independente recriado após um unlink interrompido e edições durante
+o staging do backup. O limite absoluto passou; o comparativo legado continua
+pendente. Catálogo, fontes e 217 revisões não mudam.
+[Prova e limites](VALIDATION.md#identidade-da-reposição-home-e-journals-compactos--22-10-2026).
+
 A fonte 4af855094101b476f58ea074bacb395d7a8e398f passou 1406 testes nativos e
 Fedora isolado (29 skips neste último), gates/scanners e 849 links locais. O
 limite absoluto de desempenho passou, mas a comparação com main encontrou uma

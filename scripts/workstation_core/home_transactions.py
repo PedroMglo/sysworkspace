@@ -49,6 +49,11 @@ def identity(path):
     return dict(inode=info.st_ino, filesystem=filesystem)
 
 
+def valid_identity(value):
+    return (isinstance(value, dict) and set(value) == {'inode', 'filesystem'}
+            and all(type(number) is int for number in value.values()) and value['inode'] > 0)
+
+
 def regular(path, private=False, limit=64 * 1024 * 1024):
     info = path.lstat()
     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1
@@ -143,9 +148,13 @@ def _load(home, backup):
             raise ValueError('Invalid recorded HOME progress')
         if 'publication' in row:
             value = row['publication']
-            if (not isinstance(value, dict) or set(value) != {'inode', 'filesystem'}
-                    or any(type(number) is not int for number in value.values()) or value['inode'] <= 0):
+            if not valid_identity(value):
                 raise ValueError('Invalid recorded HOME publication identity')
+        if 'restore_source' in row:
+            value = row['restore_source']
+            if (data.get('schema') not in (2, 3) or row.get('phase') not in ('restoring', 'restored')
+                    or (value is not None and not valid_identity(value))):
+                raise ValueError('Invalid recorded HOME restore identity')
         if data.get('schema') in (2, 3) and row['phase'] == 'writing' and not row.get('reviewed_owned') and 'publication' not in row:
             raise ValueError('HOME write lacks publication evidence')
         if data.get('schema') in (2, 3) and data['status'] == 'applied' and row['phase'] != 'done':
@@ -249,7 +258,7 @@ def guard(api, home):
 
 def save(api, backup, data):
     data['updated'] = dt.datetime.now(dt.timezone.utc).isoformat()
-    content = (json.dumps(data, indent=2) + '\n').encode()
+    content = (json.dumps(data, separators=(',', ':')) + '\n').encode()
     if len(content) > 4 * 1024 * 1024:
         raise ValueError('HOME journal size bound exceeded')
     api.atomic_file(backup / 'transaction.json', content, 0o600)
@@ -278,22 +287,46 @@ def cleanup_stage(home, row):
         sync_directory(path.parent)
 
 
+def observed_inode(api, home, row):
+    """Private preflight data for one declared target, never an inventory record."""
+    path = safe_path(home, row['target'])
+    current = api.state(path)
+    return dict(state=current, metadata=home_metadata.snapshot(path) if 'metadata' in row else None,
+                identity=None if current['type'] == 'absent' else identity(path))
+
+
+def matches_before(source, row):
+    return (source['state'] == row['before'] and
+            ('metadata' not in row or source['metadata'] == row['metadata']['before']))
+
+
+def preflight_record(api, home, backup, row, force):
+    source = observed_inode(api, home, row)
+    after = (source['state'] == row['after'] and
+             ('metadata' not in row or source['metadata'] == row['metadata']['after']))
+    if not matches_before(source, row):
+        if (row.get('phase') == 'writing' and not row.get('reviewed_owned')
+                and (source['identity'] is None or source['identity'] != row.get('publication'))):
+            raise ValueError('Unconfirmed HOME write identity; preserve/review target: ' + row['target'])
+        if row.get('phase') == 'restoring':
+            # Old interrupted journals may prove the original publication only.
+            # An absent/changed inode is never ownership evidence from its hash.
+            expected = row.get('restore_source', row.get('publication'))
+            if (source['identity'] != expected or
+                    (expected is None and 'restore_source' not in row)):
+                raise ValueError('Unconfirmed HOME restore identity; preserve/review target: ' + row['target'])
+        if not after and not force:
+            raise ValueError('Changed after installation; preserve/review it first: ' + row['target'])
+    if row['before']['type'] == 'file':
+        backup_data(backup, row)
+    return source
+
+
 def preflight(api, home, backup, data, force):
     eligible = [row for row in data['records'] if row.get('phase', 'done') not in ('pending', 'restored')]
     # Preflight every owned write before restoring any target.
     for row in eligible:
-        path = safe_path(home, row['target'])
-        current = api.state(path)
-        before = current == row['before'] and ('metadata' not in row or home_metadata.at(path, row, 'before'))
-        after = current == row['after'] and ('metadata' not in row or home_metadata.at(path, row, 'after'))
-        if not before:
-            if (row.get('phase') == 'writing' and not row.get('reviewed_owned')
-                    and (not os.path.lexists(path) or identity(path) != row.get('publication'))):
-                raise ValueError('Unconfirmed HOME write identity; preserve/review target: ' + row['target'])
-            if not after and not force:
-                raise ValueError('Changed after installation; preserve/review it first: ' + row['target'])
-        if row['before']['type'] == 'file':
-            backup_data(backup, row)
+        preflight_record(api, home, backup, row, force)
     return eligible
 
 
@@ -349,14 +382,13 @@ def restore(api, home, backup, data, force, final):
     data['status'] = 'rolling-back'
     save(api, backup, data)
     for row in reversed(eligible):
-        path = safe_path(home, row['target'])
         # A noncooperating application can edit a later target after the global
         # preflight while earlier targets are being restored. Check it again.
-        preflight(api, home, backup, dict(records=[row]), force)
-        if api.state(path) != row['before'] or ('metadata' in row and not home_metadata.at(path, row, 'before')):
-            row['phase'] = 'restoring'
+        source = preflight_record(api, home, backup, row, force)
+        if not matches_before(source, row):
+            row.update(phase='restoring', restore_source=source['identity'])
             save(api, backup, data)
-            api.restore_one(home, backup, row)
+            api.restore_one(home, backup, row, source)
             if (api.state(safe_path(home, row['target'])) != row['before']
                     or ('metadata' in row and not home_metadata.at(safe_path(home, row['target']), row, 'before'))):
                 raise ValueError('HOME restore verification failed: ' + row['target'])

@@ -38,12 +38,15 @@ elif mode in ('prepared','done','restored'):
             (mode=='done' and any(r['phase']=='done' for r in data['records'])) or
             (mode=='restored' and any(r['phase']=='restored' for r in data['records']))): os._exit(99)
     tx.save=save
-elif mode=='restore-write':
+elif mode in ('restore-write','restore-before-write'):
     original=manage.restore_one
     def restore(*args):
-        original(*args); os._exit(99)
+        if mode=='restore-before-write' and args[2]['target']=='.config/test/a': os._exit(99)
+        original(*args)
+        if mode=='restore-write': os._exit(99)
     manage.restore_one=restore
-if mode in ('restored','restore-write'): manage.rollback(home,Path(sys.argv[5]))
+if mode in ('restored','restore-write','restore-before-write'):
+    manage.rollback(home,Path(sys.argv[5]),force=mode=='restore-before-write')
 else: manage.apply(home,'portable')
 '''
 
@@ -147,6 +150,83 @@ class HomeRecoveryTests(unittest.TestCase):
         manage.recover(self.home)
         self.assertEqual(self.a.read_bytes(), b'original')
         self.assertFalse(self.b.exists())
+
+    def test_interrupted_unlink_never_adopts_an_independent_identical_replacement(self):
+        backup = manage.apply(self.home, 'portable')
+        descriptor = os.open(self.b, os.O_RDONLY | os.O_NOFOLLOW)
+        self.addCleanup(os.close, descriptor)
+        self.child('restore-write', backup)
+        self.assertFalse(self.b.exists())
+        row = next(row for row in tx.load(self.home, backup)['records'] if row['target'] == B)
+        self.assertEqual(row['phase'], 'restoring')
+        self.b.write_bytes(b'desired-b')
+        self.assertNotEqual(self.b.stat().st_ino, os.fstat(descriptor).st_ino)
+        tx.home_metadata.install(self.b, row['metadata']['after'], row['after']['mode'])
+        self.assertEqual(manage.state(self.b), row['after'])
+        self.assertTrue(tx.home_metadata.at(self.b, row, 'after'))
+        for force in (False, True):
+            original = (backup / 'transaction.json').read_bytes()
+            with self.subTest(force=force, dry_run=True), self.assertRaisesRegex(ValueError, 'Unconfirmed HOME restore'):
+                manage.recover(self.home, force=force, dry_run=True)
+            self.assertEqual((backup / 'transaction.json').read_bytes(), original)
+            with self.subTest(force=force), self.assertRaisesRegex(ValueError, 'Unconfirmed HOME restore'):
+                manage.recover(self.home, force=force)
+            self.assertEqual(self.b.read_bytes(), b'desired-b')
+            self.assertEqual(self.a.read_bytes(), b'desired-a')
+
+    def test_restore_rechecks_the_source_before_publishing_a_staged_backup(self):
+        backup = manage.apply(self.home, 'portable')
+        original = manage.atomic_file
+        def edit_before_staging(path, *args, **kwargs):
+            if path == self.a:
+                self.a.write_bytes(b'independent while staging restore')
+            return original(path, *args, **kwargs)
+        with patch.object(manage, 'atomic_file', side_effect=edit_before_staging), \
+                self.assertRaisesRegex(ValueError, 'Changed during HOME restoration'):
+            manage.rollback(self.home, backup)
+        self.assertEqual(self.a.read_bytes(), b'independent while staging restore')
+        self.assertFalse(self.b.exists())
+        manage.recover(self.home, force=True)
+        self.assertEqual(self.a.read_bytes(), b'original')
+
+    def test_legacy_interrupted_restore_uses_its_original_publication_identity(self):
+        backup = manage.apply(self.home, 'portable')
+        self.child('restore-before-write', backup)
+        journal = tx.load(self.home, backup)
+        row = next(row for row in journal['records'] if row['target'] == A)
+        self.assertEqual(row['phase'], 'restoring')
+        del row['restore_source']
+        manage.atomic_file(backup / 'transaction.json', json.dumps(journal).encode(), 0o600)
+        manage.recover(self.home)
+        self.assertEqual(self.a.read_bytes(), b'original')
+        self.assertFalse(self.b.exists())
+
+    def test_recorded_absence_can_resume_a_forced_restore_without_adopting_a_new_file(self):
+        backup = manage.apply(self.home, 'portable')
+        self.a.unlink()
+        self.child('restore-before-write', backup)
+        row = next(row for row in tx.load(self.home, backup)['records'] if row['target'] == A)
+        self.assertEqual(row['phase'], 'restoring')
+        self.assertIn('restore_source', row)
+        self.assertIsNone(row['restore_source'])
+        self.assertFalse(self.a.exists())
+        manage.recover(self.home, force=True)
+        self.assertEqual(self.a.read_bytes(), b'original')
+        self.assertFalse(self.b.exists())
+
+    def test_malformed_restore_identity_blocks_recovery_even_with_force(self):
+        backup = manage.apply(self.home, 'portable')
+        self.child('restore-before-write', backup)
+        journal = tx.load(self.home, backup)
+        row = next(row for row in journal['records'] if row['target'] == A)
+        for value in ({}, 'not-an-identity', {'inode': True, 'filesystem': 1},
+                      {'inode': 1, 'filesystem': 1, 'unexpected': 1}):
+            with self.subTest(value=value):
+                row['restore_source'] = value
+                manage.atomic_file(backup / 'transaction.json', json.dumps(journal).encode(), 0o600)
+                with self.assertRaisesRegex(ValueError, 'Invalid recorded HOME restore identity'):
+                    manage.recover(self.home, force=True)
+                self.assertEqual(self.a.read_bytes(), b'desired-a')
 
     def test_completed_restore_is_not_repeated_over_an_independent_later_edit(self):
         backup = manage.apply(self.home, 'portable')

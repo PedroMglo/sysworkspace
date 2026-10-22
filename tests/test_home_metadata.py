@@ -270,3 +270,20 @@ class HomeMetadataTests(unittest.TestCase):
         manage.recover(self.home, force=True)
         self.assertEqual(self.a.read_bytes(), b'original')
         self.assertEqual(os.getxattr(self.a, ATTRIBUTE), PRIVATE)
+
+    def test_metadata_edit_while_staging_restore_is_preserved_before_publication(self):
+        self.attribute(self.a)
+        backup = manage.apply(self.home, 'portable')
+        original = manage.atomic_file
+        def edit_before_staging(path, *args, **kwargs):
+            if path == self.a:
+                self.attribute(self.a, b'independent metadata while staging')
+            return original(path, *args, **kwargs)
+        with patch.object(manage, 'atomic_file', side_effect=edit_before_staging), \
+                self.assertRaisesRegex(ValueError, 'Changed during HOME restoration'):
+            manage.rollback(self.home, backup)
+        self.assertEqual(self.a.read_bytes(), b'desired-a')
+        self.assertEqual(os.getxattr(self.a, ATTRIBUTE), b'independent metadata while staging')
+        manage.recover(self.home, force=True)
+        self.assertEqual(self.a.read_bytes(), b'original')
+        self.assertEqual(os.getxattr(self.a, ATTRIBUTE), PRIVATE)

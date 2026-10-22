@@ -117,3 +117,36 @@ não permite atribuir a causa à substituição. O [ADR 0010](0010-home-inode-me
 acrescenta metadados privados no schema=3 e prova própria enforcing/ACL/cortes.
 Os journals anteriores não ganham atributos históricos que não tinham; a prova
 original de durabilidade mantém o seu âmbito, sem os assumir recuperáveis.
+
+## Identidade durante o restauro — 22-10-2026
+
+Um teste de processo reproduziu uma lacuna: depois de remover um destino criado
+pelo gestor e perder o processo antes do checkpoint restored, uma aplicação podia
+recriá-lo com os mesmos bytes/atributos. Só comparar o estado after voltava a
+remover esse novo inode. O teste usa apenas ficheiros sintéticos temporários;
+não houve intervenção na conta ativa.
+
+Antes de repor cada alvo, o gestor passa a guardar restore_source na fase
+restoring, com inode/f_fsid ou ausência explicitamente observada. O preflight
+global e por alvo validam essa identidade antes de retomar; --force não autoriza
+uma identidade desconhecida. Um alvo já no estado before pode ser confirmado
+sem nova escrita. Os atributos, bytes e identidade do source observado são
+também revistos imediatamente antes da publicação do backup ou do unlink.
+Isto protege edições concorrentes durante o staging, sem afirmar exclusão de
+aplicações ou atomicidade contra escritores maliciosos.
+
+O campo aditivo tem validação estrita nos schemas 2/3 e só pode aparecer nas
+fases restoring/restored. Sem o campo, um journal antigo só confirma a identidade
+da publicação original, quando disponível, ou o estado before já restaurado;
+outra situação exige revisão manual. Mantêm-se os caminhos/locks, a leitura dos
+schemas legados e o procedimento para prepared antigo. Um gestor anterior não oferece
+esta proteção: recuperar com a versão atual, sem downgrade concorrente.
+
+Os checkpoints usam JSON compacto para evitar o custo do encoder indentado de
+Python 3.12 em cada transição. Não mudam chaves, fases, limites, frequência de
+checkpoints, fsync, backups ou validação. Não se agregam checkpoints restored:
+essa confirmação preserva uma edição posterior de uma aplicação.
+
+O cenário VM home-recovery acrescenta um link independente idêntico após o
+segundo corte, confirma recusa mesmo com force e preservação manual sem reescrever
+o journal antes de retomar. [Procedimento e limites](../../automation/testing/VM.md#cenário-home-recovery).

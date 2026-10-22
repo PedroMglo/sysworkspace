@@ -1,5 +1,50 @@
 # Validação
 
+## Identidade da reposição HOME e journals compactos — 22-10-2026
+
+Um controlo negativo em diretórios temporários reproduziu a remoção indevida de
+um inode independente com bytes/atributos idênticos, criado depois de um unlink
+interrompido. O teste mantém o inode antigo aberto para impedir reutilização
+acidental do número pelo filesystem. Nenhuma configuração real foi usada.
+
+A correção acrescenta restore_source validado ao progresso de reposição e revê
+a fonte antes do unlink/publicação. Passaram 76 testes direcionados: processo/
+recuperação, metadados, restauro/segurança e guardas das duas VMs. Incluem seis
+regressões novas para identidade independente, dry-run/force, edição de bytes ou
+atributos durante staging, fallback legado, ausência registada e marker inválido.
+Os caminhos/locks/backups e checkpoints anteriores mantêm-se.
+
+Um experimento anterior isolou a serialização em Python 3.12.13, sem rede/HOME
+privado/SELinux e com tmpfs: cinco amostras deram 4,1972 s com JSON indentado e
+1,1803 s com JSON compacto; a base main deu 0,1367 s. Só a serialização mudou
+nesse experimento, antes das guardas adicionais. Não são medições da estação ou
+prova de cumprimento do limite relativo. O código usa agora JSON compacto, com
+o mesmo schema/chaves, frequência de checkpoints, fsync e limites.
+
+A VM home-recovery inclui agora um link independente idêntico após o segundo
+corte, recusa de recover/dry-run/force e preservação manual sem editar o journal.
+A fonte 33f7eafd749268488b3189997b13c5000602fb2e passou 1412 testes nativos
+sem skips e 1412 Fedora 44 isolados com 29 skips. Passaram gate/scanners, índice
+e Ruff dos cinco Python alterados. O contentor construiu os 34 payloads sem os
+instalar no anfitrião. Benchmark absoluto desta execução: restore 3,3553 s /
+25,2 MiB; diff 0,0667 s / 33,9 MiB. Não se atribui a variação de tempo a uma
+causa que esta execução com VMs concorrentes não isolou.
+
+A VM home-recovery e20d0eecf75347ad81a226578bdfcefe passou os três arranques e
+dois cortes abruptos em Btrfs. O novo link idêntico foi recusado por recover,
+dry-run e force; a CLI recusou a operação. Após preservação manual do link num
+nome separado, sem editar o journal, a transação terminou com ambos os recursos
+independentes intactos. A VM home-metadata e4b19a5071f94c15853e1182952981a2 também
+passou os três arranques/dois cortes em enforcing, reposição de SELinux/ACL/user.*
+e links. Ambas preservaram a imagem base, terminaram o seu QEMU e removeram as
+credenciais temporárias. Nenhuma configuração nativa foi alterada.
+
+A serialização compacta não resolve por si o orçamento relativo legado. A CI da
+correção anterior de runtime já passou testes/auditorias/scanners e alcançou o
+benchmark, que falhou a comparação: restore 3,9246 s. A referência antiga não
+tinha o protocolo durável/metadados/identidade; a decisão sobre esse contrato e
+a otimização adicional continuam explícitas, sem alterar os limites nesta etapa.
+
 ## Runtime da CI e lock de segurança — 22-10-2026
 
 A primeira execução da PR 18 passou os testes em Python 3.12/3.14 e os scanners,

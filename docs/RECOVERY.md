@@ -51,6 +51,20 @@ recupera pelo journal, sem depender das fontes/manifesto atuais. Alvos pending o
 já restored são preservados, mesmo com --force. Uma publicação ainda não confirmada
 exige identidade coincidente, não apenas bytes iguais.
 
+Uma reposição interrompida na fase restoring conserva restore_source: a identidade
+que ia ser substituída, ou ausência explicitamente registada. Se outro processo
+recriar o destino depois do unlink/replace, recover e o seu dry-run recusam adotar
+esse inode, mesmo com bytes/atributos iguais e --force. Preservar essa edição fora
+do alvo após revisão, depois retomar; não editar o journal ou remover o lock para
+contornar a incerteza. A validação volta a confirmar bytes, atributos e identidade
+antes de publicar o backup ou remover o destino.
+
+Journals anteriores sem restore_source podem confirmar a publicação original ou
+um destino já restaurado. Os restantes casos ambíguos exigem revisão manual; não
+se transforma ausência de evidência em autorização de escrita. Usar o gestor
+atualizado para obter estas guardas. Os caminhos, schemas legados e backups
+mantêm-se; a serialização compacta continua a ser JSON legível pelos leitores.
+
 Journals antigos applied continuam a permitir rollback. Um prepared antigo exige
 --backup e revisão explícita --legacy-owned; não há evidência para decidir quais
 as escritas feitas. Metadados desconhecidos e backups externos não são tratados

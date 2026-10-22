@@ -295,16 +295,21 @@ def plan(home, profile, targets=None, *, only=None):
     return changes
 
 
-def restore_one(home, backup, record):
+def restore_one(home, backup, record, expected=None):
     path = safe_path(home, record['target'])
     before = record['before']
+    def verify_source():
+        if expected is not None and home_transactions.observed_inode(sys.modules[__name__], home, record) != expected:
+            raise ValueError('Changed during HOME restoration; preserve/review target: ' + record['target'])
     def metadata(staged):
         if 'metadata' in record:
             home_metadata.install(staged, record['metadata']['before'], before.get('mode'))
         else:
             home_metadata.legacy_stage(staged, path, before, state(path))
         home_transactions.sync_directory(staged.parent)
+        verify_source()
     if before['type'] == 'absent':
+        verify_source()
         if os.path.lexists(path):
             path.unlink()
             home_transactions.sync_directory(path.parent)

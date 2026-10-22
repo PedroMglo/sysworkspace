@@ -114,9 +114,37 @@ def check(run_id, phase):
                     idempotent_after_recovery=True, rollback_interrupted_before_restored_checkpoint=True,
                     awaiting_forced_guest_power_cut=True)
     assert phase == 'verify' and data['phase'] == 'rollback-interrupted'
+    journal = api.home_transactions.load(HOME, Path(data['second_backup']))
+    interrupted = next(row for row in journal['records'] if row['target'] == C)
+    assert interrupted['phase'] == 'restoring' and 'restore_source' in interrupted
+    # The unlink completed before the power cut. A later actor now creates an
+    # identical symlink; its target is opaque and is never opened or followed.
+    replacement, preserved = HOME / C, HOME / '.config/fixture/independent-after-rollback'
+    replacement.symlink_to(interrupted['after']['link'])
+    api.home_metadata.install(replacement, interrupted['metadata']['after'])
+    assert api.state(replacement) == interrupted['after']
+    assert api.home_metadata.at(replacement, interrupted, 'after')
+    assert api.home_transactions.identity(replacement) != interrupted['restore_source']
+    for force in (False, True):
+        for dry_run in (True, False):
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    api.recover(HOME, force=force, dry_run=dry_run)
+                except ValueError as error:
+                    assert 'Unconfirmed HOME restore identity' in str(error)
+                else:
+                    raise ValueError('Independent identical restore replacement was adopted')
+        assert os.readlink(replacement) == interrupted['after']['link']
+        assert (HOME / A).read_bytes() == b'desired-a'
+    guest.execute(central, expected=1)
+    # Explicit manual resolution in this fixture: preserve the new inode aside,
+    # then recover the remaining transaction. Do not rewrite the journal.
+    replacement.rename(preserved)
+    api.home_transactions.sync_directory(preserved.parent)
     guest.execute(central)
     assert (HOME / A).read_bytes() == ORIGINAL and not os.path.lexists(HOME / C)
     assert (HOME / B).read_bytes() == b'desired-b'
+    assert os.readlink(preserved) == interrupted['after']['link']
     assert not any(row['incomplete'] for row in api.history(HOME))
     # A legacy prepared journal has no progress proof; empty explicit review owns nothing.
     backup = api.home_transactions.location(HOME, 'backups') / 'repo-legacy-review'
@@ -138,6 +166,10 @@ def check(run_id, phase):
     return dict(phase=phase, recovery_after_second_power_cut=True, completed_restore_resumed=True,
                 original_mode_restored=(HOME / A).stat().st_mode & 0o777 == 0o600,
                 independent_file_preserved=True, legacy_unknown_ownership_not_guessed=True,
+                identical_replacement_after_rollback_cut_preserved=True,
+                unconfirmed_restore_blocked_even_with_force=True,
+                unconfirmed_restore_dry_run_blocked=True,
+                manual_preservation_without_journal_edit=True,
                 explicit_empty_legacy_review_preserved_data=True, recover_idempotent=True,
                 host_configuration_changed=False)
 

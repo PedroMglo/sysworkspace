@@ -294,7 +294,10 @@ UUID/instante de criação. Não emite shutdown no guest antes dos dois cortes.
    o alvo pending independente. Aplicar novamente, confirmar idempotência e
    interromper rollback depois da primeira reposição, antes do checkpoint restored.
    Cortar QEMU outra vez.
-3. Recover retoma a reposição e conserva o ficheiro independente. Um journal
+3. Criar outro link independente idêntico ao destino já removido antes do corte.
+   Recover/dry-run e force não podem atribuir-lhe a identidade antiga. A fixture
+   preserva-o num nome separado, sem seguir o target ou alterar o journal; recover
+   retoma a reposição e conserva ambos os recursos independentes. Um journal
    prepared antigo sem prova exige revisão explícita; a lista vazia preserva todos
    os alvos e arquiva os metadados originais. Confirmar recover idempotente e desligar.
 
