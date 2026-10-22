@@ -332,3 +332,7 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
 Alterações críticas na máquina e merge continuam a exigir autorização explícita.
 Preparação no Git e diagnósticos não autorizam aplicação automática dessas mudanças.
+
+## Adenda posterior à missão principal: otimização e propostas não bloqueantes
+
+O pedido adicional de 22-10-2026 está em [POST-DELIVERY-OPTIMIZATION](POST-DELIVERY-OPTIMIZATION.md), já integrado na branch desta PR. **Manter a ordem dos nove itens anteriores**: correções antecipadas só perante defeito essencial comprovado; após fechar a missão principal, executar a revisão final obrigatória de duplicações, relações efetivas, precedências, symlinks, resíduos e desempenho do Fedora versionado, com evidência e segurança; só depois avaliar funcionalidades opcionais como edit/explain/impact, checkpoints limitados, cleanup read-only, changes, adopt, completions e TUI. Não antecipar refactors opcionais nem aplicar limpeza/configurações críticas sem autorização.
