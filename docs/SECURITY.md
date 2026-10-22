@@ -110,6 +110,18 @@ Pacotes RPM, extensões, ferramentas observadas e aplicações autenticadas exig
 os seus mecanismos de atualização e revisão.
 Os inventários não são uma promessa de ausência de vulnerabilidades no sistema.
 
+O job de desempenho instala apenas requirements/runtime.txt num venv próprio e
+executa o benchmark com esse intérprete. A instalação usa hashes; não depende
+do Python global ou do ambiente dos scanners. A mesma fonte runtime continua
+incluída no lock de segurança e na auditoria. Os limites absolutos/relativos e
+a comparação com o SHA imutável da base não mudam.
+
+A auditoria de 22-10 sinalizou virtualenv 21.14.8 no lock; a atualização dirigida
+para 21.14.11 e respetivos hashes mantém as restantes versões. A restrição mínima
+em security.in evita regressar à versão anterior numa recompilação. As
+[notas upstream](https://virtualenv.pypa.io/en/21.14.11/changelog.html) documentam
+as correções da série. A auditoria continua obrigatória, sem ignorar o finding.
+
 ## Atualizar validadores
 
 1. Rever releases oficiais, ajustar `requirements/security.in` e regenerar o

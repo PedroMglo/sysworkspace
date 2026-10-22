@@ -1,5 +1,23 @@
 # Validação
 
+## Runtime da CI e lock de segurança — 22-10-2026
+
+A primeira execução da PR 18 passou os testes em Python 3.12/3.14 e os scanners,
+mas o benchmark falhou antes de produzir métricas: o job não instalava TOML Kit.
+Um venv de projeto vazio reproduziu a recusa explícita; após instalar somente
+requirements/runtime.txt com hashes, o mesmo restauro/idempotência/rollback passou
+em 3,1133 s / 25,2 MiB. O workflow passa a usar esse intérprete próprio. Não se
+alteram cenários, baseline, fsync, limites ou garantias de recuperação. A regressão
+comparativa registada abaixo continua pendente; este resultado não a encerra.
+
+A auditoria remota encontrou CVE-2026-113722 em virtualenv 21.14.8. O lock foi
+regenerado por uv com atualização dirigida para 21.14.11, mantendo todos os outros
+pacotes e versões, e security.in conserva um mínimo explícito. A instalação no
+ambiente de segurança do projeto usou hashes. Passaram as auditorias dos locks
+security e Ansible sem vulnerabilidades conhecidas, os 31 testes de segurança,
+check.py e o gate de scanners/workflows. Não houve instalação global ou alteração
+da configuração nativa. Os testes/VMs anteriores conservam o seu âmbito.
+
 ## Kitty opcional e três políticas de preservação — 22-10-2026
 
 A revisão de Kitty alterou só um comentário: as diretivas são idênticas, o pacote
