@@ -1,6 +1,6 @@
 # Índice da estação
 
-Começar por [utilização](GETTING-STARTED.md), [arquitetura](ARCHITECTURE.md) e
+Começar por [utilização](GETTING-STARTED.md), [fluxo diário sem fricção](DAILY-WORKFLOW.md), [arquitetura](ARCHITECTURE.md) e
 [ADR da organização](adr/0001-domain-management.md) e
 [migração de todas as fontes](adr/0002-complete-source-domains.md).
 Continuação: [conciliação e instalações manuais](adr/0003-reviewed-reconciliation.md).
@@ -37,6 +37,8 @@ local e limita a fonte genérica à criação inicial.
 
 | Necessidade | Guia |
 | --- | --- |
+| Trabalhar normalmente no PC, experimentar, gerir e recuperar sem obrigatoriedade Git | [Uso diário atual e UX futura](DAILY-WORKFLOW.md) |
+| Conferir no final duplicações, symlinks, precedências e arranques do Fedora gerido | [Revisão obrigatória de coerência](FINAL-CONFIGURATION-REVIEW.md) e [fila P0–P3](POST-DELIVERY-OPTIMIZATION.md) |
 | Consultar componentes, origens e relações | [Operações](OPERATIONS.md) |
 | Rede, Proton/Tailscale, firewall e DNS | [Domínio físico de rede](../domains/networking/README.md) |
 | Quem executa o diagnóstico de rede e como recuperar | [Netmap, Polkit, rede e timers](../domains/networking/DIAGNOSTICS.md) |
