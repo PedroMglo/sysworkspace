@@ -1,0 +1,2 @@
+# Mount the optional dock SSD only when its filesystem appears.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="{{ optional_ssd.uuid }}", TAG+="systemd", ENV{SYSTEMD_WANTS}+="sdisk-ssd-ext-attach.service"

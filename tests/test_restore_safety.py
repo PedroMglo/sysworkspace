@@ -1,10 +1,12 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
@@ -21,6 +23,44 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.output.__enter__()
         self.addCleanup(self.output.__exit__, None, None, None)
 
+    def test_pulse_authentication_targets_are_refused_before_reading_or_capturing(self):
+        source = self.root / 'public-looking.txt'
+        source.write_text('reviewed public source\n')
+        native_open = Path.open
+        native_os_open = os.open
+        for name in ('.config/pulse/cookie', '.pulse/cookie', '.pulse-cookie'):
+            target = self.home / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            synthetic = bytes(range(256))
+            target.write_bytes(synthetic)
+            manifest = self.root / 'files.json'
+            manifest.write_text(json.dumps(dict(files=[dict(target=name, source=source.name,
+                capture=True, mode='0o600')], symlinks=[])))
+            def no_cookie_open(path, *args, **kwargs):
+                if path == target:
+                    raise AssertionError('Authentication cookie must not be opened')
+                return native_open(path, *args, **kwargs)
+            def no_cookie_os_open(path, *args, **kwargs):
+                if Path(os.fsdecode(path)) == target:
+                    raise AssertionError('Authentication cookie must not be opened')
+                return native_os_open(path, *args, **kwargs)
+            with patch.object(manage, 'ROOT', self.root), patch.object(manage, 'MANIFEST', manifest), \
+                    patch.object(Path, 'open', no_cookie_open), patch.object(os, 'open', no_cookie_os_open):
+                for operation in (lambda: manage.plan(self.home, 'portable'),
+                                  lambda: manage.apply(self.home, 'portable'),
+                                  lambda: manage.capture(self.home, write=False),
+                                  lambda: manage.capture(self.home, write=True)):
+                    with self.subTest(target=name, operation=operation), \
+                            self.assertRaisesRegex(ValueError, 'authentication cookie'):
+                        operation()
+            self.assertEqual(source.read_text(), 'reviewed public source\n')
+            self.assertEqual(target.read_bytes(), synthetic)
+
+    def test_cookie_symlink_targets_are_not_deployment_resources(self):
+        manifest = dict(files=[], symlinks=[dict(target='.config/pulse/cookie', link='private-cookie')])
+        with self.assertRaisesRegex(ValueError, 'authentication cookie'):
+            manage.selected_entries(manifest)
+
     def test_target_below_symlink_is_rejected_before_any_write(self):
         outside = self.root / 'outside'
         outside.mkdir()
@@ -29,6 +69,31 @@ class AdditionalRestoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'symlink ancestor'):
             manage.apply(alias / 'user', 'original')
         self.assertEqual(list(outside.iterdir()), [])
+
+    def test_dux_legacy_namespace_alias_does_not_adopt_or_modify_canonical_state(self):
+        # An application migration can leave exactly these in-account links.
+        # They do not authorize the legacy manifest to manage their new targets.
+        for prefix, filename in (('.config', 'settings.json'), ('.local/state', 'session.json')):
+            with self.subTest(prefix=prefix):
+                canonical = self.home / prefix / 'dms'
+                canonical.mkdir(parents=True)
+                target = canonical / filename
+                original = b'{"unmanaged": "synthetic application state"}\n'
+                target.write_bytes(original)
+                legacy = canonical.parent / 'DankMaterialShell'
+                legacy.symlink_to('dms', target_is_directory=True)
+                # A legacy checkout/journal keeps its literal old targets. The
+                # canonical manifest does not authorize redirecting those paths.
+                entry = next(e for e in json.loads(manage.MANIFEST.read_text())['files']
+                             if e['target'] == f'{prefix}/dms/{filename}')
+                old_target = f'{prefix}/DankMaterialShell/{filename}'
+                manifest = self.root / 'legacy-manifest.json'
+                manifest.write_text(json.dumps({'files': [dict(entry, target=old_target)], 'symlinks': []}))
+                with patch.object(manage, 'MANIFEST', manifest), self.assertRaisesRegex(ValueError, 'symlink'):
+                    manage.apply(self.home, 'original', targets=[old_target])
+                self.assertTrue(legacy.is_symlink())
+                self.assertEqual(target.read_bytes(), original)
+                self.assertEqual(list(canonical.iterdir()), [target])
 
     def test_explicit_external_app_preservation_never_follows_the_parent(self):
         outside = self.root / 'external-editor'
@@ -47,7 +112,7 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.assertEqual(settings.read_text(), '{"account": "private-state"}')
 
     def test_selected_json_settings_preserve_unmanaged_state_and_rollback(self):
-        target = self.home / '.local/state/DankMaterialShell/session.json'
+        target = self.home / '.local/state/dms/session.json'
         target.parent.mkdir(parents=True)
         original = '{"launcherQueryHistory": ["personal"], "wallpaperPath": "old"}\n'
         target.write_text(original)
@@ -60,16 +125,16 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.assertEqual(target.read_text(), original)
 
     def test_json_settings_with_other_formatting_are_not_a_change(self):
-        target = self.home / '.local/state/DankMaterialShell/session.json'
+        target = self.home / '.local/state/dms/session.json'
         target.parent.mkdir(parents=True)
         manage.apply(self.home, 'original')
         data = json.loads(target.read_text())
         target.write_text(json.dumps(data, indent=4))  # sem newline final, como o DMS grava
-        self.assertNotIn('.local/state/DankMaterialShell/session.json',
+        self.assertNotIn('.local/state/dms/session.json',
                          [item[0] for item in manage.plan(self.home, 'original')])
 
     def test_invalid_existing_json_is_not_overwritten(self):
-        target = self.home / '.local/state/DankMaterialShell/session.json'
+        target = self.home / '.local/state/dms/session.json'
         target.parent.mkdir(parents=True)
         target.write_text('{broken')
         with self.assertRaises(ValueError):

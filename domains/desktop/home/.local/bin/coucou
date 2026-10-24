@@ -1,0 +1,9 @@
+#!/bin/sh
+# Versioned user installation; launchers and the bare Super bind use this build.
+if [ -z "${DMS_SOCKET:-}" ]; then
+    coucou_dms_socket=$("$HOME/.local/libexec/coucou-dms-environment" 2>/dev/null) || coucou_dms_socket=
+    if [ -n "$coucou_dms_socket" ]; then
+        export DMS_SOCKET="$coucou_dms_socket"
+    fi
+fi
+exec "$HOME/.local/opt/coucou/0.5.1-mochi.25/usr/bin/coucou" "$@"

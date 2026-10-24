@@ -1,15 +1,581 @@
 {
   "schema": 1,
   "packages": [
-    {"pattern": "(?:kernel(?:-.*)?|grub.*|filesystem|dnf5|systemd-oomd-defaults)", "kind": "base", "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos."},
-    {"pattern": "(?:anaconda-.*|dracut-live|livesys-scripts|isomd5sum)", "kind": "installer", "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."},
-    {"pattern": "(?:rpmfusion-.*-release|terra-release|protonvpn-stable-release)", "kind": "repository-provider", "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."},
-    {"pattern": "(?:kmod-nvidia-.*|cuda-toolkit-.*|nvidia-container-toolkit)", "kind": "hardware-manual", "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."},
-    {"pattern": "(?:dbeaver-ce|docker-sbx)", "kind": "manual-source", "reason": "RPM instalado por ficheiro (@commandline); falta uma origem e checksum reproduzíveis antes de automatizar."}
+    {
+      "pattern": "(?:kernel(?:-.*)?|grub.*|filesystem|dnf5|systemd-oomd-defaults)",
+      "kind": "base",
+      "reason": "Base Fedora/boot e kernels; observar versões sem reinstalar kernels antigos.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "distribution-base",
+        "reason": "Preservar a gestão nativa dos pacotes de base, kernel e boot pelo Fedora/DNF/RPM. A captura não fixa versões nem autoriza reinstalar, remover ou alterar o arranque; configuração e recuperação exigem procedimentos próprios.",
+        "reviewed_at": "2026-10-21",
+        "references": [
+          "https://dnf5.readthedocs.io/en/latest/commands/upgrade.8.html",
+          "https://dnf5.readthedocs.io/en/latest/dnf5.conf.5.html",
+          "https://packages.fedoraproject.org/pkgs/kernel/kernel/",
+          "https://packages.fedoraproject.org/pkgs/grubby/grubby/"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "fedora-baseline",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar a base e os payloads vendor sob Fedora/DNF/RPM. Numa instalação limpa, a distribuição escolhe a base compatível; este snapshot não reinstala todas as variantes, kernels antigos ou configurações de boot. O instalador histórico fica desconhecido. Overrides e outros inputs conservam revisão própria; recuperação de transações é manual e não está certificada por esta decisão.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:anaconda-.*|dracut-live|livesys-scripts|isomd5sum)",
+      "kind": "installer",
+      "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Preservar os pacotes de instalação/live observados sob transações nativas DNF/RPM, sem os transformar em requisitos pessoais nem autorizar remoção. A necessidade atual e a reconstrução dependem do procedimento Fedora revisto.",
+        "reviewed_at": "2026-10-21",
+        "references": [
+          "https://packages.fedoraproject.org/pkgs/anaconda/anaconda-install-env-deps/",
+          "https://packages.fedoraproject.org/pkgs/dracut/dracut-live/",
+          "https://packages.fedoraproject.org/pkgs/isomd5sum/isomd5sum/"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar os componentes live/instalação observados sob DNF/RPM, sem requisito pessoal de reinstalação ou autorização de remoção. O instalador histórico fica desconhecido; os payloads vendor conservam o gestor nativo, e outros inputs/efeitos de transações não são adotados. Recuperação manual depende do plano e dos artefactos disponíveis.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:rpmfusion-.*-release|terra-release|protonvpn-stable-release)",
+      "kind": "repository-provider",
+      "reason": "As fontes e chaves revistas são preservadas em domains/packages/; não depender do RPM bootstrap antigo.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Conservar o ciclo de vida nativo dos RPMs que fornecem repositórios e dos seus ficheiros vendor. O bootstrap sysworkspace conserva create-or-verify em alvos declarados; esta decisão não substitui atualizações vendor, importa confiança ou instala o release RPM. Transações de ficheiros e RPM continuam independentes.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar os providers observados no DNF/RPM, sem pedir release RPMs antigos numa instalação nova. O bootstrap de repositórios/chaves já declarado tem fonte e recuperação próprias, sem assumir as atualizações vendor. Instalador histórico, inputs não declarados, confiança/efeitos efetivos e recuperação de transações RPM não são certificados; não restaurar conteúdo Git antigo após um upgrade legítimo.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:kmod-nvidia-.*|cuda-toolkit-.*|nvidia-container-toolkit)",
+      "kind": "hardware-manual",
+      "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Preservar os RPMs de CUDA, integração de containers e módulos por kernel no gestor nativo; o grupo hardware-nvidia conserva apenas os requisitos já declarados. Esta decisão não compila módulos, muda o boot, driver ou Secure Boot, instala toolkits ou configura runtimes.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://docs.nvidia.com/cuda/archive/13.3.1/cuda-installation-guide-linux/index.html",
+          "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/1.20.1/install-guide.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Não pedir os kmods e toolkits observados numa reconstrução apenas por constarem da captura. O driver opt-in segue o grupo existente e gera módulos compatíveis por procedimento próprio; SDK e integração GPU de containers exigem escolha/hardware e plano revistos. O RPM gere os payloads; outros inputs, inscrições, identidades e efeitos físicos conservam gestão separada. A origem histórica não é atribuída por nomes ou source RPM. Procedimento em domains/hardware/PACKAGES.md.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://docs.nvidia.com/cuda/archive/13.3.1/cuda-installation-guide-linux/index.html",
+          "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/1.20.1/install-guide.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:dbeaver-ce|docker-sbx)",
+      "kind": "manual-source",
+      "reason": "RPMs manuais observados com @commandline e candidatos oficiais já fixados/revistos nas receitas dos domínios. O ficheiro instalador histórico, intenção de reinstalação, configuração efetiva e recuperação não são provados por esses candidatos.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Preservar as transações e a associação administrativa dos payloads destes dois RPMs em DNF/RPM. As receitas existentes só identificam candidatos públicos para revisão explícita; não autorizam instalação, atualização, remoção, execução de aplicações ou gestão de dados/workloads. Inputs e estado privados conservam o seu âmbito.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html",
+          "https://dbeaver.io/download/",
+          "https://docs.docker.com/ai/sandboxes/install/"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Aceitar o instalador histórico como desconhecido e preservar estes pacotes manuais sem os transformar em requisitos de Fedora limpo. Uma reconstrução opcional exige selecionar e validar um candidato, rever transação/dependências/compatibilidade e preparar artefacto anterior e recuperação. A revisão cobre o payload associado ao RPM; overrides, ligações, credenciais, workspaces e sandboxes não são capturados nem reconciliados.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html",
+          "https://dbeaver.io/download/",
+          "https://docs.docker.com/ai/sandboxes/install/"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:bcc|bcc-tools|python3-bcc)",
+      "kind": "external-native",
+      "installation_reason": "External User",
+      "reason": "Metadados RPM identificam BCC e ferramentas/bindings BPF; DNF reporta External User. Conservar observado, sem atribuir instalador, consumidores ou intenção de reinstalação.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Conservar as transações destes RPMs no gestor nativo DNF/RPM, apenas perante a evidência publicada External User correspondente. A decisão não atribui instalador ou consumidores, não gere configurações, não acrescenta requisitos pessoais e não autoriza remoção/reinstalação. Recuperação de efeitos exige o procedimento próprio.",
+        "reviewed_at": "2026-10-23",
+        "references": [
+          "https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar estes RPMs observados sob DNF/RPM, condicionados aos motivos publicados; não os pedir numa instalação limpa apenas por constarem da captura. Payloads vendor conservam o gestor nativo; consumidores, overrides e estado das aplicações não são assumidos. O instalador histórico fica desconhecido e a recuperação de transações continua manual, sujeita a plano/artefactos.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:clang21-libs|clang21-resource-filesystem|compiler-rt21|libomp21|libomp21-devel|llvm21-filesystem|llvm21-libs)",
+      "kind": "external-native",
+      "installation_reason": "External User",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Conservar as transações destes RPMs no gestor nativo DNF/RPM, apenas perante a evidência publicada External User correspondente. A decisão não atribui instalador ou consumidores, não gere configurações, não acrescenta requisitos pessoais e não autoriza remoção/reinstalação. Recuperação de efeitos exige o procedimento próprio.",
+        "reviewed_at": "2026-10-23",
+        "references": [
+          "https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar estes RPMs observados sob DNF/RPM, condicionados aos motivos publicados; não os pedir numa instalação limpa apenas por constarem da captura. Payloads vendor conservam o gestor nativo; consumidores, overrides e estado das aplicações não são assumidos. O instalador histórico fica desconhecido e a recuperação de transações continua manual, sujeita a plano/artefactos.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:llhttp|python3-aiodns|python3-aiohappyeyeballs|python3-aiohttp|python3-aiohttp\\+speedups|python3-aiosignal|python3-attrs|python3-bcrypt|python3-brotli|python3-dbus-fast|python3-fido2|python3-frozenlist|python3-gnupg|python3-importlib-metadata|python3-jinja2|python3-markupsafe|python3-multidict|python3-netaddr|python3-propcache|python3-proton-core|python3-proton-keyring-linux|python3-pyOpenSSL|python3-pycares|python3-pynacl|python3-sentry-sdk|python3-yarl|python3-zipp)",
+      "kind": "external-native",
+      "installation_reason": "External User",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Conservar as transações destes RPMs no gestor nativo DNF/RPM, apenas perante a evidência publicada External User correspondente. A decisão não atribui instalador ou consumidores, não gere configurações, não acrescenta requisitos pessoais e não autoriza remoção/reinstalação. Recuperação de efeitos exige o procedimento próprio.",
+        "reviewed_at": "2026-10-23",
+        "references": [
+          "https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar estes RPMs observados sob DNF/RPM, condicionados aos motivos publicados; não os pedir numa instalação limpa apenas por constarem da captura. Payloads vendor conservam o gestor nativo; consumidores, overrides e estado das aplicações não são assumidos. O instalador histórico fica desconhecido e a recuperação de transações continua manual, sujeita a plano/artefactos.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "(?:rpmfusion-free-appstream-data|rpmfusion-nonfree-appstream-data)",
+      "kind": "external-native",
+      "installation_reason": "External User",
+      "reason": "Metadados AppStream dos repositórios RPM Fusion, confirmados pelo RPM; DNF reporta External User. Observar sem adotar instalação ou substituir as fontes de repositório revistas.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Conservar as transações destes RPMs no gestor nativo DNF/RPM, apenas perante a evidência publicada External User correspondente. A decisão não atribui instalador ou consumidores, não gere configurações, não acrescenta requisitos pessoais e não autoriza remoção/reinstalação. Recuperação de efeitos exige o procedimento próprio.",
+        "reviewed_at": "2026-10-23",
+        "references": [
+          "https://dnf5.readthedocs.io/en/latest/commands/repoquery.8.html",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Preservar estes RPMs observados sob DNF/RPM, condicionados aos motivos publicados; não os pedir numa instalação limpa apenas por constarem da captura. Payloads vendor conservam o gestor nativo; consumidores, overrides e estado das aplicações não são assumidos. O instalador histórico fica desconhecido e a recuperação de transações continua manual, sujeita a plano/artefactos.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://rpm.org/docs/6.0.x/man/rpm.8",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ]
+      }
+    },
+    {
+      "pattern": "wireguard-tools",
+      "kind": "external-native",
+      "installation_reason": "External User",
+      "reason": "Ferramentas nativas WireGuard confirmadas por RPM/DNF; External User não identifica quem as requisitou nem prova VPN/configuração ativa. Manter observado, sem ler chaves ou adotar túneis."
+    },
+    {
+      "pattern": "chatgpt",
+      "kind": "manual-source",
+      "installation_reason": "User",
+      "reason": "Aplicação ChatGPT identificada pelo RPM; a captura DNF de 20-10 regista @commandline. Falta artefacto, origem e checksum reproduzíveis revistos; autenticação e dados permanecem privados."
+    },
+    {
+      "pattern": "linuxtoys",
+      "kind": "external-application",
+      "installation_reason": "User",
+      "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+        "references": [
+          "https://github.com/psygreg/linuxtoys",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+        "references": [
+          "https://github.com/psygreg/linuxtoys",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      }
+    }
+  ],
+  "executables": [
+    {
+      "names": [
+        "actionlint",
+        "gitleaks"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/NATIVE-TOOLS.md",
+      "reason": "Preservar as duas entradas globais manuais sem as tornar requisitos de instalação. A leitura de 24-10 encontrou bytes iguais às referências já fixadas em requirements/native-tools.json; isto não identifica o instalador histórico nem quem usa as cópias globais. Os validadores do projeto usam uma cache própria verificada; outros projetos mantêm as suas dependências. Configuração, consumidores e recuperação nativa conservam revisão separada, sem reinstalação ou remoção automática.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md",
+        "https://github.com/rhysd/actionlint/blob/v1.7.12/docs/install.md"
+      ]
+    },
+    {
+      "names": [
+        "shellcheck"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/NATIVE-TOOLS.md",
+      "reason": "Preservar a entrada global manual ShellCheck sem nova instalação ou adoção. Em 24-10 os bytes do ELF coincidiram com o membro oficial 0.11.0 fixado no lock de validadores do projeto, mas isto não identifica instalador histórico ou consumidores. Os gates usam a cache própria verificada; o lock do projeto não fixa a versão desejada da cópia global.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/koalaman/shellcheck/releases/tag/v0.11.0"
+      ]
+    },
+    {
+      "names": [
+        "trivy"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/NATIVE-TOOLS.md",
+      "reason": "Preservar a entrada global manual chamada trivy. A revisão confirmou metadados de um ELF regular da conta, sem executar o programa, identificar artefacto/versão ou assumir consumidores, regras, relatórios e bases de vulnerabilidades dos projetos. Não se acrescenta dependência aos validadores sysworkspace, scans, downloads ou reinstalação global. Recuperação continua manual a partir de backup/candidato revisto.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/aquasecurity/trivy/blob/main/README.md",
+        "https://trivy.dev/docs/latest/getting-started/installation/"
+      ]
+    },
+    {
+      "names": [
+        "keepassxc-remember-yubikey",
+        "keepassxc-use-yubikey",
+        "keepassxc-yubikey-check"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/security/KEEPASSXC.md",
+      "reason": "Preservar sob administração manual as três entradas locais de nomes relacionados com KeePassXC/YubiKey, sem assumir finalidade, implementação, fabricante, dependências ou consumidores. Em 24-10 só se consultaram metadados: regulares da conta, modo 0700 e executáveis, sem ler código, seleção da chave/cofre ou credenciais. Não há captura ou reinstalação automática; eventual adoção exige separar código público de parâmetros privados. Origem histórica é desconhecida e recuperação manual por backup privado revisto continua não provada.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://keepassxc.org/docs/"
+      ]
+    },
+    {
+      "names": [
+        "bruno.AppImage"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/BRUNO.md",
+      "reason": "Preservar a entrada global manual Bruno. O tamanho/hash de 24-10 coincide com o AppImage público 3.5.1 fixado na receita; não prova instalador, assinatura, perfis ou funcionamento. O candidato é verificável por prepare, sem instalação desejada, novas preferências ou adoção de coleções/projetos. Recuperação manual continua separada.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/usebruno/bruno/releases/tag/v3.5.1"
+      ]
+    },
+    {
+      "names": [
+        "lazydocker"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/containers/LAZYDOCKER.md",
+      "reason": "Preservar a entrada global manual Lazydocker. O ELF de 24-10 coincide com o membro regular do arquivo público 0.25.2 revisto; não prova instalador, consumidores ou assinatura. Não se inicia a TUI, contacta runtimes ou adota workloads; prepare só verifica o candidato, sem instalação desejada. Preferências e recuperação manual conservam os seus âmbitos.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/jesseduffield/lazydocker/releases/tag/v0.25.2"
+      ]
+    },
+    {
+      "names": [
+        "claude",
+        "codex",
+        "hf"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "entry_type": "symlink",
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/NATIVE-CLIS.md",
+      "reason": "Preservar apenas os três links globais selecionados, com procedimentos de instaladores nativos separados. Os destinos privados e a escolha PATH não são capturados nem adotados. Claude tem correspondência ELF com manifesto público assinado revisto em 24-10; isso não prova histórico ou efeitos. Codex/HF conservam destino, versão e bytes não inspecionados. Não seguir os links para copiar instalações, autenticação ou projetos; recuperar pelo responsável externo e verificar separadamente o link.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://code.claude.com/docs/en/setup",
+        "https://learn.chatgpt.com/docs/codex/cli",
+        "https://huggingface.co/docs/huggingface_hub/guides/cli"
+      ]
+    },
+    {
+      "names": [
+        "copilot"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/COPILOT.md",
+      "reason": "Preservar a entrada global Copilot já documentada e os seus limites de recuperação manual. O ELF atual foi identificado só por metadados/hash; não coincide em tamanho com o candidato standalone histórico 1.0.98. A versão atual, origem e configuração efetiva continuam não confirmadas; dois diagnósticos de cópia isolada ficaram indisponíveis. Não instalar o candidato automaticamente ou capturar perfis, hooks, autenticações e projetos.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
+        "https://github.com/github/copilot-cli/releases/tag/v1.0.98"
+      ]
+    },
+    {
+      "names": [
+        "agy"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/ANTIGRAVITY.md",
+      "reason": "Preservar a instalação global Antigravity explicitamente documentada para esta conta, sem impor uma versão estática, reinstalar ou mudar autenticação/hooks. A referência antiga 1.4.1 e o candidato oficial 1.4.7 não coincidem com o ELF nativo observado; versão e instalador históricos continuam desconhecidos. O fornecedor documenta self-update, mas isso não prova a causa desta diferença. A recuperação de bytes tem cópia privada verificada; funcionamento, dependências e perfis não foram ensaiados.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://antigravity.google/cli/install.sh",
+        "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+      ]
+    },
+    {
+      "names": [
+        "tesy-ssd"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "entry_type": "symlink",
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/storage/EXTERNAL-ENTRIES.md",
+      "reason": "Preservar apenas a entrada simbólica global tesy-ssd. A leitura limitada confirmou um link pertencente à conta com texto de destino sob /mnt, guardado só em metadados privados; o destino não foi seguido, aberto ou executado. Finalidade, criador, consumidores e recuperação funcional permanecem desconhecidos. Não converter armazenamento, projetos ou conteúdo externo em instalação desejada, nem recriar o link automaticamente noutra máquina.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/file-hierarchy.html",
+        "https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html"
+      ]
+    }
+  ],
+  "generated_inputs": [
+    {
+      "kind": "system-autostart",
+      "manager": "rpm-dnf",
+      "disposition": "preserve-observed",
+      "reason": "Preservar os inputs autostart públicos associados univocamente a RPMs e o generator nativo documentado, sem declarar ativação, instalar pacotes por observação ou copiar outputs para unidades persistentes. Outros inputs/overrides da conta, condições e execução continuam separados. Só projetar esta decisão com metadados completos e sem target declarativo lexical sobreposto ao input; conteúdo, links e aliases físicos atuais permanecem não verificados.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/systemd-xdg-autostart-generator.html",
+        "https://specifications.freedesktop.org/autostart/latest/",
+        "https://rpm.org/docs/6.0.x/man/rpm.8"
+      ]
+    },
+    {
+      "kind": "fstab",
+      "manager": "manual-native",
+      "disposition": "preserve-local",
+      "reason": "Manter /etc/fstab sob administração local, com fontes e parâmetros específicos da instalação fora do Git. O generator traduz o input e não passa a ser dono dos seus valores. Numa instalação nova, conservar a base Fedora apropriada e rever parâmetros/receitas adicionais; não reinstalar UUIDs, mounts ou binds a partir da observação. A política não autoriza editar, montar, desmontar ou alterar o arranque.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/systemd-fstab-generator.html",
+        "https://man7.org/linux/man-pages/man5/fstab.5.html"
+      ]
+    },
+    {
+      "kind": "zram",
+      "manager": "manual-native",
+      "disposition": "preserve-external-inputs",
+      "reason": "O input público /etc/systemd/zram-generator.conf tem fonte declarada no gestor system, grupo zram opt-in sem ativação. Preservar os restantes inputs vendor/locais e de boot sob as suas responsabilidades nativas, sem adotar valores, forçar precedência ou restaurar a saída dinâmica. O contrato declarado permite localizar a fonte suportada; SourcePath não reportado, execução histórica, conteúdo efetivo e estado da swap permanecem desconhecidos.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.conf.md",
+        "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.md"
+      ]
+    },
+    {
+      "kind": "ssh-local",
+      "manager": "manual-native",
+      "disposition": "preserve-native-inputs",
+      "reason": "Preservar os inputs de arranque e credenciais systemd sob a administração nativa/privada existente. O contrato público identifica os mecanismos possíveis; não declara os valores da estação, autoriza listeners, captura identidades ou restaura outputs voláteis. SourcePath vazio mantém-se não reportado. A reconstrução de inputs privados requer o procedimento separado do seu responsável, sem inferir ausência ou segurança por não os ler.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://raw.githubusercontent.com/systemd/systemd/9ca433482f2281d71718718705ca8cd3bf562ad6/man/systemd-ssh-generator.xml",
+        "https://raw.githubusercontent.com/systemd/systemd/9ca433482f2281d71718718705ca8cd3bf562ad6/src/ssh-generator/ssh-generator.c"
+      ]
+    }
   ],
   "configurations": [
-    {"pattern": "(?:BraveSoftware|mozilla|GitHub|Yubico|goa-1\\.0|evolution|rclone|connections\\.db|bruno|warp-terminal)", "kind": "private-state", "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."},
-    {"pattern": "(?:containers|libvirt|gnome-boxes)", "kind": "workloads", "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."},
-    {"pattern": "(?:dconf|pulse|session|\\..*|.*-done|user-dirs\\..*)", "kind": "generated-state", "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."}
+    {
+      "pattern": "(?:BraveSoftware|mozilla|GitHub|Yubico|goa-1\\.0|evolution|rclone|connections\\.db|bruno|warp-terminal|Codex|Antigravity|google-chrome-for-testing|\\.semgrep)",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "pattern": "(?:containers|libvirt|gnome-boxes)",
+      "kind": "workloads",
+      "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."
+    },
+    {
+      "pattern": "pulse",
+      "kind": "private-state",
+      "reason": "Namespace PulseAudio pode conter cookie de autenticação, configuração e estado local; preservar sem ler conteúdos ou exportar credenciais."
+    },
+    {
+      "pattern": "dconf",
+      "kind": "private-state",
+      "reason": "Base partilhada de preferências do utilizador pode conter valores privados de várias aplicações; preservar sem abrir, exportar ou copiar a base."
+    },
+    {
+      "pattern": "(?:session|\\..*|.*-done|user-dirs\\..*)",
+      "kind": "generated-state",
+      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+    }
   ]
 }

@@ -3,9 +3,9 @@
 ## Ativar num clone
 
 Executar como utilizador normal no repositório. O ambiente é local ao clone e
-as ferramentas nativas suportadas são Linux x86_64. ShellCheck vem do gestor
-de pacotes assinado do sistema (`sudo dnf install ShellCheck` em Fedora; já
-disponível no runner Ubuntu usado pela CI).
+as ferramentas nativas suportadas são Linux x86_64. Gitleaks, Actionlint e
+ShellCheck são dependências deste projeto, com versões e hashes no lock nativo.
+O bootstrap abaixo não instala pacotes globais nem altera as cópias da conta.
 
 ```sh
 python3 -m venv .venv/security
@@ -14,11 +14,25 @@ python3 scripts/security_setup.py
 .venv/security/bin/pre-commit install --hook-type pre-commit --hook-type pre-push
 ```
 
-`security_setup.py` descarrega apenas releases HTTPS oficiais de Gitleaks e
-actionlint. Verifica SHA-256 do arquivo e do executável, lê apenas o membro
+`security_setup.py` descarrega apenas releases HTTPS oficiais de Gitleaks,
+Actionlint e ShellCheck. Verifica SHA-256 do arquivo e do executável, lê apenas o membro
 regular esperado sem extrair caminhos, e instala em `.cache/security-bin/`.
 Os hashes do executável são novamente verificados antes de cada execução.
 `python3 scripts/security_setup.py --check` verifica o cache sem rede.
+
+O campo opcional member em native-tools.json identifica um membro relativo
+exato quando a release tem prefixo de diretório. O basename tem de ser o nome
+da ferramenta; paths absolutos/não canónicos, outro programa, duplicações e
+symlinks são recusados. Sem member, conserva-se o nome simples anterior.
+Só esse membro regular é lido e verificado; o arquivo não é extraído no filesystem.
+
+Os gates passam a cópia ShellCheck verificada tanto ao Actionlint como à
+verificação dos scripts. Cache ausente ou alterada bloqueia a execução; PATH
+não seleciona esse scanner. Os argumentos, severidade e restantes gates mantêm-se.
+
+As [cópias globais observadas dos scanners](../domains/development/NATIVE-TOOLS.md)
+têm uma decisão manual separada. O setup deste clone não as instala, substitui ou
+usa como fallback; o lock dos scanners não declara versões globais desejadas.
 
 Os hooks falham se faltarem ferramentas; instalar as dependências documentadas
 e repetir o comando Git. A instalação preserva hooks existentes através do
@@ -37,6 +51,13 @@ a partir deste clone no disco interno. Esta [opção suportada pelo pre-commit](
 muda apenas a cache local, já ignorada pelo Git; os mesmos hooks continuam a
 executar. Não permite assinar sem a YubiKey: nesse caso, conservar o índice e
 as alterações até a chave voltar a estar ligada.
+
+Se o disco de destino tiver sido retirado definitivamente, distinguir esse caso
+de uma indisponibilidade temporária. Depois de confirmar o alvo e que se trata
+apenas de cache gerada de pre-commit/uv, pode substituir-se o link quebrado por
+um diretório local privado com modo 0700. Não seguir nem remover o destino, nem
+tratar essa cache como configuração desejada ou dados a migrar. A alternativa
+PRE_COMMIT_HOME continua disponível; ambas conservam os hooks e a assinatura.
 
 ## O que bloqueia cada fase
 
@@ -65,10 +86,20 @@ chaves privadas; os erros mostram o nome do ficheiro e a regra. Só lê ficheiro
 versionados; não pesquisa diretórios privados do computador. O hook de commit
 analisa o índice mesmo que o ficheiro no disco entretanto tenha sido limpo.
 
+Cookies PulseAudio podem ser binários sem assinatura textual. A política recusa
+os caminhos convencionais pulse/cookie, .pulse/cookie e .pulse-cookie, incluindo
+targets HOME/system com fontes renomeadas. O gestor HOME recusa esses novos
+targets antes de plan/apply/capture; não abre o cookie para o identificar. A
+classificação privada do namespace prevalece sobre subconjuntos de preferências
+declaradas. Overrides de ambiente ou caminhos arbitrários não são descobertos
+por este filtro e continuam sob revisão privada. [Contrato e limites](../domains/desktop/AUDIO.md).
+
 Há uma exceção na regra genérica do Gitleaks apenas para linhas TSV completas
-de três dependências Fedora (`libyubikey`, `stoken-libs`, `volume_key-libs`).
-Um teste de integração confirma que outra linha com um segredo simulado no
-mesmo inventário continua a bloquear a publicação.
+de três nomes RPM (`libyubikey`, `stoken-libs`, `volume_key-libs`), com razão
+Dependency e origem literal fedora ou installer-origin-unconfirmed. O segundo
+rótulo não prova origem Fedora. A linha tem campos e formato limitados; os testes
+de integração confirmam que um segredo simulado noutra linha, ou acrescentado à
+mesma linha de metadados, continua a bloquear a publicação.
 
 Os repositórios RPM exigem `gpgcheck=1` e transporte HTTPS ou chaves públicas
 locais. Os assets exigem SHA-256 e caminhos sem traversal. Todos os pacotes
@@ -87,16 +118,48 @@ A política bloqueia eventos privilegiados e aumento de permissões nestes workf
 
 O ensaio mede restauro, idempotência e rollback de um HOME temporário, mais a
 comparação de 5000 pacotes simulados. Limites absolutos: restauro 5 s/128 MiB;
-diff 1 s/128 MiB. Na PR também compara o restauro com o SHA imutável da base:
-falha se ficar mais de 2× e mais de 100 ms lento. O diff só tem comparação se já
-existir na base. Só as métricas são publicadas como artifact por sete dias.
+diff 1 s/128 MiB. Na PR também mede o SHA imutável da base: falha se ficar mais
+de 2× e mais de 100 ms lento contra uma referência do mesmo contrato. Quando a
+base tem o protocolo antigo, só a referência explicitamente aprovada no workflow
+pode calibrar o novo; a diferença para a base continua visível. A alternativa não
+contorna regressões de contrato igual, perda do contrato ou tetos absolutos.
+[Decisão, compatibilidade e limites](adr/0024-versioned-restoration-benchmark.md).
+O diff só tem comparação se já existir na base. Só as métricas são publicadas
+como artifact por sete dias, incluindo a tentativa quando o benchmark falha.
 Desempenho GPU/Hyprland e alterações reais do sistema continuam a exigir ensaios
 locais adequados ao hardware.
 
-A auditoria online cobre o lockfile das ferramentas de segurança. O código dos
-gestores usa a biblioteca padrão; pacotes RPM, extensões, ferramentas observadas
-e aplicações autenticadas exigem os seus mecanismos de atualização e revisão.
+A auditoria online cobre os locks de segurança (incluindo requirements/runtime.in)
+e do piloto Ansible. O runtime HOME acrescenta TOML Kit para edição parcial,
+fixado com hashes em requirements/runtime.txt e fornecido no Fedora por
+python3-tomlkit. [Contrato e isolamento](adr/0016-partial-toml-preferences.md).
+Pacotes RPM, extensões, ferramentas observadas e aplicações autenticadas exigem
+os seus mecanismos de atualização e revisão.
 Os inventários não são uma promessa de ausência de vulnerabilidades no sistema.
+
+O job de desempenho instala apenas requirements/runtime.txt num venv próprio e
+executa o benchmark com esse intérprete. A instalação usa hashes; não depende
+do Python global ou do ambiente dos scanners. A mesma fonte runtime continua
+incluída no lock de segurança e na auditoria. Os limites absolutos/relativos
+mantêm-se; a referência aplicável ao novo protocolo segue a decisão acima.
+
+A auditoria de 22-10 sinalizou virtualenv 21.14.8 no lock; a atualização dirigida
+para 21.14.11 e respetivos hashes mantém as restantes versões. A restrição mínima
+em security.in evita regressar à versão anterior numa recompilação. As
+[notas upstream](https://virtualenv.pypa.io/en/21.14.11/changelog.html) documentam
+as correções da série. A auditoria continua obrigatória, sem ignorar o finding.
+
+Em 24-10, o [job de auditoria da PR #18](https://github.com/PedroMglo/sysworkspace/actions/runs/40094371587/job/120873433530)
+rejeitou filelock 4.2.0 por seis vulnerabilidades conhecidas. A atualização
+dirigida para [4.2.1](https://github.com/tox-dev/filelock/releases/tag/4.2.1)
+altera apenas essa versão transitiva, acrescenta o mínimo em security.in e
+regenera os dois hashes a partir do PyPI. A instalação com hashes no venv do
+projeto e a auditoria estrita de ambos os locks passaram sem findings conhecidos.
+Os workflows, hooks e critérios de segurança mantêm-se; os dez checks remotos
+passaram para c1110b8. Esta correção pertence às ferramentas do projeto e
+não altera o Python global ou a configuração do anfitrião. Para recuperar o
+ambiente, reconstruir o venv a partir de um lock revisto e corrigido; não repor
+a versão vulnerável como solução para uma falha de instalação.
 
 ## Atualizar validadores
 
@@ -107,8 +170,8 @@ Os inventários não são uma promessa de ausência de vulnerabilidades no siste
    --output-file requirements/security.txt`. Uma atualização transitiva dirigida
    pode usar `--upgrade-package NOME==VERSÃO`; rever os hashes e confirmar que
    não foram alteradas outras versões sem intenção.
-2. Rever a origem e ambos os hashes em `requirements/native-tools.json` quando
-   houver atualização de Gitleaks/actionlint. Não aceitar binários sem checksum.
+2. Rever a origem, ambos os hashes e eventual member em `requirements/native-tools.json`
+   quando houver atualização de Gitleaks/Actionlint/ShellCheck. Não aceitar binários sem checksum.
 3. Reinstalar as ferramentas, correr os gates e rever o diff numa PR.
 
 Dependabot propõe atualizações semanais de actions e Python. Conferir sempre
@@ -118,6 +181,13 @@ depende das regras e funcionalidades disponíveis no repositório; esta PR não
 altera essas regras nem permite merge automático.
 
 ## Domínios e integração opcional
+
+Os defaults de labels SELinux pertencem à política Fedora; não criar regras
+fcontext concorrentes só para reproduzir um label observado. A [revisão P2](reviews/2026-10-24-final-configuration-review.md)
+regista a normalização autorizada de 23 tipos, com snapshot privado, consulta
+passiva, ensaio de recuperação e verificações posteriores. Não houve recursão,
+alteração de conteúdo ou enfraquecimento da política. Backups/journals anteriores
+mantêm os atributos históricos e podem exigir revisão no preflight de rollback.
 
 O gate inclui Ruff no pacote `scripts/workstation_core/` e na entrada
 `sysworkspace`; Bandit e Gitleaks continuam a selecionar o código/ficheiros

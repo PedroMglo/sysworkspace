@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "captured": "2026-10-17",
+  "captured": "2026-10-20",
   "platform": {
     "id": "fedora",
     "version": "44",
@@ -93,6 +93,16 @@
       "reason": "dev-extra"
     },
     {
+      "name": "bcc",
+      "kind": "external-native",
+      "reason": "Metadados RPM identificam BCC e ferramentas/bindings BPF; DNF reporta External User. Conservar observado, sem atribuir instalador, consumidores ou intenção de reinstalação."
+    },
+    {
+      "name": "bcc-tools",
+      "kind": "external-native",
+      "reason": "Metadados RPM identificam BCC e ferramentas/bindings BPF; DNF reporta External User. Conservar observado, sem atribuir instalador, consumidores ou intenção de reinstalação."
+    },
+    {
       "name": "borgbackup",
       "kind": "managed",
       "reason": "backup"
@@ -111,6 +121,21 @@
       "name": "btop",
       "kind": "managed",
       "reason": "desktop-base"
+    },
+    {
+      "name": "chatgpt",
+      "kind": "manual-source",
+      "reason": "Aplicação ChatGPT identificada pelo RPM; a captura DNF de 20-10 regista @commandline. Falta artefacto, origem e checksum reproduzíveis revistos; autenticação e dados permanecem privados."
+    },
+    {
+      "name": "clang21-libs",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
+    },
+    {
+      "name": "clang21-resource-filesystem",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
     },
     {
       "name": "cmake",
@@ -138,9 +163,19 @@
       "reason": "dev"
     },
     {
+      "name": "compiler-rt21",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
+    },
+    {
       "name": "containerd.io",
       "kind": "managed",
       "reason": "docker"
+    },
+    {
+      "name": "coucou",
+      "kind": "managed",
+      "reason": "apps-extra"
     },
     {
       "name": "cuda-toolkit-13-3",
@@ -568,7 +603,7 @@
       "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
     },
     {
-      "name": "kmod-nvidia-7.2.9-200.fc44.x86_64",
+      "name": "kmod-nvidia-7.2.11-200.fc44.x86_64",
       "kind": "hardware-manual",
       "reason": "Binários ligados ao kernel/CUDA e integração NVIDIA exigem procedimento de hardware e assinatura revisto."
     },
@@ -593,6 +628,16 @@
       "reason": "temas-extra"
     },
     {
+      "name": "libomp21",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
+    },
+    {
+      "name": "libomp21-devel",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
+    },
+    {
       "name": "libpcap-devel",
       "kind": "managed",
       "reason": "forense"
@@ -608,9 +653,29 @@
       "reason": "virtualizacao"
     },
     {
+      "name": "linuxtoys",
+      "kind": "external-application",
+      "reason": "Aplicação de administração LinuxToys identificada pelo RPM e pelo repo COPR psygreg/linuxtoys na captura de 20-10. Não adotar instalação nem executar as suas ações; alterações persistentes exigem fontes e revisão em sysworkspace."
+    },
+    {
       "name": "livesys-scripts",
       "kind": "installer",
       "reason": "Componentes da imagem live/instalação, não aplicações pessoais a restaurar."
+    },
+    {
+      "name": "llhttp",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "llvm21-filesystem",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
+    },
+    {
+      "name": "llvm21-libs",
+      "kind": "external-native",
+      "reason": "Bibliotecas, headers e layout LLVM/Clang 21 confirmados por metadados RPM; DNF reporta External User. Origem histórica/consumidores por rever; não declarar versões ou dependências de projetos."
     },
     {
       "name": "lm_sensors",
@@ -805,7 +870,57 @@
     {
       "name": "protonvpn-stable-release",
       "kind": "repository-provider",
-      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+      "reason": "As fontes e chaves revistas são preservadas em domains/packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "python3-aiodns",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-aiohappyeyeballs",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-aiohttp",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-aiohttp+speedups",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-aiosignal",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-attrs",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-bcc",
+      "kind": "external-native",
+      "reason": "Metadados RPM identificam BCC e ferramentas/bindings BPF; DNF reporta External User. Conservar observado, sem atribuir instalador, consumidores ou intenção de reinstalação."
+    },
+    {
+      "name": "python3-bcrypt",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-brotli",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-dbus-fast",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
     },
     {
       "name": "python3-devel",
@@ -813,14 +928,99 @@
       "reason": "dev-extra"
     },
     {
+      "name": "python3-fido2",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-frozenlist",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-gnupg",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-importlib-metadata",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-jinja2",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-markupsafe",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-multidict",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-netaddr",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
       "name": "python3-pip",
       "kind": "managed",
       "reason": "dev-extra"
     },
     {
+      "name": "python3-propcache",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-proton-core",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-proton-keyring-linux",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-pyOpenSSL",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-pycares",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-pynacl",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-sentry-sdk",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
       "name": "python3-virtualenv",
       "kind": "managed",
       "reason": "dev-extra"
+    },
+    {
+      "name": "python3-yarl",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
+    },
+    {
+      "name": "python3-zipp",
+      "kind": "external-native",
+      "reason": "Bibliotecas nativas RPM de rede, autenticação, templates e metadados; DNF reporta External User. Não confundir com venvs nem inferir consumidores, instalador ou requisitos pessoais; fonte/checksum histórico podem ser desconhecidos."
     },
     {
       "name": "qt6-qtimageformats",
@@ -863,14 +1063,24 @@
       "reason": "dev"
     },
     {
+      "name": "rpmfusion-free-appstream-data",
+      "kind": "external-native",
+      "reason": "Metadados AppStream dos repositórios RPM Fusion, confirmados pelo RPM; DNF reporta External User. Observar sem adotar instalação ou substituir as fontes de repositório revistas."
+    },
+    {
       "name": "rpmfusion-free-release",
       "kind": "repository-provider",
-      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+      "reason": "As fontes e chaves revistas são preservadas em domains/packages/; não depender do RPM bootstrap antigo."
+    },
+    {
+      "name": "rpmfusion-nonfree-appstream-data",
+      "kind": "external-native",
+      "reason": "Metadados AppStream dos repositórios RPM Fusion, confirmados pelo RPM; DNF reporta External User. Observar sem adotar instalação ou substituir as fontes de repositório revistas."
     },
     {
       "name": "rpmfusion-nonfree-release",
       "kind": "repository-provider",
-      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+      "reason": "As fontes e chaves revistas são preservadas em domains/packages/; não depender do RPM bootstrap antigo."
     },
     {
       "name": "rsms-inter-vf-fonts",
@@ -935,7 +1145,7 @@
     {
       "name": "terra-release",
       "kind": "repository-provider",
-      "reason": "As fontes e chaves revistas são preservadas em packages/; não depender do RPM bootstrap antigo."
+      "reason": "As fontes e chaves revistas são preservadas em domains/packages/; não depender do RPM bootstrap antigo."
     },
     {
       "name": "testdisk",
@@ -1073,6 +1283,11 @@
       "reason": "desktop-base"
     },
     {
+      "name": "wireguard-tools",
+      "kind": "external-native",
+      "reason": "Ferramentas nativas WireGuard confirmadas por RPM/DNF; External User não identifica quem as requisitou nem prova VPN/configuração ativa. Manter observado, sem ler chaves ou adotar túneis."
+    },
+    {
       "name": "wireshark-cli",
       "kind": "managed",
       "reason": "rede-extra"
@@ -1081,6 +1296,11 @@
       "name": "wlrctl",
       "kind": "managed",
       "reason": "manutencao"
+    },
+    {
+      "name": "wtype",
+      "kind": "external-application",
+      "reason": "Ferramenta de teclado virtual Wayland identificada pelo RPM; DNF reporta fedora na captura de 20-10. Conservar observação sem declarar instalação, uso da sessão ou dependências de projetos."
     },
     {
       "name": "xdg-desktop-portal-hyprland",
@@ -1165,6 +1385,16 @@
       "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
     },
     {
+      "name": ".semgrep",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "Antigravity",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
       "name": "BraveSoftware",
       "kind": "private-state",
       "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
@@ -1173,6 +1403,11 @@
       "name": "Code",
       "kind": "managed-subset",
       "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
+      "name": "Codex",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
     },
     {
       "name": "DankMaterialShell",
@@ -1280,6 +1515,11 @@
       "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
     },
     {
+      "name": "coucou",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
       "name": "crossnote",
       "kind": "local-state",
       "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
@@ -1291,8 +1531,13 @@
     },
     {
       "name": "dconf",
-      "kind": "generated-state",
-      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+      "kind": "private-state",
+      "reason": "Base partilhada de preferências do utilizador pode conter valores privados de várias aplicações; preservar sem abrir, exportar ou copiar a base."
+    },
+    {
+      "name": "desktop-doctor",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
     },
     {
       "name": "dgop",
@@ -1341,6 +1586,11 @@
     },
     {
       "name": "goa-1.0",
+      "kind": "private-state",
+      "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
+    },
+    {
+      "name": "google-chrome-for-testing",
       "kind": "private-state",
       "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."
     },
@@ -1440,6 +1690,11 @@
       "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."
     },
     {
+      "name": "linuxtoys",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
       "name": "matplotlib",
       "kind": "local-state",
       "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
@@ -1525,6 +1780,11 @@
       "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
     },
     {
+      "name": "procps",
+      "kind": "local-state",
+      "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
+    },
+    {
       "name": "projetos.example.toml",
       "kind": "managed-subset",
       "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
@@ -1536,8 +1796,8 @@
     },
     {
       "name": "pulse",
-      "kind": "generated-state",
-      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+      "kind": "private-state",
+      "reason": "Namespace PulseAudio pode conter cookie de autenticação, configuração e estado local; preservar sem ler conteúdos ou exportar credenciais."
     },
     {
       "name": "pypoetry",
@@ -1605,14 +1865,19 @@
       "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
     },
     {
+      "name": "sysworkspace",
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
+    },
+    {
       "name": "trashrc",
       "kind": "local-state",
       "reason": "Estado de aplicação ou desktop alternativo; só metadados inventariados."
     },
     {
       "name": "user-dirs.dirs",
-      "kind": "generated-state",
-      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+      "kind": "managed-subset",
+      "reason": "Preferências explícitas em manifests/files.json; restantes dados ficam locais."
     },
     {
       "name": "user-dirs.locale",
@@ -1685,7 +1950,9 @@
     "__pycache__",
     "abrir-terminal",
     "actionlint",
+    "agy",
     "atalhos",
+    "audio-barra",
     "bandit",
     "bandit-baseline",
     "bandit-config-generator",
@@ -1700,6 +1967,8 @@
     "cloud-upload-battery-guard",
     "codex",
     "copilot",
+    "coucou",
+    "coucou-spotify-background",
     "coverage",
     "coverage-3.14",
     "coverage3",
@@ -1713,6 +1982,8 @@
     "desktop-doctor",
     "detect-secrets",
     "detect-secrets-hook",
+    "dispositivos-barra",
+    "dms-session-local",
     "dotenv",
     "ecras",
     "f2py",
@@ -1734,6 +2005,7 @@
     "hf",
     "huggingface-cli",
     "hypr-plugins-build",
+    "ia-barra",
     "icalendar",
     "identify-cli",
     "instructor",
@@ -1762,6 +2034,7 @@
     "jupyter-troubleshoot",
     "jupyter-trust",
     "keepassxc-remember-yubikey",
+    "keepassxc-tray-ready",
     "keepassxc-use-yubikey",
     "keepassxc-yubikey-check",
     "lazydocker",
@@ -1772,6 +2045,7 @@
     "onnxruntime_test",
     "perfil",
     "performance-run",
+    "pet-desktop",
     "pip",
     "pip-audit",
     "pip3",
@@ -1799,6 +2073,7 @@
     "shellcheck",
     "solaar-safe",
     "symbiont",
+    "sysworkspace",
     "tabulate",
     "tesy-ssd",
     "tiny-agents",
@@ -1814,17 +2089,21 @@
     "watchfiles",
     "websockets",
     "wheel",
+    "wireplumber-hfp",
     "wsdump"
   ],
   "home_bin": [],
   "application_launchers": [
+    "Coucou.desktop",
     "The Blood of Dawnwalker.desktop",
+    "antigravity.desktop",
     "brave-gdgdolknljifmbajffiaipbnajgbdiek-Default.desktop",
     "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default.desktop",
     "bruno.desktop",
     "cockpit-local.desktop",
     "com.yubico.yubioath.desktop",
     "desktop-doctor.desktop",
+    "fr.louisraille.coucou.desktop",
     "jupyter-notebook.desktop",
     "jupyterlab.desktop",
     "mimeapps.list",

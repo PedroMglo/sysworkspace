@@ -4,7 +4,7 @@
   "captured": "2026-10-17",
   "grupos": {
     "desktop-base": {
-      "descricao": "Hyprland, DMS, Quickshell, portais, áudio, temas, terminal, ficheiros (Dolphin, Yazi) e ferramentas dos atalhos",
+      "descricao": "Hyprland, DMS, Quickshell, greeter com recuperação GDM, portais, áudio, temas, terminal, ficheiros (Dolphin, Yazi) e ferramentas dos atalhos",
       "omissao": true,
       "pacotes": [
         "hyprland",
@@ -27,6 +27,7 @@
         "gnome-keyring",
         "gnome-keyring-pam",
         "python3",
+        "python3-libselinux",
         "python3-gobject",
         "python3-cairo",
         "gtk3",
@@ -48,6 +49,7 @@
         "slurp",
         "swappy",
         "wl-clipboard",
+        "wtype",
         "brightnessctl",
         "playerctl",
         "libnotify",
@@ -105,6 +107,7 @@
         "gnome-menus",
         "xorg-x11-server-Xwayland",
         "pavucontrol",
+        "gdm",
         "greetd",
         "greetd-selinux",
         "dms-greeter",
@@ -453,6 +456,34 @@
         "rpmfusion-nonfree.repo",
         "rpmfusion-nonfree-updates.repo"
       ]
+    },
+    "gestao": {
+      "descricao": "Runtime dos gestores sysworkspace: edição TOML e validação nativa isolada com Bubblewrap",
+      "omissao": true,
+      "pacotes": [
+        "python3-tomlkit",
+        "bubblewrap"
+      ]
+    },
+    "zram": {
+      "descricao": "Consumidor Fedora Zram; opcional e separado do input sem ativação",
+      "omissao": false,
+      "manual": true,
+      "pacotes": [
+        "zram-generator",
+        "zram-generator-defaults"
+      ]
+    },
+    "chatgpt": {
+      "descricao": "ChatGPT global por DNF; bootstrap opcional da confiança atual, conta/perfil externos",
+      "omissao": false,
+      "manual": true,
+      "pacotes": [
+        "chatgpt"
+      ],
+      "repos": [
+        "chatgpt.repo"
+      ]
     }
   },
   "sistema": [
@@ -518,7 +549,11 @@
     "keepassxc": "keepassxc",
     "ykman": "yubikey-manager",
     "ykchalresp": "ykpers",
-    "busctl": "systemd"
+    "busctl": "systemd",
+    "grim": "grim",
+    "loginctl": "systemd",
+    "wlrctl": "wlrctl",
+    "wtype": "wtype"
   },
   "installed": [
     {
@@ -573,12 +608,12 @@
     },
     {
       "name": "dms",
-      "evra": "0:1.6.3-1.fc44.x86_64",
+      "evra": "0:2.0.0-1.fc44.x86_64",
       "group": "desktop-base"
     },
     {
       "name": "dms-cli",
-      "evra": "0:1.6.3-1.fc44.x86_64",
+      "evra": "0:2.0.0-1.fc44.x86_64",
       "group": "desktop-base"
     },
     {
@@ -620,6 +655,12 @@
       "name": "python3",
       "evra": "0:3.14.8-1.fc44.x86_64",
       "group": "desktop-base"
+    },
+    {
+      "name": "python3-libselinux",
+      "evra": "0:3.11-2.fc44.x86_64",
+      "group": "desktop-base",
+      "observed_at": "2026-10-21"
     },
     {
       "name": "python3-gobject",
@@ -1935,6 +1976,30 @@
       "name": "coucou",
       "evra": "0:0.5.1-mochi.6-1.x86_64",
       "group": "apps-extra"
+    },
+    {
+      "name": "wtype",
+      "evra": "0:0.4-11.fc44.x86_64",
+      "group": "desktop-base",
+      "observed_at": "2026-10-21"
+    },
+    {
+      "name": "python3-tomlkit",
+      "evra": "0:0.13.2-7.fc44.noarch",
+      "group": "gestao",
+      "observed_at": "2026-10-21"
+    },
+    {
+      "name": "bubblewrap",
+      "evra": "0:0.12.0-1.fc44.x86_64",
+      "group": "gestao",
+      "observed_at": "2026-10-22"
+    },
+    {
+      "name": "chatgpt",
+      "evra": "0:26.1013.40934-1.x86_64",
+      "group": "chatgpt",
+      "observed_at": "2026-10-24"
     }
   ],
   "build": [],
@@ -1945,5 +2010,17 @@
   },
   "manual_packages": [
     "coucou"
-  ]
+  ],
+  "repository_key_links": {
+    "RPM-GPG-KEY-rpmfusion-free-fedora-44": "RPM-GPG-KEY-rpmfusion-free-fedora-2020",
+    "RPM-GPG-KEY-rpmfusion-nonfree-fedora-44": "RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020"
+  },
+  "repository_sources": {
+    "chatgpt.repo": {
+      "source": "domains/development/files/etc/yum.repos.d/chatgpt.repo",
+      "keys": {
+        "RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc": "domains/development/files/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc"
+      }
+    }
+  }
 }

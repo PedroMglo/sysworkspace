@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "application": "google-cli",
+  "version": "1.4.7",
+  "artifact": {
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.7-5900205422411776/linux-x64/cli_linux_x64.tar.gz",
+    "sha256": "67fd4e70be739b1f8b18f90b511da8cd2a7aef24e888e5837402e025bf7fdbfc",
+    "size": 65681429,
+    "checksum_source": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+  },
+  "reviewed_at": "2026-10-24",
+  "procedure": "domains/development/ANTIGRAVITY.md",
+  "install": {
+    "mode": "file-artifact-review"
+  },
+  "limitations": [
+    "O SHA512 do arquivo completo coincidiu com o manifesto público obtido pelo endpoint indicado no instalador oficial; o SHA256 foi calculado sobre esses mesmos bytes. O manifesto é dinâmico, a verificação é datada e não foi verificada assinatura.",
+    "O leitor normal verifica só tamanho/SHA256 do arquivo opaco fornecido. Não extrai, executa, instala, autentica ou importa confiança; o limite de 128 MiB dos membros permanece inalterado.",
+    "Uma revisão manual limitada encontrou o membro regular antigravity de 227840232 bytes. Esse ficheiro difere do ELF nativo observado de 221286656 bytes; não se infere versão nativa, origem histórica ou falha por essa diferença.",
+    "A versão 1.4.7 é candidato opcional datado, não versão desejada. A referência histórica 1.4.1 permanece em antigravity-cli.json; o cliente documenta self-update, sem atribuir a esse mecanismo uma alteração específica.",
+    "O executável nativo foi preservado privadamente com tamanho/hash verificados, versão desconhecida e sem captura de dados da conta. Recuperação funcional, dependências, perfis e compatibilidade de dados não foram provadas.",
+    "Credenciais, sessões, hooks privados e integrações dos projetos continuam locais; nenhuma parte de Coucou/Mochi é reconciliada por este candidato."
+  ]
+}

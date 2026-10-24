@@ -21,7 +21,11 @@ class DomainSourcesTests(unittest.TestCase):
         self.assertEqual(len(tx['files']), len(old['files']))
         for record in old['files']:
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == record['path'])
-            self.assertTrue(entry['source'].startswith('domains/networking/files/'))
+            # ADR 0022 moves the shared DNF policy, preserving this legacy
+            # group's exact payload, mode, target and recovery contract.
+            domain = 'packages' if entry['path'] == '/etc/dnf/repos.override.d/99-config_manager.repo' else 'networking'
+            self.assertEqual(entry['source'], 'domains/' + domain + '/files' + entry['path'])
+            self.assertEqual(entry['domain'], domain)
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
                              {k: v for k, v in record.items() if k != 'sha256'})
             self.assertEqual(hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest(), record['sha256'])
@@ -57,7 +61,7 @@ class DomainSourcesTests(unittest.TestCase):
             source.parent.mkdir(parents=True)
             source.write_bytes(b'old')
             entry = dict(path='/etc/test.conf', source='domains/networking/test', group='network')
-            with patch.object(system, 'ROOT', root), patch.object(system, 'MANIFEST', {'files': [entry]}), \
+            with patch.object(system, 'ROOT', root), patch.object(system, 'MANIFEST', {'files': [entry], 'groups': {'network': {}}}), \
                     patch.object(system, 'diff', return_value=[('UPDATE', entry, b'new')]):
                 system.capture(['network'], True)
             self.assertEqual(source.read_bytes(), b'new')

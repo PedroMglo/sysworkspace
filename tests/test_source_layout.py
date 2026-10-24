@@ -21,40 +21,114 @@ class SourceLayoutTests(unittest.TestCase):
         root = manage.ROOT
         before = json.loads((root / 'tests/fixtures/source-layout-before.json').read_text())
         reconciliation = json.loads((root / 'tests/fixtures/source-reconciliation.json').read_text())
+        functional = json.loads((root / 'tests/fixtures/reviewed-system-source-changes.json').read_text())
+        policies = json.loads((root / 'tests/fixtures/reviewed-home-policy-changes.json').read_text())
+        migrations = json.loads((root / 'tests/fixtures/reviewed-home-target-migrations.json').read_text())
+        migrated = {record['after']['target']: record for record in migrations['changes'].values()}
+        self.assertEqual(migrations['schema'], 1)
+        self.assertEqual(len(migrated), len(migrations['changes']))
+        self.assertEqual(functional['schema'], 1)
+        self.assertEqual(policies['schema'], 1)
         manifest = json.loads(manage.MANIFEST.read_text())
         for profile in ('original', 'portable'):
             rows = []
             for entry in manifest['files']:
                 source = home_source(root, entry, profile)
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
-                if entry['target'] in before.get('subsequent_additions', []) + reconciliation['additions']:
-                    continue
                 contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
                 sha = hashlib.sha256(source.read_bytes()).hexdigest()
-                reviewed = reconciliation['changes'].get(entry['target'])
+                migration = migrated.get(entry['target'])
+                if migration:
+                    self.assertTrue(migrations['reason'])
+                    self.assertEqual(entry['source'], migration['source_after'])
+                    self.assertEqual(contract, migration['after'])
+                    self.assertEqual(sha, migration['after_sha256'])
+                    self.assertFalse((root / migration['source_before']).exists())
+                    contract, sha = migration['before'], migration['before_sha256']
+                historical_target = contract['target']
+                addition = policies.get('additions', {}).get(historical_target)
+                if addition:
+                    self.assertTrue(addition['reason'])
+                    self.assertEqual(contract, addition['entry'])
+                    self.assertEqual(sha, addition['sha256'])
+                    continue
+                if historical_target in before.get('subsequent_additions', []) + reconciliation['additions']:
+                    continue
+                reviewed_policy = policies['changes'].get(historical_target)
+                if reviewed_policy:
+                    self.assertTrue(reviewed_policy['reason'])
+                    self.assertEqual(contract, reviewed_policy['after'])
+                    payload = reviewed_policy.get('profiles', {}).get(profile, reviewed_policy)
+                    self.assertEqual(sha, payload['after_sha256'])
+                    if reviewed_policy.get('source_after'):
+                        self.assertEqual(entry['profiles'][profile] if profile in entry.get('profiles', {}) else entry['source'],
+                                         payload.get('source_after', reviewed_policy['source_after']))
+                        self.assertFalse((root / payload.get('source_before', reviewed_policy['source_before'])).exists())
+                    contract, sha = reviewed_policy['before'], payload['before_sha256']
+                reviewed = reconciliation['changes'].get(historical_target)
                 if reviewed:
                     self.assertEqual(contract, reviewed['after'])
                     self.assertEqual(sha, reviewed['after_sha256'])
                     contract, sha = reviewed['before'], reviewed['before_sha256']
-                if entry['target'] in before['intentional_content_changes']:
+                if historical_target in before['intentional_content_changes']:
                     sha = 'explicit-functional-change'
                 rows.append({**contract, 'sha256': sha})
+            for target, record in policies.get('retired', {}).items():
+                self.assertNotIn(target, {e['target'] for e in manifest['files'] + manifest['symlinks']})
+                self.assertTrue(record['reason'])
+                if record['kind'] == 'files':
+                    self.assertFalse((root / record['source_before']).exists())
+                    previous = next(i for i, row in enumerate(rows) if row['target'] == record['after_target'])
+                    rows.insert(previous + 1, dict(record['before'], sha256=record['before_sha256']))
             self.assertEqual(hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(), before[profile])
         links = [{k: v for k, v in e.items() if k != 'domain'} for e in manifest['symlinks']]
+        for record in policies.get('retired', {}).values():
+            if record['kind'] == 'symlinks':
+                previous = next(i for i, row in enumerate(links) if row['target'] == record['after_target'])
+                links.insert(previous + 1, record['before'])
         self.assertEqual(hashlib.sha256(json.dumps(links, sort_keys=True).encode()).hexdigest(), before['links'])
         for record in before['system_contract']:
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == record['path'])
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
                              {k: v for k, v in record.items() if k != 'sha256'})
-            self.assertEqual(hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest(), record['sha256'])
+            sha = hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest()
+            reviewed = functional['changes'].get(entry['path'])
+            if reviewed:
+                self.assertTrue(reviewed['reason'])
+                self.assertEqual(sha, reviewed['after_sha256'])
+                self.assertEqual(record['sha256'], reviewed['before_sha256'])
+            else:
+                self.assertEqual(sha, record['sha256'])
 
     def test_reviewed_additions_preserve_their_source_contract_without_git_history(self):
         proof = json.loads((manage.ROOT / 'tests/fixtures/source-reconciliation.json').read_text())
         entries = {e['target']: e for e in json.loads(manage.MANIFEST.read_text())['files']}
+        additions = json.loads((manage.ROOT / 'tests/fixtures/reviewed-home-policy-changes.json').read_text())
+        migrations = json.loads((manage.ROOT / 'tests/fixtures/reviewed-home-target-migrations.json').read_text())['changes']
+        def historical(target):
+            migration = migrations.get(target)
+            entry = entries[migration['after']['target'] if migration else target]
+            contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
+            sha = hashlib.sha256(home_source(manage.ROOT, entry).read_bytes()).hexdigest()
+            if migration:
+                self.assertEqual(contract, migration['after'])
+                self.assertEqual(sha, migration['after_sha256'])
+                contract, sha = migration['before'], migration['before_sha256']
+            return contract, sha
+        for target, record in additions.get('additions', {}).items():
+            contract, sha = historical(target)
+            self.assertEqual(contract, record['entry'])
+            self.assertEqual(sha, record['sha256'])
         for target, record in proof['added_contracts'].items():
-            entry = entries[target]
-            self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}, record['entry'])
-            self.assertEqual(hashlib.sha256(home_source(manage.ROOT, entry).read_bytes()).hexdigest(), record['sha256'])
+            contract, sha = historical(target)
+            reviewed = additions['changes'].get(target)
+            if reviewed:
+                self.assertTrue(reviewed['reason'])
+                self.assertEqual(contract, reviewed['after'])
+                self.assertEqual(sha, reviewed['after_sha256'])
+                contract, sha = reviewed['before'], reviewed['before_sha256']
+            self.assertEqual(contract, record['entry'])
+            self.assertEqual(sha, record['sha256'])
         for target, record in proof['system_additions'].items():
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == target)
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')}, record['entry'])

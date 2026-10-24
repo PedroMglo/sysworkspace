@@ -531,7 +531,7 @@ class AIBar(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required to exercise the QML JavaScript tree')
     def test_session_tree_keeps_all_history_and_ancestors_when_filtering(self):
-        qml = (repo_source('.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml')).read_text()
+        qml = (repo_source('.config/dms/plugins/IAStatus/IAStatusWidget.qml')).read_text()
         function = qml.split('    function buildTree(', 1)[1].split('\n    function providerName', 1)[0]
         function = 'function buildTree(' + function
         script = function + '''
@@ -558,7 +558,7 @@ console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required for QML interaction logic')
     def test_panel_back_navigation_and_feedback_preserve_pending_work(self):
-        qml = (ROOT / 'domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        qml = (ROOT / 'domains/desktop/home/.config/dms/plugins/IAStatus/IAStatusWidget.qml').read_text()
         functions = qml.split('    function selectView(', 1)[1].split('    // Keep ancestors', 1)[0]
         script = 'function selectView(' + functions + '''
 const assert = require('node:assert/strict');
@@ -584,7 +584,7 @@ assert.equal(panelHeight(1, null, [], 0, 160, 900), 650);
 
     @unittest.skipUnless(shutil.which('qs'), 'native Qt probe is optional in CI')
     def test_success_feedback_expires_but_errors_and_running_actions_remain(self):
-        qml = (ROOT / 'domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml').read_text()
+        qml = (ROOT / 'domains/desktop/home/.config/dms/plugins/IAStatus/IAStatusWidget.qml').read_text()
         timer = next(line.strip() for line in qml.splitlines() if 'interval: 8000;' in line)
         # Exercise the actual QML timer with a shorter interval in an isolated engine.
         template = '''import QtQuick
@@ -692,6 +692,51 @@ ShellRoot {
             fake.connect.assert_called_once_with(str(path))
         self.assertEqual(received, ['initialize', 'initialized'])
         fake.close.assert_called_once()
+
+
+    def test_focus_never_starts_a_resume_when_the_terminal_is_not_unique(self):
+        row = self.mod.session('codex', ID, 'Example task', '/tmp')
+        with patch.object(self.mod, 'inventory', return_value={'sessions': [row]}), \
+                patch.object(self.mod, 'focus_session', return_value=False), \
+                patch.object(self.mod, 'spawn_terminal') as spawn:
+            with self.assertRaises(self.mod.PanelError):
+                self.mod.act('focus', 'codex', ID)
+        spawn.assert_not_called()
+
+
+    def test_multiple_windows_of_one_terminal_process_require_an_exact_title(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / 'wezterm'
+            directory.mkdir()
+            pid = os.getpid()
+            (directory / f'gui-sock-{pid}').touch()
+            panes = [{'pane_id': 7, 'title': 'Target session | user'}]
+            windows = [{'pid': pid, 'title': 'Unrelated session | user', 'address': '0x11'},
+                       {'pid': pid, 'title': 'Target session | user', 'address': '0x22'}]
+
+            def result(args, **kwargs):
+                data = windows if args[:3] == ['hyprctl', '-j', 'clients'] else panes
+                return Mock(returncode=0, stdout=json.dumps(data))
+
+            with patch.dict(os.environ, {'XDG_RUNTIME_DIR': tmp}), patch.object(self.mod, 'run', side_effect=result) as run:
+                self.assertTrue(self.mod.focus_session(self.mod.session('codex', ID, 'Target session')))
+                focus = [c.args[0] for c in run.call_args_list if c.args[0][:2] == ['hyprctl', 'eval']]
+                self.assertIn('address:0x22', focus[-1][-1])
+                windows[0]['title'] = windows[1]['title']
+                run.reset_mock()
+                self.assertFalse(self.mod.focus_session(self.mod.session('codex', ID, 'Target session')))
+                self.assertFalse(any(c.args[0][:2] == ['hyprctl', 'eval'] for c in run.call_args_list))
+
+
+    def test_copilot_extension_host_keeps_native_permissions_and_exact_resume(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('shutil.which', return_value='/bin/copilot'), \
+                patch.object(self.mod, 'launch_gui') as spawn:
+            self.mod.spawn_terminal('copilot', {'id': ID, 'cwd': tmp})
+        argv = spawn.call_args.args[0]
+        self.assertEqual(argv[argv.index('--') + 1:], ['copilot', '--experimental', '--resume', ID])
+        self.assertFalse(any('allow' in arg or 'autopilot' in arg or 'permission' in arg for arg in argv))
+        self.assertNotIn('shell', spawn.call_args.kwargs)
+
 
 
 if __name__ == '__main__':

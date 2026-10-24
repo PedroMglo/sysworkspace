@@ -67,6 +67,14 @@ class SystemManifestTests(unittest.TestCase):
                                'enable cockpit.socket': 'RUN', 'firewall-reload': 'MAYBE',
                                'restart systemd-resolved.service': 'RUN'})
 
+    def test_performance_plan_explains_kernel_runtime_backup_and_recovery(self):
+        changes = [('CREATE', {'path': '/etc/sysctl.d/99-swappiness.conf', 'group': 'performance'}, b'')]
+        prediction = system.predict(['performance'], changes)
+        row = next(row for row in prediction if row[2] == 'restart systemd-sysctl.service')
+        self.assertEqual(row[0], 'RUN')
+        self.assertIn('guarda escalares sysctl', row[3])
+        self.assertIn('rollback protege', row[3])
+
     def test_diff_reports_mode_and_owner(self):
         entry = system.MANIFEST['files'][0]
         with tempfile.TemporaryDirectory() as tmp:

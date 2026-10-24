@@ -1,5 +1,6 @@
 """Privileged diagnostics remain bounded, noninteractive and redacted."""
 import json
+import os
 import subprocess
 from pathlib import Path
 import sys
@@ -53,10 +54,41 @@ class PrivilegedAuditTests(unittest.TestCase):
         argv = run.call_args.args[0]
         self.assertEqual(argv[:6], ['sudo', '-A', '--', '/usr/bin/python3', '-I', '-c'])
         self.assertNotIn('sys.path', argv[6])
+        self.assertNotIn('SUDO_ASKPASS', argv[6])
+        self.assertNotIn('SEAHORSE_ASKPASS', argv[6])
         self.assertNotIn('input(', argv[6])
         self.assertEqual(command(['sudo', '-n', '--', '/usr/sbin/sshd', '-T']), 'safe')
         with self.assertRaises(ValueError):
             command(['sudo', '-n', '--', '/usr/bin/touch', '/should-not-exist'])
+
+    def test_askpass_fallback_is_optional_respects_explicit_choice_and_never_mutates_session(self):
+        rows = [dict(argv=argv, available=True, output='safe') for argv in privileged_audit.READ_COMMANDS]
+        process = subprocess.CompletedProcess([], 0, json.dumps(rows))
+        for explicit, present in [(None, True), (None, False), ('/custom/frontend', True), ('', True)]:
+            env = {'DISPLAY': ':fixture'}
+            if explicit is not None:
+                env['SUDO_ASKPASS'] = explicit
+            with self.subTest(explicit=explicit, present=present), patch.dict(os.environ, env, clear=True), patch.object(
+                    Path, 'is_file', return_value=present), patch.object(privileged_audit.subprocess, 'run', return_value=process) as run:
+                before = dict(os.environ)
+                privileged_audit.authenticated_command()
+                child = run.call_args.kwargs['env']
+                self.assertEqual(dict(os.environ), before)
+                if explicit is not None:
+                    self.assertEqual(child['SUDO_ASKPASS'], explicit)
+                elif present:
+                    self.assertEqual(child['SUDO_ASKPASS'], str(privileged_audit.SEAHORSE_ASKPASS))
+                else:
+                    self.assertNotIn('SUDO_ASKPASS', child)
+                self.assertEqual(run.call_args.args[0][:6], ['sudo', '-A', '--', '/usr/bin/python3', '-I', '-c'])
+
+    def test_noninteractive_collection_never_selects_or_launches_an_askpass_frontend(self):
+        with patch.object(privileged_audit, 'authenticated_command', side_effect=AssertionError('No authentication')):
+            def unavailable(argv):
+                self.assertEqual(argv[:3], ['sudo', '-n', '--'])
+                raise ValueError('Unavailable')
+            report = privileged_audit.collect(unavailable)
+        self.assertTrue(all(not row['available'] for row in report['sections'].values()))
 
     def test_incomplete_publication_preserves_baseline_and_distribution_modules_are_summarized(self):
         def denied(argv):

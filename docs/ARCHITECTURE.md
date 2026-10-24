@@ -9,6 +9,23 @@ destino Linux. `scripts/workstation_core/` separa catálogo, auditoria, drift,
 consultas e resolução de fontes; os motores de deployment mantêm os seus contratos.
 [Índice](INDEX.md), [operações](OPERATIONS.md) e [cobertura](COVERAGE.md).
 
+Uma observação de nome que corresponde exatamente a um ficheiro HOME completo
+já declarado usa a identidade home: existente. query_aliases preserva a consulta
+observed-config: antiga e published_configuration_observation conserva o metadado
+datado, sem afirmar conteúdo/tipo live. A regra exige managed-subset, fonte de
+ficheiro integralmente gerido, ausência de seleção INI/JSON/TOML/link e de descendentes declarados. Os restantes
+nomes continuam observações separadas. Assim há uma autoridade por alvo, sem
+promover diretórios privados nem duplicar fontes ou reescrever snapshots antigos.
+
+As referências explícitas service:system/user do catálogo também são nomes de
+consulta. Se faltar a captura de unidades/providers, criam apenas um símbolo
+query_reference com observed=unknown, sem instalação, ativação ou propriedade
+inferida. As referências existentes conservam os seus gestores e observações.
+Componentes não precisam de uma captura completa para resolver os seus serviços;
+metadados inválidos e membros duplicados falham. A leitura live mantém o limite
+existente de 64 unidades e não percorre endpoints de workloads recursivamente.
+[Aplicação aos runtimes do anfitrião](../domains/containers/HOST.md).
+
 ## Gestão da estação Fedora
 
 `scripts/workstation.py` coordena os gestores `manage.py` (HOME), `packages.py`
@@ -18,6 +35,71 @@ e os snapshots locais observam pacotes, unidades e cobertura dos ficheiros sem
 transformar o estado observado em configuração desejada automaticamente.
 `manifests/applications.json` relaciona apps com os manifestos existentes.
 Ver [WORKSTATION](WORKSTATION.md).
+
+`package_metadata.py` separa os parsers públicos DNF/RPM do deployment: captura,
+gestor e catálogo partilham a sanitização dos rótulos e motivos, conservando os
+aliases Python anteriores em packages.py. O catálogo projeta o TSV observado
+existente em published_rpm, com hash, todas as versões e data desconhecida quando
+não armazenada, sem chamar DNF ou criar requisitos. [Contrato e limites](../domains/packages/OBSERVED.md#metadados-publicados-na-consulta).
+
+`repository_bootstrap.py` adapta as cópias já selecionadas por packages ao motor
+system_root, partilhando lock/journal/recuperação. Fontes e seleção continuam no
+domínio packages; não há segundo escritor Ansible. A política create-or-verify
+preserva os ficheiros existentes e dá identidade às criações, com journal version=3.
+[Decisão e migração](adr/0021-repository-bootstrap-transactions.md).
+
+`repository_policy.py` consulta opções DNF pela libdnf5 isolada, sem metadata,
+plugins, dumps de configuração ou transações. Deriva os verificadores do override
+Git em packages e conserva o destino/grupo legados; padrões adicionais permanecem
+observação. [Responsabilidades e migração física](adr/0022-dnf-configured-policy.md).
+
+generated_units mantém o inventário de unidades generated separado da consulta
+explícita de aliases voláteis. generated --alias usa metadados de link e RPM do
+target vendor; não carrega instâncias nem muda o schema da baseline. O componente
+[ssh-local](../domains/security/SSH-LOCAL.md) relaciona o gerador e inputs externos,
+conservando outputs runtime fora do deployment.
+
+Componentes externos podem declarar reconstruction_sources: referências Git para
+preparar candidatos, com deployment=false em paths e fora das contagens/seleções
+HOME/system. Os [templates do SSD](../domains/storage/OPTIONAL-SSD.md) são o primeiro
+caso: Ansible resolve parâmetros privados em local/, enquanto fstab e destinos
+nativos conservam gestão manual. Nenhum novo writer concorre com system_root.
+
+`account_state.py` concentra a leitura local limitada de passwd/group e intervalos
+subid do UID selecionado; audit.accounts delega nessa função. O catálogo accounts
+é externo e não possui uma lista desejada de contas/grupos. NSS, processos atuais,
+dados e recuperação de identidades conservam âmbitos distintos.
+[Pré-condições e fontes](../domains/system/ACCOUNTS.md).
+
+O motor HOME de journals, exclusão de escritores e recuperação fica em
+scripts/workstation_core/home_transactions.py. manage.py mantém os planos,
+formatos e IO; a CLI central delega history/recover/rollback sem repetir o protocolo.
+Os caminhos legados permanecem fixos. [Contrato durável e migração](adr/0009-durable-home-recovery.md).
+home_metadata.py acrescenta snapshot privado de ownership, contexto SELinux,
+ACL e user.* e prepara o inode antes da publicação. A política vem de libselinux;
+valores observados não são novas fontes desejadas. [Contrato schema=3](adr/0010-home-inode-metadata.md).
+
+`toml_fragment` concentra seleção, merge e captura TOML com TOML Kit, sem IO ou
+invocar aplicações. As fontes ficam em domains/*/fragments/; manage liga o merge
+à preimagem dos mesmos bytes lidos, também nos formatos INI/JSON/DMS. O protocolo
+HOME não muda. [Responsabilidade, dependência e migração](adr/0016-partial-toml-preferences.md).
+
+Outputs de aplicações podem ter uma fonte de criação inicial em domains/*/seeds/,
+com install_policy=create-only no mesmo manifesto HOME. O manager gere apenas a
+criação; conteúdo/modo posteriores são responsabilidade da aplicação. O catálogo
+marca DYNAMIC e não converte o seed numa cópia permanentemente desejada.
+[Decisão, segurança e compatibilidade](adr/0006-application-output-seeds.md).
+
+Ficheiros com responsabilidades distintas podem ter fontes parciais em
+domains/*/fragments/. O formato DMS-RULE distingue inputs persistentes de IDs
+automáticos confirmados, sem executar Lua ou manter uma cópia do output desejado.
+O mesmo gestor HOME conserva deployment e backups por ficheiro completo.
+[Contrato e migração](adr/0007-dms-rule-fragments.md).
+
+O fragmento de layout DMS tem dois inputs xray e o módulo revisto de fallback
+inicial. Captura/comparação preservam geometria e namespaces gerados. Uma alteração
+dos inputs exige regeneração pela aplicação, sem restart automático do gestor.
+[Contrato e ensaio Qt isolado](adr/0008-dms-layout-inputs.md).
 
 ## Sessão
 
@@ -96,7 +178,7 @@ Apps são lançadas com `uwsm app --` para ficarem em scopes próprios.
 ### Cábula (`atalhos`)
 
 `Super+F1` corre `atalhos`, que lê os módulos do `hyprland.lua`, gera
-`~/.config/DankMaterialShell/cheatsheets/hyprland-local.json` (categorias e
+`~/.config/dms/cheatsheets/hyprland-local.json` (categorias e
 subgrupos dos comentários `-- ── Nome ──` / `-- · Nome`) e abre o modal do DMS.
 `atalhos --verificar` lista atalhos sem descrição, repetidos ou fora de categoria.
 
@@ -387,6 +469,17 @@ explicitamente selecionado pelo ensaio e prova recuperação após reboot. O
 [ADR 0004](adr/0004-recovery-after-reboot.md) acrescenta boot_id opcional ao journal
 v2, preservando caminhos, locks e recuperação legada com aviso quando o runtime
 não pode ser determinado. Não há reconciliação periódica ou failpoint de produção.
+O cenário performance partilha esse controlador/guarda e tem guest próprio para
+os dois inputs numéricos existentes. O journal v2 guarda escalares sysctl antes
+dos ficheiros, valida o resultado e recupera só o âmbito registado, protegendo
+conflitos de ficheiros/runtime. O [ADR 0005](adr/0005-sysctl-runtime-recovery.md)
+preserva a distinção entre histórico recuperável e defaults/política externos.
+
+O [ADR 0012](adr/0012-fedora-local-sbin-alias.md) acrescenta a resolução restrita
+do alias local Fedora ao mesmo helper stdlib. Frontend, leitor root isolado e
+transações partilham a política. Targets lógicos e caminhos de backup mantêm-se;
+resolved_path nos novos records protege uma mudança posterior da resolução.
+Não há um segundo mapa de deployment nem migração automática dos diretórios do SO.
 
 `service_contracts` deriva responsabilidades por unidade dos mesmos recursos e
 relações: fragmentos/drop-ins/máscaras, links de ativação, ações do gestor de sistema,
@@ -394,6 +487,12 @@ origem RPM publicada e runtime systemd. As descrições vêm das fontes revistas
 não constituem valores efetivos mesclados. Não há outro manifesto de serviços ou
 outra cópia das declarações HOME. O catálogo expõe os âmbitos separadamente; drift
 verifica os links pelo gestor HOME e mantém o runtime fora do drift permanente.
+
+deployment_origin deriva a autoridade do fragmento/máscara estáticos, separada do
+instalador histórico. unit_provenance acrescenta associação RPM opt-in aos paths
+vendor carregados: uma cache limitada e probes do módulo ownership, sem conteúdos,
+novos requisitos ou writers. A projeção lexical e os outros âmbitos permanecem
+desconhecidos quando não verificados. [Contrato](../domains/services/PROVENANCE.md).
 
 `ownership` consulta systemd/RPM; `ownership_observations` valida a observação
 fechada e projeta-a offline. Esta responsabilidade sai do corpo do catálogo. A
@@ -404,9 +503,37 @@ instalação desejada, propriedade única, domínio ou configuração efetiva. F
 destinos, transações e recuperação não mudam com esta divisão interna.
 
 `executable_catalog` projeta nomes e fornecedores declarados, sem observar a conta.
+`application_state` valida as políticas local_config_namespaces de applications.json
+e atribui responsabilidade administrativa apenas ao estado restante. Não é outro
+manifesto de ficheiros: seleções e gestores HOME continuam derivados de files.json.
+Para um ficheiro direto parcialmente gerido, deriva o âmbito unselected-fields
+das seleções INI/JSON/TOML HOME; a aplicação não pode declarar esse âmbito para um
+ficheiro integral. Namespaces sem observação não criam recursos instalados.
+As relações de política não expandem membros de deployment e não são observações
+do escritor atual. [Contrato e primeiras decisões](adr/0013-application-local-state.md).
+`application_services` valida service_policies no mesmo manifesto de aplicações,
+deriva o booleano de ativação da fonte TOML revista e recusa escritores concorrentes
+de unidade/ativação. Drop-ins HOME e runtime mantêm as responsabilidades distintas.
+Não consulta a conta nem altera deployment por relações de consulta.
+[Handoff OpenLogi e recuperação histórica](adr/0017-application-service-ownership.md).
+
+O [ADR 0018](adr/0018-docker-daemon-source.md) atribui daemon.json ao gestor
+system num grupo opt-in, com fonte física no domínio containers. nvidia-ctk
+compõe apenas candidatos; não é um segundo escritor do alvo. plan/preflight usam
+o parser Docker em namespace fixo, sem daemon/API ou fallback. capture=false
+exclui o alvo antes da leitura; os restantes alvos conservam captura legada.
+O ficheiro completo é desejado, mas adoção, ativação e configuração carregada
+continuam decisões/evidências separadas. Não se alteram locks ou journals.
+
+O [ADR 0019](adr/0019-private-autostart-seed.md) reutiliza create-only para o
+autostart KeePassXC com seleção privada local. A fonte física passa para seeds
+no domínio security; o destino existente fica no seu proprietário externo.
+Um seed não é intenção de ativação do input atual, pelo que o parser autostart
+o exclui dessa inferência. Os journals continuam a registar destinos literais.
 `binary_provenance` é o adaptador de leitura explícita: metadados de entradas em
 raízes globais fixas, associação RPM e receipts uv/package.json npm selecionados.
-Não lê programas nem executa version probes; links externos permanecem sem inspeção.
+Não lê programas nem executa version probes; links fora dos contratos suportados
+permanecem sem inspeção.
 A sanitização da origem uv é partilhada com tool_state. `python_user_provenance`
 indexa apenas os RECORD globais selecionados, com limites e ambiguidades explícitos;
 não carrega pacotes, scripts ou caminhos de projetos registados nesses ficheiros.
@@ -417,10 +544,37 @@ Nenhum destes módulos instala ferramentas, altera estado desejado ou transfere
 propriedade através de uma associação de fornecedor. Offline e live resolvem o
 mesmo ID de fornecedor; resultados privados mantêm mais detalhe de diagnóstico.
 
+`service_contracts.request_configurations` projeta só fontes/links geridos do
+chamador direto das rotas já confirmadas. paths publica esse contexto em
+request_sources, separado de resources, e os links próprios em declared_links.
+Reutiliza os mapeamentos de manifesto/perfil; não cria novas relações, amplia
+catalog.members ou transforma pedidos em ativação desejada. A consulta não segue
+links nativos nem pedidos recursivos dos chamadores. Faltas de autoridade, runtime,
+autorização e restantes inputs conservam os âmbitos anteriores.
+
+`uv_python_provenance` acrescenta apenas importação opcional de um JSON uv-list
+indicado explicitamente. Não executa o gestor ou intérpretes. Valida a identidade
+e o prefixo Linux convencional e cruza o link da conta com a versão reportada;
+o único alias de diretório admitido é o minor uv apontando à versão completa
+exata, sem stat através desse link. O catálogo separa python-runtime observado,
+uv tool e distribuição Python user. Autenticidade/data do relatório e integridade
+continuam não verificadas. O leitor antigo deve ser atualizado antes de receber
+kind=uv-python/target_scope=uv-python-report; rollback de código e dessas
+observações é conjunto, sem alterar journals/locks ou runtimes.
+[Contrato e recuperação](../domains/development/PYTHON-RUNTIMES.md).
+
+`manual_apps` valida dois contratos independentes: preparação de prefixo Coucou e
+rpm-artifact-review. O segundo delega em review_rpm_artifact.py, que verifica bytes
+fixados e cabeçalho pelo RPM nativo, sem transação. As receitas ficam nos domínios
+development/containers; o catálogo deriva candidatos ligados aos pacotes observados.
+manual-artifact-candidate não expande deployment ou atribui origem histórica, e
+não fecha automaticamente uma revisão. Não há outro gestor de pacotes ou cópia dos
+requisitos DNF. [Âmbito, temporários e recuperação](../domains/packages/MANUAL-RPM.md).
+
 `verification` liga explicitamente os adaptadores de rede e sysctl ao catálogo e
 drift. Não carrega plugins nem contém lógica de aplicação. `sysctl_checks` deriva
-escalares inteiros das fontes geridas, agrega atribuições iguais com a evidência
-de cada origem e rejeita valores/grupos contraditórios. Lê apenas /proc/sys da
+escalares inteiros das fontes geridas e exige uma atribuição por chave, com
+origem/linha explícitas. Rejeita duplicações, valores/grupos contraditórios. Lê apenas /proc/sys da
 chave selecionada; o âmbito effective-kernel-parameter separa runtime da comparação
 persistente de ficheiros. Sintaxe não suportada falha explicitamente e nunca
 gera ausência fictícia ou uma escrita de correção.
@@ -448,6 +602,33 @@ as relações com evidência e effective=false. DYNAMIC exclui a saída do drift
 ficheiros persistentes, mas não fecha a revisão da política da entrada. Freshness,
 disponibilidade e cobertura são dimensões independentes, sem daemon-reload.
 
+`generated_input_policy` valida as decisões administrativas generated_inputs de
+capture-policy.json, únicas por tipo, e os metadados comuns de generators. A
+preservação fstab mantém administração/parâmetros locais e não declara mounts.
+Captura e catálogo usam o mesmo validador antes de qualquer inventário nativo;
+o lookup preservation_policy XDG anterior conserva a sua API. O bloco continua
+opcional; os tipos adicionais exigem o leitor atualizado, sem mudar observações,
+journals ou locks. Rollback de versão deve repor código e política correspondentes.
+
+`autostart_policy` lê fontes HOME estáticas completas no Git e projeta chaves
+literais selecionadas por configparser, com interpolação desativada. service_contracts
+relaciona a política com o input reportado e a observação do generator, sem outro
+manifesto ou escritor. generated_input_policy_review delimita a revisão administrativa;
+conteúdo efetivo, condições e execução histórica continuam desconhecidos. O catálogo
+recusa fechar esse âmbito com fonte parcial/dinâmica/link/variantes, parsing ambíguo,
+metadata incompleto/stale ou generator XDG sem associação RPM única. paths admite
+o input reportado como referência de consulta sem alterar catalog.members e os
+gestores. [Procedimento](../domains/services/README.md#política-dos-inputs-autostart-declarados).
+
+A preservação de input é uma dimensão distinta da política literal: a delegação
+vendor conserva RPM/DNF; o bootstrap privado deriva create-only/capture=false e
+application_writer do manifesto HOME. Depois da primeira criação, os valores
+locais não são lidos ou substituídos por essa revisão. O input e a unidade expõem
+o mesmo contrato derivado, sem duplicar fontes ou alterar ativação/membership.
+Reprojetar descarta decisões derivadas que perderam a política/evidência ou cuja
+origem tenha passado a ter um writer declarado. [Storage](../domains/storage/RECOVERY.md#preservação-administrativa-do-input--24-10-2026)
+e [KeePassXC](../domains/security/KEEPASSXC.md) documentam alteração e recuperação.
+
 `unit_configuration` é a projeção pura das propriedades de caminhos já consultadas
 por effective_units. Constrói um índice de destinos a partir das declarações e
 emite referências a IDs/gestores/fontes base, conservando desconhecidos e categorias
@@ -456,3 +637,9 @@ inspect --live e dependencies --live partilham seleção, consulta e snapshot;
 o primeiro tem uma vista textual orientada à configuração. A comparação lexical
 não é transferida para a lógica de aplicação nem substitui hashes, rollback ou
 validação de conteúdos. Perfis permanecem resolvidos por paths e pelos gestores.
+
+`service_authorities` projeta três autoridades externas por relação: fragmento,
+política de ativação e implementação. Identidades de repositório e referências
+imutáveis pertencem aos metadados; ficheiros/valores desejados continuam nos seus
+manifestos ou projetos. O adaptador não acede a clones externos e recusa escritores
+locais concorrentes. [Contrato](../domains/services/PROVENANCE.md#autoridade-de-projetos-externos).

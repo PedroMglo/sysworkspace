@@ -2,22 +2,22 @@
 """Explicit file manifest: preview, install, capture and reversible restoration.
 
 Never installs packages, reloads a compositor or starts/stops a service.
-Python standard library only; works with an isolated target home for testing.
+Standard library, Fedora libselinux and TOML Kit for partial TOML editing.
+Works with an isolated target home for testing.
 """
 import argparse
-import datetime as dt
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import sys
 import tempfile
 
-from workstation_core.paths import safe_path
-from workstation_core.sources import home_source, regular_source
+from workstation_core.paths import pulse_auth_cookie, safe_path
+from workstation_core.sources import home_install_policy, home_source, regular_source
+from workstation_core import dms_layout, dms_rules, home_metadata, home_transactions, toml_fragment
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/files.json'
@@ -26,6 +26,28 @@ INI_GROUP = re.compile(r'\[(.+)\]')
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def partial_snapshot(path, limit=None):
+    """The preimage and merged input must describe the same bytes/inode mode."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return {'type': 'absent'}, None
+    except OSError:
+        raise ValueError('Partial configuration target is unavailable or not regular: ' + str(path)) from None
+    with os.fdopen(descriptor, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or limit is not None and info.st_size > limit:
+            raise ValueError('Partial configuration requires a supported regular file: ' + str(path))
+        raw = stream.read() if limit is None else stream.read(limit + 1)
+    if limit is not None and len(raw) > limit:
+        raise ValueError('Partial configuration exceeds size limit: ' + str(path))
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeError:
+        raise ValueError('Partial configuration must be UTF-8; contents omitted') from None
+    return dict(type='file', sha256=digest(raw), mode=stat.S_IMODE(info.st_mode)), text
 
 
 def ini_lines(text):
@@ -107,32 +129,45 @@ def state(path):
             'mode': stat.S_IMODE(path.stat().st_mode)}
 
 
-def atomic_file(path, data, mode):
-    path.parent.mkdir(parents=True, exist_ok=True)
+def atomic_file(path, data, mode, *, exclusive=False, before_publish=None):
+    home_transactions.makedirs(path.parent)
     fd, temp = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as stream:
             stream.write(data)
             stream.flush()
+            os.fchmod(stream.fileno(), mode)
             os.fsync(stream.fileno())
-        os.chmod(temp, mode)
-        os.replace(temp, path)
+        if before_publish:
+            before_publish(Path(temp))
+        if exclusive:
+            # Atomic publication without replacing a file created since preview.
+            os.link(temp, path, follow_symlinks=False)
+        else:
+            os.replace(temp, path)
+        home_transactions.sync_directory(path.parent)
     finally:
         if os.path.lexists(temp):
             os.unlink(temp)
+            home_transactions.sync_directory(path.parent)
 
 
-def atomic_link(path, target):
-    path.parent.mkdir(parents=True, exist_ok=True)
+def atomic_link(path, target, *, before_publish=None):
+    home_transactions.makedirs(path.parent)
     fd, temp = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
     os.close(fd)
     os.unlink(temp)
     try:
         os.symlink(target, temp)
+        home_transactions.sync_directory(path.parent)
+        if before_publish:
+            before_publish(Path(temp))
         os.replace(temp, path)
+        home_transactions.sync_directory(path.parent)
     finally:
         if os.path.lexists(temp):
             os.unlink(temp)
+            home_transactions.sync_directory(path.parent)
 
 
 def target_selection(targets, only):
@@ -154,7 +189,17 @@ def selected_entries(manifest, targets=None):
         raise ValueError('Undeclared HOME targets; select exact manifest targets: ' + ', '.join(sorted(set(targets) - set(names))))
     if any(e.get('repository_template') and e.get('capture') for e in entries):
         raise ValueError('Repository pointer must be non-capturable')
+    for entry in entries:
+        if pulse_auth_cookie(entry['target']):
+            raise ValueError('PulseAudio authentication cookie must remain local: ' + entry['target'])
+        home_install_policy(entry)
     return [e for e in entries if not targets or e['target'] in targets]
+
+
+def matches(current, desired):
+    if desired.get('install_policy') == 'create-only':
+        return current['type'] == 'file'
+    return current == desired
 
 
 def items(home, profile, targets=None, *, only=None):
@@ -163,6 +208,7 @@ def items(home, profile, targets=None, *, only=None):
     seen = set()
     result = []
     for entry in selected_entries(manifest, targets):
+        preimage = None
         relative = entry['target']
         if relative in seen:
             raise ValueError(f'Duplicate target: {relative}')
@@ -183,14 +229,26 @@ def items(home, profile, targets=None, *, only=None):
         else:
             source = home_source(ROOT, entry, profile)
             text = source.read_text().replace('@HOME@', str(home))
+            if entry.get('json_initial_keys'):
+                initial = json.loads(text)
+                if not isinstance(initial, dict) or not set(entry['json_initial_keys']) <= set(initial):
+                    raise ValueError('Missing reviewed initial JSON metadata: ' + relative)
             if entry.get('repository_template'):
                 if entry.get('capture') or '\n' in str(ROOT) or '\r' in str(ROOT):
                     raise ValueError('Repository pointer must be non-capturable and one line')
                 text = text.replace('@REPOSITORY@', str(ROOT))
-            if 'json_keys' in entry and path.is_file() and not path.is_symlink():
+            toml = home_install_policy(entry) == 'toml-fragment'
+            if toml or any(key in entry for key in ('json_keys', 'ini_keys', 'dms_window_rules', 'dms_layout_state')):
+                preimage, current_text = partial_snapshot(path, toml_fragment.LIMIT if toml else None)
+            if toml:
+                text = toml_fragment.merge(current_text, text, entry.get('toml_initial_keys', []))
+            elif entry.get('dms_window_rules') or entry.get('dms_layout_state'):
+                adapter = dms_rules if entry.get('dms_window_rules') else dms_layout
+                text = adapter.merge(current_text, text)
+            elif 'json_keys' in entry and current_text is not None:
                 # Configure only the selected settings; keep application-owned
                 # state that is intentionally excluded from version control.
-                raw = path.read_text()
+                raw = current_text
                 current = json.loads(raw)
                 settings = json.loads(text)
                 if not isinstance(current, dict) or not isinstance(settings, dict):
@@ -198,15 +256,17 @@ def items(home, profile, targets=None, *, only=None):
                 merged = dict(current, **{key: settings[key] for key in entry['json_keys'] if key in settings})
                 # Same values: keep the application's own formatting (DMS omits the final newline).
                 text = raw if merged == current else json.dumps(merged, ensure_ascii=False, indent=2) + '\n'
-            elif entry.get('ini_keys') and path.is_file() and not path.is_symlink():
+            elif entry.get('ini_keys') and current_text is not None:
                 # KDE applications rewrite their rc files with window state, so
                 # only the reviewed keys are configured (same idea as json_keys).
-                raw = path.read_text()
+                raw = current_text
                 merged = ini_merge(raw, text)
                 text = raw if ini_entries(merged) == ini_entries(raw) else merged
             content = text.encode()
             wanted = {'type': 'file', 'sha256': digest(content), 'mode': int(entry['mode'], 8)}
-        result.append((relative, path, state(path), wanted, content))
+            if home_install_policy(entry) == 'create-only':
+                wanted = dict(type='file', install_policy='create-only', seed=wanted)
+        result.append((relative, path, preimage if preimage is not None else state(path), wanted, content))
     return result
 
 
@@ -216,94 +276,71 @@ def plan(home, profile, targets=None, *, only=None):
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
             print(f'PRESERVE {relative} (external parent; destination not followed)')
-    changes = [item for item in all_items if item[2] != item[3]]
+    for relative, _, current, wanted, _ in all_items:
+        if wanted.get('install_policy') == 'create-only':
+            if current['type'] not in ('absent', 'file'):
+                raise ValueError('Create-only refuses an existing non-regular target: ' + relative)
+            if current['type'] == 'file':
+                print(f'PRESERVE {relative} (application-owned; seed used only when absent)')
+    changes = [item for item in all_items if not matches(item[2], item[3])]
+    # Read-only inode metadata preflight before creating a transaction or writing.
+    # Values stay private; plan shows only the policy, never opaque xattr data.
+    for _, path, before, after, _ in changes:
+        policy = home_metadata.prepare(path, before, after.get('seed', after))
+        print('       Metadata:', policy['policy']['basis'], '; owner/xattrs preserved; ACL mask follows declared mode.')
+    layout_inputs = {entry['target'] for entry in json.loads(MANIFEST.read_text())['files'] if entry.get('dms_layout_state')}
     for relative, _, before, after, _ in changes:
         print(f'{"CREATE" if before["type"] == "absent" else "UPDATE":6} {relative} ({after["type"]})')
+        if relative in layout_inputs and before.get('sha256') != after.get('sha256'):
+            print('       Xray inputs require DMS regeneration; HOME apply does not restart or reload the application.')
     print(f'{len(changes)} changes; profile={profile}; target={home}')
     return changes
 
 
-def restore_one(home, backup, record):
+def restore_one(home, backup, record, expected=None):
     path = safe_path(home, record['target'])
     before = record['before']
+    def verify_source():
+        if expected is not None and home_transactions.observed_inode(sys.modules[__name__], home, record) != expected:
+            raise ValueError('Changed during HOME restoration; preserve/review target: ' + record['target'])
+    def metadata(staged):
+        if 'metadata' in record:
+            home_metadata.install(staged, record['metadata']['before'], before.get('mode'))
+        else:
+            home_metadata.legacy_stage(staged, path, before, state(path))
+        home_transactions.sync_directory(staged.parent)
+        verify_source()
     if before['type'] == 'absent':
+        verify_source()
         if os.path.lexists(path):
             path.unlink()
+            home_transactions.sync_directory(path.parent)
     elif before['type'] == 'symlink':
-        atomic_link(path, before['link'])
+        atomic_link(path, before['link'], before_publish=metadata)
     else:
-        data = safe_path(backup / 'files', record['target']).read_bytes()
-        if digest(data) != before['sha256']:
-            raise ValueError('Backup checksum mismatch: ' + record['target'])
-        atomic_file(path, data, before['mode'])
+        data = home_transactions.backup_data(backup, record)
+        atomic_file(path, data, before['mode'], before_publish=metadata)
 
 
 def apply(home, profile, targets=None, *, only=None):
     targets = target_selection(targets, only)
-    changes = plan(home, profile, targets) if targets else plan(home, profile)
-    if not changes:
-        return None
-    base = home / '.local/state/hyprland-setup/backups'
-    safe_path(home, '.local/state/hyprland-setup/backups/check')
-    base.mkdir(parents=True, exist_ok=True)
-    backup = Path(tempfile.mkdtemp(prefix='repo-' + dt.datetime.now().strftime('%Y%m%d-%H%M%S-'), dir=base))
-    records = []
-    # All originals are saved before the first managed target is changed.
-    for relative, path, before, after, _ in changes:
-        if before['type'] == 'file':
-            saved = backup / 'files' / relative
-            saved.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, saved)
-        records.append({'target': relative, 'before': before, 'after': after})
-    metadata = {'home': str(home), 'profile': profile, 'status': 'prepared', 'records': records}
-    journal = backup / 'transaction.json'
-    atomic_file(journal, (json.dumps(metadata, indent=2) + '\n').encode(), 0o600)
-    completed = []
-    try:
-        for item, record in zip(changes, records):
-            _, path, before, wanted, content = item
-            if state(path) != before:
-                raise ValueError(f'File changed since preview: {path}')
-            if wanted['type'] == 'file':
-                atomic_file(path, content, wanted['mode'])
-            else:
-                atomic_link(path, content)
-            completed.append(record)
-    except Exception:
-        for record in reversed(completed):
-            restore_one(home, backup, record)
-        metadata['status'] = 'reverted-after-error'
-        atomic_file(journal, (json.dumps(metadata, indent=2) + '\n').encode(), 0o600)
-        raise
-    metadata['status'] = 'applied'
-    atomic_file(journal, (json.dumps(metadata, indent=2) + '\n').encode(), 0o600)
-    print('Backup:', backup)
-    print('No running service or compositor was reloaded.')
-    return backup
+    selected_entries(json.loads(MANIFEST.read_text()), targets)
+    return home_transactions.apply(sys.modules[__name__], home.absolute(), profile, targets)
 
 
-def rollback(home, backup, force=False):
-    journal = backup / 'transaction.json'
-    metadata = json.loads(journal.read_text())
-    if metadata['home'] != str(home) or metadata['status'] != 'applied':
-        raise ValueError('Backup belongs to a different home or is not applied')
-    # Preflight the whole transaction before restoring any file.
-    for record in metadata['records']:
-        current = state(safe_path(home, record['target']))
-        if current != record['after'] and not force:
-            raise ValueError('Changed after installation; preserve/review it first: ' + record['target'])
-        if record['before']['type'] == 'file':
-            data = safe_path(backup / 'files', record['target']).read_bytes()
-            if digest(data) != record['before']['sha256']:
-                raise ValueError('Backup checksum mismatch: ' + record['target'])
-    for record in reversed(metadata['records']):
-        restore_one(home, backup, record)
-    metadata['status'] = 'rolled-back'
-    atomic_file(journal, (json.dumps(metadata, indent=2) + '\n').encode(), 0o600)
-    print('Restored', len(metadata['records']), 'paths. Packages and services unchanged.')
+def rollback(home, backup, force=False, dry_run=False):
+    return home_transactions.rollback(sys.modules[__name__], home.absolute(), backup, force, dry_run)
 
 
-def capture(home, write=False, targets=None):
+def recover(home, backup=None, force=False, legacy_owned=None, dry_run=False):
+    return home_transactions.recover(sys.modules[__name__], home.absolute(), backup, force, legacy_owned, dry_run)
+
+
+def history(home):
+    return home_transactions.history(home.absolute())
+
+
+def _capture(home, write=False, targets=None):
     """Recapture only reviewed manifest entries, never recursively scan HOME."""
     updates = []
     for entry in selected_entries(json.loads(MANIFEST.read_text()), targets):
@@ -318,13 +355,29 @@ def capture(home, write=False, targets=None):
             raise
         if path.is_symlink() or not path.is_file():
             raise ValueError('Missing/changed source type: ' + str(path))
-        text = path.read_text()
+        source = regular_source(ROOT, entry['source'])
+        initial = None
+        if entry.get('json_initial_keys'):
+            initial = json.loads(source.read_text())
+            if not isinstance(initial, dict) or not set(entry['json_initial_keys']) <= set(initial):
+                raise ValueError('Missing reviewed initial JSON metadata: ' + entry['target'])
+        toml = home_install_policy(entry) == 'toml-fragment'
+        text = partial_snapshot(path, toml_fragment.LIMIT)[1] if toml else path.read_text()
+        if toml:
+            text = toml_fragment.capture(text, source.read_text().replace('@HOME@', str(home)),
+                                         entry.get('toml_initial_keys', []))
         if 'json_keys' in entry:
             data = json.loads(text)
-            text = json.dumps({k: data[k] for k in entry['json_keys'] if k in data}, ensure_ascii=False, indent=2) + '\n'
-        source = regular_source(ROOT, entry['source'])
+            captured = {k: data[k] for k in entry['json_keys'] if k in data}
+            if entry.get('json_initial_keys'):
+                captured.update({k: initial[k] for k in entry['json_initial_keys']})
+            text = json.dumps(captured, ensure_ascii=False, indent=2) + '\n'
         if entry.get('ini_keys'):
             text = ini_capture(text, source.read_text().replace('@HOME@', str(home)))
+        if entry.get('dms_window_rules'):
+            text = dms_rules.capture(text)
+        elif entry.get('dms_layout_state'):
+            text = dms_layout.capture(text, source.read_text())
         text = text.replace(str(home), '@HOME@')
         if text != source.read_text():
             updates.append((source, text))
@@ -335,17 +388,36 @@ def capture(home, write=False, targets=None):
     print(len(updates), 'source updates' + (' written; review git diff before committing.' if write else '; add --write to save.'))
 
 
+def capture(home, write=False, targets=None):
+    home = home.absolute()
+    if write:
+        selected_entries(json.loads(MANIFEST.read_text()), targets)
+        with home_transactions.locked(home):
+            home_transactions.guard(sys.modules[__name__], home)
+            return _capture(home, write, targets)
+    return _capture(home, write, targets)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['plan', 'apply', 'capture', 'rollback'])
+    parser.add_argument('action', choices=['plan', 'apply', 'capture', 'rollback', 'recover', 'history'])
     parser.add_argument('--profile', choices=['original', 'portable'], default='original')
     parser.add_argument('--target-home', type=Path, default=Path.home())
     parser.add_argument('--target', action='append', help='Only this declared HOME target; repeatable')
     parser.add_argument('--only', action='append', help='Legacy plan/apply selection; use --target for new commands')
     parser.add_argument('--backup', type=Path)
     parser.add_argument('--write', action='store_true', help='capture only: write reviewed file set')
-    parser.add_argument('--force', action='store_true', help='rollback only: overwrite later edits')
+    parser.add_argument('--force', action='store_true', help='rollback/recover: overwrite later edits of confirmed owned targets')
+    parser.add_argument('--legacy-owned', nargs='*', default=None,
+                        help='recover only: explicitly reviewed owned targets of a legacy prepared journal; empty confirms none')
+    parser.add_argument('--dry-run', action='store_true', help='rollback/recover only: read-only preflight, without locking or writes')
     args = parser.parse_args()
+    if args.dry_run and args.action not in ('rollback', 'recover'):
+        parser.error('--dry-run is only supported by rollback/recover')
+    if args.legacy_owned is not None and (args.action != 'recover' or not args.backup):
+        parser.error('--legacy-owned requires recover and an explicit --backup')
+    if args.action in ('recover', 'history') and args.target:
+        parser.error('Recovery/history use complete recorded transactions, not --target')
     if args.only is not None and args.action not in ('plan', 'apply'):
         parser.error('--only is supported by plan/apply; rollback restores its recorded transaction')
     if args.only is not None and args.target is not None:
@@ -367,7 +439,15 @@ def main():
             parser.error('Rollback uses the complete transaction; --target is not supported')
         if not args.backup:
             parser.error('--backup required')
-        rollback(home, args.backup, args.force)
+        result = rollback(home, args.backup, args.force, args.dry_run)
+        if args.dry_run:
+            print(json.dumps(result, indent=2))
+    elif args.action == 'recover':
+        result = recover(home, args.backup, args.force, args.legacy_owned, args.dry_run)
+        if args.dry_run:
+            print(json.dumps(result, indent=2))
+    elif args.action == 'history':
+        print(json.dumps(history(home), indent=2))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "python3-tomlkit",
+      "evra": "0:0.13.2-7.fc44.noarch",
+      "filename": "python3-tomlkit-0.13.2-7.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-tomlkit-0.13.2-7.fc44.noarch.rpm",
+      "size": 129748,
+      "sha256": "6baa0987656eb5c0efdd024b96c40281accdf04482c6a7243e10f62a926a17b0"
+    }
+  ]
+}

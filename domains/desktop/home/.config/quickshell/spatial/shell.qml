@@ -41,7 +41,7 @@ ShellRoot {
     readonly property var motionPref: prefs.movimentoReduzido === true || prefs.movimentoReduzido === false ? prefs.movimentoReduzido : "auto"
     // "auto": segue o DMS (Definições → Tipografia e movimento → Reduzir movimento, ou animações desligadas).
     readonly property bool reducedMotion: motionPref === "auto"
-        ? (theme.settings.reduceMotion === true || theme.settings.animationSpeed === 0) : motionPref
+        ? (root.poupanca || theme.settings.reduceMotion === true || theme.settings.animationSpeed === 0) : motionPref
     readonly property string typeSearch: prefs.procura === "aplicacoes" ? "aplicacoes" : "janelas"
     readonly property bool showHelp: typeof prefs.ajuda === "boolean" ? prefs.ajuda : true
     readonly property string prefsPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quickshell/spatial.json"
@@ -159,13 +159,15 @@ ShellRoot {
         statsItem.openedAt = Date.now();
         opened = true;
         mapped = true;
-        armTimeout.restart();
-        Qt.callLater(checkArm);
+        // No zoom in reduced-motion mode: show the grid immediately and let
+        // snapshots arrive asynchronously instead of waiting for every image.
+        if (reducedMotion) arm();
+        else { armTimeout.restart(); Qt.callLater(checkArm); }
     }
     function arm() {
         if (!opened || armed) return;
         statsItem.armMs = Date.now() - statsItem.openedAt;
-        statsItem.armedBy = armTimeout.running ? "ready" : "timeout";
+        statsItem.armedBy = reducedMotion ? "reduced-motion" : armTimeout.running ? "ready" : "timeout";
         armed = true;
         armTimeout.stop();
         if (reducedMotion) { anim.stop(); progress = 1; return; }

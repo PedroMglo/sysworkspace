@@ -26,6 +26,13 @@ As fontes selecionadas estão em `domains/automation/home/` e são declaradas em
 `manifests/files.json`. Não é exportada a pasta `.codex` completa. Autenticação,
 configuração de providers/MCP, sessões e memória de outros projetos continuam locais.
 
+As instruções globais incluem o uso da interface local pet-desktop. A fonte do
+helper e os contratos de operação/recuperação estão no
+[domínio automation](../domains/automation/README.md#interação-gráfica-dos-assistentes).
+O código é selecionado explicitamente no manifesto; imagens, árvores acessíveis
+e dados das aplicações não são capturados. A conciliação das instruções não
+substitui automaticamente o ficheiro ativo de uma sessão aberta.
+
 O resumo automático `~/.codex/memories/memory_summary.md` pode receber um apontador
 curto para esta regra, preservando todo o contexto existente. O conteúdo completo
 desse resumo fica fora do Git; a autoridade durável é o conjunto acima.

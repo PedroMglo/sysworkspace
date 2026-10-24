@@ -2,9 +2,13 @@
 import json
 from pathlib import Path
 import hashlib
+import re
 
-from .sources import package_directories, regular_source, system_source
-from . import binary_observations, executable_catalog, generated_units, ownership_observations, service_contracts, unit_relations, verification
+from .sources import home_install_policy, package_directories, regular_source, system_source
+from . import repository_bootstrap, repository_sources
+from . import scope_exclusions
+from . import tool_state
+from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_input_policy, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
@@ -29,6 +33,8 @@ def evidence(root, item):
         raise ValueError('Evidence outside repository or missing: ' + str(path))
     if item['text'] not in source.read_text():
         raise ValueError('Stale evidence: ' + str(path))
+    if 'external_references' in item:
+        service_authorities.references(item['external_references'])
 
 
 def build(root=ROOT):
@@ -52,7 +58,9 @@ def build(root=ROOT):
     metadata = read(root, 'catalog')
     if metadata['schema'] != 1:
         raise ValueError('Unknown catalog schema')
+    preserved_references = scope_exclusions.observation_references(root, metadata)
     directories = package_directories(root, pk)
+    key_links = repository_bootstrap.key_links(root, pk)
     for kind, folder in directories.items():
         for path in sorted(folder.iterdir()):
             if not path.is_file():
@@ -66,7 +74,33 @@ def build(root=ROOT):
                 origin='manifests/packages.json', source=source,
                 target=('/etc/pki/rpm-gpg/' if is_key else '/etc/yum.repos.d/') + path.name,
                 desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': 0o644, 'uid': 0, 'gid': 0},
+                install_policy=repository_bootstrap.POLICY, transaction_manager='system',
+                management_scope='bootstrap-and-verification; existing differences require review, not replacement',
                 groups=groups, selection='group' if kind == 'optional_repositories' else 'always')
+            if is_key and path.name in key_links:
+                resources[identifier]['existing_key_link'] = key_links[path.name]
+    component_repositories = repository_sources.declarations(root, pk)
+    for name, spec in component_repositories.items():
+        domains = {metadata['package_domains'].get(group, 'packages') for group in spec['groups']}
+        domain = next(iter(domains)) if len(domains) == 1 else 'packages'
+        for is_key, filename, path in [(False, name, spec['source']),
+                                      *[(True, filename, path) for filename, path in spec['keys'].items()]]:
+            identifier = ('rpm-key:' if is_key else 'repository:') + filename
+            if identifier in resources:
+                resources[identifier]['groups'] = sorted(set(resources[identifier]['groups']) | set(spec['groups']))
+                shared_domains = {metadata['package_domains'].get(group, 'packages')
+                                  for group in resources[identifier]['groups']}
+                resources[identifier]['domain'] = next(iter(shared_domains)) if len(shared_domains) == 1 else 'packages'
+            else:
+                add(identifier, 'public-key' if is_key else 'repository', filename, domain, 'packages',
+                    origin='manifests/packages.json', source=str(path.relative_to(root)),
+                    target=('/etc/pki/rpm-gpg/' if is_key else '/etc/yum.repos.d/') + filename,
+                    desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': 0o644, 'uid': 0, 'gid': 0},
+                    install_policy=repository_bootstrap.POLICY, transaction_manager='system',
+                    management_scope='bootstrap-and-verification; vendor updates remain external and differences require review',
+                    groups=spec['groups'].copy(), selection='group')
+            if is_key:
+                relate('repository:' + name, identifier, 'bootstrap-key', 'manifests/packages.json')
     for group, spec in pk['grupos'].items():
         domain = metadata['package_domains'].get(group, 'packages')
         for name in spec['pacotes']:
@@ -97,11 +131,33 @@ def build(root=ROOT):
     files = read(root, 'files')
     for entry in files['files'] + files['symlinks']:
         target = entry['target']
+        bootstrap = home_install_policy(entry) == 'create-only'
         add('home:' + target, 'home', target, entry.get('domain', 'desktop'), 'manage',
+            'DYNAMIC' if bootstrap else 'MANAGED',
             origin='manifests/files.json', source=entry.get('source'), target=target,
             desired=entry, overrides=[str(p.relative_to(root)) for p in
                 sorted((root / 'profiles').glob('*/home/' + target)) if p.is_file()] +
                 sorted(entry.get('profiles', {}).values()))
+        if bootstrap:
+            resources['home:' + target].update(
+                installation_policy='create-only', application_writer=entry['application_writer'],
+                managed_scope='Initial creation only; existing regular content and mode belong to the declared external writer')
+        elif home_install_policy(entry) == 'toml-fragment':
+            resources['home:' + target].update(
+                managed_scope='Reviewed TOML fragment leaves and file mode; other values remain application-owned',
+                comparison_scope='toml-keys',
+                initial_metadata_paths=entry.get('toml_initial_keys', []))
+        elif entry.get('dms_window_rules'):
+            resources['home:' + target].update(
+                managed_scope='User DMS-RULE blocks and file mode; reserved automatic blocks remain application-owned',
+                comparison_scope='dms-user-window-rules',
+                application_owned_rule_ids=sorted(dms_rules.APPLICATION_RULE_IDS))
+        elif entry.get('dms_layout_state'):
+            resources['home:' + target].update(
+                managed_scope='Two xray inputs and file mode; source geometry is initial fallback only',
+                comparison_scope='dms-layout-state', managed_input_fields=list(dms_layout.INPUT_FIELDS),
+                application_owned_output='Geometry and dynamic bar/island/frame targets',
+                activation='DMS must regenerate after input changes; the HOME manager does not restart it')
     system = read(root, 'system')
     for name, spec in system['groups'].items():
         add('system-group:' + name, 'system-group', name,
@@ -183,9 +239,22 @@ def build(root=ROOT):
                 resources[identifier]['published_observation'] = dict(unit,
                     origin='manifests/observed/services.json', captured='unknown; inspect Git history')
     ownership_observations.project(root, resources, relations, add)
-    for app in read(root, 'applications')['applications']:
-        add('app:' + app['id'], 'application', app['name'], 'desktop', 'none',
-            'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []))
+    applications = read(root, 'applications')['applications']
+    application_fields = {'id', 'name', 'domain', 'packages', 'targets', 'manual', 'provenance',
+                          'local_config_namespaces', 'service_policies'}
+    if (not isinstance(applications, list)
+            or any(not isinstance(app, dict) or set(app) - application_fields for app in applications)):
+        raise ValueError('Unsupported application metadata fields or structure; no unknown fields are ignored')
+    home_resources = [r for r in resources.values() if r['kind'] == 'home']
+    local_policies = application_state.policies(applications,
+        {r['target'] for r in home_resources},
+        partial_targets={r['target'] for r in home_resources
+                         if r['desired'].get('ini_keys') is True or 'json_keys' in r['desired']
+                         or r['desired'].get('install_policy') == 'toml-fragment'})
+    for app in applications:
+        add('app:' + app['id'], 'application', app['name'], app.get('domain', 'desktop'), 'none',
+            'OBSERVED', origin='manifests/applications.json', manual=app.get('manual', []),
+            local_config_namespaces=app.get('local_config_namespaces', []))
         for name in app['packages']:
             relate('app:' + app['id'], 'package:' + name, 'uses-package', 'manifests/applications.json')
         for target in app['targets']:
@@ -197,8 +266,15 @@ def build(root=ROOT):
                 add(identifier, 'provenance', path.name, source.split('/')[1], 'external', 'MANUAL',
                     source=source, origin='manifests/applications.json',
                     purpose='Reviewed manual installation provenance; never applied by catalog or package adoption')
+                installation = manual_apps.contract(root, json.loads(path.read_text()))
+                if installation:
+                    resources[identifier]['manual_installation'] = installation
+            installation = resources[identifier].get('manual_installation')
+            if installation and installation['application'] != app['id']:
+                raise ValueError('Manual recipe application does not match its registered owner')
             relate('app:' + app['id'], identifier, 'manual-provenance', 'manifests/applications.json')
     tooling = read(root, 'tooling')
+    tool_state.python_requests(tooling)
     for kind, key in [('vscode', 'vscode_extensions'), ('uv', 'uv_tools'), ('npm', 'npm_packages')]:
         for item in tooling[key]:
             name = item.get('id', item.get('name'))
@@ -219,45 +295,130 @@ def build(root=ROOT):
     # Published observations are dated evidence, never desired enable/install state.
     observed = root / 'manifests/observed/coverage.json'
     observed_coverage = {}
+    capture_policy = package_policy.validate(read(root, 'capture-policy'))
+    package_decisions = capture_policy['packages']
+    input_preservations = generated_input_policy.policies(capture_policy)
+    executable_preservations = executable_catalog.preservation_policies(root, capture_policy)
     if observed.exists():
         coverage = read(root, 'observed/coverage')
         observed_coverage = coverage
         for item in coverage['requested_packages']:
+            declared = resources.get('package:' + item['name'])
+            if declared:
+                # A later declaration must not erase the dated classification or
+                # break existing qualified observation queries.
+                declared.setdefault('query_aliases', []).append('observed-package:' + item['name'])
+                declared['published_package_decision'] = dict(source='manifests/observed/coverage.json',
+                    captured=coverage['captured'], decision=dict(item), current_presence_verified=False,
+                    scope='Historical classification only; not desired installation, payload integrity or current presence')
             if 'package:' + item['name'] not in resources:
                 identifier = 'observed-package:' + item['name']
                 classification = 'MANUAL' if item['kind'] in ('manual-source', 'hardware-manual') else 'OBSERVED'
                 if identifier not in resources:
                     add(identifier, 'package', item['name'], 'packages', 'none', classification,
-                        origin='manifests/observed/coverage.json')
+                        origin='manifests/observed/coverage.json', purpose=item['reason'],
+                        documentation='domains/packages/OBSERVED.md')
                 resources[identifier].update(classification=classification, observation=item, captured=coverage['captured'])
         for item in coverage['configurations']:
             identifier = 'observed-config:' + item['name']
             prefix = '.config/' + item['name']
             subset = [r['id'] for r in resources.values() if r['kind'] == 'home' and
                       (r['target'] == prefix or r['target'].startswith(prefix + '/'))]
-            add(identifier, 'configuration', item['name'], 'desktop', 'none',
+            canonical = resources.get('home:' + prefix)
+            if (item['kind'] == 'managed-subset' and canonical and canonical.get('source') and canonical['declarative']
+                    and len(subset) == 1
+                    and 'link' not in canonical['desired'] and not canonical['desired'].get('ini_keys')
+                    and 'json_keys' not in canonical['desired'] and not canonical['desired'].get('dms_window_rules')
+                    and canonical['desired'].get('install_policy') != 'toml-fragment'
+                    and not canonical['desired'].get('dms_layout_state')):
+                canonical.setdefault('query_aliases', []).append(identifier)
+                canonical['published_configuration_observation'] = dict(item, captured=coverage['captured'],
+                    origin='manifests/observed/coverage.json', scope='Directory-entry name only; not live type or content')
+                continue
+            owned = []
+            for child in subset:
+                declaration = resources[child]
+                desired = declaration['desired']
+                scope = ('bootstrap-file' if declaration.get('installation_policy') == 'create-only'
+                         else 'toml-keys' if desired.get('install_policy') == 'toml-fragment'
+                         else 'json-keys' if 'json_keys' in desired else 'ini-keys' if desired.get('ini_keys')
+                         else 'dms-user-window-rules' if desired.get('dms_window_rules')
+                         else 'dms-layout-state' if desired.get('dms_layout_state')
+                         else 'link-only' if 'link' in desired else 'file')
+                owned.append(dict(resource=child, manager=declaration['manager'],
+                                  domain=declaration['domain'], scope=scope))
+            domains = sorted({row['domain'] for row in owned})
+            add(identifier, 'configuration', item['name'], domains[0] if len(domains) == 1 else 'desktop', 'none',
                 {'private-state': 'SENSITIVE', 'generated-state': 'DYNAMIC', 'workloads': 'EXTERNAL'}.get(item['kind'], 'OBSERVED'),
                 origin='manifests/observed/coverage.json',
                 observation=item, captured=coverage['captured'], purpose=item['reason'],
                 configuration_coverage='partial' if subset else 'not-adopted',
+                domain_basis='declared-configuration-subset' if len(domains) == 1 else 'unreviewed-fallback',
+                declared_configuration_domains=domains,
+                configuration_responsibilities=dict(resources=owned, remaining_configuration='unknown'),
                 note='Reviewed children do not transfer ownership of the directory or remaining application state.')
             for child in subset:
                 relate(identifier, child, 'contains-managed-subset', 'manifests/files.json')
+            if item['name'] in local_policies:
+                application_state.project(resources[identifier], local_policies[item['name']], relations)
+    package_metadata.project(resources, package_metadata.load_rpm_snapshot(root))
+    for resource in resources.values():
+        if resource['kind'] == 'package' and resource.get('observation'):
+            responsibilities = package_policy.responsibilities(resource['observation'], package_decisions,
+                                                               resource.get('published_rpm'))
+            if responsibilities:
+                resource['package_responsibilities'] = responsibilities
+                resource['procedure'] = responsibilities.get('review', {}).get('procedure', 'domains/packages/OBSERVED.md')
+    manual_apps.project_rpm_candidates(resources, relations)
     provenance = binary_observations.load(root)
+    query_names = {reference.removeprefix('binary:') for component in metadata['components']
+                   if isinstance(component.get('resources'), list) for reference in component['resources']
+                   if isinstance(reference, str) and reference.startswith('binary:')}
+    query_names.update(reference.removeprefix('binary:') for reference in preserved_references
+                       if reference.startswith('binary:'))
     for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,
-                                                    provenance['entries'], binary_observations.RELATIVE):
+            provenance['entries'], binary_observations.RELATIVE, query_names=query_names):
         fields = {k: v for k, v in definition.items() if k not in ('id', 'name', 'domain', 'origin')}
         add(definition['id'], 'executable-name', definition['name'], definition['domain'], 'none', 'OBSERVED',
             origin=definition['origin'], purpose='Global executable name; declaration/observation is not current provider proof',
             **fields)
         for declaration in definition['declarations']:
             relate(definition['id'], declaration['resource'], declaration['relation'], resources[declaration['resource']]['origin'])
+    def service_reference(reference, domain='services'):
+        # A reviewed lookup may outlive the package/service observation. It is
+        # neither an installation declaration nor evidence of current presence.
+        if not isinstance(reference, str):
+            raise ValueError('Invalid catalog reference')
+        if not reference.startswith('service:'):
+            return
+        fields = reference.split(':', 2)
+        if (len(fields) != 3 or fields[1] not in ('system', 'user')
+                or len(fields[2]) > 255 or not unit_relations.UNIT.fullmatch(fields[2])):
+            raise ValueError('Invalid catalog service reference')
+        if reference not in resources:
+            add(reference, 'service', fields[2], domain, 'none', 'OBSERVED',
+                scope=fields[1], origin='manifests/catalog.json', query_reference=True,
+                purpose='Conventional unit query; installation, activation and configuration not established')
+
+    for reference in preserved_references:
+        service_reference(reference)
     for component in metadata['components']:
         identifier = 'component:' + component['id']
         add(identifier, 'component', component['name'], component['domain'], component['manager'],
             component['classification'], purpose=component['purpose'],
             origin='manifests/catalog.json', notes=component.get('notes', []))
+        aliases = component.get('query_aliases', [])
+        if (not isinstance(aliases, list)
+                or any(not isinstance(alias, str) or not re.fullmatch(r'component:[a-z0-9][a-z0-9._-]{0,127}', alias)
+                       for alias in aliases)):
+            raise ValueError('Invalid component query aliases')
+        if aliases:
+            resources[identifier]['query_aliases'] = aliases
         resources[identifier]['documentation'] = 'domains/' + component['domain'] + '/README.md'
+        if 'external_repository' in component:
+            if component['manager'] != 'external' or component['classification'] != 'EXTERNAL':
+                raise ValueError('Repository authority identity requires an external component')
+            resources[identifier]['external_repository'] = service_authorities.repository(component['external_repository'])
         locations = component.get('configuration_locations', [])
         if locations:
             if (component['manager'] != 'external' or component['classification'] != 'EXTERNAL'
@@ -266,11 +427,37 @@ def build(root=ROOT):
                 raise ValueError('External configuration locations require an external owner and absolute paths')
             resources[identifier]['configuration_locations'] = locations
             resources[identifier]['observation_command'] = component.get('observation_command')
-            procedure = component['procedure']
-            if not procedure.endswith('.md') or not (root / procedure).is_file() or Path(procedure).is_absolute() or '..' in Path(procedure).parts:
-                raise ValueError('Missing external component procedure')
+        procedure = component.get('procedure')
+        reconstruction = component.get('reconstruction_sources', [])
+        if (not isinstance(reconstruction, list) or len(reconstruction) > 16
+                or reconstruction and (component['manager'] != 'external' or component['classification'] != 'EXTERNAL')):
+            raise ValueError('Reconstruction templates need a bounded external owner')
+        seen_targets = set()
+        for reference in reconstruction:
+            if not isinstance(reference, dict) or set(reference) != {'source', 'target'}:
+                raise ValueError('Invalid reconstruction source fields')
+            target, source = reference['target'], reference['source']
+            if (not isinstance(target, str) or not target.startswith('/') or str(Path(target)) != target
+                    or '..' in Path(target).parts or target in seen_targets
+                    or not isinstance(source, str) or not source.startswith('domains/' + component['domain'] + '/')):
+                raise ValueError('Invalid or duplicate reconstruction source mapping')
+            regular_source(root, source)
+            seen_targets.add(target)
+        if reconstruction:
+            resources[identifier]['reconstruction_sources'] = reconstruction
+        if (locations or reconstruction) and not procedure:
+            raise ValueError('Missing external component procedure')
+        if procedure is not None:
+            if not isinstance(procedure, str) or not procedure.endswith('.md'):
+                raise ValueError('Invalid component procedure')
+            regular_source(root, procedure)
             resources[identifier]['procedure'] = procedure
-        for member in component['resources']:
+        members = component['resources']
+        if (not isinstance(members, list) or any(not isinstance(member, str) for member in members)
+                or len(set(members)) != len(members)):
+            raise ValueError('Invalid or duplicate component members')
+        for member in members:
+            service_reference(member, component['domain'])
             relate(identifier, member, 'includes', 'manifests/catalog.json')
     unit_edges, unresolved = unit_relations.collect(root, list(resources.values()))
     for relation in unit_edges:
@@ -283,15 +470,38 @@ def build(root=ROOT):
         if relation['confidence'] not in ('confirmed', 'inferred', 'unknown'):
             raise ValueError('Invalid confidence')
         evidence(root, relation['evidence'])
+        for endpoint in ('source', 'target'):
+            service_reference(relation[endpoint])
         relations.append(relation)
-    binary_observations.project(resources, relations, add)
+    binary_observations.project(resources, relations, add, executable_preservations)
     generated_units.project(root, resources, relations, add)
     for relation in relations:
         for endpoint in ('source', 'target'):
             if relation[endpoint] not in resources:
                 raise ValueError('Unknown relation endpoint: ' + relation[endpoint])
-    service_contracts.annotate(root, resources, relations)
+    service_contracts.annotate(root, resources, relations,
+        input_preservation=input_preservations.get('system-autostart'),
+        manual_input_preservation=input_preservations.get('fstab'),
+        zram_input_preservation=input_preservations.get('zram'))
+    relations = generated_input_policy.declaration_edges(resources, relations)
+    service_authorities.project(resources, relations)
+    application_services.project(resources, relations, application_services.policies(root, applications, files['files']))
+    service_authorities.project_manual(resources, relations)
+    service_contracts.project_request_authorities(resources, relations)
+    scope_exclusions.annotate(root, resources, metadata)
+    scope_exclusions.preserve_observations(root, resources, metadata)
     for item in resources.values():
+        if item['kind'] == 'service':
+            retained = generated_input_policy.ssh_preservation(item, input_preservations.get('ssh-local'), resources)
+            if retained:
+                item['generated_input_preservation_review'] = retained
+            item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
+    query_aliases = set()
+    for item in resources.values():
+        for alias in item.get('query_aliases', []):
+            if alias in resources or alias in query_aliases:
+                raise ValueError('Duplicate resource/query alias: ' + alias)
+            query_aliases.add(alias)
         if item['domain'] not in DOMAINS or item['classification'] not in CLASSES:
             raise ValueError('Invalid domain/classification: ' + item['id'])
         if not (root / item['documentation']).is_file():
@@ -302,13 +512,14 @@ def build(root=ROOT):
         if not set(metadata[field]) <= set(groups):
             raise ValueError('Unknown group in ' + field)
     return dict(schema=1, resources=sorted(resources.values(), key=lambda r: r['id']),
-                relations=relations, unresolved_relationships=unresolved)
+                relations=relations, unresolved_relationships=unresolved,
+                application_local_policies=sorted(local_policies.values(), key=lambda p: p['name']))
 
 
 def resolve(data, query):
     resources = data['resources']
     for identifier in (query, 'component:' + query, 'app:' + query, 'package:' + query, 'binary:' + query):
-        found = next((r for r in resources if r['id'] == identifier), None)
+        found = next((r for r in resources if r['id'] == identifier or identifier in r.get('query_aliases', [])), None)
         if found:
             return found
     raise ValueError('Unknown resource: ' + query)
@@ -332,8 +543,14 @@ def members(data, identifier):
 def inspect(data, query):
     resource = resolve(data, query)
     identifiers = members(data, resource['id'])
+    parents = {edge['source'] for edge in data['relations']
+               if edge['target'] == resource['id'] and edge['relation'] == 'includes'
+               and edge['confidence'] == 'confirmed'}
+    related = [dict(component=item['id'], path=item['procedure']) for item in data['resources']
+               if item['id'] in parents and item['kind'] == 'component' and item.get('procedure')]
     return dict(resource=resource, resources=[r for r in data['resources'] if r['id'] in identifiers],
                 relations=[r for r in data['relations'] if r['source'] in identifiers or r['target'] in identifiers],
+                related_procedures=sorted(related, key=lambda row: (row['component'], row['path'])),
                 procedures={'change': resource.get('procedure', GUIDES[resource['manager']]),
                             'validate': resource.get('procedure', 'docs/OPERATIONS.md'),
                             'recover': resource.get('procedure', 'docs/RECOVERY.md')})

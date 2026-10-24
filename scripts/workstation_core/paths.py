@@ -2,6 +2,12 @@
 from pathlib import Path
 
 
+def pulse_auth_cookie(value):
+    """Conventional PulseAudio credentials, including the pre-XDG locations."""
+    path = Path(value)
+    return path.name == '.pulse-cookie' or (path.name == 'cookie' and path.parent.name in ('pulse', '.pulse'))
+
+
 def safe_path(root, relative):
     # A target nested below a symlink can escape even when root itself is not
     # a symlink (for example /tmp/alias/user). Check the entire ancestry.

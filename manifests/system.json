@@ -41,7 +41,7 @@
     "ollama": {
       "default": true,
       "requires_unit": "ollama.service",
-      "description": "Ollama só em localhost (afinação; o ai-local define OLLAMA_HOST)",
+      "description": "Afinação global do Ollama; OLLAMA_HOST é gerido externamente pelo ai-local",
       "restart": [
         {
           "unit": "ollama.service",
@@ -102,6 +102,31 @@
             "/usr/local/libexec/nvidia-cdi-present"
           ]
         }
+      ]
+    },
+    "docker-daemon": {
+      "default": false,
+      "description": "Fonte revista Docker/NVIDIA, ficheiro completo; sem ativação/reload/restart. Rever flags e workloads antes de aplicar; domains/containers/DOCKER-CONFIG.md"
+    },
+    "ollama-service": {
+      "default": false,
+      "description": "Fragmento base Ollama opt-in; requer runtime/conta revistos. Só ficheiro e daemon-reload; sem enable/start/restart. PATH público fixo; integrações AI Local externas."
+    },
+    "libvirt-usb-access": {
+      "default": false,
+      "description": "Política USB original revista: grupo libvirt e modo 0660 por VID/PID, sem série; sem reload/trigger, contas, mounts ou guests. Rever ordem uaccess e efeito real; domains/containers/LIBVIRT-USB.md"
+    },
+    "zram": {
+      "default": false,
+      "description": "Input público Zram; aplicação isolada sem ativação de swap ou generator",
+      "activation": "deferred"
+    },
+    "ollama-startup": {
+      "default": false,
+      "requires_unit": "ollama.service",
+      "description": "Arranque automático do servidor Ollama escolhido pelo utilizador. Só enable persistente; não instala runtime/conta/modelos, não faz start/restart nem pré-carrega modelos.",
+      "enable": [
+        "ollama.service"
       ]
     }
   },
@@ -180,8 +205,8 @@
       "path": "/etc/dnf/repos.override.d/99-config_manager.repo",
       "mode": "0o644",
       "group": "network",
-      "source": "domains/networking/files/etc/dnf/repos.override.d/99-config_manager.repo",
-      "domain": "networking"
+      "source": "domains/packages/files/etc/dnf/repos.override.d/99-config_manager.repo",
+      "domain": "packages"
     },
     {
       "path": "/etc/firewalld/zones/FedoraWorkstation.xml",
@@ -322,6 +347,42 @@
       "group": "nvidia-cdi",
       "source": "domains/hardware/files/usr/local/libexec/nvidia-cdi-present",
       "domain": "hardware"
+    },
+    {
+      "path": "/etc/docker/daemon.json",
+      "mode": "0o644",
+      "owner": "root:root",
+      "group": "docker-daemon",
+      "domain": "containers",
+      "source": "domains/containers/files/etc/docker/daemon.json",
+      "capture": false
+    },
+    {
+      "path": "/etc/systemd/system/ollama.service",
+      "mode": "0o644",
+      "group": "ollama-service",
+      "domain": "services",
+      "source": "domains/services/files/etc/systemd/system/ollama.service",
+      "capture": false,
+      "validation": "systemd-unit"
+    },
+    {
+      "path": "/etc/udev/rules.d/99-sandisk-extreme-libvirt.rules",
+      "mode": "0o644",
+      "owner": "root:root",
+      "group": "libvirt-usb-access",
+      "domain": "containers",
+      "source": "domains/containers/files/etc/udev/rules.d/99-sandisk-extreme-libvirt.rules",
+      "capture": false
+    },
+    {
+      "path": "/etc/systemd/zram-generator.conf",
+      "source": "domains/hardware/files/etc/systemd/zram-generator.conf",
+      "group": "zram",
+      "mode": "0o644",
+      "owner": "root:root",
+      "capture": false,
+      "validation": "zram-input"
     }
   ]
 }

@@ -435,7 +435,7 @@ PanelWindow {
                 id: wall
                 x: 0; y: -ov.topInset
                 width: ov.mw; height: ov.mh
-                layer.enabled: ov.controller.mapped
+                layer.enabled: ov.controller.mapped && !ov.controller.poupanca
                 layer.effect: MultiEffect {
                     blurEnabled: true
                     blurMax: 64

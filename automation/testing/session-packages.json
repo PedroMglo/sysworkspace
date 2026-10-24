@@ -1,0 +1,3412 @@
+{
+  "schema": 1,
+  "scope": "disposable-session-bootstrap",
+  "copr_authorities": {
+    "avengemedia/danklinux": {
+      "repository": "copr:copr.fedorainfracloud.org:avengemedia:danklinux",
+      "key": {
+        "source": "automation/testing/keys/avengemedia-danklinux.asc",
+        "url": "https://download.copr.fedorainfracloud.org/results/avengemedia/danklinux/pubkey.gpg",
+        "size": 1022,
+        "sha256": "d67041d49ddc75c8b170e06dd41a60ee6e9745aa04fc229042a22dbe21cc4494",
+        "fingerprint": "882B9F1C415EE16EBE149A0DFD1E0AB06C2E4F4A"
+      }
+    },
+    "lionheartp/Hyprland": {
+      "repository": "copr:copr.fedorainfracloud.org:lionheartp:Hyprland",
+      "key": {
+        "source": "automation/testing/keys/lionheartp-Hyprland.asc",
+        "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/pubkey.gpg",
+        "size": 1018,
+        "sha256": "9f47c74eec4fea0f5a8cee1c6532bbeb33eee8134f762314bf16815a720dc047",
+        "fingerprint": "97E23476C89635135407C7D5E9BA41342C4B2995"
+      }
+    }
+  },
+  "packages": [
+    {
+      "name": "ModemManager-glib",
+      "evra": "0:1.24.2-3.fc44.x86_64",
+      "filename": "ModemManager-glib-1.24.2-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/ModemManager-glib-1.24.2-3.fc44.x86_64.rpm",
+      "size": 345976,
+      "sha256": "7b0dbb4b78031a2434480c1b391711e578579b616c184095e2dc2d032f22261b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "SDL3",
+      "evra": "0:3.4.18-1.fc44.x86_64",
+      "filename": "SDL3-3.4.18-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/s/SDL3-3.4.18-1.fc44.x86_64.rpm",
+      "size": 1297555,
+      "sha256": "a54b67e056cb77976d9f0523ae5e0d79baa747d4cd28223eec479c2e20c464ae",
+      "authority": "fedora44"
+    },
+    {
+      "name": "abattis-cantarell-vf-fonts",
+      "evra": "0:0.301-17.fc44.noarch",
+      "filename": "abattis-cantarell-vf-fonts-0.301-17.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/abattis-cantarell-vf-fonts-0.301-17.fc44.noarch.rpm",
+      "size": 123255,
+      "sha256": "720fbca1cdaf0e5e4cc388402f5de012c9e26eff129d13dd89560d2eea96585c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "abseil-cpp",
+      "evra": "0:20260107.1-1.fc44.x86_64",
+      "filename": "abseil-cpp-20260107.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/abseil-cpp-20260107.1-1.fc44.x86_64.rpm",
+      "size": 818797,
+      "sha256": "3d4abe07c1e90aea7d20d09be96ba5d056bc81c5a80863e52fdcd7ee747e2c34",
+      "authority": "fedora44"
+    },
+    {
+      "name": "accountsservice",
+      "evra": "0:23.13.9-16.fc44.x86_64",
+      "filename": "accountsservice-23.13.9-16.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/accountsservice-23.13.9-16.fc44.x86_64.rpm",
+      "size": 131498,
+      "sha256": "817ce63a94108a8d9488c39f7dd6a3190ff2e7f0c9d26f623d2b674a2a6b87dd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "accountsservice-libs",
+      "evra": "0:23.13.9-16.fc44.x86_64",
+      "filename": "accountsservice-libs-23.13.9-16.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/accountsservice-libs-23.13.9-16.fc44.x86_64.rpm",
+      "size": 70458,
+      "sha256": "1991b7279f606ddad8151d5db5525adecc3e2940f2847e9a06634f7e09523d9c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "adwaita-cursor-theme",
+      "evra": "0:50.0-1.fc44.noarch",
+      "filename": "adwaita-cursor-theme-50.0-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/adwaita-cursor-theme-50.0-1.fc44.noarch.rpm",
+      "size": 389809,
+      "sha256": "6d46cf5017b77db42f9bfecf3866c193c91b49c1a364c23855efa072ba2be537",
+      "authority": "fedora44"
+    },
+    {
+      "name": "adwaita-icon-theme",
+      "evra": "0:50.0-1.fc44.noarch",
+      "filename": "adwaita-icon-theme-50.0-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/adwaita-icon-theme-50.0-1.fc44.noarch.rpm",
+      "size": 414576,
+      "sha256": "e0a8a851b955b2b98f94fc159abcec0139d0c936d6de50ca2a21c8ffe798d2f7",
+      "authority": "fedora44"
+    },
+    {
+      "name": "adwaita-icon-theme-legacy",
+      "evra": "0:46.2-7.fc44.noarch",
+      "filename": "adwaita-icon-theme-legacy-46.2-7.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/adwaita-icon-theme-legacy-46.2-7.fc44.noarch.rpm",
+      "size": 2598925,
+      "sha256": "a07ea59c0d1a711a2e5a582ad5e98e1c582851b6ed83db5d2b031a06cf5c713d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "alsa-lib",
+      "evra": "0:1.2.16.1-1.fc44.x86_64",
+      "filename": "alsa-lib-1.2.16.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/a/alsa-lib-1.2.16.1-1.fc44.x86_64.rpm",
+      "size": 579276,
+      "sha256": "05d9c51183de8b254df47f09ef1c63419eee3e2caea6452f1b39f10b2a22a9fe",
+      "authority": "fedora44"
+    },
+    {
+      "name": "appstream",
+      "evra": "0:1.1.3-1.fc44.x86_64",
+      "filename": "appstream-1.1.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/a/appstream-1.1.3-1.fc44.x86_64.rpm",
+      "size": 973075,
+      "sha256": "1aaa25c2662beb7eaa6bf5d4f5da256c957017dbc3c7f1f551b4c383230b22bc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "aquamarine",
+      "evra": "0:0.15.1-1.fc44.x86_64",
+      "filename": "aquamarine-0.15.1-1.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/a/aquamarine-0.15.1-1.fc44.x86_64.rpm",
+      "size": 479634,
+      "sha256": "72c9474c99bb20b7b4d0b84e22c2cc56ad088db98590a96132378224ef5b6dc9",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "at-spi2-atk",
+      "evra": "0:2.60.7-1.fc44.x86_64",
+      "filename": "at-spi2-atk-2.60.7-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/a/at-spi2-atk-2.60.7-1.fc44.x86_64.rpm",
+      "size": 91740,
+      "sha256": "b47e84f526970b6dff9afec40c15b5d9c3da025259b5db1691d513634d75614e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "at-spi2-core",
+      "evra": "0:2.60.7-1.fc44.x86_64",
+      "filename": "at-spi2-core-2.60.7-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/a/at-spi2-core-2.60.7-1.fc44.x86_64.rpm",
+      "size": 411711,
+      "sha256": "1efec17c9c468d6572101e411211b8d4e285d3a1cdb155f8a2248d6187b1a162",
+      "authority": "fedora44"
+    },
+    {
+      "name": "atk",
+      "evra": "0:2.60.7-1.fc44.x86_64",
+      "filename": "atk-2.60.7-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/a/atk-2.60.7-1.fc44.x86_64.rpm",
+      "size": 84396,
+      "sha256": "d6f4034db9cdeb4c5c1526bf448407857d3bb0f1b9dbb4cd0f4b536611149c76",
+      "authority": "fedora44"
+    },
+    {
+      "name": "avahi-glib",
+      "evra": "0:0.9~rc2-8.fc44.x86_64",
+      "filename": "avahi-glib-0.9~rc2-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/avahi-glib-0.9~rc2-8.fc44.x86_64.rpm",
+      "size": 15751,
+      "sha256": "060082046613ccf33a065c7569980dea69883c5803d36c171fb774e1e7517ce1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "avahi-libs",
+      "evra": "0:0.9~rc2-8.fc44.x86_64",
+      "filename": "avahi-libs-0.9~rc2-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/a/avahi-libs-0.9~rc2-8.fc44.x86_64.rpm",
+      "size": 73417,
+      "sha256": "e1d6490ad8c79ae5047a8cbd822938221242e923082082cde784090bee5f6dcb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "bluez-libs",
+      "evra": "0:5.87+1.git8750129efca8-1.fc44.x86_64",
+      "filename": "bluez-libs-5.87+1.git8750129efca8-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/b/bluez-libs-5.87+1.git8750129efca8-1.fc44.x86_64.rpm",
+      "size": 86652,
+      "sha256": "ce4ede3dc030681463240d77a41e2c66ebb930d05d2e82ff550eecc7c0cf2c4f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "boost-atomic",
+      "evra": "0:1.90.0-7.fc44.x86_64",
+      "filename": "boost-atomic-1.90.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/boost-atomic-1.90.0-7.fc44.x86_64.rpm",
+      "size": 19735,
+      "sha256": "41517cffd4836571d385026c6606f920d8edcbf797a1023032e3f0be7e764ccb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "boost-chrono",
+      "evra": "0:1.90.0-7.fc44.x86_64",
+      "filename": "boost-chrono-1.90.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/boost-chrono-1.90.0-7.fc44.x86_64.rpm",
+      "size": 26916,
+      "sha256": "2501e9eeff1bec569f670b1f1373ef1c112810ea75c79d70aa970aff7d803333",
+      "authority": "fedora44"
+    },
+    {
+      "name": "boost-container",
+      "evra": "0:1.90.0-7.fc44.x86_64",
+      "filename": "boost-container-1.90.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/boost-container-1.90.0-7.fc44.x86_64.rpm",
+      "size": 40938,
+      "sha256": "7c958ea3ea721c633dfcea48dab89b4e3240c8332229a6ce8aa2df09e9cb5e72",
+      "authority": "fedora44"
+    },
+    {
+      "name": "boost-date-time",
+      "evra": "0:1.90.0-7.fc44.x86_64",
+      "filename": "boost-date-time-1.90.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/boost-date-time-1.90.0-7.fc44.x86_64.rpm",
+      "size": 13988,
+      "sha256": "5d0c854318138e34bd760ea4d4183cbe7f0fda09393778af4b3e8a5f6a8a87a6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "boost-thread",
+      "evra": "0:1.90.0-7.fc44.x86_64",
+      "filename": "boost-thread-1.90.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/boost-thread-1.90.0-7.fc44.x86_64.rpm",
+      "size": 59020,
+      "sha256": "38f4d0b2c3d371b05580c398f8e447494d3023c4b138a824e644f80c35f99cbf",
+      "authority": "fedora44"
+    },
+    {
+      "name": "bubblewrap",
+      "evra": "0:0.12.0-1.fc44.x86_64",
+      "filename": "bubblewrap-0.12.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/b/bubblewrap-0.12.0-1.fc44.x86_64.rpm",
+      "size": 68528,
+      "sha256": "708b8d1de44ea16057b8ca8fcf517f3a6f176aa0e65a6bc6e38a694d0b9f8a1d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cairo",
+      "evra": "0:1.18.6-1.fc44.x86_64",
+      "filename": "cairo-1.18.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/c/cairo-1.18.6-1.fc44.x86_64.rpm",
+      "size": 775828,
+      "sha256": "769182b915461b81160b9c2f67565b1c85c4fb00bfafa8ca21c0cc710b8717e5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cairo-gobject",
+      "evra": "0:1.18.6-1.fc44.x86_64",
+      "filename": "cairo-gobject-1.18.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/c/cairo-gobject-1.18.6-1.fc44.x86_64.rpm",
+      "size": 17296,
+      "sha256": "070da44fde8d004f2c2a9150f5bec4fa5d46a8c75b887288dd3c83a804a8dd3c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cdparanoia-libs",
+      "evra": "0:10.2-50.fc44.x86_64",
+      "filename": "cdparanoia-libs-10.2-50.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/cdparanoia-libs-10.2-50.fc44.x86_64.rpm",
+      "size": 57312,
+      "sha256": "31932adbec0ff45b5863dcf6b55f410b25e0f22a85eb9e8de3d197cc9aa8e58a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "color-filesystem",
+      "evra": "0:1-38.fc44.noarch",
+      "filename": "color-filesystem-1-38.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/color-filesystem-1-38.fc44.noarch.rpm",
+      "size": 8663,
+      "sha256": "8dcfe6ed26ec054122aa608890e8fc320ee6670069c8acfd4b105145af400632",
+      "authority": "fedora44"
+    },
+    {
+      "name": "colord",
+      "evra": "0:1.4.8-4.fc44.x86_64",
+      "filename": "colord-1.4.8-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/colord-1.4.8-4.fc44.x86_64.rpm",
+      "size": 609401,
+      "sha256": "4ae9ea756564ac987f2e676dc2d2f67cdeebec73490e24a7206ab0cbb099a7fa",
+      "authority": "fedora44"
+    },
+    {
+      "name": "colord-gtk4",
+      "evra": "0:0.3.1-6.fc44.x86_64",
+      "filename": "colord-gtk4-0.3.1-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/colord-gtk4-0.3.1-6.fc44.x86_64.rpm",
+      "size": 18924,
+      "sha256": "a4fecca68fc2491975bfbdfc57b42da54ec6cd2508043cbc5b387c5b2564f2e3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "colord-libs",
+      "evra": "0:1.4.8-4.fc44.x86_64",
+      "filename": "colord-libs-1.4.8-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/colord-libs-1.4.8-4.fc44.x86_64.rpm",
+      "size": 239281,
+      "sha256": "7d501d9060ab6d6a6af5aa0cd662494b74bdcb66fd84c4b58e1378d1cb1e57c2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cups-filesystem",
+      "evra": "1:2.4.19-3.fc44.noarch",
+      "filename": "cups-filesystem-2.4.19-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/c/cups-filesystem-2.4.19-3.fc44.noarch.rpm",
+      "size": 12613,
+      "sha256": "c22453b8ceac85980ad8cff7f7561a380d56bb281fd6d58d14a6e508d8b5ebd5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cups-libs",
+      "evra": "1:2.4.19-3.fc44.x86_64",
+      "filename": "cups-libs-2.4.19-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/c/cups-libs-2.4.19-3.fc44.x86_64.rpm",
+      "size": 276733,
+      "sha256": "60eba21016672a37f0002048b7363a0fe1c92df86412463203d76e9984f7c907",
+      "authority": "fedora44"
+    },
+    {
+      "name": "cups-pk-helper",
+      "evra": "0:0.2.7-12.fc44.x86_64",
+      "filename": "cups-pk-helper-0.2.7-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/cups-pk-helper-0.2.7-12.fc44.x86_64.rpm",
+      "size": 95847,
+      "sha256": "ae848d3048bbbb61aefe206681fd569caa8e764b9e303725a071251be738fe2b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "dconf",
+      "evra": "0:0.49.0-5.fc44.x86_64",
+      "filename": "dconf-0.49.0-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/dconf-0.49.0-5.fc44.x86_64.rpm",
+      "size": 116068,
+      "sha256": "018f6fac7f46d9a81d8bbafc25b69e5dec5664a901612f19bd48628eea77a3a6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "default-fonts-core-sans",
+      "evra": "0:4.3-1.fc44.noarch",
+      "filename": "default-fonts-core-sans-4.3-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/default-fonts-core-sans-4.3-1.fc44.noarch.rpm",
+      "size": 29927,
+      "sha256": "ef62e81c9f1c6169e2fbd49b21858aed159198e26d80ff5e62ec72577c8a58e0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "dms-greeter",
+      "evra": "1:2.0.0-1.fc44.x86_64",
+      "filename": "dms-greeter-2.0.0-1.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/avengemedia/danklinux/fedora-44-x86_64/Packages/d/dms-greeter-2.0.0-1.fc44.x86_64.rpm",
+      "size": 11971393,
+      "sha256": "9c3b399e5c98fbd1dcb4008d583fd46ad86eef1ec5b80e7b1b25146e6e2b5a96",
+      "authority": "avengemedia/danklinux"
+    },
+    {
+      "name": "double-conversion",
+      "evra": "0:3.4.0-3.fc44.x86_64",
+      "filename": "double-conversion-3.4.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/double-conversion-3.4.0-3.fc44.x86_64.rpm",
+      "size": 55189,
+      "sha256": "f10c2f74d71838faba7e0c66d80d6bf9a9f195f36fd4163d7ce8a248b9a782df",
+      "authority": "fedora44"
+    },
+    {
+      "name": "duktape",
+      "evra": "0:2.7.0-11.fc44.x86_64",
+      "filename": "duktape-2.7.0-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/duktape-2.7.0-11.fc44.x86_64.rpm",
+      "size": 176145,
+      "sha256": "90b487eae6fbf2636b575eedda6c752b58bd5e4b6b24c7dabcb8d74c6319a1f3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "enchant2",
+      "evra": "0:2.8.21-1.fc44.x86_64",
+      "filename": "enchant2-2.8.21-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/e/enchant2-2.8.21-1.fc44.x86_64.rpm",
+      "size": 97730,
+      "sha256": "6cb3670e35dedba10c077f7490805d831c1256e1d6903d0d1b96f5ec8318cbd3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "evolution-data-server",
+      "evra": "0:3.60.2-1.fc44.x86_64",
+      "filename": "evolution-data-server-3.60.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/e/evolution-data-server-3.60.2-1.fc44.x86_64.rpm",
+      "size": 2749331,
+      "sha256": "d7a538aec1380ad1ab6536267412709f671620efbae1fb7125f3cc241397ad06",
+      "authority": "fedora44"
+    },
+    {
+      "name": "evolution-data-server-langpacks",
+      "evra": "0:3.60.2-1.fc44.noarch",
+      "filename": "evolution-data-server-langpacks-3.60.2-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/e/evolution-data-server-langpacks-3.60.2-1.fc44.noarch.rpm",
+      "size": 1431100,
+      "sha256": "71d8110443e5f60ccbc09286da71d2723976782dbbd2f1bf15c447ab037ae930",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fdk-aac-free",
+      "evra": "0:2.0.3-2.fc44.x86_64",
+      "filename": "fdk-aac-free-2.0.3-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fdk-aac-free-2.0.3-2.fc44.x86_64.rpm",
+      "size": 358688,
+      "sha256": "8d8820da6a23e50563259d8cd0850d88e34d63f926bbf539c34faca22fb2aaed",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fedora-logos",
+      "evra": "0:42.0.1-3.fc44.noarch",
+      "filename": "fedora-logos-42.0.1-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fedora-logos-42.0.1-3.fc44.noarch.rpm",
+      "size": 1593080,
+      "sha256": "a4590765fa32911de23b114f7445fce37ccc427aaf856fd59fd8b5356607a2c1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fedora-release-container",
+      "evra": "0:44-17.noarch",
+      "filename": "fedora-release-container-44-17.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fedora-release-container-44-17.noarch.rpm",
+      "size": 12881,
+      "sha256": "ef7207b1aef5c4b1ffc9ab04c599d9cc89490ae46218594931031c9bb9516bc6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fftw-libs-single",
+      "evra": "0:3.3.10-17.fc44.x86_64",
+      "filename": "fftw-libs-single-3.3.10-17.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fftw-libs-single-3.3.10-17.fc44.x86_64.rpm",
+      "size": 1275271,
+      "sha256": "2b92f6aa73c7cd84f8a1463c1cf6603d20914acf059beff0bada38685a55484d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "flac-libs",
+      "evra": "0:1.5.0-8.fc44.x86_64",
+      "filename": "flac-libs-1.5.0-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/flac-libs-1.5.0-8.fc44.x86_64.rpm",
+      "size": 231089,
+      "sha256": "2b3b670cadeb5ae63319bd9841f561c48f8d3e6918425ad6c9b9c7ca97020c39",
+      "authority": "fedora44"
+    },
+    {
+      "name": "flite",
+      "evra": "0:2.2-13.fc44.x86_64",
+      "filename": "flite-2.2-13.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/flite-2.2-13.fc44.x86_64.rpm",
+      "size": 13081395,
+      "sha256": "3026c5acc9ecd25eb856705518cf1dd601ed866d14622d3df59faa4e107e60d8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fontconfig",
+      "evra": "0:2.17.0-4.fc44.x86_64",
+      "filename": "fontconfig-2.17.0-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fontconfig-2.17.0-4.fc44.x86_64.rpm",
+      "size": 284841,
+      "sha256": "2ba589fefa79fd1f5afe5c7b7e632cfe2e8f2eaeb37834100bc8215f1621a805",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fonts-filesystem",
+      "evra": "1:5.0.0-2.fc44.noarch",
+      "filename": "fonts-filesystem-5.0.0-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fonts-filesystem-5.0.0-2.fc44.noarch.rpm",
+      "size": 9111,
+      "sha256": "cc83c8f1076438b072e7f49f2d3d02a54abe0abc05ca2ba5395b37a235e030bb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "fribidi",
+      "evra": "0:1.0.16-4.fc44.x86_64",
+      "filename": "fribidi-1.0.16-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/fribidi-1.0.16-4.fc44.x86_64.rpm",
+      "size": 55049,
+      "sha256": "6112ddab962e7835fe80d31df2aaa6e3cdddd69a2068bfd63622147a8b78b507",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gcr",
+      "evra": "0:4.4.1-1.fc44.x86_64",
+      "filename": "gcr-4.4.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gcr-4.4.1-1.fc44.x86_64.rpm",
+      "size": 56398,
+      "sha256": "131c4db2cbafbce4e607eaa566f3b72fe828d050b1070b7eda642d3e80e451c0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gcr-libs",
+      "evra": "0:4.4.1-1.fc44.x86_64",
+      "filename": "gcr-libs-4.4.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gcr-libs-4.4.1-1.fc44.x86_64.rpm",
+      "size": 515122,
+      "sha256": "b969c4eff40d175a53250694eadbc3b6854e6e4dc97264ef3c2057a323c402f1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gcr3",
+      "evra": "0:3.41.1-12.fc44.x86_64",
+      "filename": "gcr3-3.41.1-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gcr3-3.41.1-12.fc44.x86_64.rpm",
+      "size": 481798,
+      "sha256": "f015099bf97aa370b4ef4ca8222507c521a4ea0aad33db26f744ce83c88e6b63",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gcr3-base",
+      "evra": "0:3.41.1-12.fc44.x86_64",
+      "filename": "gcr3-base-3.41.1-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gcr3-base-3.41.1-12.fc44.x86_64.rpm",
+      "size": 287484,
+      "sha256": "c5e71ffd6dc0227251171cb55b5eb9385e2777f99c5813a5b78f7449e3e745be",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gdk-pixbuf2",
+      "evra": "0:2.44.6^really2.44.4-3.fc44.x86_64",
+      "filename": "gdk-pixbuf2-2.44.6^really2.44.4-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gdk-pixbuf2-2.44.6^really2.44.4-3.fc44.x86_64.rpm",
+      "size": 502171,
+      "sha256": "f47518cb7776296597ef97dacab1f95bc2557ed82c3afce86fd0c42d7a133548",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gdm",
+      "evra": "1:50.3-1.fc44.x86_64",
+      "filename": "gdm-50.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gdm-50.3-1.fc44.x86_64.rpm",
+      "size": 1011963,
+      "sha256": "58c09c2b25f8ac8e4e652f030a2221cc1b706dadcbb9709e1c10ce497afb4c6d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "geoclue2",
+      "evra": "0:2.8.2-1.fc44.x86_64",
+      "filename": "geoclue2-2.8.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/geoclue2-2.8.2-1.fc44.x86_64.rpm",
+      "size": 152796,
+      "sha256": "0b5a9d443b01891063fa0f4c9e14fd3e57743edc5c062081d3755de2849ee801",
+      "authority": "fedora44"
+    },
+    {
+      "name": "geoclue2-libs",
+      "evra": "0:2.8.2-1.fc44.x86_64",
+      "filename": "geoclue2-libs-2.8.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/geoclue2-libs-2.8.2-1.fc44.x86_64.rpm",
+      "size": 58599,
+      "sha256": "47bb8a49b621b55101d4eefb2e32551c7aecbf0d1ba18f2c82d7118ae9060438",
+      "authority": "fedora44"
+    },
+    {
+      "name": "geocode-glib",
+      "evra": "0:3.26.4-15.fc44.x86_64",
+      "filename": "geocode-glib-3.26.4-15.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/geocode-glib-3.26.4-15.fc44.x86_64.rpm",
+      "size": 73035,
+      "sha256": "697ee0da6f9ffb23170cc0540d5c06d1048a0a213a2d4c97444bbb74afcfbe35",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gettext",
+      "evra": "0:0.26-4.fc44.x86_64",
+      "filename": "gettext-0.26-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gettext-0.26-4.fc44.x86_64.rpm",
+      "size": 1748751,
+      "sha256": "e56e3d0af6b5dc44b77dce81e1105741174d80c5ef94b663bd2f7220b133cdc2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "git-core",
+      "evra": "0:2.53.0-1.fc44.x86_64",
+      "filename": "git-core-2.53.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/git-core-2.53.0-1.fc44.x86_64.rpm",
+      "size": 5538474,
+      "sha256": "b526494b519d4a123c7a2a860070f17dc7d9005c657596990e03ec29547e7e01",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gjs",
+      "evra": "0:1.88.1-2.fc44.x86_64",
+      "filename": "gjs-1.88.1-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gjs-1.88.1-2.fc44.x86_64.rpm",
+      "size": 690760,
+      "sha256": "d61f5ef32c9b56fcca91dd283d6d85c6a5e392b0a8ca6847735921bfe423788f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "glib-networking",
+      "evra": "0:2.80.1-4.fc44.x86_64",
+      "filename": "glib-networking-2.80.1-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/glib-networking-2.80.1-4.fc44.x86_64.rpm",
+      "size": 207724,
+      "sha256": "322211f0de47b0c5e241e1d94ab3ce096d67fc62725d993a5efdb3a416d4f71b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "glx-utils",
+      "evra": "0:9.0.0-11.fc44.x86_64",
+      "filename": "glx-utils-9.0.0-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/glx-utils-9.0.0-11.fc44.x86_64.rpm",
+      "size": 72140,
+      "sha256": "b30fc5b7f799f14b42d01ae8b20efba1e7351a4f8aa0eb7a93e966c5ef266e5b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "glycin-libs",
+      "evra": "0:2.1.5-1.fc44.x86_64",
+      "filename": "glycin-libs-2.1.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/glycin-libs-2.1.5-1.fc44.x86_64.rpm",
+      "size": 1621017,
+      "sha256": "bae051a7ff280b8542cb1e9394b3fe03e90b7405c9d676990078c768ff67c2e1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "glycin-loaders",
+      "evra": "0:2.1.5-1.fc44.x86_64",
+      "filename": "glycin-loaders-2.1.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/glycin-loaders-2.1.5-1.fc44.x86_64.rpm",
+      "size": 3372440,
+      "sha256": "f121e3e534b0b68990664e97733a56239fd3233cd88155018e7d7f8f1cd8c953",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-autoar",
+      "evra": "0:0.4.5-4.fc44.x86_64",
+      "filename": "gnome-autoar-0.4.5-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gnome-autoar-0.4.5-4.fc44.x86_64.rpm",
+      "size": 58576,
+      "sha256": "55bac4a77e46e2d2861e73f412674a02929fe7cdcd6a4ad452c9ef12e9244e93",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-bluetooth-libs",
+      "evra": "1:47.2-1.fc44.x86_64",
+      "filename": "gnome-bluetooth-libs-47.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-bluetooth-libs-47.2-1.fc44.x86_64.rpm",
+      "size": 289355,
+      "sha256": "87b207862904d593e991724f409abe0fbfd86cf9fc28df5a6853112c761a9d6f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-control-center",
+      "evra": "0:50.4-1.fc44.x86_64",
+      "filename": "gnome-control-center-50.4-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-control-center-50.4-1.fc44.x86_64.rpm",
+      "size": 6288713,
+      "sha256": "22ee13d867a99f4c5b5fdafdc769cef3c7f5f4949d8c9da44dcb6cab0290f943",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-control-center-filesystem",
+      "evra": "0:50.4-1.fc44.noarch",
+      "filename": "gnome-control-center-filesystem-50.4-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-control-center-filesystem-50.4-1.fc44.noarch.rpm",
+      "size": 10514,
+      "sha256": "e9fb98f7e70d4b1ac9351e917723200375579154faaf947eb861619f200b166a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-desktop3",
+      "evra": "0:44.5-1.fc44.x86_64",
+      "filename": "gnome-desktop3-44.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gnome-desktop3-44.5-1.fc44.x86_64.rpm",
+      "size": 679256,
+      "sha256": "a4270b51ac5e692f13b11f8f3c38bb4219a9156022a492596e0768dc9b9d0c4f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-desktop4",
+      "evra": "0:44.5-1.fc44.x86_64",
+      "filename": "gnome-desktop4-44.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gnome-desktop4-44.5-1.fc44.x86_64.rpm",
+      "size": 156939,
+      "sha256": "12229ed6fff0b90d0e6ea522eeee93f654bfe12fbf65c231cd9abf241f057b46",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-keyring",
+      "evra": "0:50.0-1.fc44.x86_64",
+      "filename": "gnome-keyring-50.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gnome-keyring-50.0-1.fc44.x86_64.rpm",
+      "size": 886784,
+      "sha256": "2e6b86b7c7dc2f3c66f1050d7b159d63a30f7e25dc25a76e94d12c3f588e2d56",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-keyring-pam",
+      "evra": "0:50.0-1.fc44.x86_64",
+      "filename": "gnome-keyring-pam-50.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gnome-keyring-pam-50.0-1.fc44.x86_64.rpm",
+      "size": 21075,
+      "sha256": "cd2f0a6d68fd3a2c636125dfe46071591d22745594a8225331a08a76f62ceabc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-online-accounts",
+      "evra": "0:3.58.1-1.fc44.x86_64",
+      "filename": "gnome-online-accounts-3.58.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-online-accounts-3.58.1-1.fc44.x86_64.rpm",
+      "size": 367009,
+      "sha256": "e527c547b7d09a3f9d104cfd8988c22fac3b4573a4cf7711330b23c83f1f7933",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-online-accounts-libs",
+      "evra": "0:3.58.1-1.fc44.x86_64",
+      "filename": "gnome-online-accounts-libs-3.58.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-online-accounts-libs-3.58.1-1.fc44.x86_64.rpm",
+      "size": 224281,
+      "sha256": "9811fc40f615b06a3823e2b5be1ee9f27d5595007974f5e49d1064811ff44a1f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-session",
+      "evra": "0:50.1-1.fc44.x86_64",
+      "filename": "gnome-session-50.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-session-50.1-1.fc44.x86_64.rpm",
+      "size": 393646,
+      "sha256": "c0babaf3f33cb5476968450f12e1ba826ee7097cacd1cd246e596c4cd5c0a508",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-session-wayland-session",
+      "evra": "0:50.1-1.fc44.x86_64",
+      "filename": "gnome-session-wayland-session-50.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-session-wayland-session-50.1-1.fc44.x86_64.rpm",
+      "size": 14269,
+      "sha256": "410c01e9a083f27789b751c9a24af24678fb407c6d20c3e6d1f3c9fe0489fa5d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-settings-daemon",
+      "evra": "0:50.1-1.fc44.x86_64",
+      "filename": "gnome-settings-daemon-50.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-settings-daemon-50.1-1.fc44.x86_64.rpm",
+      "size": 1132051,
+      "sha256": "890ce6b9c9a76e292a07d79abc2384a5082ae8cdd3da3010ee01861e374eaf06",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-shell",
+      "evra": "0:50.6-1.fc44.x86_64",
+      "filename": "gnome-shell-50.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-shell-50.6-1.fc44.x86_64.rpm",
+      "size": 2036651,
+      "sha256": "400707aabde878e10ed0e24f200935f5098947fcac89c2f3db2f618e68aed16a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gnome-shell-common",
+      "evra": "0:50.6-1.fc44.noarch",
+      "filename": "gnome-shell-common-50.6-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gnome-shell-common-50.6-1.fc44.noarch.rpm",
+      "size": 15057,
+      "sha256": "2992f1a9d3d6cba81b18834acaaff27c3f085922ce163e1e89785229017c8f84",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gobject-introspection",
+      "evra": "0:1.86.0-3.fc44.x86_64",
+      "filename": "gobject-introspection-1.86.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gobject-introspection-1.86.0-3.fc44.x86_64.rpm",
+      "size": 125663,
+      "sha256": "f3cdc954f82e83c4c6af310c9b6c702ff71910a4e590a6d2d82c56dd56f036d0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "google-noto-fonts-common",
+      "evra": "0:20251201-2.fc44.noarch",
+      "filename": "google-noto-fonts-common-20251201-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/google-noto-fonts-common-20251201-2.fc44.noarch.rpm",
+      "size": 18160,
+      "sha256": "1da1dedae72ffbab654de2f5fa465d07f334e3e1929bf5967e32c53ec4d96f66",
+      "authority": "fedora44"
+    },
+    {
+      "name": "google-noto-sans-vf-fonts",
+      "evra": "0:20251201-2.fc44.noarch",
+      "filename": "google-noto-sans-vf-fonts-20251201-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/google-noto-sans-vf-fonts-20251201-2.fc44.noarch.rpm",
+      "size": 629682,
+      "sha256": "f1d4ddf1e251649ab1f2b8772222999b0cdc3f4ccd40aa6ad999a5f41b9e5762",
+      "authority": "fedora44"
+    },
+    {
+      "name": "graphene",
+      "evra": "0:1.10.8-4.fc44.x86_64",
+      "filename": "graphene-1.10.8-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/graphene-1.10.8-4.fc44.x86_64.rpm",
+      "size": 62387,
+      "sha256": "f3617c2a02f80d92ccafce53bcbffa53b08bab6e609503d746ff3fbf12437c30",
+      "authority": "fedora44"
+    },
+    {
+      "name": "greetd",
+      "evra": "0:0.10.3-6.fc44.x86_64",
+      "filename": "greetd-0.10.3-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/greetd-0.10.3-6.fc44.x86_64.rpm",
+      "size": 465869,
+      "sha256": "d6f3ab7263462e40f96dff09f17a7246fa1e0c0776ad0f4cab728cf62d3145a8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "greetd-selinux",
+      "evra": "0:0.10.3-6.fc44.noarch",
+      "filename": "greetd-selinux-0.10.3-6.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/greetd-selinux-0.10.3-6.fc44.noarch.rpm",
+      "size": 20682,
+      "sha256": "7feb07dfad123449fc05622fec614bf7d0a1b46017f249530769bc548d20019b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gsettings-desktop-schemas",
+      "evra": "0:50.1-1.fc44.x86_64",
+      "filename": "gsettings-desktop-schemas-50.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gsettings-desktop-schemas-50.1-1.fc44.x86_64.rpm",
+      "size": 885128,
+      "sha256": "295467adcf3ee761cec6394c2c75720e8294da4d939e8eb45c33a2567ecd16e5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gsm",
+      "evra": "0:1.0.24-2.fc44.x86_64",
+      "filename": "gsm-1.0.24-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gsm-1.0.24-2.fc44.x86_64.rpm",
+      "size": 36888,
+      "sha256": "6459413800414c74b8d04b0c9bb59749779c3230d5936c569e738c8a80a4ea1b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gsound",
+      "evra": "0:1.0.3-12.fc44.x86_64",
+      "filename": "gsound-1.0.3-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gsound-1.0.3-12.fc44.x86_64.rpm",
+      "size": 36559,
+      "sha256": "45be2ab9788d4df1655b9764b918fc739378643cf1a7263384927a9e1093a8a0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gssdp",
+      "evra": "0:1.6.6-1.fc44.x86_64",
+      "filename": "gssdp-1.6.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gssdp-1.6.6-1.fc44.x86_64.rpm",
+      "size": 61799,
+      "sha256": "be0f7aa57b9789c0f48e64dcaa9652219799d2c53235c86ae0a39e17a4cadc66",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gstreamer1",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "filename": "gstreamer1-1.28.8-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gstreamer1-1.28.8-1.fc44.x86_64.rpm",
+      "size": 1782644,
+      "sha256": "f4c549cf0f7d12f80ab6695fa35d64a03d16fa73f83ab4d5b64269aedc22c6be",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gstreamer1-plugins-bad-free-libs",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "filename": "gstreamer1-plugins-bad-free-libs-1.28.8-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gstreamer1-plugins-bad-free-libs-1.28.8-1.fc44.x86_64.rpm",
+      "size": 1235161,
+      "sha256": "cd829663996ac30c665696fc8a635f95ec33abe4b0e0914f214c2fe7cf9befb9",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gstreamer1-plugins-base",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "filename": "gstreamer1-plugins-base-1.28.8-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gstreamer1-plugins-base-1.28.8-1.fc44.x86_64.rpm",
+      "size": 2468491,
+      "sha256": "cd12e8d484ad9ddf7e1cbc71f75069629a7290c68a67abe1a3a0c7aa8f97b671",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gstreamer1-plugins-good",
+      "evra": "0:1.28.8-1.fc44.x86_64",
+      "filename": "gstreamer1-plugins-good-1.28.8-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gstreamer1-plugins-good-1.28.8-1.fc44.x86_64.rpm",
+      "size": 2629369,
+      "sha256": "d01cfd57f1e52ef410c7e2d51851fddd49ae8552c2ac6d8b8112ecf2fd26fcb7",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gtk-update-icon-cache",
+      "evra": "0:3.24.52-2.fc44.x86_64",
+      "filename": "gtk-update-icon-cache-3.24.52-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gtk-update-icon-cache-3.24.52-2.fc44.x86_64.rpm",
+      "size": 34659,
+      "sha256": "6ec33c7f26814f70ff69c7e9e4a6d57f772ed01e136c93f9fbf7a2c96becc2fa",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gtk3",
+      "evra": "0:3.24.52-2.fc44.x86_64",
+      "filename": "gtk3-3.24.52-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gtk3-3.24.52-2.fc44.x86_64.rpm",
+      "size": 6357077,
+      "sha256": "a79d5e9e687459c9a10d08ac125fc02dab882f9b95e5f95fa8ec638bd8ee228e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gtk4",
+      "evra": "0:4.22.5-2.fc44.x86_64",
+      "filename": "gtk4-4.22.5-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gtk4-4.22.5-2.fc44.x86_64.rpm",
+      "size": 7052345,
+      "sha256": "30fff52b7e74af1a38f05eca6f87dff16af88587c6d97d1cd7ba6d6403772775",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gupnp",
+      "evra": "0:1.6.10-1.fc44.x86_64",
+      "filename": "gupnp-1.6.10-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gupnp-1.6.10-1.fc44.x86_64.rpm",
+      "size": 112552,
+      "sha256": "835f4a4cdc2e41a9f368e88f204f4e9f884040fe210c34a1458f583fd2183084",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gupnp-igd",
+      "evra": "0:1.6.0-8.fc44.x86_64",
+      "filename": "gupnp-igd-1.6.0-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gupnp-igd-1.6.0-8.fc44.x86_64.rpm",
+      "size": 34891,
+      "sha256": "4434fd979bb89ff45062708e1715778b155e1ebc40ad9029f93ad917fd2441a6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gvfs",
+      "evra": "0:1.60.3-1.fc44.x86_64",
+      "filename": "gvfs-1.60.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gvfs-1.60.3-1.fc44.x86_64.rpm",
+      "size": 374071,
+      "sha256": "8f41eab348344b176bbeaa70bfab83198789d3c0985e6ae0a7360cee0950971e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gvfs-client",
+      "evra": "0:1.60.3-1.fc44.x86_64",
+      "filename": "gvfs-client-1.60.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gvfs-client-1.60.3-1.fc44.x86_64.rpm",
+      "size": 790793,
+      "sha256": "a442e59d24227505767ab61dbd7001697af0ab606d273cb039c4f1a013104deb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gvfs-goa",
+      "evra": "0:1.60.3-1.fc44.x86_64",
+      "filename": "gvfs-goa-1.60.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/g/gvfs-goa-1.60.3-1.fc44.x86_64.rpm",
+      "size": 60798,
+      "sha256": "bcc3682784e85d9a0fcecfee25f332954117e847203002b0797eca212666eee4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gweather-locations",
+      "evra": "0:2026.2-1.fc44.x86_64",
+      "filename": "gweather-locations-2026.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gweather-locations-2026.2-1.fc44.x86_64.rpm",
+      "size": 2895075,
+      "sha256": "855dae3ce63aa333377ce54b6e8aee1e7142147ae15e9c511b77dbb35b3f83fc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "gweather-locations-common",
+      "evra": "0:2026.2-1.fc44.noarch",
+      "filename": "gweather-locations-common-2026.2-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/gweather-locations-common-2026.2-1.fc44.noarch.rpm",
+      "size": 191967,
+      "sha256": "b697834e83a7edd3bd3f3113fae0c0375dcb9bc28d901a4964ffa75ffd064c8a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "harfbuzz-icu",
+      "evra": "0:12.3.2-1.fc44.x86_64",
+      "filename": "harfbuzz-icu-12.3.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/harfbuzz-icu-12.3.2-1.fc44.x86_64.rpm",
+      "size": 16168,
+      "sha256": "04e6b85344bdff93fc2bbef1b56025b04a1e71a6aad00a501731dbaae524d891",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hicolor-icon-theme",
+      "evra": "0:0.18-3.fc44.noarch",
+      "filename": "hicolor-icon-theme-0.18-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/hicolor-icon-theme-0.18-3.fc44.noarch.rpm",
+      "size": 67588,
+      "sha256": "28894b2ad620f1b525a5de4db3e17d1782ccfe0ac1322c2336070bee1cacf47e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hidapi",
+      "evra": "0:0.15.0-3.fc44.x86_64",
+      "filename": "hidapi-0.15.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/hidapi-0.15.0-3.fc44.x86_64.rpm",
+      "size": 49148,
+      "sha256": "b7b401a2bf721419e39c8a8d19105db20675108c358b59ab63efd71b233adf9d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "highway",
+      "evra": "0:1.3.0-2.fc44.x86_64",
+      "filename": "highway-1.3.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/highway-1.3.0-2.fc44.x86_64.rpm",
+      "size": 711295,
+      "sha256": "0c62804244f3176ea30499708eb36798af32a388652a8d18b6cdc18352c31228",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hunspell",
+      "evra": "0:1.7.5-1.fc44.x86_64",
+      "filename": "hunspell-1.7.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/h/hunspell-1.7.5-1.fc44.x86_64.rpm",
+      "size": 462598,
+      "sha256": "a2eb60f152518c598697cfaf04102922b1586153e43485a4b89d6645146ee946",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hunspell-en-US",
+      "evra": "0:0.20260225-2.fc44.noarch",
+      "filename": "hunspell-en-US-0.20260225-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/h/hunspell-en-US-0.20260225-2.fc44.noarch.rpm",
+      "size": 175103,
+      "sha256": "4550a998ede3ef78144e8e1d3637f113203f9c090f126c0124cc61c225db416c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hunspell-filesystem",
+      "evra": "0:1.7.5-1.fc44.x86_64",
+      "filename": "hunspell-filesystem-1.7.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/h/hunspell-filesystem-1.7.5-1.fc44.x86_64.rpm",
+      "size": 8006,
+      "sha256": "4d56c415cb2f1f47fe5e7c5a7a683751a1fe572eb4e6b4525f9f35e4d5742706",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hwdata",
+      "evra": "0:0.412-1.fc44.noarch",
+      "filename": "hwdata-0.412-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/h/hwdata-0.412-1.fc44.noarch.rpm",
+      "size": 1798675,
+      "sha256": "ffb9a07e488b23a81fc682b9c1acd66be3e5e0839f5199e302440fc7c31f8ecd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hyphen",
+      "evra": "0:2.8.8-28.fc44.x86_64",
+      "filename": "hyphen-2.8.8-28.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/hyphen-2.8.8-28.fc44.x86_64.rpm",
+      "size": 30314,
+      "sha256": "1ee0a7174aaf5e6e658d5a79d41a606013af7785747d7216fa7243c5b7985966",
+      "authority": "fedora44"
+    },
+    {
+      "name": "hyprcursor",
+      "evra": "0:0.1.13-2.fc44.x86_64",
+      "filename": "hyprcursor-0.1.13-2.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprcursor-0.1.13-2.fc44.x86_64.rpm",
+      "size": 245153,
+      "sha256": "f31f2c2a67d4a11b29a131474dce0e4f3f0c44b236e1a52d030da9d400b42334",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "hyprgraphics",
+      "evra": "0:0.5.1-3.fc44.x86_64",
+      "filename": "hyprgraphics-0.5.1-3.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprgraphics-0.5.1-3.fc44.x86_64.rpm",
+      "size": 104346,
+      "sha256": "9531ec49eace92b6ecaf45a3704fa28e88ecbdaf9ac2f186cb2eb44274093cbd",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "hyprland",
+      "evra": "0:0.56.2-3.fc44.x86_64",
+      "filename": "hyprland-0.56.2-3.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprland-0.56.2-3.fc44.x86_64.rpm",
+      "size": 52511552,
+      "sha256": "1fc3cd604368d31aec9846bc120281226f191aad819b26d1dae814ca836ccd23",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "hyprlang",
+      "evra": "0:0.6.8-4.fc44.x86_64",
+      "filename": "hyprlang-0.6.8-4.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprlang-0.6.8-4.fc44.x86_64.rpm",
+      "size": 128261,
+      "sha256": "0c3425d5555fafb7377833a5b6fc79d1fb34f172d8cdbc774794fa4215b1225e",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "hyprutils",
+      "evra": "0:0.14.3-1.fc44.x86_64",
+      "filename": "hyprutils-0.14.3-1.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprutils-0.14.3-1.fc44.x86_64.rpm",
+      "size": 215581,
+      "sha256": "7632c070dcb0346982f9d52e3ce527e1b25525efdc935c17824a296298c11b01",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "hyprwire",
+      "evra": "0:0.3.1-3.fc44.x86_64",
+      "filename": "hyprwire-0.3.1-3.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/h/hyprwire-0.3.1-3.fc44.x86_64.rpm",
+      "size": 150820,
+      "sha256": "65e4728dbb17ba2f1acfa9dffda3bbc45062dcfad43b274b71d61fa1035262e3",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "ibus-libs",
+      "evra": "0:1.5.34-4.fc44.x86_64",
+      "filename": "ibus-libs-1.5.34-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/i/ibus-libs-1.5.34-4.fc44.x86_64.rpm",
+      "size": 275150,
+      "sha256": "f597b767ab5710a926bbe80f970c193d3923a350198bdc9083960e868bf65460",
+      "authority": "fedora44"
+    },
+    {
+      "name": "iio-sensor-proxy",
+      "evra": "0:3.8-2.fc44.x86_64",
+      "filename": "iio-sensor-proxy-3.8-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/i/iio-sensor-proxy-3.8-2.fc44.x86_64.rpm",
+      "size": 67793,
+      "sha256": "35fe9b51d1cd7b627db562a12d5a68fd4533dd0e7813a736a52dbd3855d0e231",
+      "authority": "fedora44"
+    },
+    {
+      "name": "iso-codes",
+      "evra": "0:4.20.1-3.fc44.noarch",
+      "filename": "iso-codes-4.20.1-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/i/iso-codes-4.20.1-3.fc44.noarch.rpm",
+      "size": 4146444,
+      "sha256": "56e4d850711d11c21fb9f3b2005b54b2b69c4e218399ca50259f9678ea06e007",
+      "authority": "fedora44"
+    },
+    {
+      "name": "javascriptcoregtk4.1",
+      "evra": "0:2.52.1-1.fc44.x86_64",
+      "filename": "javascriptcoregtk4.1-2.52.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/javascriptcoregtk4.1-2.52.1-1.fc44.x86_64.rpm",
+      "size": 9123524,
+      "sha256": "1818b0673a8a09c937ffd81b548f80aab9f4c0243fdf3ff0b26de3fa760a1f8d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "javascriptcoregtk6.0",
+      "evra": "0:2.52.1-1.fc44.x86_64",
+      "filename": "javascriptcoregtk6.0-2.52.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/javascriptcoregtk6.0-2.52.1-1.fc44.x86_64.rpm",
+      "size": 9122317,
+      "sha256": "723a1094b1e29b35538cf818f605ba74d23a61d42b414a28ef977a4f6b7507d4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "jbigkit-libs",
+      "evra": "0:2.1-33.fc44.x86_64",
+      "filename": "jbigkit-libs-2.1-33.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/jbigkit-libs-2.1-33.fc44.x86_64.rpm",
+      "size": 55575,
+      "sha256": "506ab844edc755a822e203e1c7f426892f1cce3596871efd67e1880f933696a8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "jemalloc",
+      "evra": "0:5.3.0-14.fc44.x86_64",
+      "filename": "jemalloc-5.3.0-14.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/jemalloc-5.3.0-14.fc44.x86_64.rpm",
+      "size": 304125,
+      "sha256": "32c49c3f26c24f0e2fc0968f483d31d52ba4543e0da25a4ef0773cff662090fe",
+      "authority": "fedora44"
+    },
+    {
+      "name": "json-glib",
+      "evra": "0:1.10.8-5.fc44.x86_64",
+      "filename": "json-glib-1.10.8-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/json-glib-1.10.8-5.fc44.x86_64.rpm",
+      "size": 179723,
+      "sha256": "3423110ed6bd002c44f4539e06372cb5976ba9df83322b31d9c754214d3573af",
+      "authority": "fedora44"
+    },
+    {
+      "name": "lame-libs",
+      "evra": "0:3.100-21.fc44.x86_64",
+      "filename": "lame-libs-3.100-21.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/lame-libs-3.100-21.fc44.x86_64.rpm",
+      "size": 349135,
+      "sha256": "02f533c130aabfe13ad20edb935c882b322c6561f9ef39d6370a23f7fd734c68",
+      "authority": "fedora44"
+    },
+    {
+      "name": "lcms2",
+      "evra": "0:2.16-7.fc44.x86_64",
+      "filename": "lcms2-2.16-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/lcms2-2.16-7.fc44.x86_64.rpm",
+      "size": 195945,
+      "sha256": "8231553d8f429348198ca88cebdc4b37d95ce9437675e5a35a4cddad66f20747",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libICE",
+      "evra": "0:1.1.2-4.fc44.x86_64",
+      "filename": "libICE-1.1.2-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libICE-1.1.2-4.fc44.x86_64.rpm",
+      "size": 82077,
+      "sha256": "256a6fe32cad068c336f7d82e2b8255a13c965e3cf8376a0d56b61d3e525ad81",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libSM",
+      "evra": "0:1.2.5-4.fc44.x86_64",
+      "filename": "libSM-1.2.5-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libSM-1.2.5-4.fc44.x86_64.rpm",
+      "size": 45645,
+      "sha256": "34e5587bbefbb6ef3b22ddfaaf09989565d38d0bb03ed7b1e72de1152097845c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libX11",
+      "evra": "0:1.8.13-3.fc44.x86_64",
+      "filename": "libX11-1.8.13-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-1.8.13-3.fc44.x86_64.rpm",
+      "size": 696289,
+      "sha256": "a3aa5c9199b442e13e5cf4d0996294397057606bef0a349df3a20cc921663041",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libX11-common",
+      "evra": "0:1.8.13-3.fc44.noarch",
+      "filename": "libX11-common-1.8.13-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-common-1.8.13-3.fc44.noarch.rpm",
+      "size": 179489,
+      "sha256": "2db18bf693dfb285a17e520a4007063edb4c88b4f2ac2ed6e66ffab1e318c37d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libX11-xcb",
+      "evra": "0:1.8.13-3.fc44.x86_64",
+      "filename": "libX11-xcb-1.8.13-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libX11-xcb-1.8.13-3.fc44.x86_64.rpm",
+      "size": 11093,
+      "sha256": "952df583a1a31dadbbbdd875d9efe5d091a8b6896e182cff44270345b9671884",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXau",
+      "evra": "0:1.0.12-4.fc44.x86_64",
+      "filename": "libXau-1.0.12-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXau-1.0.12-4.fc44.x86_64.rpm",
+      "size": 34530,
+      "sha256": "2aef79919b82c4d76dd28ef4c81fc86d7d790b4abcbac4e418d541b29cf82fca",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXcomposite",
+      "evra": "0:0.4.6-7.fc44.x86_64",
+      "filename": "libXcomposite-0.4.6-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXcomposite-0.4.6-7.fc44.x86_64.rpm",
+      "size": 24761,
+      "sha256": "a323ec28a202d17d0fb57c83e4ddd05f97c97345fcbc478a2fcaf6d122cb8794",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXcursor",
+      "evra": "0:1.2.3-4.fc44.x86_64",
+      "filename": "libXcursor-1.2.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXcursor-1.2.3-4.fc44.x86_64.rpm",
+      "size": 33267,
+      "sha256": "d998a8101f40d7b61ffb28cc5052b195c874b039a9c83a6a0552cdece56ae4f1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXdamage",
+      "evra": "0:1.1.6-7.fc44.x86_64",
+      "filename": "libXdamage-1.1.6-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXdamage-1.1.6-7.fc44.x86_64.rpm",
+      "size": 23833,
+      "sha256": "9d9c0dd562f1a2fd8d6d925e9a055e324a3113d32f3f55bda550f2716776dd72",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXdmcp",
+      "evra": "0:1.1.5-5.fc44.x86_64",
+      "filename": "libXdmcp-1.1.5-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXdmcp-1.1.5-5.fc44.x86_64.rpm",
+      "size": 38012,
+      "sha256": "76e7381fe3b57ae3baf1e641f41849a1451e2f0f40012f6c0bb849de7bbebe6a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXext",
+      "evra": "0:1.3.6-5.fc44.x86_64",
+      "filename": "libXext-1.3.6-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXext-1.3.6-5.fc44.x86_64.rpm",
+      "size": 41697,
+      "sha256": "62037a7bb130d6cc6c2d4141d2df83f8acae8c90b918e0bb309691be113d2c0c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXfixes",
+      "evra": "0:6.0.1-7.fc44.x86_64",
+      "filename": "libXfixes-6.0.1-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXfixes-6.0.1-7.fc44.x86_64.rpm",
+      "size": 19765,
+      "sha256": "32f0d319c7968cbbcabc79c08c2354716c916f9adaf916b27a085b00e637e48e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXfont2",
+      "evra": "0:2.0.9-1.fc44.x86_64",
+      "filename": "libXfont2-2.0.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libXfont2-2.0.9-1.fc44.x86_64.rpm",
+      "size": 138424,
+      "sha256": "f23f973ac4de9e8006217d650554252c443df7cec4351b1668a17bbdf85a1c58",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXft",
+      "evra": "0:2.3.8-10.fc44.x86_64",
+      "filename": "libXft-2.3.8-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXft-2.3.8-10.fc44.x86_64.rpm",
+      "size": 76042,
+      "sha256": "a4ac38b27bd9335e72bc9be5a43d3c454c155201f81fd2ec12b97989a2f32cfc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXi",
+      "evra": "0:1.8.3-1.fc44.x86_64",
+      "filename": "libXi-1.8.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libXi-1.8.3-1.fc44.x86_64.rpm",
+      "size": 42250,
+      "sha256": "1453cf634cde50fcd4dd695a3434807701676715a306ca8beec9bd5a189fefbc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXinerama",
+      "evra": "0:1.1.5-10.fc44.x86_64",
+      "filename": "libXinerama-1.1.5-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXinerama-1.1.5-10.fc44.x86_64.rpm",
+      "size": 14650,
+      "sha256": "4d84b8ad9ae72feb00f968209513110c9566b05dc61f189e8ae2766b5d079da1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXmu",
+      "evra": "0:1.2.1-5.fc44.x86_64",
+      "filename": "libXmu-1.2.1-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXmu-1.2.1-5.fc44.x86_64.rpm",
+      "size": 81490,
+      "sha256": "2810116564da08ab75c8ff275ee2ffba2d20a200ac674a5e90bfdb85c39d0510",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXrandr",
+      "evra": "0:1.5.4-7.fc44.x86_64",
+      "filename": "libXrandr-1.5.4-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXrandr-1.5.4-7.fc44.x86_64.rpm",
+      "size": 28475,
+      "sha256": "b8a0dbcc7c995926f356ae18e6e006ef83e36d4d9c859ac76003bea2ab80860f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXrender",
+      "evra": "0:0.9.12-4.fc44.x86_64",
+      "filename": "libXrender-0.9.12-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXrender-0.9.12-4.fc44.x86_64.rpm",
+      "size": 28557,
+      "sha256": "a536b758cc0144212b75609c9a5e2dda23ec24ca6918a01040ff8bb099e8a623",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXt",
+      "evra": "0:1.3.1-4.fc44.x86_64",
+      "filename": "libXt-1.3.1-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXt-1.3.1-4.fc44.x86_64.rpm",
+      "size": 189361,
+      "sha256": "5d69b247e6330ad55cbd29d74c53f74b65bcf6217e7f0a807785c05f2aa8142e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXtst",
+      "evra": "0:1.2.5-4.fc44.x86_64",
+      "filename": "libXtst-1.2.5-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXtst-1.2.5-4.fc44.x86_64.rpm",
+      "size": 21525,
+      "sha256": "9b1ae705b1ff302a112a41a1f3ec6db5242fdd80857498cb200dc905a254fd45",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXv",
+      "evra": "0:1.0.13-4.fc44.x86_64",
+      "filename": "libXv-1.0.13-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXv-1.0.13-4.fc44.x86_64.rpm",
+      "size": 19117,
+      "sha256": "ecdd8e679c6b9f0a5af026fb9fb5d8e9f364d58718cec8b5153f86070053cdfe",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libXxf86vm",
+      "evra": "0:1.1.6-4.fc44.x86_64",
+      "filename": "libXxf86vm-1.1.6-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libXxf86vm-1.1.6-4.fc44.x86_64.rpm",
+      "size": 18595,
+      "sha256": "734d510ce8b84542631652bbd02544ea4ef647b54b6bd24ce3a27a179b5f7d5c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libadwaita",
+      "evra": "0:1.9.4-1.fc44.x86_64",
+      "filename": "libadwaita-1.9.4-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libadwaita-1.9.4-1.fc44.x86_64.rpm",
+      "size": 783403,
+      "sha256": "07c2ee3095eac5eee83a71a53f9555adaffc78cf2fef2a6c90c5d74aa1959c24",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libaom",
+      "evra": "0:3.15.2-1.fc44.x86_64",
+      "filename": "libaom-3.15.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libaom-3.15.2-1.fc44.x86_64.rpm",
+      "size": 2009972,
+      "sha256": "cd2405aa2000775dddde06fe2451bb5b11d22b4a21f9d3e6f675449bccaf0039",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libasyncns",
+      "evra": "0:0.8-34.fc44.x86_64",
+      "filename": "libasyncns-0.8-34.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libasyncns-0.8-34.fc44.x86_64.rpm",
+      "size": 30914,
+      "sha256": "c2ce1a4d8ea1f9efa807340bd6f42b7c2cc5c68f4a5310f740c38fc5d491e185",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libatasmart",
+      "evra": "0:0.19-32.fc44.x86_64",
+      "filename": "libatasmart-0.19-32.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libatasmart-0.19-32.fc44.x86_64.rpm",
+      "size": 49183,
+      "sha256": "309f461993d5be45dffeeb7b23bd19ec66d450e177fdfc481916f4ee1f19a561",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libatomic",
+      "evra": "0:16.2.1-2.fc44.x86_64",
+      "filename": "libatomic-16.2.1-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libatomic-16.2.1-2.fc44.x86_64.rpm",
+      "size": 56637,
+      "sha256": "5df3c610688ff2548a4bbfd8e9b47c525b339a45b0d01349163079a3ec82f740",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libavif",
+      "evra": "0:1.3.0-4.fc44.x86_64",
+      "filename": "libavif-1.3.0-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libavif-1.3.0-4.fc44.x86_64.rpm",
+      "size": 128809,
+      "sha256": "5c32689edeae0416755b891bd671f20e40c676eb50622cae4b81f51a90263e9a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libb2",
+      "evra": "0:0.98.1-15.fc44.x86_64",
+      "filename": "libb2-0.98.1-15.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libb2-0.98.1-15.fc44.x86_64.rpm",
+      "size": 26812,
+      "sha256": "00566517f36595c3187a19634bd54359197879ce909431cf73a2c71779962e86",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-3.5.0-1.fc44.x86_64.rpm",
+      "size": 110537,
+      "sha256": "3af74cd122aac94f0bc442ad789345e507b4f4206fd343a42fa5575282fc847e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-crypto",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-crypto-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-crypto-3.5.0-1.fc44.x86_64.rpm",
+      "size": 43385,
+      "sha256": "47a0d974e43f7a86f822e5d6478638e9a9481cb43ee5d99503337a83b1af80e8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-fs",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-fs-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-fs-3.5.0-1.fc44.x86_64.rpm",
+      "size": 56896,
+      "sha256": "281b6cbcba35e08600dc09cbbd3c955d6aa3d1454fcab6690348106423b3eaae",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-loop",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-loop-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-loop-3.5.0-1.fc44.x86_64.rpm",
+      "size": 24561,
+      "sha256": "fa5aad6795ae3dee04da4b5cf413c31d675d3001bc7740fcf737e66c58e16b12",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-mdraid",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-mdraid-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-mdraid-3.5.0-1.fc44.x86_64.rpm",
+      "size": 30366,
+      "sha256": "2912b2ca96512ee2d4b35ca545a8f4a41e64d411cea2c42177a6a4ad765476b1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-nvme",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-nvme-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-nvme-3.5.0-1.fc44.x86_64.rpm",
+      "size": 34552,
+      "sha256": "542521a7a73ca59acd62e22d1ca244a618bdb2aa9f1c16ef355d3da81da542a4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-part",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-part-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-part-3.5.0-1.fc44.x86_64.rpm",
+      "size": 32679,
+      "sha256": "998097899dbf5ff534f90a66d690afa499c410db0f9e0f11fc37744f516a61da",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-smart",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-smart-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-smart-3.5.0-1.fc44.x86_64.rpm",
+      "size": 26565,
+      "sha256": "6c20b83c19e33d8538dc64455455a33c2fd0a089fb5a1b87e93e91a0d7117ca3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-swap",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-swap-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-swap-3.5.0-1.fc44.x86_64.rpm",
+      "size": 24834,
+      "sha256": "c5a4505ff1c9fb2b9547fd65f8355de810cbf492f0e7a90d4e2f26b7f0bb59be",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libblockdev-utils",
+      "evra": "0:3.5.0-1.fc44.x86_64",
+      "filename": "libblockdev-utils-3.5.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libblockdev-utils-3.5.0-1.fc44.x86_64.rpm",
+      "size": 33618,
+      "sha256": "c397bbf3a4fac4db65e06613dd64bee6f0f4e9a72566a93f19ce246edfd4b950",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libbluray",
+      "evra": "0:1.4.0-3.fc44.x86_64",
+      "filename": "libbluray-1.4.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libbluray-1.4.0-3.fc44.x86_64.rpm",
+      "size": 153112,
+      "sha256": "6d96a6e30bce6943de76bac0cc8b9ed23de1ffc9d2b269c9a735d21cd893d4ca",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libbytesize",
+      "evra": "0:2.12-2.fc44.x86_64",
+      "filename": "libbytesize-2.12-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libbytesize-2.12-2.fc44.x86_64.rpm",
+      "size": 47234,
+      "sha256": "8a53df78b620ff17f712ffaa01da926c0a74943aa3e722c186a87c7daecfb6f4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libcanberra",
+      "evra": "0:0.30-39.fc44.x86_64",
+      "filename": "libcanberra-0.30-39.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libcanberra-0.30-39.fc44.x86_64.rpm",
+      "size": 90081,
+      "sha256": "e877d28ad617f73b392acac68de3784df1626c7f4b64732a39158a4aeea68dad",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libcanberra-gtk3",
+      "evra": "0:0.30-39.fc44.x86_64",
+      "filename": "libcanberra-gtk3-0.30-39.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libcanberra-gtk3-0.30-39.fc44.x86_64.rpm",
+      "size": 31191,
+      "sha256": "01681fdb5fd4cf67430a9404340bed19dfc40005f3e91541970f41261a2d8dcd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libcdio",
+      "evra": "0:2.3.0-1.fc44.x86_64",
+      "filename": "libcdio-2.3.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libcdio-2.3.0-1.fc44.x86_64.rpm",
+      "size": 261961,
+      "sha256": "aae37a11be0384903f09a7ed61a2ba5cd95d6636f9f812b14bf2b34700dc8a93",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libcdio-paranoia",
+      "evra": "0:10.2+2.0.2-6.fc44.x86_64",
+      "filename": "libcdio-paranoia-10.2+2.0.2-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libcdio-paranoia-10.2+2.0.2-6.fc44.x86_64.rpm",
+      "size": 90734,
+      "sha256": "51a08097f706acfa72c85e48cf1664d8f8f4e1235360d5f169eb7cf8625cbc2d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libcloudproviders",
+      "evra": "0:0.4.1-1.fc44.x86_64",
+      "filename": "libcloudproviders-0.4.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libcloudproviders-0.4.1-1.fc44.x86_64.rpm",
+      "size": 47271,
+      "sha256": "4c50e11807b0e4712fd349cd9646275e23655ad423db73fa5ad2aa6ac9135b1f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libdatrie",
+      "evra": "0:0.2.14-2.fc44.x86_64",
+      "filename": "libdatrie-0.2.14-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libdatrie-0.2.14-2.fc44.x86_64.rpm",
+      "size": 33850,
+      "sha256": "17ceac9d344c0b9b38551cd4c2b109ae446308f5b7b4ca56d5bc55a10ff58985",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libdav1d",
+      "evra": "0:1.5.4-1.fc44.x86_64",
+      "filename": "libdav1d-1.5.4-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libdav1d-1.5.4-1.fc44.x86_64.rpm",
+      "size": 680802,
+      "sha256": "d57ae8940af083d51d26b88c2c50b84dacb7eadf9a959a75ecda0f7f1b08974c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libdecor",
+      "evra": "0:0.2.5-2.fc44.x86_64",
+      "filename": "libdecor-0.2.5-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libdecor-0.2.5-2.fc44.x86_64.rpm",
+      "size": 61182,
+      "sha256": "c73dadc5aeaed8390e09666e911d465eba1a0605acbed46c1a438b44214ddfc4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libdisplay-info",
+      "evra": "0:0.3.0-1.fc44.x86_64",
+      "filename": "libdisplay-info-0.3.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libdisplay-info-0.3.0-1.fc44.x86_64.rpm",
+      "size": 91775,
+      "sha256": "375a094eefecdff511111b40bbe4a776218af02051957e82c5a233de6cd30d49",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libdrm",
+      "evra": "0:2.4.134-1.fc44.x86_64",
+      "filename": "libdrm-2.4.134-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libdrm-2.4.134-1.fc44.x86_64.rpm",
+      "size": 170660,
+      "sha256": "edd4ba5100079961bb7f9ebcb3efda75dac38f7be79f73e55839c699e236e997",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libebur128",
+      "evra": "0:1.2.6-15.fc44.x86_64",
+      "filename": "libebur128-1.2.6-15.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libebur128-1.2.6-15.fc44.x86_64.rpm",
+      "size": 26338,
+      "sha256": "165e2c9783ed1dfc0d23f502ebb9e1b22ef1a012cc47f0ba20b084e1dae1e500",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libei",
+      "evra": "0:1.6.0-2.fc44.x86_64",
+      "filename": "libei-1.6.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libei-1.6.0-2.fc44.x86_64.rpm",
+      "size": 58616,
+      "sha256": "0bb64c5db2a2c025cb5b85c31a5657ea018af6389a4a15bdbc1fc84694495997",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libeis",
+      "evra": "0:1.6.0-2.fc44.x86_64",
+      "filename": "libeis-1.6.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libeis-1.6.0-2.fc44.x86_64.rpm",
+      "size": 60011,
+      "sha256": "09abbc8372d53590eeddc02343b8fa458759cb4dcf7c6243a9692403f183c1f3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libepoxy",
+      "evra": "0:1.5.10-12.fc44.x86_64",
+      "filename": "libepoxy-1.5.10-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libepoxy-1.5.10-12.fc44.x86_64.rpm",
+      "size": 235904,
+      "sha256": "e266d086c3d10abd6da2e6586c937eb429bb0fd19e90d4e8dd08aa6f938ab924",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libevdev",
+      "evra": "0:1.13.7-1.fc44.x86_64",
+      "filename": "libevdev-1.13.7-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libevdev-1.13.7-1.fc44.x86_64.rpm",
+      "size": 39947,
+      "sha256": "70397701d0c98f1e2afa7820e3dda3197c462f5ed03f86cce0599bb6040d4f12",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libfontenc",
+      "evra": "0:1.1.8-5.fc44.x86_64",
+      "filename": "libfontenc-1.1.8-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libfontenc-1.1.8-5.fc44.x86_64.rpm",
+      "size": 33125,
+      "sha256": "3e2b175d2cf62ae6e2a50477e57a5d9702222b4ad90fb7e43a6017721b119749",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libfyaml",
+      "evra": "0:0.8-9.fc44.x86_64",
+      "filename": "libfyaml-0.8-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libfyaml-0.8-9.fc44.x86_64.rpm",
+      "size": 217118,
+      "sha256": "3f5722d94eb060043cd59bef658cb9f62c00141d7db515ebe0fcbb3e75172996",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libglvnd",
+      "evra": "1:1.7.0-9.fc44.x86_64",
+      "filename": "libglvnd-1.7.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libglvnd-1.7.0-9.fc44.x86_64.rpm",
+      "size": 117450,
+      "sha256": "212df4a80c24320c53477d6d4a1fae424c58bbe475761d04a74c648c350a5fdc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libglvnd-egl",
+      "evra": "1:1.7.0-9.fc44.x86_64",
+      "filename": "libglvnd-egl-1.7.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libglvnd-egl-1.7.0-9.fc44.x86_64.rpm",
+      "size": 38094,
+      "sha256": "30286b1e16ab7830a0d9e34dc82fcc0234d3cfc7dbb937940bb3fc7b38b84272",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libglvnd-gles",
+      "evra": "1:1.7.0-9.fc44.x86_64",
+      "filename": "libglvnd-gles-1.7.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libglvnd-gles-1.7.0-9.fc44.x86_64.rpm",
+      "size": 29289,
+      "sha256": "c23493344e44f01306d96e9639eff3b168af74b75262b2ad16b11d666b7b6fbd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libglvnd-glx",
+      "evra": "1:1.7.0-9.fc44.x86_64",
+      "filename": "libglvnd-glx-1.7.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libglvnd-glx-1.7.0-9.fc44.x86_64.rpm",
+      "size": 135699,
+      "sha256": "f8f04675d76927068b35bfa1af7d5a332bd69498909206efb60a699dbd232d10",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libglvnd-opengl",
+      "evra": "1:1.7.0-9.fc44.x86_64",
+      "filename": "libglvnd-opengl-1.7.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libglvnd-opengl-1.7.0-9.fc44.x86_64.rpm",
+      "size": 38044,
+      "sha256": "9ff4a8342698a36cf9bf8ba2d9a7cea3f2dd957180b133805b1b350e12a0be46",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libgtop2",
+      "evra": "0:2.41.3-5.fc44.x86_64",
+      "filename": "libgtop2-2.41.3-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libgtop2-2.41.3-5.fc44.x86_64.rpm",
+      "size": 168680,
+      "sha256": "039b9cc2b0fddd0426aeb993fbf0b94bb1d5e38826ffe052ed0f8da17839e6ff",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libgudev",
+      "evra": "0:238-9.fc44.x86_64",
+      "filename": "libgudev-238-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libgudev-238-9.fc44.x86_64.rpm",
+      "size": 36040,
+      "sha256": "6666748a718546d220f6e6c2dc4ce3dbc9187290a73d8cf7a5b3adaa90c80d07",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libgusb",
+      "evra": "0:0.4.9-5.fc44.x86_64",
+      "filename": "libgusb-0.4.9-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libgusb-0.4.9-5.fc44.x86_64.rpm",
+      "size": 66281,
+      "sha256": "14d94cd79d0f52400e8eeaae62b37662f84df934ff9f5240d65433331e351be6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libgweather",
+      "evra": "0:4.6.0-1.fc44.x86_64",
+      "filename": "libgweather-4.6.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libgweather-4.6.0-1.fc44.x86_64.rpm",
+      "size": 361080,
+      "sha256": "194f096fb80538aed5ac11b12cf367780dd82b75677074e98a125676f5b51fa4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libheif",
+      "evra": "0:1.23.6-1.fc44.x86_64",
+      "filename": "libheif-1.23.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libheif-1.23.6-1.fc44.x86_64.rpm",
+      "size": 878540,
+      "sha256": "c291425d566eaf919229820d2c4fad348227456ae26a83a823031425e2a3d5eb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libical",
+      "evra": "0:3.0.20-8.fc44.x86_64",
+      "filename": "libical-3.0.20-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libical-3.0.20-8.fc44.x86_64.rpm",
+      "size": 268284,
+      "sha256": "da2df76623714f82cef29bb0b980f885042865a89b289d93e73a6ee1abda47bc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libical-glib",
+      "evra": "0:3.0.20-8.fc44.x86_64",
+      "filename": "libical-glib-3.0.20-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libical-glib-3.0.20-8.fc44.x86_64.rpm",
+      "size": 123075,
+      "sha256": "602d455a73f7eb2b662b6a9595ea8f8918d7fa4c3020c37efe49343d211525eb",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libicu",
+      "evra": "0:77.1-3.fc44.x86_64",
+      "filename": "libicu-77.1-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libicu-77.1-3.fc44.x86_64.rpm",
+      "size": 11343938,
+      "sha256": "db68619033421e65ef4b583946bf301fe3964509f25f4d6e3c7b8c2a41544c29",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libimobiledevice",
+      "evra": "0:1.4.0-3.fc44.x86_64",
+      "filename": "libimobiledevice-1.4.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libimobiledevice-1.4.0-3.fc44.x86_64.rpm",
+      "size": 151738,
+      "sha256": "57915ffcce2bd4e898ca3ecac58a3c5d60c2a73711cf7006a83e38e5af6dd763",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libimobiledevice-glue",
+      "evra": "0:1.3.2-1.fc44.x86_64",
+      "filename": "libimobiledevice-glue-1.3.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libimobiledevice-glue-1.3.2-1.fc44.x86_64.rpm",
+      "size": 57097,
+      "sha256": "d52288d9de751adef0a6788314a8857787f939a7588b3e257a021d5a3ee8b9f8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libinput",
+      "evra": "0:1.31.3-1.fc44.x86_64",
+      "filename": "libinput-1.31.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libinput-1.31.3-1.fc44.x86_64.rpm",
+      "size": 284508,
+      "sha256": "6d187c79c517affeb59b7aa6becaa127d15f1423e35b766625c89249a019cbe2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libjpeg-turbo",
+      "evra": "0:3.1.3-1.fc44.x86_64",
+      "filename": "libjpeg-turbo-3.1.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libjpeg-turbo-3.1.3-1.fc44.x86_64.rpm",
+      "size": 249238,
+      "sha256": "e65c9eac2a534c5eed152451bd092d4f2ed491e739bd00dc6f03c66b3e996171",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libjxl",
+      "evra": "1:0.11.2-1.fc44.x86_64",
+      "filename": "libjxl-0.11.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libjxl-0.11.2-1.fc44.x86_64.rpm",
+      "size": 1273814,
+      "sha256": "883bdd33b1dbe44528af38a4ff1d16edf28261e8a3d8be17606fb7dff15aea37",
+      "authority": "fedora44"
+    },
+    {
+      "name": "liblc3",
+      "evra": "0:1.1.3-7.fc44.x86_64",
+      "filename": "liblc3-1.1.3-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/liblc3-1.1.3-7.fc44.x86_64.rpm",
+      "size": 109071,
+      "sha256": "98f9ceab31418394a5e27c6cc5bd492ffed0f9e521545be3aeb56da4b37c74ed",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libldac",
+      "evra": "0:2.0.2.3-19.fc44.x86_64",
+      "filename": "libldac-2.0.2.3-19.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libldac-2.0.2.3-19.fc44.x86_64.rpm",
+      "size": 44569,
+      "sha256": "e36055fdc7a4cfe93aa3c76aa298c9bbcb9dfed26f748cb74f386ad984bb9c65",
+      "authority": "fedora44"
+    },
+    {
+      "name": "liblerc",
+      "evra": "0:4.0.0-10.fc44.x86_64",
+      "filename": "liblerc-4.0.0-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/liblerc-4.0.0-10.fc44.x86_64.rpm",
+      "size": 231283,
+      "sha256": "eabd33ee5b55d9d2659dc206d616553533be19dec01f463681ad38dc0dab52a8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libmanette",
+      "evra": "0:0.2.13-2.fc44.x86_64",
+      "filename": "libmanette-0.2.13-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libmanette-0.2.13-2.fc44.x86_64.rpm",
+      "size": 69432,
+      "sha256": "9e71d9e8db7f8e6f5a4c1df10666b32f3a68ca689553033a63ff591e09669348",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libnice",
+      "evra": "0:0.1.23-2.fc44.x86_64",
+      "filename": "libnice-0.1.23-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libnice-0.1.23-2.fc44.x86_64.rpm",
+      "size": 211885,
+      "sha256": "f67855f19894a96da7d119fbdd7f608e490f21e62157d7038a34f8209fd71161",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libnma-common",
+      "evra": "0:1.10.6-11.fc44.noarch",
+      "filename": "libnma-common-1.10.6-11.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libnma-common-1.10.6-11.fc44.noarch.rpm",
+      "size": 195127,
+      "sha256": "d8c61213ded45a479592e64d52b6918ace773eafeab133ddedca5d8f20f4d6e9",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libnma-gtk4",
+      "evra": "0:1.10.6-11.fc44.x86_64",
+      "filename": "libnma-gtk4-1.10.6-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libnma-gtk4-1.10.6-11.fc44.x86_64.rpm",
+      "size": 113067,
+      "sha256": "3c9771415c2f92a31868f43c48e4ec3ad49eb61c64498b04038bbd1785048b41",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libnotify",
+      "evra": "0:0.8.9-1.fc44.x86_64",
+      "filename": "libnotify-0.8.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libnotify-0.8.9-1.fc44.x86_64.rpm",
+      "size": 58068,
+      "sha256": "1da8b303f2050b0c6df682f77acd890978015f2ce08b5b46e138cc87df704c39",
+      "authority": "fedora44"
+    },
+    {
+      "name": "liboeffis",
+      "evra": "0:1.6.0-2.fc44.x86_64",
+      "filename": "liboeffis-1.6.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/liboeffis-1.6.0-2.fc44.x86_64.rpm",
+      "size": 22642,
+      "sha256": "5ead421cf261427f45f80d6e816a8e6244a49e62ff4b5820a661cdc60844c8b0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libogg",
+      "evra": "2:1.3.6-2.fc44.x86_64",
+      "filename": "libogg-1.3.6-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libogg-1.3.6-2.fc44.x86_64.rpm",
+      "size": 34299,
+      "sha256": "b2ee2e92d8685b273c489bc61e9caf5f2c664efafd87ed431f213e3755dfcd98",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libopenjph",
+      "evra": "0:0.25.3-3.fc44.x86_64",
+      "filename": "libopenjph-0.25.3-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libopenjph-0.25.3-3.fc44.x86_64.rpm",
+      "size": 165793,
+      "sha256": "f910b8f19ddb3759bc840d149418cd4b1863b187db7a983455fc7d1b292a6a00",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libpciaccess",
+      "evra": "0:0.16-17.fc44.x86_64",
+      "filename": "libpciaccess-0.16-17.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libpciaccess-0.16-17.fc44.x86_64.rpm",
+      "size": 27863,
+      "sha256": "6883cf376da3dd09ff28923c74f7647c02e14996dddd64e49ae39bcd8085e69d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libphonenumber",
+      "evra": "0:8.13.55-9.fc44.x86_64",
+      "filename": "libphonenumber-8.13.55-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libphonenumber-8.13.55-9.fc44.x86_64.rpm",
+      "size": 1151424,
+      "sha256": "4cf7837333dc0b752dcc892fa2c758453d39b5cd95917e7451cb1de0348ad1ca",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libplist",
+      "evra": "0:2.7.0-1.fc44.x86_64",
+      "filename": "libplist-2.7.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libplist-2.7.0-1.fc44.x86_64.rpm",
+      "size": 102802,
+      "sha256": "41378e12d2f124478121f774ad4e2dd6c5b2c0766ad0cc06f4fa0bbad6b63871",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libproxy",
+      "evra": "0:0.5.12-2.fc44.x86_64",
+      "filename": "libproxy-0.5.12-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libproxy-0.5.12-2.fc44.x86_64.rpm",
+      "size": 46512,
+      "sha256": "ee7d9b409a2bf32f58881c1a787bac0ba903a7d5437cb9b646d503f9f8fd440b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libreport-filesystem",
+      "evra": "0:2.17.15-10.fc44.noarch",
+      "filename": "libreport-filesystem-2.17.15-10.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libreport-filesystem-2.17.15-10.fc44.noarch.rpm",
+      "size": 9850,
+      "sha256": "6017210232fed5514a5ba9898db3e5cbcf78cd80554cd546a719da02217aba2d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "librsvg2",
+      "evra": "0:2.62.4-1.fc44.x86_64",
+      "filename": "librsvg2-2.62.4-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/librsvg2-2.62.4-1.fc44.x86_64.rpm",
+      "size": 1953895,
+      "sha256": "9eec6a2dd8fca527575ea29e838b5289b8f15eb66d900ca32bbb8684de336b6e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libsbc",
+      "evra": "0:2.1-2.fc44.x86_64",
+      "filename": "libsbc-2.1-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libsbc-2.1-2.fc44.x86_64.rpm",
+      "size": 51353,
+      "sha256": "abfff78ba0c46d0889a95bcf348e15ca08a4d4ee121ff8045cb5ca8342ca9135",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libseat",
+      "evra": "0:0.9.3-1.fc44.x86_64",
+      "filename": "libseat-0.9.3-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libseat-0.9.3-1.fc44.x86_64.rpm",
+      "size": 31589,
+      "sha256": "63506cb0fd101d4255bb9a4e52dc8e44744dc8b4b2876ea13ce6d4284daaf8f3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libshout",
+      "evra": "0:2.4.6-10.fc44.x86_64",
+      "filename": "libshout-2.4.6-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libshout-2.4.6-10.fc44.x86_64.rpm",
+      "size": 80049,
+      "sha256": "be7a54236ee0aac8cba6fb3ae6b4dc0b92cfe58b2e95a3c2b8c0f62505b6fbb1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libsmbclient",
+      "evra": "2:4.24.0-6.fc44.x86_64",
+      "filename": "libsmbclient-4.24.0-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libsmbclient-4.24.0-6.fc44.x86_64.rpm",
+      "size": 84533,
+      "sha256": "669d89f665bcd479d8482209ae20b4ac1f327f59009cbd3ead2e0c93cb0598a1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libsndfile",
+      "evra": "0:1.2.2-11.fc44.x86_64",
+      "filename": "libsndfile-1.2.2-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libsndfile-1.2.2-11.fc44.x86_64.rpm",
+      "size": 229462,
+      "sha256": "f7bb2f0abb0a15687ce5e4c972bc2394405457021e0118ef6d43ba2fb97d626c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libsoup3",
+      "evra": "0:3.6.6-10.fc44.x86_64",
+      "filename": "libsoup3-3.6.6-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libsoup3-3.6.6-10.fc44.x86_64.rpm",
+      "size": 418230,
+      "sha256": "cfc785b852b1a558010a5be093996bf3fb84cc0d3ed1fe8a4e023b5acbf4a4b5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libstemmer",
+      "evra": "0:3.0.1-11.fc44.x86_64",
+      "filename": "libstemmer-3.0.1-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libstemmer-3.0.1-11.fc44.x86_64.rpm",
+      "size": 149738,
+      "sha256": "df3bafb6551ea650dbe3a571bee8f15f280ba3601ef048edab0140fdc00d0806",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libthai",
+      "evra": "0:0.1.30-2.fc44.x86_64",
+      "filename": "libthai-0.1.30-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libthai-0.1.30-2.fc44.x86_64.rpm",
+      "size": 221268,
+      "sha256": "b5566d9c8d6054820a305d3b12333e1ee2532b15ec859017308d977c6b192789",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libtheora",
+      "evra": "1:1.1.1-41.fc44.x86_64",
+      "filename": "libtheora-1.1.1-41.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libtheora-1.1.1-41.fc44.x86_64.rpm",
+      "size": 174045,
+      "sha256": "3365db93d654e2ee1b4c0cd86e84f6fce9c27bf8520bc47f50ea1e746334e8e2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libtiff",
+      "evra": "0:4.7.2-3.fc44.x86_64",
+      "filename": "libtiff-4.7.2-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libtiff-4.7.2-3.fc44.x86_64.rpm",
+      "size": 239111,
+      "sha256": "0a70bf4fcd903dacd56cc1ce98c6a619253f7f8d9555d6693b4030d474451ea6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libtinysparql",
+      "evra": "0:3.11.1-1.fc44.x86_64",
+      "filename": "libtinysparql-3.11.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libtinysparql-3.11.1-1.fc44.x86_64.rpm",
+      "size": 373049,
+      "sha256": "95bd2620dd81899da12899631cbccb68cd627a3195f26ea596878c139e6afe65",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libudfread",
+      "evra": "0:1.2.0-3.fc44.x86_64",
+      "filename": "libudfread-1.2.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libudfread-1.2.0-3.fc44.x86_64.rpm",
+      "size": 35517,
+      "sha256": "721ff274be4053db1f98866be7c03f93b517c149f6515fb54f9839b075f4e655",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libudisks2",
+      "evra": "0:2.11.2-1.fc44.x86_64",
+      "filename": "libudisks2-2.11.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libudisks2-2.11.2-1.fc44.x86_64.rpm",
+      "size": 226094,
+      "sha256": "6636b89453f09531cb421a2f317d6f1720453d15bb2cf94636050477954b2ef2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libunwind",
+      "evra": "0:1.8.3-4.fc44.x86_64",
+      "filename": "libunwind-1.8.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libunwind-1.8.3-4.fc44.x86_64.rpm",
+      "size": 81534,
+      "sha256": "8abdc0be3830e25cf7385a1d23b94038c55752ed2b9d81b0cb936e2afa976b79",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libusbmuxd",
+      "evra": "0:2.1.1-1.fc44.x86_64",
+      "filename": "libusbmuxd-2.1.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libusbmuxd-2.1.1-1.fc44.x86_64.rpm",
+      "size": 38348,
+      "sha256": "897fdc45c5e35f86aa3b8a78c309a97843c482c98f3b86888f1da8ab1db0ed01",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libv4l",
+      "evra": "0:1.32.0-3.fc44.x86_64",
+      "filename": "libv4l-1.32.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libv4l-1.32.0-3.fc44.x86_64.rpm",
+      "size": 142569,
+      "sha256": "29c8abad3d007500de2e6d282debf0fc98a84086fe0e522480945a209d6ccd52",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libva",
+      "evra": "0:2.23.0-3.fc44.x86_64",
+      "filename": "libva-2.23.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libva-2.23.0-3.fc44.x86_64.rpm",
+      "size": 124185,
+      "sha256": "d2fc6a290e4f5e142fb4506ed2e188f615c8eb3b407dabbf4159b774edf20402",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libvisual",
+      "evra": "1:0.4.2-4.fc44.x86_64",
+      "filename": "libvisual-0.4.2-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libvisual-0.4.2-4.fc44.x86_64.rpm",
+      "size": 162327,
+      "sha256": "0ec48de19a467d48ea369fc4393c3690de86ff68e927e21d1e36ff27f016749f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libvmaf",
+      "evra": "0:3.0.0-5.fc44.x86_64",
+      "filename": "libvmaf-3.0.0-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libvmaf-3.0.0-5.fc44.x86_64.rpm",
+      "size": 207721,
+      "sha256": "5e419f4054c85024f8a77f1689119e5038a929f4c9d64e7ce692c890127b7a85",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libvorbis",
+      "evra": "1:1.3.7-14.fc44.x86_64",
+      "filename": "libvorbis-1.3.7-14.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libvorbis-1.3.7-14.fc44.x86_64.rpm",
+      "size": 195613,
+      "sha256": "f003acd249ad988a60ecc5458895f6e444fe13f98108969d82598339d1942f85",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libvpx",
+      "evra": "0:1.15.0-5.fc44.x86_64",
+      "filename": "libvpx-1.15.0-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libvpx-1.15.0-5.fc44.x86_64.rpm",
+      "size": 1259442,
+      "sha256": "d57a8be46724d00d1a798706e621b7a0934bc7ddcd58dff815b3bf705d727ec1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwacom",
+      "evra": "0:2.19.0-1.fc44.x86_64",
+      "filename": "libwacom-2.19.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwacom-2.19.0-1.fc44.x86_64.rpm",
+      "size": 53653,
+      "sha256": "ba5748e8c52fbde3d73ca6791e04c861c3a818d454245fd4f1de3b3e229cec22",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwacom-data",
+      "evra": "0:2.19.0-1.fc44.noarch",
+      "filename": "libwacom-data-2.19.0-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwacom-data-2.19.0-1.fc44.noarch.rpm",
+      "size": 355212,
+      "sha256": "5099f8e569baba02dc1343ab49316a3c9876b981e2b51a40636d2b988d946921",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwayland-client",
+      "evra": "0:1.26.0-1.fc44.x86_64",
+      "filename": "libwayland-client-1.26.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwayland-client-1.26.0-1.fc44.x86_64.rpm",
+      "size": 36340,
+      "sha256": "0f2b24f04061c1c053a02085f4edb89243e2d4f0284775f164d2c7e77785e7e7",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwayland-cursor",
+      "evra": "0:1.26.0-1.fc44.x86_64",
+      "filename": "libwayland-cursor-1.26.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwayland-cursor-1.26.0-1.fc44.x86_64.rpm",
+      "size": 19701,
+      "sha256": "5ca949179d3ded9e8d0ebf1f2dee8514aa06a472869b04f5fc47d6a47ade2582",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwayland-egl",
+      "evra": "0:1.26.0-1.fc44.x86_64",
+      "filename": "libwayland-egl-1.26.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwayland-egl-1.26.0-1.fc44.x86_64.rpm",
+      "size": 12710,
+      "sha256": "a8a168af70e986983085ede3a72b741ef15448ae03719e9a6a4fe59c16396bb5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwayland-server",
+      "evra": "0:1.26.0-1.fc44.x86_64",
+      "filename": "libwayland-server-1.26.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libwayland-server-1.26.0-1.fc44.x86_64.rpm",
+      "size": 45059,
+      "sha256": "3404b75eb810c828661e2549a1bbb49f44efb2f8e7c61c37e5a3bf6be77bb295",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwbclient",
+      "evra": "2:4.24.0-6.fc44.x86_64",
+      "filename": "libwbclient-4.24.0-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libwbclient-4.24.0-6.fc44.x86_64.rpm",
+      "size": 50604,
+      "sha256": "e961172adfe4e1e1e7f8ff78709d0c3adb4d18cba250d61a66e4e09f52e9a169",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libwebp",
+      "evra": "0:1.6.0-3.fc44.x86_64",
+      "filename": "libwebp-1.6.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libwebp-1.6.0-3.fc44.x86_64.rpm",
+      "size": 337783,
+      "sha256": "36d3aec2908e8dbe5a8facfb841d1fe3c3730f52a06be144b6b3a0f3d49c83b0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxcb",
+      "evra": "0:1.17.0-7.fc44.x86_64",
+      "filename": "libxcb-1.17.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxcb-1.17.0-7.fc44.x86_64.rpm",
+      "size": 243678,
+      "sha256": "f997c30c7203d9c150f7c4982dd4d4c4c94b3e2cdfd5aec7ed3afa55370f0162",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxcvt",
+      "evra": "0:0.1.2-11.fc44.x86_64",
+      "filename": "libxcvt-0.1.2-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxcvt-0.1.2-11.fc44.x86_64.rpm",
+      "size": 13930,
+      "sha256": "8bfb651698e5eaa6f9d4f76688d527ff26de0fc4876dad03c6905391f9a52579",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxkbcommon-x11",
+      "evra": "0:1.13.1-2.fc44.x86_64",
+      "filename": "libxkbcommon-x11-1.13.1-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbcommon-x11-1.13.1-2.fc44.x86_64.rpm",
+      "size": 23812,
+      "sha256": "e533b631e4e99b12f3a4a34c5b1ffbdee10a2a8ecb8d73157b6d05da1bbe9921",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxkbfile",
+      "evra": "0:1.1.3-5.fc44.x86_64",
+      "filename": "libxkbfile-1.1.3-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxkbfile-1.1.3-5.fc44.x86_64.rpm",
+      "size": 95975,
+      "sha256": "ba462882431b4243f17c5920b2ef6fd4e2cdbc7966c37fbcfe35ff2c43168a04",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxmlb",
+      "evra": "0:0.3.29-1.fc44.x86_64",
+      "filename": "libxmlb-0.3.29-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libxmlb-0.3.29-1.fc44.x86_64.rpm",
+      "size": 122264,
+      "sha256": "e34882fc80eacd8222ecac238e7c43478913d8c72331e6535cfd48c805def113",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxshmfence",
+      "evra": "0:1.3.2-8.fc44.x86_64",
+      "filename": "libxshmfence-1.3.2-8.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxshmfence-1.3.2-8.fc44.x86_64.rpm",
+      "size": 13533,
+      "sha256": "c25f27024419607d84725563bdde157887dd8c90b767beaf10745826715ccc5e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libxslt",
+      "evra": "0:1.1.43-6.fc44.x86_64",
+      "filename": "libxslt-1.1.43-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxslt-1.1.43-6.fc44.x86_64.rpm",
+      "size": 197353,
+      "sha256": "bf3abcd45083190ea0833d3332526712dee545a7e0d8898307efe5f623ed007f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libyuv",
+      "evra": "0:0-0.61.20260213git6067afd.fc44.x86_64",
+      "filename": "libyuv-0-0.61.20260213git6067afd.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libyuv-0-0.61.20260213git6067afd.fc44.x86_64.rpm",
+      "size": 214352,
+      "sha256": "8ddfcd6a35658453aca7b9d709265b248d84f9a7436358684bd023f33ae3597b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libzip",
+      "evra": "0:1.11.4-3.fc44.x86_64",
+      "filename": "libzip-1.11.4-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libzip-1.11.4-3.fc44.x86_64.rpm",
+      "size": 76659,
+      "sha256": "301d4294b2506f522e4fd2c84f423767e16e533ae4b449f9db34e541c5941f36",
+      "authority": "fedora44"
+    },
+    {
+      "name": "llvm-filesystem",
+      "evra": "0:22.1.8-4.fc44.x86_64",
+      "filename": "llvm-filesystem-22.1.8-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/llvm-filesystem-22.1.8-4.fc44.x86_64.rpm",
+      "size": 10255,
+      "sha256": "c3a50a21b34d66693388fbb86371d0cc815c3218fbdc89bdecccdf4599a0d008",
+      "authority": "fedora44"
+    },
+    {
+      "name": "llvm-libs",
+      "evra": "0:22.1.8-4.fc44.x86_64",
+      "filename": "llvm-libs-22.1.8-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/llvm-libs-22.1.8-4.fc44.x86_64.rpm",
+      "size": 35736228,
+      "sha256": "c033e24457336cc887611599a180b623893cefaf2ad0a540741fdd812b20a81d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "lm_sensors-libs",
+      "evra": "0:3.6.0-24.fc44.x86_64",
+      "filename": "lm_sensors-libs-3.6.0-24.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/lm_sensors-libs-3.6.0-24.fc44.x86_64.rpm",
+      "size": 42940,
+      "sha256": "8baa6be6981022632fad26a741e598c7e89c864494c676a3b4a9433f7899e4bc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "malcontent",
+      "evra": "0:0.14.0-1.fc44.x86_64",
+      "filename": "malcontent-0.14.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/malcontent-0.14.0-1.fc44.x86_64.rpm",
+      "size": 307426,
+      "sha256": "949e2c6e2b454753114d7ee8adc74b45e2029a07096025bcf78a244f521cf09b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "malcontent-libs",
+      "evra": "0:0.14.0-1.fc44.x86_64",
+      "filename": "malcontent-libs-0.14.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/malcontent-libs-0.14.0-1.fc44.x86_64.rpm",
+      "size": 65964,
+      "sha256": "2ffca3b366de05abe6c1c9e14df4c1d57728c7a206385837079f1e787796e81d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mdadm",
+      "evra": "0:4.3-11.fc44.x86_64",
+      "filename": "mdadm-4.3-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mdadm-4.3-11.fc44.x86_64.rpm",
+      "size": 470122,
+      "sha256": "866c252889cd93e9d532fc2e8bbbf3c9a1892848f9bd4a98537117593d294c37",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mesa-dri-drivers",
+      "evra": "0:26.0.3-4.fc44.x86_64",
+      "filename": "mesa-dri-drivers-26.0.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mesa-dri-drivers-26.0.3-4.fc44.x86_64.rpm",
+      "size": 13936357,
+      "sha256": "14c503c070de32eae06e2ab7e2e2b38c3233445755ecb445e0f3c5fd1b92ef6c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mesa-filesystem",
+      "evra": "0:26.0.3-4.fc44.x86_64",
+      "filename": "mesa-filesystem-26.0.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mesa-filesystem-26.0.3-4.fc44.x86_64.rpm",
+      "size": 9164,
+      "sha256": "d19b8f7fedaf2c63a614f3b1dd7361941a2f9346ddde44eb2306f6ba3463c7db",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mesa-libEGL",
+      "evra": "0:26.0.3-4.fc44.x86_64",
+      "filename": "mesa-libEGL-26.0.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mesa-libEGL-26.0.3-4.fc44.x86_64.rpm",
+      "size": 142611,
+      "sha256": "c7d262bdb40f01b712ce88ef196d44372c6fa7840c2c9667ecf534f7447bd5e6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mesa-libGL",
+      "evra": "0:26.0.3-4.fc44.x86_64",
+      "filename": "mesa-libGL-26.0.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mesa-libGL-26.0.3-4.fc44.x86_64.rpm",
+      "size": 139388,
+      "sha256": "2a07ee05c6b58949f8f9918ffd7082a0649c116f04eabb632926c786a876fd5e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mesa-libgbm",
+      "evra": "0:26.0.3-4.fc44.x86_64",
+      "filename": "mesa-libgbm-26.0.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mesa-libgbm-26.0.3-4.fc44.x86_64.rpm",
+      "size": 15303,
+      "sha256": "bbd728947d0191c0edc65d575d857eae28ab7c998692af06efb802157af77865",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mobile-broadband-provider-info",
+      "evra": "0:20240407-5.fc44.noarch",
+      "filename": "mobile-broadband-provider-info-20240407-5.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mobile-broadband-provider-info-20240407-5.fc44.noarch.rpm",
+      "size": 70705,
+      "sha256": "d1805658ab1ea085ac5659411d51f84cc9a528d49d45545e6ce2e28a5d8c9def",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mozjs140",
+      "evra": "0:140.13.0-3.fc44.x86_64",
+      "filename": "mozjs140-140.13.0-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/m/mozjs140-140.13.0-3.fc44.x86_64.rpm",
+      "size": 7655854,
+      "sha256": "36a48775e09d8599b05c6a246a1860b9bdd43e0285651dd0925781794a8ff30c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mpg123-libs",
+      "evra": "0:1.32.10-3.fc44.x86_64",
+      "filename": "mpg123-libs-1.32.10-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mpg123-libs-1.32.10-3.fc44.x86_64.rpm",
+      "size": 370998,
+      "sha256": "dccdc40cf359eb52d6b4055378f8f967be857f304b3dc906d455f8cd3e29bc0f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "msgraph",
+      "evra": "0:0.3.5-1.fc44.x86_64",
+      "filename": "msgraph-0.3.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/m/msgraph-0.3.5-1.fc44.x86_64.rpm",
+      "size": 59890,
+      "sha256": "7d4f3d51796329e3fe8cb403319764bc1a1280146f8e8ea1571e270382625582",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mtdev",
+      "evra": "0:1.1.6-12.fc44.x86_64",
+      "filename": "mtdev-1.1.6-12.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/mtdev-1.1.6-12.fc44.x86_64.rpm",
+      "size": 21692,
+      "sha256": "03a269b7e899a2a57b51aa2328268a82ceec8e456db62bf304d5ab1be56055e6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "muParser",
+      "evra": "0:2.3.5-5.fc44.x86_64",
+      "filename": "muParser-2.3.5-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/m/muParser-2.3.5-5.fc44.x86_64.rpm",
+      "size": 185962,
+      "sha256": "63c6eac62333a454436b89f484a29c7c03801b43ec0d3a16bf31fc34a6afc71d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mutter",
+      "evra": "0:50.6-1.fc44.x86_64",
+      "filename": "mutter-50.6-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/m/mutter-50.6-1.fc44.x86_64.rpm",
+      "size": 2517175,
+      "sha256": "1dd55f03a421919f21afc9a2866d745d4370c74b0cef8625c79b2f66e5a404b1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "mutter-common",
+      "evra": "0:50.6-1.fc44.noarch",
+      "filename": "mutter-common-50.6-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/m/mutter-common-50.6-1.fc44.noarch.rpm",
+      "size": 19508,
+      "sha256": "54963e16f619b20b612fe76952acaa6d354573bad2ec9e8ae5b604e0119a0906",
+      "authority": "fedora44"
+    },
+    {
+      "name": "ngtcp2-crypto-gnutls",
+      "evra": "0:1.21.0-1.fc44.x86_64",
+      "filename": "ngtcp2-crypto-gnutls-1.21.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/n/ngtcp2-crypto-gnutls-1.21.0-1.fc44.x86_64.rpm",
+      "size": 25029,
+      "sha256": "5a54b3f83720e150abb9c334e6dc1df2c68c5170b286e42722cdfab768e3074c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "noopenh264",
+      "evra": "0:2.6.0-4.fc44.x86_64",
+      "filename": "noopenh264-2.6.0-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/n/noopenh264-2.6.0-4.fc44.x86_64.rpm",
+      "size": 22540,
+      "sha256": "5083aeb492c4f84d6de3bf2cf9634987ffe2f40fae2beb759b4446c0c0f05cd4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nspr",
+      "evra": "0:4.39.0-7.fc44.x86_64",
+      "filename": "nspr-4.39.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nspr-4.39.0-7.fc44.x86_64.rpm",
+      "size": 147847,
+      "sha256": "bd0285a8bc4fb9a857653348d362768bae620a8eb0e980a2c71a9381c01b5531",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nss",
+      "evra": "0:3.131.0-1.fc44.x86_64",
+      "filename": "nss-3.131.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nss-3.131.0-1.fc44.x86_64.rpm",
+      "size": 783499,
+      "sha256": "ca731d56fef76473c9f3976af7facf92de2d23b8270378e4ba95951785f2b3c3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nss-softokn",
+      "evra": "0:3.131.0-1.fc44.x86_64",
+      "filename": "nss-softokn-3.131.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nss-softokn-3.131.0-1.fc44.x86_64.rpm",
+      "size": 460162,
+      "sha256": "7140700e805e88319d956848966c082f1aa0eaa26672c2d2ed605d34279714e5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nss-softokn-freebl",
+      "evra": "0:3.131.0-1.fc44.x86_64",
+      "filename": "nss-softokn-freebl-3.131.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nss-softokn-freebl-3.131.0-1.fc44.x86_64.rpm",
+      "size": 400283,
+      "sha256": "6ea8839b0c6cdc5eb7b7620dd31b7700de355908fe29e48d65a1e8d984c381ff",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nss-sysinit",
+      "evra": "0:3.131.0-1.fc44.x86_64",
+      "filename": "nss-sysinit-3.131.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nss-sysinit-3.131.0-1.fc44.x86_64.rpm",
+      "size": 20707,
+      "sha256": "dea0f06a7075f9e33985a046add4549310cdf096bd5df63dab192701864a782b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "nss-util",
+      "evra": "0:3.131.0-1.fc44.x86_64",
+      "filename": "nss-util-3.131.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/n/nss-util-3.131.0-1.fc44.x86_64.rpm",
+      "size": 93779,
+      "sha256": "4b5d7b2f6134b31575d65977ba94b246326081d6be154c8ba636167b44699b85",
+      "authority": "fedora44"
+    },
+    {
+      "name": "opencore-amr",
+      "evra": "0:0.1.6-10.fc44.x86_64",
+      "filename": "opencore-amr-0.1.6-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/o/opencore-amr-0.1.6-10.fc44.x86_64.rpm",
+      "size": 187850,
+      "sha256": "81a60260e95fe1360e8451d881bd5471815bad1a38a20a746b701be885c9771d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "openjpeg",
+      "evra": "0:2.5.4-3.fc44.x86_64",
+      "filename": "openjpeg-2.5.4-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/o/openjpeg-2.5.4-3.fc44.x86_64.rpm",
+      "size": 202843,
+      "sha256": "601584fe3f69567024dfd0dc3c80c35936121f62de828c2e038e13f04bb600bc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "opus",
+      "evra": "0:1.6-2.fc44.x86_64",
+      "filename": "opus-1.6-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/o/opus-1.6-2.fc44.x86_64.rpm",
+      "size": 261496,
+      "sha256": "f5ed58a24530fae234adad01289e3019a08238c51a012e3b0781ca1518216d22",
+      "authority": "fedora44"
+    },
+    {
+      "name": "orc",
+      "evra": "0:0.4.41-3.fc44.x86_64",
+      "filename": "orc-0.4.41-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/o/orc-0.4.41-3.fc44.x86_64.rpm",
+      "size": 229582,
+      "sha256": "0ffa36584a12ce23d6623290ef85a95868d315dbd676444ee5919dfe69e753dc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pango",
+      "evra": "0:1.57.1-1.fc44.x86_64",
+      "filename": "pango-1.57.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pango-1.57.1-1.fc44.x86_64.rpm",
+      "size": 374863,
+      "sha256": "6df0a2b9e60cf72364989eaede54b8535208ffeb4a3666ba848f415a830a6b5b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pcre2-utf16",
+      "evra": "0:10.47-1.fc44.1.x86_64",
+      "filename": "pcre2-utf16-10.47-1.fc44.1.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pcre2-utf16-10.47-1.fc44.1.x86_64.rpm",
+      "size": 262462,
+      "sha256": "a75c0f09747031cdf69d6fbab9e7e5ed1c3793d0ac79065f7cf87adb58c3e525",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pipewire",
+      "evra": "0:1.6.9-1.fc44.x86_64",
+      "filename": "pipewire-1.6.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/p/pipewire-1.6.9-1.fc44.x86_64.rpm",
+      "size": 144619,
+      "sha256": "5f7e3ad7e91d666e4cdccaeb6c88c5592645a5ee941a1ce9ffd71ec5683684bd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pipewire-gstreamer",
+      "evra": "0:1.6.9-1.fc44.x86_64",
+      "filename": "pipewire-gstreamer-1.6.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/p/pipewire-gstreamer-1.6.9-1.fc44.x86_64.rpm",
+      "size": 87480,
+      "sha256": "f52065a34aff2b80aa999827495e918b98e96e9177bab05b8219e2c9a988d181",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pipewire-libs",
+      "evra": "0:1.6.9-1.fc44.x86_64",
+      "filename": "pipewire-libs-1.6.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/p/pipewire-libs-1.6.9-1.fc44.x86_64.rpm",
+      "size": 2778697,
+      "sha256": "d518267ccbb395266138dbc8d53c367ecc19e402ac405feb070cbe72843b32f1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pixman",
+      "evra": "0:0.46.2-3.fc44.x86_64",
+      "filename": "pixman-0.46.2-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pixman-0.46.2-3.fc44.x86_64.rpm",
+      "size": 304584,
+      "sha256": "a2647f765cbea1cee0a0472223efd7538676e9272b5e9725dd3e37d44e0d81c6",
+      "authority": "fedora44"
+    },
+    {
+      "name": "policycoreutils-python-utils",
+      "evra": "0:3.10-1.fc44.noarch",
+      "filename": "policycoreutils-python-utils-3.10-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/policycoreutils-python-utils-3.10-1.fc44.noarch.rpm",
+      "size": 51282,
+      "sha256": "608de905ef970a24e438adaf421bd9946dfc7fb1b9718b3205af9a0aa016ec8c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "polkit",
+      "evra": "0:127-2.fc44.2.x86_64",
+      "filename": "polkit-127-2.fc44.2.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/polkit-127-2.fc44.2.x86_64.rpm",
+      "size": 175939,
+      "sha256": "0a54ed12ad27bb4a0341b07d3dc95d41cd0bdd0ee9ea1f8c4ab0e9e78a43f291",
+      "authority": "fedora44"
+    },
+    {
+      "name": "polkit-libs",
+      "evra": "0:127-2.fc44.2.x86_64",
+      "filename": "polkit-libs-127-2.fc44.2.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/polkit-libs-127-2.fc44.2.x86_64.rpm",
+      "size": 74525,
+      "sha256": "748412047744be5216ffd7a92684edddea688b5ec1123c08de5f1f3684c719d7",
+      "authority": "fedora44"
+    },
+    {
+      "name": "protobuf",
+      "evra": "0:3.19.6-20.fc44.x86_64",
+      "filename": "protobuf-3.19.6-20.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/protobuf-3.19.6-20.fc44.x86_64.rpm",
+      "size": 1088474,
+      "sha256": "f1237999a0fc0e7e780da26ba5e0cad3defb130d51645ae8b7918b497f909607",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pulseaudio-libs",
+      "evra": "0:17.0-9.fc44.x86_64",
+      "filename": "pulseaudio-libs-17.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pulseaudio-libs-17.0-9.fc44.x86_64.rpm",
+      "size": 722182,
+      "sha256": "a0cb8816a5694ee5e50e23c8f1233fc9c3a683b137d6c2f0fdb37309392524b4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "pulseaudio-libs-glib2",
+      "evra": "0:17.0-9.fc44.x86_64",
+      "filename": "pulseaudio-libs-glib2-17.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/pulseaudio-libs-glib2-17.0-9.fc44.x86_64.rpm",
+      "size": 16740,
+      "sha256": "c4fbb0c40a9d3f5bc6d1cda560de43a96c4c8b71da285dc303098639c033d2d5",
+      "authority": "fedora44"
+    },
+    {
+      "name": "python3-argcomplete",
+      "evra": "0:3.6.3-4.fc44.noarch",
+      "filename": "python3-argcomplete-3.6.3-4.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-argcomplete-3.6.3-4.fc44.noarch.rpm",
+      "size": 100747,
+      "sha256": "a5eb2b4fca136d539a3f030b183e9a089557e17ad0527858484330e51e9275bc",
+      "authority": "fedora44"
+    },
+    {
+      "name": "python3-pam",
+      "evra": "0:2.0.2-18.fc44.noarch",
+      "filename": "python3-pam-2.0.2-18.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-pam-2.0.2-18.fc44.noarch.rpm",
+      "size": 27881,
+      "sha256": "df65e3cc7fd4105b590ce62c0e47a54db4fc90cc9cd8958e0b32893b4f2cec93",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-filesystem",
+      "evra": "0:6.11.2-1.fc44.x86_64",
+      "filename": "qt6-filesystem-6.11.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-filesystem-6.11.2-1.fc44.x86_64.rpm",
+      "size": 10702,
+      "sha256": "d45607a1e6c8bfa9c4e418c06d9abe3e918def590e5c3a1aa90747e770457dd9",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-qtbase",
+      "evra": "0:6.11.2-3.fc44.x86_64",
+      "filename": "qt6-qtbase-6.11.2-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-qtbase-6.11.2-3.fc44.x86_64.rpm",
+      "size": 4616012,
+      "sha256": "3251892958db8b35f5694578ed4523e717d24761b1aef66618e8deeb7b8f8e3b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-qtbase-common",
+      "evra": "0:6.11.2-3.fc44.noarch",
+      "filename": "qt6-qtbase-common-6.11.2-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-qtbase-common-6.11.2-3.fc44.noarch.rpm",
+      "size": 11617,
+      "sha256": "7518a82ede4fe49f5911e406dd270a8cd047dcd773c717f34472a1f45adf2f67",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-qtbase-gui",
+      "evra": "0:6.11.2-3.fc44.x86_64",
+      "filename": "qt6-qtbase-gui-6.11.2-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-qtbase-gui-6.11.2-3.fc44.x86_64.rpm",
+      "size": 9104647,
+      "sha256": "69a126a7d3f6e941a8f0fd8eb14d926a749a98b6ca8b0a1aeba26c9b4c3eb7cd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-qtdeclarative",
+      "evra": "0:6.11.2-2.fc44.x86_64",
+      "filename": "qt6-qtdeclarative-6.11.2-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-qtdeclarative-6.11.2-2.fc44.x86_64.rpm",
+      "size": 15495088,
+      "sha256": "2300ee2633dbedb7b15378c1c090e9786488a26f8299bcec8bf0d873bfcc78df",
+      "authority": "fedora44"
+    },
+    {
+      "name": "qt6-qtsvg",
+      "evra": "0:6.11.2-1.fc44.x86_64",
+      "filename": "qt6-qtsvg-6.11.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/q/qt6-qtsvg-6.11.2-1.fc44.x86_64.rpm",
+      "size": 327196,
+      "sha256": "6630b3bef4d0bebc0fbabad2e650b08a4dff74d32bda95eb9750a43d25e50d66",
+      "authority": "fedora44"
+    },
+    {
+      "name": "quickshell",
+      "evra": "0:0.3.2-5.git.20261022.9b0f339.fc44.x86_64",
+      "filename": "quickshell-0.3.2-5.git.20261022.9b0f339.fc44.x86_64.rpm",
+      "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/Packages/q/quickshell-0.3.2-5.git.20261022.9b0f339.fc44.x86_64.rpm",
+      "size": 2286663,
+      "sha256": "cd26e59627d88b58a9133676b1afd31c75e76e46f3e2a5a967df6a9e02dff02f",
+      "authority": "lionheartp/Hyprland"
+    },
+    {
+      "name": "rav1e-libs",
+      "evra": "0:0.8.1-3.fc44.x86_64",
+      "filename": "rav1e-libs-0.8.1-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/r/rav1e-libs-0.8.1-3.fc44.x86_64.rpm",
+      "size": 1119995,
+      "sha256": "14ce90b91a9631b42f6034b6d8c7506502adbfa852391a1682b5055d3195747c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "re2",
+      "evra": "2:20251105-4.fc44.x86_64",
+      "filename": "re2-20251105-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/r/re2-20251105-4.fc44.x86_64.rpm",
+      "size": 256929,
+      "sha256": "553686b1dc8c21c6adddd200e28b5ba5f421f32257ff461c9feb1e5fc223950b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "rest",
+      "evra": "0:0.10.2-9.fc44.x86_64",
+      "filename": "rest-0.10.2-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/r/rest-0.10.2-9.fc44.x86_64.rpm",
+      "size": 73176,
+      "sha256": "40cba903f975f62a41d52d92021959b669b20c872e0d90df5f083559ab909eb1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "rtkit",
+      "evra": "0:0.11-70.fc44.x86_64",
+      "filename": "rtkit-0.11-70.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/r/rtkit-0.11-70.fc44.x86_64.rpm",
+      "size": 56608,
+      "sha256": "b7cba2e7c6853e3f233a1614e06e864aa4f21ea36aada41614fd57ce5f4e0bc8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "samba-client-libs",
+      "evra": "2:4.24.0-6.fc44.x86_64",
+      "filename": "samba-client-libs-4.24.0-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/samba-client-libs-4.24.0-6.fc44.x86_64.rpm",
+      "size": 3367696,
+      "sha256": "4e18dfa3ffa26914c777cd7f7def9d77bbb24f53cbe2820aa266f5c4f9b98f6c",
+      "authority": "fedora44"
+    },
+    {
+      "name": "samba-common",
+      "evra": "2:4.24.0-6.fc44.noarch",
+      "filename": "samba-common-4.24.0-6.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/samba-common-4.24.0-6.fc44.noarch.rpm",
+      "size": 186732,
+      "sha256": "4c73f07331817e2fe353e216643ed277986feb526f6f853a90d71c051515c3f0",
+      "authority": "fedora44"
+    },
+    {
+      "name": "samba-core-libs",
+      "evra": "2:4.24.0-6.fc44.x86_64",
+      "filename": "samba-core-libs-4.24.0-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/samba-core-libs-4.24.0-6.fc44.x86_64.rpm",
+      "size": 525429,
+      "sha256": "f14315250b3d9c48911328dc01e48ce3a8311899ef321c8ad290a9dd1be25c85",
+      "authority": "fedora44"
+    },
+    {
+      "name": "samba-ndr-libs",
+      "evra": "2:4.24.0-6.fc44.x86_64",
+      "filename": "samba-ndr-libs-4.24.0-6.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/samba-ndr-libs-4.24.0-6.fc44.x86_64.rpm",
+      "size": 1327406,
+      "sha256": "2c3dfc2da6d93b7b54dc66a534280afd39dbfc58f355380aadfdab797b6e5fbd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "sdl2-compat",
+      "evra": "0:2.32.74-1.fc44.x86_64",
+      "filename": "sdl2-compat-2.32.74-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/s/sdl2-compat-2.32.74-1.fc44.x86_64.rpm",
+      "size": 144079,
+      "sha256": "d3fc0a7c5d76c56d6c37e222ad3ce8ca4b3e466a53796ae0360074e4c0e1c622",
+      "authority": "fedora44"
+    },
+    {
+      "name": "setxkbmap",
+      "evra": "0:1.3.4-7.fc44.x86_64",
+      "filename": "setxkbmap-1.3.4-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/setxkbmap-1.3.4-7.fc44.x86_64.rpm",
+      "size": 22702,
+      "sha256": "a8cb9ec50ebd165504731e12848addf5ad20f3442b6919fe4fd54165488f337a",
+      "authority": "fedora44"
+    },
+    {
+      "name": "shared-mime-info",
+      "evra": "0:2.4-3.fc44.x86_64",
+      "filename": "shared-mime-info-2.4-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/shared-mime-info-2.4-3.fc44.x86_64.rpm",
+      "size": 411690,
+      "sha256": "4a70f4a268e8902ef7e33aed9e1b4d64afec8e7390114aa8a20b883ad07aa8dd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "sound-theme-freedesktop",
+      "evra": "0:0.8-31.fc44.noarch",
+      "filename": "sound-theme-freedesktop-0.8-31.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/sound-theme-freedesktop-0.8-31.fc44.noarch.rpm",
+      "size": 391671,
+      "sha256": "b377c7b67670a984cad68a682fddbd6df339b078b050dcb7c5a884daeefeecaa",
+      "authority": "fedora44"
+    },
+    {
+      "name": "spandsp",
+      "evra": "0:0.0.6-22.fc44.x86_64",
+      "filename": "spandsp-0.0.6-22.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/spandsp-0.0.6-22.fc44.x86_64.rpm",
+      "size": 343015,
+      "sha256": "40359e0a019cd8ef2714286f1e81c0e1a3d4c9472559d75885d585c14eb3725e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "speex",
+      "evra": "0:1.2.0-21.fc44.x86_64",
+      "filename": "speex-1.2.0-21.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/speex-1.2.0-21.fc44.x86_64.rpm",
+      "size": 73304,
+      "sha256": "a32e5d218260bc9a5642fd83c3732370e824087c023db4c9b75bd50f230d4af2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "spirv-tools-libs",
+      "evra": "0:2026.1-1.fc44.x86_64",
+      "filename": "spirv-tools-libs-2026.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/spirv-tools-libs-2026.1-1.fc44.x86_64.rpm",
+      "size": 1825635,
+      "sha256": "1a0aa8095ec306a62bd5a439c33faeaeb0c34749d0263024f756a5cc67f172ea",
+      "authority": "fedora44"
+    },
+    {
+      "name": "startup-notification",
+      "evra": "0:0.12-33.fc44.x86_64",
+      "filename": "startup-notification-0.12-33.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/startup-notification-0.12-33.fc44.x86_64.rpm",
+      "size": 42435,
+      "sha256": "6d099369affd42841472df5280d3e63027f85e2ef7b58a6a20cc222461ab960b",
+      "authority": "fedora44"
+    },
+    {
+      "name": "svt-av1-libs",
+      "evra": "0:3.1.2-2.fc44.x86_64",
+      "filename": "svt-av1-libs-3.1.2-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/svt-av1-libs-3.1.2-2.fc44.x86_64.rpm",
+      "size": 2124091,
+      "sha256": "5b57c09d4f315094c0952774d4a3b1b95784704c46e03d1771e278a472fd7415",
+      "authority": "fedora44"
+    },
+    {
+      "name": "switcheroo-control",
+      "evra": "0:3.0-5.fc44.x86_64",
+      "filename": "switcheroo-control-3.0-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/switcheroo-control-3.0-5.fc44.x86_64.rpm",
+      "size": 48485,
+      "sha256": "84fb0de084a81183cc9b8870ebea793288d62deed70743b20639fc0b0fbb9e19",
+      "authority": "fedora44"
+    },
+    {
+      "name": "taglib",
+      "evra": "0:2.3-2.fc44.x86_64",
+      "filename": "taglib-2.3-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/t/taglib-2.3-2.fc44.x86_64.rpm",
+      "size": 526879,
+      "sha256": "dd859b7bf9ae3539804d791e45904890f1c3604c51f3a92ff9b971dd978b8284",
+      "authority": "fedora44"
+    },
+    {
+      "name": "tecla",
+      "evra": "0:50.0-1.fc44.x86_64",
+      "filename": "tecla-50.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/t/tecla-50.0-1.fc44.x86_64.rpm",
+      "size": 70991,
+      "sha256": "5595d7d53ed60b528a22c1590c777969c4b6fb024548a7b865266f81e005fc78",
+      "authority": "fedora44"
+    },
+    {
+      "name": "tomlplusplus",
+      "evra": "0:3.4.0-7.fc44.x86_64",
+      "filename": "tomlplusplus-3.4.0-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/t/tomlplusplus-3.4.0-7.fc44.x86_64.rpm",
+      "size": 109647,
+      "sha256": "61fc59376ba96d82ead7a8231c67562024f815221249035a0addd753e3468cb2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "tslib",
+      "evra": "0:1.24-2.fc44.x86_64",
+      "filename": "tslib-1.24-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/t/tslib-1.24-2.fc44.x86_64.rpm",
+      "size": 159727,
+      "sha256": "58e91e2432f762b5b87890709b7b054099f3b46e3303c44fb6cf70ee1ef91b55",
+      "authority": "fedora44"
+    },
+    {
+      "name": "twolame-libs",
+      "evra": "0:0.4.0-9.fc44.x86_64",
+      "filename": "twolame-libs-0.4.0-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/t/twolame-libs-0.4.0-9.fc44.x86_64.rpm",
+      "size": 70245,
+      "sha256": "dd7f47177a802808f68c53dd4ede9d12e7de9e5f65efd7421989b14139753426",
+      "authority": "fedora44"
+    },
+    {
+      "name": "udisks2",
+      "evra": "0:2.11.2-1.fc44.x86_64",
+      "filename": "udisks2-2.11.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/u/udisks2-2.11.2-1.fc44.x86_64.rpm",
+      "size": 579056,
+      "sha256": "fa7466264219ab839d046304a0080969d8ffd7dfe191ded0c55a9a643f3d019f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "upower",
+      "evra": "0:1.91.5-1.fc44.x86_64",
+      "filename": "upower-1.91.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/u/upower-1.91.5-1.fc44.x86_64.rpm",
+      "size": 138148,
+      "sha256": "471e90b0ca2473e5e6cfa0d173c3710852f742f6f2b713d9cb848c03d6e2ec04",
+      "authority": "fedora44"
+    },
+    {
+      "name": "upower-libs",
+      "evra": "0:1.91.5-1.fc44.x86_64",
+      "filename": "upower-libs-1.91.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/u/upower-libs-1.91.5-1.fc44.x86_64.rpm",
+      "size": 61736,
+      "sha256": "037bc19b710061f607f1deda051a32e67d861e2617581b8401aefba1b9b304a2",
+      "authority": "fedora44"
+    },
+    {
+      "name": "volume_key-libs",
+      "evra": "0:0.3.12-29.fc44.x86_64",
+      "filename": "volume_key-libs-0.3.12-29.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/v/volume_key-libs-0.3.12-29.fc44.x86_64.rpm",
+      "size": 153324,
+      "sha256": "aefb88ccbc83193580d7b3c1c4c152db4282991e9e3d22626caf6a82f1620d0d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "vulkan-loader",
+      "evra": "0:1.4.341.0-1.fc44.x86_64",
+      "filename": "vulkan-loader-1.4.341.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/v/vulkan-loader-1.4.341.0-1.fc44.x86_64.rpm",
+      "size": 169809,
+      "sha256": "197f97f29330e8dc232c56033aa4f02c28ba80ad53c5a6a5a987348fbc22927e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "wavpack",
+      "evra": "0:5.9.0-2.fc44.x86_64",
+      "filename": "wavpack-5.9.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/wavpack-5.9.0-2.fc44.x86_64.rpm",
+      "size": 246793,
+      "sha256": "11f15ce4c3fae0f3ca9b81822fffa678f999881884143dd29f24074fc6e71d0e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "webkit2gtk4.1",
+      "evra": "0:2.52.1-1.fc44.x86_64",
+      "filename": "webkit2gtk4.1-2.52.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/webkit2gtk4.1-2.52.1-1.fc44.x86_64.rpm",
+      "size": 28803764,
+      "sha256": "6a32d70b94aab0151c47b72b20c22611a04697dc67ec2dc363fa390ad30290d4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "webkitgtk6.0",
+      "evra": "0:2.52.1-1.fc44.x86_64",
+      "filename": "webkitgtk6.0-2.52.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/webkitgtk6.0-2.52.1-1.fc44.x86_64.rpm",
+      "size": 29084597,
+      "sha256": "c2e0ca83e31b3e188b9dc3abd5bbfcebd768d171ba5f774a38fed9e195a57854",
+      "authority": "fedora44"
+    },
+    {
+      "name": "webrtc-audio-processing",
+      "evra": "0:2.1-5.fc44.x86_64",
+      "filename": "webrtc-audio-processing-2.1-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/webrtc-audio-processing-2.1-5.fc44.x86_64.rpm",
+      "size": 452500,
+      "sha256": "5f13f111aa7a00218e6cd6e75434afbeb2d917730eff9e1135aeca0dbc8d56ae",
+      "authority": "fedora44"
+    },
+    {
+      "name": "wireplumber",
+      "evra": "0:0.5.18-1.fc44.x86_64",
+      "filename": "wireplumber-0.5.18-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/w/wireplumber-0.5.18-1.fc44.x86_64.rpm",
+      "size": 140139,
+      "sha256": "1c08352ff028298fb6981b13d8ed91651f9074f8022d001bf5a92136bbdee901",
+      "authority": "fedora44"
+    },
+    {
+      "name": "wireplumber-libs",
+      "evra": "0:0.5.18-1.fc44.x86_64",
+      "filename": "wireplumber-libs-0.5.18-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/w/wireplumber-libs-0.5.18-1.fc44.x86_64.rpm",
+      "size": 484299,
+      "sha256": "78f46e23c9ba174263b0452ab00ca8c9e59f7f1aedfb1096f4f0f4a4de95c8ce",
+      "authority": "fedora44"
+    },
+    {
+      "name": "wsdd",
+      "evra": "0:0.8-6.fc44.noarch",
+      "filename": "wsdd-0.8-6.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/wsdd-0.8-6.fc44.noarch.rpm",
+      "size": 40914,
+      "sha256": "768a5f75763c1a0ace801e50b057136ce17b79ea8cf7ac573adf82dbd603510f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util",
+      "evra": "0:0.4.1-9.fc44.x86_64",
+      "filename": "xcb-util-0.4.1-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-0.4.1-9.fc44.x86_64.rpm",
+      "size": 18351,
+      "sha256": "4508bd92581604af0a2c93ae0bcb49620cb270db0e80e594c5c5db31dea55551",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-cursor",
+      "evra": "0:0.1.6-2.fc44.x86_64",
+      "filename": "xcb-util-cursor-0.1.6-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-cursor-0.1.6-2.fc44.x86_64.rpm",
+      "size": 19179,
+      "sha256": "31e352ce64beef1036d3d8aa8f9347df0418b1d4ceeeab41a2987467f09bb448",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-errors",
+      "evra": "0:1.0.1-7.fc44.x86_64",
+      "filename": "xcb-util-errors-1.0.1-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-errors-1.0.1-7.fc44.x86_64.rpm",
+      "size": 20290,
+      "sha256": "545cb4d913cf2fb1dd6bbc304a444c31df4688508316a39399eb2f11ac182147",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-image",
+      "evra": "0:0.4.1-9.fc44.x86_64",
+      "filename": "xcb-util-image-0.4.1-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-image-0.4.1-9.fc44.x86_64.rpm",
+      "size": 19310,
+      "sha256": "75ca5a4f61fcb78276b8cd725fb8558fa1050b91c017d02d12708473db60446e",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-keysyms",
+      "evra": "0:0.4.1-9.fc44.x86_64",
+      "filename": "xcb-util-keysyms-0.4.1-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-keysyms-0.4.1-9.fc44.x86_64.rpm",
+      "size": 14491,
+      "sha256": "6a6213a79a875bddc370061b546027b29e429276b94ebf37275061b38299d23d",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-renderutil",
+      "evra": "0:0.3.10-9.fc44.x86_64",
+      "filename": "xcb-util-renderutil-0.3.10-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-renderutil-0.3.10-9.fc44.x86_64.rpm",
+      "size": 17849,
+      "sha256": "5b5fc26b794c237b5edc02915e8aac947989714cb13bf35a40ac9fad95cfc260",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xcb-util-wm",
+      "evra": "0:0.4.2-9.fc44.x86_64",
+      "filename": "xcb-util-wm-0.4.2-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xcb-util-wm-0.4.2-9.fc44.x86_64.rpm",
+      "size": 31325,
+      "sha256": "21cd91f6389b4d876a8643c71081fdb2c11685278ea84a4711eeb13c4b5d0ac8",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-dbus-proxy",
+      "evra": "0:0.1.9-1.fc44.x86_64",
+      "filename": "xdg-dbus-proxy-0.1.9-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/x/xdg-dbus-proxy-0.1.9-1.fc44.x86_64.rpm",
+      "size": 48489,
+      "sha256": "14827cdd90771c751cb8cabff0764b26821dc0cb4a7b617f0e033eabcab63b81",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-desktop-portal",
+      "evra": "0:1.22.1-1.fc44.x86_64",
+      "filename": "xdg-desktop-portal-1.22.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/x/xdg-desktop-portal-1.22.1-1.fc44.x86_64.rpm",
+      "size": 543260,
+      "sha256": "9068cdcfced2956a7fda42d9c7a931e9ea49edcd3dd370c5d2bfc04b14da1a79",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-desktop-portal-gnome",
+      "evra": "0:50.0-1.fc44.x86_64",
+      "filename": "xdg-desktop-portal-gnome-50.0-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xdg-desktop-portal-gnome-50.0-1.fc44.x86_64.rpm",
+      "size": 284354,
+      "sha256": "327d51ee23810c2af2994cb9ba16558368765c929d82e2223530f0f0cd8cf915",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-desktop-portal-gtk",
+      "evra": "0:1.15.3-3.fc44.x86_64",
+      "filename": "xdg-desktop-portal-gtk-1.15.3-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xdg-desktop-portal-gtk-1.15.3-3.fc44.x86_64.rpm",
+      "size": 146866,
+      "sha256": "bafbe05d5a1902a8bb04d5b1655942003f40576da4e198e9c2f67cc84b164cd4",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-user-dirs",
+      "evra": "0:0.18-11.fc43.x86_64",
+      "filename": "xdg-user-dirs-0.18-11.fc43.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xdg-user-dirs-0.18-11.fc43.x86_64.rpm",
+      "size": 83970,
+      "sha256": "f3e253d00f1148e548b10c10428af2ce2ec7ed3597d834288c0e9ca5c0c33566",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xdg-user-dirs-gtk",
+      "evra": "0:0.16-2.fc44.x86_64",
+      "filename": "xdg-user-dirs-gtk-0.16-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xdg-user-dirs-gtk-0.16-2.fc44.x86_64.rpm",
+      "size": 92718,
+      "sha256": "51f71b852c89a28bf3013b7b730a53ac621d808700df114eba9003601f78f4e1",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xhost",
+      "evra": "0:1.0.9-11.fc44.x86_64",
+      "filename": "xhost-1.0.9-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xhost-1.0.9-11.fc44.x86_64.rpm",
+      "size": 20921,
+      "sha256": "d92b38d80c02735735c015865313f5c123f7aaa2b1d99deb65407f519b819103",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xkbcomp",
+      "evra": "0:1.5.0-2.fc44.x86_64",
+      "filename": "xkbcomp-1.5.0-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xkbcomp-1.5.0-2.fc44.x86_64.rpm",
+      "size": 106439,
+      "sha256": "26dd6f9bfa97987e8d9d0b9aa86b2b8d79b9ba95d3222d8a6b46655ba1293c6f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xml-common",
+      "evra": "0:0.6.3-68.fc44.noarch",
+      "filename": "xml-common-0.6.3-68.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xml-common-0.6.3-68.fc44.noarch.rpm",
+      "size": 31879,
+      "sha256": "a5ac9f1028fca4218e90d23f379567a8e62a35be668f4cc4760f0189f7fe59fd",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xmodmap",
+      "evra": "0:1.0.11-10.fc44.x86_64",
+      "filename": "xmodmap-1.0.11-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xmodmap-1.0.11-10.fc44.x86_64.rpm",
+      "size": 32674,
+      "sha256": "4a7cd1b6a8c66cb60cd74ae3a81e141f86143dcc9722a3f344b5c8eb010a8d19",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xorg-x11-server-Xwayland",
+      "evra": "0:24.1.14-1.fc44.x86_64",
+      "filename": "xorg-x11-server-Xwayland-24.1.14-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/x/xorg-x11-server-Xwayland-24.1.14-1.fc44.x86_64.rpm",
+      "size": 1116272,
+      "sha256": "07e7bed97fa38fca1a5b90cf494605e88afcd3e98a64125c46e868e8c2cd8d85",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xorg-x11-xauth",
+      "evra": "1:1.1.5-1.fc44.x86_64",
+      "filename": "xorg-x11-xauth-1.1.5-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xorg-x11-xauth-1.1.5-1.fc44.x86_64.rpm",
+      "size": 35166,
+      "sha256": "4e687f02c51fe1a9dd30b94c214ea566d74e686340f13cee8ed8eda3280d7ade",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xorg-x11-xinit",
+      "evra": "0:1.4.3-4.fc44.x86_64",
+      "filename": "xorg-x11-xinit-1.4.3-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xorg-x11-xinit-1.4.3-4.fc44.x86_64.rpm",
+      "size": 60926,
+      "sha256": "99c849bb1da90de403600be614d4f6fa06c28a65846712b57efd33670489b2e3",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xprop",
+      "evra": "0:1.2.8-5.fc44.x86_64",
+      "filename": "xprop-1.2.8-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xprop-1.2.8-5.fc44.x86_64.rpm",
+      "size": 36147,
+      "sha256": "bbbc626d69aa58a67510477a981f22857edec1fac56402730a4b4d88893de96f",
+      "authority": "fedora44"
+    },
+    {
+      "name": "xrdb",
+      "evra": "0:1.2.2-7.fc44.x86_64",
+      "filename": "xrdb-1.2.2-7.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/x/xrdb-1.2.2-7.fc44.x86_64.rpm",
+      "size": 29783,
+      "sha256": "48655ce10244cc0c066b61ab164ad3e246fa9b3051e911035220a3af7a0b4621",
+      "authority": "fedora44"
+    },
+    {
+      "name": "libstdc++",
+      "evra": "0:16.2.1-2.fc44.x86_64",
+      "filename": "libstdc++-16.2.1-2.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libstdc++-16.2.1-2.fc44.x86_64.rpm",
+      "size": 1049046,
+      "sha256": "09f74b1a9b640c8273998240cb0b219c8f1fbca51197d49ec4dc8ecde39fa7ec",
+      "authority": "fedora44"
+    },
+    {
+      "name": "lua",
+      "evra": "0:5.4.8-5.fc44.x86_64",
+      "filename": "lua-5.4.8-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/lua-5.4.8-5.fc44.x86_64.rpm",
+      "size": 205798,
+      "sha256": "d32f9f59c38e8f30fb706e602a530ef48eb3b6ea45dcdfe142089d1eb4121606",
+      "authority": "fedora44"
+    }
+  ],
+  "replacements": [
+    {
+      "name": "libstdc++",
+      "before": "0:16.0.1-0.10.fc44.x86_64",
+      "after": "0:16.2.1-2.fc44.x86_64"
+    }
+  ],
+  "rollback_packages": [
+    {
+      "name": "libstdc++",
+      "evra": "0:16.0.1-0.10.fc44.x86_64",
+      "filename": "libstdc++-16.0.1-0.10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libstdc++-16.0.1-0.10.fc44.x86_64.rpm",
+      "size": 970166,
+      "sha256": "b1cc45a89d1785f1fc6404f430ff1fec40f577b2822e78b5ef8ba82e46797591",
+      "authority": "fedora44"
+    }
+  ]
+}

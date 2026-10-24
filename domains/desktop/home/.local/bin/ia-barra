@@ -754,6 +754,10 @@ def spawn_terminal(provider, row=None):
     if not shutil.which(binary):
         raise PanelError('Tool not installed.')
     command = [binary]
+    if provider == 'copilot':
+        # The local session bridge uses the CLI's native extension host.
+        # This enables that host, without changing tool approval policies.
+        command.append('--experimental')
     if row:
         ident = valid_uuid(row['id'])
         command += ['resume', ident] if provider == 'codex' else ['--resume', ident]
@@ -890,18 +894,25 @@ def focus_session(row):
             elif len(row['name']) >= 8:
                 match = row['name'] in (pane.get('title') or '')
             if match:
-                candidates.append((pid, pane['pane_id'], env))
+                candidates.append((pid, pane, env))
     # A duplicated title cannot identify which terminal owns a session.
     if len(candidates) != 1:
         return False
     pid, pane, env = candidates[0]
-    activated = run(['wezterm', 'cli', '--no-auto-start', 'activate-pane', '--pane-id', str(pane)], env=env)
+    activated = run(['wezterm', 'cli', '--no-auto-start', 'activate-pane', '--pane-id', str(pane['pane_id'])], env=env)
     if activated.returncode:
         raise PanelError('Could not activate the session tab.')
     windows = json.loads(run(['hyprctl', '-j', 'clients']).stdout)
-    window = next((w for w in windows if w.get('pid') == int(pid)), None)
-    if not window:
+    owned = [w for w in windows if w.get('pid') == int(pid)]
+    if len(owned) > 1:
+        # Several GUI windows may share the same WezTerm process. Never focus
+        # the first just because its PID matches. The exact pane/session title
+        # must identify one window; an ambiguity is left to the user.
+        titles = [t for t in (pane.get('title', ''), row.get('name', '')) if len(t) >= 8]
+        owned = [w for w in owned if any(t in (w.get('title') or '') for t in titles)]
+    if len(owned) != 1:
         return False
+    window = owned[0]
     address = window['address']
     if not re.fullmatch(r'0x[0-9a-fA-F]+', address):
         raise PanelError('Invalid session window.')
@@ -1101,9 +1112,11 @@ def act(action, provider, ident, keep_alive='10m'):
     row = next((s for s in current['sessions'] if s['provider'] == provider and s['id'] == ident), None)
     if not row:
         raise PanelError('The session is no longer available. Refresh the list.')
-    if action == 'open':
+    if action in ('open', 'focus'):
         if focus_session(row):
             return {'ok': True, 'message': 'Existing session focused.'}
+        if action == 'focus':
+            raise PanelError('No unique terminal can be identified for this session. No new session was started.')
         if row.get('can_resume', True) and not row.get('archived'):
             spawn_terminal(provider, row)
             return {'ok': True, 'message': 'Session resumed in the terminal.'}
@@ -1137,7 +1150,7 @@ def act(action, provider, ident, keep_alive='10m'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['list', 'claude-status', 'usage', 'usage-refresh', 'usage-page', 'settings', 'model-settings', 'edit-config', 'project-config', 'folder', 'docs',
-                                         'open', 'new', 'interrupt', 'archive', 'unarchive', 'load', 'unload', 'chat', 'service-start', 'service-stop'])
+                                         'open', 'focus', 'new', 'interrupt', 'archive', 'unarchive', 'load', 'unload', 'chat', 'service-start', 'service-stop'])
     parser.add_argument('provider', nargs='?', default='codex')
     parser.add_argument('identifier', nargs='?', default='')
     parser.add_argument('--search', default='')

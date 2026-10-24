@@ -1,7 +1,7 @@
 [Unit]
 Description=Perfil (~/.local/bin/perfil): energia e fim da Apresentação no início da sessão
 PartOf=graphical-session.target
-After=graphical-session.target dms.service power-profiles-daemon.service
+After=graphical-session.target dms.service
 Requisite=graphical-session.target
 ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
 
@@ -9,7 +9,8 @@ ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=%h/.local/bin/perfil arrancar
-TimeoutStartSec=60
+# Energia/fallback, reload e espera IPC são limitados; reservar tempo para ambas as limpezas.
+TimeoutStartSec=90
 
 [Install]
 WantedBy=graphical-session.target

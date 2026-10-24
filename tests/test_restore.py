@@ -57,7 +57,7 @@ class RestoreTests(unittest.TestCase):
         config.write_text('previous helper\n')
         config.chmod(0o700)
         # Unselected configuration is neither parsed nor modified.
-        settings = self.home / '.config/DankMaterialShell/settings.json'
+        settings = self.home / '.config/dms/settings.json'
         settings.parent.mkdir(parents=True)
         settings.write_text('unrelated incomplete edit')
         self.assertEqual([i[0] for i in manage.plan(self.home, 'original', [target])], [target])
@@ -79,7 +79,7 @@ class RestoreTests(unittest.TestCase):
             self.assertEqual(list(self.home.iterdir()), [])
 
     def test_dms_restore_preserves_unmanaged_keys_and_rollback(self):
-        target = '.config/DankMaterialShell/settings.json'
+        target = '.config/dms/settings.json'
         path = self.home / target
         path.parent.mkdir(parents=True)
         original = {'screenPreferences': {'test-output': {'visible': False}},
@@ -121,7 +121,7 @@ class RestoreTests(unittest.TestCase):
     def test_portable_profile_does_not_disable_unknown_displays(self):
         manage.apply(self.home, 'portable')
         hypr = self.home / '.config/hypr'
-        for path in [*hypr.rglob('*.lua'), self.home / '.config/DankMaterialShell/monitors.json']:
+        for path in [*hypr.rglob('*.lua'), self.home / '.config/dms/monitors.json']:
             text = path.read_text()
             self.assertNotIn('AOC AG456UCZD', text, path)
             self.assertNotIn('2880x1800', text, path)
@@ -130,7 +130,7 @@ class RestoreTests(unittest.TestCase):
         original = (repo_source('.config/hypr/conf/ecras.lua')).read_text()
         self.assertIn('AOC AG456UCZD', original)
         self.assertNotIn('serial:', (self.home / '.config/openlogi/config.toml').read_text())
-        session = json.loads((self.home / '.local/state/DankMaterialShell/session.json').read_text())
+        session = json.loads((self.home / '.local/state/dms/session.json').read_text())
         self.assertNotIn('vpnLastConnected', session)
         self.assertNotIn('launcherQueryHistory', session)
 
@@ -144,12 +144,12 @@ class RestoreTests(unittest.TestCase):
         original = manage.atomic_link
         calls = 0
 
-        def fail_second(path, target):
+        def fail_second(path, target, **kwargs):
             nonlocal calls
             calls += 1
             if calls == 2:
                 raise OSError('simulated disk failure')
-            return original(path, target)
+            return original(path, target, **kwargs)
 
         with patch.object(manage, 'atomic_link', side_effect=fail_second):
             with self.assertRaisesRegex(OSError, 'simulated disk failure'):

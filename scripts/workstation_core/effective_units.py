@@ -4,7 +4,7 @@ import datetime as dt
 from pathlib import Path
 import subprocess
 
-from . import audit, catalog, unit_configuration, unit_relations
+from . import audit, catalog, ownership, unit_configuration, unit_provenance, unit_relations
 
 FORWARD = dict(unit_relations.DIRECTIVES['Unit'], Triggers='triggers')
 REVERSE = {'Before': 'after', 'After': 'before', 'RequiredBy': 'requires',
@@ -43,7 +43,7 @@ def fragment_origin(value):
     return unit_configuration.origin(value)
 
 
-def observe(scope, name, reverse, command, configuration_index=None):
+def observe(scope, name, reverse, command, configuration_index=None, origin_probe=None):
     requested = identifier(scope, name)
     properties = REVERSE if reverse else FORWARD
     result = dict(requested=requested, scope=scope, unit=name, available=False,
@@ -68,6 +68,8 @@ def observe(scope, name, reverse, command, configuration_index=None):
                       load_state=fields.get('LoadState') if fields.get('LoadState') in
                           ('loaded', 'not-found', 'masked', 'error', 'bad-setting', 'stub', 'merged') else 'unknown')
         result['configuration'] = unit_configuration.observe(fields, requested, configuration_index or ({}, {}))
+        if origin_probe is not None:
+            result['vendor_origins'] = unit_provenance.annotate(fields, scope, result['configuration'], origin_probe)
         if result['load_state'] != 'loaded':
             return dict(result, reason='Unit is not loaded; missing properties are not proof of absent dependencies')
         result['available'] = True
@@ -102,12 +104,17 @@ def observe(scope, name, reverse, command, configuration_index=None):
                     reason='Read-only systemd relationship probe unavailable or unsupported')
 
 
-def collect(data, resource, reverse=False, command=audit.command, home=None):
+def collect(data, resource, reverse=False, command=audit.command, home=None, origins=False, origin_probe=None):
+    from .scope_exclusions import require_in_scope
+    require_in_scope(catalog.resolve(data, resource))
     seeds = selection(data, resource)
+    excluded = {r['id'] for r in data['resources'] if r.get('scope_exclusion')}
+    seeds = [seed for seed in seeds if identifier(*seed) not in excluded]
     configuration_index = unit_configuration.declarations(data, home or Path.home())
     captured_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    provider = unit_provenance.lookup(origin_probe or ownership.rpm_candidates) if origins else None
     def one(identity):
-        return observe(*identity, reverse, command, configuration_index)
+        return observe(*identity, reverse, command, configuration_index, provider)
     with ThreadPoolExecutor(max_workers=4) as pool:
         units = list(pool.map(one, seeds))
     aliases, observed = {}, {}
@@ -148,7 +155,7 @@ def collect(data, resource, reverse=False, command=audit.command, home=None):
             declarative=False, observed='live' if unit.get('available') else 'endpoint-name-only'))
     for unit in units:
         unit.pop('relations')
-    return dict(schema=1, captured_at=captured_at, completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+    snapshot = dict(schema=1, captured_at=captured_at, completed_at=dt.datetime.now(dt.timezone.utc).isoformat(),
         resources=resources, relations=list(edges.values()),
         units=units, comparison=comparisons,
         complete=bool(units) and all(u['complete'] for u in units),
@@ -167,6 +174,12 @@ def collect(data, resource, reverse=False, command=audit.command, home=None):
             'Install WantedBy/RequiredBy directives are excluded from runtime comparison; these are enablement instructions.',
             'Only the selected relationship properties and scopes are covered, not the full machine or all systemd dependency types.',
             'No reload/start, privilege escalation or persistent policy change. Observations never become desired state.'])
+    if origins:
+        snapshot['vendor_origins'] = dict(scope=unit_provenance.NOTE,
+            complete=bool(units) and all(u.get('vendor_origins', {}).get('complete', False) for u in units))
+        snapshot['limitations'].append('Opt-in origins: queries only canonical /usr/lib/systemd paths in the selected manager scope; '
+            'unconfirmed, non-vendor and private paths are not published. RPM association never verifies unit contents.')
+    return snapshot
 
 
 def render(snapshot):

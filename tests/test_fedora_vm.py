@@ -16,11 +16,68 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'automation/testing
 import fedora_vm
 import vm_common as vm
 import vm_guest
+import vm_performance
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import workstation as ws
+import system
+from workstation_core import sysctl_checks
 
 
 class FedoraVMTests(unittest.TestCase):
+    def test_performance_scenario_is_explicit_preview_and_uses_a_separate_guarded_guest(self):
+        with patch.object(vm, 'run', side_effect=AssertionError('preview only')), \
+                patch.object(fedora_vm, 'export_index', side_effect=AssertionError('no export')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(fedora_vm.main(['--scenario', 'performance']), 0)
+        data = json.loads(output.getvalue())
+        self.assertEqual(data['scenario'], 'performance')
+        self.assertIn('sysctl', data['scope'])
+        self.assertFalse(data['execute'])
+        self.assertEqual(fedora_vm.SCENARIOS['journald'][0], 'vm_guest.py')
+        self.assertEqual(fedora_vm.SCENARIOS['performance'][0], 'vm_performance.py')
+
+    def test_performance_guest_refuses_the_workstation_before_root_commands_or_state(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')), \
+                patch.object(vm_guest, 'save', side_effect=AssertionError('no state')):
+            for phase in ('apply', 'rollback', 'verify', 'interrupt-root', 'existing-root', 'reboot', 'poweroff'):
+                with self.subTest(phase=phase), self.assertRaisesRegex(ValueError, 'only runs'):
+                    vm_performance.check('a' * 32, phase)
+
+    def test_performance_payload_is_derived_and_rejects_scope_expansion(self):
+        with patch.object(vm_guest, 'ROOT', ws.ROOT):
+            definitions, payload = vm_performance.policy(system, sysctl_checks)
+            self.assertEqual({row['key'] for row in definitions}, vm_performance.KEYS)
+            self.assertEqual({row['path'] for row in payload['files']}, vm_performance.TARGETS)
+            for category in ('files', 'actions', 'definitions'):
+                extra = dict(payload, files=[*payload['files']], actions=[*payload['actions']])
+                checks = definitions
+                if category == 'files':
+                    extra['files'].append(dict(path='/etc/sudoers'))
+                elif category == 'actions':
+                    extra['actions'].append(dict(kind='restart', unit='sshd.service'))
+                else:
+                    checks = [*definitions, dict(group='performance', key='net.ipv4.ip_forward')]
+                with self.subTest(category=category), patch.object(system, 'transaction', return_value=extra), \
+                        patch.object(sysctl_checks, 'definitions', return_value=checks), self.assertRaises(ValueError):
+                    vm_performance.policy(system, sysctl_checks)
+
+    def test_performance_runtime_read_keeps_differences_and_rejects_unavailable_values(self):
+        definitions = [dict(key='vm.swappiness')]
+        with patch.object(sysctl_checks, 'observe', return_value=dict(status='drift', current=37)):
+            self.assertEqual(vm_performance.values(definitions, sysctl_checks), {'vm.swappiness': 37})
+        with patch.object(sysctl_checks, 'observe', return_value=dict(status='unknown', current=None)), self.assertRaises(ValueError):
+            vm_performance.values(definitions, sysctl_checks)
+
+    def test_central_cli_delegates_scenario_only_to_vm(self):
+        with patch.object(ws.subprocess, 'run') as invoked, contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(ws.main(['test', '--environment', 'vm', '--scenario', 'performance', '--json']), 0)
+            invoked.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue())['command'][-2:], ['--scenario', 'performance'])
+        with patch.object(ws.subprocess, 'run') as invoked, contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
+            ws.main(['test', '--scenario', 'performance', '--execute'])
+        invoked.assert_not_called()
+
     def test_default_plan_runs_no_tools_exports_nothing_and_creates_no_guest_credentials(self):
         with patch.object(vm, 'run', side_effect=AssertionError('plan only')), \
                 patch.object(fedora_vm, 'export_index', side_effect=AssertionError('no export')), \
@@ -63,21 +120,101 @@ class FedoraVMTests(unittest.TestCase):
         with patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')), \
                 patch.object(vm_guest, 'save', side_effect=AssertionError('no state')), \
                 patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')):
-            for phase in ('apply', 'interrupt-root'):
+            for phase in ('apply', 'interrupt-root', 'resolver-root'):
                 with self.assertRaisesRegex(ValueError, 'only runs'):
                     vm_guest.check('a' * 32, phase)
         with self.assertRaisesRegex(ValueError, 'identity'):
             vm_guest.guard('not-a-run-id')
 
+    def test_resolver_fixture_refuses_the_host_before_any_command_or_file(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')), \
+                self.assertRaisesRegex(ValueError, 'only runs'):
+            vm_guest.resolver_property_check('a' * 32)
+
+    def test_resolver_stop_guard_precedes_any_command(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), patch.object(
+                vm_guest, 'execute', side_effect=AssertionError('No command')), self.assertRaises(ValueError):
+            vm_guest.stop_resolver_fixture('a' * 32)
+
+    def test_resolver_stop_settles_before_observation_without_relaxing_inactive(self):
+        with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute') as stop, patch.object(
+                vm_guest.subprocess, 'run', side_effect=[Mock(returncode=3, stdout='deactivating\n'),
+                    Mock(returncode=3, stdout='inactive\n')]), patch.object(vm_guest.time, 'sleep'):
+            result = vm_guest.stop_resolver_fixture('a' * 32)
+        self.assertEqual(result, dict(stop_attempts=2, observed_states=['deactivating', 'inactive']))
+        self.assertEqual(stop.call_count, 2)
+
+    def test_resolver_stop_rejects_failed_and_bounded_unsettled_states(self):
+        for state, times in [('failed', [0]), ('active', [0, 6])]:
+            with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute') as stop, patch.object(
+                    vm_guest.subprocess, 'run', return_value=Mock(returncode=3, stdout=state)), patch.object(
+                    vm_guest.time, 'monotonic', side_effect=times), self.assertRaises(ValueError):
+                vm_guest.stop_resolver_fixture('a' * 32)
+            self.assertEqual(stop.call_count, 1)
+
+    def test_manual_prefix_fixture_refuses_the_host_before_any_file_write(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')), \
+                self.assertRaisesRegex(ValueError, 'only runs'):
+            vm_guest.manual_prefix_check('a' * 32, Path('/not-a-test-account'))
+
+    def test_timer_fixture_refuses_the_host_before_commands_or_file_writes(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')):
+            with self.assertRaisesRegex(ValueError, 'only runs'):
+                vm_guest.timer_trigger_check('a' * 32)
+
+    def test_system_alias_fixture_refuses_the_host_before_commands_or_file_writes(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')):
+            with self.assertRaisesRegex(ValueError, 'only runs'):
+                vm_guest.system_alias_check('a' * 32)
+
+    def test_manual_prefix_fixture_prepares_and_recovers_only_temporary_literal_files(self):
+        import manage
+        from workstation_core.sources import source_for
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / 'account'
+            launcher = home / '.local/bin/coucou'
+            launcher.parent.mkdir(parents=True)
+            original = source_for(ws.ROOT, '.local/bin/coucou').read_bytes()
+            launcher.write_bytes(original)
+            launcher.chmod(0o755)
+            with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'ROOT', ws.ROOT), \
+                    patch.object(vm_guest, 'execute', side_effect=AssertionError('No native command')):
+                result = vm_guest.manual_prefix_check('a' * 32, home)
+            self.assertEqual(launcher.read_bytes(), original)
+            self.assertEqual(result['application_and_hook_executions'], 0)
+            self.assertTrue(result['exact_target_home_activation_and_rollback'])
+            self.assertFalse(any(row['incomplete'] for row in manage.history(home)))
+
     def test_seed_contains_only_generated_test_keys_locked_guest_and_identity_marker(self):
         data = vm.seed_config('a' * 32, 'TEST_PUBLIC_CLIENT', 'TEST_PRIVATE_HOST', 'TEST_PUBLIC_HOST')
         self.assertTrue(data['disable_root'])
+        self.assertTrue(data['preserve_hostname'])
         self.assertFalse(data['ssh_pwauth'])
         self.assertTrue(data['users'][0]['lock_passwd'])
         self.assertEqual(data['users'][0]['ssh_authorized_keys'], ['TEST_PUBLIC_CLIENT'])
         self.assertEqual(data['write_files'][0]['path'], '/var/lib/sysworkspace-rebuild/identity.json')
         self.assertEqual(json.loads(data['write_files'][0]['content']), {'run_id': 'a' * 32})
         self.assertFalse(data['package_update'])
+
+    def test_seed_metadata_does_not_request_an_early_hostname_change(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            def command(argv):
+                if argv[0] == 'ssh-keygen':
+                    target = Path(argv[-1])
+                    target.write_text('TEST_GENERATED_KEY')
+                    target.with_suffix('.pub').write_text('TEST_GENERATED_PUBLIC')
+                elif argv[0] != 'genisoimage':
+                    self.fail('Unexpected seed command')
+                return ''
+            with patch.object(vm, 'run', side_effect=command):
+                fedora_vm.credentials_and_seed(directory, 'a' * 32, 43022)
+            metadata = json.loads((directory / 'seed/meta-data').read_text())
+            self.assertEqual(metadata, {'instance-id': 'a' * 32})
 
     def test_bad_source_hash_is_rejected_before_inspecting_or_starting_image(self):
         spec = vm.environment()

@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -79,9 +78,7 @@ def code():
         'scripts/security_policy.py', 'scripts/security_gate.py', 'tests/test_security.py')
     run(scanner('bandit'), '-ll', '-iii', '--quiet',
         *[name for name in python_sources() if not name.startswith('tests/')])
-    shellcheck = shutil.which('shellcheck')
-    if not shellcheck:
-        raise ValueError('Install ShellCheck (Fedora: sudo dnf install ShellCheck)')
+    shellcheck = security_setup.checked_binary('shellcheck')
     run(security_setup.checked_binary('actionlint'), '-color', '-shellcheck=' + shellcheck)
     # Offline: pinned actions and policy are checked without API responses at hook time.
     run(scanner('zizmor'), '--offline', '--no-progress', '--min-severity', 'medium', '.github/workflows')

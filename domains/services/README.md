@@ -6,6 +6,10 @@ publicados de unidades ainda sem owner; `inventory` observa todas
 as unidades instaladas e `audit` observa execução/timers, incluindo o utilizador.
 Não se promove uma unidade observada a serviço desejado.
 
+As sete [entradas locais preservadas como observação](LOCAL-OBSERVED.md) têm uma
+decisão explícita do utilizador, consultável em inspect/coverage. Continuam sem
+adoção ou reconstrução; as consultas de leitura mantêm-se disponíveis.
+
 `system.json` é dono das ações de enable/disable do sistema. `files.json` é dono
 dos links .wants/.requires e máscaras explicitamente declarados na conta. O
 conteúdo vem da fonte mapeada; a simples presença de uma unidade ou de [Install]
@@ -41,6 +45,66 @@ resta da configuração continua unknown: não se assume que os nossos overrides
 são todos os ficheiros carregados. Origem RPM é observação datada, não propriedade
 dos overrides; runtime pertence ao systemd no scope indicado e exige consulta live.
 
+### Inputs privados de inicialização
+
+Um input HOME com create-only, capture=false e application_writer explícito tem
+um contrato de inicialização e retenção, independente da política literal atual.
+Com metadados completos do generator XDG, o catálogo projeta esse contrato no
+input e na unidade: manage só cria se o alvo faltar, e os valores existentes
+permanecem na autoridade local declarada. Isso não lê preferências privadas,
+declara ativação ou identifica o criador histórico. A revisão literal continua
+separada. Se a declaração/evidência mudar, a projeção é descartada e reavaliada.
+
+Para alterar, consultar source/target e o âmbito do gestor, rever o plano do alvo
+e preservar os valores locais. Rollback cobre só a criação registada e protege
+edições posteriores. O [caso KeePassXC](../security/KEEPASSXC.md) documenta fonte,
+consultas e recuperação; outros componentes do mesmo tipo derivam dos seus
+próprios campos do manifesto, sem regras por nome no código.
+
+### Revisão das autoridades declaradas
+
+`responsibilities.declaration_review` distingue a revisão dos writers declarados
+do histórico de instalação e do serviço efetivo. `source` identifica um único
+fragmento completo/máscara de files.json ou system.json, a autoridade externa
+revista por função, ou a política da aplicação geradora já declarada. `activation`
+identifica ações/links/máscara, a preferência da aplicação ou a autoridade externa
+da ativação. Estes dados são derivados das fontes existentes, sem outra lista de
+unidades ou preferências.
+
+Para serviços próprios com pedidos declarados, uma decisão explícita
+unit-request-activation-authority em catalog.json pode identificar a responsabilidade
+do requester, mantendo independent_enablement=not-managed. A projeção exige
+fragmentos completos, uma rota confirmada e ausência de outra autoridade de
+ativação; a rota isolada não basta. [Dois casos de diagnóstico de rede](../networking/DIAGNOSTICS.md#responsabilidade-de-ativação-pelos-pedidos-declarados--24-10-2026)
+têm esta revisão limitada, sem ações novas ou prova de autorização/execução.
+
+`complete_in_scope=true` só fecha a triagem dessas duas autoridades quando ambas
+estão identificadas. O gestor de runtime continua systemd; instalador histórico,
+bytes/drop-ins efetivos, outros chamadores e estado da aplicação continuam
+explicitamente não verificados. Não altera manager/classificação/declarative da
+unidade agregadora, amplia membros de apply ou transfere workloads de projetos.
+Os ficheiros e preferências conservam os respetivos gestores.
+
+Pedidos may-request-restart com scope reviewed-project-command podem localizar
+comandos de um projeto EXTERNAL, exigindo referências públicas fixadas ao seu
+repositório. São rotas consultivas em activation.request_routes, sem autoridade
+de ativação, enablement ou execução efetiva. O [Ollama global](OLLAMA.md) conserva
+a revisão aberta apesar do pedido documentado pela Stack; não se executa nem
+importa código do projeto para construir o catálogo.
+
+Um drop-in isolado, source ambígua, papel externo inferido ou falta da política de
+ativação mantém a revisão aberta. Rotas de pedido evidenciadas não se tornam
+enablement/intenção de ativação. Outputs gerados conservam a revisão própria do
+input/generator e não ficam geridos por esta regra. `missing` localiza a parte da
+declaração ainda ausente; não interpreta falta de metadados como recurso ausente.
+
+Para alterar uma unidade própria, consultar inspect/paths, editar a fonte/ação,
+rever o plano do gestor e [recuperação](../../docs/RECOVERY.md). Para uma política
+de aplicação, usar a preferência selecionada e o procedimento dessa aplicação;
+para autoridade externa, seguir o repositório dono. A consulta é offline e não
+chama systemctl ou os programas referenciados. O estado atual exige consulta
+live/drift no âmbito suportado, sem afirmar que esses checks cobrem o serviço todo.
+
 A ativação enumera ações enable/disable com grupo e gestor, links .wants/.requires
 com o target de origem e máscaras /dev/null. Uma declaração de link não prova
 que a unidade está instalada, carregada ou em execução; drift verifica o próprio
@@ -49,6 +113,17 @@ relações wants/requires de links têm scope declared-link e effective=false.
 Os nomes de origem/destino têm de ser unidades válidas e o basename do link deve
 coincidir: aliases ou caminhos não suportados não geram dependências inventadas.
 Isto não converte [Install] numa ação nem acrescenta chamadas systemctl ao inventário.
+
+activation.request_routes apresenta pedidos diretos evidenciados no grafo,
+separados de activation.declared: triggers, wants/requires de fonte ou link,
+on-failure e may-request-start condicional. Preserva fonte/condição/derivação,
+sem converter ordenação After/Before, metadados [Install], inferências ou estados
+live em pedidos declarados. Não é uma lista completa dos potenciais chamadores,
+autorização, intenção de enablement ou prova de execução. Os links/ações continuam
+nas fontes autoritativas, sem outra declaração de política ou novo escritor.
+inspect acrescenta related_procedures dos componentes inclusivos diretos e
+confirmados. Guias múltiplos ficam separados; não mudam procedures, ownership
+ou seleção de apply. [Exemplo netmap e leitura nativa](../networking/DIAGNOSTICS.md#pedidos-de-ativação-e-observação-de-22-10-2026).
 
 `declared_descriptions` extrai apenas Description de [Unit] das fontes revistas,
 com evidência literal e effective=false. Uma descrição de fragmento próprio pode
@@ -63,7 +138,55 @@ As pendências das unidades distinguem instalação, configuração restante e i
 de ativação. Ter uma origem ou link conhecido não fecha automaticamente a revisão,
 não altera classificação e não transforma execução dinâmica em drift persistente.
 
+### Quem pode ativar um serviço por timer
+
+```sh
+sysworkspace dependencies service:user:rede-vigiar.timer --json
+sysworkspace dependencies service:user:rede-vigiar.service --reverse --json
+sysworkspace dependencies service:user:rede-vigiar.timer --live --json
+sysworkspace paths service:user:rede-vigiar.service --json
+```
+
+O grafo offline deriva `triggers` de Unit= na secção Timer. Numa fonte completa
+com secção Timer e sem Unit=, deriva o serviço com o mesmo nome, segundo o
+[contrato systemd.timer](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
+A evidência conserva o ficheiro, linha e contrato. O default tem scope
+declared-timer-default; uma atribuição explícita conserva declared-source.
+Ambos têm effective=false: não são uma configuração mesclada ou prova de execução.
+Um drop-in sem Unit= não cria outro default. Templates sem instância, specifiers,
+atribuições vazias/repetidas e nomes inválidos ficam sem resolução estática;
+não se aplica o default como fallback a um Unit= não suportado.
+
+paths do serviço apresenta em request_sources o ficheiro do timer e o link
+de ativação declarados, separados das fontes próprias em resources. Cada
+referência identifica o gestor, manifesto, target e source ou link_target, com
+deployment=false/effective=false. Para alterar a periodicidade, localizar a
+fonte do timer nesse resultado; para alterar o link, rever a entrada do manifesto.
+Isto não declara enablement independente do serviço ou execução do timer.
+Os links próprios, incluindo máscaras, aparecem em declared_links; valores
+como @HOME@ são simbólicos, sem resolver destinos nativos.
+
+O mesmo mecanismo mostra o lançador de um pedido may-request-start, como rede
+para netmap-dump. Apenas os ficheiros/links geridos do chamador direto entram
+nessa consulta, com domínio/perfil respeitados; não se percorrem outros pedidos
+ou workloads. Rotas inferidas, runtime, desconhecidas ou sem fonte gerida não
+ganham paths. A seleção de plan/apply, as relações do grafo, os gestores e as
+revisões de responsabilidade continuam iguais. Autorizar um pedido, desejar
+ativação e observar execução são verificações separadas.
+
+O adaptador live existente consulta Triggers/TriggeredBy ao systemd, mantendo
+scope=effective-systemd separado. Um drop-in pode alterar o destino que a fonte
+base sugere. A relação de trigger não ativa nem habilita unidades, não declara
+enablement do serviço e não muda os gestores, classificação ou pendências de
+propriedade. O ensaio VM compara o default, Unit= explícito e override com o
+systemd real, sem iniciar timer/serviço. Não acrescenta outro timer à estação.
+
 ## Origem RPM e ambiguidades
+
+Um template sem propriedades pode ser um alias runtime. Usar
+generated --alias NOME --scope system --json para observar o link sem carregar
+uma instância; o [caso SSH local](../security/SSH-LOCAL.md) reúne o gerador e os
+inputs. Esta consulta não altera a baseline gerada nem declara instalação.
 
 ```sh
 sysworkspace owners --output local/owners.json
@@ -75,7 +198,7 @@ sysworkspace coverage --pending --json
 A base RPM pode associar o mesmo caminho a vários nomes de pacote. O relatório
 live conserva provider=null, provider_candidates e metadata-ambiguous. A captura
 mantém as origens únicas em units e os casos múltiplos numa lista disjunta
-ambiguous_units, opcional no schema 1. Leitores antigos ignoram essa extensão;
+ambiguous_units, opcional no schema 1. Baselines antigas continuam suportadas;
 leitores atuais validam identidades, tipos, limites e campos permitidos. Respostas
 indisponíveis ou malformadas não se tornam ausência de instalação.
 
@@ -85,6 +208,12 @@ base RPM. Não escolhem origin_owner, domínio, finalidade, gestor, declaração
 instalação ou membros do componente. Os summaries dos candidatos ficam separados;
 as declarações existentes mantêm a sua autoridade. coverage conserva a revisão e
 conta ambiguous_rpm_origins; conhecer candidatos não resolve a responsabilidade.
+
+Uma [revisão explícita de copropriedade](PROVENANCE.md#copropriedade-de-um-fragmento-vendor)
+pode acrescentar shared_fragment com path vendor público, SHA256 e instâncias RPM
+datadas. Quando todos coincidem, o catálogo mostra origin_owners e o estado
+published-rpm-shared-fragment; coverage conta rpm_origin_shared sem fabricar um
+instalador único ou intenção de ativação. Consultas normais não leem bytes de unidades.
 
 `ownership.py` é o adaptador live; `ownership_observations.py` valida/publica o
 contrato e projeta o grafo sem consultar o anfitrião. O relatório local fica em
@@ -158,7 +287,7 @@ O drift exclui a saída não declarativa: não se instala uma cópia do fragment
 SourcePath liga a unidade à entrada reportada, sem abrir essa entrada: /etc/fstab,
 autostarts globais selecionados ou um resource ID HOME já declarado. Outras entradas
 ficam opacas; não se publicam caminhos privados. As ligações lexicais HOME não
-provam igualdade de conteúdo. As fontes autoritativas dos cinco autostarts HOME
+provam igualdade de conteúdo. Os quatro autostarts completos e o seed privado KeePassXC
 continuam no seu domínio e em files.json; `paths RESOURCE` resolve origem/destino.
 O [contrato de armazenamento](../storage/README.md) trata a fronteira de fstab.
 
@@ -186,6 +315,74 @@ Referências: [SourcePath na API systemd](https://www.freedesktop.org/software/s
 [generators](https://www.freedesktop.org/software/systemd/man/254/systemd.generator.html),
 [fstab](https://www.freedesktop.org/software/systemd/man/262/systemd-fstab-generator.html) e
 [autostart XDG](https://www.freedesktop.org/software/systemd/man/253/systemd-xdg-autostart-generator.html).
+
+### Política dos inputs autostart declarados
+
+Os [onze inputs autostart globais](PROVENANCE.md#inputs-autostart-globais-revistos--23-10-2026)
+têm também uma revisão nativa de digest/metadados e papéis documentados. Conservam
+DNF/RPM, com overrides/ativação separados, sem novos targets ou requisitos.
+
+```sh
+sysworkspace inspect service:user:app-solaar@autostart.service --json
+sysworkspace paths service:user:app-solaar@autostart.service --json
+sysworkspace drift --component home:.config/autostart/solaar.desktop --json
+sysworkspace plan --layer home --home-target .config/autostart/solaar.desktop
+```
+
+generation.input_policy deriva gestor, fonte, target, hash e chaves literais do
+ficheiro HOME completo no Git. Seeds create-only são recusados: a política de
+criação inicial não declara o Exec/ativação de um ficheiro privado existente. Distingue pedido autostart, pedido condicionado e
+supressão por Hidden/X-systemd-skip. OnlyShowIn, NotShowIn, TryExec e condições de
+extensões permanecem literais, sem avaliar sessão, executáveis ou helpers.
+X-GNOME-Autostart-enabled é registado sem assumir efeito em todos os gestores.
+O parser stdlib só cobre essa seleção de chaves, sem implementar o Desktop Entry
+completo. [Contrato XDG](https://specifications.freedesktop.org/autostart/latest/) e
+[tratamento pelo generator](https://www.freedesktop.org/software/systemd/man/latest/systemd-xdg-autostart-generator.html).
+
+A revisão administrativa pode fechar quando o input é integralmente declarado,
+sem variantes, e a observação confirma metadata completo/fresh e um único generator
+XDG com associação RPM. O âmbito fica em generated_input_policy_review. Não prova
+conteúdo live, precedência XDG, execução histórica, instalação da aplicação ou
+estado privado; uma diferença no input continua drift. Fontes parciais, dinâmicas,
+links, variantes e sintaxe ambígua mantêm revisão. A política descreve o perfil
+original; não presume intenção para outro perfil.
+
+paths acrescenta a origem reportada à consulta e conserva a evidência datada.
+Essa relação não muda membros, planos ou drift da unidade: consultar explicitamente
+o recurso HOME para comparar/aplicar. O HOME continua a guardar/restaurar esse
+ficheiro com os journals/locks existentes; não se cria uma cópia gerida em /run.
+Rever o plano antes de qualquer aplicação. A reconciliação DMS/Coucou está excluída
+por instrução do utilizador: não usar aquele autostart como exemplo de comparação
+ou aplicação nativa nesta revisão. O exemplo acima só consulta/pré-visualiza Solaar;
+não inicia o agente ou atua sobre dispositivos.
+
+O desktop-file-validate disponível rejeita NotShowIn=Hyprland nos inputs imsettings
+e Solaar por nome de ambiente não registado. O aviso permanece explícito: não se
+renomeia o identificador para satisfazer a ferramenta. Um teste isolado do helper
+systemd confirma aceitação/rejeição dos nomes literais em quatro ambientes
+sintéticos; não valida a sessão, precedência ou geração completa dos ficheiros.
+[Implementação do helper](https://github.com/systemd/systemd/blob/main/src/xdg-autostart-generator/xdg-autostart-condition.c).
+
+### Restante namespace autostart
+
+autostart-local-state preserva administrativamente as entradas restantes na
+aplicação/utilizador, com a política única em applications.json. O
+[contrato XDG](https://specifications.freedesktop.org/autostart/latest/) descreve
+diretórios, precedência, supressão e condições; não prova consumidores, ativação
+ou escritores efetivos desta conta. Não percorrer/copiar a pasta, avaliar Exec ou
+TryExec, iniciar sessões/aplicações ou transformar entradas privadas em fontes.
+
+Os sete recursos HOME associados a observed-config:autostart conservam os seus
+gestores e os papéis de ficheiro integral/seed; KeePassXC continua privado após
+a criação. As unidades geradas mantêm revisão própria. inspect/paths dessa
+observação mostram os subconjuntos, sem aumentar a seleção do agrupamento novo,
+que não tem targets ou pacotes. Selecionar só inputs autorizados, mantendo a
+exclusão DMS/Coucou e a fronteira dos projetos.
+
+Uma preferência nova exige input publicável, consumidor/condições revistos, plano,
+backup e recuperação apropriada. Restaurar ficheiros pode alterar o próximo login,
+sem reverter processos já iniciados. O restante conteúdo usa backup privado da
+aplicação/utilizador; retirar a política só reabre a revisão e não limpa a pasta.
 
 ## Dependências efetivas
 
@@ -253,3 +450,56 @@ fixtures/mocks e a suite normal; não iniciar serviços para testar relações.
 Recuperação continua pelos gestores de origem em [RECOVERY](../../docs/RECOVERY.md).
 Contrato upstream: [API Unit e propriedades systemd](https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.systemd1.html)
 e [semântica de dependências e Install](https://www.freedesktop.org/software/systemd/man/261/systemd.unit.html).
+
+## Unidades geradas pela própria aplicação
+
+OpenLogi0.8.3 escreve/remove a unidade user e reconcilia enablement a partir de
+launch_at_login. Essas duas saídas foram retiradas do gestor HOME; preferências
+e o drop-in da sessão conservam esse gestor. A política service_policies referencia
+o input Git, sem duplicar o valor. `inspect openlogi` reúne os recursos e
+`paths service:user:openlogi-agent.service` encontra o input sem alargar apply.
+Origem histórica, outros drop-ins e runtime continuam separados/desconhecidos.
+[Contrato, validação e recuperação](../hardware/OPENLOGI.md).
+
+## Autoridade Git e caminhos vendor carregados
+
+A origem de deployment do fragmento/máscara é derivada dos manifestos e fica
+separada do instalador histórico. `inspect UNIDADE --live --origins` acrescenta
+associação RPM opt-in aos caminhos vendor carregados; não lê conteúdos nem
+atribui overrides privados. Ambiguidades, falhas e limites ficam explícitos.
+[Consulta, âmbito de --check e validação](PROVENANCE.md).
+
+## Runtimes globais manuais
+
+[Ollama](OLLAMA.md) reúne binário/bibliotecas, serviço, afinação e fronteira AI Local.
+A receita upstream permite conferir um candidato e um membro regular em sandbox;
+não instala ou atribui ao sysworkspace os modelos e workloads externos.
+O [ensaio VM](../../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável)
+passou bundle root/SELinux, conta sintética, unidade pelo gestor system e API vazia,
+com reboot/rollback/recover. É uma prova delimitada, sem adoção ou instalação nativa.
+
+## Restante namespace systemd da conta
+
+A política administrativa app:systemd-user preserva o restante .config/systemd
+sem targets/pacotes ou escritor exclusivo. Cada ficheiro, link e unidade conserva
+o seu gestor e âmbito; unidades de aplicações/projetos não passam para HOME ou
+Ansible. A decisão não resolve as revisões de origem, configuração e ativação
+individuais. [Contrato de preservação](../../docs/adr/0013-application-local-state.md).
+
+```sh
+sysworkspace inspect observed-config:systemd --json
+sysworkspace paths systemd-user --json
+# Escolher uma unidade exata para a consulta de leitura, sem a iniciar:
+sysworkspace inspect service:user:perfil-sessao.service --live --json
+```
+
+A [hierarquia de unidades](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html)
+inclui caminhos de conta, vendor, configurações externas e outputs runtime.
+Esta referência não confirma o caminho efetivo ou a escrita de um ficheiro nativo;
+XDG/SYSTEMD_UNIT_PATH e geradores precisam de verificação própria. Não capturar
+o diretório, Environment, credenciais, identidades ou recursos dos workloads.
+
+Recuperar cada ficheiro declarado pelo seu journal; para recursos externos,
+usar o responsável e backup/procedimento privado do projeto/aplicação. A política
+não executa daemon-reload, geradores, enable, start ou alteração de sessão.
+Restaurar fontes não recupera automaticamente processos ou configurações runtime.

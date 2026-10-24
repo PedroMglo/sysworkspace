@@ -110,7 +110,7 @@ selecionado, sem carregar os itens da conversa. Não se arquiva trabalho ativo.
 ## Aplicação e diagnóstico
 
 As fontes são `domains/desktop/home/.local/bin/ia-barra`, o plugin em
-`domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/`, as preferências DMS e o
+`domains/desktop/home/.config/dms/plugins/IAStatus/`, as preferências DMS e o
 fragmento Claude; estão declaradas em `manifests/files.json`. O helper usa só a
 biblioteca padrão de Python. Rever/aplicar o âmbito HOME pelos mecanismos de
 backup/rollback existentes, preservando os restantes widgets e preferências da

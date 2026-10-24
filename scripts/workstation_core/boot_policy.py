@@ -11,7 +11,10 @@ from .paths import safe_path
 MAX_BYTES = 64 * 1024
 MAX_ENTRIES = 128
 FLAGS = {'quiet', 'rhgb', 'nowatchdog'}
+BOOLEAN_OPTIONS = {'systemd.ssh_auto', 'systemd.zram'}
 VALUES = {
+    'systemd.ssh_auto': {'0', '1', 'yes', 'no', 'true', 'false', 'on', 'off'},
+    'systemd.zram': {'0', '1'},
     **{key: {'0', '1'} for key in ('selinux', 'enforcing', 'audit', 'psi')},
     **{key: {'0', '1', 'Y', 'N', 'y', 'n'} for key in ('nvidia_drm.modeset', 'nvidia_drm.fbdev')},
     'mitigations': {'off', 'auto', 'auto,nosmt'},
@@ -46,7 +49,7 @@ def arguments(text):
     result, omitted, unsupported = {}, 0, set()
     for token in shlex.split(text, comments=False):
         key, separator, value = token.partition('=')
-        if key in FLAGS and not separator:
+        if key in FLAGS | BOOLEAN_OPTIONS and not separator:
             value = True
         elif separator and value in VALUES.get(key, set()):
             pass

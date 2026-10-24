@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "cockpit-ws",
+      "evra": "0:360.1-1.fc44.x86_64",
+      "filename": "cockpit-ws-360.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/cockpit-ws-360.1-1.fc44.x86_64.rpm",
+      "size": 1126948,
+      "sha256": "75f110613ae46bca4f3ca7fbde5c6322f72487172d2872b2f782d7943b8905e8"
+    },
+    {
+      "name": "cockpit-ws-selinux",
+      "evra": "0:360.1-1.fc44.x86_64",
+      "filename": "cockpit-ws-selinux-360.1-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/c/cockpit-ws-selinux-360.1-1.fc44.x86_64.rpm",
+      "size": 45979,
+      "sha256": "822af41fdabe711891420a3af76303720d82c556974762b0ce7241e33b9b6664"
+    },
+    {
+      "name": "json-glib",
+      "evra": "0:1.10.8-5.fc44.x86_64",
+      "filename": "json-glib-1.10.8-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/j/json-glib-1.10.8-5.fc44.x86_64.rpm",
+      "size": 179723,
+      "sha256": "3423110ed6bd002c44f4539e06372cb5976ba9df83322b31d9c754214d3573af"
+    },
+    {
+      "name": "wireguard-tools",
+      "evra": "0:1.0.20250521-3.fc44.x86_64",
+      "filename": "wireguard-tools-1.0.20250521-3.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/w/wireguard-tools-1.0.20250521-3.fc44.x86_64.rpm",
+      "size": 131183,
+      "sha256": "4ee7b5cab32051353397e23b28ee5f3d501844dc62043a46a0a628856adf3ccf"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import platform
 import stat
 import subprocess
 
-from . import audit_extra
+from . import account_state, audit_extra
 
 
 def command(argv):
@@ -106,12 +106,7 @@ def ports():
 
 
 def accounts():
-    # Local database only, without GECOS, home paths or password fields; no NSS queries.
-    users = [dict(name=f[0], uid=int(f[2]), gid=int(f[3])) for line in
-             Path('/etc/passwd').read_text().splitlines() if len(f := line.split(':')) == 7]
-    groups = [dict(name=f[0], gid=int(f[2])) for line in
-              Path('/etc/group').read_text().splitlines() if len(f := line.split(':')) == 4]
-    return dict(users=users, groups=groups)
+    return account_state.collect()
 
 
 def storage():
@@ -130,6 +125,7 @@ def gpu():
 
 def probes(home):
     """Fixed allowlist. Applications, containers, GPUs and privileged tools are never started."""
+    from . import network_checks, repository_policy
     return {
         **audit_extra.probes(home, command, names, directories, metadata),
         'kernel': ('OBSERVED', lambda: platform.release()),
@@ -151,10 +147,12 @@ def probes(home):
         'environment_files': ('SENSITIVE', lambda: dict(system=names(Path('/etc/environment.d')),
             user=names(home / '.config/environment.d'), environment=metadata([Path('/etc/environment')]))),
         'rpm_repositories': ('OBSERVED', lambda: names(Path('/etc/yum.repos.d'))),
+        'rpm_repository_policy': ('OBSERVED', repository_policy.audit_data),
         'manual_binaries': ('UNMANAGED', lambda: {p: names(Path(p)) for p in ('/usr/local/bin', '/usr/local/sbin')}),
         'interfaces': ('DYNAMIC', links),
         'routing_rules': ('DYNAMIC', rules),
         'routing_tables': ('DYNAMIC', routes),
+        'routing_decisions': ('DYNAMIC', lambda: network_checks.route_decisions(Path(__file__).resolve().parents[2], command)),
         'network_devices': ('DYNAMIC', lambda: command(['nmcli', '-t', '-f', 'DEVICE,TYPE,STATE', 'device']).splitlines()),
         'network_profiles': ('SENSITIVE', lambda: command(['nmcli', '-g', 'TYPE', 'connection', 'show']).splitlines()),
         'firewall_zones': ('DYNAMIC', lambda: command(['firewall-cmd', '--get-active-zones']).splitlines()),
@@ -172,7 +170,13 @@ def probes(home):
     }
 
 
-def collect(home):
+def collect(home, only=None):
+    selected = probes(home)
+    if only is not None:
+        wanted = set(only)
+        if not wanted or not wanted <= selected.keys():
+            raise ValueError('Unknown or empty audit probe selection')
+        selected = {key: value for key, value in selected.items() if key in wanted}
     def run(item):
         name, (classification, function) = item
         try:
@@ -183,9 +187,9 @@ def collect(home):
             value = dict(available=False, data=None, error=type(error).__name__ + ': probe unavailable')
         return name, dict(classification=classification, **value)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        sections = dict(pool.map(run, probes(home).items()))
+        sections = dict(pool.map(run, selected.items()))
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
-                sections=sections, limitations=[
+                sections=sections, selected_probes=list(sections), limitations=[
                     'No sudo; unavailable is not absent. No authenticated profiles, keys or environments read.',
                     'Container/VM internals, volumes, workload networks and project environments are excluded.',
                     'DNS addresses, peer identities, firewall rules and boot parameters require targeted review.',

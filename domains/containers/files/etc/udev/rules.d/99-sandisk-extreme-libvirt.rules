@@ -1,0 +1,2 @@
+# Allow members of the libvirt group to pass this SanDisk Extreme model to VMs.
+SUBSYSTEM=="usb", ATTR{idVendor}=="0781", ATTR{idProduct}=="55ae", GROUP="libvirt", MODE="0660", TAG+="uaccess"

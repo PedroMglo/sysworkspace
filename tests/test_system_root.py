@@ -30,9 +30,10 @@ class Runner:
         self.calls, self.fail = [], set()
         self.enabled = {'greetd.service': 'disabled', 'gdm.service': 'enabled'}
         self.active = {'gdm.service'}
+        self.runtime = set()
         self.modules = {}
 
-    def __call__(self, cmd, cwd=None):
+    def __call__(self, cmd, cwd=None, timeout=None):
         self.calls.append(cmd)
         line = ' '.join(cmd)
         if any(f in line for f in self.fail):
@@ -40,15 +41,27 @@ class Runner:
         c = cmd
         if c[:2] == ['systemctl', 'is-enabled']:
             st = self.enabled.get(c[2])
-            return R(0 if st == 'enabled' else 1, f'{st}\n' if st else '')
+            return R(0 if st in ('enabled', 'enabled-runtime') else 1, f'{st}\n' if st else '')
         if c[:3] == ['systemctl', 'is-active', '-q']:
             return R(0 if c[3] in self.active else 3)
         if c[:2] == ['systemctl', 'list-unit-files']:
             return R(0, f'{c[2]} {self.enabled[c[2]]}\n' if c[2] in self.enabled else '')
         if c[:2] == ['systemctl', 'enable']:
-            self.enabled[c[2]] = 'enabled'
+            unit = c[-1]
+            if '--runtime' in c:
+                self.runtime.add(unit)
+                if self.enabled.get(unit) != 'enabled':
+                    self.enabled[unit] = 'enabled-runtime'
+            else:
+                self.enabled[unit] = 'enabled'
         if c[:2] == ['systemctl', 'disable']:
-            self.enabled[c[-1]] = 'disabled'
+            unit = c[-1]
+            if '--runtime' in c:
+                self.runtime.discard(unit)
+                if self.enabled.get(unit) == 'enabled-runtime':
+                    self.enabled[unit] = 'disabled'
+            elif self.enabled.get(unit) != 'enabled-runtime':
+                self.enabled[unit] = 'enabled-runtime' if unit in self.runtime else 'disabled'
             if '--now' in c:
                 self.active.discard(c[-1])
         if c[:2] == ['systemctl', 'mask']:
@@ -161,10 +174,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def flaky(env, path, *a):
+        def flaky(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 raise OSError('disco cheio')
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', flaky):
             self.assertEqual(sr.apply(self.env, self.tx()), 1)
         self.assertEqual(self.snapshot(), before)
@@ -210,10 +223,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def killed(env, path, *a):
+        def killed(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 os.kill(os.getpid(), signal.SIGTERM)
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', killed):
             self.assertEqual(sr.apply(self.env, self.tx()), 1)
         self.assertEqual(self.snapshot(), before)
@@ -224,10 +237,10 @@ class RootTests(unittest.TestCase):
         before = self.snapshot()
         real = sr.put_file
 
-        def crash(env, path, *a):
+        def crash(env, path, *a, **kwargs):
             if path == '/etc/new/dir/c.conf':
                 raise Crash()
-            return real(env, path, *a)
+            return real(env, path, *a, **kwargs)
         with mock.patch.object(sr, 'put_file', crash), self.assertRaises(Crash):
             sr.apply(self.env, self.tx())
         self.assertEqual(self.journal()[0]['status'], 'files')
@@ -369,6 +382,49 @@ class RootTests(unittest.TestCase):
             sr.rollback(self.env, '/var/backups/fedora-hyprland/20261012-212930')
 
     # ── SELinux e unidades ──
+    def test_runtime_disable_and_rollback_preserve_temporary_enablement(self):
+        self.run_.enabled['gdm.service'] = 'enabled-runtime'
+        self.run_.runtime.add('gdm.service')
+        action = dict(kind='disable', group='g', unit='gdm.service', now=True)
+        self.assertEqual(sr.apply(self.env, self.tx([], [action])), 0)
+        self.assertEqual(self.run_.enabled['gdm.service'], 'disabled')
+        self.assertNotIn('gdm.service', self.run_.active)
+        self.assertEqual(sr.rollback(self.env), 0)
+        self.assertEqual(self.run_.enabled['gdm.service'], 'enabled-runtime')
+        self.assertIn('gdm.service', self.run_.active)
+        self.assertTrue(self.run_.ran('disable', '--runtime', 'gdm.service'))
+        self.assertTrue(self.run_.ran('enable', '--runtime', 'gdm.service'))
+
+    def test_legacy_running_runtime_action_recovers_without_persistent_enablement(self):
+        self.run_.enabled['gdm.service'] = 'enabled-runtime'
+        self.run_.runtime.add('gdm.service')
+        original = self.run_
+        def crash(command, cwd=None, timeout=None):
+            result = original(command, cwd, timeout)
+            if command[:2] == ['systemctl', 'disable']:
+                raise Crash()
+            return result
+        self.env.run = crash
+        with self.assertRaises(Crash):
+            sr.apply(self.env, self.tx([], [dict(kind='disable', group='g', unit='gdm.service', now=True)]))
+        directory = self.env.p(sr.last(self.env)['dir'])
+        path = directory / 'journal.json'
+        journal = json.loads(path.read_text())
+        journal['version'] = 1  # Existing before fields, no new journal schema or migration.
+        path.write_text(json.dumps(journal))
+        self.env.run = self.run_
+        self.assertEqual(sr.recover(self.env), 0)
+        self.assertEqual(self.run_.enabled['gdm.service'], 'enabled-runtime')
+        self.assertIn('gdm.service', self.run_.active)
+
+    def test_mixed_enablement_refuses_completion_and_restores_both_scopes(self):
+        self.run_.runtime.add('gdm.service')
+        self.assertEqual(sr.apply(self.env, self.tx([], [dict(kind='disable', group='g', unit='gdm.service', now=True)])), 1)
+        self.assertEqual(self.run_.enabled['gdm.service'], 'enabled')
+        self.assertIn('gdm.service', self.run_.runtime)
+        self.assertIn('gdm.service', self.run_.active)
+        self.assertIn('ativações persistentes/runtime', self.out.getvalue())
+
     def selinux(self, sha='novo'):
         return {'kind': 'selinux', 'group': 'g', 'name': 'local-x', 'te_sha256': sha,
                 'pp_b64': base64.b64encode(b'pp ' + sha.encode()).decode()}

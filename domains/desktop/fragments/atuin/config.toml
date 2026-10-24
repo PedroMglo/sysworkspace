@@ -1,0 +1,5 @@
+# Reviewed preferences only; unselected application state remains local.
+enter_accept = true
+
+[sync]
+records = true

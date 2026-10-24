@@ -77,7 +77,7 @@ class OwnershipTests(unittest.TestCase):
             self.assertEqual(ownership.rpm_candidates('/private/unit'),
                              [{'package': 'alpha', 'summary': 'Alpha'}, {'package': 'zebra', 'summary': 'Zebra'}])
         self.assertEqual(execute.call_args.args[0],
-                         ['/usr/bin/rpm', '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', '/private/unit'])
+                         ['/usr/bin/rpm', *ownership.RPM_OPTIONS, '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', '/private/unit'])
 
     def test_malformed_or_oversized_rpm_metadata_is_unknown_without_partial_candidates(self):
         for text in ('', 'name\tSummary\nBROKEN', 'bad/name\tSummary\n', 'name\tSummary\tEXTRA\n',

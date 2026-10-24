@@ -1,30 +1,60 @@
 """CLI for catalog, diagnostics and recovery delegation; no deployment logic."""
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
 import sys
 
 from . import audit, binary_observations, binary_provenance, boot_policy, catalog, coverage, drift, effective_units, generated_units, ownership, privileged_audit, unit_configuration
+from . import manual_apps
+from .scope_exclusions import require_in_scope
+from . import repository_policy
+from . import ownership_observations
 
-COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated')
+COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated', 'prepare', 'repositories')
+TEST_SCENARIOS = {'vm': ('ollama-startup', 'chatgpt-repository', 'ssh-generator', 'zram', 'journald', 'performance', 'power', 'unit-states', 'nvidia-cdi', 'peripheral-rules', 'libvirt-usb-access', 'docker-daemon', 'home-recovery', 'home-metadata', 'network', 'network-routing', 'network-dns', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories', 'ollama-service', 'graphics-probe', 'session-bootstrap', 'session'),
+                  'dms-outputs': ('colors', 'bindings', 'rules', 'layout'), 'dms-preferences': (), 'container': ('ollama-bundle',), 'docker-config': (),
+                  'ansible-render': ('optional-ssd',)}
+
+
+def home_plan_selection(root, resource, requested=()):
+    """Resolve catalog membership only; the existing HOME manager owns the plan."""
+    data = catalog.build(root)
+    item = catalog.resolve(data, resource)
+    require_in_scope(item)
+    members = catalog.members(data, item['id'])
+    targets = [row['target'] for row in data['resources'] if row['id'] in members and row['kind'] == 'home']
+    if not targets:
+        raise ValueError('Resource has no declared HOME targets; use paths/inspect for other responsibilities')
+    if not set(requested) <= set(targets):
+        raise ValueError('--home-target is outside the selected catalog resource')
+    return dict(resource=item['id'], home_targets=[t for t in targets if not requested or t in requested],
+                scope='Declared HOME members only; other layers excluded; no live target inspection')
 
 
 def add_parsers(subs):
     for command in COMMANDS:
         parser = subs.add_parser(command)
         parser.add_argument('--json', action='store_true')
+        if command == 'prepare':
+            parser.add_argument('application', help='Application with a reviewed preparation or artifact review recipe')
+            parser.add_argument('--artifact', '--rpm', dest='rpm', type=Path, required=True, help='Explicit local pinned artifact; never downloaded')
+            parser.add_argument('--target-home', type=Path, default=Path.home())
+            parser.add_argument('--write', action='store_true', help='Publish only immutable app files; never activate or restart')
         if command == 'list':
             parser.add_argument('category', nargs='?', default='all',
                 choices=('all', 'components', 'services', 'packages', 'checks', 'binaries', 'network', *catalog.DOMAINS))
             parser.add_argument('--classification', choices=catalog.CLASSES)
         if command == 'test':
-            parser.add_argument('--environment', choices=('container', 'vm'), default='container')
+            parser.add_argument('--environment', choices=tuple(TEST_SCENARIOS), default='container')
+            parser.add_argument('--candidate', type=Path, help='docker-config JSON or Ollama container/VM pinned archive; never applied on host')
             parser.add_argument('--execute', action='store_true', help='Run the isolated test; default prints its command')
             parser.add_argument('--build', action='store_true', help='Container test image only')
-            parser.add_argument('--fetch', action='store_true', help='VM public image/checksum only')
+            parser.add_argument('--fetch', action='store_true', help='VM public image and pinned test prerequisites only')
             parser.add_argument('--accel', choices=('kvm', 'tcg'), help='VM accelerator')
             parser.add_argument('--cleanup', metavar='RUN_ID', help='VM run cleanup only')
+            parser.add_argument('--scenario', choices=tuple(name for names in TEST_SCENARIOS.values() for name in names), help='VM or DMS sandbox scenario')
         if command in ('inspect', 'dependencies'):
             parser.add_argument('resource')
         if command == 'binary':
@@ -33,6 +63,7 @@ def add_parsers(subs):
             group.add_argument('--catalog', action='store_true', help='Read-only snapshot of catalogued names; not filesystem discovery')
             parser.add_argument('--output', type=Path, help='Private JSON report (0600); never desired state')
             parser.add_argument('--write', action='store_true', help='Save sanitized provider observations; never install or adopt')
+            parser.add_argument('--uv-python-report', type=Path, help='Import explicit uv python list JSON; never launches uv or interpreters')
         if command == 'paths':
             parser.add_argument('resource', nargs='?')
             parser.add_argument('--domain', choices=catalog.DOMAINS)
@@ -40,32 +71,47 @@ def add_parsers(subs):
         if command == 'boot':
             parser.add_argument('--output', type=Path, help='Private selected boot metadata report (0600)')
             parser.add_argument('--check', action='store_true', help='Exit 2 if supported metadata could not be read completely')
+        if command == 'repositories':
+            parser.add_argument('--id', action='append', default=[], help='Exact repository ID; no glob or URL')
+            parser.add_argument('--output', type=Path, help='Private selected configured options (0600)')
+            parser.add_argument('--check', action='store_true', help='Exit 2 for unavailable configuration or missing requested repositories')
         if command == 'coverage':
             parser.add_argument('--live', action='store_true')
             parser.add_argument('--privileged', action='store_true', help='Also try fixed read-only sudo -n diagnostics')
             parser.add_argument('--pending', action='store_true', help='List exact resources requiring review')
         if command == 'audit-privileged':
             parser.add_argument('--output', type=Path)
-            parser.add_argument('--authenticate', action='store_true', help='One local askpass authentication for fixed diagnostics')
+            parser.add_argument('--authenticate', action='store_true', help='One local authentication for fixed diagnostics; SUDO_ASKPASS or installed Seahorse')
             parser.add_argument('--write', action='store_true', help='Publish selected policy metadata; never adopts policy')
         if command == 'owners':
             parser.add_argument('--output', type=Path)
             parser.add_argument('--write', action='store_true', help='Write sanitized provenance observations; never adopts enablement')
+            selection = parser.add_mutually_exclusive_group()
+            selection.add_argument('--verify-shared', metavar='UNIT', help='Explicit one-unit RPM/shared vendor file digest review; no service action')
+            selection.add_argument('--instance', metavar='UNIT', help='One loaded service instance and its exact public RPM template; no file reads or actions')
+            parser.add_argument('--scope', choices=('system', 'user'), help='Selected shared/instance review only; default system')
         if command == 'generated':
+            parser.add_argument('--alias', metavar='UNIT', help='Read one runtime alias to a public vendor unit; no bodies or publication')
+            parser.add_argument('--scope', choices=('system', 'user'), help='Runtime alias only; default system')
             parser.add_argument('--output', type=Path, help='Private selected generated-unit metadata report (0600)')
             parser.add_argument('--write', action='store_true', help='Publish closed metadata snapshot; never writes unit/input configuration')
             parser.add_argument('--check', action='store_true', help='Exit 2 on incomplete or stale supported metadata')
         if command in ('inspect', 'dependencies'):
             parser.add_argument('--live', action='store_true', help='Also observe selected systemd paths and relationships without reading unit contents')
             parser.add_argument('--output', type=Path, help='Private JSON snapshot (0600); never desired state')
-            parser.add_argument('--check', action='store_true', help='With --live: exit 2 on incomplete metadata or pending daemon reload')
+            parser.add_argument('--check', action='store_true', help='With --live: exit 2 on incomplete metadata, pending reload or unconfirmed requested vendor associations')
+        if command == 'inspect':
+            parser.add_argument('--origins', action='store_true', help='With --live: query RPM associations of loaded public vendor paths')
         if command == 'dependencies':
             parser.add_argument('--reverse', action='store_true', help='Incoming relations / potential impact')
             parser.add_argument('--mermaid', action='store_true')
-        if command in ('audit', 'drift', 'rollback', 'binary'):
+        if command in ('audit', 'drift', 'rollback', 'recover', 'history', 'binary'):
             parser.add_argument('--target-home', type=Path, default=Path.home())
         if command == 'audit':
             parser.add_argument('--output', type=Path, help='Private local report (0600)')
+            selection = parser.add_mutually_exclusive_group()
+            selection.add_argument('--domain', choices=catalog.DOMAINS, help='Only the domain probes declared in catalog.json')
+            selection.add_argument('--probe', action='append', help='Only an exact allowlisted probe; repeatable')
         if command == 'drift':
             parser.add_argument('--profile', choices=('original', 'portable'), default='original')
             parser.add_argument('--grupo', action='append', default=[])
@@ -76,38 +122,165 @@ def add_parsers(subs):
         if command == 'rollback':
             parser.add_argument('--layer', choices=('home', 'system'), required=True)
             parser.add_argument('--backup', type=Path)
+        if command in ('recover', 'history'):
+            parser.add_argument('--layer', choices=('home', 'system'), default='system')
+        if command == 'recover':
+            parser.add_argument('--backup', type=Path, help='HOME recovery only; default selects its single pending transaction')
+            parser.add_argument('--legacy-owned', nargs='*', default=None,
+                                help='HOME legacy prepared journal only: explicitly reviewed owned targets')
         if command in ('rollback', 'recover'):
             parser.add_argument('--force', action='store_true')
+            parser.add_argument('--dry-run', action='store_true', help='HOME only: delegate read-only recovery preflight')
             parser.add_argument('--execute', action='store_true', help='Execute instead of printing the recovery command')
 
 
 def recovery(args, root):
-    layer = args.layer if args.command == 'rollback' else 'system'
+    layer = args.layer
     command = [sys.executable, str(root / 'scripts' / ('manage.py' if layer == 'home' else 'system.py')), args.command]
-    if args.command == 'rollback':
-        if layer == 'home':
-            if not args.backup:
+    if layer == 'home':
+        command += ['--target-home', str(args.target_home.absolute())]
+        if args.command in ('rollback', 'recover'):
+            if args.command == 'rollback' and not args.backup:
                 raise ValueError('HOME rollback requires --backup')
-            command += ['--target-home', str(args.target_home.absolute()), '--backup', str(args.backup)]
-        elif args.backup:
+            if args.backup:
+                command += ['--backup', str(args.backup)]
+        if args.command == 'recover' and args.legacy_owned is not None:
+            if not args.backup:
+                raise ValueError('Legacy HOME review requires an explicit --backup')
+            command += ['--legacy-owned', *args.legacy_owned]
+    else:
+        if args.command == 'rollback' and args.backup:
             command.append(str(args.backup))
+        if args.command == 'recover' and (args.backup or args.legacy_owned is not None):
+            raise ValueError('Recovery backup/legacy review options require --layer home')
     if args.command != 'history' and args.force:
         command.append('--force')
+    if getattr(args, 'dry_run', False):
+        if layer != 'home':
+            raise ValueError('Recovery --dry-run requires --layer home')
+        command.append('--dry-run')
     return command
 
 
 def handle(args, adapter):
     name = args.command
+    if name == 'generated' and getattr(args, 'scope', None) and not getattr(args, 'alias', None):
+        raise ValueError('--scope requires --alias; ordinary generated collection covers both scopes')
+    if name == 'generated' and getattr(args, 'alias', None):
+        if args.write:
+            raise ValueError('--alias is read-only; it does not replace the generated-units baseline')
+        data = generated_units.runtime_alias(args.scope or 'system', args.alias)
+        if args.output:
+            adapter.write_json(args.output, data)
+        if args.json:
+            print(json.dumps(data, indent=2, ensure_ascii=False))
+        else:
+            print(data['unit'], 'runtime alias:', data['vendor_target'] or 'unavailable')
+            print(data['observation_scope'])
+            if data.get('reason'):
+                print(data['reason'])
+        return 0 if not args.check or data['complete'] else 2
+    if (name == 'owners' and getattr(args, 'scope', None)
+            and not (getattr(args, 'verify_shared', None) or getattr(args, 'instance', None))):
+        raise ValueError('--scope requires --verify-shared or --instance; ordinary owners collection covers both scopes')
+    if name == 'owners' and getattr(args, 'instance', None):
+        row = ownership.review_instance(args.scope or 'system', args.instance)
+        publication = None
+        if args.write:
+            previous = ownership_observations.load(adapter.ROOT)
+            if previous is None:
+                raise ValueError('Instance publication requires an existing ownership baseline')
+            publication = ownership_observations.with_instance_review(previous, row)
+        data = dict(schema=1, scope='One selected loaded instance/public RPM template; no bodies, environment or service actions',
+                    row=row, published=bool(args.write))
+        if args.output:
+            adapter.write_json(args.output, data)
+        if publication is not None:
+            adapter.write_json(adapter.ROOT / ownership_observations.RELATIVE, publication)
+        if args.json:
+            print(json.dumps(data, indent=2, ensure_ascii=False))
+        else:
+            providers = row.get('providers', [row] if 'package' in row else [])
+            print(row['scope'], row['unit'], 'template:', row['loaded_template']['path'])
+            print('RPM:', ', '.join(p['package'] for p in providers))
+            print('Dated template association only; no installed-byte, activation or historical-installer proof.')
+        return 0
+    if name == 'owners' and getattr(args, 'verify_shared', None):
+        row = ownership.review_shared(args.scope or 'system', args.verify_shared)
+        publication = None
+        if args.write:
+            previous = ownership_observations.load(adapter.ROOT)
+            if previous is None:
+                raise ValueError('Shared publication requires an existing ownership baseline')
+            publication = ownership_observations.with_shared_review(previous, row)
+        data = dict(schema=1, scope='One explicitly selected public vendor fragment; no service environment or actions',
+                    row=row, published=bool(args.write))
+        if args.output:
+            adapter.write_json(args.output, data)
+        if publication is not None:
+            adapter.write_json(adapter.ROOT / ownership_observations.RELATIVE, publication)
+        if args.json:
+            print(json.dumps(data, indent=2, ensure_ascii=False))
+        else:
+            print(row['scope'], row['unit'], 'shared fragment:', ', '.join(p['package'] for p in row['providers']))
+            print('Dated RPM/file digest evidence; no sole installer, enablement or effective override policy inferred.')
+        return 0
+    if name == 'prepare':
+        if args.json and args.write:
+            raise ValueError('prepare --json is a commands-only preview; omit it to execute --write')
+        command = manual_apps.command(adapter.ROOT, catalog.read(adapter.ROOT, 'applications')['applications'], args)
+        if args.json:
+            print(json.dumps(dict(command=command, execute=False,
+                scope='Command only; no artifact or target validation. Normal prepare validates using private temporaries. Only reviewed user-prefix recipes support --write; artifact review never installs.')))
+        else:
+            print(shlex.join(command), flush=True)
+            subprocess.run(command, check=True)
+        return 0
     if name == 'test':
-        if (args.environment == 'vm' and args.build) or (args.environment == 'container' and (args.fetch or args.accel or args.cleanup)):
+        if args.environment == 'ansible-render':
+            if (args.build or args.fetch or args.accel or args.cleanup or args.candidate is not None
+                    or args.scenario not in (None, 'optional-ssd') or args.json and args.execute):
+                raise ValueError('Ansible render test uses synthetic parameters in a temporary checkout; no candidate/build/VM options or JSON execution')
+            command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_optional_ssd_render.py', '-v']
+            if args.json:
+                print(json.dumps(dict(command=command, execute=False, environment='ansible-render',
+                    environment_delta={'SYSWORKSPACE_REQUIRE_ANSIBLE':'1'}, scope='Synthetic parameters and temporary checkout only; renderer required, no skipped proof')))
+            else:
+                print(shlex.join(command), flush=True)
+                if args.execute:
+                    subprocess.run(command, check=True, cwd=adapter.ROOT,
+                        env=dict(os.environ, SYSWORKSPACE_REQUIRE_ANSIBLE='1'))
+                else:
+                    print('Preview; --execute requires the pinned optional renderer and only prepares synthetic temporary candidates.')
+            return 0
+        ollama_candidate = ((args.environment == 'container' and args.scenario == 'ollama-bundle')
+                            or (args.environment == 'vm' and args.scenario == 'ollama-service'))
+        if ollama_candidate and args.execute and not args.cleanup and args.candidate is None:
+            raise ValueError('Ollama bundle/service execution requires an explicit pinned --candidate')
+        if ((args.environment != 'container' and args.build)
+                or (getattr(args, 'candidate', None) is not None and args.environment != 'docker-config'
+                    and not ollama_candidate)
+                or (args.candidate is not None and args.cleanup)
+                or (args.environment != 'vm' and (args.fetch or args.accel or args.cleanup))
+                or (args.scenario and args.scenario not in TEST_SCENARIOS[args.environment])):
             raise ValueError('Test options do not match the selected environment')
-        command = [sys.executable, str(adapter.ROOT / 'automation/testing' /
-            ('fedora_vm.py' if args.environment == 'vm' else 'fedora_rebuild.py')), '--run']
+        if args.environment == 'dms-preferences':
+            command = [sys.executable, '-I', str(adapter.ROOT / 'scripts/audit_dms_settings.py'),
+                       '--roundtrip', '--output', str(adapter.ROOT / 'local/dms-preferences-report.json')]
+        else:
+            program = {'vm': 'fedora_vm.py', 'container': 'fedora_rebuild.py', 'dms-outputs': 'dms_outputs.py', 'docker-config': 'docker_config.py'}[args.environment]
+            command = [sys.executable, str(adapter.ROOT / 'automation/testing' / program), '--run']
+            if args.environment in ('dms-outputs', 'docker-config'):
+                command.insert(1, '-I')
+        if getattr(args, 'candidate', None) is not None:
+            command += ['--candidate', str(args.candidate.absolute())]
         command += (['--build'] if args.build else []) + (['--fetch'] if args.fetch else [])
         if args.accel:
             command += ['--accel', args.accel]
         if args.cleanup:
             command += ['--cleanup', args.cleanup]
+        if args.scenario:
+            command += ['--scenario', args.scenario]
         if args.json:
             if args.execute:
                 raise ValueError('test --json is a preview; read the private report after execution')
@@ -121,6 +294,8 @@ def handle(args, adapter):
         return 0
     if name in ('inspect', 'dependencies') and args.check and not args.live:
         raise ValueError(name + ' --check requires --live')
+    if name == 'inspect' and getattr(args, 'origins', False) and not args.live:
+        raise ValueError('inspect --origins requires --live')
     if name in ('rollback', 'recover', 'history'):
         command = recovery(args, adapter.ROOT)
         if args.json:
@@ -134,7 +309,11 @@ def handle(args, adapter):
             else:
                 print('Preview; --execute delegates recovery to the existing manager. See docs/RECOVERY.md.')
         return 0
-    if name == 'generated':
+    if name == 'repositories':
+        data = repository_policy.collect(args.id)
+        if args.output:
+            adapter.write_json(args.output, data)
+    elif name == 'generated':
         data = generated_units.collect(adapter, catalog.build(adapter.ROOT))
         if args.output:
             adapter.write_json(args.output, data)
@@ -147,9 +326,14 @@ def handle(args, adapter):
     elif name == 'binary':
         if args.write and args.target_home.absolute() != Path.home().absolute():
             raise ValueError('Provenance publication requires the current account; alternate HOME reports remain private')
+        extra = {}
+        if getattr(args, 'uv_python_report', None) is not None:
+            from . import uv_python_provenance
+            extra['uv_python_index'] = uv_python_provenance.load(
+                args.uv_python_report.absolute(), args.target_home.absolute(), binary_provenance.metadata_text)
         declarations = catalog.build(adapter.ROOT)
-        data = (binary_provenance.collect_catalog(declarations, args.target_home.absolute()) if args.catalog else
-                binary_provenance.collect(declarations, args.name, args.target_home.absolute()))
+        data = (binary_provenance.collect_catalog(declarations, args.target_home.absolute(), **extra) if args.catalog else
+                binary_provenance.collect(declarations, args.name, args.target_home.absolute(), **extra))
         if args.output:
             adapter.write_json(args.output, data)
         if args.write:
@@ -157,13 +341,17 @@ def handle(args, adapter):
             published = binary_observations.merge(previous, data)
             adapter.write_json(adapter.ROOT / binary_observations.RELATIVE, published)
     elif name == 'audit':
-        data = audit.collect(args.target_home.absolute())
+        only = catalog.read(adapter.ROOT, 'catalog')['domain_observations'][args.domain] if args.domain else args.probe
+        data = audit.collect(args.target_home.absolute(), only=only)
         if args.output:
             adapter.write_json(args.output, data)
     elif name == 'coverage':
         data = coverage.report(adapter.ROOT, args.live or args.privileged, privileged=args.privileged)
         if args.pending:
-            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'], resources=data['review_resources'])
+            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'],
+                        resources=data['review_resources'],
+                        scope_exclusions=data['scope_exclusions'],
+                        package_responsibility_reviews=data['package_responsibility_reviews'])
     elif name == 'audit-privileged':
         data = privileged_audit.collect(authenticate=args.authenticate)
         if args.output:
@@ -182,6 +370,7 @@ def handle(args, adapter):
             public = ownership.publishable(data)
             if not public['units'] and not public.get('ambiguous_units'):
                 raise ValueError('Incomplete ownership collection; published baseline preserved')
+            public = ownership_observations.with_capture(ownership_observations.load(adapter.ROOT), public)
             adapter.write_json(adapter.ROOT / 'manifests/observed/ownership.json', public)
     elif name == 'drift':
         data = drift.collect(adapter, args.target_home.absolute(), args.profile, args.grupo,
@@ -192,7 +381,8 @@ def handle(args, adapter):
             declared = data
             data = catalog.inspect(data, args.resource)
             if args.live:
-                data['effective_systemd'] = effective_units.collect(declared, args.resource)
+                data['effective_systemd'] = (effective_units.collect(declared, args.resource, origins=True)
+                    if getattr(args, 'origins', False) else effective_units.collect(declared, args.resource))
             if args.output:
                 adapter.write_json(args.output, data)
         elif name == 'dependencies':
@@ -214,13 +404,31 @@ def handle(args, adapter):
             import system
             transaction = system.last_transaction()
             warnings = transaction.get('recovery_warnings', []) if transaction else []
+            home = adapter.section(adapter.manage.history, Path.home())
+            home_pending = [row for row in home['data'] or [] if row['incomplete']]
+            home_known = home['available'] and all(row['status'] not in ('unknown', 'external-or-missing-uninspected')
+                                                  for row in home['data'] or [])
             data = dict(catalog='valid', resources=len(data['resources']), relations=len(data['relations']),
                         transaction_status=transaction.get('status') if transaction else 'unknown',
-                        recovery_required=bool(transaction and transaction.get('status') in system.INTERRUPTED),
+                        recovery_required=bool(home_pending or (transaction and transaction.get('status') in system.INTERRUPTED)),
+                        home_recovery=dict(available=home['available'], pending=home_pending if home['available'] else None,
+                                           error=home.get('error')),
+                        recovery_status_complete=bool(home_known and transaction and
+                            transaction.get('status') in (*system.INTERRUPTED, 'done', 'rolled_back', 'recovered', 'preflight_failed', 'undone')),
                         recovery_warnings=warnings, runtime_review_required=bool(warnings),
                         note='Offline catalog validation and readable transaction summary only; run audit for host probes.')
     if args.json:
         print(json.dumps(data, indent=2, ensure_ascii=False))
+    elif name == 'repositories':
+        print('Configured repository options:', 'available' if data['complete'] else 'unavailable')
+        for row in data['repositories'] or []:
+            print(row['id'], 'enabled=' + str(row['enabled']), 'excludes_disabled=' + str(row['excludes_disabled']),
+                  'excludepkgs=' + ','.join(row['exclude_pkgs']))
+        if data['missing']:
+            print('Requested repositories not configured:', ', '.join(data['missing']))
+        print(data['scope'])
+        if data.get('reason'):
+            print(data['reason'])
     elif name == 'generated':
         print('Generated units:', len(data['units']), '; supported metadata complete:', data['complete_in_supported_scope'], '; fresh:', data['fresh'])
         for row in data['units']:
@@ -296,6 +504,8 @@ def handle(args, adapter):
             print(args.output)
     else:
         print(json.dumps(data, indent=2, ensure_ascii=False))
+    if name == 'repositories' and args.check:
+        return 0 if data['complete'] and not data['missing'] else 2
     if name == 'generated' and args.check:
         return 0 if data['complete_in_supported_scope'] and data['fresh'] else 2
     if name == 'boot' and args.check:
@@ -304,5 +514,6 @@ def handle(args, adapter):
         return 2 if data['summary']['unknown'] else 1 if data['summary']['drift'] else 0
     if name in ('inspect', 'dependencies') and args.check:
         live = data['effective_systemd']
-        return 0 if live['complete'] and live['fresh'] else 2
+        origins_known = not getattr(args, 'origins', False) or live.get('vendor_origins', {}).get('complete', False)
+        return 0 if live['complete'] and live['fresh'] and origins_known else 2
     return 0

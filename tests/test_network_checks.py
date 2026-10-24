@@ -75,9 +75,10 @@ class NetworkChecks(unittest.TestCase):
     def test_catalog_derives_checks_and_component_membership_offline(self):
         with patch.object(checks.audit.subprocess, 'run', side_effect=AssertionError('offline')):
             data = catalog.build()
-        self.assertEqual(len(self.resources), 6)
+        self.assertEqual(len(self.resources), 7)
         for component, expected in [('routing', 'check:routing'), ('cockpit', 'check:cockpit-listeners'),
-                                     ('firewall', 'check:firewalld:tailscale:runtime')]:
+                                     ('firewall', 'check:firewalld:tailscale:runtime'),
+                                     ('dns', 'check:resolved:llmnr')]:
             self.assertIn(expected, catalog.members(data, 'component:' + component))
         self.assertNotIn('check:firewalld:tailscale:runtime', catalog.members(data, 'component:routing'))
         for row in self.resources.values():
@@ -113,6 +114,13 @@ class NetworkChecks(unittest.TestCase):
         module.TS_MARK = '0x1/0x1'
         with self.assertRaisesRegex(ValueError, 'mismatch'):
             checks.integration_contract(ws.ROOT, entry, module)
+
+    def test_intermediate_or_nonstandard_zero_priority_is_not_a_clean_owned_rule_set(self):
+        for priority in (0, 5195):
+            rows = [*RULES, dict(priority=priority, src='PRIVATE_RUNTIME_PEER', table='main')]
+            result = self.observe('check:routing', json.dumps(rows))
+            self.assertEqual(result['status'], 'drift')
+            self.assertNotIn('PRIVATE', json.dumps(result))
 
     def test_zone_policy_matches_sources_ignoring_order_and_runtime_devices(self):
         self.assertEqual(self.observe('check:firewalld:tailscale:permanent', TAILSCALE)['status'], 'ok')
@@ -157,6 +165,47 @@ class NetworkChecks(unittest.TestCase):
         for text in ('', '0.0.0.0:9090 (Stream)\n[::]:9090 (Stream)\n'):
             self.assertEqual(self.observe('check:cockpit-listeners', text)['status'], 'drift')
 
+    def test_llmnr_uses_the_loaded_global_property_with_no_service_activation(self):
+        for value, status in [('no', 'ok'), ('yes', 'drift'), ('resolve', 'drift')]:
+            text = json.dumps({'type': 'v', 'data': [{'type': 's', 'data': value}]})
+            command = unittest.mock.Mock(return_value=text)
+            with patch.object(checks, 'rede', side_effect=AssertionError('no unrelated module needed')):
+                result = checks.observe(self.resources['check:resolved:llmnr'], ws.ROOT, command)
+            self.assertEqual(result['status'], status)
+            self.assertEqual(result['current'], {'LLMNR': value})
+            command.assert_called_once_with(list(checks.RESOLVED_LLMNR_READ))
+            self.assertEqual(command.call_args.args[0], [
+                'busctl', '--auto-start=no', '--allow-interactive-authorization=no', '--timeout=5',
+                '--json=short', 'call', 'org.freedesktop.resolve1', '/org/freedesktop/resolve1',
+                'org.freedesktop.DBus.Properties', 'Get', 'ss', 'org.freedesktop.resolve1.Manager', 'LLMNR'])
+
+    def test_invalid_or_unavailable_resolver_state_is_unknown_without_raw_output(self):
+        for value in ({}, [], None, {'type': 's', 'data': 'no'},
+                      {'type': 'v', 'data': [{'type': 's', 'data': 'PRIVATE_VALUE'}]},
+                      {'type': 'v', 'data': [{'type': 'b', 'data': False}]},
+                      {'type': 'v', 'data': [{'type': 's', 'data': 'no'}], 'PRIVATE': 'VALUE'},
+                      {'type': 'v', 'data': []}):
+            result = self.observe('check:resolved:llmnr', json.dumps(value))
+            self.assertEqual(result['status'], 'unknown')
+            self.assertNotIn('PRIVATE', json.dumps(result))
+        def unavailable(argv):
+            raise ValueError('PRIVATE_BUS_ERROR')
+        result = checks.observe(self.resources['check:resolved:llmnr'], ws.ROOT, unavailable)
+        self.assertEqual(result['status'], 'unknown')
+        self.assertNotIn('PRIVATE', json.dumps(result))
+
+    def test_resolver_contract_is_derived_and_refuses_unreviewed_settings(self):
+        for value, expected in [('no', 'no'), ('FALSE', 'no'), ('0', 'no'),
+                                ('yes', 'yes'), ('on', 'yes'), ('resolve', 'resolve')]:
+            self.assertEqual(checks.resolved_contract('[Resolve]\nLLMNR=' + value + '\n'), {'LLMNR': expected})
+        for text in ('[Resolve]\nDNS=PRIVATE\n', '[Resolve]\nLLMNR=no\nDNS=PRIVATE\n',
+                     '[Resolve]\nLLMNR=no\nLLMNR=yes\n', '[Resolve]\nLLMNR=unknown\n',
+                     '[Other]\nLLMNR=no\n', '[Resolve]\nllmnr=no\n',
+                     '[Resolve]\nLLMNR=\n', '[DEFAULT]\nDNS=PRIVATE\n[Resolve]\nLLMNR=no\n',
+                     '[Resolve]\nLLMNR=no\n  continuation\n', ' ' * (64 * 1024 + 1)):
+            with self.subTest(source=text[:60]), self.assertRaises(ValueError):
+                checks.resolved_contract(text)
+
     def test_unknown_source_features_require_an_explicit_adapter(self):
         for text in ('<zone><source address="PRIVATE"/></zone>',
                      '<zone><rule family="ipv4"><log prefix="PRIVATE"/><accept/></rule></zone>'):
@@ -184,10 +233,11 @@ class NetworkChecks(unittest.TestCase):
         for resource in self.resources.values():
             checks.observe(resource, ws.ROOT, command)
         for argv in seen:
-            self.assertIn(argv[0], ('ip', 'firewall-cmd', 'systemctl'))
+            self.assertIn(argv[0], ('ip', 'firewall-cmd', 'systemctl', 'busctl'))
             self.assertFalse(any(x in argv for x in ('sudo', 'add', 'del', 'reload', '--reload', 'start', 'restart')))
         self.assertIn(['ip', '-4', '-j', 'rule', 'show'], seen)
         self.assertIn(['systemctl', 'show', 'cockpit.socket', '--property=Listen', '--value'], seen)
+        self.assertIn(list(checks.RESOLVED_LLMNR_READ), seen)
 
 
 if __name__ == '__main__':

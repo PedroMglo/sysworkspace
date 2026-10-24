@@ -1,0 +1,7 @@
+{
+  "optional_ssd": {
+    "uuid": "11111111-1111-4111-8111-111111111111",
+    "user_home": "/home/restore-example",
+    "account_mounts": []
+  }
+}

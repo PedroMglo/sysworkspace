@@ -11,6 +11,8 @@ import os
 import re
 import shutil
 import subprocess
+import sys
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 loader = importlib.machinery.SourceFileLoader('dms_session_local', str(repo_source('.local/bin/dms-session-local')))
@@ -23,6 +25,63 @@ audit_spec.loader.exec_module(audit)
 
 
 class VisibilityPatchTests(unittest.TestCase):
+    def modern_source(self, base):
+        source = base / 'package'
+        for relative, marker in session.MODERN_MARKERS.items():
+            path = source / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(marker + '\n')
+        return source
+
+    def test_redesigned_package_is_used_without_copy_or_cache_writes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            source = self.modern_source(base)
+            before = {p: p.read_bytes() for p in source.rglob('*.qml')}
+            with patch.object(session.shutil, 'copytree', side_effect=AssertionError('No copy expected')):
+                target, statuses = session.prepare(source, base / 'cache')
+            self.assertEqual(target, source)
+            self.assertEqual(set(statuses.values()), {'upstream-redesigned'})
+            self.assertFalse((base / 'cache').exists())
+            self.assertEqual(before, {p: p.read_bytes() for p in source.rglob('*.qml')})
+
+    def test_unknown_or_mixed_redesigned_package_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            source = self.modern_source(base)
+            widget = source / session.MODERN_WIDGET
+            original = widget.read_text()
+            for text in ('unknown layout', original * 2, original + session.OLD):
+                widget.write_text(text)
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    session.prepare(source, base / 'cache')
+                self.assertFalse((base / 'cache').exists())
+            widget.write_text(original)
+            legacy = source / session.WIDGET
+            legacy.parent.mkdir(parents=True, exist_ok=True)
+            legacy.write_text(session.OLD)
+            with self.assertRaisesRegex(ValueError, 'Both legacy'):
+                session.fixes(source)
+
+    def test_redesigned_launch_delegates_to_packaged_cli_without_config_override(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = self.modern_source(Path(temp))
+            with patch.object(session, 'SOURCE', source), patch.object(sys, 'argv', ['dms-session-local']), \
+                    patch.object(session.os, 'execv') as execute, \
+                    patch.dict(os.environ, XDG_CACHE_HOME=str(Path(temp) / 'cache')):
+                session.main()
+            execute.assert_called_once_with('/usr/bin/dms', ['dms', 'run', '--session'])
+            self.assertFalse((Path(temp) / 'cache').exists())
+
+    def test_redesigned_check_does_not_prepare_or_launch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = self.modern_source(Path(temp))
+            with patch.object(session, 'SOURCE', source), patch.object(sys, 'argv', ['dms-session-local', '--check']), \
+                    patch.object(session, 'prepare', side_effect=AssertionError('No prepare expected')), \
+                    patch.object(session.os, 'execv', side_effect=AssertionError('No launch expected')), \
+                    patch('builtins.print'):
+                self.assertEqual(session.main(), 0)
+
     def test_patch_targets_only_visibility_binding(self):
         source = session.OLD + '\nrestoreMode: Binding.RestoreNone\n'
         fixed, status = session.patched_widget(source)
@@ -128,9 +187,45 @@ ShellRoot {
 
 
 class AuditTests(unittest.TestCase):
+    def test_roundtrip_uses_only_public_libraries_in_the_shared_sandbox(self):
+        original_read = Path.read_text
+        def read(path, *args, **kwargs):
+            if str(path) == '/usr/share/quickshell/dms/Common/SettingsData.qml':
+                return 'readonly property int settingsConfigVersion: 42'
+            if str(path) == '/usr/share/quickshell/dms/Common/SessionData.qml':
+                return 'readonly property int sessionConfigVersion: 7'
+            return original_read(path, *args, **kwargs)
+        def run(argv, **options):
+            self.assertIn('--unshare-all', argv)
+            self.assertIn('--clearenv', argv)
+            self.assertIn('--die-with-parent', argv)
+            self.assertIn('--new-session', argv)
+            workspace = Path(argv[argv.index('--bind') + 1])
+            program = (workspace / 'shell.qml').read_text()
+            for placeholder in ('@UTIL@', '@DESIRED@', '@SETTINGS_VERSION@', '@SESSION_VERSION@'):
+                self.assertNotIn(placeholder, program)
+            self.assertIn('file:///usr/share/quickshell/dms/Common/settings/SettingsStore.js', program)
+            self.assertNotIn('--live', argv)
+            self.assertEqual(options['stdin'], subprocess.DEVNULL)
+            return SimpleNamespace(stdout='SYSWORKSPACE_STORE_RESULT {"settings":{"failures":[]}}', stderr='')
+        with patch.object(Path, 'read_text', read), patch.object(audit.subprocess, 'run', run), \
+                patch.object(audit.os, 'geteuid', return_value=1000):
+            self.assertEqual(audit.store_probe(Path('/usr/share/quickshell/dms')), {'settings': {'failures': []}})
+
+    def test_roundtrip_rejects_arbitrary_source_checkouts_before_reading_them(self):
+        with patch.object(Path, 'read_text', side_effect=AssertionError('No private source read')):
+            with self.assertRaisesRegex(ValueError, 'installed public'):
+                audit.store_probe(Path('/a/project/checkout'))
+
+    def test_roundtrip_rejects_root_before_reading_or_executing_sources(self):
+        with patch.object(audit.os, 'geteuid', return_value=0), \
+                patch.object(Path, 'read_text', side_effect=AssertionError('No source read')):
+            with self.assertRaisesRegex(ValueError, 'without sudo'):
+                audit.store_probe(Path('/usr/share/quickshell/dms'))
+
     def test_live_probe_cleans_up_and_preserves_other_plugin_settings(self):
         with tempfile.TemporaryDirectory() as temp:
-            config = Path(temp) / 'DankMaterialShell'
+            config = Path(temp) / 'dms'
             config.mkdir()
             settings = config / 'plugin_settings.json'
             settings.write_text(json.dumps({'existing': {'enabled': True}}))

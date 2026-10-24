@@ -122,6 +122,9 @@ def seed_config(run_id, client_public, host_private, host_public):
     return {'users': [{'name': 'fedora', 'groups': ['wheel'], 'shell': '/bin/bash', 'lock_passwd': True,
                       'sudo': ['ALL=(ALL) NOPASSWD:ALL'], 'ssh_authorized_keys': [client_public]}],
         'disable_root': True, 'ssh_pwauth': False, 'ssh_deletekeys': True,
+        # The identity guard uses SMBIOS/UUID and a root-owned marker, not DNS.
+        # Avoid an unrelated early hostname change in the isolated guest.
+        'preserve_hostname': True,
         'ssh_keys': {'ed25519_private': host_private, 'ed25519_public': host_public},
         'ssh_publish_hostkeys': {'enabled': False}, 'ssh_quiet_keygen': True,
         'package_update': False, 'package_upgrade': False,
@@ -129,8 +132,9 @@ def seed_config(run_id, client_public, host_private, host_public):
                          'permissions': '0644', 'content': json.dumps({'run_id': run_id})}]}
 
 
-def qemu_command(spec, run_id, directory, base, port, accel):
-    if not re.fullmatch('[a-f0-9]{32}', run_id) or accel not in ('kvm', 'tcg') or not 1024 <= port <= 65535:
+def qemu_command(spec, run_id, directory, base, port, accel, *, graphics=False):
+    if (not re.fullmatch('[a-f0-9]{32}', run_id) or accel not in ('kvm', 'tcg')
+            or not 1024 <= port <= 65535 or type(graphics) is not bool):
         raise ValueError('Invalid VM launch parameters')
     root_disk = {'driver': 'qcow2', 'node-name': 'rootdisk',
         'file': {'driver': 'file', 'filename': str(directory / 'overlay.qcow2')},
@@ -144,7 +148,9 @@ def qemu_command(spec, run_id, directory, base, port, accel):
         '-blockdev', json.dumps(root_disk), '-device', 'virtio-blk-pci,drive=rootdisk,bootindex=1',
         '-blockdev', json.dumps(seed_disk), '-device', 'virtio-blk-pci,drive=seed',
         '-netdev', 'user,id=network,restrict=on,ipv6=off,hostfwd=tcp:127.0.0.1:' + str(port) + '-:22',
-        '-device', 'virtio-net-pci,netdev=network']
+        '-device', 'virtio-net-pci,netdev=network'] + ([
+            '-device', 'virtio-vga', '-device', 'virtio-keyboard-pci', '-device', 'virtio-mouse-pci'
+        ] if graphics else [])  # Emulated 2D only; no GL, host renderer, input source or passthrough.
 
 
 def ssh_command(directory, port, argv):

@@ -128,7 +128,19 @@ class OwnershipObservationTests(unittest.TestCase):
     def test_candidate_already_in_package_observations_keeps_its_disposition_and_review(self):
         value = snapshot(ambiguous=True)
         value['ambiguous_units'][0]['providers'][0] = dict(package='dbeaver-ce', summary='RPM path association')
-        with patch.object(observations, 'load', return_value=value):
+        real = catalog.read
+
+        def without_explicit_review(root, name):
+            data = real(root, name)
+            if name == 'capture-policy':
+                data = copy.deepcopy(data)
+                for policy in data['packages']:
+                    if policy['kind'] == 'manual-source':
+                        policy.pop('responsibility_review', None)
+            return data
+
+        with patch.object(observations, 'load', return_value=value), \
+                patch.object(catalog, 'read', side_effect=without_explicit_review):
             data = catalog.build()
             report = coverage.report(catalog.ROOT)
         item = catalog.resolve(data, 'observed-package:dbeaver-ce')

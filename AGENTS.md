@@ -25,13 +25,19 @@ do Codex e as credenciais permanecem locais.
 ## Onde fazer alterações
 
 - Pacotes/grupos/comandos: `manifests/packages.json`; origens em `domains/packages/`.
-- Preferências HOME: fontes em `domains/*/home/` e entradas em `manifests/files.json`.
+- Preferências HOME: fontes em `domains/*/home/`, fragmentos em `domains/*/fragments/` e entradas em `manifests/files.json`.
 - Hardware: overrides em `domains/*/profiles/portable/home/` para outro computador.
 - Sistema: origens `source` em `domains/*/files/` (fallback legado só para manifestos antigos), `manifests/system.json` e os gestores existentes.
 - Aplicações: relacionar pacotes, caminhos e passos locais em
   `manifests/applications.json`.
 - Inventário e coordenação: `scripts/workstation.py`. Snapshots observados em
   `local/` não são requisitos de instalação nem entram no Git.
+- Transações HOME: `scripts/workstation_core/home_transactions.py`; planos,
+  formatos e IO em `scripts/manage.py`. Contrato e journals antigos em
+  `docs/adr/0009-durable-home-recovery.md`; não remover o lock para o contornar.
+- Metadados HOME: `scripts/workstation_core/home_metadata.py` e
+  `docs/adr/0010-home-inode-metadata.md`; snapshots de atributos são privados,
+  nunca configuração desejada no Git. Schema=3 exige o gestor atualizado.
 
 Ao gerir uma alteração do sistema através deste projeto, atualizar as fontes e
 os manifestos correspondentes. Usar `plan` para rever a aplicação e os mecanismos
@@ -46,6 +52,12 @@ KeePass, identidades KeeShare, keyrings, tokens, perfis de browsers, chaves
 SSH/GPG ou estado autenticado de VPN/sincronização. A seleção e os segredos de
 YubiKey ficam locais. Um restauro de preferências não deve mudar fatores de
 autenticação nem programar a chave.
+
+## Experiência do utilizador e revisão de qualidade da PR #18
+
+O utilizador continua livre para trabalhar e experimentar localmente sem Git; as regras de commit para **intervenções persistentes executadas por agentes** não impõem versionamento a pastas ou dados pessoais. A experiência simples pretendida, a distinção entre comandos atuais e futuros e os limites da recuperação estão em [docs/DAILY-WORKFLOW.md](docs/DAILY-WORKFLOW.md).
+
+**Não desviar da missão principal.** Seguir a ordem de [docs/DELIVERY.md](docs/DELIVERY.md). Apenas após concluir a entrega principal, e **antes de declarar a PR pronta**, realizar a [auditoria final de coerência entre Fedora e sysworkspace](docs/FINAL-CONFIGURATION-REVIEW.md): fontes/writers duplicados, configurações sobrepostas, symlinks mal resolvidos, serviço/autostart/timer indevido, resíduos e permissões, com provas e aprovação antes de alterações críticas/remoções. **Não confundir esta auditoria com tuning de performance.** Melhorias de UX e comandos novos são P3 opcionais e diferidos, segundo [docs/POST-DELIVERY-OPTIMIZATION.md](docs/POST-DELIVERY-OPTIMIZATION.md).
 
 ## Compatibilidade e validação
 

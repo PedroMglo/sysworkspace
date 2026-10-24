@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "application": "ollama",
+  "version": "0.24.0",
+  "artifact": {
+    "url": "https://github.com/ollama/ollama/releases/download/v0.24.0/ollama-linux-amd64.tar.zst",
+    "size": 1198635318,
+    "sha256": "15c5f8d66ba06e0d3b4719df8868612dbd66e14e82760929bb3552e1657cdcdb",
+    "checksum_source": "https://api.github.com/repos/ollama/ollama/releases/tags/v0.24.0"
+  },
+  "archive": {
+    "format": "tar.zst",
+    "member": {
+      "path": "bin/ollama",
+      "size": 44943968,
+      "sha256": "b2e45ade9cb754a079f74645e1183d613f582d98f7354b05f4f9a5bd81f8e0c9"
+    }
+  },
+  "reviewed_at": "2026-10-22",
+  "procedure": "domains/services/OLLAMA.md",
+  "install": {
+    "mode": "archive-artifact-review"
+  },
+  "limitations": [
+    "Candidato oficial cujos bytes do executável coincidem com a observação local; não identifica o instalador histórico nem declara intenção de reinstalação.",
+    "Só o arquivo e um membro regular são verificados. Bibliotecas, drivers, serviço, assinatura, daemon ativo e compatibilidade GPU não estão validados.",
+    "Não extrair ou aplicar o bundle através desta receita. Modelos, dados e integrações dos projetos continuam sob responsabilidade externa; instalação e recuperação precisam de plano separado."
+  ]
+}

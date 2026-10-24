@@ -3,7 +3,7 @@
 
 --live briefly opens each visible settings page. A temporary read-only plugin is
 removed afterwards. No setting's action is triggered by this audit. --roundtrip
-uses only packaged JavaScript and synthetic values in an offscreen Qt process.
+uses public packaged JavaScript and synthetic/reviewed Git values in isolated Qt.
 """
 import argparse
 from collections import Counter
@@ -16,6 +16,14 @@ import shutil
 import subprocess
 import tempfile
 import time
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from manage import atomic_file
+from workstation_core.paths import safe_path
+from workstation_core.sandbox import command as sandbox_command
+from workstation_core.sources import regular_source
 
 DIAGNOSTICS = Path(__file__).resolve().parent / 'diagnostics'
 PLUGIN_ID = 'sysworkspaceSettingsAudit'
@@ -39,7 +47,7 @@ def wait_state():
 
 
 def collect_live():
-    config = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'DankMaterialShell'
+    config = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'dms'
     plugin = config / 'plugins' / 'SysworkspaceSettingsAudit'
     settings = config / 'plugin_settings.json'
     existing = json.loads(settings.read_text()) if settings.exists() else {}
@@ -115,13 +123,41 @@ def collect_live():
 
 
 def store_probe(source):
+    # Execute only installed public libraries, never a captured checkout or a
+    # complete shell. Their relative imports remain intact under read-only /usr.
+    if source != Path('/usr/share/quickshell/dms'):
+        raise ValueError('Roundtrip requires the installed public DMS source path')
+    if os.geteuid() == 0:
+        raise ValueError('Run the isolated roundtrip without sudo')
+    versions = {}
+    for name in ('Settings', 'Session'):
+        text = (source / f'Common/{name}Data.qml').read_text()
+        match = re.search(rf'\b{name.lower()}ConfigVersion:\s*(\d+)\b', text)
+        if not match:
+            raise ValueError('Unsupported native settings version declaration')
+        versions[name.lower()] = int(match[1])
+    root = Path(__file__).resolve().parents[1]
+    entries = json.loads((root / 'manifests/files.json').read_text())['files']
+    desired = {}
+    for name, relative in [('settings', '.config/dms/settings.json'), ('session', '.local/state/dms/session.json')]:
+        entry = next(e for e in entries if e['target'] == relative)
+        desired[name] = dict(values=json.loads(regular_source(root, entry['source']).read_text()),
+                             keys=entry['json_keys'])
     with tempfile.TemporaryDirectory(prefix='sysworkspace-dms-store-') as temp:
         target = Path(temp)
-        for name in ['SettingsSpec.js', 'SettingsStore.js', 'SessionSpec.js', 'SessionStore.js', 'SpecUtil.js']:
-            shutil.copy2(source / 'Common/settings' / name, target)
-        shutil.copy2(DIAGNOSTICS / 'DmsStoreProbe.qml', target / 'shell.qml')
-        env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_LOGGING_RULES='*.debug=false')
-        result = subprocess.run(['qs', '--no-color', '-p', str(target)], env=env,
+        (target / 'account').mkdir()
+        (target / 'runtime').mkdir(mode=0o700)
+        program = DIAGNOSTICS.joinpath('DmsStoreProbe.qml').read_text()
+        util = source / 'DCommon/Common/settings/SpecUtil.js'
+        if not util.is_file():
+            util = source / 'Common/settings/SpecUtil.js'
+        program = program.replace('@UTIL@', str(util)).replace('@DESIRED@', json.dumps(json.dumps(desired)))
+        program = program.replace('@SETTINGS_VERSION@', str(versions['settings'])).replace('@SESSION_VERSION@', str(versions['session']))
+        (target / 'shell.qml').write_text(program)
+        argv = sandbox_command(target) + ['--setenv', 'QT_QPA_PLATFORM', 'offscreen',
+                '--setenv', 'XDG_RUNTIME_DIR', '/work/runtime',
+                '/usr/bin/qs', '--no-color', '-p', '/work/shell.qml']
+        result = subprocess.run(argv, stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=30, check=True)
         match = re.search(r'SYSWORKSPACE_STORE_RESULT (\{[^\n]+\})', result.stdout + result.stderr)
         if not match:
@@ -195,8 +231,8 @@ def main():
     report = inventory(args.source, snapshots)
     if args.roundtrip:
         report['persistence'] = store_probe(args.source)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+    output = safe_path(Path('/'), str(args.output.absolute()).lstrip('/'))
+    atomic_file(output, (json.dumps(report, indent=2, ensure_ascii=False) + '\n').encode(), 0o600)
     print(json.dumps({key: value for key, value in report.items() if key != 'settings'}, indent=2))
     return int(bool(report['errors']) or any(value['failures'] for value in report.get('persistence', {}).values()))
 

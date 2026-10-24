@@ -1,13 +1,17 @@
-"""Read-only systemd/RPM provenance; never reads unit contents or service environments."""
+"""Read-only systemd/RPM provenance; file hashing requires an explicit shared review."""
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
+import hashlib
 import os
 from pathlib import Path
+import stat
 import subprocess
 
 from . import ownership_observations
+from .paths import safe_path
 
 FIELDS = {'Id', 'Names', 'FragmentPath', 'UnitFileState', 'Transient', 'SourcePath', 'Documentation', 'NeedDaemonReload'}
+RPM_OPTIONS = ['--noplugins', '--rcfile', '/usr/lib/rpm/rpmrc', '--macros', '/usr/lib/rpm/macros']
 
 
 def execute(argv):
@@ -18,7 +22,7 @@ def execute(argv):
         raise ValueError('Ownership probe unavailable: ' + type(error).__name__) from error
 
 
-def unit_metadata(scope, names):
+def unit_metadata(scope, names, *, include_load_state=False):
     if not names:
         return {}
     if len(names) > 1:
@@ -26,7 +30,7 @@ def unit_metadata(scope, names):
         # Isolate requests so it cannot hide unrelated unit provenance.
         def one(name):
             try:
-                return unit_metadata(scope, [name])
+                return unit_metadata(scope, [name], include_load_state=include_load_state)
             except (OSError, ValueError, subprocess.TimeoutExpired):
                 return {}
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -34,14 +38,15 @@ def unit_metadata(scope, names):
             for item in pool.map(one, names):
                 result.update(item)
         return result
+    fields_requested = FIELDS | ({'LoadState'} if include_load_state else set())
     process = execute(['systemctl', *(['--user'] if scope == 'user' else []), '--no-ask-password', 'show', '--no-pager',
-                       '--property=' + ','.join(sorted(FIELDS)), '--', *names])
+                       '--property=' + ','.join(sorted(fields_requested)), '--', *names])
     result = {}
     for block in process.stdout.split('\n\n'):
         fields = {}
         for line in block.splitlines():
             key, separator, value = line.partition('=')
-            if separator and key in FIELDS:
+            if separator and key in fields_requested:
                 fields[key] = value
         candidates = set(fields.get('Names', '').split()) | {fields.get('Id')}
         for name in candidates & set(names):
@@ -54,7 +59,7 @@ def rpm_candidates(path):
     """Distinct package names associated with a path; None means unconfirmed."""
     if not path or not Path(path).is_absolute():
         return None
-    process = execute(['/usr/bin/rpm', '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', path])
+    process = execute(['/usr/bin/rpm', *RPM_OPTIONS, '-qf', '--qf', '%{NAME}\t%{SUMMARY}\n', '--', path])
     if process.returncode or len(process.stdout.encode('utf-8')) > 65536:
         return None
     # Multiple installed architectures/versions can report the same file owner.
@@ -80,6 +85,95 @@ def rpm_provider(path):
     """Compatibility API: only a single unambiguous provider is returned."""
     providers = rpm_candidates(path)
     return providers[0] if providers and len(providers) == 1 else None
+
+
+def fragment_digest(path, owner=0):
+    """Bounded regular file only, no redirects; bytes are hashed, never parsed/exported."""
+    path = safe_path(Path('/'), str(Path(path).relative_to('/')))
+    before = path.lstat()
+    if (not stat.S_ISREG(before.st_mode) or before.st_uid != owner or before.st_mode & 0o22
+            or before.st_size > 65536):
+        raise ValueError('Unsupported public vendor fragment metadata')
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+        start = os.fstat(stream.fileno())
+        if (start.st_dev, start.st_ino, start.st_mode, start.st_uid, start.st_size, start.st_mtime_ns) != (
+                before.st_dev, before.st_ino, before.st_mode, before.st_uid, before.st_size, before.st_mtime_ns):
+            raise ValueError('Vendor fragment changed before hashing')
+        raw = stream.read(65537)
+        end = os.fstat(stream.fileno())
+    published = path.lstat()
+    if len(raw) > 65536 or (start.st_size, start.st_mtime_ns, start.st_ctime_ns) != (end.st_size, end.st_mtime_ns, end.st_ctime_ns):
+        raise ValueError('Vendor fragment changed during hashing or exceeds limit')
+    if (published.st_dev, published.st_ino, published.st_mode, published.st_uid, published.st_size,
+            published.st_mtime_ns, published.st_ctime_ns) != (end.st_dev, end.st_ino, end.st_mode, end.st_uid,
+            end.st_size, end.st_mtime_ns, end.st_ctime_ns):
+        raise ValueError('Vendor fragment path changed during hashing')
+    return hashlib.sha256(raw).hexdigest()
+
+
+def shared_instances(text, path):
+    """Selected public record only; RPM owns header/array interpretation."""
+    if not isinstance(text, str) or len(text.encode()) > 2 * 1024 * 1024:
+        raise ValueError('Shared RPM metadata exceeds supported scope')
+    current, result = None, []
+    for line in text.splitlines():
+        fields = line.split('\t')
+        if len(fields) == 5 and fields[0] == 'P':
+            _, name, evr, arch, algorithm = fields
+            current = dict(package=name, evr=evr, arch=arch)
+            if algorithm != '8':
+                raise ValueError('Shared RPM evidence requires SHA256 metadata')
+        elif len(fields) == 4 and fields[0] == 'F' and current is not None:
+            if fields[1] == path:
+                if fields[3] != '0':
+                    raise ValueError('Shared review supports plain non-ghost vendor files only')
+                result.append(dict(current, sha256=fields[2], file_flags=0))
+        else:
+            raise ValueError('Unsupported shared RPM query response')
+    return sorted(result, key=lambda row: row['package'])
+
+
+def review_shared(scope, unit):
+    """Explicit one-unit proof; default owners collection still reads no file bytes."""
+    ownership_observations.identity(dict(scope=scope, unit=unit))
+    info = unit_metadata(scope, [unit], include_load_state=True).get(unit, {})
+    expected = '/usr/lib/systemd/' + ('user' if scope == 'user' else 'system') + '/' + unit
+    if info.get('LoadState') != 'loaded' or info.get('FragmentPath') != expected:
+        raise ValueError('Shared review requires an exact loaded vendor fragment path, not a template, local override or symlink')
+    providers = rpm_candidates(expected)
+    if not providers or len(providers) < 2:
+        raise ValueError('Shared review requires multiple distinct current RPM associations')
+    query = 'P\t%{NAME}\t%{EVR}\t%{ARCH}\t%{FILEDIGESTALGO}\n[F\t%{FILENAMES}\t%{FILEDIGESTS}\t%{FILEFLAGS}\n]'
+    process = execute(['/usr/bin/rpm', *RPM_OPTIONS, '-qf', '--qf', query, '--', expected])
+    if process.returncode:
+        raise ValueError('Shared RPM file metadata unavailable')
+    evidence = dict(method=ownership_observations.SHARED_METHOD,
+        captured_at=dt.datetime.now(dt.timezone.utc).isoformat(), path=expected,
+        sha256=fragment_digest(expected), instances=shared_instances(process.stdout, expected))
+    row = dict(scope=scope, unit=unit, providers=providers, provider_evidence='rpm-fragment', shared_fragment=evidence)
+    return ownership_observations.checked_row(row, ambiguous=True)
+
+
+def review_instance(scope, unit):
+    """One exact loaded public template; never open files or scan other instances."""
+    expected = ownership_observations.instance_template_path(scope, unit)
+    info = unit_metadata(scope, [unit], include_load_state=True).get(unit, {})
+    required = dict(Id=unit, LoadState='loaded', FragmentPath=expected, Transient='no', NeedDaemonReload='no')
+    if any(info.get(key) != value for key, value in required.items()):
+        raise ValueError('Instance review needs a loaded non-transient public template with no pending reload')
+    providers = rpm_candidates(expected)
+    if not providers:
+        raise ValueError('Selected instance template RPM association unavailable')
+    after = unit_metadata(scope, [unit], include_load_state=True).get(unit, {})
+    if any(after.get(key) != value for key, value in required.items()):
+        raise ValueError('Selected instance metadata changed during RPM association')
+    row = dict(scope=scope, unit=unit, provider_evidence=ownership_observations.INSTANCE_METHOD,
+               loaded_template=dict(path=expected, captured_at=dt.datetime.now(dt.timezone.utc).isoformat()))
+    if len(providers) > 1:
+        row['providers'] = providers
+    else:
+        row.update(providers[0])
+    return ownership_observations.checked_row(row, ambiguous=len(providers) > 1)
 
 
 def unit_paths(scope):

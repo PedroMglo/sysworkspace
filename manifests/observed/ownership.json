@@ -6561,6 +6561,17 @@
       "package": "xdg-user-dirs",
       "summary": "Handles user special directories",
       "provider_evidence": "rpm-fragment"
+    },
+    {
+      "unit": "wayland-wm@hyprland.desktop.service",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager",
+      "provider_evidence": "rpm-loaded-instance-template",
+      "loaded_template": {
+        "path": "/usr/lib/systemd/user/wayland-wm@.service",
+        "captured_at": "2026-10-24T03:57:18.673870+00:00"
+      }
     }
   ],
   "ambiguous_units": [
@@ -6577,7 +6588,29 @@
           "summary": "Rule-based device node and kernel event manager"
         }
       ],
-      "provider_evidence": "rpm-fragment"
+      "provider_evidence": "rpm-fragment",
+      "shared_fragment": {
+        "method": "rpm-associated-file-sha256",
+        "captured_at": "2026-10-22T04:49:54.649790+00:00",
+        "path": "/usr/lib/systemd/system/systemd-network-generator.service",
+        "sha256": "d6db0d0b5ccabf5c649a356bb5f4be9cf5fcbec661e6bded7c078282f6087aa3",
+        "instances": [
+          {
+            "package": "systemd-networkd",
+            "evr": "259.10-1.fc44",
+            "arch": "x86_64",
+            "sha256": "d6db0d0b5ccabf5c649a356bb5f4be9cf5fcbec661e6bded7c078282f6087aa3",
+            "file_flags": 0
+          },
+          {
+            "package": "systemd-udev",
+            "evr": "259.10-1.fc44",
+            "arch": "x86_64",
+            "sha256": "d6db0d0b5ccabf5c649a356bb5f4be9cf5fcbec661e6bded7c078282f6087aa3",
+            "file_flags": 0
+          }
+        ]
+      }
     }
   ]
 }

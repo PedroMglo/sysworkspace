@@ -111,7 +111,11 @@ TERMINALS = ("wezterm", "kitty", "foot", "alacritty")
 LAUNCHERS = ("cockpit-local.desktop", "desktop-doctor.desktop", "fr.louisraille.coucou.desktop", "nm-connection-editor.desktop",
              "proton.vpn.app.gtk.desktop", "rede.desktop", "solaar.desktop", "swappy.desktop")
 WRAPPERS = ("screenrec", "rede", "projeto", "nvidia-run", "performance-run", "solaar-safe", "hypr-plugins-build",
-            "ficheiros", "abrir-terminal")
+            "ficheiros", "abrir-terminal", "pet-desktop", "coucou")
+# External global integration references stay visible in the live diagnostic.
+# Source-file mode reads only manifest entries; it never captures project code.
+EXTERNAL_LAUNCHERS = ("Coucou.desktop",)
+EXTERNAL_WRAPPERS = ()
 # Ferramentas de cada ação do `ficheiros` (menus do Dolphin, F no Yazi): ACOES = {'id': (nome, ícone, [ferramentas], …)}.
 ACOES_DEP = re.compile(r"^\s+'[\w-]+': \('[^']*', '[^']*', \[([^\]]*)\]", re.M)
 # Scripts pessoais fora do repositório; a ação que os usa diz o que falta (ficheiros verificar).
@@ -474,7 +478,7 @@ def collect_actions(source_files=None):
     for relative, f in entries(".config/quickshell", ".qml"):
         for m in re.finditer(r'command:\s*\[\s*"([^"]+)"', f.read_text(errors="replace")):
             add(m[1], f"quickshell/{relative}")
-    for name in WRAPPERS:
+    for name in WRAPPERS + (EXTERNAL_WRAPPERS if source_files is None else ()):
         for m in SCRIPT_DEP.finditer(contents(".local/bin/" + name)):
             add(next(g for g in m.groups() if g), f".local/bin/{name}")
     for m in ACOES_DEP.finditer(contents(".local/bin/ficheiros")):
@@ -483,7 +487,7 @@ def collect_actions(source_files=None):
     wez = contents(".config/wezterm/wezterm.lua")
     for m in re.finditer(r"\bargs\s*=\s*\{\s*'([^']+)'", wez):
         add(m[1], "wezterm/launch_menu")
-    for name in LAUNCHERS:
+    for name in LAUNCHERS + (EXTERNAL_LAUNCHERS if source_files is None else ()):
         for line in contents(".local/share/applications/" + name).splitlines():
             if line.startswith("Exec="):
                 for prog in split_commands(line[5:]):
@@ -512,8 +516,9 @@ def collect_drift():
     out = {"repo": str(REPO), "profile": active_profile(), "home": [], "system": [], "system_unreadable": []}
     try:
         manage = load_script("dd_manage", REPO / "scripts/manage.py")
+        matches = getattr(manage, "matches", lambda before, wanted: before == wanted)
         for relative, _path, before, wanted, _ in manage.items(HOME, out["profile"]):
-            if before == wanted:
+            if matches(before, wanted):
                 continue
             if before.get("type") == "absent":
                 kind = "ausente"

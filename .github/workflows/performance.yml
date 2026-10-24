@@ -21,16 +21,23 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
+      - name: Install the locked management runtime
+        run: |
+          python -m venv .venv/runtime
+          .venv/runtime/bin/python -m pip install --require-hashes -r requirements/runtime.txt
       - name: Measure and enforce budgets
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Explicitly approved recovery contract; ADR 0024. Never reset automatically.
+          RESTORE_CONTRACT_BASELINE_SHA: 232a9e7e7a807227a6104e7952f0a8a22fd15ba9
         run: |
           args=()
           if [[ -n "$BASE_SHA" ]]; then
-            args+=(--baseline-ref "$BASE_SHA")
+            args+=(--baseline-ref "$BASE_SHA" --contract-baseline-ref "$RESTORE_CONTRACT_BASELINE_SHA")
           fi
-          python scripts/bench_restore.py --samples 5 --output local/performance/ci.json "${args[@]}"
+          .venv/runtime/bin/python scripts/bench_restore.py --samples 5 --output local/performance/ci.json "${args[@]}"
       - name: Store metrics without application data
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: restoration-performance

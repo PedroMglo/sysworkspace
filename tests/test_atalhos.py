@@ -119,7 +119,7 @@ class Detection(unittest.TestCase):
         with patch.dict(os.environ, {"XDG_CONFIG_HOME": self.tmp.name}), \
                 patch.object(self.m.subprocess, "call", return_value=0) as call:
             self.assertEqual(self.m.main(["--config", str(self.config)]), 0)
-        sheet = json.loads((self.config / "DankMaterialShell/cheatsheets/hyprland-local.json").read_text())
+        sheet = json.loads((self.config / "dms/cheatsheets/hyprland-local.json").read_text())
         self.assertEqual(sheet["binds"]["A"], [{"key": "Super+Q", "desc": "Fechar"}])
         self.assertEqual(call.call_args[0][0][-1], "hyprland-local")
 

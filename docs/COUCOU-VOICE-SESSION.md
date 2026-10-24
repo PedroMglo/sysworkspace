@@ -1,5 +1,10 @@
 # Conversa, Super e voz portuguesa nos pets
 
+Registo histórico de 18-10-2026. Versões, caminhos de ambientes e preferências
+abaixo referem-se à intervenção dessa data. Consultar a
+[integração atual](../domains/desktop/COUCOU.md) antes de alterar a instalação;
+este guia não prova a compatibilidade das preferências antigas com mochi.25.
+
 Em 18/10/2026 o utilizador autorizou integrar o fork terminado e melhorar a
 conversa com os pets. Está instalada a atualização `0.5.1-mochi.5`, com arranque e preferências
 verificados. A fonte assinada é

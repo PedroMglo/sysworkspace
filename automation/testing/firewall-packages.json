@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "bubblewrap",
+      "evra": "0:0.11.0-4.fc44.x86_64",
+      "filename": "bubblewrap-0.11.0-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/b/bubblewrap-0.11.0-4.fc44.x86_64.rpm",
+      "size": 67871,
+      "sha256": "32510d0cfd8ea4123f9db1b78989b7beabdcc5ec8c22dbd64fad96efa08aa2f2"
+    },
+    {
+      "name": "firewalld",
+      "evra": "0:2.4.0-2.fc44.noarch",
+      "filename": "firewalld-2.4.0-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/firewalld-2.4.0-2.fc44.noarch.rpm",
+      "size": 545533,
+      "sha256": "b57bac9c6ea5ddef4d3f40ea244e6c939be2f01308b0ba71fe679aacf8f3e6b7"
+    },
+    {
+      "name": "firewalld-filesystem",
+      "evra": "0:2.4.0-2.fc44.noarch",
+      "filename": "firewalld-filesystem-2.4.0-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/f/firewalld-filesystem-2.4.0-2.fc44.noarch.rpm",
+      "size": 10425,
+      "sha256": "bda6bc0f692c5736435e85dafb138b940218fbbd85262605329be34f919b1c32"
+    },
+    {
+      "name": "python3-firewall",
+      "evra": "0:2.4.0-2.fc44.noarch",
+      "filename": "python3-firewall-2.4.0-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-firewall-2.4.0-2.fc44.noarch.rpm",
+      "size": 528639,
+      "sha256": "2cfb47b945c8a1368ede3cd03090c627dd130b9834bd23e458314176773f554a"
+    },
+    {
+      "name": "python3-gobject-base",
+      "evra": "0:3.56.2-1.fc44.x86_64",
+      "filename": "python3-gobject-base-3.56.2-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-gobject-base-3.56.2-1.fc44.x86_64.rpm",
+      "size": 413594,
+      "sha256": "e3553383160607dd55c11f5c89f490bf3aa6c57af6ba334198f40ffb50538c0f"
+    },
+    {
+      "name": "python3-nftables",
+      "evra": "1:1.1.6-2.fc44.noarch",
+      "filename": "python3-nftables-1.1.6-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-nftables-1.1.6-2.fc44.noarch.rpm",
+      "size": 22151,
+      "sha256": "433bf7aa4fdbfc4cf2415ecbb3d7fa857f13ddace40d581b871a96231a8ae98a"
+    }
+  ]
+}

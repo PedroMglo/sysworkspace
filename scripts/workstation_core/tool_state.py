@@ -1,10 +1,62 @@
 """Selected global tool metadata, independently available by kind; no private settings."""
 import json
+import os
 import re
+import stat
 import tomllib
 
 import tooling
 from .paths import safe_path
+
+PYTHON_REQUEST = re.compile(r'3\.[0-9]{1,2}(?:\.[0-9]{1,3})?\Z')
+PYTHON_VERSION = re.compile(r'3\.[0-9]{1,2}\.[0-9]{1,3}\Z')
+
+
+def python_requests(data):
+    """Portable, explicitly declared uv selectors; never paths or environment capture."""
+    result = {}
+    tools = data.get('uv_tools', [])
+    if not isinstance(tools, list) or any(not isinstance(tool, dict) for tool in tools):
+        raise ValueError('Invalid uv tool declarations')
+    for tool in tools:
+        if 'python' not in tool:
+            continue
+        name, version = tool.get('name'), tool['python']
+        if (not isinstance(name, str) or not tooling.NAME.fullmatch(name)
+                or not isinstance(version, str) or not PYTHON_REQUEST.fullmatch(version)):
+            raise ValueError('uv Python requests must be explicit numeric Python 3 minor/patch versions')
+        name = name.lower().replace('_', '-')
+        if name in result and result[name] != version:
+            raise ValueError('Conflicting uv Python requests')
+        result[name] = version
+    return result
+
+
+def uv_python(home, directory):
+    """Selected public pyvenv metadata only; no interpreter, .pth or application executed."""
+    try:
+        path = safe_path(home, str((directory / 'pyvenv.cfg').relative_to(home)))
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
+            return None
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
+                return None
+            raw = stream.read(65537)
+        if len(raw) > 65536:
+            return None
+        versions = []
+        for line in raw.decode('utf-8').splitlines():
+            name, separator, value = line.partition('=')
+            if separator and name.strip() in ('version', 'version_info'):
+                value = value.strip()
+                if not PYTHON_VERSION.fullmatch(value):
+                    return None
+                versions.append(value)
+        return versions[0] if versions and len(set(versions)) == 1 else None
+    except (OSError, ValueError, UnicodeError):
+        return None
 
 
 def uv_registry(requirement):
@@ -36,6 +88,7 @@ def uv(home):
         if receipt.is_symlink():
             raise ValueError('External uv receipt')
         info = tomllib.loads(receipt.read_text()).get('tool', {})
+        python = uv_python(home, receipt.parent)
         installed = {}
         for site in receipt.parent.glob('lib/python*/site-packages'):
             safe_path(home, str((site / 'METADATA').relative_to(home)))
@@ -46,6 +99,8 @@ def uv(home):
             normal = name.lower().replace('_', '-')
             if tooling.NAME.fullmatch(name) and normal in installed:
                 result[normal] = dict(version=installed[normal], registry=uv_registry(requirement))
+                if python is not None:
+                    result[normal]['python_version'] = python
     return result
 
 

@@ -1,9 +1,11 @@
 # Coucou nesta estação
 
 O Coucou é uma aplicação global, registada no grupo opcional `apps-extra`.
-A receita atual fixa o fork `0.5.1-mochi.6`; fonte, pacote, validação e recuperação
-estão em [coucou-fork.json](../domains/desktop/recipes/coucou-fork.json) e
-[COUCOU-VOICE-SESSION](COUCOU-VOICE-SESSION.md). A instalação é MANUAL:
+A [integração atual](../domains/desktop/COUCOU.md) distingue o prefixo por utilizador
+mochi.25, a ativação pelo gestor HOME e o RPM mochi.6 preservado como fallback.
+A fonte exata de mochi.25 ainda está por registar no projeto da aplicação.
+Este guia conserva preferências e procedimentos históricos; não aplicar em bloco
+sem conciliação seletiva com a versão em uso. A instalação é MANUAL:
 `manual_packages` no manifesto de pacotes preserva `coucou` e exclui-o do DNF.
 O plano explica esse pré-requisito; apply recusa um pacote ausente, ou uma versão
 diferente com `--locked`, antes de descarregar ou instalar qualquer coisa.
@@ -52,7 +54,7 @@ Para esta conta pessoal, usar **`agy`**, Antigravity CLI oficial. O utilizador
 confirmou ter concluído o login Google. A rejeição anterior não era falta de
 uma chave API no Coucou.
 
-O binário Antigravity CLI 1.4.1, Linux x64, tem URL e hashes fixados em
+A referência histórica Antigravity CLI 1.4.1, Linux x64, tem URL e hashes fixados em
 `domains/development/recipes/antigravity-cli.json`. O instalador oficial foi revisto, mas a instalação
 seletiva extraiu apenas o membro regular `antigravity` do arquivo verificado por
 SHA-512 e colocou-o em `~/.local/bin/agy`, modo 0755. Verificar também o SHA-256
@@ -61,6 +63,11 @@ do IDE. Para atualizar, rever a nova origem e hashes antes de atualizar o regist
 o cliente pode atualizar-se automaticamente, pelo que a versão deve ser novamente
 observada depois do uso. Não desativar atualizações de segurança para manter um
 hash antigo. Rollback: preservar uma cópia do binário anterior antes de atualizar.
+
+Estado global atual, candidato 1.4.7 e limites de recuperação estão no
+[domínio Antigravity](../domains/development/ANTIGRAVITY.md). A referência 1.4.1
+acima não identifica o ELF atual; esta revisão não executa o cliente nem
+reconcilia a integração Coucou/Mochi.
 
 O início de sessão usa o browser e o Secret Service. Em Coucou → Agents,
 instalar **Antigravity**; o destino `~/.gemini/config/hooks.json` é também o

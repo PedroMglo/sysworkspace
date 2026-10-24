@@ -6,6 +6,14 @@ ASUS ProArt PX13: AMD Radeon integrada + NVIDIA dedicada, painel 2880×1800.
 ligado, OpenGL/Vulkan e CUDA verificados. O DeepSeek 8B voltou a executar as
 37 camadas na GPU. A sequência e as limitações estão no fim deste documento.
 
+Na revisão de leitura de 22/10, o driver instalado/carregado reportou 615.78.08,
+a NVIDIA apareceu ligada ao driver e suspensa em runtime, e o parâmetro S0ix
+coincidiu com a fonte Git. mem_sleep reportou [s2idle]. O novo
+[verificador de fonte/runtime](../domains/hardware/README.md#flag-s0ix-nvidia-fonte-e-parâmetro-carregado)
+não usa NVML nem altera energia. Suspensão/retoma e capacidades físicas continuam
+fora dessa prova.
+O ensaio de offload e os efeitos descritos abaixo mantêm as suas datas próprias.
+
 | Elemento | Comportamento (`original`) |
 | --- | --- |
 | Painel do portátil (eDP-1) | 2880×1800@60, escala 2, à esquerda do AOC |
@@ -17,7 +25,7 @@ ligado, OpenGL/Vulkan e CUDA verificados. O DeepSeek 8B voltou a executar as
 | GPU | `env-hyprland` escolhe a AMD; NVIDIA em runtime suspend, `nvidia-run` para offload |
 | Driver NVIDIA | só do RPM Fusion (akmod); o repo CUDA serve apenas o toolkit (driver excluído em `repos.override.d`); `nvidia-powerd` ativo |
 | Suspensão | `nvidia-s0ix.conf` (s2idle com a NVIDIA) |
-| Energia | power-profiles-daemon (tuned desativado) controlado só pelo `perfil`; `performance-run` temporário |
+| Energia | power-profiles-daemon (tuned desativado); `perfil` pede energia, `performance-run` pede holds temporários; outros clientes runtime são possíveis. [Contrato](../domains/hardware/PROFILES.md) |
 | Teclado PT/US | `Super+Shift+Space`; atalhos de workspace usam códigos físicos |
 | Logitech | OpenLogi 0.8.3 (menu radial) e Solaar (`solaar-safe`) |
 
