@@ -67,12 +67,26 @@ identifica ações/links/máscara, a preferência da aplicação ou a autoridade
 da ativação. Estes dados são derivados das fontes existentes, sem outra lista de
 unidades ou preferências.
 
+Para serviços próprios com pedidos declarados, uma decisão explícita
+unit-request-activation-authority em catalog.json pode identificar a responsabilidade
+do requester, mantendo independent_enablement=not-managed. A projeção exige
+fragmentos completos, uma rota confirmada e ausência de outra autoridade de
+ativação; a rota isolada não basta. [Dois casos de diagnóstico de rede](../networking/DIAGNOSTICS.md#responsabilidade-de-ativação-pelos-pedidos-declarados--24-10-2026)
+têm esta revisão limitada, sem ações novas ou prova de autorização/execução.
+
 `complete_in_scope=true` só fecha a triagem dessas duas autoridades quando ambas
 estão identificadas. O gestor de runtime continua systemd; instalador histórico,
 bytes/drop-ins efetivos, outros chamadores e estado da aplicação continuam
 explicitamente não verificados. Não altera manager/classificação/declarative da
 unidade agregadora, amplia membros de apply ou transfere workloads de projetos.
 Os ficheiros e preferências conservam os respetivos gestores.
+
+Pedidos may-request-restart com scope reviewed-project-command podem localizar
+comandos de um projeto EXTERNAL, exigindo referências públicas fixadas ao seu
+repositório. São rotas consultivas em activation.request_routes, sem autoridade
+de ativação, enablement ou execução efetiva. O [Ollama global](OLLAMA.md) conserva
+a revisão aberta apesar do pedido documentado pela Stack; não se executa nem
+importa código do projeto para construir o catálogo.
 
 Um drop-in isolado, source ambígua, papel externo inferido ou falta da política de
 ativação mantém a revisão aberta. Rotas de pedido evidenciadas não se tornam
@@ -126,6 +140,7 @@ não altera classificação e não transforma execução dinâmica em drift pers
 sysworkspace dependencies service:user:rede-vigiar.timer --json
 sysworkspace dependencies service:user:rede-vigiar.service --reverse --json
 sysworkspace dependencies service:user:rede-vigiar.timer --live --json
+sysworkspace paths service:user:rede-vigiar.service --json
 ```
 
 O grafo offline deriva `triggers` de Unit= na secção Timer. Numa fonte completa
@@ -137,6 +152,23 @@ Ambos têm effective=false: não são uma configuração mesclada ou prova de ex
 Um drop-in sem Unit= não cria outro default. Templates sem instância, specifiers,
 atribuições vazias/repetidas e nomes inválidos ficam sem resolução estática;
 não se aplica o default como fallback a um Unit= não suportado.
+
+paths do serviço apresenta em request_sources o ficheiro do timer e o link
+de ativação declarados, separados das fontes próprias em resources. Cada
+referência identifica o gestor, manifesto, target e source ou link_target, com
+deployment=false/effective=false. Para alterar a periodicidade, localizar a
+fonte do timer nesse resultado; para alterar o link, rever a entrada do manifesto.
+Isto não declara enablement independente do serviço ou execução do timer.
+Os links próprios, incluindo máscaras, aparecem em declared_links; valores
+como @HOME@ são simbólicos, sem resolver destinos nativos.
+
+O mesmo mecanismo mostra o lançador de um pedido may-request-start, como rede
+para netmap-dump. Apenas os ficheiros/links geridos do chamador direto entram
+nessa consulta, com domínio/perfil respeitados; não se percorrem outros pedidos
+ou workloads. Rotas inferidas, runtime, desconhecidas ou sem fonte gerida não
+ganham paths. A seleção de plan/apply, as relações do grafo, os gestores e as
+revisões de responsabilidade continuam iguais. Autorizar um pedido, desejar
+ativação e observar execução são verificações separadas.
 
 O adaptador live existente consulta Triggers/TriggeredBy ao systemd, mantendo
 scope=effective-systemd separado. Um drop-in pode alterar o destino que a fonte

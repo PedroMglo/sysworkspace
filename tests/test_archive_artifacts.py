@@ -32,7 +32,8 @@ class ArchiveArtifactTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / 'supplied.tar.zst'
             artifact.write_bytes(raw)
-            def backend(directory, snapshot, path, size):
+            def backend(directory, snapshot, path, size, *, archive_format):
+                self.assertEqual(archive_format, 'tar.zst')
                 self.assertNotEqual(snapshot, artifact)
                 self.assertEqual(snapshot.read_bytes(), raw)
                 self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
@@ -143,6 +144,44 @@ class ArchiveArtifactTests(unittest.TestCase):
             recipe['archive']['member'][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 manual_apps.contract(ws.ROOT, recipe)
+
+    def test_gzip_review_passes_only_the_closed_format_to_the_bounded_native_parser(self):
+        recipe = self.recipe()
+        recipe['archive']['format'] = 'tar.gz'
+        spec = manual_apps.contract(ws.ROOT, recipe)
+        self.assertEqual(spec['archive_format'], 'tar.gz')
+        with tempfile.TemporaryDirectory() as temporary:
+            artifact = Path(temporary) / 'candidate.tar.gz'
+            artifact.write_bytes(b'public archive fixture')
+            with patch.object(reviewer, 'member', return_value=b'public executable fixture') as member:
+                self.assertTrue(reviewer.review(ws.ROOT, recipe, artifact)['verified'])
+            self.assertEqual(member.call_args.kwargs, {'archive_format': 'tar.gz'})
+        process = Mock(stdout=io.BytesIO(b'abc'))
+        process.wait.return_value = 0
+        process.poll.return_value = 0
+        trusted = SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | 0o755)
+        with patch.object(reviewer.Path, 'stat', return_value=trusted), \
+                patch.object(reviewer.subprocess, 'Popen', return_value=process) as launch:
+            self.assertEqual(reviewer.capture(Path('/temporary'), Path('/snapshot'), ['--list'],
+                                              'lazydocker', 3, archive_format='tar.gz'), b'abc')
+        argv = launch.call_args.args[0]
+        self.assertIn('--gzip', argv)
+        self.assertNotIn('--zstd', argv)
+        self.assertIn('/work/artifact.tar.gz', argv)
+        for option in ('--unshare-all', '--clearenv', '--cap-drop', '--as=536870912', '--cpu=40'):
+            self.assertIn(option, argv)
+        with patch.object(reviewer.subprocess, 'Popen') as launch, self.assertRaises(ValueError):
+            reviewer.capture(Path('/temporary'), Path('/snapshot'), [], 'lazydocker', 1, archive_format='zip')
+        launch.assert_not_called()
+
+    def test_gzip_member_keeps_duplicate_and_link_header_rejections_before_any_payload(self):
+        valid = b'-rwxr-xr-x 0/0 3 2026-01-01 00:00:00 lazydocker\n'
+        for header in (valid * 2, valid.replace(b'-rwx', b'lrwx'), b''):
+            with self.subTest(header=header), patch.object(reviewer, 'capture', return_value=header) as capture, \
+                    self.assertRaises(ValueError):
+                reviewer.member(Path('/temporary'), Path('/snapshot'), 'lazydocker', 3, archive_format='tar.gz')
+            self.assertEqual(capture.call_count, 1)
+            self.assertEqual(capture.call_args.kwargs, {'archive_format': 'tar.gz'})
 
     def test_command_preview_and_legacy_alias_never_open_artifact_or_run_backend(self):
         for flag in ('--artifact', '--rpm'):

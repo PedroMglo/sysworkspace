@@ -7,12 +7,13 @@ from .package_metadata import RPM_SNAPSHOT
 ORIGIN = 'manifests/capture-policy.json'
 DISPOSITIONS = {'base': 'distribution-base', 'installer': 'preserve-observed',
                 'external-native': 'preserve-observed', 'repository-provider': 'preserve-observed',
-                'hardware-manual': 'preserve-observed'}
+                'hardware-manual': 'preserve-observed', 'manual-source': 'preserve-observed'}
 RECONSTRUCTION = {'base': 'fedora-baseline', 'installer': 'not-requested',
                   'external-native': 'not-requested', 'repository-provider': 'not-requested',
-                  'hardware-manual': 'not-requested'}
+                  'hardware-manual': 'not-requested', 'manual-source': 'not-requested'}
 PROCEDURES = {'repository-provider': 'domains/packages/REPOSITORIES.md',
-              'hardware-manual': 'domains/hardware/PACKAGES.md'}
+              'hardware-manual': 'domains/hardware/PACKAGES.md',
+              'manual-source': 'domains/packages/MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026'}
 
 
 def validate_review(decision):

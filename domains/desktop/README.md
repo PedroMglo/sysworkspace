@@ -12,6 +12,10 @@ remoção ou inferência de sessão ativa a partir da baseline.
 unidades, preferências pavucontrol e proteção do estado privado PulseAudio;
 o backport Bluetooth mantém gestão separada.
 
+[UWSM e a sessão Hyprland](UWSM.md) relacionam o template RPM, a instância
+observada e os três inputs HOME existentes. inspect/paths uwsm-session localizam as
+fontes sem executar o ambiente, recompilar plugins ou reiniciar a sessão.
+
 O **greeter** é o ecrã de início de sessão: o DMS Greeter apresenta a interface,
 o greetd coordena a autenticação através de PAM e inicia a sessão escolhida.
 O grupo session de [system.json](../../manifests/system.json) declara os seis

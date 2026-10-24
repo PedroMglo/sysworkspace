@@ -1,5 +1,8 @@
 # Armazenamento e ficheiros
 
+[Zram e swap em RAM](../hardware/ZRAM.md) têm inputs e riscos próprios de memória;
+uma saída swap gerada não implica uma entrada fstab.
+
 HOME contém preferências Dolphin/Yazi, menus KIO, o helper `ficheiros` e a unidade
 udiskie. Os destinos mantêm-se em XDG; `manage.py` aplica as fontes declaradas em
 files.json. Temas KDE/Matugen partilhados pertencem ao desktop e são localizados
@@ -29,6 +32,10 @@ prévia com libmount e o cenário VM storage-mounts, limitado a um filesystem
 sintético no guest. Não declara novas montagens no anfitrião.
 
 ## Entradas fstab e saídas systemd
+
+A [unidade de integração do SSD](OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
+tem autoridade administrativa manual explícita e três candidatos consultáveis por
+inspect/paths da própria unidade; os templates não passam a deployment.
 
 `generated --json` e `dependencies generator-input:/etc/fstab --reverse --json`
 localizam as unidades cuja propriedade SourcePath reporta /etc/fstab. O catálogo

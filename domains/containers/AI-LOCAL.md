@@ -104,3 +104,35 @@ também não têm repositório Git identificado nesta revisão: a documentação
 datada não prova a autoria ou configuração atual das unidades when-docked/upload.
 Esses recursos permanecem por rever; não foram copiados Compose, dados, chaves,
 identidades ou estado autenticado, nem iniciados comandos dos projetos.
+
+## Pedido de reinício do Ollama global — 24-10-2026
+
+O script gerado pela Stack pode pedir o reinício do serviço system Ollama.
+A função format_ollama_apply_script, na
+[referência pública fixada](https://github.com/PedroMglo/ai-local-stack/blob/27451c27353c6e914d582805c46f06b138e2fcfb/config/services/ollama_host.py),
+instala o seu drop-in e inclui `sudo systemctl restart ollama`. O hash da fonte
+pública consultada coincidiu com a referência já registada no catálogo. Não se
+executou ou importou o módulo, gerou o script ou consultou configuração privada.
+
+A relação may-request-restart, com scope reviewed-project-command e effective=false,
+liga component:ai-local-stack a service:system:ollama.service. inspect apresenta-a
+em activation.request_routes, com a condição de execução explícita do script e
+sucesso dos seus prechecks/comandos privilegiados. dependencies permite seguir
+esse impacto possível a partir da Stack ou consultar a origem com --reverse no
+serviço. A evidência guarda repository/revision/path/sha256; só se projeta um
+pedido de projeto com componente EXTERNAL e uma referência fixada ao próprio dono.
+
+Isto localiza uma rota de reinício numa revisão pública; não identifica o script
+instalado, execução histórica, autorização atual, resultado ou todas as rotas.
+Não atribui à Stack a decisão completa de arranque/enablement do Ollama global:
+essa revisão continua aberta. O fragmento opt-in e a afinação sysworkspace
+mantêm os seus writers; drop-ins, artefactos e lifecycle dos projetos conservam
+as suas fronteiras. Não há novos membros de deployment, dependências de instalação
+ou ações nativas. paths não copia nem abre o checkout do projeto.
+
+Para mudar o script, seguir o repositório e os seus planos/testes/recuperação,
+revendo o impacto no daemon e clientes antes de qualquer execução. Para mudar
+apenas a referência consultiva, rever a relação e evidência em catalog.json e
+executar os validadores. Retirar a relação remove esta projeção do pedido; não
+reverte um reinício, ficheiros ou dados. Os journals sysworkspace continuam a
+cobrir apenas as suas próprias transações, sem promessa de recuperação dos workloads.

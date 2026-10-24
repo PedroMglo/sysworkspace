@@ -1088,8 +1088,8 @@
     },
     {
       "name": "catt",
-      "captured_at": "2026-10-20T19:12:41.010317+00:00",
-      "python_metadata_complete": true,
+      "captured_at": "2026-10-24T07:05:58.046248+00:00",
+      "python_metadata_complete": null,
       "candidates": [
         {
           "location": "account-bin",
@@ -1103,10 +1103,16 @@
           "location": "account-local-bin",
           "available": true,
           "entry_type": "symlink",
-          "execute_bits": null,
-          "provider": null,
-          "provider_status": "unconfirmed",
-          "target_scope": "external-uninspected"
+          "execute_bits": true,
+          "provider": {
+            "kind": "pipx",
+            "package": "catt",
+            "version": "0.13.1",
+            "environment": "catt",
+            "registry": "unknown"
+          },
+          "provider_status": "metadata-confirmed",
+          "target_scope": "pipx-global-tool"
         },
         {
           "location": "system-bin",
@@ -9518,8 +9524,8 @@
     },
     {
       "name": "python3.11",
-      "captured_at": "2026-10-20T19:12:41.866578+00:00",
-      "python_metadata_complete": true,
+      "captured_at": "2026-10-24T01:48:27.766269+00:00",
+      "python_metadata_complete": null,
       "candidates": [
         {
           "location": "account-bin",
@@ -9533,10 +9539,16 @@
           "location": "account-local-bin",
           "available": true,
           "entry_type": "symlink",
-          "execute_bits": null,
-          "provider": null,
-          "provider_status": "unconfirmed",
-          "target_scope": "external-uninspected"
+          "execute_bits": true,
+          "provider": {
+            "kind": "uv-python",
+            "package": "cpython",
+            "version": "3.11.15",
+            "architecture": "x86_64",
+            "installation_key": "cpython-3.11.15-linux-x86_64-gnu"
+          },
+          "provider_status": "metadata-confirmed",
+          "target_scope": "uv-python-report"
         },
         {
           "location": "system-bin",
@@ -9576,8 +9588,8 @@
     },
     {
       "name": "python3.13",
-      "captured_at": "2026-10-20T19:12:41.868776+00:00",
-      "python_metadata_complete": true,
+      "captured_at": "2026-10-24T01:48:28.189396+00:00",
+      "python_metadata_complete": null,
       "candidates": [
         {
           "location": "account-bin",
@@ -9591,18 +9603,27 @@
           "location": "account-local-bin",
           "available": true,
           "entry_type": "symlink",
-          "execute_bits": null,
-          "provider": null,
-          "provider_status": "unconfirmed",
-          "target_scope": "external-uninspected"
+          "execute_bits": true,
+          "provider": {
+            "kind": "uv-python",
+            "package": "cpython",
+            "version": "3.13.14",
+            "architecture": "x86_64",
+            "installation_key": "cpython-3.13.14-linux-x86_64-gnu"
+          },
+          "provider_status": "metadata-confirmed",
+          "target_scope": "uv-python-report"
         },
         {
           "location": "system-bin",
           "available": true,
-          "entry_type": "absent-in-this-location",
-          "execute_bits": null,
-          "provider": null,
-          "provider_status": "unconfirmed"
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "python3.13"
+          },
+          "provider_status": "metadata-confirmed"
         },
         {
           "location": "system-local-bin",
@@ -9624,10 +9645,13 @@
         {
           "location": "system-sbin",
           "available": true,
-          "entry_type": "absent-in-this-location",
-          "execute_bits": null,
-          "provider": null,
-          "provider_status": "unconfirmed",
+          "entry_type": "regular",
+          "execute_bits": true,
+          "provider": {
+            "kind": "rpm",
+            "package": "python3.13"
+          },
+          "provider_status": "metadata-confirmed",
           "directory_alias_of": "system-bin"
         }
       ]

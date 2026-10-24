@@ -5,7 +5,73 @@ manifests/files.json e neste domínio. Cofres, backups, identidades KeeShare,
 seleção de bases/YubiKey e autenticação permanecem locais. O
 [guia anterior de dispositivos e KeePassXC](../../docs/BAR-DEVICES-KEEPASS.md)
 conserva o diagnóstico e as operações específicos; este documento delimita o
-bootstrap do autostart e a revisão da unidade gerada.
+bootstrap, a unidade gerada e a preservação dos três nomes auxiliares locais.
+
+## Três entradas auxiliares locais — 24-10-2026
+
+```sh
+sysworkspace inspect keepassxc-local-helpers --json
+sysworkspace paths keepassxc-local-helpers --json
+sysworkspace inspect binary:keepassxc-use-yubikey --json
+```
+
+A vista MANUAL agrupa três nomes já observados em HOME/.local/bin:
+keepassxc-remember-yubikey, keepassxc-use-yubikey e keepassxc-yubikey-check.
+O nome sugere relação com KeePassXC/YubiKey, mas a implementação, finalidade exata,
+dependências e consumidores não foram confirmados. Não são atribuídos ao pacote
+KeePassXC, ao fabricante da chave ou a um projeto pelo nome.
+
+Uma leitura nativa selecionada limitou-se a lstat, sem abrir bytes ou seguir
+links: três entradas regulares da conta, executáveis, modo 0700 e metadados
+estáveis entre duas consultas. Isso não prova origem, segurança, integridade do
+código ou funcionamento. Os detalhes ficam privados; a observação publicada
+anterior conserva a sua data, sem ser apresentada como uma leitura atual.
+
+A decisão única em capture-policy.json, executables, preserva essas entradas
+sob administração manual da conta, aceitando o instalador histórico desconhecido.
+O catálogo não pede reinstalação automática, captura ou adoção do código. Essa
+retenção evita tratar uma entrada desconhecida como configuração desejada;
+não é uma decisão de que os helpers sejam dispensáveis. Uma futura reconstrução
+exige rever separadamente a fonte e os parâmetros privados. O componente do
+catálogo só agrupa os três nomes e aponta para este procedimento, sem outros
+membros de deployment, novos pacotes ou dependências inferidas.
+
+manual_entry_preservation_review cobre apenas as entradas regulares/executáveis
+da localização selecionada, sem provider ou writer concorrente. Symlink, outra
+localização, metadados ausentes/ambíguos ou fonte declarativa sobreposta mantêm a
+parte por rever. A classificação do recurso-nome continua OBSERVED/manager=none,
+declarative=false e a integridade atual fica não verificada. A vista MANUAL não
+certifica os bytes ou os efeitos destes programas.
+
+### Alteração, validação e recuperação
+
+Não executar --help/check/use/remember ou outro argumento dos helpers para fazer
+inventário: os seus efeitos são desconhecidos. Não se abriram cofres, seleção
+de bases/chave, slots, inscrições, cache, ambiente privado ou autenticadores.
+O bootstrap e as preferências HOME abaixo conservam o âmbito anterior; inspect
+keepassxc continua a resolver a aplicação existente, sem estes helpers serem
+novos targets de restauro.
+
+Para alterar um helper, rever privadamente a fonte/proveniência e os consumidores,
+separar código publicável dos parâmetros privados e preparar plano, backup privado
+e ensaio isolado. Conservar dono/modo e atributos apropriados; não tornar um
+ficheiro 0700 público por ser código. Só depois dessa revisão pode existir uma
+fonte Git selecionada e um único writer. A decisão atual não os cria e os gates
+validam apenas catálogo, limites e seletores, sem testar os programas ou a chave.
+
+Recuperação manual exige um backup privado revisto e compatível, com os atributos
+e parâmetros necessários, antes de qualquer substituição. Não se criou ou testou
+esse backup nesta auditoria; o Git não contém estes bytes e rollback HOME/system
+não os restaura. Não executar automaticamente um script recuperado. Cofres,
+identidades, seleção e fatores têm os seus métodos privados separados; restaurar
+um helper não recria uma inscrição ou um segredo da chave.
+
+A [FAQ oficial KeePassXC](https://keepassxc.org/docs/) descreve a proteção
+challenge-response e a recuperação dos respetivos fatores. Essa documentação não
+identifica estes scripts locais ou demonstra que a conta usa essa implementação.
+Não se copiam comandos de programação da chave para o inventário ou restauro.
+Retirar a decisão reabre três revisões administrativas; retirar a vista só remove
+o agrupamento consultivo. Nenhuma das operações apaga ficheiros ou altera fatores.
 
 ## Bootstrap privado e unidade gerada — 24-10-2026
 

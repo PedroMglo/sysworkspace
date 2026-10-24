@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "application": "claude-native",
+  "version": "2.1.293",
+  "artifact": {
+    "url": "https://downloads.claude.ai/claude-code-releases/2.1.293/linux-x64/claude",
+    "sha256": "8968405e26db478af44eabc4635ab5ca557057b702a54460a59c13e1b253e978",
+    "size": 252755128,
+    "checksum_source": "https://downloads.claude.ai/claude-code-releases/2.1.293/manifest.json"
+  },
+  "reviewed_at": "2026-10-24",
+  "procedure": "domains/development/NATIVE-CLIS.md",
+  "install": {
+    "mode": "file-artifact-review"
+  },
+  "limitations": [
+    "Candidato público que coincide com o ELF nativo selecionado em 24-10; não é uma versão desejada ou instalação automática.",
+    "A assinatura do manifesto foi conferida separadamente com GnuPG isolado e fingerprint publicado; prepare verifica apenas os bytes fornecidos e conserva signature_verified=false.",
+    "HEAD público confirmou tamanho, sem download completo do candidato. O ficheiro nativo foi fornecido explicitamente para a prova de prepare.",
+    "Versão no nome do link, manifesto assinado e hash não provam instalador histórico, efeitos, autenticação, disponibilidade futura ou recuperação da instalação. Atualizações nativas podem legitimamente mudar o link/versão."
+  ]
+}

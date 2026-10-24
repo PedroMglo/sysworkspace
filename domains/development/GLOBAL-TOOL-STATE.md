@@ -78,6 +78,10 @@ userData pode ser alterado em desenvolvimento. A política para .config/bruno
 preserva o namespace observado; não prova o path efetivo, versão ou origem do
 AppImage, que mantém revisão independente. Nenhum pacote ou artefacto é instalado.
 
+O [AppImage selecionado](BRUNO.md) tem depois correspondência com um candidato
+público e um leitor de ficheiro completo. Isso não muda esta política privada,
+revela perfis ou transforma a versão em requisito de instalação.
+
 Coleções, pedidos e ambientes são ficheiros dos projetos, incluindo os seus .env;
 não os importar, exportar ou gerir por sysworkspace. Para alterar preferências do
 cliente, usar a aplicação no âmbito pretendido, com backup privado quando necessário.
@@ -117,6 +121,8 @@ journals HOME/system não guardam esses bytes. Para reverter só a decisão, ret
 a política em applications.json e repetir os validadores, sem apagar estado local.
 O [runtime global](../containers/HOST.md) conserva responsabilidades separadas;
 nenhum Compose, imagem, volume, módulo ou ambiente de projeto é adotado aqui.
+O [programa Lazydocker](../containers/LAZYDOCKER.md) tem receita pública própria,
+sem duplicar esta política local ou pedir operação sobre os runtimes.
 
 ## Limites e evolução
 

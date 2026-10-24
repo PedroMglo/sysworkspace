@@ -532,7 +532,8 @@ Um seed não é intenção de ativação do input atual, pelo que o parser autos
 o exclui dessa inferência. Os journals continuam a registar destinos literais.
 `binary_provenance` é o adaptador de leitura explícita: metadados de entradas em
 raízes globais fixas, associação RPM e receipts uv/package.json npm selecionados.
-Não lê programas nem executa version probes; links externos permanecem sem inspeção.
+Não lê programas nem executa version probes; links fora dos contratos suportados
+permanecem sem inspeção.
 A sanitização da origem uv é partilhada com tool_state. `python_user_provenance`
 indexa apenas os RECORD globais selecionados, com limites e ambiguidades explícitos;
 não carrega pacotes, scripts ou caminhos de projetos registados nesses ficheiros.
@@ -542,6 +543,25 @@ relações provided-by e fornecedores OBSERVED quando não existem declarações
 Nenhum destes módulos instala ferramentas, altera estado desejado ou transfere
 propriedade através de uma associação de fornecedor. Offline e live resolvem o
 mesmo ID de fornecedor; resultados privados mantêm mais detalhe de diagnóstico.
+
+`service_contracts.request_configurations` projeta só fontes/links geridos do
+chamador direto das rotas já confirmadas. paths publica esse contexto em
+request_sources, separado de resources, e os links próprios em declared_links.
+Reutiliza os mapeamentos de manifesto/perfil; não cria novas relações, amplia
+catalog.members ou transforma pedidos em ativação desejada. A consulta não segue
+links nativos nem pedidos recursivos dos chamadores. Faltas de autoridade, runtime,
+autorização e restantes inputs conservam os âmbitos anteriores.
+
+`uv_python_provenance` acrescenta apenas importação opcional de um JSON uv-list
+indicado explicitamente. Não executa o gestor ou intérpretes. Valida a identidade
+e o prefixo Linux convencional e cruza o link da conta com a versão reportada;
+o único alias de diretório admitido é o minor uv apontando à versão completa
+exata, sem stat através desse link. O catálogo separa python-runtime observado,
+uv tool e distribuição Python user. Autenticidade/data do relatório e integridade
+continuam não verificadas. O leitor antigo deve ser atualizado antes de receber
+kind=uv-python/target_scope=uv-python-report; rollback de código e dessas
+observações é conjunto, sem alterar journals/locks ou runtimes.
+[Contrato e recuperação](../domains/development/PYTHON-RUNTIMES.md).
 
 `manual_apps` valida dois contratos independentes: preparação de prefixo Coucou e
 rpm-artifact-review. O segundo delega em review_rpm_artifact.py, que verifica bytes

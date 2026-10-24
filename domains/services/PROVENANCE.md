@@ -22,6 +22,23 @@ Fragmentos parciais, seeds e um drop-in isolado não provam autoridade sobre a
 unidade inteira. Mais de um fragmento/máscara elegível é ambiguidade, não escolha
 silenciosa. A fila de revisão conserva o restante âmbito desconhecido.
 
+## Preservação manual com candidatos de reconstrução
+
+Uma autoridade manual-native explícita pode referenciar um componente externo
+com procedimento e template mapeado exatamente para /etc/systemd/system/UNIT.
+O [contrato SSD](../storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
+mantém administração local, sem enablement ou deployment desejado novo. A relação
+unit-manual-preservation-authority é autoridade administrativa declarada; não é
+provider, origem histórica, prova dos ficheiros nativos ou dependência de execução.
+
+Os slots de fonte/ativação usam scope=reviewed-manual-native-contract e
+effective=false. O procedimento e os candidatos ficam consultáveis em inspect e
+paths da unidade, separados dos destinos geridos. Declarações concorrentes,
+providers observados e saídas geradas são recusados; a ausência de observação
+mantém presença e runtime desconhecidos. Uma referência de template, isolada,
+não atribui autoridade nem fecha a revisão. O código não executa o renderer,
+helper, udev ou operações de montagem para consultar esse contrato.
+
 ## Caminhos carregados e associação RPM
 
 ```sh
@@ -60,6 +77,27 @@ As leituras systemd/RPM são separadas e não atómicas; atualizações ou mudan
 locais podem ocorrer entre elas. Datas e freshness não são provas dos bytes.
 
 ## Validar e recuperar
+
+### Instâncias carregadas com template público
+
+owners --instance UNIT --scope user|system consulta uma instância service
+selecionada, com identidade e path de template exatos, sem varrer instâncias,
+abrir ficheiros ou executar ações. Duas leituras systemd delimitam a associação
+RPM do path; não são um snapshot atómico ou verificação de bytes. Transient,
+reload pendente, alias de outra Id, template ausente/local e associação
+indisponível impedem publicação; ambiguidade conserva todos os candidatos.
+
+--write atualiza só essa identidade em ownership.json. O método
+rpm-loaded-instance-template exige loaded_template com path público e data
+própria. A enumeração antiga conserva data/scopes/contagens; seleções não contam
+como nomes listados nessa enumeração. Uma recolha global posterior conserva
+seleções que não enumerou, com as datas anteriores visíveis. Outros registos não
+são renovados por uma consulta selecionada. [UWSM: uso e recuperação](../desktop/UWSM.md).
+
+O provider identifica apenas o template associado pelo RPM; não declara ativação,
+assume overrides ou prova instalador histórico. O leitor precisa de suportar o
+método antes de receber a observação. Um rollback de código deve repor os dados
+compatíveis em conjunto; leitores antigos recusam esta extensão fechada.
 
 ### Copropriedade de um fragmento vendor
 

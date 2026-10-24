@@ -6561,6 +6561,17 @@
       "package": "xdg-user-dirs",
       "summary": "Handles user special directories",
       "provider_evidence": "rpm-fragment"
+    },
+    {
+      "unit": "wayland-wm@hyprland.desktop.service",
+      "scope": "user",
+      "package": "uwsm",
+      "summary": "Universal Wayland Session Manager",
+      "provider_evidence": "rpm-loaded-instance-template",
+      "loaded_template": {
+        "path": "/usr/lib/systemd/user/wayland-wm@.service",
+        "captured_at": "2026-10-24T03:57:18.673870+00:00"
+      }
     }
   ],
   "ambiguous_units": [

@@ -19,11 +19,15 @@ def installer_path(root, relative):
 
 
 def contract(root, recipe):
+    if not isinstance(recipe, dict):
+        raise ValueError('Invalid manual application recipe')
     spec = recipe.get('install', {})
     if isinstance(spec, dict) and spec.get('mode') == 'rpm-artifact-review':
         return rpm_contract(root, recipe)
     if isinstance(spec, dict) and spec.get('mode') == 'archive-artifact-review':
         return archive_contract(root, recipe)
+    if isinstance(spec, dict) and spec.get('mode') == 'file-artifact-review':
+        return file_contract(root, recipe)
     if not isinstance(spec, dict) or spec.get('mode') != 'versioned-user-prefix':
         return None
     version, prefix = recipe.get('version'), spec.get('prefix')
@@ -53,8 +57,10 @@ def contract(root, recipe):
 
 def artifact_contract(root, recipe, *, mode, extra, max_size):
     """Validate public pinned candidates without giving them deployment authority."""
-    if (set(recipe) != {'schema', 'application', 'version', 'artifact', extra, 'reviewed_at',
-                       'procedure', 'install', 'limitations'} or recipe['schema'] != 1
+    fields = {'schema', 'application', 'version', 'artifact', 'reviewed_at', 'procedure', 'install', 'limitations'}
+    if extra is not None:
+        fields.add(extra)
+    if (set(recipe) != fields or type(recipe['schema']) is not int or recipe['schema'] != 1
             or recipe['install'] != {'mode': mode}):
         raise ValueError('Invalid artifact recipe')
     for key in ('application', 'version'):
@@ -103,8 +109,9 @@ def archive_contract(root, recipe):
     """Only an exact regular member may be read; archives are never installed."""
     result = artifact_contract(root, recipe, mode='archive-artifact-review', extra='archive', max_size=2 * 1024**3)
     archive = recipe['archive']
-    if not isinstance(archive, dict) or set(archive) != {'format', 'member'} or archive['format'] != 'tar.zst':
-        raise ValueError('Only reviewed tar.zst artifacts are supported')
+    if (not isinstance(archive, dict) or set(archive) != {'format', 'member'}
+            or archive['format'] not in ('tar.zst', 'tar.gz')):
+        raise ValueError('Only reviewed tar.zst or tar.gz artifacts are supported')
     member = archive['member']
     if not isinstance(member, dict) or set(member) != {'path', 'size', 'sha256'}:
         raise ValueError('Invalid archive member')
@@ -114,8 +121,30 @@ def archive_contract(root, recipe):
             or type(member['size']) is not int or not 1 <= member['size'] <= 128 * 1024**2
             or not isinstance(member['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', member['sha256'])):
         raise ValueError('Archive needs one canonical pinned regular member')
-    return dict(result, member_path=path, member_size=member['size'], member_sha256=member['sha256'],
+    return dict(result, archive_format=archive['format'], member_path=path,
+                member_size=member['size'], member_sha256=member['sha256'],
                 scope='Read-only archive candidate and one member; not whole-bundle deployment, signature or historical installation proof')
+
+
+def file_contract(root, recipe):
+    """Opaque pinned bytes, without parsing, launching or installing a program."""
+    result = artifact_contract(root, recipe, mode='file-artifact-review', extra=None, max_size=512 * 1024**2)
+    return dict(result, scope='Read-only full-file fingerprint; not executable validity, signature, installation or historical origin proof')
+
+
+def registered_recipe(root, reference):
+    """Standalone reviewers may only open one recipe owned by its registered app."""
+    manifest = safe_path(root, 'manifests/applications.json')
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError('Application registration must be a regular manifest')
+    applications = json.loads(manifest.read_text())['applications']
+    owners = [app['id'] for app in applications if reference in app.get('provenance', [])]
+    if len(owners) != 1:
+        raise ValueError('Artifact review requires one registered application recipe')
+    recipe = json.loads(regular_source(root, reference).read_text())
+    if not isinstance(recipe, dict) or recipe.get('application') != owners[0]:
+        raise ValueError('Artifact recipe does not match its registered owner')
+    return recipe
 
 
 def project_rpm_candidates(resources, relations):
@@ -144,12 +173,15 @@ def command(root, applications, args):
     if len(candidates) != 1 or candidates[0][1]['application'] != args.application:
         raise ValueError('Application needs exactly one matching reviewed preparation contract')
     reference, spec = candidates[0]
-    if spec['mode'] in ('rpm-artifact-review', 'archive-artifact-review'):
+    reviewers = {'rpm-artifact-review': ('review_rpm_artifact.py', '--rpm'),
+                 'archive-artifact-review': ('review_archive_artifact.py', '--artifact'),
+                 'file-artifact-review': ('review_file_artifact.py', '--artifact')}
+    if spec['mode'] in reviewers:
         if args.write:
             raise ValueError('Artifact review never installs or publishes files; --write is unavailable')
         if args.target_home != Path.home():
             raise ValueError('Artifact review has no target HOME')
-        script, flag = ('review_rpm_artifact.py', '--rpm') if spec['mode'] == 'rpm-artifact-review' else ('review_archive_artifact.py', '--artifact')
+        script, flag = reviewers[spec['mode']]
         return ['/usr/bin/python3', '-I', str(installer_path(root, 'scripts/' + script)),
                 '--recipe', reference, flag, str(args.rpm.absolute())]
     result = ['/usr/bin/python3', '-I', str(root / spec['installer']), '--rpm',

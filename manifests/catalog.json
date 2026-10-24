@@ -294,6 +294,31 @@
       "procedure": "domains/security/AUTHENTICATION.md"
     },
     {
+      "id": "uwsm-session",
+      "name": "UWSM e a sessão Hyprland",
+      "domain": "desktop",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Relacionar o gestor nativo da sessão, o template RPM e os três inputs HOME já declarados; separar a sessão do greeter e da configuração dinâmica do compositor.",
+      "resources": [
+        "package:uwsm",
+        "service:user:wayland-wm@hyprland.desktop.service",
+        "home:.config/uwsm/env-hyprland",
+        "home:.config/systemd/user/wayland-wm@hyprland.desktop.service.d/20-hypr-plugins.conf",
+        "home:.local/bin/hypr-plugins-build"
+      ],
+      "configuration_locations": [
+        "/usr/lib/systemd/user/wayland-wm@.service",
+        "/usr/lib/systemd/user/service.d/10-timeout-abort.conf"
+      ],
+      "procedure": "domains/desktop/UWSM.md",
+      "notes": [
+        "O pacote uwsm já é requisito de desktop-base; este componente não declara instalação nova. O template conserva RPM/DNF e o runtime systemd/UWSM; HOME gere apenas os inputs selecionados.",
+        "A observação de uma instância deve confirmar o FragmentPath público exato, em vez de atribuir um provider pelo nome. Caminhos convencionais sem observação não provam presença, bytes ou configuração carregada.",
+        "Não iniciar/parar sessão, fazer daemon-reload ou executar env-hyprland/hypr-plugins-build durante consulta. Estado gerado, ambiente privado, plugins compilados, credenciais e Coucou conservam os âmbitos próprios."
+      ]
+    },
+    {
       "id": "greeter",
       "name": "Ecrã de início de sessão: DMS Greeter e greetd",
       "domain": "desktop",
@@ -875,15 +900,16 @@
     },
     {
       "id": "bruno",
-      "name": "Bruno: estado local do cliente API",
+      "name": "Bruno: AppImage manual e estado local",
       "domain": "development",
       "manager": "external",
       "classification": "EXTERNAL",
-      "purpose": "Documentar a preservação dos stores locais do cliente API e separar preferências/autenticação da conta de coleções e ambientes dos projetos.",
+      "purpose": "Localizar o AppImage manual revisto, candidato público e estado privado do cliente API; sem instalação, perfil ou coleção desejados.",
       "resources": [
-        "app:bruno"
+        "app:bruno",
+        "binary:bruno.AppImage"
       ],
-      "procedure": "domains/development/GLOBAL-TOOL-STATE.md",
+      "procedure": "domains/development/BRUNO.md",
       "notes": [
         "O namespace observado tem política explícita de preservação; não identifica o criador/writer atual, conteúdo ou integridade. Paths/variáveis podem alterar destinos; não foram resolvidos ou lidos inputs privados.",
         "Sem novos pacotes/targets ou deployment. Autenticação fica local e o estado interno dos projetos permanece nos seus repositórios/ambientes."
@@ -961,6 +987,42 @@
       "notes": [
         "A biblioteca oficial lê estes inputs; caminhos convencionais não provam presença ou origem histórica.",
         "A consulta não atribui cada opção a um destes ficheiros. RPM confirma apenas ownership administrativo de paths consultados, sem verificar conteúdo ou intenção."
+      ]
+    },
+    {
+      "id": "zram",
+      "name": "Memória comprimida e swap zram",
+      "domain": "hardware",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar o generator, a saída dinâmica, os inputs nativos e o procedimento de memória/swap, sem adotar valores observados ou executar o parser.",
+      "resources": [
+        "service:system:dev-zram0.swap",
+        "service:system:systemd-zram-setup@.service"
+      ],
+      "configuration_locations": [
+        "/usr/lib/systemd/system-generators/zram-generator",
+        "/usr/lib/systemd/system/systemd-zram-setup@.service",
+        "/usr/lib/systemd/zram-generator.conf",
+        "/usr/local/lib/systemd/zram-generator.conf",
+        "/etc/systemd/zram-generator.conf",
+        "/run/systemd/zram-generator.conf",
+        "/usr/lib/systemd/zram-generator.conf.d",
+        "/usr/local/lib/systemd/zram-generator.conf.d",
+        "/etc/systemd/zram-generator.conf.d",
+        "/run/systemd/zram-generator.conf.d",
+        "/proc/cmdline"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "boot",
+        "--json"
+      ],
+      "procedure": "domains/hardware/ZRAM.md",
+      "notes": [
+        "Input paths são referências convencionais, não deployment nem uma afirmação de presença ou precedência efetiva. A saída tem SourcePath não reportado; isso não significa ausência de configuração.",
+        "O programa é fornecido por zram-generator; a leitura nativa de 24-10 associa o ficheiro vendor a zram-generator-defaults e encontra também um input /etc. O conteúdo administrativo não foi capturado ou adotado.",
+        "systemd.zram é observado como ocorrências públicas selecionadas. Não declara ativação, tamanho, algoritmo, writeback, política efetiva ou intenção de instalar o RPM noutra máquina. Não executar o generator para inventariar: os inputs podem conter comandos."
       ]
     },
     {
@@ -1077,9 +1139,102 @@
         "A documentação oficial fornece RPM Fedora e canal de updates; links latest não fixam artefactos. Download e repomd.xml x86_64 devolveram HTTP403 nesta leitura, sem concluir ausência. Origem histórica, bytes/assinatura instalados e recuperação dos dados permanecem separados.",
         "Não abrir perfis, usar autenticação, iniciar a aplicação, seguir links privados, carregar AppArmor ou mudar SELinux para inventário. A presença de ficheiro de política no RPM não prova mecanismo ativo."
       ]
+    },
+    {
+      "id": "keepassxc-local-helpers",
+      "name": "KeePassXC/YubiKey: entradas auxiliares locais",
+      "domain": "security",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Localizar três entradas da conta preservadas manualmente; nomes não provam finalidade, implementação ou identidade dos programas.",
+      "resources": [
+        "binary:keepassxc-remember-yubikey",
+        "binary:keepassxc-use-yubikey",
+        "binary:keepassxc-yubikey-check"
+      ],
+      "procedure": "domains/security/KEEPASSXC.md",
+      "notes": [
+        "Decisão de preservação das entradas em capture-policy.json; sem código ou parâmetros privados no Git e sem instalação desejada.",
+        "O agrupamento não modifica o seletor keepassxc existente nem acrescenta targets, providers ou dependências. Conteúdo, consumidores, fatores e recuperação nativa não foram verificados."
+      ]
+    },
+    {
+      "id": "lazydocker-native",
+      "name": "Lazydocker: cliente manual de containers",
+      "domain": "containers",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Relacionar o candidato público/entrada global com a política local, preservando os runtimes e workloads nos seus âmbitos.",
+      "resources": [
+        "app:lazydocker-native",
+        "binary:lazydocker"
+      ],
+      "procedure": "domains/containers/LAZYDOCKER.md"
+    },
+    {
+      "id": "native-clis",
+      "name": "CLIs globais com instaladores nativos",
+      "domain": "development",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Consultar preservação dos links Claude/Codex/HF e procedimentos nativos, sem adotar destinos, autenticações ou ambientes de projetos.",
+      "resources": [
+        "binary:claude",
+        "binary:codex",
+        "binary:hf",
+        "app:claude-native"
+      ],
+      "procedure": "domains/development/NATIVE-CLIS.md",
+      "notes": [
+        "Os caminhos são convencionais; o snapshot de nomes não verifica os destinos atuais ou a ordem PATH.",
+        "O npm Codex e o Python user huggingface_hub já declarados têm destinos/gestores próprios. Não se removem ou convertem pela presença destes links.",
+        "A vista não acrescenta targets de deployment; as fontes de preferências e os seus gestores anteriores mantêm-se."
+      ]
+    },
+    {
+      "id": "copilot-native",
+      "name": "Copilot: programa global manual e candidato público",
+      "domain": "development",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Consultar a entrada global e verificar um arquivo público datado, conservando versão atual desconhecida e configuração da conta no seu gestor.",
+      "resources": [
+        "binary:copilot",
+        "recipe:domains/development/recipes/copilot-cli-release.json"
+      ],
+      "procedure": "domains/development/COPILOT.md",
+      "notes": [
+        "A vista refere só o programa/candidato. A aplicação copilot-cli existente conserva o alvo de instruções HOME e o seu seletor; esse alvo não é acrescentado a esta vista.",
+        "Coucou e respetivos hooks/preferências estão fora desta revisão; não se executam instaladores ou inferências cloud."
+      ]
     }
   ],
   "relations": [
+    {
+      "source": "service:system:sdisk-ssd-ext-attach.service",
+      "target": "component:optional-ssd",
+      "relation": "unit-manual-preservation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-manual-native-contract",
+      "effective": false,
+      "evidence": {
+        "path": "domains/storage/OPTIONAL-SSD.md",
+        "text": "A unidade e a regra udev continuam sob gestão"
+      },
+      "policy": {
+        "manager": "manual-native",
+        "disposition": "preserve-local",
+        "historical_origin": "unknown-accepted",
+        "reconstruction": "private-candidate-only",
+        "recovery": "manual-verified-backup",
+        "reason": "Preservar a integração opcional do SSD sob administração manual do anfitrião, com unidade/helper/regra e parâmetros locais revistos em conjunto. Os templates Git são candidatos de reconstrução; Ansible só renderiza. Não declarar enablement, mounts ou binds a partir do estado observado, atribuir instalador histórico ou assumir dados dos projetos.",
+        "reviewed_at": "2026-10-24",
+        "references": [
+          "https://www.freedesktop.org/software/systemd/man/latest/udev.html",
+          "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+        ]
+      }
+    },
     {
       "source": "component:routing",
       "target": "component:networkmanager",
@@ -1616,6 +1771,86 @@
       "evidence": {
         "path": "domains/networking/FIREWALL.md",
         "text": "descreve a criação condicional da zona docker e da policy docker-forwarding quando"
+      }
+    },
+    {
+      "source": "service:system:netmap-dump.service",
+      "target": "home:.local/bin/rede",
+      "relation": "unit-request-activation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-declared-request-contract",
+      "effective": false,
+      "policy": {
+        "mode": "requester-driven",
+        "independent_enablement": "not-managed",
+        "request_relation": "may-request-start",
+        "reason": "O comando rede conserva a responsabilidade pelo pedido condicional já declarado do exportador. O fragmento root continua com system.py; enablement independente, autorização, sucesso e restantes rotas não são geridos por esta decisão.",
+        "references": [
+          "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html",
+          "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      },
+      "evidence": {
+        "path": "domains/networking/DIAGNOSTICS.md",
+        "text": "Esta é a decisão administrativa explícita\npara os dois serviços declarados, sem gestão independente do seu enablement."
+      }
+    },
+    {
+      "source": "service:user:rede-vigiar.service",
+      "target": "service:user:rede-vigiar.timer",
+      "relation": "unit-request-activation-authority",
+      "confidence": "confirmed",
+      "scope": "reviewed-declared-request-contract",
+      "effective": false,
+      "policy": {
+        "mode": "requester-driven",
+        "independent_enablement": "not-managed",
+        "request_relation": "triggers",
+        "reason": "O timer e o seu link HOME conservam a responsabilidade pelo pedido já declarado do serviço de diagnóstico. O fragmento do serviço continua com manage.py; não se declara enablement independente, execução efetiva ou exclusividade das rotas.",
+        "references": [
+          "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html",
+          "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      },
+      "evidence": {
+        "path": "domains/networking/DIAGNOSTICS.md",
+        "text": "Esta é a decisão administrativa explícita\npara os dois serviços declarados, sem gestão independente do seu enablement."
+      }
+    },
+    {
+      "source": "component:ai-local-stack",
+      "target": "service:system:ollama.service",
+      "relation": "may-request-restart",
+      "confidence": "confirmed",
+      "scope": "reviewed-project-command",
+      "effective": false,
+      "condition": "Only if the generated apply script is explicitly executed and its prechecks and privileged commands succeed; native execution and startup policy remain unverified",
+      "evidence": {
+        "path": "domains/containers/AI-LOCAL.md",
+        "text": "O script gerado pela Stack pode pedir o reinício do serviço system Ollama.",
+        "external_references": [
+          {
+            "repository": "PedroMglo/ai-local-stack",
+            "revision": "27451c27353c6e914d582805c46f06b138e2fcfb",
+            "path": "config/services/ollama_host.py",
+            "sha256": "e8431acdb6ea100f5945a195646602efd198651b464598d1621f0ce169cec73d"
+          }
+        ]
+      }
+    },
+    {
+      "source": "component:lazydocker-native",
+      "target": "app:development-local-state",
+      "relation": "references-local-policy",
+      "confidence": "confirmed",
+      "scope": "reviewed-local-policy-reference",
+      "effective": false,
+      "condition": "Only the lazydocker namespace; no ownership of other tool state, runtime configuration or workloads",
+      "evidence": {
+        "path": "domains/development/GLOBAL-TOOL-STATE.md",
+        "text": "| lazydocker — interface para runtimes |"
       }
     }
   ],

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "application": "bruno",
+  "version": "3.5.1",
+  "artifact": {
+    "url": "https://github.com/usebruno/bruno/releases/download/v3.5.1/bruno_3.5.1_x86_64_linux.AppImage",
+    "size": 165336903,
+    "sha256": "86c16dbfacf012ee07f029666c540e68ce0168bc6025e251c821607be142629d",
+    "checksum_source": "https://api.github.com/repos/usebruno/bruno/releases/tags/v3.5.1"
+  },
+  "reviewed_at": "2026-10-24",
+  "procedure": "domains/development/BRUNO.md",
+  "install": {
+    "mode": "file-artifact-review"
+  },
+  "limitations": [
+    "O ficheiro nativo selecionado coincide em tamanho/SHA256 com o asset publicado. Não identifica o instalador histórico, autentica uma assinatura ou declara intenção de reinstalação.",
+    "Só a impressão digital do ficheiro completo é verificada. ELF/AppImage, FUSE, bibliotecas, desktop, configuração e compatibilidade da aplicação não são validados ou executados.",
+    "Não instalar ou alterar perfis através desta receita. Coleções, pedidos, ambientes, certificados e autenticação conservam os seus gestores e backups privados.",
+    "Em 24-10 duas tentativas de download público terminaram em timeout; disponibilidade remota não provada. A revisão real usa o ficheiro nativo cujo tamanho/hash coincidem com o digest publicado, sem o executar."
+  ]
+}

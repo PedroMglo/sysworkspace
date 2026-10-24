@@ -1,8 +1,12 @@
 """Derive service responsibilities from existing file/action declarations, offline."""
 from collections import defaultdict
 
-from . import autostart_policy, generated_input_policy, unit_relations
+from . import autostart_policy, generated_input_policy, service_authorities, unit_relations
+from .review_metadata import review_metadata
 from .sources import regular_source
+
+REQUEST_AUTHORITY = 'unit-request-activation-authority'
+REQUEST_AUTHORITY_SCOPE = 'reviewed-declared-request-contract'
 
 REQUEST_SCOPES = {
     'triggers': {'declared-source', 'declared-timer-default'},
@@ -10,6 +14,7 @@ REQUEST_SCOPES = {
     'requires': {'declared-source', 'declared-link'},
     'on-failure': {'declared-source'},
     'may-request-start': {'declared-command'},
+    'may-request-restart': {'reviewed-project-command'},
 }
 
 
@@ -28,6 +33,9 @@ def declaration_review(item):
         elif (fragment.get('manager') == 'application' and fragment.get('scope') == 'declared-policy'
                 and item.get('service_ownership_policy')):
             source = dict(kind='application-policy', authority=fragment)
+        elif (fragment.get('manager') == 'manual-native' and fragment.get('scope') == service_authorities.MANUAL_SCOPE
+                and item.get('manual_service_preservation_review') and fragment.get('effective') is False):
+            source = dict(kind='manual-local-preservation', authority=fragment)
     activation = None
     if contract['activation']['declared']:
         activation = dict(kind='declared-policy', authorities=contract['activation']['declared'])
@@ -37,6 +45,13 @@ def declaration_review(item):
                 and authority.get('scope') == 'reviewed-project-contract'
                 and authority.get('effective') is False and authority.get('references')):
             activation = dict(kind='reviewed-project', authority=authority)
+        elif (authority and authority.get('manager') == 'manual-native'
+                and authority.get('scope') == service_authorities.MANUAL_SCOPE and authority.get('effective') is False
+                and item.get('manual_service_preservation_review')):
+            activation = dict(kind='manual-local-preservation', authority=authority)
+        elif (authority and authority.get('scope') == REQUEST_AUTHORITY_SCOPE
+                and authority.get('effective') is False and item.get('request_activation_review')):
+            activation = dict(kind='reviewed-declared-request', authority=authority)
     missing = []
     if source is None:
         missing.append('fragment-authority')
@@ -65,6 +80,15 @@ def request_routes(resources, relations):
                 or edge.get('scope') not in REQUEST_SCOPES.get(edge['relation'], set())
                 or resources[edge['target']]['kind'] != 'service'):
             continue
+        if edge['scope'] == 'reviewed-project-command':
+            requester = resources[edge['source']]
+            if (requester['kind'] != 'component' or requester.get('manager') != 'external'
+                    or requester.get('classification') != 'EXTERNAL'):
+                raise ValueError('Project request needs an external component owner')
+            owner = service_authorities.repository(requester.get('external_repository'))
+            references = service_authorities.references(edge['evidence'].get('external_references'))
+            if not any(reference['repository'] == owner for reference in references):
+                raise ValueError('Project request reference does not identify its owner')
         route = {key: edge[key] for key in ('source', 'relation', 'scope', 'evidence')}
         route['effective'] = False
         for key in ('condition', 'derivation'):
@@ -73,6 +97,38 @@ def request_routes(resources, relations):
         if route not in routes[edge['target']]:
             routes[edge['target']].append(route)
     return routes
+
+
+def request_configurations(resources, item):
+    """One-hop declared requester files/links for consultation, never deployment scope."""
+    result = []
+    for route in item.get('responsibilities', {}).get('activation', {}).get('request_routes', []):
+        if (route.get('effective') is not False or route.get('confidence', 'confirmed') != 'confirmed'
+                or route.get('scope') not in REQUEST_SCOPES.get(route.get('relation'), set())):
+            continue
+        requester = resources.get(route.get('source'))
+        if not requester:
+            continue
+        candidates = []
+        if requester['kind'] in ('home', 'system'):
+            candidates.append((requester['id'], 'command'))
+        elif requester['kind'] == 'service':
+            contract = requester.get('responsibilities', {})
+            candidates.extend((r['resource'], r['role'])
+                              for r in contract.get('configuration', {}).get('resources', []))
+            candidates.extend((r['resource'], 'activation-link')
+                              for r in contract.get('activation', {}).get('declared', []) if 'resource' in r)
+        grouped = defaultdict(set)
+        for identifier, role in candidates:
+            source = resources.get(identifier)
+            if (source and source['kind'] in ('home', 'system') and source.get('declarative')
+                    and (source.get('source') or isinstance(source.get('desired', {}).get('link'), str))):
+                grouped[identifier].add(role)
+        for identifier, roles in sorted(grouped.items()):
+            result.append(dict(resource=identifier, selected_service=item['id'],
+                requester=requester['id'], relation=route['relation'], roles=sorted(roles),
+                evidence=route['evidence'], request_scope=route['scope'], effective=False, deployment=False))
+    return result
 
 
 def deployment_origin(configuration):
@@ -93,6 +149,63 @@ def deployment_origin(configuration):
     return dict(status='declared' if len(candidates) == 1 else 'ambiguous' if candidates else 'not-declared',
                 candidates=candidates, scope='Declared deployment authority only; not historical/native origin or effective content',
                 historical_creator='unverified', effective_content='unverified')
+
+
+def project_request_authorities(resources, relations):
+    """Explicit decisions about declared requesters, never inferred enablement."""
+    seen = set()
+    for edge in relations:
+        if edge['relation'] != REQUEST_AUTHORITY:
+            continue
+        unit, requester = resources[edge['source']], resources[edge['target']]
+        policy = edge.get('policy')
+        if (unit['kind'] != 'service' or unit.get('scope') not in ('system', 'user')
+                or not unit['name'].endswith('.service') or '@' in unit['name']
+                or requester['kind'] not in ('home', 'system', 'service')
+                or edge.get('scope') != REQUEST_AUTHORITY_SCOPE or edge.get('effective') is not False
+                or not isinstance(policy, dict) or set(policy) != {'mode', 'independent_enablement',
+                    'request_relation', 'reason', 'references', 'reviewed_at'}
+                or policy['mode'] != 'requester-driven' or policy['independent_enablement'] != 'not-managed'
+                or not isinstance(policy['request_relation'], str)
+                or policy['request_relation'] not in REQUEST_SCOPES):
+            raise ValueError('Invalid declared request activation authority')
+        review_metadata(policy)
+        if edge['confidence'] != 'confirmed':
+            continue
+        if unit['id'] in seen:
+            raise ValueError('Multiple declared request activation authorities')
+        seen.add(unit['id'])
+        contract = unit['responsibilities']
+        if (contract['deployment_origin']['status'] != 'declared' or unit.get('published_generation')
+                or contract['deployment_origin']['candidates'][0]['kind'] != 'full-fragment'
+                or contract['activation']['declared'] or contract['activation'].get('policy_authority')):
+            raise ValueError('Request activation authority conflicts with a missing source or existing authority')
+        routes = [route for route in contract['activation']['request_routes']
+                  if route['source'] == requester['id'] and route['relation'] == policy['request_relation']
+                  and route.get('effective') is False
+                  and route.get('confidence', 'confirmed') == 'confirmed'
+                  and route.get('scope') in REQUEST_SCOPES[policy['request_relation']]]
+        if len(routes) != 1:
+            raise ValueError('Request activation authority needs one confirmed declared request route')
+        if requester['kind'] == 'service':
+            if requester['scope'] != unit['scope']:
+                raise ValueError('Request activation authority cannot cross systemd scopes')
+            origin = requester['responsibilities']['deployment_origin']
+        else:
+            origin = deployment_origin([requester])
+        if origin['status'] != 'declared' or origin['candidates'][0]['kind'] != 'full-fragment':
+            raise ValueError('Request activation authority needs a complete declared requester source')
+        sources = [row for row in request_configurations(resources, unit)
+                   if row['requester'] == requester['id'] and row['relation'] == policy['request_relation']]
+        if not sources:
+            raise ValueError('Request activation authority has no declared requester configuration')
+        authority = dict(policy, resource=requester['id'], manager=origin['candidates'][0]['manager'],
+                         source=origin['candidates'][0], request_route=routes[0],
+                         scope=REQUEST_AUTHORITY_SCOPE, effective=False, evidence=edge['evidence'])
+        contract['activation']['policy_authority'] = authority
+        unit['request_activation_review'] = dict(authority, configuration=sources, deployment=False,
+            unverified=['native-content-and-drop-ins', 'runtime-state', 'request-authorization-and-success',
+                        'additional-request-routes', 'dependent-application-state'])
 
 
 def description(root, resource):
@@ -123,6 +236,8 @@ def annotate(root, resources, relations, *, input_preservation=None, manual_inpu
             continue
         item.pop('generated_input_preservation_review', None)
         item.pop('generated_input_policy_review', None)
+        item.pop('manual_service_preservation_review', None)
+        item.pop('request_activation_review', None)
         files, descriptions, intents = [], [], []
         for source in configuration[item['id']]:
             target = source['target']

@@ -13,6 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import security_policy as policy
 import security_setup as setup
+import security_gate as gate
 
 
 class ContentPolicyTests(unittest.TestCase):
@@ -177,15 +178,16 @@ class ManifestPolicyTests(unittest.TestCase):
 
 
 class NativeToolTests(unittest.TestCase):
-    def fixture(self, kind=tarfile.REGTYPE):
+    def fixture(self, kind=tarfile.REGTYPE, name='scanner', copies=1):
         blob = b'synthetic scanner; never executed'
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode='w:gz') as archive:
-            member = tarfile.TarInfo('scanner')
+            member = tarfile.TarInfo(name)
             member.type = kind
             member.size = len(blob) if kind == tarfile.REGTYPE else 0
             member.linkname = '../../outside' if kind == tarfile.SYMTYPE else ''
-            archive.addfile(member, io.BytesIO(blob) if member.size else None)
+            for _ in range(copies):
+                archive.addfile(member, io.BytesIO(blob) if member.size else None)
         data = stream.getvalue()
         return data, {'archive_sha256': hashlib.sha256(data).hexdigest(),
                       'binary_sha256': hashlib.sha256(blob).hexdigest()}
@@ -193,6 +195,30 @@ class NativeToolTests(unittest.TestCase):
     def test_verified_regular_member_can_be_read(self):
         data, spec = self.fixture()
         self.assertTrue(setup.payload(data, 'scanner', spec))
+
+    def test_exact_nested_regular_member_uses_both_hashes_without_extracting(self):
+        data, spec = self.fixture(name='scanner-v1/scanner')
+        spec['member'] = 'scanner-v1/scanner'
+        with patch.object(tarfile.TarFile, 'extract', side_effect=AssertionError('No filesystem extraction')), \
+                patch.object(tarfile.TarFile, 'extractall', side_effect=AssertionError('No filesystem extraction')):
+            self.assertTrue(setup.payload(data, 'scanner', spec))
+        wrong = dict(spec, binary_sha256='0' * 64)
+        with self.assertRaises(ValueError):
+            setup.payload(data, 'scanner', wrong)
+
+    def test_member_path_cannot_redirect_or_select_another_executable(self):
+        data, spec = self.fixture()
+        for member in ('/scanner', '../scanner', 'dir/../scanner', './scanner', 'dir//scanner',
+                       'dir/other', 'dir\\scanner', '', None):
+            with self.subTest(member=member), self.assertRaises(ValueError):
+                setup.payload(data, 'scanner', dict(spec, member=member))
+
+    def test_duplicate_and_nested_symlink_members_are_not_accepted_as_programs(self):
+        for kind, copies in ((tarfile.REGTYPE, 2), (tarfile.SYMTYPE, 1)):
+            data, spec = self.fixture(kind=kind, name='scanner-v1/scanner', copies=copies)
+            spec['member'] = 'scanner-v1/scanner'
+            with self.subTest(kind=kind, copies=copies), self.assertRaises(ValueError):
+                setup.payload(data, 'scanner', spec)
 
     def test_archive_digest_mismatch_is_rejected(self):
         data, spec = self.fixture()
@@ -214,6 +240,21 @@ class NativeToolTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(setup, 'BIN', Path(temp)):
             with self.assertRaises(ValueError):
                 setup.checked_binary('scanner', {'binary_sha256': '0' * 64})
+
+    def test_security_gate_uses_checked_shellcheck_for_both_consumers_and_has_no_path_fallback(self):
+        with patch.object(gate, 'correctness'), patch.object(gate, 'python_sources', return_value=['fixture.py']), \
+                patch.object(gate, 'scanner', side_effect=lambda name: '/fixture/venv/' + name), \
+                patch.object(gate.security_setup, 'checked_binary', side_effect=lambda name: '/verified/' + name), \
+                patch.object(gate, 'run') as run:
+            gate.code()
+        actionlint, = [c.args for c in run.call_args_list if c.args[0] == '/verified/actionlint']
+        self.assertIn('-shellcheck=/verified/shellcheck', actionlint)
+        self.assertTrue(any(c.args[0] == '/verified/shellcheck' for c in run.call_args_list))
+        with patch.object(gate, 'correctness'), patch.object(gate, 'python_sources', return_value=['fixture.py']), \
+                patch.object(gate, 'scanner', return_value='/fixture/scanner'), patch.object(gate, 'run'), \
+                patch.object(gate.security_setup, 'checked_binary', side_effect=ValueError('Unverified project cache')), \
+                self.assertRaises(ValueError):
+            gate.code()
 
 
 @unittest.skipUnless((setup.BIN / 'gitleaks').is_file(), 'native integration runs in security CI after setup')

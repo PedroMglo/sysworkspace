@@ -7,6 +7,11 @@ para o bridge e o drop-in 90-ai-local.conf. O gestor system do sysworkspace cons
 o override.conf de afinação já declarado no grupo ollama e prepara o fragmento
 base no grupo opt-in ollama-service. Este último ainda não foi aplicado à estação.
 
+O [pedido de reinício pela Stack](../containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
+está ligado ao serviço no catálogo, com fonte/revisão/hash públicos e condição
+de execução. Não declara enablement ou comprova reinício/autorizações na estação;
+a responsabilidade completa da ativação permanece por rever.
+
 ## Origem observada e candidato reproduzível
 
 Em 22-10-2026, /usr/local/bin/ollama era regular, root:root/0755 e sem proprietário

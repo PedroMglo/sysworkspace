@@ -122,6 +122,9 @@ de dez minutos como origem de trigger, derivado da fonte declarada. Acrescentar
 não declara enablement independente do serviço. O contrato de
 [ativação por timer](../services/README.md#quem-pode-ativar-um-serviço-por-timer)
 distingue default da fonte base, Unit= e overrides carregados.
+As [decisões administrativas dos dois serviços de diagnóstico](DIAGNOSTICS.md#responsabilidade-de-ativação-pelos-pedidos-declarados--24-10-2026)
+identificam os requesters e fontes já geridos, sem acrescentar enablement,
+autorização ou ações de execução.
 
 Testes: [test_network_checks.py](../../tests/test_network_checks.py), mais os
 testes existentes de rede/drift. Só fixtures/mocks alteram regras ou simulações.

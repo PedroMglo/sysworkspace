@@ -69,8 +69,14 @@ local e limita a fonte genérica à criação inicial.
 | Bootstrap de repositórios/chaves com journal e recuperação | [Operação](../domains/packages/REPOSITORIES.md), [ADR](adr/0021-repository-bootstrap-transactions.md), [Ensaio VM](../automation/testing/VM.md#cenário-package-repositories), [Resultados](../domains/packages/VALIDATION.md) |
 | Exclusões Proton/Terra e NVIDIA/CUDA; opções DNF configuradas | [Responsabilidades e consulta libdnf5](../domains/packages/POLICY.md), [ADR](adr/0022-dnf-configured-policy.md) |
 | Verificar candidatos RPM de DBeaver/Docker Sandbox | [Verificação sem instalação](../domains/packages/MANUAL-RPM.md) |
+| Verificar AppImage Bruno e tar.gz Lazydocker sem executar | [Bruno](../domains/development/BRUNO.md), [Lazydocker](../domains/containers/LAZYDOCKER.md), [contratos e migração](adr/0026-manual-file-and-gzip-review.md) |
 | ChatGPT desktop: canal RPM, paths vendor e estado privado | [Consulta, alteração e recuperação](../domains/development/CHATGPT-DESKTOP.md) |
 | Que aplicação fornece um binário | [Proveniência por nome e âmbito](../domains/packages/README.md#origem-de-executáveis) |
+| Onde foi observado um executável sem fonte Git | [Paths datados, aliases e limites](OPERATIONS.md#localizar-executáveis-observados) |
+| Scanners globais versus ferramentas do projeto | [Gitleaks, Actionlint, ShellCheck e Trivy: preservação e recuperação](../domains/development/NATIVE-TOOLS.md) |
+| Identificar uma ferramenta global pipx sem executar o ambiente | [Recibo selecionado, privacidade e responsabilidade](../domains/development/PIPX.md) |
+| Onde são mantidos os links globais Claude/Codex/HF? | [Instaladores nativos, candidato e recuperação separada](../domains/development/NATIVE-CLIS.md) |
+| Como conferir o candidato Copilot e distinguir programa/instruções? | [Entrada manual, versão desconhecida e recuperação](../domains/development/COPILOT.md) |
 | Containers e projetos | [Domínio](domains/containers.md) |
 | Configuração global Docker/Podman/libvirt e serviços selecionados | [Controlos do anfitrião](../domains/containers/HOST.md) |
 | Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md), [publicação e recuperação em VM](../automation/testing/VM.md#docker-json-com-parser-público-sem-daemon) |
@@ -85,6 +91,7 @@ local e limita a fonte genérica à criação inicial.
 | Reconstruir ficheiros shim/GRUB e recuperar em VM UEFI | [Contrato e limites](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub), [ensaio](../automation/testing/VM.md#cenário-bootloader-recovery) |
 | Conta de destino, grupos, subuid/subgid e limites de restauro | [Procedimento e consulta de contas](../domains/system/ACCOUNTS.md) |
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
+| UWSM, template RPM e inputs da sessão Hyprland | [Consulta, observação seletiva e recuperação](../domains/desktop/UWSM.md) |
 | Zsh, .zshrc e a preferência parcial Atuin | [Consulta e fontes do componente shell](../domains/desktop/README.md) |
 | Dconf, contas GNOME, teclado/monitores, LibreOffice e clientes privados | [Preservação, fontes e recuperação](../domains/desktop/PRIVATE-ACCOUNT-STATE.md) |
 | XFCE/Thunar, COSMIC/Nemo e interfaces alternativas observadas | [Responsabilidades e preservação local](../domains/desktop/ALTERNATIVES.md) |

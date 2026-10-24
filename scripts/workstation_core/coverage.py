@@ -2,7 +2,7 @@
 from collections import Counter
 from pathlib import Path
 
-from . import audit, binary_observations, catalog, package_policy, privileged_audit, service_contracts
+from . import audit, binary_observations, catalog, executable_catalog, package_policy, privileged_audit, service_contracts
 from .sources import home_source, regular_source
 
 
@@ -21,7 +21,9 @@ def unreferenced(root, sources):
 
 
 def paths(root, data, profile='original', resource=None, domain=None):
+    resources = {item['id']: item for item in data['resources']}
     chosen = catalog.members(data, catalog.resolve(data, resource)['id']) if resource else None
+    selected_members = frozenset(chosen or ())
     verifiers = {r['id'] for r in data['resources'] if chosen is not None
                  and r['id'] in chosen and r['kind'] == 'verification'}
     source_ids = {r['id'] for r in data['resources'] if not domain or r['domain'] == domain}
@@ -45,13 +47,19 @@ def paths(root, data, profile='original', resource=None, domain=None):
         chosen.update(edge['source'] for edge in references)
         chosen.update(edge['target'] for edge in input_references)
     entries = {e['target']: e for e in catalog.read(root, 'files')['files']}
+    def declared_path(item):
+        source = (home_source(root, entries[item['target']], profile) if item['kind'] == 'home'
+                  else regular_source(root, item['source'])) if item.get('source') else None
+        row = dict(resource=item['id'], domain=item['domain'], manager=item['manager'], target=item.get('target'),
+            source=str(source.relative_to(root)) if source else None, absolute_source=str(source) if source else None)
+        if item['kind'] in ('home', 'system') and 'link' in item.get('desired', {}):
+            row.update(link_target=item['desired']['link'], source_role='declared-link')
+        return row
     rows = []
     for item in data['resources']:
         if not item.get('source') or (chosen is not None and item['id'] not in chosen) or (domain and item['domain'] != domain):
             continue
-        source = home_source(root, entries[item['target']], profile) if item['kind'] == 'home' else regular_source(root, item['source'])
-        rows.append(dict(resource=item['id'], domain=item['domain'], source=str(source.relative_to(root)),
-                         absolute_source=str(source), target=item.get('target'), manager=item['manager']))
+        rows.append(declared_path(item))
         if item.get('installation_policy') == 'create-only':
             rows[-1].update(installation_policy='create-only', source_role='initial-seed',
                             application_writer=item['application_writer'])
@@ -64,6 +72,28 @@ def paths(root, data, profile='original', resource=None, domain=None):
                             comparison_scope=item['comparison_scope'],
                             managed_input_fields=item['managed_input_fields'],
                             application_owned_output=item['application_owned_output'], activation=item['activation'])
+    links = [dict(declared_path(item), manifest=item['origin'], scope='Declared link only; target is not resolved or inspected')
+             for item in data['resources'] if item['kind'] in ('home', 'system') and item.get('declarative')
+             and 'link' in item.get('desired', {}) and (chosen is None or item['id'] in chosen)
+             and (not domain or item['domain'] == domain)]
+    executables = [dict(resource=item['id'], domain=item['domain'], manager=item['manager'],
+        source=None, deployment=False, native_path_verified=False,
+        observation_source=binary_observations.RELATIVE if item.get('published_provenance') is not None
+                           else 'manifests/observed/coverage.json', **reference)
+        for item in data['resources'] if item['kind'] == 'executable-name'
+        and (chosen is None or item['id'] in chosen) and (not domain or item['domain'] == domain)
+        for reference in executable_catalog.observed_paths(item)]
+    request_sources = []
+    for identifier in sorted(chosen or ()):
+        item = resources.get(identifier)
+        if not item or item['kind'] != 'service':
+            continue
+        for reference in service_contracts.request_configurations(resources, item):
+            source = resources[reference['resource']]
+            if not domain or source['domain'] == domain:
+                request_sources.append(dict(declared_path(source), manifest=source['origin'],
+                    selected_member=source['id'] in selected_members,
+                    **{k: v for k, v in reference.items() if k != 'resource'}))
     external = [dict(resource=item['id'], domain=item['domain'], manager=item['manager'], target=target,
                      source=None, procedure=item['procedure'])
                 for item in data['resources'] if item.get('configuration_locations')
@@ -76,7 +106,20 @@ def paths(root, data, profile='original', resource=None, domain=None):
         for item in data['resources'] if item.get('reconstruction_sources')
         and (chosen is None or item['id'] in chosen) and (not domain or item['domain'] == domain)
         for reference in item['reconstruction_sources']]
-    resources = {item['id']: item for item in data['resources']}
+    for identifier in sorted(chosen or ()):
+        item = resources[identifier]
+        preservation = item.get('manual_service_preservation_review')
+        if not preservation or preservation['resource'] in chosen:
+            continue
+        owner = resources[preservation['resource']]
+        if domain and owner['domain'] != domain:
+            continue
+        reconstruction.extend(dict(resource=identifier, authority=owner['id'], domain=owner['domain'],
+            manager='manual-native', source=reference['source'],
+            absolute_source=str(regular_source(root, reference['source'])), target=reference['target'],
+            classification='MANUAL', deployment=False, native_path_verified=False,
+            source_role='reconstruction-template', procedure=preservation['procedure'])
+            for reference in preservation['reconstruction_sources'])
     local = []
     for policy in data.get('application_local_policies', []):
         identifier = 'observed-config:' + policy['name']
@@ -93,6 +136,10 @@ def paths(root, data, profile='original', resource=None, domain=None):
             native_path_verified=False, deployment=False,
             scope='Declared preservation namespace only; HOME convention, effective application path not resolved; declared managed subsets retain their own writers'))
     return dict(repository=str(root), profile=profile, domain=domain, resources=rows,
+                declared_links=links, request_sources=request_sources,
+                request_sources_scope='One-hop managed requester files/links only; not activation intent, effective policy or additional plan/apply selection',
+                observed_executables=executables,
+                observed_executables_scope='Dated entries in six fixed global roots only; not current presence, PATH selection, link target resolution, installation intent or additional plan/apply selection',
                 external_locations=external, application_local_locations=local,
                 reconstruction_sources=reconstruction,
                 source_references=references + input_references)
@@ -138,6 +185,8 @@ def review_resource(resource):
             activation_managers=sorted({r['manager'] for r in activation}),
             runtime_manager=contract['runtime']['manager'],
             reason='Review ' + ', '.join(dimensions) + '; declared file/link ownership does not prove the remaining scopes')
+        if resource.get('manual_service_preservation_review'):
+            row['manual_service_preservation_review'] = resource['manual_service_preservation_review']
         if resource.get('origin_candidates'):
             row.update(origin_candidates=resource['origin_candidates'],
                 origin_observation=resource['origin_observation'],
@@ -171,6 +220,10 @@ def review_resource(resource):
                        reason='Published entry metadata still has unconfirmed/ambiguous scopes; no automatic adoption')
             if ownership:
                 row['declared_entry_ownership_review'] = ownership
+            if resource.get('manual_entry_preservation_review'):
+                preservation = resource['manual_entry_preservation_review']
+                row.update(manual_entry_preservation_review=preservation,
+                           unresolved_locations=preservation['unreviewed_locations'])
         if files:
             row['reason'] += '; declared file managers are known for the listed resources only; installation history remains unconfirmed'
     return row
@@ -196,6 +249,7 @@ def report(root, live=False, home=None, privileged=False):
                for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and not r.get('origin_owners') and
                not r.get('provenance_review_complete') and
                not r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope') and
+               not r.get('manual_entry_preservation_review', {}).get('complete_in_published_scope') and
                not package_policy.review_complete(r) and
                not service_contracts.review_complete(r) and
                not r.get('generated_input_policy_review', {}).get('complete') and
@@ -216,7 +270,7 @@ def report(root, live=False, home=None, privileged=False):
             if r.get('generated_input_preservation_review', {}).get('complete_in_published_scope')],
         source_input_not_reported=sum(r['published_generation']['input']['kind'] == 'not-reported' for r in generated),
         note='Loaded generated outputs and their reported inputs; ownership/intent review remains separate')
-    responsibilities = dict(scope='Catalog units; offline declarations and published RPM origin only',
+    responsibilities = dict(scope='Catalog units; offline declarations, explicit manual contracts and published RPM origin only',
         units=len(units), configuration_declared=sum(bool(r['responsibilities']['configuration']['resources']) for r in units),
         activation_declared=sum(bool(r['responsibilities']['activation']['declared']) for r in units),
         rpm_origin_observed=sum(bool(r.get('origin_owner') or r.get('origin_owners')) for r in units),
@@ -224,6 +278,7 @@ def report(root, live=False, home=None, privileged=False):
         rpm_origin_ambiguous=sum(bool(r.get('origin_candidates')) and not r.get('origin_coownership') for r in units),
         declared_ownership_reviewed=sum(service_contracts.review_complete(r) for r in units),
         declared_ownership_resources=[r['id'] for r in units if service_contracts.review_complete(r)],
+        manual_native_preservation=sum(bool(r.get('manual_service_preservation_review')) for r in units),
         effective_configuration='not-verified', runtime_state='not-verified')
     rows = []
     for domain in catalog.DOMAINS:
@@ -271,7 +326,9 @@ def report(root, live=False, home=None, privileged=False):
             reviewed_in_published_scope=sum(bool(r.get('provenance_review_complete')) for r in data['resources']),
             with_declared_entry_ownership_review=sum(r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope', False)
                                                      for r in data['resources']),
-            scope='Published providers and declared file writers are separate; never installed-byte or historical-installer proof'),
+            with_manual_entry_preservation_review=sum(r.get('manual_entry_preservation_review', {}).get('complete_in_published_scope', False)
+                                                       for r in data['resources']),
+            scope='Published providers, declared file writers and manual preservation are separate; never installed-byte or historical-installer proof'),
         unresolved_relationships=len(data['unresolved_relationships']),
         limitations=['Domain source migration does not mean every Fedora resource has been adopted.',
             'Owner review, private/manual/external resources and unsupported checks remain explicit.',

@@ -1,5 +1,8 @@
 # Hardware e armazenamento
 
+[Memória comprimida e swap zram](ZRAM.md): generator e template nativos,
+inputs vendor/administrativos, consulta de argumentos e limites de recuperação.
+
 [Pacotes NVIDIA/CUDA](PACKAGES.md): driver opt-in, módulos por kernel, SDK,
 integração de containers e recuperação manual, sem reinstalar a captura.
 

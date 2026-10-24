@@ -11,8 +11,8 @@ declara, nunca à totalidade deste contrato.
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
 | --- | --- | --- |
-| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/npm/Python user e captura sanitizada datada em manifests/observed | parcial: 24 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
-| 2. Encontrar ficheiros | paths, fontes em onze domínios, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados; restantes caminhos mantêm-se não inspecionados |
+| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | parcial: 8 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
+| 2. Encontrar ficheiros | paths, fontes em onze domínios, localizações datadas de executáveis nas seis raízes inventariadas, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados e entradas publicadas; presença atual e restantes caminhos mantêm-se não inspecionados |
 | 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM, política literal dos inputs autostart completos e decisões separadas de preservação de inputs vendor, fstab e bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |
 | 5. Identificar o versionado | manifestos e classes do catálogo | implementado no âmbito declarado; observação não é requisito |
@@ -97,9 +97,9 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2467 recursos/2204 relações e 245 referências/242 fontes em onze domínios;
-há 40 revisões de propriedade/política reportadas (39 após a exclusão Coucou),
-com 62 decisões de preservação nativa revistas separadamente. As 113 políticas locais
+2483 recursos/2237 relações e 249 referências/246 fontes em onze domínios;
+há 18 revisões de propriedade/política reportadas (17 após a exclusão Coucou),
+com 64 decisões de preservação nativa revistas separadamente. As 113 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -169,20 +169,57 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Restam 40 entradas reportadas: uma
-   configuração, quatro pacotes, 11 unidades e 24 nomes de executáveis; a configuração
-   Coucou tem exclusão explícita, deixando 39 para triagem. As [62 decisões nativas
-   revistas](../domains/packages/OBSERVED.md#extensão-a-providers-e-hardware--24-10-2026)
+1. **Responsabilidades e cobertura.** Restam 18 entradas reportadas: uma
+   configuração, dois pacotes, 7 unidades e 8 nomes de executáveis; a configuração
+   Coucou tem exclusão explícita, deixando 17 para triagem. A [autoridade manual da
+   unidade SSD](../domains/storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
+   e os seus candidatos estão consultáveis, sem prova de conteúdo, efeitos ou
+   recuperação nativa. A [instância UWSM](../domains/desktop/UWSM.md) tem associação
+   RPM datada própria e inputs agrupados, sem provar bytes, autoridade sobre
+   overrides ou ativação efetiva. Os dois Python têm
+   [relatório uv explícito cruzado com links locais](../domains/development/PYTHON-RUNTIMES.md),
+   sem probes automáticos, autenticidade do relatório, origem histórica ou bytes
+   certificados; não são requisitos ou novas instalações. As [64 decisões nativas
+   revistas](../domains/packages/OBSERVED.md)
    preservam os payloads RPM/base compatível, aceitam instalador histórico
    desconhecido e documentam recuperação manual e inputs não verificados. Não
-   provam configuração efetiva nem reinstalam tudo da captura. As [28 associações
+   provam configuração efetiva nem reinstalam tudo da captura. Dez decisões de
+   preservação de ficheiros regulares — [quatro scanners](../domains/development/NATIVE-TOOLS.md)
+   [três nomes auxiliares KeePassXC/YubiKey](../domains/security/KEEPASSXC.md#três-entradas-auxiliares-locais--24-10-2026),
+   [Bruno](../domains/development/BRUNO.md), [Lazydocker](../domains/containers/LAZYDOCKER.md)
+   e [Copilot](../domains/development/COPILOT.md) — aceitam origem
+   histórica desconhecida e preservam entradas sem novo requisito ou provider;
+   recuperação nativa e restantes consumidores continuam não provados. Bruno/Lazydocker
+   têm depois receitas de candidato e prepare de ficheiro/tar.gz sem execução ou
+   instalação; [contratos e migração](adr/0026-manual-file-and-gzip-review.md).
+   O download Bruno ficou por comprovar após dois timeouts, embora o programa
+   nativo coincida com o digest publicado; Copilot conserva versão/origem por rever.
+   O [recibo pipx selecionado](../domains/development/PIPX.md) associa catt ao pacote
+   global sem executar a aplicação, exportar fontes privadas ou adotar o ambiente.
+   A associação datada não prova bytes, autenticidade do recibo ou reinstalação.
+   Três [decisões de links nativos](../domains/development/NATIVE-CLIS.md) juntam-se
+   às dez de ficheiros regulares, sem provider inferido ou adoção dos destinos.
+   Claude tem um candidato de ficheiro e correspondência com manifesto assinado
+   verificado separadamente; prepare só verifica bytes, sem assinatura ou execução.
+   Codex/HF e a escolha PATH conservam os limites explícitos de inspeção e recuperação.
+   O [Copilot](../domains/development/COPILOT.md) tem depois candidato histórico de
+   arquivo completo por hash, sem parser novo ou aumento do limite de membros.
+   O ELF atual difere em tamanho e os diagnósticos isolados não confirmaram versão;
+   não se impõe o candidato ao cliente ou se amplia o alvo HOME da aplicação.
+   As [28 associações
    de ficheiros executáveis](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026)
    já têm writers declarados em todos os locais pendentes da observação; não
    ganham providers ou prova de integridade por isso. Três nomes da exclusão DMS
    anterior entram nessa contagem de ficheiros, sem reconciliação do projeto ativo.
    Dez unidades têm depois [fonte e ativação com autoridades declaradas](../domains/services/README.md#revisão-das-autoridades-declaradas),
-   sem atribuir instalador ou provar conteúdo/estado efetivo. Outputs gerados,
-   source isolada e drop-ins sem autoridade completa continuam na fila. Os onze
+   sem atribuir instalador ou provar conteúdo/estado efetivo. Duas decisões de
+   [ativação pelos pedidos declarados](../domains/networking/DIAGNOSTICS.md#responsabilidade-de-ativação-pelos-pedidos-declarados--24-10-2026)
+   reveem depois os requesters de netmap-dump/rede-vigiar, sem enablement próprio,
+   novas ações ou prova de autorização/execução. A Stack tem depois um
+   [pedido de reinício do Ollama](../domains/containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
+   com fonte pública fixada; não fecha a autoridade de ativação do daemon.
+   Outputs gerados, source isolada e drop-ins sem autoridade completa continuam
+   na fila. Os onze
    inputs autostart vendor têm depois [preservação nativa explícita](../domains/services/PROVENANCE.md#preservação-dos-inputs-vendor--24-10-2026),
    sem literal de ativação ou requisitos novos. Os outros inputs/generators,
    conteúdo/overrides e estado atual mantêm a revisão própria. Sete saídas fstab

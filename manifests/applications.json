@@ -818,8 +818,12 @@
         ".copilot/copilot-instructions.md"
       ],
       "manual": [
-        "CLI global já instalado em ~/.local/bin/copilot (1.0.98 observado); instalação oficial e migração em docs/COUCOU.md. Autenticação, hooks e sessões permanecem locais.",
-        "Manter ~/.copilot e session-state no disco interno; migração com verificação e rollback em docs/COUCOU.md."
+        "Entrada global manual em ~/.local/bin/copilot. A versão 1.0.98 é uma observação histórica; a identidade atual permanece por confirmar. Candidato público, validação e recuperação em domains/development/COPILOT.md. Autenticação, hooks e sessões continuam locais.",
+        "Manter ~/.copilot e session-state no disco interno; migração com verificação e rollback em docs/COUCOU.md.",
+        "prepare copilot-cli --artifact FILE confere apenas o arquivo público completo por tamanho/hash. Não extrai, executa ou instala; o candidato não coincide em tamanho com o programa nativo e não é um requisito desejado."
+      ],
+      "provenance": [
+        "domains/development/recipes/copilot-cli-release.json"
       ]
     },
     {
@@ -1109,7 +1113,8 @@
       "packages": [],
       "targets": [],
       "manual": [
-        "Consultar domains/development/GLOBAL-TOOL-STATE.md para alterar/validar/recuperar. Política de preservação do estado local, sem nova instalação, captura ou adoção de configuração."
+        "Consultar domains/development/GLOBAL-TOOL-STATE.md para alterar/validar/recuperar. Política de preservação do estado local, sem nova instalação, captura ou adoção de configuração.",
+        "O candidato AppImage revisto é consultável por prepare bruno; domains/development/BRUNO.md separa verificação de bytes de instalação/recuperação manual. Não há novos targets ou requisitos."
       ],
       "local_config_namespaces": [
         {
@@ -1122,6 +1127,9 @@
           ],
           "reviewed_at": "2026-10-22"
         }
+      ],
+      "provenance": [
+        "domains/development/recipes/bruno-appimage.json"
       ]
     },
     {
@@ -2003,6 +2011,33 @@
           ],
           "reviewed_at": "2026-10-23"
         }
+      ]
+    },
+    {
+      "id": "lazydocker-native",
+      "name": "Lazydocker: programa global manual",
+      "domain": "containers",
+      "packages": [],
+      "targets": [],
+      "provenance": [
+        "domains/containers/recipes/lazydocker-release.json"
+      ],
+      "manual": [
+        "Consultar domains/containers/LAZYDOCKER.md para verificação do candidato e recuperação manual; não iniciar a TUI, consultar daemons ou gerir workloads para inventário.",
+        "Preferências locais conservam a política em development-local-state; esta entrada não duplica esse namespace nem declara instalação do runtime ou do programa."
+      ]
+    },
+    {
+      "id": "claude-native",
+      "name": "Claude Code: programa nativo global",
+      "packages": [],
+      "targets": [],
+      "provenance": [
+        "domains/development/recipes/claude-native.json"
+      ],
+      "manual": [
+        "Entrada global preservada; instalador nativo conserva atualização. Procedimento, validação e recuperação em domains/development/NATIVE-CLIS.md.",
+        "prepare claude-native --rpm FILE confere apenas tamanho/hash do ficheiro fornecido. Não executa, instala ou verifica a assinatura do manifesto; esse procedimento GnuPG é separado. Perfis, hooks, autenticações e ambientes continuam locais/no respetivo projeto."
       ]
     }
   ]

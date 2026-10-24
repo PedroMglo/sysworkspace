@@ -12,6 +12,10 @@ projetos. `inspect ai-local` e `paths ai-local` mostram essa fronteira e as lacu
 [Docker Sandbox](DOCKER-SANDBOX.md) tem candidato RPM manual verificável com
 prepare docker-sbx; a revisão não instala o pacote nem acede aos seus workloads.
 
+[Lazydocker](LAZYDOCKER.md) tem candidato tar.gz verificável por prepare
+lazydocker-native, sem iniciar a TUI ou consultar daemons. As preferências locais
+e os workloads conservam as suas políticas e gestores anteriores.
+
 [Controlos do anfitrião](HOST.md) separa docker-host, podman-host e libvirt-host:
 inspect, paths e consulta live reutilizam os adaptadores systemd/RPM existentes.
 A seleção de 47 unidades mantém os workloads nos projetos. A [fonte Docker/NVIDIA](DOCKER-CONFIG.md)

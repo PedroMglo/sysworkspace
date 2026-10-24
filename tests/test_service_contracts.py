@@ -44,7 +44,11 @@ class ServiceContractsTests(unittest.TestCase):
     def test_full_fragment_and_evidenced_requests_do_not_invent_activation_policy(self):
         for name, scope in (('netmap-dump.service', 'system'), ('ollama.service', 'system'),
                             ('rede-vigiar.service', 'user')):
-            item = self.unit(name, scope)
+            item = copy.deepcopy(self.unit(name, scope))
+            # Exercise a fragment/request alone, without the separately reviewed decision.
+            if item.pop('request_activation_review', None):
+                item['responsibilities']['activation'].pop('policy_authority')
+                item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
             review = item['responsibilities']['declaration_review']
             with self.subTest(name=name):
                 self.assertFalse(service_contracts.review_complete(item))

@@ -6,7 +6,7 @@ Rocky Linux 8 da release correspondente. Compatibilidade com esta workstation Fe
 e origem histórica da instalação não são provadas por essa correspondência.
 
 `sysworkspace inspect app:docker-sbx` localiza o candidato; `inspect observed-package:docker-sbx`
-mantém a revisão aberta. RPM/DNF gere o pacote. KVM, permissões, serviços e integração
+mantém a observação e a preservação administrativa revista. RPM/DNF gere o pacote. KVM, permissões, serviços e integração
 de rede do anfitrião precisam de revisão própria antes de instalar ou atualizar.
 O sysworkspace não gere sandboxes, kits, imagens, volumes, credenciais de agentes,
 portas ou dados dos workloads. Não executar setup, login, daemon ou sandbox durante a auditoria.
@@ -21,3 +21,15 @@ Fontes primárias: [instalação](https://docs.docker.com/ai/sandboxes/install/)
 [arquitetura](https://docs.docker.com/ai/sandboxes/architecture/) e
 [release selecionada](https://github.com/docker/sbx-releases/releases/tag/v0.34.0).
 O instalador remoto sugerido upstream não é executado pelo sysworkspace.
+
+## Responsabilidade administrativa — 24-10-2026
+
+A [decisão explícita](../packages/MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026)
+mantém as transações no gestor nativo e aceita o instalador histórico desconhecido,
+sem requisito de reinstalação, daemon, acesso KVM ou ativação de rede. O cabeçalho
+atual coincide com a identidade candidata; a associação não certifica suporte
+Fedora ou os bytes/efeitos instalados. A documentação atual do fornecedor distingue
+artefactos Linux de suporte da distribuição; a receita fixada conserva o seu âmbito.
+Licença, dependências, permissões e recuperação precisam da revisão da operação
+futura. Os projetos/utilizador conservam sandboxes, kits, modelos, imagens, volumes
+e dados. Não se executaram setup, login, daemon ou workloads nesta decisão.

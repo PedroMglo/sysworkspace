@@ -221,7 +221,7 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                 continue
             if resource['kind'] == 'executable-name':
                 add(resource['id'], 'excluded', reason='Name is not a desired installation; use the binary provenance query for providers')
-            elif not resource['declarative'] and resource['kind'] in ('python-distribution', 'package', 'tool'):
+            elif not resource['declarative'] and resource['kind'] in ('python-distribution', 'python-runtime', 'package', 'tool'):
                 add(resource['id'], 'excluded', reason='Observed provider has no desired installation declaration')
             elif resource.get('configuration_locations'):
                 add(resource['id'], 'excluded', reason='External configuration has no desired sysworkspace declaration; use the documented observation command')

@@ -1,5 +1,19 @@
 # Desenvolvimento global
 
+[Runtimes Python da conta](PYTHON-RUNTIMES.md) distingue instalações uv observadas,
+seletores globais desejados e ambientes dos projetos, com importação explícita de
+metadados sem probes de intérpretes.
+
+[Ferramentas pipx](PIPX.md) usam o recibo do gestor para identificar o pacote global
+sem executar a aplicação, exportar fontes privadas ou adotar os seus ambientes.
+
+[Instaladores nativos de CLI](NATIVE-CLIS.md) documentam os links Claude/Codex/HF,
+o candidato Claude e a separação de programas, preferências e estado privado.
+
+[Copilot global](COPILOT.md) tem uma vista própria e verificação de arquivo opaco.
+O candidato histórico não coincide em tamanho com o ELF atual, cuja versão
+continua por confirmar; instruções HOME e dados privados conservam gestores distintos.
+
 Este domínio reúne preferências VS Code/Neovim, o lançador `projeto`, o exemplo de
 configuração e a integração Projetos da barra. HOME é instalado por manage; pacotes
 são selecionados nos grupos dev/dev-extra/tex. Ferramentas globais e extensões são
@@ -32,6 +46,9 @@ CLI, sem novo requisito de instalação ou captura de ligações/workspaces priv
 [Semgrep, Poetry e Bruno](GLOBAL-TOOL-STATE.md) têm políticas de preservação e
 procedimentos para o estado global da conta. A instalação Semgrep já declarada
 conserva tooling; tokens, stores e ambientes dos projetos ficam separados.
+O [AppImage Bruno](BRUNO.md) tem candidato de bytes fixados, verificável por prepare
+sem executar ou instalar o cliente. A vista bruno conserva a sua identidade e a
+política do estado privado.
 
 O mesmo [guia](GLOBAL-TOOL-STATE.md#go-matplotlib-jadx-e-lazydocker--23-10-2026)
 documenta a preservação de Go, Matplotlib, Jadx e Lazydocker, com caminhos,
@@ -84,3 +101,7 @@ ambientes e dados cabe aos respetivos repositórios, sem os promover ao anfitri�
 [ChatGPT desktop](CHATGPT-DESKTOP.md) reúne o RPM/canal global e paths vendor,
 sem adotar perfis autenticados ou inventar um artefacto fixado. Consultar
 inspect/paths chatgpt-desktop; DNF/RPM conserva as atualizações.
+
+[Gitleaks, Actionlint, ShellCheck e Trivy globais](NATIVE-TOOLS.md) têm preservação manual explícita,
+separada da cache de validadores do projeto. inspect binary:gitleaks mostra a
+decisão sem declarar provider, instalação global ou integridade atual.

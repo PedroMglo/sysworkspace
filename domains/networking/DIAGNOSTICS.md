@@ -154,3 +154,44 @@ que não é criado; não executa o diagnóstico nativo. Os testes de rede já ex
 mantêm o isolamento. Recuperar apenas a transação afetada conforme
 [RECOVERY](../../docs/RECOVERY.md). Os dados em /run e relatórios da conta não são
 configuração desejada, não entram no Git e não são restaurados como política.
+
+## Responsabilidade de ativação pelos pedidos declarados — 24-10-2026
+
+A ativação de netmap-dump.service permanece controlada pelo pedido condicional
+do comando rede; a ativação de rede-vigiar.service permanece controlada pelo
+pedido do timer rede-vigiar.timer. Esta é a decisão administrativa explícita
+para os dois serviços declarados, sem gestão independente do seu enablement.
+As duas relações unit-request-activation-authority em manifests/catalog.json
+são a fonte desta decisão; ficheiros, comandos, timer e link mantêm os seus
+mapeamentos anteriores. Não existe uma nova ação enable/disable/start/reload.
+
+inspect apresenta request_activation_review e activation.policy_authority,
+incluindo requester, fonte autoritativa, gestor, rota com evidência, data e limites.
+A revisão só se projeta com uma rota declarada confirmada e a fonte completa
+do serviço e do requester, sem outro responsável de ativação. Uma relação
+inferida, After/Before, um fragmento parcial ou um pedido isolado sem esta decisão
+não fecham a revisão. Retirar a rota ou introduzir uma autoridade concorrente
+faz falhar a validação; retirar só a decisão reabre a revisão administrativa.
+
+O comando usa o gestor HOME; o timer, o seu fragmento HOME e link de ativação
+continuam com manage.py. O fragmento root do exportador continua com system.py.
+paths e dependencies permitem localizar essas fontes, sem aumentar a seleção
+do plano de um serviço para os ficheiros do requester. O catálogo revê a
+responsabilidade sobre o pedido, não a autorização Polkit, conteúdo carregado,
+sucesso ou periodicidade efetivos, todas as rotas possíveis ou estado das
+aplicações. activation.declared continua vazio para os dois serviços e
+activation_intent conserva not-declared: não se inventou enablement próprio.
+
+As regras systemd de [timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html)
+e [unidades](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html)
+explicam o pedido do timer e a separação de [Install]; não demonstram a política
+carregada nesta máquina. Ollama, templates, generators e serviços de projetos
+conservam as suas revisões separadas. Não se copiou configuração ou diagnóstico
+nativo para esta decisão.
+
+Para alterar o comportamento, editar a fonte indicada por paths e rever o plano
+do gestor correspondente, com os testes e recuperação acima. Para alterar apenas
+a decisão administrativa, rever a relação do catálogo e executar check.py e a
+suite, sem aplicar configurações. Reverter a decisão reabre a fila; não restaura
+nem altera estado de execução. Backups, journals, locks, permissões e destinos
+Linux existentes mantêm os seus contratos.

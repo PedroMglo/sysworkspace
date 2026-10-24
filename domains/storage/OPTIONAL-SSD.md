@@ -30,6 +30,43 @@ Os templates são referências MANUAL de reconstrução, não ficheiros MANAGED.
 plan/apply HOME/system não os seleciona. O catálogo não acrescenta grupos, ações,
 pacotes, regra de ativação ou reconciliação automática.
 
+## Autoridade manual consultável — 24-10-2026
+
+```sh
+sysworkspace inspect service:system:sdisk-ssd-ext-attach.service --json
+sysworkspace paths service:system:sdisk-ssd-ext-attach.service --json
+```
+
+A relação explícita unit-manual-preservation-authority em manifests/catalog.json
+liga a unidade a component:optional-ssd. É a autoridade única da decisão de manter
+administração manual; reconstruction_sources do componente continua a ser a única
+lista de mapeamentos de templates. manual_service_preservation_review mostra
+responsável, procedimento, fonte de evidência, decisão e limites. Os slots
+configuration.base_fragment e activation.policy_authority distinguem esta política
+administrativa de um writer de deployment ou do estado efetivo.
+
+Preserve-local aceita instalador histórico desconhecido e mantém a política local
+sem declarar enablement novo. activation.declared permanece vazio,
+activation_intent=not-declared e deployment_origin=not-declared. O estado static
+observado não origina essa decisão. Ter templates ou um pedido SYSTEMD_WANTS
+também não basta para atribuir autoridade. A relação é administrativa, sem afirmar
+uma dependência de execução, conteúdo carregado ou efeito de eventos udev.
+
+paths da unidade mostra os três candidatos em reconstruction_sources, com
+authority=component:optional-ssd, manager=manual-native e deployment=false.
+São referências para consulta; resources e seleção HOME/system não são ampliados.
+A consulta do componente conserva os três candidatos sem duplicação. Filtros
+usam o domínio storage da fonte; nenhum UUID, parâmetro local ou ficheiro nativo
+é aberto. Presença/bytes atuais, drop-ins, efeitos, dados e recuperação nativa
+permanecem não provados. Mesmo sem snapshot, uma autoridade declarada não é prova
+de que o serviço esteja instalado.
+
+Retirar a relação reabre a revisão da unidade e conserva os templates; nunca
+autoriza remover ou reconfigurar a integração. Um writer local de unidade/máscara
+ou ativação, autoridade concorrente, provider RPM observado ou saída gerada são
+recusados nesta política manual. Ansible continua limitado à preparação abaixo;
+alteração/validação/recuperação do anfitrião conservam o procedimento separado.
+
 ## Renderizar candidatos com Ansible
 
 ```sh

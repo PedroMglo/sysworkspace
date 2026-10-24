@@ -274,6 +274,7 @@ def build(root=ROOT):
     capture_policy = package_policy.validate(read(root, 'capture-policy'))
     package_decisions = capture_policy['packages']
     input_preservations = generated_input_policy.policies(capture_policy)
+    executable_preservations = executable_catalog.preservation_policies(root, capture_policy)
     if observed.exists():
         coverage = read(root, 'observed/coverage')
         observed_coverage = coverage
@@ -338,8 +339,11 @@ def build(root=ROOT):
                 resource['procedure'] = responsibilities.get('review', {}).get('procedure', 'domains/packages/OBSERVED.md')
     manual_apps.project_rpm_candidates(resources, relations)
     provenance = binary_observations.load(root)
+    query_names = {reference.removeprefix('binary:') for component in metadata['components']
+                   if isinstance(component.get('resources'), list) for reference in component['resources']
+                   if isinstance(reference, str) and reference.startswith('binary:')}
     for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,
-                                                    provenance['entries'], binary_observations.RELATIVE):
+            provenance['entries'], binary_observations.RELATIVE, query_names=query_names):
         fields = {k: v for k, v in definition.items() if k not in ('id', 'name', 'domain', 'origin')}
         add(definition['id'], 'executable-name', definition['name'], definition['domain'], 'none', 'OBSERVED',
             origin=definition['origin'], purpose='Global executable name; declaration/observation is not current provider proof',
@@ -433,7 +437,7 @@ def build(root=ROOT):
         for endpoint in ('source', 'target'):
             service_reference(relation[endpoint])
         relations.append(relation)
-    binary_observations.project(resources, relations, add)
+    binary_observations.project(resources, relations, add, executable_preservations)
     generated_units.project(root, resources, relations, add)
     for relation in relations:
         for endpoint in ('source', 'target'):
@@ -444,6 +448,8 @@ def build(root=ROOT):
         manual_input_preservation=input_preservations.get('fstab'))
     service_authorities.project(resources, relations)
     application_services.project(resources, relations, application_services.policies(root, applications, files['files']))
+    service_authorities.project_manual(resources, relations)
+    service_contracts.project_request_authorities(resources, relations)
     for item in resources.values():
         if item['kind'] == 'service':
             item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)

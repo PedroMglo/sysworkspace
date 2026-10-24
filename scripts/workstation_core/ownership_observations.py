@@ -15,6 +15,7 @@ MAX_PROVIDERS = 16
 MAX_BYTES = 2 * 1024 * 1024
 PACKAGE = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
 METHODS = {'rpm-fragment', 'rpm-load-path-candidate; not effective configuration'}
+INSTANCE_METHOD = 'rpm-loaded-instance-template'
 SHARED_METHOD = 'rpm-associated-file-sha256'
 
 
@@ -81,6 +82,27 @@ def identity(row):
     return scope, unit
 
 
+def instance_template_path(scope, unit):
+    identity(dict(scope=scope, unit=unit))
+    prefix, separator, instance = unit.removesuffix('.service').partition('@')
+    if not unit.endswith('.service') or not separator or not prefix or not instance:
+        raise ValueError('Select one instantiated service, not a template or ordinary unit')
+    return '/usr/lib/systemd/' + scope + '/' + prefix + '@.service'
+
+
+def loaded_template(value, scope, unit):
+    if (not isinstance(value, dict) or set(value) != {'path', 'captured_at'}
+            or value['path'] != instance_template_path(scope, unit)):
+        raise ValueError('Invalid public loaded instance template evidence')
+    try:
+        date = dt.datetime.fromisoformat(value['captured_at'])
+    except (TypeError, ValueError):
+        raise ValueError('Invalid loaded instance observation date') from None
+    if date.tzinfo is None:
+        raise ValueError('Loaded instance observation needs a timezone')
+    return dict(value)
+
+
 def checked_row(row, ambiguous=False):
     scope, unit = identity(row)
     result = dict(unit=unit, scope=scope)
@@ -95,9 +117,11 @@ def checked_row(row, ambiguous=False):
     else:
         result.update(provider({k: row[k] for k in ('package', 'summary')}))
     if 'provider_evidence' in row:
-        if row['provider_evidence'] not in METHODS:
+        if row['provider_evidence'] not in METHODS | {INSTANCE_METHOD}:
             raise ValueError('Invalid RPM evidence method')
         result['provider_evidence'] = row['provider_evidence']
+    if row.get('provider_evidence') == INSTANCE_METHOD:
+        result['loaded_template'] = loaded_template(row.get('loaded_template'), scope, unit)
     if 'shared_fragment' in row:
         if not ambiguous or row.get('provider_evidence', 'rpm-fragment') != 'rpm-fragment':
             raise ValueError('Shared fragment evidence requires multiple RPMs at the fragment path')
@@ -135,7 +159,8 @@ def validate(data):
                     or any(type(value[k]) is not int or not 0 <= value[k] <= MAX_UNITS
                            for k in ('metadata_observed', 'listed'))
                     or value['metadata_observed'] > value['listed']
-                    or sum(row['scope'] == scope for row in rows + ambiguous) > value['listed']):
+                    or sum(row['scope'] == scope and row.get('provider_evidence') != INSTANCE_METHOD
+                           for row in rows + ambiguous) > value['listed']):
                 raise ValueError('Invalid ownership enumeration metadata')
         result = dict(schema=1, captured_at=data['captured_at'], note=NOTE, scopes=scopes, units=rows)
         if 'ambiguous_units' in data:
@@ -145,6 +170,37 @@ def validate(data):
         return result
     except (KeyError, TypeError, AttributeError):
         raise ValueError('Invalid ownership observation; baseline preserved') from None
+
+
+def with_instance_review(snapshot, row):
+    """Refresh one dated instance without re-dating the earlier enumeration."""
+    row = checked_row(row, ambiguous='providers' in row)
+    if row.get('provider_evidence') != INSTANCE_METHOD:
+        raise ValueError('Selected publication requires loaded instance template evidence')
+    result = json.loads(json.dumps(validate(snapshot)))
+    for key in ('units', 'ambiguous_units'):
+        previous = next((item for item in result.get(key, []) if identity(item) == identity(row)), None)
+        if previous is not None:
+            date = previous.get('loaded_template', {}).get('captured_at', result['captured_at'])
+            if dt.datetime.fromisoformat(row['loaded_template']['captured_at']) < dt.datetime.fromisoformat(date):
+                raise ValueError('Selected instance observation is older; baseline preserved')
+        if key in result:
+            result[key] = [item for item in result[key] if identity(item) != identity(row)]
+    result.setdefault('ambiguous_units' if 'providers' in row else 'units', []).append(row)
+    return validate(result)
+
+
+def with_capture(previous, current):
+    """A fresh enumeration must not silently erase separately dated selections."""
+    result = json.loads(json.dumps(validate(current)))
+    if previous is not None:
+        previous = validate(previous)
+        present = {identity(row) for key in ('units', 'ambiguous_units') for row in result.get(key, [])}
+        for key in ('units', 'ambiguous_units'):
+            for row in previous.get(key, []):
+                if row.get('provider_evidence') == INSTANCE_METHOD and identity(row) not in present:
+                    result.setdefault(key, []).append(json.loads(json.dumps(row)))
+    return validate(result)
 
 
 def load(root):
@@ -190,11 +246,12 @@ def project(root, resources, relations, add):
                 add(identifier, 'service', row['unit'], 'services', 'none', 'OBSERVED', scope=row['scope'], origin=RELATIVE)
             resource = resources[identifier]
             method = row.get('provider_evidence', 'rpm-fragment')
+            date = row.get('loaded_template', {}).get('captured_at', snapshot['captured_at'])
             values = row['providers'] if ambiguous else [{k: row[k] for k in ('package', 'summary')}]
             resource.update(runtime_manager='systemd', activation_intent='declared' if resource.get('desired') else 'not-declared')
             if ambiguous:
                 resource.update(origin_candidates=values,
-                    origin_observation=dict(captured_at=snapshot['captured_at'], method=method))
+                    origin_observation=dict(captured_at=date, method=method))
                 if row.get('shared_fragment'):
                     resource['origin_coownership'] = row['shared_fragment']
                     resource['origin_owners'] = [value['package'] for value in values]
@@ -206,10 +263,14 @@ def project(root, resources, relations, add):
                     if not resource['declarative'] and resources[package]['domain'] != 'packages':
                         resource['domain'] = resources[package]['domain']
                         resource['domain_documentation'] = 'domains/' + resource['domain'] + '/README.md'
+                if row.get('loaded_template'):
+                    resource['origin_observation'] = dict(captured_at=date, method=method,
+                        public_fragment=row['loaded_template']['path'], content_verified=False)
                 relations.append(dict(source=identifier, target=package,
                     relation='rpm-path-associated-with' if ambiguous else 'provided-by', confidence='confirmed',
-                    scope='published-observation', captured_at=snapshot['captured_at'], evidence=RELATIVE, method=method,
+                    scope='published-observation', captured_at=date, evidence=RELATIVE, method=method,
                     **({'attribution': 'shared-fragment' if row.get('shared_fragment') else 'ambiguous',
                         'effective': False} if ambiguous else {}),
+                    **({'effective': False} if not ambiguous and method == INSTANCE_METHOD else {}),
                     **({'reviewed_at': row['shared_fragment']['captured_at'], 'review_method': SHARED_METHOD}
                        if row.get('shared_fragment') else {})))

@@ -7,6 +7,12 @@ Os nomes e versões observados ficam em `manifests/observed/`; não duplicar aqu
 listas de instalação. As datas são importantes: uma observação não prova presença
 atual, intenção de reinstalar, assinatura ou integridade dos bytes.
 
+A revisão administrativa atual tem 64 nomes, incluindo os dois
+[RPMs manuais preservados](MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026).
+É uma decisão explícita de gestão/preservação; não significa 64 instalações
+desejadas ou configurações efetivas verificadas. As revisões datadas abaixo
+conservam as contagens e os âmbitos de cada etapa.
+
 ## Metadados publicados na consulta
 
 O campo `published_rpm` de `inspect` projeta o ficheiro existente
@@ -66,7 +72,7 @@ reconstrução/recuperação verificadas continuam por rever.
 | installer | Componentes da imagem de instalação/live; não são automaticamente aplicações pessoais | Preservar o estado observado. A classificação não autoriza remoção nem prova que deixaram de ser necessários. Reinstalação segue a distribuição e a imagem de instalação. |
 | repository-provider | RPMs de bootstrap de repositórios | As fontes/chaves Git definem a expectativa inicial create-or-verify; DNF/RPM conserva as atualizações dos ficheiros vendor. Uma diferença exige rever o plano/fontes e eventuais .rpmnew; não restaurar a cópia Git antiga automaticamente. Rollback do bootstrap só recupera as suas criações, sem desfazer a transação RPM. [Contrato](REPOSITORIES.md#providers-rpm-e-fronteira-do-bootstrap--22-10-2026). |
 | hardware-manual | CUDA, integração NVIDIA de containers e módulos ligados ao kernel | [Procedimento manual e limites](../hardware/PACKAGES.md). Não instalar kernels/kmods de outra máquina nem alterar drivers ou inscrições de assinatura durante inventário. RPM/DNF conserva o payload; não há novos requisitos SDK/toolkit nem prova de recuperação física. |
-| manual-source | DBeaver, Docker Sandbox e ChatGPT observados com origem DNF @commandline | O rótulo não identifica URL, ficheiro original, checksum ou instalador. Antes de automatizar, obter fonte autenticada, licença, checksum e procedimento revisto. Não capturar perfis, ligações, sandboxes, volumes ou dados. Sem artefacto conhecido não há reconstrução/rollback automático comprovado. |
+| manual-source | DBeaver, Docker Sandbox e ChatGPT observados com origem DNF @commandline | O rótulo não identifica o ficheiro original ou o instalador. DBeaver/Docker Sandbox têm candidatos fixados e preservação nativa explicitamente revista, sem requisito de reinstalação; ChatGPT mantém revisão própria. Não capturar perfis, ligações, sandboxes, volumes ou dados. Transação, compatibilidade e recuperação nativa continuam separadas. |
 | external-native | Quarenta RPMs identificados por metadados: BCC, LLVM/Clang 21, bibliotecas Python/nativas, AppStream RPM Fusion e ferramentas WireGuard | A política enumera os nomes revistos e exige a razão DNF External User. Se a razão mudar, o caso volta a review. Não atribui instalador, consumidores ou intenção de reinstalação; a origem histórica pode continuar unknown. Não são venvs nem dados de projetos. |
 | external-application | LinuxToys identificado por RPM/DNF, ainda sem requisito pessoal declarado | Preservar observação; não executar ações de administração durante inventário. O repo observado não prova build/bytes, uso atual ou intenção de instalar noutra máquina. |
 | review | Origem/finalidade ou intenção ainda incompleta | User, External User e razões desconhecidas não viram requisitos. Manter a revisão aberta; Group, Dependency e Weak Dependency são metadados DNF, sem provar todos os consumidores ou necessidade atual. |

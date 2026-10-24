@@ -1,4 +1,5 @@
 """Known diagnostic calls are evidence, not installation or execution claims."""
+import copy
 from pathlib import Path
 import sys
 import unittest
@@ -61,7 +62,14 @@ class NetworkDiagnosticCatalogTests(unittest.TestCase):
         self.assertEqual(request['relation'], 'may-request-start')
         self.assertIn('refresh=True', request['condition'])
         self.assertFalse(request['effective'])
-        self.assertIn('activation-intent', coverage.review_resource(root)['review_dimensions'])
+        self.assertNotIn('activation-intent', coverage.review_resource(root)['review_dimensions'])
+        self.assertEqual(root['request_activation_review']['independent_enablement'], 'not-managed')
+        # A request without its explicit administrative decision still leaves intent open.
+        unreviewed = copy.deepcopy(root)
+        unreviewed.pop('request_activation_review')
+        unreviewed['responsibilities']['activation'].pop('policy_authority')
+        unreviewed['responsibilities']['declaration_review'] = service_contracts.declaration_review(unreviewed)
+        self.assertIn('activation-intent', coverage.review_resource(unreviewed)['review_dimensions'])
         self.assertEqual(coverage.review_resource(root)['known_activation_requests'], [request])
         service = catalog.resolve(self.data, 'service:user:rede-vigiar.service')
         timer, = service['responsibilities']['activation']['request_routes']

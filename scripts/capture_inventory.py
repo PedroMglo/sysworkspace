@@ -9,7 +9,7 @@ import sys
 
 import packages
 import workstation
-from workstation_core import generated_input_policy, package_policy
+from workstation_core import executable_catalog, generated_input_policy, package_policy
 from workstation_core.package_policy import classify_package
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +19,7 @@ BASE = ROOT / 'manifests/observed'
 def policy():
     data = package_policy.validate(json.loads((ROOT / 'manifests/capture-policy.json').read_text()))
     generated_input_policy.policies(data)
+    executable_catalog.preservation_policies(ROOT, data)
     return data
 
 

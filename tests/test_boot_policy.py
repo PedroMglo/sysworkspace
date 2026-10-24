@@ -34,6 +34,15 @@ class BootPolicyTests(unittest.TestCase):
         value = boot.arguments('audit=0 audit=1 quiet quiet')
         self.assertEqual(value['selected_arguments'], {'audit': ['0', '1'], 'quiet': [True, True]})
 
+    def test_zram_occurrences_do_not_expose_unsupported_values_or_imply_effective_policy(self):
+        value = boot.arguments('systemd.zram systemd.zram=0 systemd.zram=1 '
+                               'systemd.zram=PRIVATE_VALUE systemd.zram_extra=PRIVATE_EXTRA root=UUID=PRIVATE_ROOT')
+        self.assertEqual(value['selected_arguments'], {'systemd.zram': [True, '0', '1']})
+        self.assertEqual(value['unsupported_value_options'], ['systemd.zram'])
+        self.assertEqual(value['omitted_arguments'], 3)
+        self.assertNotIn('PRIVATE', json.dumps(value))
+        self.assertIn('duplicates are not resolved', value['semantics'])
+
     def test_reviewed_nova_core_blacklists_are_observed_without_accepting_arbitrary_module_names(self):
         value = boot.arguments('rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core '
                                'module_blacklist=PRIVATE_MODULE')

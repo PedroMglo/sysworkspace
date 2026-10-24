@@ -39,22 +39,12 @@ def review(root, recipe, artifact):
 
 
 def main(argv=None):
-    from workstation_core.paths import safe_path
-    from workstation_core.sources import regular_source
+    from workstation_core.manual_apps import registered_recipe
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recipe', required=True)
     parser.add_argument('--rpm', required=True, type=Path)
     args = parser.parse_args(argv)
-    manifest = safe_path(ROOT, 'manifests/applications.json')
-    if manifest.is_symlink():
-        raise ValueError('Application registration must be a regular manifest')
-    applications = json.loads(manifest.read_text())['applications']
-    owners = [app['id'] for app in applications if args.recipe in app.get('provenance', [])]
-    if len(owners) != 1:
-        raise ValueError('RPM review requires one registered application recipe')
-    recipe = json.loads(regular_source(ROOT, args.recipe).read_text())
-    if recipe.get('application') != owners[0]:
-        raise ValueError('RPM recipe application does not match its registered owner')
+    recipe = registered_recipe(ROOT, args.recipe)
     print(json.dumps(review(ROOT, recipe, args.rpm)))
     return 0
 

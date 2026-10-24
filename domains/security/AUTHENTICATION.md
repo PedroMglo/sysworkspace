@@ -6,6 +6,12 @@ Consultar `sysworkspace inspect authentication`, `paths authentication` e
 não autoriza mudar a autenticação da estação. Os comandos de escrita abaixo são
 um procedimento de instalação autorizada, não diagnósticos para executar agora.
 
+O greeter é a interface de entrada onde se escolhe a sessão e se faz login.
+greetd gere essa interface e pede autenticação através de PAM; Hyprland arranca
+depois do login. O ecrã de bloqueio de uma sessão já aberta é uma função separada.
+Uma divergência nos inputs PAM do greetd exige rever a política de autenticação
+pretendida; explicar ou reorganizar estes ficheiros não autoriza aplicar a mudança.
+
 ## Um escritor por responsabilidade
 
 | Recurso | Autoridade e âmbito |

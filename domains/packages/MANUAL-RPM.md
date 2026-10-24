@@ -46,3 +46,48 @@ Reverter uma transação RPM exige rever o DNF e conservar o artefacto anterior;
 dnf history undo não garante disponibilidade de versões nem recupera dados da
 aplicação. Backups e compatibilidade dos dados seguem o procedimento específico.
 As receitas não pertencem aos journals HOME/system e não os substituem.
+
+## Preservação administrativa dos pacotes — 24-10-2026
+
+A regra existente para DBeaver e Docker Sandbox em capture-policy.json tem agora
+lifecycle e responsibility_review explícitos. DNF/RPM conserva as transações e a
+associação administrativa dos payloads. O instalador histórico é aceite como
+desconhecido; reconstrução pessoal não foi pedida. Não se acrescentam requisitos
+nem se instalam automaticamente as versões observadas ou candidatas.
+
+```sh
+sysworkspace inspect observed-package:dbeaver-ce --json
+sysworkspace inspect observed-package:docker-sbx --json
+sysworkspace inspect app:dbeaver --json
+sysworkspace inspect app:docker-sbx --json
+```
+
+Os candidatos, hashes, versões e URL têm fonte única nas receitas referenciadas
+pelas aplicações. A consulta conserva manual_artifact_candidates; uma candidatura
+não atribui o ficheiro que instalou o pacote. As receitas tinham passado bytes e
+cabeçalho nativos na revisão de 21-10. Em 24-10, uma leitura dos cabeçalhos instalados
+voltou a encontrar identidades coincidentes com as receitas, sem ler payloads,
+scriptlets, workspaces, ligações ou sandboxes. Não é prova de assinatura, integridade
+instalada, compatibilidade Fedora ou recuperação dos dados.
+
+O motivo original da observação de 20-10 conserva a data e o texto capturados;
+a decisão atual está em package_responsibilities. Não se reescreve um snapshot
+histórico para lhe atribuir uma revisão posterior. A política não gere overrides,
+configurações da aplicação ou estado privado. manager=none e classificação MANUAL
+do recurso mantêm a separação entre associação/preservação e deployment.
+
+Para uma reconstrução opcional, escolher explicitamente o candidato, verificá-lo
+com prepare e rever a transação DNF completa. Conservar o artefacto anterior e o
+plano de recuperação apropriado; rever migrações e consumidores antes de instalar,
+atualizar ou remover. Não usar instalação, execução do cliente, login ou criação
+de uma sandbox como teste do inventário. [DBeaver](../development/DBEAVER.md) e
+[Docker Sandbox](../containers/DOCKER-SANDBOX.md) conservam os passos específicos.
+
+A revisão é administrativa e limitada aos payloads associados ao RPM. Origem,
+estado efetivo, overrides e recuperação nativa continuam unverified. Retirar a
+revisão reabre a triagem; um candidato isolado não a fecha. ChatGPT e LinuxToys
+não herdam esta decisão pelo nome da família. O segundo conserva o adiamento
+de remoção escolhido pelo utilizador, sem transação durante a atualização offline.
+O leitor deve suportar lifecycle manual-source antes de receber esta política;
+para voltar ao anterior, reverter código e metadados juntos. Não mudaram schemas
+de observações, journals, locks ou caminhos de recuperação.

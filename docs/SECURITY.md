@@ -3,9 +3,9 @@
 ## Ativar num clone
 
 Executar como utilizador normal no repositório. O ambiente é local ao clone e
-as ferramentas nativas suportadas são Linux x86_64. ShellCheck vem do gestor
-de pacotes assinado do sistema (`sudo dnf install ShellCheck` em Fedora; já
-disponível no runner Ubuntu usado pela CI).
+as ferramentas nativas suportadas são Linux x86_64. Gitleaks, Actionlint e
+ShellCheck são dependências deste projeto, com versões e hashes no lock nativo.
+O bootstrap abaixo não instala pacotes globais nem altera as cópias da conta.
 
 ```sh
 python3 -m venv .venv/security
@@ -14,11 +14,25 @@ python3 scripts/security_setup.py
 .venv/security/bin/pre-commit install --hook-type pre-commit --hook-type pre-push
 ```
 
-`security_setup.py` descarrega apenas releases HTTPS oficiais de Gitleaks e
-actionlint. Verifica SHA-256 do arquivo e do executável, lê apenas o membro
+`security_setup.py` descarrega apenas releases HTTPS oficiais de Gitleaks,
+Actionlint e ShellCheck. Verifica SHA-256 do arquivo e do executável, lê apenas o membro
 regular esperado sem extrair caminhos, e instala em `.cache/security-bin/`.
 Os hashes do executável são novamente verificados antes de cada execução.
 `python3 scripts/security_setup.py --check` verifica o cache sem rede.
+
+O campo opcional member em native-tools.json identifica um membro relativo
+exato quando a release tem prefixo de diretório. O basename tem de ser o nome
+da ferramenta; paths absolutos/não canónicos, outro programa, duplicações e
+symlinks são recusados. Sem member, conserva-se o nome simples anterior.
+Só esse membro regular é lido e verificado; o arquivo não é extraído no filesystem.
+
+Os gates passam a cópia ShellCheck verificada tanto ao Actionlint como à
+verificação dos scripts. Cache ausente ou alterada bloqueia a execução; PATH
+não seleciona esse scanner. Os argumentos, severidade e restantes gates mantêm-se.
+
+As [cópias globais observadas dos scanners](../domains/development/NATIVE-TOOLS.md)
+têm uma decisão manual separada. O setup deste clone não as instala, substitui ou
+usa como fallback; o lock dos scanners não declara versões globais desejadas.
 
 Os hooks falham se faltarem ferramentas; instalar as dependências documentadas
 e repetir o comando Git. A instalação preserva hooks existentes através do
@@ -144,8 +158,8 @@ as correções da série. A auditoria continua obrigatória, sem ignorar o findi
    --output-file requirements/security.txt`. Uma atualização transitiva dirigida
    pode usar `--upgrade-package NOME==VERSÃO`; rever os hashes e confirmar que
    não foram alteradas outras versões sem intenção.
-2. Rever a origem e ambos os hashes em `requirements/native-tools.json` quando
-   houver atualização de Gitleaks/actionlint. Não aceitar binários sem checksum.
+2. Rever a origem, ambos os hashes e eventual member em `requirements/native-tools.json`
+   quando houver atualização de Gitleaks/Actionlint/ShellCheck. Não aceitar binários sem checksum.
 3. Reinstalar as ferramentas, correr os gates e rever o diff numa PR.
 
 Dependabot propõe atualizações semanais de actions e Python. Conferir sempre

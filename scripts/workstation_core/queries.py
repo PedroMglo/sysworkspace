@@ -61,6 +61,7 @@ def add_parsers(subs):
             group.add_argument('--catalog', action='store_true', help='Read-only snapshot of catalogued names; not filesystem discovery')
             parser.add_argument('--output', type=Path, help='Private JSON report (0600); never desired state')
             parser.add_argument('--write', action='store_true', help='Save sanitized provider observations; never install or adopt')
+            parser.add_argument('--uv-python-report', type=Path, help='Import explicit uv python list JSON; never launches uv or interpreters')
         if command == 'paths':
             parser.add_argument('resource', nargs='?')
             parser.add_argument('--domain', choices=catalog.DOMAINS)
@@ -83,8 +84,10 @@ def add_parsers(subs):
         if command == 'owners':
             parser.add_argument('--output', type=Path)
             parser.add_argument('--write', action='store_true', help='Write sanitized provenance observations; never adopts enablement')
-            parser.add_argument('--verify-shared', metavar='UNIT', help='Explicit one-unit RPM/shared vendor file digest review; no service action')
-            parser.add_argument('--scope', choices=('system', 'user'), help='Shared review only; default system')
+            selection = parser.add_mutually_exclusive_group()
+            selection.add_argument('--verify-shared', metavar='UNIT', help='Explicit one-unit RPM/shared vendor file digest review; no service action')
+            selection.add_argument('--instance', metavar='UNIT', help='One loaded service instance and its exact public RPM template; no file reads or actions')
+            parser.add_argument('--scope', choices=('system', 'user'), help='Selected shared/instance review only; default system')
         if command == 'generated':
             parser.add_argument('--alias', metavar='UNIT', help='Read one runtime alias to a public vendor unit; no bodies or publication')
             parser.add_argument('--scope', choices=('system', 'user'), help='Runtime alias only; default system')
@@ -175,8 +178,31 @@ def handle(args, adapter):
             if data.get('reason'):
                 print(data['reason'])
         return 0 if not args.check or data['complete'] else 2
-    if name == 'owners' and getattr(args, 'scope', None) and not getattr(args, 'verify_shared', None):
-        raise ValueError('--scope requires --verify-shared; ordinary owners collection covers both scopes')
+    if (name == 'owners' and getattr(args, 'scope', None)
+            and not (getattr(args, 'verify_shared', None) or getattr(args, 'instance', None))):
+        raise ValueError('--scope requires --verify-shared or --instance; ordinary owners collection covers both scopes')
+    if name == 'owners' and getattr(args, 'instance', None):
+        row = ownership.review_instance(args.scope or 'system', args.instance)
+        publication = None
+        if args.write:
+            previous = ownership_observations.load(adapter.ROOT)
+            if previous is None:
+                raise ValueError('Instance publication requires an existing ownership baseline')
+            publication = ownership_observations.with_instance_review(previous, row)
+        data = dict(schema=1, scope='One selected loaded instance/public RPM template; no bodies, environment or service actions',
+                    row=row, published=bool(args.write))
+        if args.output:
+            adapter.write_json(args.output, data)
+        if publication is not None:
+            adapter.write_json(adapter.ROOT / ownership_observations.RELATIVE, publication)
+        if args.json:
+            print(json.dumps(data, indent=2, ensure_ascii=False))
+        else:
+            providers = row.get('providers', [row] if 'package' in row else [])
+            print(row['scope'], row['unit'], 'template:', row['loaded_template']['path'])
+            print('RPM:', ', '.join(p['package'] for p in providers))
+            print('Dated template association only; no installed-byte, activation or historical-installer proof.')
+        return 0
     if name == 'owners' and getattr(args, 'verify_shared', None):
         row = ownership.review_shared(args.scope or 'system', args.verify_shared)
         publication = None
@@ -298,9 +324,14 @@ def handle(args, adapter):
     elif name == 'binary':
         if args.write and args.target_home.absolute() != Path.home().absolute():
             raise ValueError('Provenance publication requires the current account; alternate HOME reports remain private')
+        extra = {}
+        if getattr(args, 'uv_python_report', None) is not None:
+            from . import uv_python_provenance
+            extra['uv_python_index'] = uv_python_provenance.load(
+                args.uv_python_report.absolute(), args.target_home.absolute(), binary_provenance.metadata_text)
         declarations = catalog.build(adapter.ROOT)
-        data = (binary_provenance.collect_catalog(declarations, args.target_home.absolute()) if args.catalog else
-                binary_provenance.collect(declarations, args.name, args.target_home.absolute()))
+        data = (binary_provenance.collect_catalog(declarations, args.target_home.absolute(), **extra) if args.catalog else
+                binary_provenance.collect(declarations, args.name, args.target_home.absolute(), **extra))
         if args.output:
             adapter.write_json(args.output, data)
         if args.write:
@@ -336,6 +367,7 @@ def handle(args, adapter):
             public = ownership.publishable(data)
             if not public['units'] and not public.get('ambiguous_units'):
                 raise ValueError('Incomplete ownership collection; published baseline preserved')
+            public = ownership_observations.with_capture(ownership_observations.load(adapter.ROOT), public)
             adapter.write_json(adapter.ROOT / 'manifests/observed/ownership.json', public)
     elif name == 'drift':
         data = drift.collect(adapter, args.target_home.absolute(), args.profile, args.grupo,

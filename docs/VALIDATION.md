@@ -1,5 +1,212 @@
 # Validação
 
+## Copilot: candidato opaco, sem versão atual presumida — 24-10-2026
+
+A entrada global tem preservação manual e uma receita pelo leitor de ficheiro
+existente; a aplicação conserva o seu alvo HOME e a nova vista não o incorpora.
+O arquivo público histórico difere em tamanho do ELF nativo. Dois diagnósticos
+de cópia isolada não confirmaram versão; a instalação e a sessão não foram
+alteradas. A árvore 6884e1680994f199e93baf1c41bebe5b5170fcbc passou 1757 testes
+nativos (180,157 s) e Fedora isolado (137,066 s, 30 dispensas), 40 dirigidos,
+check.py/scanners e benchmark 2,3702 s/0,0637 s. prepare real confirmou o arquivo
+fornecido, mantendo as flags de instalação/assinatura/execução false. São
+2483 recursos/2237 relações e 18 revisões/17 sem Coucou.
+[Relatório e limitações dos diagnósticos](reviews/2026-10-24-copilot-candidate.md).
+Sem código de produção novo, mudanças nativas, commits ou publicação; P1/P2 abertos.
+
+## Links de CLI nativa e manifesto Claude — 24-10-2026
+
+O contrato de preservação tem agora âmbito explícito de symlink para três entradas
+globais, sem seguir destinos ou adotar prefixos. O ficheiro Claude coincide com
+um manifesto público cuja assinatura passou em GnuPG isolado; prepare confere
+apenas os bytes fornecidos, mantendo as provas separadas. A árvore
+4f61d9f23cb7096163511bee9bd99a14ddf58d59 passou 1757 testes nativos (179,807 s)
+e Fedora isolado (137,574 s, 30 dispensas), 48 dirigidos/oito novos,
+check.py/scanners e benchmark 2,4041 s/0,0642 s. Seletores, writers e manifestos
+desejados mantiveram-se; retirada da decisão reabre exatamente três revisões.
+São 2481 recursos/2234 relações e 19 revisões/18 sem Coucou.
+[Relatório, recuperação e limites](reviews/2026-10-24-native-cli-links.md).
+Sem mudanças nativas, autenticação, commits ou publicação; P1/P2 continuam abertos.
+
+## Recibo global pipx e responsabilidade sem adoção — 24-10-2026
+
+O adaptador binary identifica agora o pacote principal no layout pipx padrão,
+com recibo limitado, campos públicos selecionados e recusa de colisões/âmbitos
+não suportados. catt 0.13.1 foi associado por metadados, sem execução, captura de
+credenciais ou instalação declarada. A árvore db36669b2911cd873ce7f8ebb229183e28837a07
+passou 1749 testes nativos (176,198 s) e Fedora isolado (133,134 s, 30 dispensas),
+58 dirigidos/oito novos, check.py/scanners e benchmark 2,3943 s/0,0632 s.
+A CLI global passou de /tmp; datas dos restantes nomes e manifestos desejados
+mantiveram-se. São 2478 recursos/2229 relações e 22 revisões/21 sem Coucou.
+[Relatório, compatibilidade e limites](reviews/2026-10-24-pipx-provenance.md).
+A definição de greeter foi clarificada, sem alteração de autenticação. Sem
+mudanças nativas, commits ou publicação; P1/P2 e entrega integral continuam abertos.
+
+## Candidatos Bruno/Lazydocker e consultas sem snapshot — 24-10-2026
+
+prepare verifica agora ficheiro opaco e tar.gz pelos contratos existentes, sem
+instalar ou executar o programa. O registo único dos três leitores foi consolidado;
+seletores antigos mantêm-se e nomes explicitamente referenciados continuam unknown
+quando faltam observações. A árvore 92e4585f944885b0c093438636ad522e1bd1e885 passou
+1741 testes nativos (175,705 s) e Fedora isolado (133,043 s, 30 dispensas), 104
+dirigidos, check.py/scanners e benchmark 2,3755 s/0,0655 s. Os dois prepare reais
+passaram de /tmp, sem tocar em perfis/runtimes/workloads. O arquivo Lazydocker
+foi descarregado/conferido; o download Bruno terminou em timeout duas vezes e
+usou-se o ficheiro nativo coincidente com o digest publicado. São 2477 recursos,
+2228 relações e 23 revisões/22 após excluir Coucou, sem candidatos virarem estado
+desejado. [Relatório, migração e limitações](reviews/2026-10-24-global-app-artifacts.md).
+Sem mudanças críticas, commits ou publicação; PR remota ainda tem dois commits
+documentais unsigned e o seu CI verde não cobre esta fonte local. P1/P2 abertos.
+
+## Três entradas auxiliares locais KeePassXC/YubiKey — 24-10-2026
+
+A vista MANUAL keepassxc-local-helpers agrupa três nomes observados e a decisão
+de preservação existente, sem ler código/fatores ou acrescentar targets. A consulta
+keepassxc e os quatro alvos anteriores mantêm-se; retirar a política reabre
+exatamente três revisões. A árvore d689bb3d845d25e13cbb51ad25c244195de22291 passou
+1731 testes nativos (172,630 s) e Fedora isolado (130,026 s, 30 dispensas), nove
+de preservação e 85 existentes, check.py/scanners e benchmark 2,3789 s/0,0647 s.
+A CLI fora do checkout e os hashes dos manifestos de instalação mantiveram-se.
+São 2473 recursos/2222 relações, sete preservações manuais e 25 revisões/24 após
+excluir Coucou. Finalidade/código/consumidores/recuperação nativa continuam não
+comprovados; [relatório e âmbito](reviews/2026-10-24-keepass-helper-preservation.md).
+Sem mudanças de autenticação, cofres, pacotes, commits ou publicação; P1/P2 abertos.
+
+## Pedido externo de reinício do Ollama — 24-10-2026
+
+O catálogo relaciona o pedido de reinício da Stack com o Ollama global, usando
+fonte pública fixada/hash conferido e condição explícita. A projeção exige dono
+EXTERNAL e referência ao próprio repositório, sem executar o projeto ou atribuir
+ativação/enablement completo. A árvore 0f4f8430b295ddcf085f319b2185e0d598156915
+passou 1729 testes nativos (170,749 s) e Fedora isolado (127,213 s, 30 dispensas),
+77 dirigidos, check.py/scanners e benchmark 2,3989 s/0,0639 s. CLI fora do checkout
+e leitores anteriores mantêm a autoridade em aberto e a seleção anterior.
+Os 2472 recursos têm agora 2219 relações; a fila conserva 28/27 após excluir Coucou.
+[Relatório e limites](reviews/2026-10-24-ollama-project-request.md). Sem ações de
+serviço, gestão de workloads, commits ou publicação; P1/P2 continuam abertos.
+
+## Ativação pelos pedidos declarados — 24-10-2026
+
+Duas decisões explícitas no catálogo identificam os requesters de netmap-dump e
+rede-vigiar, exigindo fontes completas e pedido confirmado, sem enablement próprio,
+autorização/execução presumidas ou aumento dos alvos de aplicação. A árvore
+dfe24888d852778b4a074e0ee54d8ca6f083d6bf passou 1724 testes nativos (167,990 s)
+e Fedora 44 isolado (125,339 s, 30 dispensas), 72 dirigidos, check.py/scanners e
+benchmark: restauro 2,3923 s/diff 0,0632 s. Fontes/manifestos de aplicação mantêm-se;
+o catálogo tem 2472 recursos/2218 relações e 28 revisões/27 após excluir Coucou.
+As duas fixtures antigas conservam a revisão pendente quando falta a decisão;
+a primeira falha completa e as repetições estão registadas. Compatibilidade com
+os dois leitores anteriores, CLI fora do checkout e seleção do plano passaram.
+[Relatório, âmbito nativo e recuperação](reviews/2026-10-24-request-activation.md).
+Sem mudanças críticas no anfitrião, commits ou publicação; P1/P2 continuam abertos.
+
+## ShellCheck fixado no projeto e duas preservações globais — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-shellcheck-trivy.md) corrige a seleção PATH do
+ShellCheck nos gates: o lock/cache do projeto controla os dois consumidores,
+com os mesmos argumentos/severidade. As entradas globais ShellCheck/Trivy ficam
+preservadas manualmente, sem requisito novo, provider ou gestão dos dados de scans.
+A árvore 793d3c2b76319c7cdeedb5f7950ea7bbda08bd43 passou 1718 testes nos dois
+ambientes, scanners e benchmark. Cinco testes novos cobrem a seleção segura do
+membro/programa e os âmbitos separados. O catálogo e os snapshots mantêm-se;
+há quatro preservações manuais e 29 pendências em âmbito. A cache de desenvolvimento
+foi preparada, sem alteração das cópias globais. P1/P2 e entrega continuam abertos,
+sem mudanças persistentes no Fedora, commits ou publicação remota.
+
+## UWSM e proveniência seletiva de instâncias — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-uwsm-instance-provenance.md) publica uma associação
+RPM do template carregado com data própria, preservando os 936 registos e a data
+da enumeração anterior. uwsm-session reúne inputs existentes; uwsm conserva a
+seleção antiga. O primeiro ensaio completo detetou essa colisão e o id foi
+corrigido, sem alterar o teste anterior. A árvore
+9d06d53e203eb4b1f6dbfa5583040a3afbf2e692 passou 1713 testes nos dois ambientes,
+scanners e benchmark. Onze testes novos e o leitor anterior verificado sustentam
+os limites e a migração conjunta de código/dados. Há 2472 recursos/2216 relações
+e 31 pendências em âmbito; origem histórica, bytes e ativação efetiva não são
+provados por associação RPM. P1/P2 e entrega abertos, sem alterações nativas,
+commits ou publicação remota.
+
+## Autoridade manual da unidade SSD — 24-10-2026
+
+A [correção P1](reviews/2026-10-24-manual-service-authority.md) liga a unidade à
+administração manual e aos três templates já existentes. Inspect/paths mostram
+autoridade e candidatos, sem deployment ou enablement novo. A árvore
+6d1a38ef53ee24fa153b145ddfa35ea4b0b835a3 passou 1702 testes nos dois ambientes,
+scanners e benchmark. Oito testes novos cobrem ausência de observações, conflitos,
+inferência, validação e limites de seleção; a fixture anterior conserva o teste
+de que templates isolados não atribuem autoridade. Há 2471 recursos/2210 relações
+e 32 pendências em âmbito. Configuração efetiva, parâmetros e recuperação nativa
+continuam não provados; P1/P2 e entrega abertos, sem alterações nativas, commits
+ou publicação.
+
+## Preservação manual de dois executáveis globais — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-manual-executable-preservation.md) distingue as
+cópias globais de Gitleaks/Actionlint das dependências de teste do projeto. A
+decisão manual é explícita, sem provider, writer ou requisito global novo; origem
+histórica aceite como desconhecida e recuperação nativa não provada. A árvore
+91b9e8312697410cd72397b7c65b9016b52e6735 passou 1694 testes nos dois ambientes,
+scanners e benchmark. Os seis testes novos preservam os limites e a reabertura
+ao retirar a decisão. O catálogo conserva IDs/relações/observações e há 33
+pendências em âmbito. P1/P2 e entrega continuam abertos, sem alterações nativas
+de configuração, commits ou publicação.
+
+## Paths de executáveis observados — 24-10-2026
+
+A [correção P1](reviews/2026-10-24-executable-paths.md) resolve a consulta vazia
+de nomes com localização já publicada: 291 referências datadas em campo separado,
+sem backend nativo, fontes/targets novos ou alteração de seleção. A árvore
+441cba2238d2050a85e337629837e08bea03b663 passou 1688 testes nos dois ambientes,
+scanners e benchmark. Os oito testes novos cobrem filtros, planos, aliases,
+links privados e limites de observações incompletas/antigas. O catálogo e as
+35 pendências em âmbito conservam-se. P1/P2 e entrega continuam abertos,
+sem alterações nativas, commits ou publicação.
+
+## Preservação administrativa de dois RPMs manuais — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-manual-rpm-preservation.md) aplica o contrato
+nativo existente a DBeaver/Docker Sandbox, sem requisito de reinstalação, adoção
+de configuração ou prova do instalador histórico. A árvore
+b2f337bc7af0fbca570c933c414efa8a645626af passou 1680 testes nos dois ambientes,
+scanners e benchmark. IDs, candidatos, relações, observações e requisitos ficaram
+iguais. Há 64 decisões de pacotes e 35 pendências em âmbito; estado efetivo e
+recuperação nativa continuam com limites explícitos. P1/P2 e entrega seguem abertos,
+sem alterações nativas, commits ou publicação.
+
+## Paths de serviços, links e chamadores — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-service-request-paths.md) expõe links declarados
+e fontes dos chamadores diretos em campos de consulta separados, sem ampliar
+resources, membership ou planos. A árvore e7d52cdb2c7321b63fc716509f3106043192fcb6
+passou 1678 testes nos dois ambientes, scanners e benchmark. Sete testes novos
+cobrem separação de seleção, máscaras, rotas, domínio e ausência de leitura de
+targets nativos. O catálogo e as 37 pendências em âmbito conservam-se; os pedidos
+não declaram ativação ou execução. Sem alterações nativas, commits ou publicação;
+P1/P2 e entrega continuam abertos.
+
+## Relatórios uv Python explícitos e proveniência — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-uv-python-reports.md) acrescenta importação
+opcional de JSON uv, com correspondências de links/prefixos e alias minor exato,
+sem executar uv/Python na descoberta. Só mudaram duas observações; os requisitos
+declarados e os outros nomes/datas ficaram iguais. A árvore
+d573ed6e6a0eb78fffe48b90f8ceac435117720d passou 1671 testes nos dois ambientes,
+scanners e benchmark. Há 38 registos reportados/37 para triagem; autenticidade do
+relatório, histórico e bytes não são certificados. P1/P2 e entrega continuam
+abertos, sem alterações nativas de configuração, commits ou publicação.
+
+## Zram: consulta de inputs e argumento selecionado — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-zram-inputs.md) acrescenta a consulta integrada
+de zram e o argumento público systemd.zram, sem adoção de inputs ou ativação.
+A árvore corrigida 936731c8d65d3e42e7ab0ef813389a2b7cd8b74e passou 1661 testes
+nativos e no Fedora, scanners e benchmark. Corrigiu-se a dependência indevida
+do componente em recursos disponíveis apenas com certos snapshots, preservando
+todos os testes de inventários parciais. Os 40 registos reportados/39 para triagem
+mantêm-se: origem, conteúdo administrativo e política efetiva não são inferidos.
+P1/P2 e entrega continuam abertos, sem alterações nativas, commits ou publicação.
+
 ## Fstab manual e autostart privado inicial — 24-10-2026
 
 A [revisão P1](reviews/2026-10-24-manual-generated-inputs.md) distingue sete saídas

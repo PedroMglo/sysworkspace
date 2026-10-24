@@ -5,7 +5,7 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import re
 import tarfile
@@ -18,6 +18,17 @@ BIN = ROOT / '.cache/security-bin'
 MAX_ARCHIVE = 30_000_000
 
 
+def member_name(name, spec):
+    value = spec.get('member', name)
+    if not isinstance(value, str) or not 1 <= len(value) <= 256:
+        raise ValueError('Invalid native tool archive member')
+    path = PurePosixPath(value)
+    if (path.is_absolute() or str(path) != value or '..' in path.parts or path.name != name
+            or any(not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', part) for part in path.parts)):
+        raise ValueError('Native tool member must be a canonical relative path with the tool basename')
+    return value
+
+
 def lock():
     data = json.loads((ROOT / 'requirements/native-tools.json').read_text())
     if data['schema'] != 1 or data['platform'] != 'Linux-x86_64':
@@ -26,6 +37,7 @@ def lock():
         url = urlsplit(spec['url'])
         if not re.fullmatch(r'[a-z][a-z0-9-]*', name):
             raise ValueError('Unsafe tool name')
+        member_name(name, spec)
         if (url.scheme != 'https' or url.hostname != 'github.com' or url.username or url.password
                 or '/releases/download/' not in url.path):
             raise ValueError('Native tools require public HTTPS GitHub release URLs')
@@ -46,10 +58,11 @@ def checked_binary(name, spec=None):
 
 
 def payload(data, name, spec):
+    member = member_name(name, spec)
     if len(data) > MAX_ARCHIVE or hashlib.sha256(data).hexdigest() != spec['archive_sha256']:
         raise ValueError(f'{name}: archive checksum mismatch')
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as archive:
-        matches = [entry for entry in archive.getmembers() if entry.name == name]
+        matches = [entry for entry in archive.getmembers() if entry.name == member]
         if len(matches) != 1 or not matches[0].isfile() or matches[0].size > MAX_ARCHIVE:
             raise ValueError(f'{name}: invalid archive member')
         # Read only this regular member. Never extract archive paths or links.

@@ -154,6 +154,28 @@ def review_shared(scope, unit):
     return ownership_observations.checked_row(row, ambiguous=True)
 
 
+def review_instance(scope, unit):
+    """One exact loaded public template; never open files or scan other instances."""
+    expected = ownership_observations.instance_template_path(scope, unit)
+    info = unit_metadata(scope, [unit], include_load_state=True).get(unit, {})
+    required = dict(Id=unit, LoadState='loaded', FragmentPath=expected, Transient='no', NeedDaemonReload='no')
+    if any(info.get(key) != value for key, value in required.items()):
+        raise ValueError('Instance review needs a loaded non-transient public template with no pending reload')
+    providers = rpm_candidates(expected)
+    if not providers:
+        raise ValueError('Selected instance template RPM association unavailable')
+    after = unit_metadata(scope, [unit], include_load_state=True).get(unit, {})
+    if any(after.get(key) != value for key, value in required.items()):
+        raise ValueError('Selected instance metadata changed during RPM association')
+    row = dict(scope=scope, unit=unit, provider_evidence=ownership_observations.INSTANCE_METHOD,
+               loaded_template=dict(path=expected, captured_at=dt.datetime.now(dt.timezone.utc).isoformat()))
+    if len(providers) > 1:
+        row['providers'] = providers
+    else:
+        row.update(providers[0])
+    return ownership_observations.checked_row(row, ambiguous=len(providers) > 1)
+
+
 def unit_paths(scope):
     process = execute(['systemd-analyze', '--user' if scope == 'user' else '--system', 'unit-paths'])
     if process.returncode:

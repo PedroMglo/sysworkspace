@@ -1,11 +1,15 @@
-"""Reviewed external unit authorities; references do not deploy project resources."""
+"""Reviewed external/manual unit authorities; references never deploy resources."""
 from pathlib import PurePosixPath
 import re
+
+from .review_metadata import review_metadata
 
 ROLES = {'unit-fragment-authority': ('configuration', 'base_fragment'),
          'unit-activation-authority': ('activation', 'policy_authority'),
          'unit-implementation-authority': ('implementation', 'authority')}
 SCOPE = 'reviewed-project-contract'
+MANUAL_ROLE = 'unit-manual-preservation-authority'
+MANUAL_SCOPE = 'reviewed-manual-native-contract'
 
 
 def repository(value):
@@ -81,3 +85,55 @@ def project(resources, relations):
             if not procedure:
                 raise ValueError('External fragment authority requires a consultation procedure')
             unit['procedure'] = procedure
+
+
+def project_manual(resources, relations):
+    """Explicit native administration with candidate sources, not installed bytes."""
+    seen = set()
+    for edge in relations:
+        if edge['relation'] != MANUAL_ROLE:
+            continue
+        unit, owner = resources[edge['source']], resources[edge['target']]
+        policy = edge.get('policy')
+        if (unit['kind'] != 'service' or unit.get('scope') != 'system'
+                or not unit['name'].endswith('.service') or '@' in unit['name']
+                or owner['kind'] != 'component' or owner['manager'] != 'external'
+                or owner['classification'] != 'EXTERNAL' or not owner.get('procedure')
+                or edge.get('scope') != MANUAL_SCOPE or edge.get('effective') is not False
+                or not isinstance(policy, dict) or set(policy) != {'manager', 'disposition', 'historical_origin',
+                    'reconstruction', 'recovery', 'reason', 'references', 'reviewed_at'}
+                or policy['manager'] != 'manual-native' or policy['disposition'] != 'preserve-local'
+                or policy['historical_origin'] != 'unknown-accepted'
+                or policy['reconstruction'] != 'private-candidate-only'
+                or policy['recovery'] != 'manual-verified-backup'):
+            raise ValueError('Invalid manual native service authority')
+        review_metadata(policy)
+        candidates = owner.get('reconstruction_sources', [])
+        fragment = [row for row in candidates if row['target'] == '/etc/systemd/system/' + unit['name']]
+        if len(fragment) != 1:
+            raise ValueError('Manual service authority needs its exact reconstruction fragment')
+        if edge['confidence'] != 'confirmed':
+            continue
+        if unit['id'] in seen:
+            raise ValueError('Multiple manual native authorities for the same unit')
+        seen.add(unit['id'])
+        contract = unit['responsibilities']
+        if (unit['manager'] != 'none' or unit.get('declarative') or unit.get('published_generation')
+                or unit.get('origin_owner') or unit.get('origin_owners') or unit.get('origin_candidates')
+                or any(row['role'] != 'drop-in' for row in contract['configuration']['resources'])
+                or contract['activation']['declared'] or contract['configuration'].get('base_fragment')
+                or contract['activation'].get('policy_authority')):
+            raise ValueError('Manual native authority conflicts with an existing writer or observed provider')
+        authority = dict(policy, resource=owner['id'], scope=MANUAL_SCOPE, effective=False,
+                         evidence=edge['evidence'], procedure=owner['procedure'])
+        contract['configuration']['base_fragment'] = dict(authority, reconstruction_source=dict(fragment[0]),
+                                                          installed_content='not-verified')
+        contract['activation']['policy_authority'] = dict(authority, desired_enablement='not-declared')
+        unit['manual_service_preservation_review'] = dict(authority,
+            reconstruction_sources=[dict(row) for row in candidates], deployment=False,
+            native_path_verified=False,
+            unverified=['historical-installer', 'native-content-and-drop-ins', 'current-activation-and-runtime',
+                        'private-parameters', 'event-rule-effects', 'consumers-and-data', 'manual-native-recovery'])
+        unit['procedure'] = owner['procedure']
+        unit['purpose'] = policy['reason']
+        unit['purpose_source'] = 'Explicit manual preservation contract; not runtime evidence'

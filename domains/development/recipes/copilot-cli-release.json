@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "application": "copilot-cli",
+  "version": "1.0.98",
+  "artifact": {
+    "url": "https://github.com/github/copilot-cli/releases/download/v1.0.98/copilot-linux-x64.tar.gz",
+    "sha256": "87ddb4b3f98462b7cb13c0a6857c68ee410ec9673e2e5f64ee5bedad45825b05",
+    "size": 116812784,
+    "checksum_source": "https://api.github.com/repos/github/copilot-cli/releases/tags/v1.0.98"
+  },
+  "reviewed_at": "2026-10-24",
+  "procedure": "domains/development/COPILOT.md",
+  "install": {
+    "mode": "file-artifact-review"
+  },
+  "limitations": [
+    "Verifica o arquivo completo como ficheiro opaco, sem parsing, extração, execução ou instalação. O limite de 128 MiB do leitor de membros permanece inalterado.",
+    "O download público foi conferido por tamanho/SHA256 publicado na API GitHub; não foi verificada assinatura.",
+    "O membro standalone 1.0.98 tem 186059584 bytes, diferente do ELF nativo selecionado 185994048 bytes; o candidato não identifica a versão atual ou instalador histórico.",
+    "Dois diagnósticos --version de cópia isolada ficaram indisponíveis, sem rede/HOME da conta; não provam falha na estação. Não se executou o cliente na sessão nativa.",
+    "A versão é candidato datado para revisão/recuperação manual, não uma versão desejada. Perfis, hooks, histórico e autenticação permanecem separados e locais."
+  ]
+}

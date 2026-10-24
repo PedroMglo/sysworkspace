@@ -4,20 +4,22 @@ import json
 import re
 
 import tooling
-from . import executable_catalog, python_user_provenance
+from . import executable_catalog, python_user_provenance, uv_python_provenance
 from .paths import safe_path
 
 RELATIVE = 'manifests/observed/executables.json'
 SCOPE = 'Published directory-entry metadata in six fixed global roots; not byte integrity or desired state'
 LOCATIONS = set(executable_catalog.LOCATIONS.values())
 KINDS = {'regular', 'symlink', 'non-program-entry', 'absent-in-this-location', 'unknown'}
-TARGETS = {'external-uninspected', 'supported-namespace-unverified', 'uv-global-tool', 'npm-global-package', 'global-directory'}
+TARGETS = {'external-uninspected', 'supported-namespace-unverified', 'uv-global-tool', 'pipx-global-tool', 'npm-global-package', 'global-directory', 'uv-python-report'}
 RPM_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
 NPM_NAME = re.compile(r'(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9][A-Za-z0-9_.-]*\Z')
 
 
 def provider(value):
     kind, package = value['kind'], value['package']
+    if kind == 'uv-python':
+        return uv_python_provenance.provider(value)
     pattern = RPM_NAME if kind == 'rpm' else NPM_NAME if kind == 'npm' else tooling.NAME
     if not isinstance(package, str) or not pattern.fullmatch(package):
         raise ValueError('Invalid provider identifier')
@@ -27,11 +29,18 @@ def provider(value):
         if not tooling.NAME.fullmatch(environment) or registry not in ('pypi', 'manual', 'unknown'):
             raise ValueError('Invalid uv provenance')
         result.update(environment=environment, registry=registry)
-    elif kind in ('npm', 'python-user'):
+    elif kind in ('npm', 'python-user', 'pipx'):
         version = value['version']
         if not tooling.VERSION.fullmatch(version):
             raise ValueError('Invalid observed version')
         result['version'] = version
+        if kind == 'pipx':
+            environment = value['environment']
+            if (not isinstance(environment, str) or not tooling.NAME.fullmatch(environment)
+                    or re.sub(r'[-_.]+', '-', package).lower() != re.sub(r'[-_.]+', '-', environment).lower()
+                    or value['registry'] != 'unknown'):
+                raise ValueError('Invalid pipx provenance')
+            result.update(environment=environment, registry='unknown')
         if kind == 'python-user':
             if (not re.fullmatch(r'3\.\d{1,2}t?', value['python']) or value['registry'] != 'unknown'
                     or value['installer'] not in ('pip', 'uv', 'installer', 'poetry', 'other', 'unknown')):
@@ -76,10 +85,21 @@ def _entry(value):
             if row['target_scope'] not in TARGETS:
                 raise ValueError('Invalid target category')
             record['target_scope'] = row['target_scope']
+        if record['provider'] and record['provider']['kind'] == 'uv-python':
+            minor = uv_python_provenance.VERSION.fullmatch(record['provider']['version'])[1]
+            if (location != 'account-local-bin' or kind != 'symlink' or record['execute_bits'] is not True
+                    or record.get('target_scope') != 'uv-python-report' or name != 'python3.' + minor):
+                raise ValueError('uv Python report requires the matching direct account symlink')
+        if record['provider'] and record['provider']['kind'] == 'pipx':
+            if (location != 'account-local-bin' or kind != 'symlink' or record['execute_bits'] is not True
+                    or record.get('target_scope') != 'pipx-global-tool'):
+                raise ValueError('pipx requires a matching direct account symlink')
         if row.get('provider_candidates'):
             values = [provider(p) for p in row['provider_candidates']]
             if not 2 <= len(values) <= 16 or record['provider_status'] != 'metadata-ambiguous' or record['provider']:
                 raise ValueError('Invalid ambiguous providers')
+            if any(p['kind'] in ('uv-python', 'pipx') for p in values):
+                raise ValueError('Explicit runtime/receipt matches must be unique')
             record['provider_candidates'] = values
         elif record['provider_status'] == 'metadata-ambiguous':
             raise ValueError('Missing ambiguous providers')
@@ -180,7 +200,9 @@ def declared_ownership(resource, record):
 
 def identity(value):
     kind = value['kind']
-    return ('package:' + value['package'] if kind == 'rpm' else 'tool:uv:' + value['environment'] if kind == 'uv' else
+    if kind == 'uv-python':
+        return 'python-runtime:uv:' + value['installation_key']
+    return ('package:' + value['package'] if kind == 'rpm' else 'tool:' + kind + ':' + value['environment'] if kind in ('uv', 'pipx') else
             python_user_provenance.resource_id(value) if kind == 'python-user' else 'tool:npm:' + value['package'])
 
 
@@ -189,19 +211,24 @@ def target(value, resources):
     if identifier not in resources:
         kind = value['kind']
         identifier = ('observed-package:' + value['package'] if kind == 'rpm' else
-                      'observed-tool:' + kind + ':' + (value['environment'] if kind == 'uv' else value['package'])
-                      if kind in ('uv', 'npm') else identifier)
+                      'observed-tool:' + kind + ':' + (value['environment'] if kind in ('uv', 'pipx') else value['package'])
+                      if kind in ('uv', 'pipx', 'npm') else identifier)
     return identifier
 
 
-def project(resources, relations, add):
+def project(resources, relations, add, preservations=None):
     """Publish observed edges without transferring provider installation ownership."""
     for resource in list(resources.values()):
         record = resource.get('published_provenance')
+        resource.pop('manual_entry_preservation_review', None)
         if resource['kind'] != 'executable-name' or record is None:
             continue
         resource['provenance_review_complete'] = not unresolved(record)
         resource['declared_entry_ownership_review'] = declared_ownership(resource, record)
+        preservation = executable_catalog.preservation_review(resource, record, preservations or {},
+            resource['declared_entry_ownership_review']['unreviewed_locations'])
+        if preservation is not None:
+            resource['manual_entry_preservation_review'] = preservation
         for row in record['candidates']:
             value = row['provider']
             if not value or row.get('directory_alias_of'):
@@ -209,10 +236,16 @@ def project(resources, relations, add):
             kind, package = value['kind'], value['package']
             identifier = target(value, resources)
             if identifier not in resources:
-                add(identifier, 'python-distribution' if kind == 'python-user' else 'tool' if kind in ('uv', 'npm') else 'package',
-                    package, 'development' if kind == 'python-user' else 'packages', 'external', 'OBSERVED',
+                add(identifier, 'python-runtime' if kind == 'uv-python' else 'python-distribution' if kind == 'python-user' else 'tool' if kind in ('uv', 'pipx', 'npm') else 'package',
+                    package, 'development' if kind in ('python-user', 'uv-python') else 'packages', 'external', 'OBSERVED',
                     origin=RELATIVE, purpose='Observed global provider metadata; not an installation requirement',
-                    **({'tool_kind': kind} if kind in ('uv', 'npm') else {}), provider_metadata=value)
+                    **({'tool_kind': kind} if kind in ('uv', 'pipx', 'npm') else {}), provider_metadata=value)
+                if kind == 'pipx':
+                    resources[identifier].update(procedure='domains/development/PIPX.md',
+                        evidence_scope='Selected default main-package receipt and regular-target metadata only; source, receipt authenticity, installed bytes and historical installer unverified')
+                if kind == 'uv-python':
+                    resources[identifier].update(procedure='domains/development/PYTHON-RUNTIMES.md',
+                        evidence_scope='Explicit uv-list report matched to a direct account link; report authenticity/freshness, installed bytes and historical installer unverified')
             relations.append(dict(source=resource['id'], target=identifier, relation='provided-by', confidence='confirmed',
                 scope='published-provenance', effective=False, captured_at=record['captured_at'],
-                location=row['location'], method=kind + '-metadata', evidence=RELATIVE))
+                location=row['location'], method='explicit-uv-python-report' if kind == 'uv-python' else kind + '-metadata', evidence=RELATIVE))

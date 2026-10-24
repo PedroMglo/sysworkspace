@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "application": "lazydocker-native",
+  "version": "0.25.2",
+  "artifact": {
+    "url": "https://github.com/jesseduffield/lazydocker/releases/download/v0.25.2/lazydocker_0.25.2_Linux_x86_64.tar.gz",
+    "size": 4934171,
+    "sha256": "0d9dbfc26068b218e7ed84b104748cadc6e3cf733c0afd35465306fb39b9523c",
+    "checksum_source": "https://api.github.com/repos/jesseduffield/lazydocker/releases/tags/v0.25.2"
+  },
+  "archive": {
+    "format": "tar.gz",
+    "member": {
+      "path": "lazydocker",
+      "size": 12853432,
+      "sha256": "fa14fba9f56266e6b1e6374b6ee477fcd5d7858915eb603e8e77ac577ce14a2c"
+    }
+  },
+  "reviewed_at": "2026-10-24",
+  "procedure": "domains/containers/LAZYDOCKER.md",
+  "install": {
+    "mode": "archive-artifact-review"
+  },
+  "limitations": [
+    "Arquivo público verificado e membro regular coincidente com o ELF nativo selecionado; sem prova de instalador histórico, assinatura ou versão desejada.",
+    "Só um membro é lido em sandbox sem extração no filesystem ou execução. Não valida configuração, comportamento da TUI ou clientes/daemons.",
+    "Não instalar runtime ou gerir workloads pela receita; preferências, templates, comandos, Compose, imagens, volumes e dados mantêm os seus responsáveis."
+  ]
+}

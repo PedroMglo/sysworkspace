@@ -57,7 +57,7 @@ class PackageLifecycleTests(unittest.TestCase):
         pending = {r['resource']: r for r in report['review_resources']}
         data = catalog.build()
         reviewed = report['package_responsibility_reviews']['resources']
-        self.assertEqual(len(reviewed), 62)
+        self.assertEqual(len(reviewed), 64)
         for name in ('kernel', 'grubby', 'anaconda-install-env-deps'):
             identifier = 'observed-package:' + name
             self.assertNotIn(identifier, pending)
@@ -71,9 +71,61 @@ class PackageLifecycleTests(unittest.TestCase):
             self.assertFalse(resource['declarative'])
             self.assertNotIn('desired', resource)
             self.assertEqual(policy['effective_state'], 'not-verified')
-        for name in ('dbeaver-ce', 'chatgpt', 'docker-sbx'):
+        for name in ('chatgpt', 'linuxtoys'):
             self.assertIn('observed-package:' + name, pending)
         self.assertFalse(report['complete'])
+
+    def test_manual_candidates_keep_native_preservation_separate_from_installation_history_and_intent(self):
+        with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
+            data = catalog.build()
+            report = coverage.report(workstation.ROOT)
+        pending = {r['resource'] for r in report['review_resources']}
+        for name in ('dbeaver-ce', 'docker-sbx'):
+            item = catalog.resolve(data, 'observed-package:' + name)
+            policy = item['package_responsibilities']
+            with self.subTest(name=name):
+                self.assertEqual(item['observation']['kind'], 'manual-source')
+                self.assertEqual(item['classification'], 'MANUAL')
+                self.assertEqual(policy['lifecycle']['manager'], 'rpm-dnf')
+                self.assertEqual(policy['lifecycle']['disposition'], 'preserve-observed')
+                self.assertEqual(policy['review']['historical_origin'], 'unknown-accepted')
+                self.assertEqual(policy['review']['reconstruction'], 'not-requested')
+                self.assertIn('native-transaction-recovery', policy['review']['unverified'])
+                self.assertEqual(policy['desired_installation'], 'not-declared')
+                self.assertEqual(policy['effective_state'], 'not-verified')
+                self.assertEqual(item['manager'], 'none')
+                self.assertFalse(item['declarative'])
+                self.assertNotIn('desired', item)
+                self.assertNotIn(item['id'], pending)
+                self.assertTrue(item['manual_artifact_candidates'])
+                self.assertTrue(all(c['scope'].startswith('Read-only RPM candidate') for c in item['manual_artifact_candidates']))
+        for name in ('chatgpt', 'linuxtoys'):
+            item = catalog.resolve(data, 'observed-package:' + name)
+            self.assertNotIn('package_responsibilities', item)
+            self.assertIn(item['id'], pending)
+
+    def test_removing_manual_review_reopens_only_that_scope_without_changing_candidates_or_desired_state(self):
+        before = catalog.build()
+        policy = copy.deepcopy(capture_inventory.policy())
+        next(d for d in policy['packages'] if d['pattern'] == '(?:dbeaver-ce|docker-sbx)').pop('responsibility_review')
+        real = catalog.read
+
+        def read(root, name):
+            return policy if name == 'capture-policy' else real(root, name)
+
+        with patch.object(catalog, 'read', side_effect=read), \
+                patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
+            after = catalog.build()
+            pending = {r['resource'] for r in coverage.report(workstation.ROOT)['review_resources']}
+        self.assertEqual({r['id'] for r in before['resources']}, {r['id'] for r in after['resources']})
+        self.assertEqual(before['relations'], after['relations'])
+        self.assertEqual({r['id']: r.get('desired') for r in before['resources'] if r['declarative']},
+                         {r['id']: r.get('desired') for r in after['resources'] if r['declarative']})
+        for name in ('dbeaver-ce', 'docker-sbx'):
+            identifier = 'observed-package:' + name
+            self.assertIn(identifier, pending)
+            self.assertEqual(catalog.resolve(before, identifier)['manual_artifact_candidates'],
+                             catalog.resolve(after, identifier)['manual_artifact_candidates'])
 
     def test_repository_providers_do_not_become_bootstrap_writers_or_installation_requirements(self):
         with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
@@ -130,7 +182,18 @@ class PackageLifecycleTests(unittest.TestCase):
             package_policy.validate(policy)
 
     def test_manual_external_and_desired_packages_do_not_inherit_native_observation_policy(self):
-        data = catalog.build()
+        policy = copy.deepcopy(capture_inventory.policy())
+        for decision in policy['packages']:
+            if decision['kind'] == 'manual-source':
+                decision.pop('lifecycle', None)
+                decision.pop('responsibility_review', None)
+        real = catalog.read
+
+        def read(root, name):
+            return policy if name == 'capture-policy' else real(root, name)
+
+        with patch.object(catalog, 'read', side_effect=read):
+            data = catalog.build()
         for identifier in ('observed-package:dbeaver-ce', 'observed-package:docker-sbx',
                            'package:wireguard-tools',
                            'package:dnf5'):

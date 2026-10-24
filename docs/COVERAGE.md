@@ -6,6 +6,56 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
+[Zram](../domains/hardware/ZRAM.md) reúne duas referências de unidades e onze
+localizações externas, sem deployment novo. A leitura nativa encontrou input
+vendor e administrativo; só o vendor foi comparado ao cabeçalho RPM. boot
+seleciona agora ocorrências públicas systemd.zram, mantendo valores desconhecidos
+omitidos e precedência/política efetiva por verificar. A fila conserva 40 registos
+reportados/39 para triagem nessa etapa; localizar candidatos não encerra a revisão
+de intenção. A atualização dos dois Python deixou 38 registos/37 para triagem;
+a preservação manual explícita de DBeaver/Docker Sandbox deixou 36/35.
+As duas decisões de [executáveis manuais](../domains/development/NATIVE-TOOLS.md)
+deixaram 34/33, sem provider ou instalação global desejada novos. A autoridade
+administrativa da [unidade SSD](../domains/storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
+fica explícita por relação própria, deixando 33/32. Os templates conservam-se
+candidatos, sem enablement ou montagens declarados por observação.
+A [instância UWSM](../domains/desktop/UWSM.md) tem agora associação ao RPM do
+template, datada por entrada: a enumeração anterior e os seus 936 registos
+mantêm-se. Ficaram 32 revisões reportadas/31 para triagem; fonte/ativação efetivas
+da sessão não são declaradas ou provadas por essa associação.
+As duas decisões adicionais de [ShellCheck/Trivy](../domains/development/NATIVE-TOOLS.md#shellcheck-e-trivy--24-10-2026)
+deixam 30/29. A dependência ShellCheck dos gates tem agora lock/cache do projeto,
+separados da preservação das entradas globais; não há nova instalação global.
+As decisões explícitas de [ativação pelos pedidos declarados](../domains/networking/DIAGNOSTICS.md#responsabilidade-de-ativação-pelos-pedidos-declarados--24-10-2026)
+do exportador e do serviço de vigilância deixam 28/27. Mantêm os fragmentos,
+comando, timer e link anteriores, sem enablement independente ou execução novos.
+O [pedido externo de reinício do Ollama](../domains/containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
+acrescenta depois uma rota por fonte pública fixada; não fecha a autoridade de
+ativação, altera os membros de aplicação ou reduz a fila de responsabilidades.
+Três [entradas auxiliares KeePassXC/YubiKey](../domains/security/KEEPASSXC.md#três-entradas-auxiliares-locais--24-10-2026)
+têm depois preservação manual e vista própria, deixando 25 registos/24 em âmbito.
+Só se consultaram metadados; finalidade, código, fatores e recuperação continuam
+não verificados, sem requisitos de reinstalação ou mudanças no seletor keepassxc.
+Bruno e Lazydocker têm depois candidatos públicos fixados e preservação das
+entradas manuais, deixando 23 registos/22 em âmbito. prepare verifica ficheiro
+opaco ou um membro tar.gz sem instalação/execução; [Bruno](../domains/development/BRUNO.md)
+mantém disponibilidade do download por provar após dois timeouts, enquanto o
+[arquivo Lazydocker](../domains/containers/LAZYDOCKER.md) foi descarregado/conferido.
+O Copilot conserva apenas metadados ELF, sem versão/artefacto identificado.
+O recibo [pipx de catt](../domains/development/PIPX.md) confirma depois pacote/versão
+no layout global selecionado, deixando 22 registos/21 em âmbito. Não instala ou
+adota o ambiente, verifica bytes nem identifica a origem histórica da instalação.
+Os três [lançadores nativos](../domains/development/NATIVE-CLIS.md) têm depois
+preservação explícita só do link da conta, deixando 19 registos/18 em âmbito.
+O ELF Claude coincidiu com um manifesto público cuja assinatura foi verificada
+separadamente; Codex/HF conservam destinos, versões e bytes por inspecionar.
+Não se adotaram prefixos, autenticações, ambientes ou os seus atualizadores.
+A [entrada Copilot](../domains/development/COPILOT.md) tem depois preservação manual
+e candidato histórico verificável como arquivo opaco, deixando 18 registos/17 em
+âmbito. O candidato não coincide em tamanho com o ELF nativo; versão e origem
+atuais continuam não confirmadas. Os diagnósticos de cópia isolada ficaram
+indisponíveis e não se interpretam como falha na estação ou ausência do recurso.
+
 [SSH](../domains/security/SSH.md) tem quatro localizações globais externas e
 referência à unidade vendor. O filtro de sshd -T recusa seleção vazia/ambígua,
 sem adotar a observação como política. O ensaio OpenSSH isolado confirma a
@@ -91,22 +141,38 @@ não certifica o toolkit ou a GPU reais.
 O [ensaio dos onze ficheiros de rede](VALIDATION.md#onze-ficheiros-de-rede-e-serviços-nativos--23-10-2026)
 acrescentou o conjunto network, com pré-condição explícita de paragem antes da
 remoção de unidades/execs novos; enable não garante paragem automática no rollback.
-As 40 revisões de responsabilidade pertencem a outra dimensão: a configuração
-Coucou mantém exclusão explícita, deixando 39 para triagem. Há quatro pacotes,
-11 unidades e 24 nomes executáveis. As
-[62 decisões nativas revistas](../domains/packages/OBSERVED.md#extensão-a-providers-e-hardware--24-10-2026)
+As 18 revisões de responsabilidade pertencem a outra dimensão: a configuração
+Coucou mantém exclusão explícita, deixando 17 para triagem. Há dois pacotes,
+7 unidades e 8 nomes executáveis. A importação explícita do relatório uv para
+Python 3.11/3.13 cruza links e versões sem os tornar requisitos; a atualização
+selecionada encontrou também um provider RPM para a entrada system python3.13.
+[Âmbito e limites](../domains/development/PYTHON-RUNTIMES.md). As
+[64 decisões nativas revistas](../domains/packages/OBSERVED.md)
 separam preservação/reconstrução administrativa de origem histórica desconhecida,
 configuração efetiva e recuperação ainda não provadas. As [28 associações de
 executáveis](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026)
 usam apenas writers já declarados, sem atribuir provider ou origem histórica.
 As três entradas DMS da exclusão anterior estão nessa associação, sem conciliação
 do projeto ativo. Não são novos requisitos nem aplicações na máquina.
+A preservação manual de nove executáveis — [quatro scanners](../domains/development/NATIVE-TOOLS.md),
+[três nomes auxiliares locais](../domains/security/KEEPASSXC.md#três-entradas-auxiliares-locais--24-10-2026),
+[Bruno](../domains/development/BRUNO.md) e [Lazydocker](../domains/containers/LAZYDOCKER.md) —
+é contada separadamente das associações de writers e dos providers. Aceita origem
+histórica desconhecida, mantém recuperação nativa não provada e não converte
+o lock de dependências deste projeto em instalação global desejada.
 A fila não é uma lista de instalações ou alterações obrigatórias na máquina.
+
+As duas decisões adicionais de [RPMs manuais](../domains/packages/MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026)
+conservam candidatos e transações DNF/RPM, aceitam origem histórica desconhecida
+e não declaram reinstalação ou configurações da aplicação. A observação original
+continua datada; a decisão atual fica na política autoritativa. ChatGPT e LinuxToys
+conservam revisão própria, incluindo o adiamento de remoção já escolhido.
 
 A [revisão de autoridades de unidades](../domains/services/README.md#revisão-das-autoridades-declaradas)
 fecha dez casos antes pendentes: sete fontes/máscaras com ativação declarada,
 dois contratos externos por função e uma política de aplicação. A contagem total
-é 11, incluindo o routing já fora dessa fila. Isso não verifica origem histórica,
+era 11, incluindo o routing já fora dessa fila. O total atual é 14, incluindo a
+preservação manual SSD e as duas decisões de pedidos declarados acima. Isso não verifica origem histórica,
 conteúdo/drop-ins nativos, execução ou todos os inputs; cada um conserva o seu âmbito.
 
 A [preservação explícita dos inputs vendor](../domains/services/PROVENANCE.md#preservação-dos-inputs-vendor--24-10-2026)

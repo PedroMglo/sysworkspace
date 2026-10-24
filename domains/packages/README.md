@@ -84,6 +84,10 @@ base de ficheiros. Nunca invoca o programa analisado para obter versão ou testa
 arranque. RPM prova associação do nome ao pacote, sem verificar bytes, intérprete,
 ACLs ou SELinux; execute_bits também não prova que a aplicação consegue arrancar.
 
+O [leitor de recibos pipx](../development/PIPX.md) relaciona aplicações do pacote
+principal no layout global da conta, sem executar o ambiente ou exportar os seus
+campos privados; a relação não cria uma declaração de instalação.
+
 Links de ferramentas uv em ~/.local/share/uv/tools são relacionados apenas quando
 o receipt confirma nome, install-path e ambiente global. URLs/índices privados
 não são exportados; origens manuais continuam manuais. Para npm, lê apenas os
@@ -127,12 +131,20 @@ metadados e sem cadeia/ciclo; isso não verifica a topologia atual da máquina.
 Sem snapshot não se afirma ausência nem cobertura completa dos locais.
 
 Na baseline atual há 28 associações completas de writers declarados. `coverage`
-conta-as separadamente dos 154 nomes com providers revistos; não muda a
+conta-as separadamente dos 156 nomes com providers revistos; não muda a
 classificação OBSERVED, manager=none do agregador, instalação desejada ou relações
 provided-by. A autoria/instalação histórica e a integridade atual permanecem
 desconhecidas. As fontes/destinos continuam a vir exclusivamente dos manifestos;
 não existe uma segunda lista de cópias ou instaladores. Não se aplicaram ficheiros
 nem se conciliou estado ativo ou preferências DMS/Coucou.
+
+`manual_entry_preservation_review` é uma terceira decisão, explícita em
+capture-policy.json: quatro entradas globais de [scanners](../development/NATIVE-TOOLS.md)
+ficam preservadas manualmente. Os nomes/locais são exatos; só entradas regulares
+executáveis, sem provider ou writer declarado concorrente, podem ser revistas.
+Sem decisão, metadados, ou para outros locais/tipos/ambiguidades, a revisão não
+fecha. Não se declara provider, versão global desejada, integridade atual ou
+instalador histórico. Retirar a decisão reabre a triagem sem alterar a máquina.
 
 `--catalog` consulta apenas os nomes já no catálogo, com limite explícito e quatro
 consultas concorrentes; não é descoberta recursiva de binários. O resumo conta

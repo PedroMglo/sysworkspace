@@ -11,7 +11,9 @@
 | Como consultar só a rede? | `./sysworkspace audit --domain networking --json` |
 | O resolved carregou o LLMNR declarado? | `./sysworkspace drift --component check:resolved:llmnr --system-group network --check --json` |
 | Porque existe o serviço de routing? | `./sysworkspace inspect routing` |
+| Quem gere a unidade de montagem opcional do SSD? | `./sysworkspace inspect service:system:sdisk-ssd-ext-attach.service --json`; [autoridade manual e candidatos](../domains/storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026) |
 | Que aplicação fornece um executável? | `./sysworkspace binary NOME --json` |
+| Onde foi observado um executável sem fonte Git? | `./sysworkspace paths binary:NOME --json` → observed_executables; [âmbito datado](#localizar-executáveis-observados) |
 | Quem gere o ficheiro de um executável? | `./sysworkspace inspect binary:NOME --json` → configuration_responsibilities |
 | Um script próprio precisa de ter provider RPM? | Não; [writers declarados e proveniência](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026) são âmbitos distintos. |
 | Quem é responsável pelo restante estado de uma aplicação? | `./sysworkspace inspect observed-config:Code --json` → remaining_configuration_policy |
@@ -21,6 +23,7 @@
 | De onde vem uma unidade gerada? | `./sysworkspace generated --json`; `inspect service:SCOPE:UNIDADE` |
 | Onde altero o input de um autostart gerado? | `./sysworkspace paths service:user:app-Coucou@autostart.service --json`; [política declarada](../domains/services/README.md#política-dos-inputs-autostart-declarados) |
 | Quais os fragmentos/drop-ins carregados que correspondem ao Git? | `./sysworkspace inspect COMPONENTE --live` |
+| Qual o RPM do template carregado de uma instância? | `./sysworkspace owners --instance wayland-wm@hyprland.desktop.service --scope user --json`; [data própria e limites](../domains/desktop/UWSM.md#observar-uma-instância-sem-renovar-a-baseline-inteira) |
 | Que relações estão comprovadas? | `./sysworkspace dependencies routing --json` |
 | O que pode referenciar este recurso? | `./sysworkspace dependencies protonvpn --reverse` |
 | Que recursos estão versionados? | `./sysworkspace list all --classification MANAGED` |
@@ -40,7 +43,49 @@ os fornecedores observados em raízes globais explícitas. `list binaries` é of
 privada dos nomes catalogados. Acrescentar `--write` publica explicitamente a seleção
 sanitizada em manifests/observed/executables.json; inspect/dependencies passam a
 mostrar evidência datada, sem declarar instalações. O [contrato de proveniência](../domains/packages/README.md#origem-de-executáveis)
-separa nomes, fontes revistas, metadados RPM/uv/npm/Python user, aliases e estado não verificado.
+separa nomes, fontes revistas, metadados RPM/uv/pipx/npm/Python user, aliases e estado não verificado.
+O [leitor pipx](../domains/development/PIPX.md) confere um recibo selecionado no
+layout global da conta; não executa o programa nem exporta o JSON privado completo.
+`inspect native-clis` reúne três lançadores com [preservação explícita de links](../domains/development/NATIVE-CLIS.md)
+e um candidato Claude; não segue os destinos, gere autenticação ou amplia os
+targets. prepare claude-native verifica apenas o ficheiro fornecido.
+`inspect copilot-native` separa o programa/candidato das instruções HOME da
+aplicação copilot-cli. `prepare copilot-cli --artifact ARQUIVO` confere o arquivo
+completo sem o extrair; [versão atual desconhecida e recuperação manual](../domains/development/COPILOT.md).
+
+`inspect binary:gitleaks --json` mostra manual_entry_preservation_review para a
+decisão explícita de preservação da entrada global. O campo é separado dos
+providers e writers declarados; não acrescenta instalação ou altera os hooks.
+[Âmbito, validação e recuperação manual](../domains/development/NATIVE-TOOLS.md).
+
+## Localizar executáveis observados
+
+`paths binary:cloud-upload --json` mostra em observed_executables a entrada
+HOME/.local/bin/cloud-upload e a data da observação publicada. O campo anchor
+distingue HOME de filesystem-root; target conserva o caminho relativo à conta
+ou absoluto do sistema. source=null, deployment=false e native_path_verified=false
+separam esta referência de uma fonte Git ou destino de instalação selecionado.
+
+A projeção reutiliza as seis raízes fixas do inventário; não abre o executável,
+resolve links, consulta PATH ou executa programas. Uma entrada symlink mostra
+só o seu nome e a categoria de target já publicada; directory_alias_of identifica
+aliases de diretório, que não provam instalações independentes. Várias localizações
+não escolhem o programa que a shell executaria. Entradas non-program-entry
+mantêm esse tipo, sem as apresentar como programas executáveis.
+
+Quando existe snapshot de metadados, a consulta usa essa captura datada sem
+preencher ausências com nomes de outra captura. Sem metadados, os nomes antigos
+podem localizar entradas com entry_type=unknown e execute_bits=null. Sem
+observação não se afirma presença. Uma lista vazia não prova ausência na máquina;
+ficheiros podem ter mudado desde a captura ou existir noutras raízes. Estes campos
+não alteram membros do catálogo, managers, planos, classificações ou revisões.
+
+Uma referência binary explícita de um componente pode conservar só o nome para
+consulta, com query_reference=true e origem catalog.json, quando não há observação
+ou declaração. O estado é unknown, sem paths, provider ou preservação comprovados;
+construir essa vista não executa descoberta ou cria um requisito de instalação.
+
+## Responsabilidades e seleção
 
 `configuration_responsibilities` separa ficheiros/chaves declarados e restante
 estado da aplicação. Uma política application-local é uma decisão de preservação
@@ -84,6 +129,12 @@ publica apenas um prefixo novo; ativação/rollback dos launchers usa o gestor H
 não prova registo/rebuild da fonte, dependências de runtime ou integração gráfica.
 O modo rpm-artifact-review de DBeaver/Docker Sandbox recusa --write: verifica o RPM
 explícito, sem downloads, instalação, extração ou hooks. [Procedimento](../domains/packages/MANUAL-RPM.md).
+archive-artifact-review lê um único membro regular de tar.zst/tar.gz com os limites
+do sandbox; file-artifact-review só verifica a impressão digital do ficheiro
+completo. Ambos recebem um artefacto explícito, recusam --write/outro target-home
+e não executam ou instalam programas. [Bruno](../domains/development/BRUNO.md),
+[Lazydocker](../domains/containers/LAZYDOCKER.md) e
+[compatibilidade dos leitores](adr/0026-manual-file-and-gzip-review.md).
 
 Outputs DYNAMIC com installation_policy=create-only mostram em paths o
 source_role=initial-seed e o application_writer. O gestor manage cria o ficheiro
@@ -243,6 +294,20 @@ Para verificadores, paths inclui só os inputs das relações validated-by confi
 e apresenta source_references. Isso não muda catalog.members, seleção de grupos,
 aplicação ou drift; outras dependências/relações inferidas não ganham fontes.
 O filtro de domínio filtra também as referências, além das linhas de ficheiro.
+
+Para unidades, paths acrescenta declared_links e request_sources. O primeiro
+mostra os links declarados dos membros selecionados, incluindo máscaras; source
+é null, manifest identifica a entrada autoritativa e link_target conserva o valor
+Git, incluindo símbolos como @HOME@. Não resolve nem lê o target Linux.
+O segundo mostra ficheiros/links geridos dos chamadores diretos com pedido
+confirmado no catálogo, por exemplo um timer ou o lançador rede. Traz requester,
+selected_service, relation, roles, evidência e deployment=false/effective=false.
+É contexto de consulta; resources e catalog.members conservam a seleção anterior.
+selected_member indica se o recurso já pertencia à seleção original, como pode
+acontecer na consulta de um componente. deployment=false caracteriza a referência;
+não retira recursos já selecionados nem acrescenta outros ao plano.
+Não infere ativação desejada, permissão Polkit, estado carregado ou sucesso do pedido.
+Não percorre outros pedidos desses chamadores, inputs privados ou repositórios externos.
 
 `boot --json --output local/boot-policy.json` consulta tokens permitidos de runtime,
 inputs kernel-install, literais GRUB e entradas BLS anonimizadas. `--check` devolve

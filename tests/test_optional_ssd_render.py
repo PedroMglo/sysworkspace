@@ -43,6 +43,16 @@ class ReconstructionSourceTests(unittest.TestCase):
             run.assert_not_called()
 
     def test_reference_paths_do_not_become_deployment_or_change_source_coverage(self):
+        # This checks candidate references alone, independently of the later
+        # explicit native-preservation decision. A template is never ownership.
+        read_authoritative = catalog.read
+        def candidates_only(root, name):
+            value = read_authoritative(root, name)
+            if name == 'catalog':
+                value['relations'] = [r for r in value['relations']
+                                      if r['relation'] != 'unit-manual-preservation-authority']
+            return value
+        self.enterContext(patch.object(catalog, 'read', side_effect=candidates_only))
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline query')):
             data = catalog.build()
             before = coverage.report(ws.ROOT)
