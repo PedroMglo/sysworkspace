@@ -60,6 +60,11 @@ objetivo, mantendo a proibição de commits. Essa autorização permite avançar
 planos concretos, validação e recuperação; não substitui essas verificações.
 O pedido posterior de 22-10 autoriza os commits assinados e o envio da branch
 para o remoto, para prosseguir com a worktree limpa; não autoriza merge.
+Depois da publicação assinada de 9d9808c, o utilizador voltou a suspender novos
+commits até ordem contrária. Esta é a instrução atual: continuar implementação
+e validação locais, sem novos commits ou publicação. Os commits documentais
+44ea5fc/3e62db3 acrescentados pela integração GitHub estão sem assinatura;
+a sua integração no fluxo exigido continua pendente, sem reescrever históricos.
 
 A preparação Coucou foi validada sem escrita na estação e com publicação de
 ficheiros literais/ativação HOME/rollback em VM. Não equivale a reconstruir a
@@ -68,8 +73,8 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2452 recursos/2127 relações e 245 referências/242 fontes em onze domínios;
-as 217 revisões de propriedade/política permanecem pendentes. As 55 políticas locais
+2454 recursos/2137 relações e 245 referências/242 fontes em onze domínios;
+as 214 revisões de propriedade/política permanecem pendentes. As 58 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -127,7 +132,7 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Rever as 217 entradas pendentes: 59
+1. **Responsabilidades e cobertura.** Rever as 214 entradas pendentes: 56
    configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
    finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
    das observações e referências systemd ainda não inspecionadas. A copropriedade
@@ -141,6 +146,10 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    Seis decisões de preservação MIME/Qt/Proton/rclone ficaram revistas, com os
    gestores anteriores dos subconjuntos preservados. Isso não prova os bytes,
    handlers/plugins efetivos, configurações privadas ou instalador histórico.
+   O componente [user-directories](../domains/storage/USER-DIRECTORIES.md) revê
+   o marcador de locale e mantém pacote/mapa no âmbito anterior. A ordem nativa
+   de inicialização antes do mapa passou num HOME descartável; não cria novos
+   requisitos, copia dados ou prova outro idioma/versão.
 2. **Aplicações e geração.** Validar a integração gráfica suportada que os
    sandboxes não provam. Kitty é uma alternativa opcional, com fallback e input
    de tema manual, sem requisito de instalação ou ativação automática; a
@@ -304,17 +313,22 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    12 ficheiros, SELinux, rollback e recuperação de staging/publicação independente.
    A comparação nativa passou em dez regulares e dois aliases públicos revistos,
    sem escritas. Isto não prova DNF, scriptlets, disponibilidade ou confiança de chaves.
+   A revisão seguinte dos 17 destinos declarados encontrou nove associações de
+   cabeçalho RPM, incluindo terra-release versus terra-gpg-keys; oito providers
+   permanecem não estabelecidos. Não há release RPM em grupos.pacotes e o
+   bootstrap mantém create-or-verify, sem tomar posse de atualizações vendor.
+   [Fronteira e limites](../domains/packages/REPOSITORIES.md#providers-rpm-e-fronteira-do-bootstrap--22-10-2026).
 9. **Aceitação e entrega Git.** Confrontar os doze critérios acima com evidência
    atual, rever documentação/paths, segredos, compatibilidade e performance.
-   O utilizador levantou a suspensão; manter commits coerentes, assinatura/hooks,
-   publicar e verificar CI/PR e respetiva
+   A suspensão de commits voltou a vigorar após 9d9808c. Quando levantada, manter
+   commits coerentes, assinatura/hooks, publicar e verificar CI/PR e respetiva
    revisão. Merge só por pedido. Testes verdes ou publicação não fecham, por si,
    as lacunas anteriores.
 
    O [guia de restauro](RESTORE.md) foi revisto para seleções explícitas e passou
    o exemplo MIME portable num HOME temporário com idempotência/rollback. O
    [contrato CLI](adr/0023-layer-selector-contract.md) recusa flags antes ignoradas
-   e impede que target-home sugira isolamento de pacotes/system. A suite atual
+   e impede que target-home sugira isolamento de pacotes/system. A suite de 9d9808c
    passou 1431 testes nativos/Fedora, incluindo as políticas dos namespaces
    partilhados e a rejeição de metadados desconhecidos. O input de ambiente
    passou o generator nativo isolado, precedência sintética e rollback; isso
@@ -326,12 +340,22 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    O utilizador aprovou a [referência versionada do benchmark](adr/0024-versioned-restoration-benchmark.md):
    os limites absolutos/relativos mantêm-se, a base antiga continua medida e a
    alternativa não pode contornar uma regressão entre contratos iguais. Os ensaios
-   locais passaram; a CI remota desta implementação ainda tem de ser confirmada.
-   Esta etapa não altera as 217 revisões, políticas críticas ou restantes provas
+   locais e os dez checks remotos passaram para 9d9808c. A revisão XDG posterior
+   passou 64 testes direcionados e permanece sem commit, respeitando a suspensão.
+   A [revisão áudio](../domains/desktop/AUDIO.md) acrescenta duas políticas de
+   preservação e bloqueia novos targets convencionais de cookies PulseAudio;
+   passou 59 testes direcionados e 1437 testes completos nativos/Fedora, com
+   scanners e benchmark nos limites. Não há novas fontes desejadas ou mudanças
+   da sessão. Estas etapas locais ainda não têm validação remota própria.
+   A calibração por si não altera revisões, políticas críticas ou restantes provas
    de reconstrução pendentes acima.
 
 Alterações críticas na máquina e merge continuam a exigir autorização explícita.
 Preparação no Git e diagnósticos não autorizam aplicação automática dessas mudanças.
+
+## Revisão final obrigatória e propostas opcionais posteriores
+
+O pedido adicional de 22-10-2026 está em [POST-DELIVERY-OPTIMIZATION](POST-DELIVERY-OPTIMIZATION.md), já integrado na branch desta PR. **Manter a ordem dos nove itens anteriores**: correções antecipadas só perante defeito essencial comprovado; após fechar a missão principal, executar a revisão final obrigatória de duplicações, relações efetivas, precedências, symlinks, resíduos e desempenho do Fedora versionado, com evidência e segurança; só depois avaliar funcionalidades opcionais como edit/explain/impact, checkpoints limitados, cleanup read-only, changes, adopt, completions e TUI. Não antecipar refactors opcionais nem aplicar limpeza/configurações críticas sem autorização.
 
 ## Adenda posterior à missão principal: consistência do Fedora e simplicidade de uso
 

@@ -79,6 +79,12 @@ Flatpak gere IDs/remotes/instalação user ou system, sem capturar dados autenti
 
 ## HOME: rever uma seleção antes de aplicar
 
+Se a seleção incluir .config/user-dirs.dirs numa conta nova, rever primeiro a
+[inicialização dos diretórios XDG](../domains/storage/USER-DIRECTORIES.md).
+Aplicar esse ficheiro não cria os diretórios pessoais; o utilitário da sessão
+pode repor caminhos inexistentes para HOME. O procedimento nativo ensaiado corre
+antes do primeiro restauro do mapa, com defaults/locale e âmbito explícitos.
+
 Confirmar TOML Kit e o perfil antes de qualquer aplicação HOME. O exemplo seguinte
 seleciona apenas os dois fragmentos MIME já declarados; não seleciona o desktop,
 Coucou, aplicações ou todas as preferências da conta.

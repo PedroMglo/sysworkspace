@@ -71,6 +71,7 @@ local e limita a fonte genérica à criação inicial.
 | Fontes de boot, argumentos e recuperação | [Contrato do domínio system](../domains/system/BOOT.md) |
 | Conta de destino, grupos, subuid/subgid e limites de restauro | [Procedimento e consulta de contas](../domains/system/ACCOUNTS.md) |
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
+| Áudio PipeWire/WirePlumber, pavucontrol e cookies privados | [Responsabilidades, consulta e recuperação](../domains/desktop/AUDIO.md) |
 | Preparar Coucou e selecionar a versão global | [Prefixo manual e ativação HOME](../domains/desktop/COUCOU.md) |
 | Preferências DMS versus outputs gerados | [Inputs, seeds e recuperação](../domains/desktop/GENERATED.md) |
 | Paletas GTK3/GTK4 e import antes do arranque DMS | [Fonte partilhada, geração e prova GTK](adr/0014-terminal-theme-seeds.md#extensão-às-paletas-gtk-e-ao-import-gtk4) |
@@ -82,8 +83,10 @@ local e limita a fonte genérica à criação inicial.
 | Autoridades de fragmento, ativação e implementação externas | [Contrato e referências imutáveis](../domains/services/PROVENANCE.md#autoridade-de-projetos-externos) |
 | Serviços AI Local e afinação Ollama do anfitrião | [Referências e responsabilidades externas](../domains/containers/AI-LOCAL.md) |
 | Aceitação da entrega integral | [Contrato e pendências](DELIVERY.md) |
+| Revisão final obrigatória e melhorias opcionais posteriores | [Ordem P0/P1/P2/P3 e critérios](POST-DELIVERY-OPTIMIZATION.md) |
 | Ensaiar restauro em Fedora isolado | [Contentor](../automation/testing/README.md), [VM com reboots e recover](../automation/testing/VM.md) |
 | Alterar/recuperar montagens persistentes | [Autoridade, preflight e ensaio storage-mounts](../domains/storage/RECOVERY.md) |
+| Downloads/Documents/etc., mapa XDG e marcador local de locale | [Responsabilidades e inicialização numa conta nova](../domains/storage/USER-DIRECTORIES.md) |
 | SSD opcional, udev/helper e candidatos privados por Ansible | [Fontes, fronteiras e renderização sem deployment](../domains/storage/OPTIONAL-SSD.md) |
 | Escolha de ferramentas | [Avaliação](TOOLS.md) |
 | Manter fontes e preferências | [Gestão existente](WORKSTATION.md), [manutenção](MAINTENANCE.md) |

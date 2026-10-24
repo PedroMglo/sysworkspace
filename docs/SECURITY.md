@@ -72,6 +72,14 @@ chaves privadas; os erros mostram o nome do ficheiro e a regra. Só lê ficheiro
 versionados; não pesquisa diretórios privados do computador. O hook de commit
 analisa o índice mesmo que o ficheiro no disco entretanto tenha sido limpo.
 
+Cookies PulseAudio podem ser binários sem assinatura textual. A política recusa
+os caminhos convencionais pulse/cookie, .pulse/cookie e .pulse-cookie, incluindo
+targets HOME/system com fontes renomeadas. O gestor HOME recusa esses novos
+targets antes de plan/apply/capture; não abre o cookie para o identificar. A
+classificação privada do namespace prevalece sobre subconjuntos de preferências
+declaradas. Overrides de ambiente ou caminhos arbitrários não são descobertos
+por este filtro e continuam sob revisão privada. [Contrato e limites](../domains/desktop/AUDIO.md).
+
 Há uma exceção na regra genérica do Gitleaks apenas para linhas TSV completas
 de três nomes RPM (`libyubikey`, `stoken-libs`, `volume_key-libs`), com razão
 Dependency e origem literal fedora ou installer-origin-unconfirmed. O segundo

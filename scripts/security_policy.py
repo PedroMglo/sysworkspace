@@ -10,6 +10,8 @@ import sys
 
 import yaml
 
+from workstation_core.paths import pulse_auth_cookie
+
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_KEY = re.compile(rb'-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----')
 KEESHARE = re.compile(rb'<Private' rb'Key>\s*[^<\s][^<]*</PrivateKey>', re.IGNORECASE)
@@ -27,6 +29,8 @@ def content_issues(name, data):
         issues.append('private key material is forbidden')
     if KEESHARE.search(data):
         issues.append('KeeShare private identity is forbidden')
+    if pulse_auth_cookie(name):
+        issues.append('PulseAudio authentication cookie path is forbidden')
     if data.startswith(b'\x03\xd9\xa2\x9a'):
         issues.append('KeePass database content is forbidden')
     return issues
@@ -68,6 +72,13 @@ def workflow_issues(text):
 def manifest_issues(files):
     issues = []
     system = json.loads(files.get('manifests/system.json', b'{"files": []}'))
+    home = json.loads(files.get('manifests/files.json', b'{"files": [], "symlinks": []}'))
+    for entry in home['files'] + home.get('symlinks', []):
+        if pulse_auth_cookie(entry['target']):
+            issues.append('manifests/files.json: PulseAudio authentication cookie target is forbidden')
+    for entry in system['files']:
+        if pulse_auth_cookie(entry['path']):
+            issues.append('manifests/system.json: PulseAudio authentication cookie target is forbidden')
     overrides = {entry.get('source', 'system/root' + entry['path']) for entry in system['files']
                  if entry['path'].startswith('/etc/dnf/repos.override.d/')}
     assets = json.loads(files['manifests/assets.json'])

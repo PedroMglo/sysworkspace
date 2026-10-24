@@ -27,6 +27,17 @@ class ContentPolicyTests(unittest.TestCase):
         for name in ['home/.env.example', 'packages/keys/RPM-GPG-KEY-example', 'docs/SECURITY.md']:
             self.assertEqual(policy.content_issues(name, b'public information'), [])
 
+    def test_binary_pulse_credentials_are_blocked_by_path_without_a_text_signature(self):
+        synthetic = bytes(range(256))
+        for name in ('domains/desktop/home/.config/pulse/cookie', 'archive/home/.pulse/cookie',
+                     'home/.pulse-cookie', 'some-xdg-root/pulse/cookie'):
+            with self.subTest(name=name):
+                self.assertIn('PulseAudio authentication cookie path is forbidden',
+                              policy.content_issues(name, synthetic))
+        for name in ('domains/desktop/home/.config/pulse/client.conf', 'docs/pulse-cookie.md',
+                     'tests/fixtures/cookie.txt'):
+            self.assertEqual(policy.content_issues(name, b'public example'), [])
+
     def test_private_key_in_disguised_file_is_rejected(self):
         data = b'-----BEGIN ' + b'OPENSSH PRIVATE KEY-----\nsynthetic'
         self.assertTrue(policy.content_issues('innocent.txt', data))
@@ -91,6 +102,24 @@ class ManifestPolicyTests(unittest.TestCase):
     def fixtures(self):
         return {'manifests/assets.json': b'[]',
                 'manifests/observed/coverage.json': b'{"requested_packages": []}'}
+
+    def test_renaming_a_source_cannot_adopt_a_pulse_authentication_target(self):
+        for target in ('.config/pulse/cookie', '.pulse/cookie', '.pulse-cookie'):
+            for collection in ('files', 'symlinks'):
+                files = self.fixtures()
+                manifest = dict(files=[], symlinks=[])
+                manifest[collection] = [dict(target=target, **(
+                    dict(source='public-looking.txt', capture=False) if collection == 'files'
+                    else dict(link='public-looking.txt')))]
+                files['manifests/files.json'] = json.dumps(manifest).encode()
+                with self.subTest(target=target, collection=collection):
+                    self.assertIn('manifests/files.json: PulseAudio authentication cookie target is forbidden',
+                                  policy.manifest_issues(files))
+        files = self.fixtures()
+        files['manifests/system.json'] = json.dumps(dict(files=[
+            dict(path='/var/lib/pulse/.config/pulse/cookie', source='innocent.txt')])).encode()
+        self.assertIn('manifests/system.json: PulseAudio authentication cookie target is forbidden',
+                      policy.manifest_issues(files))
 
     def test_unsigned_repositories_are_rejected(self):
         files = self.fixtures()

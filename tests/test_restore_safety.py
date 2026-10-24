@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -21,6 +22,44 @@ class AdditionalRestoreTests(unittest.TestCase):
         self.output = contextlib.redirect_stdout(io.StringIO())
         self.output.__enter__()
         self.addCleanup(self.output.__exit__, None, None, None)
+
+    def test_pulse_authentication_targets_are_refused_before_reading_or_capturing(self):
+        source = self.root / 'public-looking.txt'
+        source.write_text('reviewed public source\n')
+        native_open = Path.open
+        native_os_open = os.open
+        for name in ('.config/pulse/cookie', '.pulse/cookie', '.pulse-cookie'):
+            target = self.home / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            synthetic = bytes(range(256))
+            target.write_bytes(synthetic)
+            manifest = self.root / 'files.json'
+            manifest.write_text(json.dumps(dict(files=[dict(target=name, source=source.name,
+                capture=True, mode='0o600')], symlinks=[])))
+            def no_cookie_open(path, *args, **kwargs):
+                if path == target:
+                    raise AssertionError('Authentication cookie must not be opened')
+                return native_open(path, *args, **kwargs)
+            def no_cookie_os_open(path, *args, **kwargs):
+                if Path(os.fsdecode(path)) == target:
+                    raise AssertionError('Authentication cookie must not be opened')
+                return native_os_open(path, *args, **kwargs)
+            with patch.object(manage, 'ROOT', self.root), patch.object(manage, 'MANIFEST', manifest), \
+                    patch.object(Path, 'open', no_cookie_open), patch.object(os, 'open', no_cookie_os_open):
+                for operation in (lambda: manage.plan(self.home, 'portable'),
+                                  lambda: manage.apply(self.home, 'portable'),
+                                  lambda: manage.capture(self.home, write=False),
+                                  lambda: manage.capture(self.home, write=True)):
+                    with self.subTest(target=name, operation=operation), \
+                            self.assertRaisesRegex(ValueError, 'authentication cookie'):
+                        operation()
+            self.assertEqual(source.read_text(), 'reviewed public source\n')
+            self.assertEqual(target.read_bytes(), synthetic)
+
+    def test_cookie_symlink_targets_are_not_deployment_resources(self):
+        manifest = dict(files=[], symlinks=[dict(target='.config/pulse/cookie', link='private-cookie')])
+        with self.assertRaisesRegex(ValueError, 'authentication cookie'):
+            manage.selected_entries(manifest)
 
     def test_target_below_symlink_is_rejected_before_any_write(self):
         outside = self.root / 'outside'

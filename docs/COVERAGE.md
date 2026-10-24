@@ -44,6 +44,28 @@ Lua desconhecido é recusado. Estes resultados não são cobertura integral da e
 
 ## Evidência atual
 
+O commit 9d9808c passou 1431 testes nativos/Fedora e todos os dez checks remotos.
+O [contrato de desempenho aprovado](adr/0024-versioned-restoration-benchmark.md)
+conserva tetos/regra relativa e mostra a diferença legada; não contorna regressões
+de contrato igual. A [prova comparativa](VALIDATION.md#referência-versionada-do-benchmark-home--22-10-2026)
+encerra o bloqueio de performance dessa etapa, mantendo os restantes critérios.
+
+A revisão local seguinte de [diretórios XDG](../domains/storage/USER-DIRECTORIES.md)
+preserva o marcador de locale e mantém o mapa no gestor HOME. Prova a ordem
+inicialização nativa → aplicação selecionada → update → rollback num HOME
+descartável. A aplicação isolada do mapa não cria os diretórios pessoais. São
+56 políticas e 216 revisões; o deployment e as fontes desejadas não aumentam.
+
+A revisão seguinte de [áudio](../domains/desktop/AUDIO.md) preserva pulse como
+SENSITIVE e pavucontrol.ini sob gestão local da aplicação/utilizador. O catálogo
+passa a 2454 recursos/2137 relações, 58 políticas e 214 revisões. O controlo
+offline confirmou que só estas duas revisões fecham; gestores, fontes e recursos
+declarativos permanecem iguais. A classificação pulse na baseline de 20-10 foi
+corrigida em 22-10, sem nova captura ou leitura de cookies. Novos targets
+convencionais de autenticação são recusados no gestor HOME e na política Git;
+um subconjunto público não reduz a privacidade do namespace restante.
+Passaram 64 testes direcionados; esta etapa ainda não tem commit/CI próprios.
+
 A fonte 33f7eafd749268488b3189997b13c5000602fb2e passou 1412 testes nativos
 e Fedora isolado (29 skips), gate/scanners/índice e as duas VMs HOME: seis
 arranques/quatro cortes abruptos no total. O restauro passa a proteger também
@@ -331,10 +353,10 @@ parciais, perfis, fontes desconhecidas, metadados stale/incompletos ou generator
 não confirmado também conservam revisão. paths localiza o input reportado sem
 expandir apply/capture/drift. [Contrato](../domains/services/README.md#política-dos-inputs-autostart-declarados).
 
-A fila tem **217 recursos pendentes: 59 configurações, 66 pacotes, 40 unidades e
+A fila tem **214 recursos pendentes: 56 configurações, 66 pacotes, 40 unidades e
 52 nomes de executáveis**. A copropriedade do fragmento foi revista; as restantes
 responsabilidades conservam os seus limites. O catálogo tem agora
-2452 recursos/2127 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
+2454 recursos/2137 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
 ou relações por resolver. As cinco decisões seguintes preservam nvim/uwsm/portais/
 cava/solaar pelo contrato existente, sem novos alvos ou requisitos.
 A revisão do seed KeePassXC reabriu uma intenção privada não demonstrada; quatro

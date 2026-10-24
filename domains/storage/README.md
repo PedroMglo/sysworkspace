@@ -16,6 +16,10 @@ Não desmontar discos nem executar ferramentas de escrita para validar esta cama
 Para novos requisitos de mount/ACL, definir um owner e recuperação antes de adotar.
 [Operações](../../docs/OPERATIONS.md) · [Recuperação](../../docs/RECOVERY.md).
 
+[Diretórios pessoais XDG](USER-DIRECTORIES.md) relaciona o mapa versionado,
+xdg-user-dirs e o marcador local de locale. A ordem de inicialização importa:
+restaurar o ficheiro não cria as pastas e o utilitário pode repor paths ausentes.
+
 A [integração opcional do SSD](OPTIONAL-SSD.md) reúne unidade/helper/udev e fstab.
 Templates de reconstrução têm paths consultáveis, mas permanecem MANUAL. Ansible
 só prepara candidatos privados; não monta discos nem gere dados dos projetos.

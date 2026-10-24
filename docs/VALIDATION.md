@@ -34,9 +34,121 @@ mesmos 1431 testes com 29 skips e construiu os 34 payloads sem os instalar no
 anfitrião. Passaram Ruff dos Python alterados e 862 alvos locais de links Markdown
 (sem validar âncoras ou URLs externos). O benchmark absoluto do gate passou em
 3,0244 s / 25,7 MiB e diff 0,0675 s / 34,5 MiB. As únicas alterações posteriores
-a estes ensaios são documentação dos resultados; a CI remota ainda será verificada.
+a estes ensaios são documentação dos resultados. Os dez checks remotos de push/PR
+passaram para o commit assinado 9d9808c: Python 3.12/3.14, scanners, auditorias e
+[benchmark comparativo](https://github.com/PedroMglo/sysworkspace/actions/runs/39852862403).
+Na CI, restore 2,5383 s / 26,2 MiB, razão 1,012× para a referência aprovada e
+9,62× para o legado; diff 0,0514 s / 35,9 MiB. O relatório conserva ambas as bases.
 Não houve mudança de fontes/gestores desejados, políticas nativas ou workloads.
 As 217 revisões de responsabilidade continuam abertas; esta calibração não as fecha.
+
+## Diretórios XDG e ordem de inicialização — 22-10-2026
+
+A [revisão do domínio storage](../domains/storage/USER-DIRECTORIES.md) acrescenta
+o componente user-directories com o pacote/target já declarados e uma política
+de preservação para user-dirs.locale. Não captura o marcador nem introduz novo
+deployment. O controlo offline, com HOME inacessível e subprocessos proibidos,
+confirmou que só essa revisão fecha: 216 pendências, 2453 recursos/2130 relações
+e as mesmas 245 referências/242 fontes. Todos os recursos declarativos, gestores
+e revisões de pacotes/unidades/executáveis permanecem iguais.
+
+Bubblewrap sem rede/HOME real provou com xdg-user-dirs 0.18-11.fc43 que aplicar
+o mapa antes de criar as pastas permite ao utilitário repor Downloads para HOME.
+O rollback real recusou eliminar essa edição posterior. Inicializar primeiro a
+conta sintética com os defaults revistos e LC_ALL=C criou oito pastas. O gestor
+HOME de 9d9808c aplicou só o mapa, foi idempotente, preservou os bytes em dois
+updates nativos e recuperou o mapa nativo original por rollback, mantendo as
+pastas vazias. O marcador de locale foi criado pelo utilitário. Não houve acesso
+ao HOME/sessão/dados reais; não se prova outra versão, idioma ou migração de dados.
+
+Passaram 64 testes existentes de application-state, source-layout, restore e CLI,
+check.py, gate do índice/scanners e 875 alvos de links locais (sem âncoras ou URLs
+externos). Inspect/paths/dependencies localizam o componente; o preview JSON
+seleciona somente .config/user-dirs.dirs e continua sem executar gestores. Esta
+etapa local é posterior à CI verde de 9d9808c; não atribuir essa CI às alterações
+ainda sem commit. A suspensão atual de commits é respeitada.
+
+## Áudio e proteção de cookies privados — 22-10-2026
+
+A revisão [audio-session](../domains/desktop/AUDIO.md) acrescenta duas políticas
+de preservação, sem alvos HOME ou novos requisitos. O controlo offline, com
+HOME inacessível e subprocessos proibidos, confirmou exatamente duas revisões
+fechadas: pulse e pavucontrol.ini. São agora 214 pendências, 2454 recursos/2137
+relações, 58 políticas e as mesmas 245 referências/242 fontes. Recursos
+declarativos, gestores e filas de pacotes/unidades/executáveis mantêm-se iguais.
+Paths distingue os dois locais convencionais de deployment; audio-session não
+seleciona um plano HOME. As três unidades user têm metadados carregados e
+proveniência vendor associada, sem prova de execução, bytes ou áudio funcional.
+
+Um controlo negativo anterior mostrou que um cookie binário sintético de 256
+bytes passava a política de conteúdo por não ter assinatura textual. A correção
+recusa caminhos convencionais no Git e targets HOME/system, incluindo fontes
+renomeadas. O gestor HOME recusa plan/apply/capture antes de abrir os targets;
+os testes vigiam Path.open e os.open e confirmam bytes privados/fontes intactos.
+Uma preferência segura não pode reclassificar o restante namespace privado.
+Passaram 59 testes direcionados (seis novos) e Ruff dos sete Python alterados.
+Não houve leitura de cookies ou valores de ambiente privados, testes de microfone,
+mudanças de áudio, journals, locks ou backups. A baseline observada continua
+datada de 20-10: só a classificação PulseAudio foi corrigida em 22-10.
+
+A adenda documental da PR foi preservada em POST-DELIVERY-OPTIMIZATION, com o
+contrato DELIVERY conciliado com as alterações locais. A revisão final P2 é
+obrigatória depois de P1; funcionalidades P3 ficam opcionais. Os checks remotos
+consultados em 3e62db3 passaram, mas não validam esta etapa local ainda sem commit.
+Os dois commits da integração GitHub estão unsigned e exigem tratamento no fluxo
+de entrega. A suspensão de novos commits permanece ativa.
+
+A árvore preparada b39b179e05c1a4e792ec219acd1537c02bc66ff0 passou 1437 testes
+nativos em 130,483 s, sem skips, e os mesmos 1437 no Fedora 44 em 97,959 s,
+com 29 skips explicitados pelo ambiente. O contentor verificou aplicação HOME,
+idempotência/rollback e construiu 34 payloads sem os instalar no anfitrião.
+Gate do índice, scanners completos e 892 alvos de links locais passaram;
+âncoras/URLs externas não estão incluídas nessa verificação de links.
+
+O benchmark de três amostras contra o commit assinado 9d9808c, com o mesmo
+contrato, passou: restore 1,7383 s / 28,1 MiB, razão 1,011×; diff 0,0654 s /
+34,4 MiB, razão 1,014×. Mantêm-se tetos absolutos e a regra relativa; não se
+alterou a referência aprovada ou o protocolo. São métricas do gestor em fixture,
+sem conclusão sobre desempenho do Fedora real. Só documentação de evidência e
+segurança mudou depois da árvore ensaiada.
+
+O drift nativo selecionado de audio-session confirmou somente os cinco pacotes
+declarados: cinco ok, zero drift/unknown. Não consultou preferências PulseAudio,
+pavucontrol, devices ou estado de clientes; presença não prova funcionalidade.
+A nova tentativa sudo -n para os fingerprints firewalld confirmou autenticação
+indisponível, sem abrir diálogo, executar o diagnóstico protegido ou alterar políticas.
+
+A revisão posterior da [fronteira do bootstrap RPM](../domains/packages/REPOSITORIES.md#providers-rpm-e-fronteira-do-bootstrap--22-10-2026)
+consultou somente associações RPM dos 17 destinos públicos derivados do catálogo.
+Nove associações foram estabelecidas; os restantes oito não têm provider confirmado
+por essa consulta. Os requisitos não incluem release RPMs e a manutenção vendor
+conserva DNF/RPM; create-or-verify não substitui diferenças. Não se inferiram
+ausência, origem histórica, bytes, confiança ou novos requisitos. Esta revisão
+de leitura/documentação não muda fontes, código, contagens ou a suite já ensaiada.
+
+## Atualização nativa dos checks de rede — 22-10-2026
+
+As consultas existentes drift --component firewall/routing/dns/cockpit, com o
+grupo system network, foram executadas individualmente sem sudo ou alterações.
+Os sete checks passaram: quatro das duas zonas permanent/runtime, regras próprias
+de routing, LLMNR global carregado e configuração do socket Cockpit. No total dos
+quatro relatórios há 15 recursos ok, zero drift, dois unknown e três excluídos.
+Os dois unknown são os XML /etc/firewalld/zones/* declarados, inacessíveis à conta;
+não se infere igualdade de bytes a partir da API. Os excluídos têm âmbito externo
+ou enablement não declarado; não são ausências ou falhas do serviço.
+
+Audit --probe routing_decisions também obteve os quatro resultados de metadados
+suportados, sem pacotes de rede ou consultas DNS. São observações sequenciais e
+DYNAMIC, sem adoção das rotas/interfaces. Estes checks não provam todo o ruleset,
+definições dos serviços, conectividade, VPN/kill switch, seleção de DNS ou fugas.
+
+Foi preparado um diagnóstico fixo de fingerprints/metadados para os caminhos
+firewalld conhecidos, sem exportar conteúdos ou nomes desconhecidos. Quatro
+fixtures Bubblewrap verificaram hashes regulares limitados, recusa de symlinks
+no alvo/ancestrais e ancestrais graváveis, além da distinção de ausências reais.
+A autenticação local sudo expirou antes de obter um relatório nativo: a leitura
+protegida permanece pendente, sem publicar um resultado parcial ou inferir que
+os ficheiros não existem. Os relatórios privados ficam em local/, modo 0600.
 
 ## Identidade da reposição HOME e journals compactos — 22-10-2026
 

@@ -1796,8 +1796,8 @@
     },
     {
       "name": "pulse",
-      "kind": "generated-state",
-      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+      "kind": "private-state",
+      "reason": "Namespace PulseAudio pode conter cookie de autenticação, configuração e estado local; preservar sem ler conteúdos ou exportar credenciais."
     },
     {
       "name": "pypoetry",

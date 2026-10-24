@@ -111,3 +111,36 @@ dois aliases. RPM atribui links e irmãos 2020 aos release RPMs free/nonfree 44-
 os hashes dos irmãos coincidem com as fontes Git. O preflight completo e drift
 seletivo passaram em leitura, sem alterar o Fedora. Não se promoveu o inventário
 a intenção de instalação nem se adotou a manutenção dos irmãos vendor.
+
+## Providers RPM e fronteira do bootstrap — 22-10-2026
+
+A revisão de responsabilidades consultou a base RPM para os 17 destinos públicos
+de repositórios/chaves que o catálogo deriva das fontes Git, incluindo grupos
+opcionais. Foram consultas -qf com plugins desativados e rc/macros de sistema
+explícitos; não se leram configurações privadas ou executaram instalações,
+scriptlets, downloads ou atualizações de cache.
+
+| Destinos declarados | Provider registado na base RPM | Associação encontrada |
+| --- | --- | --- |
+| protonvpn-stable.repo | protonvpn-stable-release 1.0.5-1.noarch | Um ficheiro |
+| rpmfusion-free.repo, rpmfusion-free-updates.repo e alias de chave Fedora 44 | rpmfusion-free-release 44-3.noarch | Três caminhos |
+| rpmfusion-nonfree.repo, rpmfusion-nonfree-updates.repo e alias de chave Fedora 44 | rpmfusion-nonfree-release 44-3.noarch | Três caminhos |
+| terra.repo | terra-release 44-10.noarch | Um ficheiro |
+| RPM-GPG-KEY-terra44 | terra-gpg-keys 44-6.noarch | Uma chave pública |
+
+Nos oito destinos restantes a consulta não estabeleceu provider. Isso não prova
+ausência do ficheiro, origem manual, instalador histórico ou falta de responsável.
+A consulta de cabeçalhos também não verifica os bytes atuais, flags de configuração,
+confiança da chave, opções carregadas ou disponibilidade numa reinstalação.
+
+Nenhum release RPM está declarado como requisito em grupos.pacotes. Não há motivo
+comprovado nesta revisão para acrescentá-los ou trocar o motor de bootstrap:
+create-or-verify cria só ausências e recusa substituir diferenças; DNF/RPM continua
+responsável pelo ciclo de vida dos providers nativos. A cópia Git é uma expectativa
+de bootstrap verificável, não um escritor concorrente de atualizações vendor.
+Se um upgrade legítimo mudar esses ficheiros, rever a expectativa/procedimento;
+não aplicar uma versão Git antiga para eliminar o conflito.
+
+As observações detalhadas ficam privadas em local/. Esta revisão não fecha as
+revisões de origem, intenção e recuperação dos pacotes observados, não acrescenta
+arestas efetivas ao grafo nem modifica a baseline antiga ou a configuração ativa.

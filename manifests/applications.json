@@ -1338,6 +1338,69 @@
           "reviewed_at": "2026-10-22"
         }
       ]
+    },
+    {
+      "id": "user-directories",
+      "name": "Diretórios pessoais XDG e marcador de locale",
+      "domain": "storage",
+      "packages": [
+        "xdg-user-dirs"
+      ],
+      "targets": [
+        ".config/user-dirs.dirs"
+      ],
+      "manual": [
+        "Consultar domains/storage/USER-DIRECTORIES.md. O pacote já pertence a desktop-base; HOME gere somente o mapa revisto user-dirs.dirs. O gestor não cria os oito diretórios pessoais nem copia os seus dados.",
+        "Numa conta nova, inicializar os diretórios pelo utilitário nativo antes de aplicar o mapa HOME. Rever locale, defaults e destinos existentes; não executar --force para reconciliar uma conta em uso. O utilitário pode repor caminhos inexistentes para HOME, pelo que restauro de ficheiros sozinho não prova esta integração.",
+        "Preservar user-dirs.locale como estado local do utilitário; não versionar a língua observada ou inferir o escritor histórico. Rollback HOME cobre o ficheiro declarado, não os diretórios, dados ou a migração de nomes."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "user-dirs.locale",
+          "reason": "Preservar o marcador local de locale usado por xdg-user-dirs e interfaces de migração de nomes. A documentação upstream e o manual instalado descrevem o primeiro arranque; isso não prova quem escreveu o ficheiro observado nem qual locale está ativa. A política não lê, captura ou promove o marcador a configuração desejada. O mapa user-dirs.dirs conserva o gestor HOME e os diretórios/dados exigem procedimento próprio.",
+          "references": [
+            "https://wiki.freedesktop.org/www/Software/xdg-user-dirs/"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "audio-session",
+      "name": "Áudio da sessão: PipeWire, compatibilidade PulseAudio e pavucontrol",
+      "domain": "desktop",
+      "packages": [
+        "pipewire",
+        "pipewire-pulseaudio",
+        "wireplumber",
+        "pulseaudio-utils",
+        "pavucontrol"
+      ],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/AUDIO.md. Estes pacotes já pertencem a desktop-base; a vista não instala outro servidor nem altera o áudio. Preferências, volumes, perfis, ligações e estado privado continuam locais.",
+        "Os ficheiros vendor, overrides de áudio e estado de dispositivos têm responsabilidades distintas. O backport Bluetooth existente conserva receita, wrapper, drop-in e recuperação próprios; consultar bluetooth-audio. Não reiniciar serviços, ativar microfones ou executar testes de captura durante inventário.",
+        "Cookies de autenticação PulseAudio e caminhos alternativos por ambiente ficam privados. A existência do namespace pulse não prova servidor PulseAudio ativo ou autoria histórica. Não capturar pavucontrol.ini ou o namespace pulse; restauração privada deve respeitar a implementação e dispositivos da nova instalação."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "pavucontrol.ini",
+          "reason": "Preservar preferências locais de apresentação do pavucontrol sob gestão da aplicação/utilizador. A fonte upstream confirma o caminho no diretório XDG de configuração; não confirma conteúdo, instalação histórica, servidor ou valores de volume/perfis ativos. Não capturar ou promover estas preferências a requisitos nesta revisão.",
+          "references": [
+            "https://raw.githubusercontent.com/pulseaudio/pavucontrol/v6.2/src/mainwindow.cc"
+          ],
+          "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "pulse",
+          "reason": "Preservar o namespace local de compatibilidade PulseAudio, potencialmente incluindo cookies de autenticação, configurações e bases de estado. A política SENSITIVE é conservadora e não confirma a presença de um cookie ou servidor específico. Não ler, seguir aliases, copiar, capturar ou gerir esses conteúdos; overrides PULSE_COOKIE/PULSE_CLIENTCONFIG e XDG exigem revisão privada. A configuração PipeWire e o backport Bluetooth têm âmbitos separados.",
+          "references": [
+            "https://wiki.freedesktop.org/www/Software/PulseAudio/FAQ/",
+            "https://docs.pipewire.org/page_man_pipewire-pulse_conf_5.html"
+          ],
+          "reviewed_at": "2026-10-22"
+        }
+      ]
     }
   ]
 }

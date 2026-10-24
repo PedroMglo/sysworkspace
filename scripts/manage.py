@@ -15,7 +15,7 @@ import stat
 import sys
 import tempfile
 
-from workstation_core.paths import safe_path
+from workstation_core.paths import pulse_auth_cookie, safe_path
 from workstation_core.sources import home_install_policy, home_source, regular_source
 from workstation_core import dms_layout, dms_rules, home_metadata, home_transactions, toml_fragment
 
@@ -190,6 +190,8 @@ def selected_entries(manifest, targets=None):
     if any(e.get('repository_template') and e.get('capture') for e in entries):
         raise ValueError('Repository pointer must be non-capturable')
     for entry in entries:
+        if pulse_auth_cookie(entry['target']):
+            raise ValueError('PulseAudio authentication cookie must remain local: ' + entry['target'])
         home_install_policy(entry)
     return [e for e in entries if not targets or e['target'] in targets]
 

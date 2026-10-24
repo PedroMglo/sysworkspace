@@ -51,12 +51,16 @@ def build():
     managed = json.loads((ROOT / 'manifests/files.json').read_text())['files']
     prefixes = {Path(entry['target']).parts[1] for entry in managed if entry['target'].startswith('.config/')}
     for name in observed['paths']['data']['.config']:
-        if name in prefixes:
+        matched = next(({'kind': row['kind'], 'reason': row['reason']}
+                        for row in decisions['configurations'] if re.fullmatch(row['pattern'], name)), None)
+        if matched and matched['kind'] == 'private-state':
+            # A reviewed preference does not make credentials in the same
+            # namespace public. The catalog still derives the managed subset.
+            decision = matched
+        elif name in prefixes:
             decision = {'kind': 'managed-subset', 'reason': 'Preferências explícitas em manifests/files.json; restantes dados ficam locais.'}
         else:
-            decision = next(({'kind': row['kind'], 'reason': row['reason']}
-                             for row in decisions['configurations'] if re.fullmatch(row['pattern'], name)),
-                            {'kind': 'local-state', 'reason': 'Estado de aplicação ou desktop alternativo; só metadados inventariados.'})
+            decision = matched or {'kind': 'local-state', 'reason': 'Estado de aplicação ou desktop alternativo; só metadados inventariados.'}
         paths.append({'name': name, **decision})
     enabled = {}
     for scope in ['user', 'system']:

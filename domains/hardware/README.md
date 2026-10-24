@@ -128,6 +128,9 @@ não ensaiam suspend/resume ou mudanças de driver na estação.
 
 ## CDI e áudio Bluetooth
 
+A [vista de áudio da sessão](../desktop/AUDIO.md) separa pacotes/unidades vendor,
+preferências da aplicação e autenticação privada do backport abaixo.
+
 `inspect nvidia-cdi` mostra o grupo opt-in, helper PCI e expectativas do doctor.
 O grupo não muda drivers nem é selecionado por omissão. `inspect bluetooth-audio`
 localiza a receita manual em `recipes/pipewire-hfp/`, hashes e recuperação. O plugin

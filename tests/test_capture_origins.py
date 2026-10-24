@@ -66,6 +66,25 @@ class PackageOriginCaptureTests(unittest.TestCase):
         self.assertEqual({row['name'] for row in rows}, set(names))
         self.assertTrue(all(row['kind'] == 'private-state' for row in rows))
 
+    def test_pulse_namespace_is_sensitive_metadata_without_reading_cookies(self):
+        result = self.build(configurations=('pulse',))
+        rows = json.loads(result['coverage.json'])['configurations']
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['name'], rows[0]['kind']), ('pulse', 'private-state'))
+        self.assertEqual(set(rows[0]), {'name', 'kind', 'reason'})
+
+    def test_a_declared_safe_preference_cannot_downgrade_a_sensitive_namespace(self):
+        decisions = capture.policy()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'manifests').mkdir()
+            (root / 'manifests/files.json').write_text(json.dumps(dict(files=[
+                dict(target='.config/pulse/client.conf')])))
+            with patch.object(capture, 'ROOT', root), patch.object(capture, 'policy', return_value=decisions):
+                result = self.build(configurations=('pulse',))
+        row, = json.loads(result['coverage.json'])['configurations']
+        self.assertEqual(row['kind'], 'private-state')
+
     def test_opaque_origin_is_not_relabelled_as_fedora_and_unknown_is_not_a_dependency(self):
         result = self.build('example\t1-1.x86_64\t' + 'a' * 32 + '\tUser\n')
         self.assertNotIn('\tfedora\t', result['rpm.tsv'])

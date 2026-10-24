@@ -1,5 +1,9 @@
 # Desktop e conta
 
+[Áudio da sessão](AUDIO.md): pacotes PipeWire/WirePlumber, proveniência das
+unidades, preferências pavucontrol e proteção do estado privado PulseAudio;
+o backport Bluetooth mantém gestão separada.
+
 `manage.py` gere HOME por mapeamento source/target e perfis, com fragmentos INI/JSON/TOML,
 preservação de pais externos e backup. Hyprland/DMS/Quickshell, shell e terminais
 ficam em `home/` deste domínio; [arquitetura da sessão](../../docs/ARCHITECTURE.md) e
