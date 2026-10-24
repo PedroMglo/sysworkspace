@@ -53,6 +53,12 @@ SSH/GPG ou estado autenticado de VPN/sincronização. A seleção e os segredos 
 YubiKey ficam locais. Um restauro de preferências não deve mudar fatores de
 autenticação nem programar a chave.
 
+## Experiência do utilizador e revisão de qualidade da PR #18
+
+O utilizador continua livre para trabalhar e experimentar localmente sem Git; as regras de commit para **intervenções persistentes executadas por agentes** não impõem versionamento a pastas ou dados pessoais. A experiência simples pretendida, a distinção entre comandos atuais e futuros e os limites da recuperação estão em [docs/DAILY-WORKFLOW.md](docs/DAILY-WORKFLOW.md).
+
+**Não desviar da missão principal.** Seguir a ordem de [docs/DELIVERY.md](docs/DELIVERY.md). Apenas após concluir a entrega principal, e **antes de declarar a PR pronta**, realizar a [auditoria final de coerência entre Fedora e sysworkspace](docs/FINAL-CONFIGURATION-REVIEW.md): fontes/writers duplicados, configurações sobrepostas, symlinks mal resolvidos, serviço/autostart/timer indevido, resíduos e permissões, com provas e aprovação antes de alterações críticas/remoções. **Não confundir esta auditoria com tuning de performance.** Melhorias de UX e comandos novos são P3 opcionais e diferidos, segundo [docs/POST-DELIVERY-OPTIMIZATION.md](docs/POST-DELIVERY-OPTIMIZATION.md).
+
 ## Compatibilidade e validação
 
 Preservar os caminhos legados de transações/locks documentados em
