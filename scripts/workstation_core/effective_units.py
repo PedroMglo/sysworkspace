@@ -105,7 +105,11 @@ def observe(scope, name, reverse, command, configuration_index=None, origin_prob
 
 
 def collect(data, resource, reverse=False, command=audit.command, home=None, origins=False, origin_probe=None):
+    from .scope_exclusions import require_in_scope
+    require_in_scope(catalog.resolve(data, resource))
     seeds = selection(data, resource)
+    excluded = {r['id'] for r in data['resources'] if r.get('scope_exclusion')}
+    seeds = [seed for seed in seeds if identifier(*seed) not in excluded]
     configuration_index = unit_configuration.declarations(data, home or Path.home())
     captured_at = dt.datetime.now(dt.timezone.utc).isoformat()
     provider = unit_provenance.lookup(origin_probe or ownership.rpm_candidates) if origins else None

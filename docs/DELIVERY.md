@@ -7,18 +7,20 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
-A baseline validada de 24-10 após o bootstrap ChatGPT tem 16 revisões brutas,
-15 excluindo Coucou: oito nomes executáveis e sete unidades. A declaração opcional
-ChatGPT fecha uma das dezasseis revisões originais no âmbito documentado; não prova
-instalação ou restauro de dados privados. Commits assinados e atualização do remoto
-estão autorizados quando o conjunto original completo estiver revisto e validado;
-a condição ainda não foi atingida. P1 e a revisão final P2 continuam abertas.
+A baseline validada de 24-10 após a exclusão AI Local/Symbiont tem 14 revisões
+brutas/13 excluindo Coucou: seis nomes e sete unidades. Das dezasseis originais,
+ChatGPT tem revisão concluída no âmbito documentado, duas entradas estão excluídas
+por decisão atual do utilizador e treze permanecem pendentes. AI Local/Symbiont
+ficam preservados na máquina, sem adoção ou reconstrução; o seu futuro não está
+decidido. Commits assinados e atualização do remoto estão autorizados quando o
+conjunto original estiver revisto/validado; a condição ainda não foi atingida.
+P1 e a revisão final P2 continuam abertas. [Âmbito da exclusão](reviews/2026-10-24-ai-local-exclusion.md).
 
 ## Critérios de aceitação
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
 | --- | --- | --- |
-| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | parcial: 8 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
+| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | parcial: 6 nomes em âmbito com origens por rever e dois excluídos por decisão atual, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
 | 2. Encontrar ficheiros | paths, fontes em onze domínios, localizações datadas de executáveis nas seis raízes inventariadas, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados e entradas publicadas; presença atual e restantes caminhos mantêm-se não inspecionados |
 | 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM, política literal dos inputs autostart completos e decisões separadas de preservação de inputs vendor, fstab e bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |

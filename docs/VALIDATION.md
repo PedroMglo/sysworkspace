@@ -1,5 +1,20 @@
 # Validação
 
+## AI Local e Symbiont ignorados, preservados na máquina — 24-10-2026
+
+A decisão explícita do utilizador fica em scope_exclusions do catálogo: sete IDs
+exatos, com exclusão de triagem/consultas nativas e sem remoção, desativação ou
+adoção. Ollama partilhado conserva gestão independente; histórico permanece.
+Uma exclusão não pode ocultar recursos com writer/desired declarado.
+
+A árvore 4d420128a9ee29515b03d930e39743dfde2c5c29 passou 1800 testes nativos
+(215,422 s, sem dispensas), Fedora isolado (153,909 s, 30 dispensas), 101 dirigidos,
+check/Ruff/scanners e benchmark 3,2869 s/0,0653 s. CLI global verificada de /tmp.
+[Âmbito, compatibilidade e reversão](reviews/2026-10-24-ai-local-exclusion.md).
+Há 14 revisões brutas/13 sem Coucou. Das dezasseis originais, uma está concluída,
+duas excluídas por decisão atual e treze pendentes. Condição de commits/push
+por cumprir; P1/P2 abertos, sem mudança nativa. Só evidência após a árvore testada.
+
 ## ChatGPT: bootstrap por componente e histórico preservado — 24-10-2026
 
 O grupo chatgpt é manual/opt-in; repo e chave pública ficam no domínio development

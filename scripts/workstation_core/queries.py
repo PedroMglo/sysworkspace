@@ -8,6 +8,7 @@ import sys
 
 from . import audit, binary_observations, binary_provenance, boot_policy, catalog, coverage, drift, effective_units, generated_units, ownership, privileged_audit, unit_configuration
 from . import manual_apps
+from .scope_exclusions import require_in_scope
 from . import repository_policy
 from . import ownership_observations
 
@@ -21,6 +22,7 @@ def home_plan_selection(root, resource, requested=()):
     """Resolve catalog membership only; the existing HOME manager owns the plan."""
     data = catalog.build(root)
     item = catalog.resolve(data, resource)
+    require_in_scope(item)
     members = catalog.members(data, item['id'])
     targets = [row['target'] for row in data['resources'] if row['id'] in members and row['kind'] == 'home']
     if not targets:
@@ -348,6 +350,7 @@ def handle(args, adapter):
         if args.pending:
             data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'],
                         resources=data['review_resources'],
+                        scope_exclusions=data['scope_exclusions'],
                         package_responsibility_reviews=data['package_responsibility_reviews'])
     elif name == 'audit-privileged':
         data = privileged_audit.collect(authenticate=args.authenticate)

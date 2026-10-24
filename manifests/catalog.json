@@ -584,13 +584,16 @@
       "resources": [
         "service:user:ai-local-ollama-unix-bridge.service",
         "service:user:ai-local-telemetry-authority.service",
-        "service:system:ollama.service"
+        "service:system:ollama.service",
+        "binary:@",
+        "binary:symbiont"
       ],
       "configuration_locations": [
         "/etc/systemd/system/ollama.service.d/90-ai-local.conf"
       ],
       "procedure": "domains/containers/AI-LOCAL.md",
       "notes": [
+        "Decisão atual do utilizador: ignorar AI Local e Symbiont no sysworkspace enquanto decide o seu futuro. Preservar instalações, serviços e dados; não eliminar, desativar, reinstalar ou reconciliar. As referências seguintes são históricas, não uma intenção de ativação.",
         "A documentação ai-local-stack atribui à Stack a instalação do bridge e supervisão da telemetria; a implementação da telemetria pertence a PedroMglo/ai-local-resource-governor. Referência documental ee1834ee48dd5c915016f3c5bdb055962a5cffa9; não identifica a revisão dos bytes instalados.",
         "O grupo system ollama conserva o override.conf de afinação; ollama-service prepara o fragmento base opt-in sem adoção nativa. 90-ai-local.conf é integração da Stack; restantes drop-ins e intenção de ativação mantêm revisão independente.",
         "Este componente é uma referência de responsabilidades. Código, geração, artefactos, Compose, ambientes, identidades e dados dos workloads permanecem nos seus projetos."
@@ -1990,5 +1993,22 @@
       "autostart",
       "user_timers"
     ]
-  }
+  },
+  "scope_exclusions": [
+    {
+      "id": "ai-local-and-symbiont",
+      "resources": [
+        "component:ai-local",
+        "component:ai-local-stack",
+        "component:ai-local-resource-governor",
+        "binary:@",
+        "binary:symbiont",
+        "service:user:ai-local-ollama-unix-bridge.service",
+        "service:user:ai-local-telemetry-authority.service"
+      ],
+      "reason": "Pedido explícito do utilizador em 24-10-2026: sysworkspace deve ignorar AI Local e Symbiont enquanto não decide se serão descontinuados ou reaproveitados. Preservar a máquina; sem eliminação, desativação, captura de conteúdos, adoção ou reconstrução. Ollama global e recursos partilhados mantêm revisão independente.",
+      "reviewed_at": "2026-10-24",
+      "procedure": "domains/containers/AI-LOCAL.md"
+    }
+  ]
 }

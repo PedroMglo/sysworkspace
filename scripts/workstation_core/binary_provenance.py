@@ -11,6 +11,7 @@ import tomllib
 import tooling
 from . import binary_observations, executable_catalog, ownership, python_user_provenance, tool_state, uv_python_provenance
 from .paths import safe_path
+from .scope_exclusions import require_in_scope
 
 METADATA_LIMIT = 1024 * 1024
 MAX_NAMES = 512
@@ -203,6 +204,8 @@ def collect(data, name, home, system_root=Path('/'), rpm=None, python_index=None
     home, system_root = home.absolute(), system_root.absolute()
     resources = {r['id']: r for r in data['resources']}
     declared = resources.get('binary:' + name)
+    if declared:
+        require_in_scope(declared)
     declarations = declared['declarations'] if declared else []
     declared_ids = {d['resource'] for d in declarations}
     declared_packages = {e['target'] for e in data['relations']
@@ -249,15 +252,17 @@ def collect(data, name, home, system_root=Path('/'), rpm=None, python_index=None
 
 
 def collect_catalog(data, home, uv_python_index=None):
-    names = sorted(r['name'] for r in data['resources'] if r['kind'] == 'executable-name')
+    excluded = sorted(r['name'] for r in data['resources'] if r['kind'] == 'executable-name' and r.get('scope_exclusion'))
+    names = sorted(r['name'] for r in data['resources'] if r['kind'] == 'executable-name' and not r.get('scope_exclusion'))
     if len(names) > MAX_NAMES:
         raise ValueError('Catalog provenance exceeds the bounded batch; query individual names')
-    index = python_user_provenance.scan(home.absolute(), set(names), metadata_text)
+    index = python_user_provenance.scan(home.absolute(), set(names), metadata_text) if names else None
     extra = dict(uv_python_index=uv_python_index) if uv_python_index is not None else {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(lambda name: collect(data, name, home, python_index=index, **extra), names))
-    return dict(schema=1, scope='Catalogued names only, each in six fixed global directories; not filesystem discovery',
+    return dict(schema=1, scope='In-scope catalogued names only, each in six fixed global directories; excluded names are not searched; not filesystem discovery',
         captured_at=dt.datetime.now(dt.timezone.utc).isoformat(), names=len(names), maximum_names=MAX_NAMES,
         search_complete=all(r['search_complete'] for r in results), results=results,
+        excluded_names=excluded,
         names_with_some_provider=sum(any(c['provider'] for c in r['candidates']) for r in results),
         note='A provider for one location does not establish the other locations or shell selection; no desired state is written')

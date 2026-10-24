@@ -105,7 +105,7 @@ local e limita a fonte genérica à criação inicial.
 | Recuperar | [Recuperação](RECOVERY.md), [restauro completo](RESTORE.md) |
 | Cobertura, auditoria e fases seguintes | [Baseline](AUDIT-2026-10-20.md), [21-10](AUDIT-2026-10-21.md), [22-10](AUDIT-2026-10-22.md), [cobertura](COVERAGE.md) |
 | Autoridades de fragmento, ativação e implementação externas | [Contrato e referências imutáveis](../domains/services/PROVENANCE.md#autoridade-de-projetos-externos) |
-| Serviços AI Local e afinação Ollama do anfitrião | [Referências e responsabilidades externas](../domains/containers/AI-LOCAL.md) |
+| AI Local/Symbiont ignorados e preservados; Ollama partilhado separado | [Decisão atual e referências históricas](../domains/containers/AI-LOCAL.md) |
 | Aceitação da entrega integral | [Contrato e pendências](DELIVERY.md) |
 | Revisão final obrigatória e melhorias opcionais posteriores | [Ordem P0/P1/P2/P3 e critérios](POST-DELIVERY-OPTIMIZATION.md) |
 | Ensaiar restauro em Fedora isolado | [Contentor](../automation/testing/README.md), [VM com reboots e recover](../automation/testing/VM.md) |

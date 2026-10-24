@@ -6,6 +6,7 @@ import re
 
 from .sources import home_install_policy, package_directories, regular_source, system_source
 from . import repository_bootstrap, repository_sources
+from . import scope_exclusions
 from . import tool_state
 from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_input_policy, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
 
@@ -480,6 +481,7 @@ def build(root=ROOT):
     application_services.project(resources, relations, application_services.policies(root, applications, files['files']))
     service_authorities.project_manual(resources, relations)
     service_contracts.project_request_authorities(resources, relations)
+    scope_exclusions.annotate(root, resources, metadata)
     for item in resources.values():
         if item['kind'] == 'service':
             item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)

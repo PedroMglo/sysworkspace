@@ -38,6 +38,15 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
     import system
 
     data = catalog.build(adapter.ROOT)
+    if component:
+        item = catalog.resolve(data, component)
+        if item.get('scope_exclusion'):
+            return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+                scope=dict(profile=profile, package_groups=[], system_groups=[], component=component),
+                summary=dict(ok=0, drift=0, unknown=0, excluded=1, runtime_differences=0, persistent_drift=0),
+                resources=[dict(resource=item['id'], status='excluded', desired=None, current=None,
+                                reason=item['scope_exclusion']['reason'])],
+                limitations=['Explicit user scope exclusion; no native comparison or change; not proof of absence.'])
     selected = catalog.members(data, catalog.resolve(data, component)['id']) if component else None
     rows = []
 

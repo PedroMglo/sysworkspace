@@ -5,7 +5,7 @@ Sysworkspace declara instalação global de runtimes/ferramentas nos grupos
 dados, ambientes e máquinas virtuais. O catálogo classifica o componente como
 EXTERNAL e liga-o às declarações globais existentes.
 
-[AI Local no anfitrião](AI-LOCAL.md) relaciona o bridge Ollama e a telemetria
+[AI Local/Symbiont ignorados por decisão atual](AI-LOCAL.md) preserva instalações e histórico. A referência relaciona o bridge Ollama e a telemetria
 externos com os ficheiros globais já geridos, mantendo geração e workloads nos
 projetos. `inspect ai-local` e `paths ai-local` mostram essa fronteira e as lacunas.
 

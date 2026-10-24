@@ -247,7 +247,7 @@ def report(root, live=False, home=None, privileged=False):
                 observation['sections'][name] = value
     reviews = [review_resource(r)
                for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and not r.get('origin_owners') and
-               not r.get('provenance_review_complete') and
+               not r.get('scope_exclusion') and not r.get('provenance_review_complete') and
                not r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope') and
                not r.get('manual_entry_preservation_review', {}).get('complete_in_published_scope') and
                not package_policy.review_complete(r) and
@@ -311,6 +311,8 @@ def report(root, live=False, home=None, privileged=False):
         live_audit_complete=live_complete,
         privileged_observation=privileged_observation,
         review_resources=reviews,
+        scope_exclusions=[dict(resource=r['id'], **r['scope_exclusion'])
+                          for r in data['resources'] if r.get('scope_exclusion')],
         package_responsibility_reviews=dict(
             resources=[r['id'] for r in data['resources'] if package_policy.review_complete(r)],
             scope='Reviewed native preservation/reconstruction decisions; not adoption or effective configuration proof',

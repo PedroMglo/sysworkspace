@@ -1,5 +1,38 @@
 # AI Local: serviços externos e integração no anfitrião
 
+## Decisão atual: ignorar e preservar — 24-10-2026
+
+O utilizador pediu que AI Local e Symbiont sejam ignorados pelo sysworkspace
+até decidir se serão descontinuados ou reaproveitados. A hipótese inicial de
+remoção foi revogada antes de qualquer operação nativa: nenhum serviço foi
+parado/desativado e nenhum ficheiro, pacote, projeto ou dado foi eliminado.
+
+scope_exclusions em manifests/catalog.json é a decisão autoritativa por IDs
+exatos: os três componentes externos, os lançadores @/symbiont e as duas unidades
+user. inspect/paths/histórico conservam a referência e mostram a exclusão.
+coverage separa exclusões de revisões pendentes; não as conta como origem provada,
+gestão declarativa, backup ou reconstrução concluída. binary --catalog omite esses
+dois nomes; a consulta nativa direta e inspect/dependencies --live recusam recursos
+excluídos. drift --component devolve excluded sem sondas nativas desse componente.
+As listagens gerais de nomes podem continuar a observar a presença; não leem os
+conteúdos destes projetos nem transformam ausência de informação em ausência.
+
+A exclusão não se propaga para recursos partilhados. Ollama global, o fragmento
+opt-in e a afinação já declarada conservam as suas revisões e gestores; não são
+removidos ou reconciliados por esta decisão. Python user em tooling.json é uma
+observação antiga, sem instruções pip de reinstalação. Não apagar essa história.
+As responsabilidades e referências abaixo documentam revisões anteriores;
+não constituem uma intenção atual de reinstalar ou iniciar os projetos.
+
+Reabrir a gestão exige decisão explícita e revisão da lista. Retirar a exclusão
+reabre a triagem; não aplica, remove ou modifica qualquer configuração nativa.
+Uma exclusão não pode ocultar um recurso com writer/estado desejado declarado.
+Não se acrescentaram templates, instaladores ou rotinas de remoção.
+
+Esta proteção exige o código atual: leitores anteriores não interpretam o campo
+adicional. Código e política devem ser atualizados juntos. Não mudam os schemas
+dos inventários, os planos dos gestores, os journals ou os locks legados.
+
 `sysworkspace inspect ai-local` reúne referências ao bridge Ollama, à telemetria
 e ao serviço Ollama. O componente é EXTERNAL; cada recurso conserva os seus
 gestores e lacunas. A presença num componente não transfere a gestão do workload.
