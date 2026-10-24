@@ -45,7 +45,9 @@ de escrita. Caminhos, identidades e credenciais de storage não entram no Git se
 uma política explícita de seleção.
 
 O rollback do gestor system cobre apenas os alvos que o seu manifesto declara;
-fstab continua fora dele. Repor manualmente um backup não reverte por si o estado
+fstab continua fora dele. A [decisão administrativa explícita](RECOVERY.md#preservação-administrativa-do-input--24-10-2026)
+revê a retenção local sem declarar montagens ou valores; é consultável pelo input
+e pelas unidades geradas. Repor manualmente um backup não reverte por si o estado
 das montagens ou do arranque. Essa reconciliação exige procedimento e autorização
 adequados ao recurso. A reprodução/recuperação integral de storage permanece
 pendente; [serviços](../services/README.md#unidades-geradas-e-configurações-de-origem)

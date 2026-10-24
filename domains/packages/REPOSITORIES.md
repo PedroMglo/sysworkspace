@@ -141,6 +141,32 @@ de bootstrap verificável, não um escritor concorrente de atualizações vendor
 Se um upgrade legítimo mudar esses ficheiros, rever a expectativa/procedimento;
 não aplicar uma versão Git antiga para eliminar o conflito.
 
-As observações detalhadas ficam privadas em local/. Esta revisão não fecha as
-revisões de origem, intenção e recuperação dos pacotes observados, não acrescenta
-arestas efetivas ao grafo nem modifica a baseline antiga ou a configuração ativa.
+As observações detalhadas ficam privadas em local/. Naquela etapa, a revisão não fechou as
+revisões de origem, intenção e recuperação dos pacotes observados, não acrescentou
+arestas efetivas ao grafo nem modificou a baseline antiga ou a configuração ativa.
+
+## Decisão administrativa dos quatro providers — 24-10-2026
+
+A regra repository-provider de capture-policy.json tem agora lifecycle e
+responsibility_review, usando o mesmo contrato dos pacotes observados. DNF/RPM
+conserva as transações/payloads vendor; o instalador histórico fica não atribuído
+por essa decisão, sem transformar @commandline numa URL de instalação.
+Não há novo requisito de reinstalar os quatro release RPMs nem de fixar as suas
+versões. A reconstrução dos repositórios declarados usa as fontes/bootstrap
+existentes e a sua seleção por grupo; isso não certifica todas as opções nativas
+ou copia repositórios privados.
+
+O bootstrap continua create-or-verify: cria ausências, verifica os existentes e
+recusa diferenças. Um upgrade legítimo do provider exige rever fontes/conflitos
+e eventuais .rpmnew; não autoriza substituir automaticamente o vendor por uma
+cópia Git anterior. A recuperação de ficheiros usa o journal system próprio; a
+recuperação de transações RPM continua manual, com plano/artefactos e revisão dos
+efeitos externos, sem rollback conjunto fictício.
+
+A consulta atual dos quatro nomes confirmou as versões listadas na tabela acima;
+não reescreveu a captura de protonvpn-stable-release 1.0.4-1 nem afirmou que a
+versão atual 1.0.5-1 é drift. Não consultou sockets/VPN, importou chaves ou abriu
+conteúdos de repositórios. A triagem administrativa fica revista nesse âmbito;
+histórico, presença futura, payload/configuração efetiva e recuperação nativa
+continuam explicitamente não certificados. Relatório privado em
+local/repository-provider-responsibility-current.json.

@@ -1,5 +1,8 @@
 # Hardware e armazenamento
 
+[Pacotes NVIDIA/CUDA](PACKAGES.md): driver opt-in, módulos por kernel, SDK,
+integração de containers e recuperação manual, sem reinstalar a captura.
+
 [Perfis da sessão](PROFILES.md): helper/unidade user, pedidos ao daemon de sistema,
 preferências DMS que excluem a troca automática e limites da recuperação runtime.
 `inspect perfil` e `paths perfil` localizam os recursos com os respetivos gestores.

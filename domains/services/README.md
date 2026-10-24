@@ -41,6 +41,52 @@ resta da configuração continua unknown: não se assume que os nossos overrides
 são todos os ficheiros carregados. Origem RPM é observação datada, não propriedade
 dos overrides; runtime pertence ao systemd no scope indicado e exige consulta live.
 
+### Inputs privados de inicialização
+
+Um input HOME com create-only, capture=false e application_writer explícito tem
+um contrato de inicialização e retenção, independente da política literal atual.
+Com metadados completos do generator XDG, o catálogo projeta esse contrato no
+input e na unidade: manage só cria se o alvo faltar, e os valores existentes
+permanecem na autoridade local declarada. Isso não lê preferências privadas,
+declara ativação ou identifica o criador histórico. A revisão literal continua
+separada. Se a declaração/evidência mudar, a projeção é descartada e reavaliada.
+
+Para alterar, consultar source/target e o âmbito do gestor, rever o plano do alvo
+e preservar os valores locais. Rollback cobre só a criação registada e protege
+edições posteriores. O [caso KeePassXC](../security/KEEPASSXC.md) documenta fonte,
+consultas e recuperação; outros componentes do mesmo tipo derivam dos seus
+próprios campos do manifesto, sem regras por nome no código.
+
+### Revisão das autoridades declaradas
+
+`responsibilities.declaration_review` distingue a revisão dos writers declarados
+do histórico de instalação e do serviço efetivo. `source` identifica um único
+fragmento completo/máscara de files.json ou system.json, a autoridade externa
+revista por função, ou a política da aplicação geradora já declarada. `activation`
+identifica ações/links/máscara, a preferência da aplicação ou a autoridade externa
+da ativação. Estes dados são derivados das fontes existentes, sem outra lista de
+unidades ou preferências.
+
+`complete_in_scope=true` só fecha a triagem dessas duas autoridades quando ambas
+estão identificadas. O gestor de runtime continua systemd; instalador histórico,
+bytes/drop-ins efetivos, outros chamadores e estado da aplicação continuam
+explicitamente não verificados. Não altera manager/classificação/declarative da
+unidade agregadora, amplia membros de apply ou transfere workloads de projetos.
+Os ficheiros e preferências conservam os respetivos gestores.
+
+Um drop-in isolado, source ambígua, papel externo inferido ou falta da política de
+ativação mantém a revisão aberta. Rotas de pedido evidenciadas não se tornam
+enablement/intenção de ativação. Outputs gerados conservam a revisão própria do
+input/generator e não ficam geridos por esta regra. `missing` localiza a parte da
+declaração ainda ausente; não interpreta falta de metadados como recurso ausente.
+
+Para alterar uma unidade própria, consultar inspect/paths, editar a fonte/ação,
+rever o plano do gestor e [recuperação](../../docs/RECOVERY.md). Para uma política
+de aplicação, usar a preferência selecionada e o procedimento dessa aplicação;
+para autoridade externa, seguir o repositório dono. A consulta é offline e não
+chama systemctl ou os programas referenciados. O estado atual exige consulta
+live/drift no âmbito suportado, sem afirmar que esses checks cobrem o serviço todo.
+
 A ativação enumera ações enable/disable com grupo e gestor, links .wants/.requires
 com o target de origem e máscaras /dev/null. Uma declaração de link não prova
 que a unidade está instalada, carregada ou em execução; drift verifica o próprio

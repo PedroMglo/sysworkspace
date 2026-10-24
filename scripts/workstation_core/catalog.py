@@ -7,7 +7,7 @@ import re
 from .sources import home_install_policy, package_directories, regular_source, system_source
 from . import repository_bootstrap
 from . import tool_state
-from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
+from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_input_policy, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('MANAGED', 'OBSERVED', 'EXTERNAL', 'DYNAMIC', 'UNMANAGED', 'MANUAL', 'SENSITIVE')
@@ -271,7 +271,9 @@ def build(root=ROOT):
     # Published observations are dated evidence, never desired enable/install state.
     observed = root / 'manifests/observed/coverage.json'
     observed_coverage = {}
-    package_decisions = package_policy.validate(read(root, 'capture-policy'))['packages']
+    capture_policy = package_policy.validate(read(root, 'capture-policy'))
+    package_decisions = capture_policy['packages']
+    input_preservations = generated_input_policy.policies(capture_policy)
     if observed.exists():
         coverage = read(root, 'observed/coverage')
         observed_coverage = coverage
@@ -333,7 +335,7 @@ def build(root=ROOT):
                                                                resource.get('published_rpm'))
             if responsibilities:
                 resource['package_responsibilities'] = responsibilities
-                resource['procedure'] = 'domains/packages/OBSERVED.md'
+                resource['procedure'] = responsibilities.get('review', {}).get('procedure', 'domains/packages/OBSERVED.md')
     manual_apps.project_rpm_candidates(resources, relations)
     provenance = binary_observations.load(root)
     for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,
@@ -437,9 +439,14 @@ def build(root=ROOT):
         for endpoint in ('source', 'target'):
             if relation[endpoint] not in resources:
                 raise ValueError('Unknown relation endpoint: ' + relation[endpoint])
-    service_contracts.annotate(root, resources, relations)
+    service_contracts.annotate(root, resources, relations,
+        input_preservation=input_preservations.get('system-autostart'),
+        manual_input_preservation=input_preservations.get('fstab'))
     service_authorities.project(resources, relations)
     application_services.project(resources, relations, application_services.policies(root, applications, files['files']))
+    for item in resources.values():
+        if item['kind'] == 'service':
+            item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
     query_aliases = set()
     for item in resources.values():
         for alias in item.get('query_aliases', []):

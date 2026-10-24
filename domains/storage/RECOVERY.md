@@ -71,3 +71,43 @@ indisponíveis, UID/ACL, volumes cifrados, volumes de rede, topologia, dados e
 recuperação com media. O ensaio Btrfs loop não cobre esses casos, root/boot,
 dispositivos físicos, corrupção ou todos os filesystems/atributos históricos.
 Não se deve formatar, desmontar ou alterar storage nativo para reproduzir a prova.
+
+## Preservação administrativa do input — 24-10-2026
+
+A decisão generated_inputs/fstab em manifests/capture-policy.json mantém o input
+sob administração local. manual-native identifica essa responsabilidade através
+das ferramentas nativas; o RPM associado ao generator não ganha a propriedade de
+fstab. Valores de dispositivos, volumes, credenciais e binds permanecem locais,
+sem source Git do ficheiro ou novas montagens desejadas.
+
+```sh
+sysworkspace inspect generator-input:/etc/fstab --json
+sysworkspace dependencies generator-input:/etc/fstab --reverse --json
+sysworkspace inspect optional-ssd --json
+sysworkspace paths optional-ssd --json
+```
+
+O input expõe input_preservation_policy; as sete saídas observadas têm a mesma
+decisão por generated_input_preservation_review. Isso exige SourcePath exato,
+metadados system completos e um único systemd-fstab-generator documentado com
+associação RPM. Um target declarativo /etc/fstab impede delegação manual nessa
+projeção. Conteúdo/presença atuais, aliases físicos, execução do generator,
+montagens, disponibilidade e permissões/dados continuam não verificados.
+Não se lê o ficheiro para fechar esta triagem administrativa.
+
+Numa instalação nova, conservar o layout adequado criado pelas ferramentas de
+instalação e rever explicitamente os requisitos adicionais. A reprodução de uma
+integração específica usa parâmetros privados e as receitas correspondentes,
+como [optional-ssd](OPTIONAL-SSD.md). Os nomes/UUIDs/mounts da observação não são
+requisitos para outra máquina. Projetos conservam os seus dados e ambientes.
+
+Para alterar o input real, preparar backup privado com atributos, candidato e
+validação descritos acima, consumidores e recuperação fora da montagem afetada.
+A sintaxe/ensaio sintético não provam o boot ou os discos reais. Recuperar a
+configuração e reconciliar montagens são operações separadas; não há apply,
+reload, mount, umount ou fsck nesta revisão. Reverter a decisão Git reabre a fila,
+sem alterar o storage. O kernel/zram e o socket SSH sem SourcePath reportado não
+são classificados como fstab por terem saídas de mount/swap/socket.
+
+Fontes: [systemd-fstab-generator](https://www.freedesktop.org/software/systemd/man/latest/systemd-fstab-generator.html)
+e [fstab(5)](https://man7.org/linux/man-pages/man5/fstab.5.html).

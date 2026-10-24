@@ -1,4 +1,5 @@
 """File ownership, activation declarations and runtime must not be conflated."""
+import copy
 import json
 from pathlib import Path
 import sys
@@ -7,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import workstation as ws
-from workstation_core import catalog, service_contracts, unit_relations
+from workstation_core import catalog, coverage, service_contracts, unit_relations
 
 
 class ServiceContractsTests(unittest.TestCase):
@@ -18,6 +19,78 @@ class ServiceContractsTests(unittest.TestCase):
 
     def unit(self, name, scope='user'):
         return catalog.resolve(self.data, 'service:' + scope + ':' + name)
+
+    def test_declared_fragment_mask_and_activation_review_does_not_claim_native_origin_or_content(self):
+        for name in ('protonvpn-app.service', 'hyprpolkitagent.service', 'swaync.service',
+                     'perfil-sessao.service', 'rede-vigiar.timer', 'spatial-overview.service', 'udiskie.service'):
+            item = self.unit(name)
+            contract = item['responsibilities']
+            review = contract['declaration_review']
+            with self.subTest(name=name):
+                self.assertTrue(service_contracts.review_complete(item))
+                self.assertEqual(review['source']['kind'], 'declared-fragment')
+                self.assertEqual(review['activation']['kind'], 'declared-policy')
+                self.assertEqual(review['historical_installer'], 'unverified')
+                self.assertIn('native-content-and-drop-ins', review['unverified'])
+                self.assertFalse(review['effective'])
+                self.assertEqual(contract['installation_origin']['status'], 'unknown')
+                self.assertEqual(contract['runtime']['observed'], 'unknown')
+                self.assertFalse(item['declarative'])
+                self.assertNotIn('desired', item)
+                self.assertNotIn('origin_owner', item)
+        pending = {r['resource'] for r in coverage.report(ws.ROOT)['review_resources']}
+        self.assertNotIn('service:user:protonvpn-app.service', pending)
+
+    def test_full_fragment_and_evidenced_requests_do_not_invent_activation_policy(self):
+        for name, scope in (('netmap-dump.service', 'system'), ('ollama.service', 'system'),
+                            ('rede-vigiar.service', 'user')):
+            item = self.unit(name, scope)
+            review = item['responsibilities']['declaration_review']
+            with self.subTest(name=name):
+                self.assertFalse(service_contracts.review_complete(item))
+                self.assertEqual(review['source']['kind'], 'declared-fragment')
+                self.assertIn('activation-authority', review['missing'])
+                self.assertIsNone(review['activation'])
+                self.assertIn('activation-intent', coverage.review_resource(item)['review_dimensions'])
+                self.assertNotIn('installation-origin', coverage.review_resource(item)['review_dimensions'])
+        self.assertTrue(self.unit('netmap-dump.service', 'system')['responsibilities']['activation']['request_routes'])
+
+    def test_dropin_ambiguous_or_generated_units_do_not_acquire_complete_ownership(self):
+        dropin = self.unit('wayland-wm@hyprland.desktop.service')
+        self.assertIsNone(dropin['responsibilities']['declaration_review']['source'])
+        self.assertFalse(service_contracts.review_complete(dropin))
+        for field, value, missing in (
+                ('published_generation', {'confirmed_generated': True}, 'generated-input-review'),
+                ('origin_candidates', ['one', 'two'], 'ambiguous-published-provider')):
+            item = copy.deepcopy(self.unit('protonvpn-app.service'))
+            item[field] = value
+            review = service_contracts.declaration_review(item)
+            with self.subTest(field=field):
+                self.assertFalse(review['complete_in_scope'])
+                self.assertIn(missing, review['missing'])
+        item = copy.deepcopy(self.unit('protonvpn-app.service'))
+        item['responsibilities']['deployment_origin']['status'] = 'ambiguous'
+        self.assertFalse(service_contracts.declaration_review(item)['complete_in_scope'])
+
+    def test_external_authorities_need_both_reviewed_roles_without_adopting_project_resources(self):
+        for name in ('ai-local-ollama-unix-bridge.service', 'ai-local-telemetry-authority.service'):
+            item = self.unit(name)
+            review = item['responsibilities']['declaration_review']
+            with self.subTest(name=name):
+                self.assertTrue(service_contracts.review_complete(item))
+                self.assertEqual(review['source']['kind'], 'reviewed-project')
+                self.assertEqual(review['activation']['kind'], 'reviewed-project')
+                self.assertFalse(item['declarative'])
+                self.assertEqual(catalog.members(self.data, item['id']), {item['id']})
+                changed = copy.deepcopy(item)
+                changed['responsibilities']['activation'].pop('policy_authority')
+                self.assertFalse(service_contracts.declaration_review(changed)['complete_in_scope'])
+                changed = copy.deepcopy(item)
+                changed['responsibilities']['configuration']['base_fragment']['scope'] = 'inferred'
+                self.assertFalse(service_contracts.declaration_review(changed)['complete_in_scope'])
+                changed = copy.deepcopy(item)
+                changed['responsibilities']['activation']['policy_authority']['scope'] = 'inferred'
+                self.assertFalse(service_contracts.declaration_review(changed)['complete_in_scope'])
 
     def test_home_dependency_links_are_declared_without_claiming_enablement_or_execution(self):
         item = self.unit('protonvpn-app.service')

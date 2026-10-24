@@ -222,11 +222,14 @@ class CoverageTests(unittest.TestCase):
 
     def test_service_review_separates_known_configuration_and_link_intent_from_unknown_origin(self):
         data = coverage.report(ws.ROOT)
-        service = next(r for r in data['review_resources'] if r['resource'] == 'service:user:protonvpn-app.service')
+        item = catalog.resolve(catalog.build(), 'service:user:protonvpn-app.service')
+        service = coverage.review_resource(item)
         self.assertEqual(service['configuration_managers'], ['manage'])
         self.assertEqual(service['activation_managers'], ['manage'])
         self.assertNotIn('activation-intent', service['review_dimensions'])
-        self.assertIn('installation-origin', service['review_dimensions'])
+        self.assertNotIn('installation-origin', service['review_dimensions'])
+        self.assertTrue(service['declaration_review']['complete_in_scope'])
+        self.assertNotIn(item['id'], {r['resource'] for r in data['review_resources']})
         self.assertGreater(data['service_responsibilities']['activation_declared'], 0)
         self.assertEqual(data['service_responsibilities']['runtime_state'], 'not-verified')
 

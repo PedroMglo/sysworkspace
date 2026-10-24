@@ -582,7 +582,15 @@ as relações com evidência e effective=false. DYNAMIC exclui a saída do drift
 ficheiros persistentes, mas não fecha a revisão da política da entrada. Freshness,
 disponibilidade e cobertura são dimensões independentes, sem daemon-reload.
 
-`autostart_policy` lê apenas fontes HOME estáticas completas no Git e projeta chaves
+`generated_input_policy` valida as decisões administrativas generated_inputs de
+capture-policy.json, únicas por tipo, e os metadados comuns de generators. A
+preservação fstab mantém administração/parâmetros locais e não declara mounts.
+Captura e catálogo usam o mesmo validador antes de qualquer inventário nativo;
+o lookup preservation_policy XDG anterior conserva a sua API. O bloco continua
+opcional; os tipos adicionais exigem o leitor atualizado, sem mudar observações,
+journals ou locks. Rollback de versão deve repor código e política correspondentes.
+
+`autostart_policy` lê fontes HOME estáticas completas no Git e projeta chaves
 literais selecionadas por configparser, com interpolação desativada. service_contracts
 relaciona a política com o input reportado e a observação do generator, sem outro
 manifesto ou escritor. generated_input_policy_review delimita a revisão administrativa;
@@ -591,6 +599,15 @@ recusa fechar esse âmbito com fonte parcial/dinâmica/link/variantes, parsing a
 metadata incompleto/stale ou generator XDG sem associação RPM única. paths admite
 o input reportado como referência de consulta sem alterar catalog.members e os
 gestores. [Procedimento](../domains/services/README.md#política-dos-inputs-autostart-declarados).
+
+A preservação de input é uma dimensão distinta da política literal: a delegação
+vendor conserva RPM/DNF; o bootstrap privado deriva create-only/capture=false e
+application_writer do manifesto HOME. Depois da primeira criação, os valores
+locais não são lidos ou substituídos por essa revisão. O input e a unidade expõem
+o mesmo contrato derivado, sem duplicar fontes ou alterar ativação/membership.
+Reprojetar descarta decisões derivadas que perderam a política/evidência ou cuja
+origem tenha passado a ter um writer declarado. [Storage](../domains/storage/RECOVERY.md#preservação-administrativa-do-input--24-10-2026)
+e [KeePassXC](../domains/security/KEEPASSXC.md) documentam alteração e recuperação.
 
 `unit_configuration` é a projeção pura das propriedades de caminhos já consultadas
 por effective_units. Constrói um índice de destinos a partir das declarações e

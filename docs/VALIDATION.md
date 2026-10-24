@@ -1,5 +1,54 @@
 # Validação
 
+## Fstab manual e autostart privado inicial — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-manual-generated-inputs.md) distingue sete saídas
+fstab com administração local e o bootstrap privado create-only do KeePassXC,
+sem adotar valores, montagens ou ativação. Há 40 registos reportados/39 para triagem.
+A árvore e08c8db4af91531e973a642daec155b3745c3d32 passou 1660 testes nativos e
+no Fedora, scanners e benchmark. Não mudou schemas de observação, IDs/relações,
+journals ou locks; identidade, conteúdo atual e efeitos conservam limites próprios.
+P1/P2 e entrega continuam abertos, sem alterações nativas, commits ou publicação.
+
+## Inputs autostart vendor com preservação explícita — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-vendor-autostart.md) acrescenta a decisão nativa
+para onze inputs públicos com evidência RPM/generator, sem declarar instalação
+ou ativação e sem adotar inputs privados. Há 48 registos reportados/47 para triagem.
+A árvore 07dc3060c819a0c5ab1a38b9a1b59a69eef81110 passou 1652 testes nativos e
+no Fedora, scanners e benchmark. Dados observados e paths/aliases API mantêm
+compatibilidade; conteúdo/estado atuais e efeitos continuam não certificados.
+P1/P2 e entrega permanecem abertos, sem apply, commits ou publicação.
+
+## Autoridades de fonte e ativação das unidades — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-unit-authorities.md) identifica dez casos antes
+pendentes por declarações existentes, mantendo instalador/conteúdo/estado nativos
+não verificados. Há 59 registos reportados/58 para triagem. A árvore
+c3c8cad7f9e95413c8bb13c0dcbe1936e2dd91ec passou 1646 testes nativos e no Fedora,
+scanners e benchmark. A leitura selecionada encontrou oito loaded e duas masked,
+com referências adicionais por inspecionar. Não houve apply, adoção de workloads,
+commits ou publicação; P1/P2 continuam abertos.
+
+## Providers e hardware: nove decisões administrativas — 24-10-2026
+
+A [extensão P1](reviews/2026-10-24-providers-hardware.md) conserva a separação entre
+bootstrap, payloads RPM, módulos por kernel e procedimentos SDK/toolkit. A árvore
+db7df85114b9a2947e67ee35854df6d77b0381d4 passou 1642 testes nativos e no Fedora,
+scanners e benchmark. Há 62 decisões nativas revistas e 69 registos reportados/68
+para triagem. A leitura das 40 unidades usa show para 39 e a consulta de alias
+para o template SSH, sem iniciar consumidores ou fechar as revisões. Não houve
+transações/configuração na estação, commits ou publicação; P1/P2 continuam abertos.
+
+## Decisões de responsabilidade e writers declarados — 24-10-2026
+
+A [revisão P1](reviews/2026-10-24-responsibilities.md) separa 53 decisões de
+preservação nativa e 28 associações de ficheiros já declarados de origem histórica,
+providers e estado efetivo. Restam 78 registos reportados/77 para triagem. A árvore
+790f9e8388c30721c769b414c8df0327ef34774f passou 1640 testes nativos e no Fedora,
+scanners e benchmark, com limites documentados. Não houve aplicação no anfitrião,
+reconciliação DMS/Coucou, commits ou publicação. P1 e P2 continuam abertos.
+
 ## Seis ficheiros de sessão e greeter nativo — 24-10-2026
 
 O run 016bd7d8571841a69f133fc3cdb552b1 passou a árvore

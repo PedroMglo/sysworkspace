@@ -13,6 +13,7 @@
 | Porque existe o serviço de routing? | `./sysworkspace inspect routing` |
 | Que aplicação fornece um executável? | `./sysworkspace binary NOME --json` |
 | Quem gere o ficheiro de um executável? | `./sysworkspace inspect binary:NOME --json` → configuration_responsibilities |
+| Um script próprio precisa de ter provider RPM? | Não; [writers declarados e proveniência](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026) são âmbitos distintos. |
 | Quem é responsável pelo restante estado de uma aplicação? | `./sysworkspace inspect observed-config:Code --json` → remaining_configuration_policy |
 | Quem gere a integração AI Local no anfitrião? | `./sysworkspace inspect ai-local --json`; [fronteiras e fontes](../domains/containers/AI-LOCAL.md) |
 | Onde se configuram Docker, Podman e libvirt? | `./sysworkspace inspect docker-host --json`, `paths podman-host` e `inspect libvirt-host --live --origins`; [contratos e limites](../domains/containers/HOST.md) |

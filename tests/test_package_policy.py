@@ -30,8 +30,20 @@ class PackageLifecycleTests(unittest.TestCase):
                 self.assertNotIn('desired', resource)
                 self.assertNotIn('origin_owner', resource)
 
-    def test_review_queue_keeps_configuration_recovery_and_history_separate_from_lifecycle(self):
-        report = coverage.report(workstation.ROOT)
+    def test_lifecycle_alone_keeps_configuration_recovery_and_history_in_review(self):
+        decisions = copy.deepcopy(capture_inventory.policy()['packages'])
+        for decision in decisions:
+            decision.pop('responsibility_review', None)
+        real = catalog.read
+
+        def read(root, name):
+            result = real(root, name)
+            if name == 'capture-policy':
+                result = dict(result, packages=decisions)
+            return result
+
+        with patch.object(catalog, 'read', side_effect=read):
+            report = coverage.report(workstation.ROOT)
         pending = {r['resource']: r for r in report['review_resources']}
         for name in ('kernel', 'grubby', 'anaconda-install-env-deps'):
             row = pending['observed-package:' + name]
@@ -40,13 +52,112 @@ class PackageLifecycleTests(unittest.TestCase):
             self.assertEqual(row['package_responsibilities']['lifecycle']['manager'], 'rpm-dnf')
         self.assertFalse(report['complete'])
 
-    def test_manual_hardware_external_and_desired_packages_do_not_inherit_base_policy(self):
+    def test_explicit_preservation_review_keeps_unknowns_and_does_not_adopt_packages(self):
+        report = coverage.report(workstation.ROOT)
+        pending = {r['resource']: r for r in report['review_resources']}
+        data = catalog.build()
+        reviewed = report['package_responsibility_reviews']['resources']
+        self.assertEqual(len(reviewed), 62)
+        for name in ('kernel', 'grubby', 'anaconda-install-env-deps'):
+            identifier = 'observed-package:' + name
+            self.assertNotIn(identifier, pending)
+            self.assertIn(identifier, reviewed)
+            resource = catalog.resolve(data, identifier)
+            policy = resource['package_responsibilities']
+            self.assertEqual(policy['review']['historical_origin'], 'unknown-accepted')
+            self.assertIn('local-overrides-and-other-inputs', policy['review']['unverified'])
+            self.assertIn('native-transaction-recovery', policy['review']['unverified'])
+            self.assertEqual(resource['manager'], 'none')
+            self.assertFalse(resource['declarative'])
+            self.assertNotIn('desired', resource)
+            self.assertEqual(policy['effective_state'], 'not-verified')
+        for name in ('dbeaver-ce', 'chatgpt', 'docker-sbx'):
+            self.assertIn('observed-package:' + name, pending)
+        self.assertFalse(report['complete'])
+
+    def test_repository_providers_do_not_become_bootstrap_writers_or_installation_requirements(self):
+        with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
+            data = catalog.build()
+            report = coverage.report(workstation.ROOT)
+        pending = {r['resource'] for r in report['review_resources']}
+        for name in ('protonvpn-stable-release', 'rpmfusion-free-release',
+                     'rpmfusion-nonfree-release', 'terra-release'):
+            identifier = 'observed-package:' + name
+            resource = catalog.resolve(data, identifier)
+            policy = resource['package_responsibilities']
+            self.assertEqual(policy['lifecycle']['manager'], 'rpm-dnf')
+            self.assertEqual(policy['review']['reconstruction'], 'not-requested')
+            self.assertEqual(policy['review']['configuration'], 'rpm-owned-payload-only')
+            self.assertEqual(resource['procedure'], 'domains/packages/REPOSITORIES.md')
+            self.assertEqual(resource['manager'], 'none')
+            self.assertFalse(resource['declarative'])
+            self.assertNotIn('desired', resource)
+            self.assertNotIn('origin_owner', resource)
+            self.assertNotIn(identifier, pending)
+        for name in ('protonvpn-stable.repo', 'rpmfusion-free.repo', 'rpmfusion-nonfree.repo', 'terra.repo'):
+            resource = catalog.resolve(data, 'repository:' + name)
+            self.assertEqual(resource['manager'], 'packages')
+            self.assertEqual(resource['transaction_manager'], 'system')
+            self.assertEqual(resource['install_policy'], 'create-or-verify')
+        decisions = copy.deepcopy(capture_inventory.policy())
+        for row in decisions['packages']:
+            if row['kind'] == 'repository-provider':
+                row.pop('responsibility_review')
+        real = catalog.read
+
+        def read(root, name):
+            return decisions if name == 'capture-policy' else real(root, name)
+
+        with patch.object(catalog, 'read', side_effect=read):
+            unchanged = catalog.build()
+            reopened = coverage.report(workstation.ROOT)
+        self.assertEqual({r['id'] for r in data['resources']}, {r['id'] for r in unchanged['resources']})
+        self.assertEqual(data['relations'], unchanged['relations'])
+        self.assertIn('observed-package:terra-release', {r['resource'] for r in reopened['review_resources']})
+
+    def test_invalid_preservation_cannot_claim_history_installation_or_automatic_recovery(self):
+        for change in (dict(historical_origin='fedora'), dict(configuration='all-configuration'),
+                       dict(reconstruction='install'), dict(recovery='automatic'),
+                       dict(reviewed_at='2026-02-30'), dict(reason=''),
+                       dict(references=['file:///etc/shadow']), dict(extra=True)):
+            policy = capture_inventory.policy()
+            policy['packages'][0]['responsibility_review'].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                package_policy.validate(policy)
+        policy = capture_inventory.policy()
+        policy['packages'][0].pop('lifecycle')
+        with self.assertRaises(ValueError):
+            package_policy.validate(policy)
+
+    def test_manual_external_and_desired_packages_do_not_inherit_native_observation_policy(self):
         data = catalog.build()
         for identifier in ('observed-package:dbeaver-ce', 'observed-package:docker-sbx',
-                           'observed-package:nvidia-container-toolkit', 'package:wireguard-tools',
+                           'package:wireguard-tools',
                            'package:dnf5'):
             resource = catalog.resolve(data, identifier)
             self.assertNotIn('package_responsibilities', resource)
+
+    def test_hardware_review_preserves_native_payload_without_requesting_old_kmods_or_toolkits(self):
+        data = catalog.build()
+        report = coverage.report(workstation.ROOT)
+        pending = {r['resource'] for r in report['review_resources']}
+        hardware = [r for r in data['resources'] if r.get('observation', {}).get('kind') == 'hardware-manual']
+        self.assertEqual(len(hardware), 5)
+        for resource in hardware:
+            self.assertEqual(resource['package_responsibilities']['lifecycle']['manager'], 'rpm-dnf')
+            self.assertEqual(resource['package_responsibilities']['review']['reconstruction'], 'not-requested')
+            self.assertEqual(resource['package_responsibilities']['desired_installation'], 'not-declared')
+            self.assertEqual(resource['procedure'], 'domains/hardware/PACKAGES.md')
+            self.assertEqual(resource['manager'], 'none')
+            self.assertFalse(resource['declarative'])
+            self.assertNotIn('desired', resource)
+            self.assertNotIn(resource['id'], pending)
+        group = catalog.resolve(data, 'app:hardware-nvidia')
+        members = catalog.members(data, group['id'])
+        self.assertIn('package:akmod-nvidia', members)
+        self.assertNotIn('observed-package:cuda-toolkit-13-3', members)
+        self.assertNotIn('observed-package:nvidia-container-toolkit', members)
+        self.assertFalse(catalog.read(workstation.ROOT, 'packages')['grupos']['hardware-nvidia']['omissao'])
 
     def test_policy_change_cannot_relabel_an_old_observation_or_bypass_first_match(self):
         decisions = capture_inventory.policy()['packages']
@@ -82,8 +193,9 @@ class PackageLifecycleTests(unittest.TestCase):
             self.assertEqual(resource['manager'], 'none')
             self.assertFalse(resource['declarative'])
             self.assertNotIn('desired', resource)
-            self.assertEqual(pending[resource['id']]['review_dimensions'],
-                             ['installation-origin', 'configuration-ownership', 'rebuild-recovery'])
+            self.assertNotIn(resource['id'], pending)
+            self.assertEqual(policy['review']['reconstruction'], 'not-requested')
+            self.assertEqual(policy['review']['historical_origin'], 'unknown-accepted')
 
     def test_external_native_class_alone_empty_or_conflicting_snapshots_cannot_supply_reason(self):
         data = catalog.build()

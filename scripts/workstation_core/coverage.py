@@ -2,7 +2,7 @@
 from collections import Counter
 from pathlib import Path
 
-from . import audit, binary_observations, catalog, privileged_audit
+from . import audit, binary_observations, catalog, package_policy, privileged_audit, service_contracts
 from .sources import home_source, regular_source
 
 
@@ -122,10 +122,14 @@ def review_resource(resource):
         contract = resource['responsibilities']
         files = contract['configuration']['resources']
         activation = contract['activation']['declared']
-        dimensions = ['installation-origin', 'remaining-configuration' if files else 'configuration-ownership']
-        if not activation:
+        declaration = contract.get('declaration_review', {})
+        dimensions = ['remaining-configuration' if files or declaration.get('source') else 'configuration-ownership']
+        if declaration.get('source') is None:
+            dimensions.insert(0, 'installation-origin')
+        if not activation and not contract['activation'].get('policy_authority'):
             dimensions.append('activation-intent')
         row.update(review_dimensions=dimensions,
+            declaration_review=declaration,
             declared_deployment=contract.get('deployment_origin'),
             reviewed_fragment_authority=contract['configuration'].get('base_fragment'),
             reviewed_activation_authority=contract['activation'].get('policy_authority'),
@@ -160,10 +164,13 @@ def review_resource(resource):
             reason='Name/declaration only; query bounded global entry metadata before assigning a provider')
         if resource.get('published_provenance'):
             value = resource['published_provenance']
+            ownership = resource.get('declared_entry_ownership_review')
             row.update(review_dimensions=['unresolved-entry-origin'],
-                       unresolved_locations=binary_observations.unresolved(value),
+                       unresolved_locations=ownership['unreviewed_locations'] if ownership else binary_observations.unresolved(value),
                        published_captured_at=value['captured_at'],
                        reason='Published entry metadata still has unconfirmed/ambiguous scopes; no automatic adoption')
+            if ownership:
+                row['declared_entry_ownership_review'] = ownership
         if files:
             row['reason'] += '; declared file managers are known for the listed resources only; installation history remains unconfirmed'
     return row
@@ -188,7 +195,11 @@ def report(root, live=False, home=None, privileged=False):
     reviews = [review_resource(r)
                for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and not r.get('origin_owners') and
                not r.get('provenance_review_complete') and
+               not r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope') and
+               not package_policy.review_complete(r) and
+               not service_contracts.review_complete(r) and
                not r.get('generated_input_policy_review', {}).get('complete') and
+               not r.get('generated_input_preservation_review', {}).get('complete_in_published_scope') and
                r['kind'] not in ('application', 'component')]
     units = [r for r in data['resources'] if r['kind'] == 'service']
     generated = [r for r in units if r.get('published_generation')]
@@ -199,6 +210,10 @@ def report(root, live=False, home=None, privileged=False):
         declared_input_references=sum(bool(r['published_generation']['input']['resource']) for r in generated),
         declared_input_policies=sum(r['responsibilities']['generation'].get('input_policy', {}).get('available', False) for r in generated),
         input_policy_reviewed=sum(r.get('generated_input_policy_review', {}).get('complete', False) for r in generated),
+        input_preservation_reviewed=sum(r.get('generated_input_preservation_review', {}).get('complete_in_published_scope', False)
+                                        for r in generated),
+        preserved_input_resources=[r['id'] for r in generated
+            if r.get('generated_input_preservation_review', {}).get('complete_in_published_scope')],
         source_input_not_reported=sum(r['published_generation']['input']['kind'] == 'not-reported' for r in generated),
         note='Loaded generated outputs and their reported inputs; ownership/intent review remains separate')
     responsibilities = dict(scope='Catalog units; offline declarations and published RPM origin only',
@@ -207,6 +222,8 @@ def report(root, live=False, home=None, privileged=False):
         rpm_origin_observed=sum(bool(r.get('origin_owner') or r.get('origin_owners')) for r in units),
         rpm_origin_shared=sum(bool(r.get('origin_coownership')) for r in units),
         rpm_origin_ambiguous=sum(bool(r.get('origin_candidates')) and not r.get('origin_coownership') for r in units),
+        declared_ownership_reviewed=sum(service_contracts.review_complete(r) for r in units),
+        declared_ownership_resources=[r['id'] for r in units if service_contracts.review_complete(r)],
         effective_configuration='not-verified', runtime_state='not-verified')
     rows = []
     for domain in catalog.DOMAINS:
@@ -239,6 +256,10 @@ def report(root, live=False, home=None, privileged=False):
         live_audit_complete=live_complete,
         privileged_observation=privileged_observation,
         review_resources=reviews,
+        package_responsibility_reviews=dict(
+            resources=[r['id'] for r in data['resources'] if package_policy.review_complete(r)],
+            scope='Reviewed native preservation/reconstruction decisions; not adoption or effective configuration proof',
+            historical_installer='unknown-accepted', effective_configuration='not-verified'),
         service_responsibilities=responsibilities,
         configuration_query_aliases=[dict(alias=alias, resource=r['id'], authority=r['origin'])
             for r in data['resources'] if r['kind'] == 'home' for alias in r.get('query_aliases', [])],
@@ -248,7 +269,9 @@ def report(root, live=False, home=None, privileged=False):
         executable_names=dict(count=sum(r['kind'] == 'executable-name' for r in data['resources']),
             with_published_provenance=sum(bool(r.get('published_provenance')) for r in data['resources']),
             reviewed_in_published_scope=sum(bool(r.get('provenance_review_complete')) for r in data['resources']),
-            scope='Published metadata is dated and scoped; never desired installation or byte integrity'),
+            with_declared_entry_ownership_review=sum(r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope', False)
+                                                     for r in data['resources']),
+            scope='Published providers and declared file writers are separate; never installed-byte or historical-installer proof'),
         unresolved_relationships=len(data['unresolved_relationships']),
         limitations=['Domain source migration does not mean every Fedora resource has been adopted.',
             'Owner review, private/manual/external resources and unsupported checks remain explicit.',

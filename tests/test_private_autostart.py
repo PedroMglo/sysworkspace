@@ -1,5 +1,6 @@
 """A generic KeePassXC bootstrap must never replace private local startup intent."""
 import contextlib
+import copy
 import io
 import json
 import os
@@ -12,7 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
-from workstation_core import autostart_policy, catalog
+from workstation_core import autostart_policy, catalog, service_contracts
 
 TARGET = '.config/autostart/org.keepassxc.KeePassXC.desktop'
 
@@ -100,9 +101,42 @@ class PrivateAutostartTests(unittest.TestCase):
         # Its generated service is still observable; a seed cannot prove the local input.
         service = catalog.resolve(data, 'service:user:app-org.keepassxc.KeePassXC@autostart.service')
         self.assertFalse(service['generated_input_policy_review']['complete'])
+        retained = service['generated_input_preservation_review']
+        self.assertTrue(retained['complete_in_published_scope'])
+        self.assertEqual(retained['manager_scope'], 'initial-creation-only')
+        self.assertEqual(retained['existing_input_authority'], resource['desired']['application_writer'])
+        self.assertEqual(retained['desired_activation'], 'not-declared-for-existing-input')
+        self.assertFalse(retained['effective'])
         self.assertFalse(any(x['kind'] == 'xdg-autostart-source-policy'
                              for x in service['responsibilities']['activation']['declared']))
         self.assertNotIn('PRIVATE_SELECTION', json.dumps(resource))
+
+    def test_retention_requires_existing_private_bootstrap_declaration_and_generator_metadata(self):
+        data = catalog.build()
+        resource = catalog.resolve(data, 'home:' + TARGET)
+        service = catalog.resolve(data, 'service:user:app-org.keepassxc.KeePassXC@autostart.service')
+        generation = service['responsibilities']['generation']
+        for change in (dict(capture=True), dict(application_writer=''), dict(install_policy='replace'),
+                       dict(link='/PRIVATE/selection')):
+            changed = copy.deepcopy(resource)
+            changed['desired'].update(change)
+            with self.subTest(change=change):
+                self.assertIsNone(autostart_policy.bootstrap_preservation(generation, changed))
+        for change in (dict(fresh=False), dict(scope='system'), dict(documented_generators=[])):
+            with self.subTest(change=change):
+                self.assertIsNone(autostart_policy.bootstrap_preservation(dict(generation, **change), resource))
+
+    def test_stale_generation_reprojection_removes_private_retention_from_unit_and_input(self):
+        data = catalog.build()
+        resources = {r['id']: r for r in data['resources']}
+        item = resources['service:user:app-org.keepassxc.KeePassXC@autostart.service']
+        source = resources['home:' + TARGET]
+        self.assertIn('input_preservation_policy', source)
+        item['published_generation']['fresh'] = False
+        service_contracts.annotate(manage.ROOT, resources, data['relations'])
+        self.assertNotIn('generated_input_preservation_review', item)
+        self.assertNotIn('input_preservation_policy', source)
+        self.assertFalse(item['generated_input_policy_review']['complete'])
 
 
 if __name__ == '__main__':

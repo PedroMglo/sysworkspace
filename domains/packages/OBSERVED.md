@@ -46,7 +46,7 @@ epoch zero. A exceção é `protonvpn-stable-release`: observado agora 1.0.5-1/n
 do repositório `protonvpn-fedora-stable`, contra 1.0.4-1/noarch de `@commandline`
 na captura. Não se reescreveu a baseline nem se classificou a atualização como
 drift estático. Estes metadados não provam o instalador, a intenção pessoal ou
-o procedimento de reconstrução; as 66 revisões continuam abertas. O relatório
+o procedimento de reconstrução; naquela etapa, as 66 revisões continuaram abertas. O relatório
 dirigido fica privado em `local/package-reason-review-native.json`.
 
 DBeaver e Docker Sandbox têm agora candidatos oficiais da versão observada,
@@ -65,7 +65,7 @@ reconstrução/recuperação verificadas continuam por rever.
 | base | Fedora, kernel, bootloader, layout e política da distribuição; DNF/ferramentas Fedora conservam a gestão | Não reinstalar kernels antigos por aparecerem no snapshot. Consultar RPM/DNF e [boot](../system/BOOT.md); alterações de arranque exigem plano próprio, media e recuperação verificada. |
 | installer | Componentes da imagem de instalação/live; não são automaticamente aplicações pessoais | Preservar o estado observado. A classificação não autoriza remoção nem prova que deixaram de ser necessários. Reinstalação segue a distribuição e a imagem de instalação. |
 | repository-provider | RPMs de bootstrap de repositórios | As fontes/chaves Git definem a expectativa inicial create-or-verify; DNF/RPM conserva as atualizações dos ficheiros vendor. Uma diferença exige rever o plano/fontes e eventuais .rpmnew; não restaurar a cópia Git antiga automaticamente. Rollback do bootstrap só recupera as suas criações, sem desfazer a transação RPM. [Contrato](REPOSITORIES.md#providers-rpm-e-fronteira-do-bootstrap--22-10-2026). |
-| hardware-manual | CUDA, integração NVIDIA de containers e módulos ligados ao kernel | Seguir [hardware](../hardware/README.md). Não instalar kernels/kmods de outra máquina nem alterar drivers ou inscrições de assinatura durante inventário. RPM/DNF gere os binários; origem reproduzível e procedimento de hardware continuam sujeitos a revisão. |
+| hardware-manual | CUDA, integração NVIDIA de containers e módulos ligados ao kernel | [Procedimento manual e limites](../hardware/PACKAGES.md). Não instalar kernels/kmods de outra máquina nem alterar drivers ou inscrições de assinatura durante inventário. RPM/DNF conserva o payload; não há novos requisitos SDK/toolkit nem prova de recuperação física. |
 | manual-source | DBeaver, Docker Sandbox e ChatGPT observados com origem DNF @commandline | O rótulo não identifica URL, ficheiro original, checksum ou instalador. Antes de automatizar, obter fonte autenticada, licença, checksum e procedimento revisto. Não capturar perfis, ligações, sandboxes, volumes ou dados. Sem artefacto conhecido não há reconstrução/rollback automático comprovado. |
 | external-native | Quarenta RPMs identificados por metadados: BCC, LLVM/Clang 21, bibliotecas Python/nativas, AppStream RPM Fusion e ferramentas WireGuard | A política enumera os nomes revistos e exige a razão DNF External User. Se a razão mudar, o caso volta a review. Não atribui instalador, consumidores ou intenção de reinstalação; a origem histórica pode continuar unknown. Não são venvs nem dados de projetos. |
 | external-application | LinuxToys identificado por RPM/DNF, ainda sem requisito pessoal declarado | Preservar observação; não executar ações de administração durante inventário. O repo observado não prova build/bytes, uso atual ou intenção de instalar noutra máquina. |
@@ -96,7 +96,7 @@ não recebe a decisão nova. A precedência de declarações pessoais permanece.
 
 O gestor exterior continua none: a decisão limitada de ciclo de vida não atribui
 quem instalou originalmente o pacote, quem gere cada configuração ou como recuperar
-os efeitos de uma transação. coverage mantém essas dimensões abertas junto da
+os efeitos de uma transação. Sem uma responsibility_review explícita, coverage mantém essas dimensões abertas junto da
 responsabilidade conhecida. Na primeira etapa havia 14 recursos com essa decisão
 (11 de base e três de instalação), dentro das mesmas 66 revisões de pacotes.
 As famílias manual-source e hardware-manual conservam os seus contratos anteriores;
@@ -233,3 +233,91 @@ pacotes permanecem abertas, sem forçar dependências a requisitos pessoais.
 Relatórios privados local/external-native-library-metadata-current.json e
 local/llvm21-loader-configuration-current.json. Não houve mudanças de pacotes,
 configuração ou estado da atualização offline pendente.
+
+## Revisão de responsabilidades — 24-10-2026
+
+As seis regras com lifecycle têm agora uma responsibility_review autoritativa no
+mesmo manifesto: **14 nomes base/installer e 39 bibliotecas/ferramentas externas**.
+A decisão é preservar a gestão nativa, com origem histórica desconhecida aceite;
+não é afirmar que os 53 pacotes foram instalados pelo Fedora ou que cada input
+está inventariado. Não há nova lista de instalação, gestor de ficheiros ou captura.
+
+| Âmbito | Decisão / responsável |
+| --- | --- |
+| Transações e payload pertencente ao RPM | DNF/RPM conserva a gestão; o sysworkspace não publica cópias concorrentes. |
+| Origem histórica | Desconhecida, aceite explicitamente nesta revisão; não é evidência de instalador. |
+| Reconstrução base | Instalar uma base Fedora compatível. A distribuição escolhe os seus componentes; a captura não obriga a instalar todas as variantes, kernels antigos ou headers. |
+| Installer e external-native | Sem requisito pessoal de reinstalação. Só uma necessidade futura declarada justifica pedir pacotes; o solver nativo resolve as dependências dessa operação. Não se inferem consumidores atuais. |
+| Overrides, outros inputs, estado privado e efetivo | Permanecem não verificados por esta decisão; recursos já declarados conservam os seus gestores e revisões. A falta de flag config no RPM não prova ausência de configuração. |
+| Recuperação | Procedimento manual nativo, dependente da transação, artefactos e efeitos envolvidos. Não há rollback automático certificado para estes 53 pacotes. |
+
+`inspect` expõe package_responsibilities.review, o âmbito, o procedimento e os
+campos unverified. `coverage` separa package_responsibility_reviews da fila de
+responsabilidades ainda sem decisão; manager=none, classificação, declarative=false,
+histórico desconhecido e effective_state=not-verified conservam o seu significado.
+A decisão administrativa fecha a triagem **nesse âmbito**, sem certificar o
+estado efetivo. Retirar a revisão reabre a fila; perder a evidência External User
+reabre também a decisão condicional. Uma regra de classificação/lifecycle isolada
+não basta para fechar a triagem. As origens manuais, drivers e providers continuam
+na fila própria; wireguard-tools conserva o provider externo anterior.
+
+### Consulta, alteração e recuperação
+
+1. Consultar `sysworkspace inspect observed-package:kernel --json` (ou outro nome),
+   `sysworkspace coverage --json` e os metadados RPM/DNF locais. Rever data, todas
+   as versões, ficheiros e efeitos conhecidos; não executar scripts de verificação
+   de pacotes desconhecidos. `rpm -q --configfiles -- NOME` consulta os paths que
+   o cabeçalho marca config, sem ler os seus conteúdos ou executar o programa.
+2. Para mudar a decisão, editar capture-policy.json e rever inspect/coverage/testes.
+   Para pedir uma instalação pessoal, acrescentar deliberadamente o requisito a
+   packages.json e rever o plano existente; não converter esta política em apply.
+3. Antes de alterar pacotes, guardar a transação e os artefactos necessários,
+   identificar scriptlets/serviços e guardar privadamente os inputs que serão
+   afetados. Rever o plano DNF e a capacidade de recuperação antes da execução.
+4. Para recuperar uma transação concreta, consultar o histórico nativo e preparar
+   undo/rollback com os RPMs necessários. Rever o plano integral: disponibilidade
+   dos artefactos, alterações posteriores e efeitos externos podem impedir uma
+   reposição. O histórico DNF não é backup dos dados nem da configuração gerada.
+   Boot segue também o [procedimento próprio](../system/BOOT.md); nunca experimentar
+   recuperação de kernels/boot na máquina ativa.
+5. Reverter apenas esta decisão em Git não altera o Fedora. Para ficheiros próprios
+   já geridos, usar [RECOVERY](../../docs/RECOVERY.md); esse journal não recupera
+   transações RPM ou os seus efeitos externos.
+
+A leitura dirigida de 24-10 consultou cabeçalhos dos 14 nomes base/installer.
+Grubby declara /etc/sysconfig/kernel e kernel-modules-extra declara seis inputs
+blacklist em /etc/modprobe.d. Os sete caminhos regulares coincidiram em SHA256,
+modo e root:root com os cabeçalhos locais, incluindo as três versões instaladas
+de kernel-modules-extra. São paths vendor preservados, sem fontes Git novas.
+Systemd-oomd-defaults lista três inputs vendor em /usr/lib/systemd, embora não
+os marque config: a lista de flags não é um inventário universal de configuração.
+Não se verificou a precedência efetiva desses inputs, SELinux/ACL, assinatura,
+boot, ausência de overrides ou recuperação de scriptlets. As bibliotecas têm a
+[leitura anterior](#atualização-dirigida-das-bibliotecas-externas--23-10-2026).
+Relatórios privados package-base-vendor-metadata-current.json e
+package-base-vendor-config-current.json em local/. Nenhuma transação foi executada.
+
+Fontes: [consulta, atributos e flags RPM](https://rpm.org/docs/6.0.x/man/rpm.8),
+[histórico/undo/rollback DNF5](https://dnf5.readthedocs.io/en/latest/commands/history.8.html)
+e [installonlypkgs/installonly_limit](https://dnf5.readthedocs.io/en/latest/dnf5.conf.5.html#installonlypkgs).
+
+### Extensão a providers e hardware — 24-10-2026
+
+As regras repository-provider e hardware-manual têm depois a mesma revisão
+administrativa: quatro providers e cinco RPMs ligados a NVIDIA/CUDA, somando
+**62 nomes revistos em oito regras**. A decisão mantém RPM/DNF, payload vendor,
+origem histórica não atribuída pela política e recuperação manual. Não acrescenta
+requisitos, importa confiança, recompila módulos ou adota outros inputs.
+
+`inspect` encaminha diretamente para os procedimentos de
+[providers/bootstrap](REPOSITORIES.md#decisão-administrativa-dos-quatro-providers--24-10-2026)
+ou [hardware](../hardware/PACKAGES.md), mantendo os recursos de bootstrap e o grupo
+NVIDIA existentes. O primeiro não deve sobrescrever um upgrade legítimo do vendor;
+o segundo continua opt-in e não reinstala os kmods antigos da captura. SDK CUDA e
+toolkit de containers não passam a requisitos apenas por existirem na máquina.
+
+As três aplicações de origem manual e LinuxToys continuam na fila de pacotes.
+Os seus campos de intenção/artefactos/recuperação não foram fechados por receberem
+uma regra de classificação. A remoção LinuxToys conserva o adiamento autorizado;
+sudo não interativo indisponível impediu atualizar o diagnóstico offline, e a
+ausência de /system-update não foi tomada como prova de fila vazia.

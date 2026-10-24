@@ -1,5 +1,8 @@
 # Segurança
 
+[KeePassXC e bootstrap privado](KEEPASSXC.md) distingue a criação inicial do
+autostart, a autoridade local das preferências e os fatores/identidades privados.
+
 PAM, sudo/YubiKey e KeePassXC separam preferências revistas de inscrições privadas.
 `./sysworkspace inspect authentication` aponta para o grupo opcional `yubikey`,
 fragmentos HOME e procedimentos. SELinux continua enforcing quando assim observado;

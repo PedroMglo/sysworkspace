@@ -6,7 +6,28 @@ from .package_metadata import RPM_SNAPSHOT
 
 ORIGIN = 'manifests/capture-policy.json'
 DISPOSITIONS = {'base': 'distribution-base', 'installer': 'preserve-observed',
-                'external-native': 'preserve-observed'}
+                'external-native': 'preserve-observed', 'repository-provider': 'preserve-observed',
+                'hardware-manual': 'preserve-observed'}
+RECONSTRUCTION = {'base': 'fedora-baseline', 'installer': 'not-requested',
+                  'external-native': 'not-requested', 'repository-provider': 'not-requested',
+                  'hardware-manual': 'not-requested'}
+PROCEDURES = {'repository-provider': 'domains/packages/REPOSITORIES.md',
+              'hardware-manual': 'domains/hardware/PACKAGES.md'}
+
+
+def validate_review(decision):
+    review = decision.get('responsibility_review')
+    if review is None:
+        return
+    if (not isinstance(review, dict) or not decision.get('lifecycle')
+            or set(review) != {'historical_origin', 'configuration', 'reconstruction', 'recovery',
+                               'reason', 'references', 'reviewed_at'}
+            or review['historical_origin'] != 'unknown-accepted'
+            or review['configuration'] != 'rpm-owned-payload-only'
+            or review['reconstruction'] != RECONSTRUCTION.get(decision['kind'])
+            or review['recovery'] != 'manual-native-transaction'):
+        raise ValueError('Invalid observed-package responsibility review')
+    review_metadata(review)
 
 
 def validate(data):
@@ -18,6 +39,7 @@ def validate(data):
     for decision in data['packages']:
         try:
             re.compile(decision['pattern'])
+            validate_review(decision)
             policy = decision.get('lifecycle')
             if policy is None:
                 continue
@@ -78,4 +100,16 @@ def responsibilities(observation, decisions, published=None):
         result['published_condition'] = dict(source=published['source'], snapshot_sha256=published['snapshot_sha256'],
             snapshot_date=None, installation_reason=condition, matching_records=len(records),
             scope='All published versions agree; no current presence, historical installer or reinstall intent inferred')
+    if decision.get('responsibility_review'):
+        result['review'] = dict(decision['responsibility_review'], authority=ORIGIN,
+            complete_in_scope=True, procedure=PROCEDURES.get(observation['kind'],
+                'domains/packages/OBSERVED.md#revisão-de-responsabilidades--24-10-2026'),
+            scope='Administrative preservation and reconstruction decision; not a complete configuration or historical audit',
+            unverified=['historical-installer', 'current-presence', 'payload-integrity',
+                        'local-overrides-and-other-inputs', 'effective-state', 'native-transaction-recovery'])
     return result
+
+
+def review_complete(resource):
+    """A reviewed preservation decision is distinct from effective ownership proof."""
+    return resource.get('package_responsibilities', {}).get('review', {}).get('complete_in_scope') is True

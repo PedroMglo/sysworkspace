@@ -1,7 +1,7 @@
 """Derive service responsibilities from existing file/action declarations, offline."""
 from collections import defaultdict
 
-from . import autostart_policy, unit_relations
+from . import autostart_policy, generated_input_policy, unit_relations
 from .sources import regular_source
 
 REQUEST_SCOPES = {
@@ -11,6 +11,50 @@ REQUEST_SCOPES = {
     'on-failure': {'declared-source'},
     'may-request-start': {'declared-command'},
 }
+
+
+def declaration_review(item):
+    """Review declared writers only; historical origin and native state stay separate."""
+    contract = item['responsibilities']
+    deployment = contract['deployment_origin']
+    source = None
+    if deployment['status'] == 'declared' and len(deployment['candidates']) == 1:
+        source = dict(kind='declared-fragment', authority=deployment['candidates'][0])
+    fragment = contract['configuration'].get('base_fragment')
+    if fragment and not source:
+        if (fragment.get('manager') == 'external' and fragment.get('scope') == 'reviewed-project-contract'
+                and fragment.get('effective') is False and fragment.get('references')):
+            source = dict(kind='reviewed-project', authority=fragment)
+        elif (fragment.get('manager') == 'application' and fragment.get('scope') == 'declared-policy'
+                and item.get('service_ownership_policy')):
+            source = dict(kind='application-policy', authority=fragment)
+    activation = None
+    if contract['activation']['declared']:
+        activation = dict(kind='declared-policy', authorities=contract['activation']['declared'])
+    else:
+        authority = contract['activation'].get('policy_authority')
+        if (authority and authority.get('manager') == 'external'
+                and authority.get('scope') == 'reviewed-project-contract'
+                and authority.get('effective') is False and authority.get('references')):
+            activation = dict(kind='reviewed-project', authority=authority)
+    missing = []
+    if source is None:
+        missing.append('fragment-authority')
+    if activation is None:
+        missing.append('activation-authority')
+    if item.get('published_generation'):
+        missing.append('generated-input-review')
+    if item.get('origin_candidates') and not item.get('origin_coownership'):
+        missing.append('ambiguous-published-provider')
+    return dict(complete_in_scope=not missing, source=source, activation=activation, missing=missing,
+        scope='Declared fragment and activation authorities only; not complete/native service configuration',
+        historical_installer='unverified', effective=False,
+        unverified=['native-content-and-drop-ins', 'runtime-state', 'additional-request-routes',
+                    'dependent-application-state'])
+
+
+def review_complete(item):
+    return item.get('responsibilities', {}).get('declaration_review', {}).get('complete_in_scope') is True
 
 
 def request_routes(resources, relations):
@@ -62,9 +106,13 @@ def description(root, resource):
     return found
 
 
-def annotate(root, resources, relations):
+def annotate(root, resources, relations, *, input_preservation=None, manual_input_preservation=None):
     configuration, activation = defaultdict(list), defaultdict(list)
     requests = request_routes(resources, relations)
+    for resource in resources.values():
+        resource.pop('input_preservation_policy', None)
+    declared_targets = {r['target'] for r in resources.values()
+                        if r['kind'] in ('home', 'system') and r.get('declarative')}
     for edge in relations:
         if edge['relation'] == 'configured-by':
             configuration[edge['source']].append(resources[edge['target']])
@@ -73,6 +121,8 @@ def annotate(root, resources, relations):
     for item in resources.values():
         if item['kind'] != 'service':
             continue
+        item.pop('generated_input_preservation_review', None)
+        item.pop('generated_input_policy_review', None)
         files, descriptions, intents = [], [], []
         for source in configuration[item['id']]:
             target = source['target']
@@ -114,8 +164,26 @@ def annotate(root, resources, relations):
                 generator_execution='unverified', remaining_input_configuration='unknown')
             if generation['confirmed_generated']:
                 item['responsibilities']['installation_origin']['status'] = 'generated-output-observed'
+            preservation = autostart_policy.vendor_preservation(
+                item['responsibilities']['generation'], input_preservation, declared_targets)
+            preservation = preservation or generated_input_policy.fstab_preservation(
+                item['responsibilities']['generation'], manual_input_preservation, declared_targets)
+            if preservation:
+                item['generated_input_preservation_review'] = preservation
+                item.setdefault('procedure', preservation['procedure'])
+                source = resources.get('generator-input:' + preservation['input_path'])
+                if source:
+                    source['input_preservation_policy'] = dict(preservation)
+                    source.setdefault('procedure', preservation['procedure'])
             if generation['input']['kind'] == 'declared-account-autostart':
-                policy = autostart_policy.declared(root, resources.get(generation['input']['resource']))
+                input_resource = resources.get(generation['input']['resource'])
+                retained = autostart_policy.bootstrap_preservation(item['responsibilities']['generation'], input_resource)
+                if retained:
+                    item['generated_input_preservation_review'] = retained
+                    item.setdefault('procedure', retained['procedure'])
+                    input_resource['input_preservation_policy'] = dict(retained)
+                    input_resource.setdefault('procedure', retained['procedure'])
+                policy = autostart_policy.declared(root, input_resource)
                 contract = item['responsibilities']['generation']
                 contract['input_policy'] = policy
                 if policy['available']:

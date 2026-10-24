@@ -11,9 +11,9 @@ declara, nunca à totalidade deste contrato.
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
 | --- | --- | --- |
-| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/npm/Python user e captura sanitizada datada em manifests/observed | parcial: 52 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
+| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/npm/Python user e captura sanitizada datada em manifests/observed | parcial: 24 nomes de executáveis com origens por rever, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
 | 2. Encontrar ficheiros | paths, fontes em onze domínios, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados; restantes caminhos mantêm-se não inspecionados |
-| 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM e política de quatro inputs autostart completos e um bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
+| 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM, política literal dos inputs autostart completos e decisões separadas de preservação de inputs vendor, fstab e bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |
 | 5. Identificar o versionado | manifestos e classes do catálogo | implementado no âmbito declarado; observação não é requisito |
 | 6. Identificar observado sem gestor | discover e coverage --pending | mecanismo implementado; revisão dos casos concretos pendente |
@@ -97,8 +97,9 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2466 recursos/2196 relações e 245 referências/242 fontes em onze domínios;
-as 159 revisões de propriedade/política permanecem pendentes. As 113 políticas locais
+2467 recursos/2204 relações e 245 referências/242 fontes em onze domínios;
+há 40 revisões de propriedade/política reportadas (39 após a exclusão Coucou),
+com 62 decisões de preservação nativa revistas separadamente. As 113 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -168,8 +169,28 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Rever as 159 entradas reportadas: uma
-   configuração, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
+1. **Responsabilidades e cobertura.** Restam 40 entradas reportadas: uma
+   configuração, quatro pacotes, 11 unidades e 24 nomes de executáveis; a configuração
+   Coucou tem exclusão explícita, deixando 39 para triagem. As [62 decisões nativas
+   revistas](../domains/packages/OBSERVED.md#extensão-a-providers-e-hardware--24-10-2026)
+   preservam os payloads RPM/base compatível, aceitam instalador histórico
+   desconhecido e documentam recuperação manual e inputs não verificados. Não
+   provam configuração efetiva nem reinstalam tudo da captura. As [28 associações
+   de ficheiros executáveis](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026)
+   já têm writers declarados em todos os locais pendentes da observação; não
+   ganham providers ou prova de integridade por isso. Três nomes da exclusão DMS
+   anterior entram nessa contagem de ficheiros, sem reconciliação do projeto ativo.
+   Dez unidades têm depois [fonte e ativação com autoridades declaradas](../domains/services/README.md#revisão-das-autoridades-declaradas),
+   sem atribuir instalador ou provar conteúdo/estado efetivo. Outputs gerados,
+   source isolada e drop-ins sem autoridade completa continuam na fila. Os onze
+   inputs autostart vendor têm depois [preservação nativa explícita](../domains/services/PROVENANCE.md#preservação-dos-inputs-vendor--24-10-2026),
+   sem literal de ativação ou requisitos novos. Os outros inputs/generators,
+   conteúdo/overrides e estado atual mantêm a revisão própria. Sete saídas fstab
+   conservam depois administração/parâmetros locais, e o bootstrap privado do
+   KeePassXC revê apenas o contrato create-only/application_writer já declarado;
+   [procedimentos](../domains/storage/RECOVERY.md#preservação-administrativa-do-input--24-10-2026)
+   e [âmbito privado](../domains/security/KEEPASSXC.md). Não são novos mounts ou
+   declarações de ativação; a política literal privada continua desconhecida. Confirmar
    finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
    das observações e referências systemd ainda não inspecionadas. A copropriedade
    [RPM do network-generator](../domains/services/PROVENANCE.md#copropriedade-de-um-fragmento-vendor)
@@ -246,8 +267,8 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    O utilizador escolheu depois preservar os sete nomes restantes da conta apenas
    como estado observado. [Decisão e desconhecidos](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#sete-nomes-preservados-por-decisão-do-utilizador--23-10-2026).
    Não há novos requisitos, fontes ou captura; a única configuração ainda na fila
-   é Coucou, excluída desta reconciliação. Os 66 pacotes, 40 unidades e 52 nomes
-   executáveis mantêm as suas dimensões de revisão.
+   é Coucou, excluída desta reconciliação. Naquela etapa, os 66 pacotes, 40 unidades
+   e 52 nomes executáveis mantiveram as suas dimensões de revisão.
 2. **Aplicações e geração.** Validar a integração gráfica suportada que os
    sandboxes não provam. Kitty é uma alternativa opcional, com fallback e input
    de tema manual, sem requisito de instalação ou ativação automática; a

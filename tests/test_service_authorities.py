@@ -127,7 +127,14 @@ class ServiceAuthorityTests(unittest.TestCase):
             self.assertEqual(unit['manager'], 'none')
             self.assertEqual(unit['classification'], 'OBSERVED')
             self.assertEqual(unit['procedure'], 'domains/containers/AI-LOCAL.md')
-            self.assertIn('installation-origin', coverage.review_resource(unit)['review_dimensions'])
+            review = contract['declaration_review']
+            self.assertTrue(review['complete_in_scope'])
+            self.assertEqual(review['historical_installer'], 'unverified')
+            self.assertIn('native-content-and-drop-ins', review['unverified'])
+            self.assertFalse(review['effective'])
+            self.assertFalse(unit['declarative'])
+            self.assertNotIn('desired', unit)
+            self.assertNotIn('installation-origin', coverage.review_resource(unit)['review_dimensions'])
         telemetry = catalog.resolve(data, 'service:user:ai-local-telemetry-authority.service')
         self.assertEqual(telemetry['responsibilities']['implementation']['authority']['resource'],
                          'component:ai-local-resource-governor')

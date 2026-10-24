@@ -47,7 +47,12 @@ class ApplicationServiceTests(unittest.TestCase):
         self.assertEqual(intent['manager'], 'application')
         self.assertFalse(intent['effective'])
         self.assertNotIn('desired', item)
-        self.assertIn('installation-origin', coverage.review_resource(item)['review_dimensions'])
+        review = contract['declaration_review']
+        self.assertTrue(review['complete_in_scope'])
+        self.assertEqual(review['source']['kind'], 'application-policy')
+        self.assertEqual(review['historical_installer'], 'unverified')
+        self.assertNotIn('installation-origin', coverage.review_resource(item)['review_dimensions'])
+        self.assertNotIn(ID, {r['resource'] for r in coverage.report(ws.ROOT)['review_resources']})
         self.assertEqual(catalog.resolve(data, 'openlogi')['procedure'], 'domains/hardware/OPENLOGI.md')
 
     def test_paths_find_the_activation_input_and_profile_without_expanding_deployment_members(self):

@@ -200,6 +200,50 @@ presença dos inputs. Rollback HOME só cobre os seus destinos; RPM/transações
 estado de execução exigem os procedimentos próprios. Não reiniciar a sessão ou
 recarregar generators para validar estes metadados.
 
+## Preservação dos inputs vendor — 24-10-2026
+
+`manifests/capture-policy.json` contém agora uma decisão generated_inputs para
+system-autostart: preservar os inputs públicos associados a RPMs sob gestão nativa.
+É a fonte autoritativa dessa decisão administrativa; os nomes, paths, providers e
+datas vêm da observação existente, sem uma segunda lista de aplicações a instalar.
+`inspect 'service:user:app-geoclue\x2ddemo\x2dagent@autostart.service' --json` expõe
+generated_input_preservation_review e encaminha para este procedimento.
+
+A decisão só se projeta para metadados user completos, confirmadamente gerados,
+sem NeedDaemonReload assinalado na captura, input nos diretórios públicos
+suportados, associação RPM unívoca e um único generator XDG documentado/associado
+a RPM. Falta de política/evidência, input privado, atribuição desconhecida ou target
+declarativo lexical sobreposto mantém a revisão aberta. Os aliases/constants de
+paths do adaptador anterior conservam a API; a allowlist pública é partilhada.
+
+Os onze casos atuais conservam DYNAMIC/manager=none na unidade agregadora e a
+relação com o input externo. A revisão administrativa não declara ativação,
+instala pacotes observados, copia outputs ou muda a avaliação de condições.
+As políticas literais dos inputs HOME permanecem separadas, assim como o seed
+privado KeePassXC, fstab, zram e SSH. Os metadados são datados: presença/conteúdo
+atuais, assinatura, links/aliases físicos, overrides, condições e execução continuam
+explicitamente não certificados. O teste de sobreposição é lexical; não segue
+symlinks para procurar writers ou dados privados.
+
+Para alterar comportamento, identificar primeiro o pacote e o input carregado,
+rever a precedência XDG e selecionar um override próprio ou a preferência da
+aplicação. A especificação dá prioridade ao ficheiro da conta com o mesmo nome;
+isso não autoriza capturar ou substituir o restante autostart. Preparar fonte,
+manifesto, plano e recuperação desse alvo. Não editar simultaneamente o payload
+vendor por outro gestor, ativar unidades geradas diretamente ou executar Exec/
+TryExec/conditions como teste de inventário.
+
+Validar o candidato no âmbito do gestor e, quando autorizado, verificar o efeito
+na sessão adequada. Recuperar um override próprio pelo journal HOME; recuperar
+uma alteração de pacote pelo plano/histórico DNF e artefactos disponíveis. Um
+upgrade pode mudar legitimamente defaults; não restaurar automaticamente o hash
+antigo da observação. Esta etapa não oferece rollback de transações RPM ou do
+estado das aplicações. Reverter apenas a decisão Git reabre a triagem, sem mudar
+os ficheiros do Fedora. Não houve aplicação, reload ou avaliação de condições.
+
+Referências: [generator XDG systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd-xdg-autostart-generator.html)
+e [precedência/condições XDG](https://specifications.freedesktop.org/autostart/latest/).
+
 ```sh
 sysworkspace inspect 'service:user:app-org.freedesktop.problems.applet@autostart.service' --json
 sysworkspace generated --json --output local/generated-unit-metadata.json

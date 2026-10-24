@@ -108,6 +108,32 @@ várias instalações; a consulta não escolhe a que a shell usará nem remove a
 Ausência de provider significa não confirmado, não ausência de gestor.
 Instaladores autónomos e layouts sem evidência suportada exigem revisão própria.
 
+### Ficheiros próprios e fornecedor observado — 24-10-2026
+
+`inspect binary:rede --json` distingue configuration_responsibilities,
+declared_entry_ownership_review e provenance_review_complete. O primeiro deriva
+os writers de files.json/system.json; o segundo associa os ficheiros literais
+declarados às localizações da observação datada; o terceiro refere-se apenas aos
+providers RPM/uv/npm/Python publicados. Um script próprio não precisa de pertencer
+a um RPM para ter um writer conhecido. Isso não prova que os bytes instalados
+vieram do Git: usar drift para os alvos geridos, e plan/RECOVERY para alterar/recuperar.
+
+A associação só fecha a triagem de responsabilidade quando **todas** as entradas
+sem provider daquela observação são regulares executáveis e têm um único ficheiro
+literal declarado nessa localização. Outros locais, symlinks, seeds create-only,
+falta de fonte, providers ambíguos e metadados Python incompletos continuam na fila.
+Só os pares Linux bin/sbin previstos podem usar directory_alias_of, com os mesmos
+metadados e sem cadeia/ciclo; isso não verifica a topologia atual da máquina.
+Sem snapshot não se afirma ausência nem cobertura completa dos locais.
+
+Na baseline atual há 28 associações completas de writers declarados. `coverage`
+conta-as separadamente dos 154 nomes com providers revistos; não muda a
+classificação OBSERVED, manager=none do agregador, instalação desejada ou relações
+provided-by. A autoria/instalação histórica e a integridade atual permanecem
+desconhecidas. As fontes/destinos continuam a vir exclusivamente dos manifestos;
+não existe uma segunda lista de cópias ou instaladores. Não se aplicaram ficheiros
+nem se conciliou estado ativo ou preferências DMS/Coucou.
+
 `--catalog` consulta apenas os nomes já no catálogo, com limite explícito e quatro
 consultas concorrentes; não é descoberta recursiva de binários. O resumo conta
 nomes com algum fornecedor, não cobertura de todas as entradas. `--output` grava

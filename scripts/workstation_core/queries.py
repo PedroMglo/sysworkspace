@@ -315,7 +315,9 @@ def handle(args, adapter):
     elif name == 'coverage':
         data = coverage.report(adapter.ROOT, args.live or args.privileged, privileged=args.privileged)
         if args.pending:
-            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'], resources=data['review_resources'])
+            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'],
+                        resources=data['review_resources'],
+                        package_responsibility_reviews=data['package_responsibility_reviews'])
     elif name == 'audit-privileged':
         data = privileged_audit.collect(authenticate=args.authenticate)
         if args.output:

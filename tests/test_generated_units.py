@@ -197,9 +197,12 @@ class GeneratedUnitsTests(unittest.TestCase):
         edges = [r for r in data['relations'] if r['source'] == unit['id']]
         self.assertEqual({r['relation'] for r in edges}, {'generated-from', 'documents-generator'})
         self.assertEqual(catalog.resolve(data, 'generator-input:/etc/fstab')['classification'], 'MANUAL')
-        review = next(r for r in report['review_resources'] if r['resource'] == unit['id'])
-        self.assertNotIn('installation-origin', review['review_dimensions'])
-        self.assertIn('generator-input-ownership', review['review_dimensions'])
+        self.assertNotIn(unit['id'], {r['resource'] for r in report['review_resources']})
+        review = unit['generated_input_preservation_review']
+        self.assertEqual(review['manager'], 'manual-native')
+        self.assertEqual(review['desired_mounts'], 'not-declared')
+        self.assertFalse(review['effective'])
+        self.assertIsNone(catalog.resolve(data, 'generator-input:/etc/fstab')['provider_metadata']['package'])
 
     def test_declared_autostart_reference_does_not_transfer_ownership_or_membership(self):
         row = gen.observe('user', 'app-Coucou@autostart.service', metadata('user', 'app-Coucou@autostart.service',

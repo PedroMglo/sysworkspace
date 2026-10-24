@@ -144,6 +144,40 @@ def unresolved(value):
             (not r['provider'] or (r['provider']['kind'] == 'python-user' and value['python_metadata_complete'] is False))]
 
 
+def declared_ownership(resource, record):
+    """Match declared file writers, without claiming an observed file's installer."""
+    locations = {row['location']: row for row in record['candidates']}
+    aliases = {'system-local-sbin': 'system-local-bin', 'system-sbin': 'system-bin'}
+    declarations = {}
+    for item in resource.get('configuration_responsibilities', {}).get('resources', []):
+        if item['scope'] != 'file' or not item.get('source'):
+            continue
+        location = item['location']
+        alias = locations.get(location, {}).get('directory_alias_of')
+        if alias is not None:
+            if aliases.get(location) != alias or locations.get(alias, {}).get('directory_alias_of'):
+                continue
+            if any(locations[location].get(key) != locations[alias].get(key)
+                   for key in ('entry_type', 'execute_bits', 'provider', 'provider_status',
+                               'target_scope', 'provider_candidates')):
+                continue
+            location = alias
+        declarations.setdefault(location, []).append(item['resource'])
+    reviewed = []
+    pending = unresolved(record)
+    for location in pending:
+        row = locations[location]
+        if (row['entry_type'] == 'regular' and row['execute_bits'] is True
+                and row['provider'] is None and row['provider_status'] == 'unconfirmed'
+                and len(declarations.get(location, [])) == 1):
+            reviewed.append(dict(location=location, resources=sorted(declarations[location])))
+    covered = {row['location'] for row in reviewed}
+    return dict(complete_in_published_scope=bool(pending) and covered == set(pending),
+        declared_writers=reviewed, unreviewed_locations=sorted(set(pending) - covered),
+        installation_history='not-established', live_integrity='not-verified',
+        scope='Declared regular-file writers at the dated observed locations; not provider or installed-byte proof')
+
+
 def identity(value):
     kind = value['kind']
     return ('package:' + value['package'] if kind == 'rpm' else 'tool:uv:' + value['environment'] if kind == 'uv' else
@@ -167,6 +201,7 @@ def project(resources, relations, add):
         if resource['kind'] != 'executable-name' or record is None:
             continue
         resource['provenance_review_complete'] = not unresolved(record)
+        resource['declared_entry_ownership_review'] = declared_ownership(resource, record)
         for row in record['candidates']:
             value = row['provider']
             if not value or row.get('directory_alias_of'):

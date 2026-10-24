@@ -91,9 +91,36 @@ não certifica o toolkit ou a GPU reais.
 O [ensaio dos onze ficheiros de rede](VALIDATION.md#onze-ficheiros-de-rede-e-serviços-nativos--23-10-2026)
 acrescentou o conjunto network, com pré-condição explícita de paragem antes da
 remoção de unidades/execs novos; enable não garante paragem automática no rollback.
-As 159 revisões de responsabilidade pertencem a outra dimensão: quatro registos
-abrangem exclusões explícitas já identificadas, deixando 155 para triagem. A fila
-não é uma lista de instalações ou alterações obrigatórias na máquina.
+As 40 revisões de responsabilidade pertencem a outra dimensão: a configuração
+Coucou mantém exclusão explícita, deixando 39 para triagem. Há quatro pacotes,
+11 unidades e 24 nomes executáveis. As
+[62 decisões nativas revistas](../domains/packages/OBSERVED.md#extensão-a-providers-e-hardware--24-10-2026)
+separam preservação/reconstrução administrativa de origem histórica desconhecida,
+configuração efetiva e recuperação ainda não provadas. As [28 associações de
+executáveis](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026)
+usam apenas writers já declarados, sem atribuir provider ou origem histórica.
+As três entradas DMS da exclusão anterior estão nessa associação, sem conciliação
+do projeto ativo. Não são novos requisitos nem aplicações na máquina.
+A fila não é uma lista de instalações ou alterações obrigatórias na máquina.
+
+A [revisão de autoridades de unidades](../domains/services/README.md#revisão-das-autoridades-declaradas)
+fecha dez casos antes pendentes: sete fontes/máscaras com ativação declarada,
+dois contratos externos por função e uma política de aplicação. A contagem total
+é 11, incluindo o routing já fora dessa fila. Isso não verifica origem histórica,
+conteúdo/drop-ins nativos, execução ou todos os inputs; cada um conserva o seu âmbito.
+
+A [preservação explícita dos inputs vendor](../domains/services/PROVENANCE.md#preservação-dos-inputs-vendor--24-10-2026)
+revê onze outputs autostart por metadados completos e uma decisão administrativa
+RPM, sem declarar ativação ou instalação, adotar inputs privados ou comprovar o
+estado atual. Perder a política/evidência ou acrescentar um target lexicalmente
+sobreposto reabre a revisão. Outros generators/inputs conservam os seus contratos.
+
+As sete saídas fstab têm depois [retenção sob administração local](../domains/storage/RECOVERY.md#preservação-administrativa-do-input--24-10-2026),
+com parâmetros privados, e o [bootstrap KeePassXC](../domains/security/KEEPASSXC.md)
+revê apenas criação inicial e preservação já declaradas. São 19 revisões de
+preservação de input, distintas da política literal e do efeito atual. Não há
+novas montagens, source Git de fstab, leitura de seleções privadas ou mudança de
+ativação; zram/SSH sem input reportado continuam fora dessa decisão.
 
 ## Evidência atual
 
