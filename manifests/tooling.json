@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "captured": "2026-10-17",
+  "captured": "2026-10-24",
   "python": "3.14",
   "vscode_extensions": [
     {
@@ -306,18 +306,6 @@
     }
   ],
   "python_user": [
-    {
-      "name": "ai-local",
-      "version": "1.0.0"
-    },
-    {
-      "name": "ai-orchestrator",
-      "version": "2.0.0"
-    },
-    {
-      "name": "ai-symbiont",
-      "version": "2.0.0"
-    },
     {
       "name": "aiohappyeyeballs",
       "version": "2.6.2"
