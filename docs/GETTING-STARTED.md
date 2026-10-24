@@ -1,5 +1,13 @@
 # Começar
 
+## Usar o Fedora sem dores de cabeça
+
+**Não é necessário utilizar o Git para criar pastas, guardar documentos, trabalhar em projetos ou experimentar preferências na interface das aplicações.** O sysworkspace não observa para remover nem reverte automaticamente alterações manuais. Só gere recursos explicitamente declarados; dados pessoais e workloads pertencem aos seus proprietários.
+
+Quando for necessário intervir numa configuração permanente: **compreender** (`inspect`/`paths`), **rever diferenças** (`drift`), **planear** a fonte e camada corretas (`plan`), **aplicar seletivamente** (`apply`) apenas quando autorizado e **validar** (`doctor`). Para regressar ao estado versionado, usar a reaplicação do recurso; `rollback` desfaz uma transação, e `recover` trata interrupções. Não existe um “voltar toda a máquina ao original” garantido.
+
+Para o fluxo completo e as melhorias futuras identificadas **sem as apresentar como comandos já existentes**, ver [DAILY-WORKFLOW](DAILY-WORKFLOW.md). A auditoria final obrigatória de duplicações/configurações/symlinks/arranques, **não uma sessão de tuning de performance**, está em [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md) e ocorre depois da missão principal.
+
 No checkout, sem instalar nada:
 
 ```sh
