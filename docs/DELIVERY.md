@@ -25,14 +25,14 @@ abertos; a contagem não comprova toda a máquina.
 | --- | --- | --- |
 | 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | sete entradas ficam apenas observadas por escolha do utilizador e duas têm exclusão atual; origens/finalidades manuais continuam não verificadas nesses âmbitos; metadados não provam bytes |
 | 2. Encontrar ficheiros | paths, fontes em onze domínios, localizações datadas de executáveis nas seis raízes inventariadas, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados e entradas publicadas; presença atual e restantes caminhos mantêm-se não inspecionados |
-| 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM, política literal dos inputs autostart completos e decisões separadas de preservação de inputs vendor, fstab e bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
+| 3. Identificar o gestor | contratos em OPERATIONS; writers declarados, runtime systemd e decisões explícitas de preservação/observação/exclusão, incluindo os 16 casos originais | responsabilidades de triagem revistas nos âmbitos documentados; instaladores históricos, conteúdo e configuração efetiva não se tornam conhecidos por essa decisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |
 | 5. Identificar o versionado | manifestos e classes do catálogo | implementado no âmbito declarado; observação não é requisito |
-| 6. Identificar observado sem gestor | discover e coverage --pending | mecanismo implementado; revisão dos casos concretos pendente |
+| 6. Identificar observado sem gestor | discover, coverage --pending e listas separadas de preservação/exclusão | mecanismo implementado e 16 decisões originais revistas; Coucou mantém exclusão explícita; novas observações podem reabrir revisões |
 | 7. Comparar desejado/real | drift HOME/sistema/enablement/pacotes/repos/Flatpak/tooling, sete checks de rede, dois sysctl e flag S0ix NVIDIA derivados das fontes | parcial: regras próprias/zonas/socket/LLMNR global carregado, escalares kernel e parâmetro NVIDIA selecionados; restantes políticas efetivas, boot/contas/storage continuam pendentes |
 | 8. Simular alterações | gestores, seleção de camadas/grupos/alvos e dry-run privilegiado; CLI recusa seletores ignorados/HOME temporário com outras camadas | implementado com limites; JSON só mostra comandos; não garante efeitos futuros de pacotes/serviços |
 | 9. Consultar rollback | RECOVERY, journals legados, conflitos e recuperação real após reboot/cortes; HOME schema=3 inclui ownership, SELinux, ACL de acesso e user.* | comprovado nos atributos suportados; journals antigos não recuperam atributos históricos ausentes; namespaces de privilégio/integridade têm procedimento próprio; pacotes/tooling têm recuperação própria |
-| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, network-dns, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts, package-repositories, ollama-service, libvirt-usb-access e docker-daemon: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético e sessões SSH/PAM de comando, recuperação de identidade/ownership/subids , bootstrap de 12 repos/chaves e bundle/conta/serviço Ollama com API vazia | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação de raiz/recuperação offline de bootloader, firmware/inscrições físicas, UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
+| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/35 ficheiros system construídos; provas VM por cenário em VALIDATION, incluindo os grupos de ficheiros/ações, HOME, rede sintética, boot, sessão, autenticação/conta sintéticas, repositórios, bundle/API Ollama, Zram e enablement Ollama com sleep | comprovado apenas pelos hashes, versões dos helpers e consumidores de cada cenário; não é uma execução conjunta da instalação inteira; login físico/YubiKey, VPN/DNS/firewall integrais, instalação de raiz/rescue offline, firmware/UKIs, identidades, storage/dados, dispositivos e runtime manual completo conservam limites próprios |
 | 11. Evitar regressões | suite, scanners, CI Python 3.12/3.14 e benchmark | verificar em cada alteração; testes não provam sozinhos a entrega integral |
 | 12. Extensibilidade | fontes por domínio, mapeamentos e metadados autoritativos | implementado para tipos existentes; novo tipo exige adaptador e testes |
 
@@ -98,10 +98,13 @@ planos concretos, validação e recuperação; não substitui essas verificaçõ
 O pedido posterior de 22-10 autoriza os commits assinados e o envio da branch
 para o remoto, para prosseguir com a worktree limpa; não autoriza merge.
 Depois da publicação assinada de 9d9808c, o utilizador voltou a suspender novos
-commits até ordem contrária. Esta é a instrução atual: continuar implementação
-e validação locais, sem novos commits ou publicação. Os commits documentais
-44ea5fc/3e62db3 acrescentados pela integração GitHub estão sem assinatura;
-a sua integração no fluxo exigido continua pendente, sem reescrever históricos.
+commits. A instrução posterior autorizou commits assinados e atualização do remoto
+quando as 16 revisões originais estivessem concluídas e validadas. Essa condição
+foi satisfeita; a entrega Git está em curso, sem merge. Os 12 commits documentais
+remotos até 7b93aab são preservados como antecessores, incluindo as instruções de
+P1/P2/P3. A existência de commits antigos sem assinatura não autoriza reescrever,
+eliminar ou reassinar o histórico do utilizador. A nova sequência mantém os hooks
+e a assinatura YubiKey, cuja interação local continua necessária.
 
 A preparação Coucou foi validada sem escrita na estação e com publicação de
 ficheiros literais/ativação HOME/rollback em VM. Não equivale a reconstruir a
@@ -109,9 +112,9 @@ aplicação. Por instrução posterior do utilizador, a reconciliação Coucou/M
 fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alterar
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
-de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2486 recursos/2243 relações e 250 referências/247 fontes em onze domínios;
-há 17 revisões de propriedade/política reportadas (16 após a exclusão Coucou),
+de conclusão da reconstrução suportada do anfitrião. Na baseline anterior, o catálogo
+tinha 2486 recursos/2243 relações e 250 referências/247 fontes em onze domínios;
+havia 17 revisões de propriedade/política reportadas (16 após a exclusão Coucou),
 com 65 decisões de preservação nativa revistas separadamente. As 113 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
@@ -119,6 +122,10 @@ O novo [input Zram](../domains/hardware/ZRAM.md) eleva o suporte declarado para
 13 grupos/35 destinos; tem aplicação isolada e sem ativação. A prova anterior dos
 12 grupos conserva os seus hashes: payloads/defaults são iguais, mas não constitui
 reexecução dessas VMs com o helper alterado. O cenário novo tem prova própria.
+O [arranque Ollama](reviews/2026-10-24-ollama-startup.md) acrescenta depois o
+14.º grupo, apenas com enablement e sem novos ficheiros; tem prova própria com
+consumidor sintético. A baseline corrente é 2493 recursos/2265 relações e
+253 referências/250 fontes; as contagens anteriores nesta secção são históricas.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
 override global de afinação. Os drop-ins por atribuir e as revisões dos artefactos
 continuam pendentes; referências a projetos não são adoção dos seus workloads.
@@ -144,8 +151,9 @@ A extensão em quatro boots passou também o drop-in de afinação, try-restart
 ativo/inativo e recuperação depois de outra interrupção; as quatro preferências
 carregadas em systemd e a API vazia não provam efeitos em inferência/GPU.
 Instalador de produção, durabilidade do bundle, upgrade entre releases, identidade
-e drop-ins reais, GPU/modelos e adoção continuam por provar. Não acrescenta
-requisitos nem fecha revisões de responsabilidade; AI Local conserva gestão externa.
+e drop-ins reais, GPU/modelos e adoção continuam por provar. Essas provas não
+declararam instalação ou arranque. A escolha posterior do utilizador declara só
+o enablement opt-in no grupo separado; AI Local continua ignorado e preservado.
 
 A extensão do ensaio Ollama passou depois as três APIs GET do daemon nativo,
 com versão fixada e modelos vazios, dois arranques e limpeza no contentor sem rede.
@@ -186,9 +194,11 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Restam 17 entradas reportadas: uma
-   configuração, um pacote, 7 unidades e 8 nomes de executáveis; a configuração
-   Coucou tem exclusão explícita, deixando 16 para triagem. A [autoridade manual da
+1. **Responsabilidades e cobertura.** A triagem das 16 entradas originais está
+   revista: catorze decisões nos seus âmbitos e duas exclusões atuais. Coucou
+   mantém a exclusão explícita. Os casos e números descritos a seguir registam
+   a evolução e os limites; não são uma nova fila para adotar estado privado ou
+   contrariar escolhas do utilizador. A [autoridade manual da
    unidade SSD](../domains/storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
    e os seus candidatos estão consultáveis, sem prova de conteúdo, efeitos ou
    recuperação nativa. A [instância UWSM](../domains/desktop/UWSM.md) tem associação
@@ -512,14 +522,18 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    com o verificador RPM passou nos nove ficheiros, com scripts/plugins desativados
    e cabeçalhos estáveis. Preservam-se os defaults em DNF/RPM, sem os copiar para
    Git; configuração efetiva, SELinux e intenção de ativação continuam separados.
-   Fechar também as responsabilidades externas desconhecidas,
-   incluindo AI Local. Workloads, imagens,
+   Manter explícitas as responsabilidades externas desconhecidas, sem interpretar
+   desconhecido como ausência. AI Local/Symbiont ficam ignorados por escolha atual;
+   não os reconciliar, desativar ou eliminar. Workloads, imagens,
    volumes, ambientes e dados dos projetos continuam nos respetivos gestores.
-6. **Reconstrução e recuperação em isolamento.** Alargar o
-   [ensaio VM](../automation/testing/VM.md) aos restantes grupos suportados e perfis,
-   com falhas, idempotência, rollback/recover e limites por hardware/filesystem.
+6. **Reconstrução e recuperação em isolamento.** Confrontar a matriz de
+   [ensaios VM](../automation/testing/VM.md) com os grupos/perfis suportados,
+   falhas, idempotência, rollback/recover e limites por hardware/filesystem.
    Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts, package-repositories, ollama-service, libvirt-usb-access e docker-daemon têm provas
-   delimitadas; construir 34 payloads no contentor não prova a sua instalação.
+   delimitadas, acrescidas dos cenários power, unit-states, nvidia-cdi, network,
+   session, zram, ssh-generator, chatgpt-repository e ollama-startup. Construir os
+   35 ficheiros dos 14 grupos no contentor não prova a sua instalação conjunta,
+   os efeitos físicos ou uma reexecução das VMs históricas com o helper atual.
 7. **Adoção local controlada.** Para cada fonte preparada que precise de instalação,
    rever consumidores, destino Linux, permissões/SELinux, plano, backup e recuperação;
    verificar depois só a alteração autorizada. A organização física do Git já cobre
@@ -563,9 +577,9 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    [Fronteira e limites](../domains/packages/REPOSITORIES.md#providers-rpm-e-fronteira-do-bootstrap--22-10-2026).
 9. **Aceitação e entrega Git.** Confrontar os doze critérios acima com evidência
    atual, rever documentação/paths, segredos, compatibilidade e performance.
-   A suspensão de commits voltou a vigorar após 9d9808c. Quando levantada, manter
-   commits coerentes, assinatura/hooks, publicar e verificar CI/PR e respetiva
-   revisão. Merge só por pedido. Testes verdes ou publicação não fecham, por si,
+   A condição posterior das 16 revisões está satisfeita. Concluir commits coerentes
+   com assinatura/hooks, publicar e verificar CI/PR e respetiva revisão, preservando
+   o trabalho remoto. Merge só por pedido. Testes verdes ou publicação não fecham, por si,
    as lacunas anteriores.
 
    O [guia de restauro](RESTORE.md) foi revisto para seleções explícitas e passou
@@ -598,7 +612,7 @@ Preparação no Git e diagnósticos não autorizam aplicação automática dessa
 
 ## Revisão final obrigatória e propostas opcionais posteriores
 
-O pedido adicional de 22-10-2026 está em [POST-DELIVERY-OPTIMIZATION](POST-DELIVERY-OPTIMIZATION.md), já integrado na branch desta PR. **Manter a ordem dos nove itens anteriores**: correções antecipadas só perante defeito essencial comprovado; após fechar a missão principal, executar a revisão final obrigatória de duplicações, relações efetivas, precedências, symlinks, resíduos e desempenho do Fedora versionado, com evidência e segurança; só depois avaliar funcionalidades opcionais como edit/explain/impact, checkpoints limitados, cleanup read-only, changes, adopt, completions e TUI. Não antecipar refactors opcionais nem aplicar limpeza/configurações críticas sem autorização.
+O pedido adicional de 22-10-2026 está em [POST-DELIVERY-OPTIMIZATION](POST-DELIVERY-OPTIMIZATION.md), já integrado na branch desta PR. **Manter a ordem dos nove itens anteriores**: correções antecipadas só perante defeito essencial comprovado; após fechar a missão principal, executar a revisão final obrigatória de duplicações, relações efetivas, precedências, symlinks, resíduos e coerência do Fedora versionado, com evidência e segurança; só depois avaliar funcionalidades opcionais como edit/explain/impact, checkpoints limitados, cleanup read-only, changes, adopt, completions e TUI. Não antecipar refactors opcionais nem aplicar limpeza/configurações críticas sem autorização.
 
 ## Adenda posterior à missão principal: consistência do Fedora e simplicidade de uso
 
