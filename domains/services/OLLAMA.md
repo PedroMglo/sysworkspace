@@ -5,7 +5,9 @@ pertencem ao anfitrião; modelos, dados e lifecycle dos workloads pertencem aos
 projetos. A [integração AI Local](../containers/AI-LOCAL.md) tem autoridade externa
 para o bridge e o drop-in 90-ai-local.conf. O gestor system do sysworkspace conserva
 o override.conf de afinação já declarado no grupo ollama e prepara o fragmento
-base no grupo opt-in ollama-service. Este último ainda não foi aplicado à estação.
+base no grupo opt-in ollama-service. A unidade base foi
+[adotada seletivamente](../../docs/reviews/2026-10-24-native-adoption.md) por
+autorização específica em 24-10, com daemon-reload e sem restart do servidor.
 
 O [pedido histórico de reinício pela Stack](../containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
 está ligado ao serviço no catálogo, com fonte/revisão/hash públicos e condição
@@ -132,7 +134,9 @@ necessidades fora do PATH público. Há daemon-reload se o ficheiro mudar, mas n
 enable/start/restart. O grupo ollama de afinação continua separado e pode reiniciar
 o serviço. O backup privado e rollback/recover do gestor repõem bytes/modo/dono
 do fragmento, preservando edições posteriores; não recuperam bibliotecas, contas,
-modelos ou estado já carregado. O plano nativo atual mostra UPDATE e não foi aplicado.
+modelos ou estado já carregado. Na adoção final, só PATH diferia; os bytes passaram
+a corresponder e MainPID=1411 permaneceu active/running. O processo atual conserva
+o seu ambiente anterior até novo arranque; isso não prova inferência/GPU.
 
 Os testes usam arquivos sintéticos e verificam limites, rejeições, delegação e
 ausência de adoção. O ensaio nativo de cinco arquivos aceitou o membro regular e recusou duplicado,

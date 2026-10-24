@@ -1,11 +1,11 @@
 # Aceitação funcional e revisão de coerência — 24-10-2026
 
-Estado: **P1 funcional validada no âmbito declarado; P2 em curso; P3 diferido**.
-Esta revisão não certifica uma imagem integral da máquina nem conclui o objetivo
-principal. A análise física da dock foi adiada pelo utilizador até voltar a estar
-disponível. A única mudança na máquina nesta revisão foi o alinhamento de 23
-tipos SELinux, autorizado explicitamente; conteúdos e restantes atributos ficaram
-preservados.
+Estado: **P1 funcional validada; P2 concluída no âmbito auditado; P3 diferido**.
+Esta revisão não certifica uma imagem integral da máquina. A análise física da
+dock foi separada pelo utilizador como acompanhamento final, sem bloquear a
+entrega principal. O alinhamento de 23 tipos SELinux foi autorizado e verificado;
+a [adoção final seletiva](2026-10-24-native-adoption.md) regista separadamente as
+decisões posteriores para HOME, PAM, sysctl e unidade Ollama.
 
 ## Aceitação P1
 
@@ -52,9 +52,14 @@ privilégios; a regra Polkit própria tem confirmação independente acima. O â
 de boot permanece parcial. Nada disto significa ausência de políticas ou recursos.
 
 Os 19 destinos públicos de bootstrap de repos/chaves foram consultados sem
-instalação: 16 correspondem aos hashes/modos/owners desejados, incluindo dois
-aliases revistos. Os dois ficheiros RPM Fusion diferem em bytes mas têm opções
-INI equivalentes e passam a verificação do cabeçalho RPM local, sem scripts.
+instalação: inicialmente 16 correspondiam aos hashes/modos/owners desejados,
+incluindo dois aliases revistos. Nos dois ficheiros RPM Fusion nonfree, todas
+as opções INI são iguais e a única diferença é uma linha vazia final; passam a
+verificação do cabeçalho RPM local, sem scripts. A tentativa de conservar essa
+linha nas fontes foi recusada pelo hook e retirada. Os 16 destinos exatos mantêm-se;
+os dois ficheiros vendor permanecem como exceção explícita, sem escrita nativa,
+relaxamento de create-or-verify ou desativação do controlo. O bootstrap estrito
+recusaria esses dois ficheiros existentes; não foi executado nesta adoção.
 `vscode.repo` está ausente e a consulta libdnf5 não encontra o ID code no contexto
 suportado; pertence ao grupo opcional dev, sem bootstrap ou pacote instalado por
 esta revisão. Não se transforma esta ausência num erro de toda a máquina ou numa
@@ -77,9 +82,9 @@ o artefacto de instalação.
 
 Não foram percorridas árvores privadas, workloads, ambientes ou repositórios de
 projetos. AI Local/Symbiont e Coucou/Mochi não foram reconciliados; LinuxToys fica
-instalado. Não houve reload, restart, modificação de autenticação/rede/boot,
-remoção de ficheiros ou mudança de valores de configuração. O alinhamento
-posterior dos 23 tipos SELinux está discriminado abaixo.
+instalado. Na baseline não houve reload, restart, modificação de autenticação/rede/boot,
+remoção de ficheiros ou mudança de valores de configuração. As intervenções
+posteriores têm os seus âmbitos discriminados abaixo e no relatório de adoção.
 
 ## Achados e decisões
 
@@ -87,16 +92,17 @@ posterior dos 23 tipos SELinux está discriminado abaixo.
 | --- | --- | --- |
 | P2-01 — Correções do overview omitidas | Quatro fontes Git não conservavam os guards de autonomia e a abertura imediata sem movimento reduzido presentes em `d47b66f` e coincidentes com os bytes instalados. Um restauro dessas fontes perderia o comportamento existente. | Reconciliados apenas `Card.qml`, `OverviewWindow.qml`, `WindowPreview.qml` e `shell.qml`. Sem aplicação à sessão ou alteração dos paths DMS. Git conserva a versão anterior; futuros deployments usam os backups/rollback HOME. |
 | P2-02 — Integrações excluídas | As três diferenças restantes de binds/plugins/Theme pertencem às integrações DMS/Coucou e têm versões identificadas em branches locais. | Preservar; não migrar paths, reconciliar preferências ou substituir os componentes ativos por esta revisão. |
-| P2-03 — Comentário Kitty | A diferença em kitty.conf é apenas o comentário do input de tema opcional; a configuração operacional coincide. | Legítimo; preservar a conta sem normalizar bytes por um comentário. |
-| P2-04 — Definição sysctl repetida | `vm.swappiness=20` aparece em 99-swappiness.conf e 99-sys-config-performance.conf. Runtime=20 e vfs_cache_pressure=100, ambos conformes. O Git já deixa a primeira chave exclusivamente no primeiro ficheiro. | Redundância persistente confirmada, sem valor efetivo incorreto. Plano nativo preparado, não aplicado: o grupo performance também reinicia systemd-sysctl e pode reavaliar outras políticas. Exige seleção/autorização própria e recuperação do gestor; não usar sed avulso ou um novo writer. |
-| P2-05 — PAM greetd | A máquina usa system-auth; o utilizador escolheu password-auth já no Git para reconstrução. | Decisão intencional, limitada ao Git; preservar autenticação ativa e fatores. Uma futura adoção tem o procedimento de autenticação/recuperação próprio. |
-| P2-06 — Unidade base Ollama | A unidade instalada difere da fonte opt-in preparada; a adoção dessa unidade não foi feita. O enablement pretendido já corresponde ao estado nativo. | Preservar runtime, conta/modelos e unidade atual. Não sobrescrever ou reiniciar pelo facto de existir uma fonte preparada. |
+| P2-03 — Comentário Kitty | A diferença em kitty.conf é apenas o comentário do input de tema opcional; a configuração operacional coincide. | Legítimo, sem falha funcional. Na adoção final pedida pelo utilizador, o gestor HOME aplicou o comentário da fonte com backup; segunda aplicação sem mudanças e preflight de rollback aprovados. |
+| P2-04 — Definição sysctl repetida | `vm.swappiness=20` aparecia em 99-swappiness.conf e 99-sys-config-performance.conf. Runtime=20 e vfs_cache_pressure=100, ambos conformes. O Git deixa a primeira chave exclusivamente no primeiro ficheiro. | Redundância removida na adoção seletiva pelo motor system existente, após provar os mesmos valores persistentes. Sem chamada sysctl ou restart de systemd-sysctl; runtime 20/100 preservado. Backup/journal e provas isoladas de idempotência/rollback/falha/recover no relatório de adoção. |
+| P2-05 — PAM greetd | A máquina usava system-auth; o utilizador escolheu password-auth do Git para reconstrução e depois autorizou especificamente a adoção nativa, incluindo as integrações opcionais. | Fonte aplicada por transação system com backup, sem selecionar authselect, alterar sudo/inscrições/chave ou terminar a sessão. Módulos presentes e authselect check válido; login gráfico/fatores físicos não testados por esta operação. |
+| P2-06 — Unidade base Ollama | A unidade instalada diferia apenas na opção PATH; o enablement pretendido já correspondia ao estado nativo. | Fonte adotada por autorização específica, com backup e daemon-reload sem restart. MainPID=1411 permaneceu active/running. O processo conserva o ambiente anterior até novo arranque; modelos, dados e drop-ins externos não foram consultados ou alterados. |
 | P2-07 — Tipos SELinux | Na baseline de 181 caminhos com labels legíveis, 22 ficheiros tinham tipo diferente do default da política ativa, tal como o diretório `.local/bin`. A verificação passiva confirmou as diferenças; não provou causa histórica, falha funcional ou vulnerabilidade. | O utilizador autorizou apenas os 23 tipos abaixo. Aplicados e verificados, com snapshot privado e ensaio descartável de recuperação. Sem relabel recursivo ou mudança da política. |
-| P2-08 — Dock UGREEN | Equipamento indisponível por indicação do utilizador. A regra existente não está comprovada como solução para a falha de enumeração. | Adiado até disponibilidade física; não duplicar regras, efetuar resets/unbind/rescan ou testar com SSD em escrita. O ensaio VM não substitui esta análise. |
+| P2-08 — Dock UGREEN | Equipamento indisponível por indicação do utilizador. A regra existente não está comprovada como solução para a falha de enumeração. | Acompanhamento separado, sem bloquear o fecho principal, por instrução posterior. Adiado até disponibilidade física; não duplicar regras, efetuar resets/unbind/rescan ou testar com SSD em escrita. O ensaio VM não substitui esta análise. |
 
 Há **dois problemas de configuração confirmados** nesta comparação: a regressão
 das quatro fontes, corrigida no Git, e a definição sysctl redundante, corrigida
-na fonte desejada mas ainda presente na máquina. Os 23 desvios de tipo são uma
+na fonte desejada e depois na máquina. Ambos estão resolvidos no âmbito auditado;
+não fica um defeito crítico confirmado sem tratamento. Os 23 desvios de tipo são uma
 verificação separada; não se contam como 23 falhas funcionais.
 Os 23 desvios foram depois alinhados por autorização específica e verificados;
 as exclusões e diferenças intencionais não são erros a eliminar. Nenhum ficheiro
@@ -166,8 +172,30 @@ restauro/idempotência/rollback HOME e launcher arbitrário. Nove testes spatial
 incluindo o probe Qt offscreen existente, passaram nativamente. Não há prova
 visual completa ou medição nova de desempenho/energia da sessão.
 
-A correção Git está assinada em 852f629; a publicação e a CI desta continuação
-ainda são necessárias. P2 mantém pendentes a análise física da dock, a manutenção
-sysctl não aplicada e as limitações de leitura indicadas; P3 permanece diferido.
+A correção Git está assinada em 852f629 e o relatório em dcd9b54; os dez checks
+remotos de dcd9b54 passaram. A adoção posterior tem a sua própria validação e
+publicação. A dock é acompanhamento separado; as limitações de leitura indicadas
+continuam explícitas e P3 permanece diferido.
 A conclusão não pode ser deduzida apenas da CI,
 da ausência de drift num subconjunto ou do número de ficheiros revistos.
+
+## Fecho P2 no âmbito auditado
+
+Dois defeitos de configuração confirmados, ambos resolvidos: a regressão das
+quatro fontes e a redundância sysctl. Zero defeitos críticos confirmados ficam
+sem tratamento neste conjunto. Os 23 tipos foram corrigidos por manutenção
+autorizada, sem os contar como falhas funcionais. PAM e unidade Ollama foram
+adotados por decisões próprias, com backup; não eram duas falhas comprovadas.
+
+Preservam-se as três integrações HOME excluídas, os 49 alvos DMS/Coucou/Mochi,
+o namespace externo e os dois ficheiros vendor RPM Fusion equivalentes; o
+bootstrap opcional code não é adotado. Há um acompanhamento físico separado
+(dock) e três sondas gerais indisponíveis/boot parcial explicitados na baseline.
+Não foram apagados resíduos suspeitos, históricos ou dados para reduzir contadores.
+
+A [verificação após adoção](2026-10-24-native-adoption.md#resultado-e-recuperação)
+confirmou os 144 alvos HOME selecionados, 31 ficheiros system frescos e a evidência
+anterior dos quatro protegidos, seis intenções de ativação, 30 unidades sem recarga
+pendente, 12 verificadores, authselect válido e SELinux Enforcing. As limitações
+de login físico, toda a sessão, rede/VPN e hardware permanecem; P3 não bloqueia
+o fecho e a dock não interrompe a entrega principal.

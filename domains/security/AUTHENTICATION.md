@@ -18,10 +18,13 @@ para reconstrução a política password-auth já versionada em
 chave ou palavra-passe como alternativas; o ramo U2F de system-auth foi revisto
 como required. Os nomes não garantem esse comportamento noutros perfis, e outros
 percursos, como biometria, precisam da sua validação. A escolha foi pedida apenas
-para o Git: o greetd ativo continua a referir system-auth e não foi alterado.
-Aplicar essa diferença ao login exige uma intervenção própria, acesso de recuperação
-e autorização explícita. A prova sintética password-auth não é prova de login
-gráfico, fatores físicos ou recuperação completa da conta.
+para o Git. Na [adoção final posterior](../../docs/reviews/2026-10-24-native-adoption.md),
+autorizou especificamente aplicar o ficheiro à estação, incluindo GNOME Keyring,
+namespace e sepermit opcionais. A transação concluiu com backup; authselect check
+passa e sudo, inscrições/chave e a sessão atual foram preservados. Aplicações
+futuras continuam a exigir revisão e autorização pertinentes. A prova sintética
+password-auth e a comparação dos bytes não são prova de login gráfico, fatores
+físicos ou recuperação completa da conta.
 
 ## Um escritor por responsabilidade
 

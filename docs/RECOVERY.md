@@ -230,3 +230,18 @@ antigos ou revelar um conflito legítimo com os metadados atuais. Rever o prefli
 e a política ativa; não usar force para contornar o conflito ou normalizar todo
 o HOME. A reposição de tipos exige o mesmo inode ainda sem edições independentes;
 restauro de transação e manutenção de labels são operações distintas.
+
+## Adoção seletiva final de 24-10
+
+O [registo de adoção](reviews/2026-10-24-native-adoption.md#resultado-e-recuperação)
+identifica o backup HOME do comentário Kitty e a transação system dos três
+ficheiros (PAM greetd, unidade base Ollama e input sysctl sem repetição). Usar
+esses diretórios exatos; não recuperar automaticamente a última transação de uma
+outra sessão. HOME tem preflight --dry-run; o preview do coordenador system só
+mostra o comando. System não oferece um dry-run de rollback equivalente.
+
+O rollback system desse journal repõe os três inputs e faz daemon-reload, sem
+restart do Ollama ou renovação dos sysctl. Repor PAM é uma mudança de autenticação
+e exige revisão da situação atual antes de executar. Edições posteriores podem
+bloquear a reposição; não usar force sem analisar o conflito. O backup não contém
+inscrições da chave, modelos ou dados e não repõe o estado interno do processo.

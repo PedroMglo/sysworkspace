@@ -1,6 +1,7 @@
 # Índice da estação
 
 [Aceitação P1 e revisão P2: provas, correções e pendências](reviews/2026-10-24-final-configuration-review.md).
+[Adoção final seletiva no Fedora ativo e recuperação](reviews/2026-10-24-native-adoption.md).
 
 [DNS: fontes, responsáveis e validação isolada](../domains/networking/DNS.md).
 

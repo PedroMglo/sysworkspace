@@ -180,3 +180,26 @@ conteúdos de repositórios. A triagem administrativa fica revista nesse âmbito
 histórico, presença futura, payload/configuração efetiva e recuperação nativa
 continuam explicitamente não certificados. Relatório privado em
 local/repository-provider-responsibility-current.json.
+
+## Conciliação dos seeds RPM Fusion — 24-10-2026
+
+A revisão final encontrou apenas uma linha vazia final em cada ficheiro nativo
+rpmfusion-nonfree.repo e rpmfusion-nonfree-updates.repo, ausente das fontes Git.
+Todas as opções INI coincidiam e rpm --verify --noscripts do provider nonfree
+passou, sem scripts ou alteração do sistema. A verificação contra o cabeçalho
+local não autentica independentemente o artefacto de instalação.
+
+A tentativa de conservar essa linha nas fontes foi recusada pelo git diff --check
+do hook e retirada antes do commit. O controlo e os ficheiros vendor permanecem
+inalterados. O bootstrap continua estrito: nestes dois destinos existentes
+recusaria a diferença de bytes; a equivalência INI não é aceite automaticamente.
+Não executar bootstrap/DNF para os normalizar. As fontes mantêm a configuração
+revista para criação em instalações novas; uma futura adoção desses ficheiros
+vendor exige um contrato próprio, sem contornar o hook ou substituir o provider.
+
+check.py e os 53 testes direcionados de packages/repository-bootstrap/
+repository-sources passaram. Dos 19 destinos públicos declarados, 16 existentes
+coincidem, dois têm esta exceção vendor e vscode.repo continua ausente no contexto
+consultado; pertence ao grupo dev opcional, sem adoção. Não se afirma que o
+bootstrap seria uma operação sem mudanças neste anfitrião.
+[Revisão e limites](../../docs/reviews/2026-10-24-final-configuration-review.md).

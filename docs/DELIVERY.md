@@ -17,10 +17,14 @@ O conjunto original está revisto/validado; os commits assinados e a atualizaç�
 normal do remoto ficam autorizados pela condição do utilizador. A entrega deve
 preservar os commits/documentação remotos e não implica merge. A aceitação funcional
 P1 ficou registada após a publicação c1110b8 e dez checks remotos aprovados; a
-[revisão P2](reviews/2026-10-24-final-configuration-review.md) está em curso, com
-correções delimitadas e autorização explícita para 23 tipos SELinux. A análise
-física da dock está adiada pelo utilizador; as pendências e limites continuam
-explícitos. Nem a contagem nem esta aceitação certificam toda a máquina.
+[revisão P2](reviews/2026-10-24-final-configuration-review.md) está concluída no
+âmbito auditado. A [adoção final no Fedora ativo](reviews/2026-10-24-native-adoption.md)
+aplicou seletivamente HOME, a política PAM e a unidade base Ollama autorizadas e
+retirou a definição sysctl redundante, com backups e verificação posterior. Os
+23 tipos SELinux também foram alinhados por autorização própria. A análise física
+da dock fica como acompanhamento separado, sem bloquear esta entrega, por
+instrução posterior do utilizador. Publicação/CI finais e os limites de cada prova
+continuam explícitos. Nem a contagem nem esta aceitação certificam toda a máquina.
 [Contrato e evidência](reviews/2026-10-24-ollama-startup.md).
 
 ## Critérios de aceitação
@@ -64,7 +68,8 @@ publicação/recuperação dos seis ficheiros e IPC/superfície Quickshell nos t
 boots. Autenticação de utilizador, aparência e fatores físicos continuam separados.
 A comparação readonly encontrou uma divergência PAM do greetd entre Git
 e o anfitrião. O utilizador escolheu depois manter password-auth já no Git como
-alvo de reconstrução; a máquina conserva system-auth, sem aplicação de autenticação.
+alvo de reconstrução. A adoção final posterior foi autorizada especificamente e
+aplicada com backup, sem mudar sudo/inscrições ou terminar a sessão atual.
 [Decisão e limites](../domains/security/AUTHENTICATION.md).
 
 SO/kernel/boot, contas/permissões/PAM/Polkit, pacotes/aplicações manuais, rede e
@@ -145,8 +150,10 @@ pendentes. [Contrato RPM](../domains/packages/MANUAL-RPM.md).
 O [Ollama global](../domains/services/OLLAMA.md) tem agora componente, receita de
 candidato upstream fixada e verificação de arquivo/membro em sandbox. O executável
 coincidiu com o membro oficial. O serviço base tem agora fonte opt-in no gestor
-system, com PATH público fixo, capture=false e parser nativo em sandbox; não foi
-adotado. O bundle completo passou reconstrução/cliente e recuperação manual de
+system, com PATH público fixo, capture=false e parser nativo em sandbox. A unidade
+base foi depois adotada seletivamente com autorização específica, daemon-reload e
+sem restart; o servidor manteve o mesmo MainPID. O bundle completo passou
+reconstrução/cliente e recuperação manual de
 gerações num prefixo Fedora UID1000; os 19 regulares/nove links coincidem com os
 nomes nativos esperados. O cenário VM passou depois bundle root/SELinux, conta
 sintética, gestor system, API vazia antes/depois de reboot e rollback/recover da
@@ -155,14 +162,15 @@ A extensão em quatro boots passou também o drop-in de afinação, try-restart
 ativo/inativo e recuperação depois de outra interrupção; as quatro preferências
 carregadas em systemd e a API vazia não provam efeitos em inferência/GPU.
 Instalador de produção, durabilidade do bundle, upgrade entre releases, identidade
-e drop-ins reais, GPU/modelos e adoção continuam por provar. Essas provas não
+e efeitos completos dos drop-ins reais e GPU/modelos continuam por provar. Essas
+provas não
 declararam instalação ou arranque. A escolha posterior do utilizador declara só
 o enablement opt-in no grupo separado; AI Local continua ignorado e preservado.
 
 A extensão do ensaio Ollama passou depois as três APIs GET do daemon nativo,
 com versão fixada e modelos vazios, dois arranques e limpeza no contentor sem rede.
 Fecha esse controlo vazio em UID1000; conta/systemd, instalação privilegiada,
-SELinux dos destinos de produção, inferência/GPU e adoção continuam separados.
+SELinux dos restantes destinos de produção e inferência/GPU continuam separados.
 [Prova e limites](../domains/services/OLLAMA.md#ensaio-do-bundle-completo-e-recuperação-manual).
 
 `inspect netmap` reúne as fontes e responsabilidades do diagnóstico de rede;
@@ -562,6 +570,16 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    atribuição do momento/autor; os efeitos de energia/IPC continuam por validar.
    O plano integral anterior tinha
    19 diferenças; não foi repetido sobre Coucou, nem autoriza aplicação em lote.
+   Em 24-10, a adoção final selecionou 144 alvos HOME, preservando 49 alvos
+   DMS/Coucou/Mochi e três integrações excluídas; mudou apenas um comentário Kitty,
+   com segunda aplicação sem alterações e preflight de rollback aprovado. Uma
+   transação system de três ficheiros aplicou as decisões específicas PAM/Ollama
+   e retirou a definição sysctl repetida, só com daemon-reload. O Ollama manteve
+   PID/estado e os valores kernel 20/100 foram preservados. 12 verificadores,
+   seis intenções de ativação, 30 unidades e doctor passaram nos âmbitos declarados.
+   Os dois ficheiros RPM Fusion equivalentes conservam uma exceção vendor de
+   bytes: bootstrap estrito recusaria essa diferença; não foi executado ou relaxado.
+   Backups e [resultado real](reviews/2026-10-24-native-adoption.md) estão documentados.
 8. **Integrações maduras e contratos.** Reavaliar as lacunas concretas contra a
    comparação de [ferramentas](TOOLS.md). O piloto Ansible é de observação; uma role
    de escrita só se justifica com recurso sem gestor adequado e recuperação provada.

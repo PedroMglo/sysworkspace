@@ -1,5 +1,38 @@
 # Validação
 
+## Adoção final seletiva e fecho P2 — 24-10-2026
+
+A [adoção nativa](reviews/2026-10-24-native-adoption.md) terminou: 144 alvos HOME
+selecionados, um comentário Kitty alterado, segunda aplicação sem alterações e
+preflight de rollback aprovado. O payload system selecionou só três ficheiros
+e daemon-reload: PAM greetd e unidade Ollama com aprovação específica, mais a
+remoção da repetição sysctl sem alterar valores persistentes/kernel. O journal
+terminou done, com backup; MainPID Ollama=1411 permaneceu active/running e os
+escalares kernel 20/100 foram preservados. Sem restart, logout ou alterações aos
+dados/inscrições e componentes excluídos.
+
+O mesmo payload passou aplicação/idempotência/rollback, falha após publicação
+e recover após corte em raízes temporárias, com comandos simulados. O preflight
+nativo da unidade em Bubblewrap passou separadamente. A primeira invocação
+privilegiada parou antes de escrever por uma comparação de modo em formatos
+diferentes; a correção do invocador local preservou o helper e os três snapshots.
+A consulta passiva inicial de labels usou HOME relativo ao checkout; a repetição
+com caminhos absolutos passou. Resultados falhados e corretos foram preservados.
+
+Após a adoção: 31 ficheiros system relidos conformes, quatro protegidos com prova
+autenticada anterior explicitamente datada, seis intenções de ativação conformes,
+30 unidades sem recarga pendente, 12 verificadores ok, authselect check válido,
+SELinux Enforcing e zero mudanças propostas nos 23 tipos. Doctor não reporta
+recuperação pendente nos históricos legíveis. Dois defeitos confirmados resolvidos
+no [fecho P2](reviews/2026-10-24-final-configuration-review.md#fecho-p2-no-âmbito-auditado);
+dock física separada e não bloqueante, por decisão do utilizador.
+
+Os 53 testes dirigidos de pacotes/bootstrap/sources passaram. O hook recusou
+adicionar uma linha vazia final às duas fontes RPM Fusion; essa tentativa foi
+retirada, mantendo hooks, bootstrap estrito e ficheiros vendor. A equivalência INI
+fica documentada como exceção, sem afirmar nova aplicação ou bootstrap idempotente
+desses dois ficheiros existentes. As provas completas abaixo mantêm os seus hashes.
+
 ## P1 aceite no âmbito funcional e revisão P2 — 24-10-2026
 
 Os quinze commits assinados até c1110b8 passaram os dez checks de push/PR,
