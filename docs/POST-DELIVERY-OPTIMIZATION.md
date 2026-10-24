@@ -30,6 +30,8 @@ Avaliação do estado versionado na branch da PR #18, em 22-10-2026; confirmar n
 
 ## 3. P2 — Auditoria final obrigatória do sistema **versionado**
 
+**Contrato detalhado de aceitação:** [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md). Nesta fase pretende-se **consistência da configuração da máquina** e validação do arranque/ativação, não tuning genérico de performance.
+
 Executar uma análise **read-only antes de propor correções**, contra o checkout revisto e o anfitrião real (se disponível e autorizado). Distinguir em todos os resultados: DECLARADO, EFETIVO, OBSERVADO, INFERIDO, DESCONHECIDO e FORA DO ÂMBITO. O Git sozinho não comprova o estado efetivo do Fedora.
 
 ### 3.1. Fontes de verdade, duplicações e responsabilidades
@@ -56,13 +58,16 @@ Executar uma análise **read-only antes de propor correções**, contra o checko
 - Distinguir symlinks externos válidos (ex.: armazenamento do utilizador), recursos criados por aplicações e configurações efetivamente órfãs. Nunca seguir symlinks durante varrimento genérico de diretórios privados.
 - Procurar scripts locais substituídos, autostarts desnecessários, unidades antigas, wrappers duplicados, ficheiros temporários persistentes e nomes legados. **Sem eliminação automática**: prova de não utilização, consulta a referências externas, classificação de risco, proposta de quarentena/backup e confirmação específica.
 
-### 3.4. Otimização da workstation: ganhos reais, não ajustes por aparência
+### 3.4. Coerência do Fedora e qualidade do arranque — não tuning de performance
 
-- Fazer baseline **mensurável** e limitada: tempo de arranque e sessão, unidades demoradas/falhadas, CPU/RAM idle, processos residentes, pressão de memória/swap, wakeups, consumo/energia quando a medição for fiável, latência da interface e rede local, número de serviços/timers/autostarts e ocupação de disco relevante.
-- Procurar dupla execução de serviços e monitores, polling repetido, watchers dispendiosos, startups redundantes e coexistência Docker/Podman mal configurada, **sem tocar** em containers, volumes e processos de projetos externos.
-- Validar perfis de energia e drivers ASUS/AMD/NVIDIA, layout de armazenamento, renderização de desktop e política de logs **com medições e sem enfraquecer segurança ou estabilidade**.
-- Não introduzir tweaks genéricos de sysctl, desativar SELinux/firewall, comprometer kill switch, retirar serviços sem atribuição verificada ou trocar pacotes por conveniência. Preferir uma mudança pequena e comprovada a uma limpeza ampla.
-- Medir o mesmo cenário antes/depois de cada otimização; se não existir evidência de ganho e ausência de regressão, **não declarar melhoria**. Documentar limitações de bateria, variação térmica e workloads entre medições.
+A auditoria de P2 é **funcional e arquitetural**. A especificação completa, a matriz de evidência e os critérios de fecho estão em [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md).
+
+- Criar baseline observável de **configurações geridas e destinos efetivos**, quantidade e tipo de conflitos comprovados, links quebrados, serviços/ativadores duplicados, estados systemd inesperados, referências órfãs, overlays indevidos e erros de arranque/sessão relacionados com recursos geridos. Preservar indisponibilidades/limites; não transformar contagens em “estado saudável” por omissão.
+- Procurar arranques mal configurados (ordem, dependências, double-start de autostart/systemd, `NeedDaemonReload`, timers, aliases e máscaras incorretos), ficheiros inconsistentes e configurações que se sobrepõem sem owner único.
+- Validar a necessidade/efetividade das fontes atuais face aos defaults vendor e ao runtime, com atenção a Proton VPN + Tailscale, DMS/Hyprland, permissões e SELinux; preservar configurações dinâmicas e externas.
+- Separar symlinks intencionais de links partidos/desnecessários, cópias realmente redundantes de fontes/targets distintos e scripts legacy necessários à recuperação de resíduos que já não têm consumidores.
+- Cada correção exige prova da causa, plano seletivo, testes e recuperação. **Não** desativar serviços, alterar sysctl/energia/GPU, remover pacotes, alterar segurança nem executar uma “limpeza total” apenas para reduzir números.
+- Registar **antes/depois da coerência** (desvio corrigido, links válidos, owner único, arranque correto, testes de ausência de regressão). Tempos de boot/CPU/RAM/bateria só são relevantes para demonstrar um efeito funcional concreto quando a correção o exigir; otimizações genéricas de performance estão fora do objetivo P2.
 
 ### 3.5. Execução, evidência e aceitação P2
 
@@ -76,7 +81,7 @@ Executar uma análise **read-only antes de propor correções**, contra o checko
 
 ## 4. P3 — Fila opcional de UX e gestão (adiada até P1 + P2)
 
-Ordem sugerida, sem compromisso de implementar tudo nesta PR. Primeiro identificar extensão mínima da CLI existente, sem motores paralelos.
+Ordem sugerida, sem compromisso de implementar tudo nesta PR. O modelo de utilização e os testes de experiência pretendidos estão em [DAILY-WORKFLOW](DAILY-WORKFLOW.md). Primeiro identificar extensão mínima da CLI existente, sem motores paralelos.
 
 | Proposta | Prioridade depois de P2 | Evitar duplicar / contrato inicial |
 | --- | --- | --- |
@@ -96,7 +101,7 @@ Para cada proposta: mini-ADR com problema concreto, alternativa sem nova funcion
 ## 5. Instrução de entrega para o Codex que continua a PR
 
 - **Agora:** ler este documento para saber a ordem; **continuar P1** sem abrir tarefas P3 nem tentar limpar a máquina. Só antecipar uma correção P0 com prova clara.
-- **Quando P1 estiver fechado no âmbito declarado:** executar P2 como revisão final de qualidade da **máquina versionada e dos destinos efetivos**, com relatório e alterações seletivas justificadas. Não confundir otimizar o código do gestor com otimizar o Fedora real.
-- **Depois:** avaliar P3 e implementar só as propostas que tenham benefício demonstrável e não bloqueiem revisão/merge; propostas adiadas ficam documentadas.
+- **Quando P1 estiver fechado no âmbito declarado:** executar P2 seguindo [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md): rever a consistência da **máquina versionada e dos destinos efetivos**, com relatório e alterações seletivas justificadas. Não confundir a organização do checkout com configurações efetivas, nem esta revisão com tuning genérico de desempenho.
+- **Depois:** avaliar P3 segundo a experiência pretendida em [DAILY-WORKFLOW](DAILY-WORKFLOW.md) e implementar só as propostas que reduzam a fricção sem bloquear revisão/merge; propostas adiadas ficam documentadas.
 - Na descrição da PR indicar o estado de P1/P2/P3, decisões tomadas, testes executados, mudanças aplicadas ou não ao anfitrião e limites de recuperação.
 - Não declarar que o PC foi otimizado, que todos os links/regras são corretos ou que o estado antigo é restaurável sem **baseline real + evidências + testes e, quando aplicável, execução autorizada**. Não realizar merge sem pedido do utilizador.
