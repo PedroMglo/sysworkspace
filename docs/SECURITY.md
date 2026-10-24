@@ -149,6 +149,18 @@ em security.in evita regressar à versão anterior numa recompilação. As
 [notas upstream](https://virtualenv.pypa.io/en/21.14.11/changelog.html) documentam
 as correções da série. A auditoria continua obrigatória, sem ignorar o finding.
 
+Em 24-10, o [job de auditoria da PR #18](https://github.com/PedroMglo/sysworkspace/actions/runs/40094371587/job/120873433530)
+rejeitou filelock 4.2.0 por seis vulnerabilidades conhecidas. A atualização
+dirigida para [4.2.1](https://github.com/tox-dev/filelock/releases/tag/4.2.1)
+altera apenas essa versão transitiva, acrescenta o mínimo em security.in e
+regenera os dois hashes a partir do PyPI. A instalação com hashes no venv do
+projeto e a auditoria estrita de ambos os locks passaram sem findings conhecidos.
+Os workflows, hooks e critérios de segurança mantêm-se; a CI remota da nova
+revisão ainda tem de passar. Esta correção pertence às ferramentas do projeto e
+não altera o Python global ou a configuração do anfitrião. Para recuperar o
+ambiente, reconstruir o venv a partir de um lock revisto e corrigido; não repor
+a versão vulnerável como solução para uma falha de instalação.
+
 ## Atualizar validadores
 
 1. Rever releases oficiais, ajustar `requirements/security.in` e regenerar o

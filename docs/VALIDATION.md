@@ -1,5 +1,21 @@
 # Validação
 
+## Lock de segurança filelock — 24-10-2026
+
+A auditoria CI rejeitou filelock 4.2.0 por seis vulnerabilidades. O lock agora
+fixa 4.2.1, com mínimo explícito e dois hashes conferidos no PyPI; nenhuma outra
+versão mudou. A instalação com hashes no venv do projeto, pip check, auditoria
+estrita dos locks de segurança/Ansible e gates ci/push passaram. Foram executados
+1831 testes nativos (219,005 s, sem dispensas); o benchmark registou restore
+2,9059 s e diff 0,0650 s. Não se acrescentaram supressões, testes que apenas
+repetem o pin, ou alterações de workflows/hooks.
+
+Esta etapa muda apenas a dependência dos validadores e documentação. As provas
+Fedora/VM anteriores conservam os seus hashes e limites; não foram repetidas
+para esta atualização. A CI remota da nova revisão continua por executar, antes
+da aceitação P1. P2 não foi antecipada e não houve mudança persistente no Fedora.
+[Finding, correção e recuperação do ambiente](SECURITY.md).
+
 ## Ollama: intenção explícita de arranque — 24-10-2026
 
 O grupo opt-in ollama-startup reutiliza system para enable persistente. Não instala
