@@ -7,6 +7,13 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
+A baseline validada de 24-10 após o bootstrap ChatGPT tem 16 revisões brutas,
+15 excluindo Coucou: oito nomes executáveis e sete unidades. A declaração opcional
+ChatGPT fecha uma das dezasseis revisões originais no âmbito documentado; não prova
+instalação ou restauro de dados privados. Commits assinados e atualização do remoto
+estão autorizados quando o conjunto original completo estiver revisto e validado;
+a condição ainda não foi atingida. P1 e a revisão final P2 continuam abertas.
+
 ## Critérios de aceitação
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
@@ -453,10 +460,12 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    39 observações, sem duplicar wireguard-tools já externo. Exigem todas as razões
    publicadas coincidentes; há 53 políticas com base/installer e as mesmas 66
    revisões de pacotes. [Âmbito e consulta](../domains/packages/OBSERVED.md#ciclo-de-vida-externo-condicionado-à-evidência--23-10-2026).
-   [ChatGPT desktop](../domains/development/CHATGPT-DESKTOP.md) tem referência
-   oficial RPM/canal e quatro paths vendor associados por metadados; não há
-   requisito novo ou artefacto fixado após respostas HTTP403. A origem histórica,
-   assinatura/bytes instalados e recuperação continuam explicitamente separados.
+   [ChatGPT desktop](../domains/development/CHATGPT-DESKTOP.md) tem agora grupo
+   manual/opt-in e dois seeds públicos no domínio development. A VM passou bootstrap,
+   idempotência, rollback e recover, sem instalar a aplicação. O alias da observação
+   histórica é preservado. HTTP403, autoridade independente da chave, recuperação
+   do pacote/perfis e bytes instalados mantêm limites explícitos; o RPM local maior
+   que 512 MiB não passa a candidato suportado pelo revisor. [Evidência](reviews/2026-10-24-chatgpt-bootstrap.md).
    As [políticas próprias DNF](../domains/packages/POLICY.md) passaram fisicamente
    para packages sem mudar payload/destino/grupo. libdnf5 fornece a consulta isolada
    e os dois verificadores derivados, incluindo bypass configurado. Listas adicionais

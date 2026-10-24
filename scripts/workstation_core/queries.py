@@ -12,7 +12,7 @@ from . import repository_policy
 from . import ownership_observations
 
 COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated', 'prepare', 'repositories')
-TEST_SCENARIOS = {'vm': ('ssh-generator', 'zram', 'journald', 'performance', 'power', 'unit-states', 'nvidia-cdi', 'peripheral-rules', 'libvirt-usb-access', 'docker-daemon', 'home-recovery', 'home-metadata', 'network', 'network-routing', 'network-dns', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories', 'ollama-service', 'graphics-probe', 'session-bootstrap', 'session'),
+TEST_SCENARIOS = {'vm': ('chatgpt-repository', 'ssh-generator', 'zram', 'journald', 'performance', 'power', 'unit-states', 'nvidia-cdi', 'peripheral-rules', 'libvirt-usb-access', 'docker-daemon', 'home-recovery', 'home-metadata', 'network', 'network-routing', 'network-dns', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories', 'ollama-service', 'graphics-probe', 'session-bootstrap', 'session'),
                   'dms-outputs': ('colors', 'bindings', 'rules', 'layout'), 'dms-preferences': (), 'container': ('ollama-bundle',), 'docker-config': (),
                   'ansible-render': ('optional-ssd',)}
 

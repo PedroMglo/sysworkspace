@@ -18,20 +18,42 @@ PHASES = ('apply', 'rollback', 'verify', 'reboot', 'poweroff', 'interrupt-root',
 KEY_ALIAS = Path('/etc/pki/rpm-gpg/SYSWORKSPACE-BOOTSTRAP-ALIAS')
 KEY_CANONICAL = KEY_ALIAS.with_name('SYSWORKSPACE-BOOTSTRAP-CANONICAL')
 PHASES += ('key-alias-root',)
+VARIANTS = ('base', 'chatgpt')
 
 
-def policy(packages, bootstrap):
+def policy(packages, bootstrap, variant='base'):
     manifest = packages.load()
-    commands, _ = packages.plan(manifest, ['rede'], False)
+    if variant not in VARIANTS:
+        raise ValueError('Unknown repository VM variant')
+    component_targets = {}
+    if variant == 'chatgpt':
+        from workstation_core import repository_sources
+        group = manifest['grupos']['chatgpt']
+        if (group.get('omissao') is not False or group.get('manual') is not True
+                or group['pacotes'] != ['chatgpt'] or group.get('repos') != ['chatgpt.repo']):
+            raise ValueError('ChatGPT VM requires the explicit opt-in package group')
+        spec = repository_sources.declarations(guest.ROOT, manifest)['chatgpt.repo']
+        if len(spec['keys']) != 1:
+            raise ValueError('ChatGPT bootstrap proof requires its one reviewed public key')
+        component_targets[spec['source']] = '/etc/yum.repos.d/chatgpt.repo'
+        component_targets.update({path: '/etc/pki/rpm-gpg/' + name for name, path in spec['keys'].items()})
+    commands, _ = packages.plan(manifest, ['chatgpt'] if variant == 'chatgpt' else ['rede'], False)
     commands = [command for command in commands if command[1] == 'install']
+    if component_targets:
+        commands = [c for c in commands if Path(c[-2]) in component_targets]
+        if len(commands) != len(component_targets):
+            raise ValueError('Component bootstrap commands do not cover the exact declared sources')
     directories = packages.package_directories(guest.ROOT, manifest)
     targets = []
     for command in commands:
         source = Path(command[-2])
-        kinds = [kind for kind, directory in directories.items() if source.parent == directory]
-        if len(kinds) != 1:
-            raise ValueError('Repository VM source is outside the declared package directories')
-        target = ('/etc/pki/rpm-gpg/' if kinds[0] == 'keys' else '/etc/yum.repos.d/') + source.name
+        if component_targets:
+            target = component_targets[source]
+        else:
+            kinds = [kind for kind, directory in directories.items() if source.parent == directory]
+            if len(kinds) != 1:
+                raise ValueError('Repository VM source is outside the declared package directories')
+            target = ('/etc/pki/rpm-gpg/' if kinds[0] == 'keys' else '/etc/yum.repos.d/') + source.name
         if command[-1] != target:
             raise ValueError('Repository VM source/destination mapping changed')
         targets.append(target)
@@ -98,10 +120,11 @@ def apply_payload(command, payload, expected=0):
         return guest.execute([*command, 'apply', stream.name], expected=expected)
 
 
-def check(run_id, phase):
+def check(run_id, phase, variant='base'):
     guest.guard(run_id, root_phase=phase in ('interrupt-root', 'cleanup-root', 'key-alias-root'))
-    if phase not in PHASES:
+    if phase not in PHASES or variant not in VARIANTS:
         raise ValueError('Unknown repository VM phase')
+    variant_args = [] if variant == 'base' else ['--variant', variant]
     if phase in ('reboot', 'poweroff'):
         guest.execute(['sudo', '-n', 'systemctl', phase, '--no-block'])
         return dict(phase=phase, requested=True)
@@ -109,7 +132,7 @@ def check(run_id, phase):
     import packages
     import system_root as sr
     from workstation_core import repository_bootstrap as bootstrap
-    payload = policy(packages, bootstrap)
+    payload = policy(packages, bootstrap, variant)
     synthetic = fixture(bootstrap)
     command = ['sudo', '-n', sys.executable, '-I', str(guest.ROOT / 'scripts/system_root.py')]
     if phase == 'key-alias-root':
@@ -165,7 +188,7 @@ def check(run_id, phase):
         raise ValueError('Controlled interruption did not occur')
     if phase == 'cleanup-root':
         state = json.loads(guest.STATE.read_text())
-        assert state['run_id'] == run_id and state['scenario'] == SCENARIO
+        assert state['run_id'] == run_id and state['scenario'] == SCENARIO and state.get('variant', 'base') == variant
         target = Path(FIXTURE_PATHS[1])
         assert sr.publication_identity(target) == state['foreign_identity']
         assert sr.bootstrap_state(sr.Env(), str(target))['sha256'] == synthetic['files'][1]['sha256']
@@ -184,21 +207,23 @@ def check(run_id, phase):
         installed_identities = identities(sr, payload)
         assert all(installed_identities[path] == value for path, value in original_identities.items())
         alias_proof = json.loads(guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)),
-                                               run_id, 'key-alias-root']))
+                                               run_id, 'key-alias-root', *variant_args]))
         assert all(alias_proof.values()) and len(alias_proof) == 5
         apply_payload(command, payload)
         assert journal(sr).changed() == [] and identities(sr, payload) == installed_identities
         guest.save(dict(run_id=run_id, scenario=SCENARIO, phase='applied', boot=guest.boot_id(),
+            variant=variant,
             backup=str(first.dir), before=before, original_identities=original_identities,
             installed_identities=installed_identities))
-        return dict(phase=phase, declared_files=len(payload['files']),
+        return dict(phase=phase, variant=variant, declared_files=len(payload['files']),
             files_created=sum(s['type'] == 'absent' for s in before.values()),
             preexisting_identical_preserved=len(original_identities), idempotent_same_inodes=True,
             root_owner_mode_verified=True, selinux_enforcing=True, selinux_labels_valid=True,
             journal_version=3, public_key_alias_preserved=True, changed_canonical_key_refused=True,
             dnf_invoked=False, key_import_or_service_actions=False)
     state = json.loads(guest.STATE.read_text())
-    assert state['run_id'] == run_id and state['scenario'] == SCENARIO and state['boot'] != guest.boot_id()
+    assert (state['run_id'] == run_id and state['scenario'] == SCENARIO and state['boot'] != guest.boot_id()
+            and state.get('variant', 'base') == variant)
     if phase == 'rollback':
         assert state['phase'] == 'applied'
         verify_files(sr, payload)
@@ -207,7 +232,7 @@ def check(run_id, phase):
         assert snapshot(sr, payload) == state['before']
         assert identities(sr, payload) == state['original_identities']
         result = json.loads(guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)),
-                                         run_id, 'interrupt-root'], expected=99))
+                                         run_id, 'interrupt-root', *variant_args], expected=99))
         assert result == dict(owned_files_done=1, independent_identical_file_created=True,
                               staged_publication_not_claimed=True)
         partial = journal(sr)
@@ -237,7 +262,7 @@ def check(run_id, phase):
     guest.execute([*command, 'rollback', state['interrupted_backup'], '--force'])
     assert sr.publication_identity(Path(FIXTURE_PATHS[1])) == state['foreign_identity']
     assert journal(sr).j['files'][1]['status'] == 'kept'
-    guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)), run_id, 'cleanup-root'])
+    guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)), run_id, 'cleanup-root', *variant_args])
     assert all(not os.path.lexists(path) for path in FIXTURE_PATHS)
     assert snapshot(sr, payload) == state['before'] and identities(sr, payload) == state['original_identities']
     return dict(phase=phase, interrupted_recovery_after_reboot=True, owned_file_removed=True,
@@ -250,8 +275,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run_id')
     parser.add_argument('phase', choices=PHASES)
+    parser.add_argument('--variant', choices=VARIANTS, default='base')
     args = parser.parse_args()
-    print(json.dumps(check(args.run_id, args.phase)))
+    print(json.dumps(check(args.run_id, args.phase, args.variant)))
 
 
 if __name__ == '__main__':

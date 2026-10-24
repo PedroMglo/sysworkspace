@@ -1047,3 +1047,22 @@ ou listeners. Temporários são removidos mesmo em falha; o runner preserva o
 relatório/overlay privado em falha e remove as credenciais temporárias em sucesso.
 A prova cobre geração e o boot do convidado, não autenticação, exposição efetiva
 da estação ou a totalidade dos seus inputs. [Contrato SSH local](../../domains/security/SSH-LOCAL.md).
+
+## Bootstrap opcional do repositório ChatGPT
+
+```sh
+sysworkspace test --environment vm --scenario chatgpt-repository --json
+sysworkspace test --environment vm --scenario chatgpt-repository --execute
+```
+
+Reutiliza vm_repositories.py com variante fechada chatgpt, três boots e os mesmos
+journals schema=3. O payload contém apenas o .repo e a chave pública declarados
+no domínio development. O teste cobre cópia/owner/mode/SELinux/idempotência,
+rollback, alias público sintético e recuperação da interrupção genérica de
+bootstrap, incluindo preservação de um ficheiro independente idêntico.
+Não instala a aplicação, importa confiança, executa DNF ou valida downloads,
+contas, perfis ou scriptlets. O seletor é propagado às fases root e registado no
+estado; troca de variante entre boots é recusada. Não altera os paths de journaling
+ou as guardas de identidade. O cenário base package-repositories mantém a sua
+seleção e contrato de fontes legadas. O teste desta variante não cobre todos os
+grupos que --grupo acrescenta ao plano CLI normal.

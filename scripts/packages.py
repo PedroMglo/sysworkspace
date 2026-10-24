@@ -40,7 +40,7 @@ import manage
 from workstation_core.sources import home_sources, package_directories, regular_source, source_for
 from workstation_core.package_metadata import DEPENDENCY_REASONS as DEPENDENCY_REASONS
 from workstation_core.package_metadata import observed_repository as observed_repository, origin_rows as origin_rows
-from workstation_core import repository_bootstrap
+from workstation_core import repository_bootstrap, repository_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -112,6 +112,7 @@ def manual_packages(m, groups):
 def plan(m, groups, locked):
     directories = package_directories(ROOT, m)
     repository_bootstrap.key_links(ROOT, m)
+    component_repositories = repository_sources.declarations(ROOT, m)
     # Installation ownership applies even when another group is selected; DNF
     # must not change a manual package as an indirect dependency either.
     manual = set(manual_packages(m, list(m['grupos'])))
@@ -121,9 +122,14 @@ def plan(m, groups, locked):
     versions = {v['name']: v['evra'] for v in m['installed'] if v['evra'].endswith(('.x86_64', '.noarch'))}
     specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets | manual]
     repos = sorted(directories['repositories'].glob('*.repo'))
-    repos += [directories['optional_repositories'] / r for g in groups for r in m['grupos'][g].get('repos', [])]
+    selected_repositories = [r for g in groups for r in m['grupos'][g].get('repos', [])]
+    repos += [component_repositories[r]['source'] if r in component_repositories
+              else directories['optional_repositories'] / r for r in selected_repositories]
     repos = list(dict.fromkeys(repos))  # Several groups may share the same repository.
     keys = sorted(directories['keys'].glob('*'))
+    keys += [key for name in selected_repositories if name in component_repositories
+             for key in component_repositories[name]['keys'].values()]
+    keys = list(dict.fromkeys(keys))
     for source in repos + keys:
         regular_source(ROOT, str(source.relative_to(ROOT)))
     commands = [['sudo', 'install', '-m', '0644', str(f), '/etc/pki/rpm-gpg/' + f.name]

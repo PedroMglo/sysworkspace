@@ -22,6 +22,36 @@ from workstation_core import repository_bootstrap as bootstrap
 
 
 class RepositoryVMTests(unittest.TestCase):
+    def test_chatgpt_variant_is_exactly_two_opt_in_files_and_cli_preview_is_vm_only(self):
+        with patch.object(vm, 'run', side_effect=AssertionError('No commands')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(fedora_vm.main(['--scenario', 'chatgpt-repository']), 0)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan['boots'], 3)
+        self.assertFalse(plan['execute'])
+        with patch.object(packages.subprocess, 'run', side_effect=AssertionError('Offline only')):
+            payload = scenario.policy(packages, bootstrap, 'chatgpt')
+        self.assertEqual({f['path'] for f in payload['files']},
+                         {'/etc/yum.repos.d/chatgpt.repo',
+                          '/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc'})
+        self.assertEqual(payload['actions'], [])
+        with patch.object(ws.subprocess, 'run') as execute, contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(ws.main(['test', '--environment', 'vm', '--scenario', 'chatgpt-repository', '--json']), 0)
+        execute.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue())['command'][-2:], ['--scenario', 'chatgpt-repository'])
+
+    def test_chatgpt_variant_refuses_host_and_accidental_default_selection_before_any_write(self):
+        with patch.object(vm_guest, 'ROOT', Path('/not-the-disposable-guest')), \
+                patch.object(vm_guest, 'execute', side_effect=AssertionError('No commands')), \
+                patch.object(scenario, 'policy', side_effect=AssertionError('No payload')):
+            for phase in scenario.PHASES:
+                with self.subTest(phase=phase), self.assertRaises(ValueError):
+                    scenario.check('a' * 32, phase, 'chatgpt')
+        manifest = copy.deepcopy(packages.load())
+        manifest['grupos']['chatgpt']['omissao'] = True
+        with patch.object(packages, 'load', return_value=manifest), self.assertRaises(ValueError):
+            scenario.policy(packages, bootstrap, 'chatgpt')
+
     def test_preview_never_exports_launches_or_generates_credentials(self):
         with patch.object(vm, 'run', side_effect=AssertionError('No commands')), patch.object(
                 fedora_vm, 'export_index', side_effect=AssertionError('No export')), contextlib.redirect_stdout(io.StringIO()) as output:

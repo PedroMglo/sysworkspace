@@ -5,7 +5,7 @@ import hashlib
 import re
 
 from .sources import home_install_policy, package_directories, regular_source, system_source
-from . import repository_bootstrap
+from . import repository_bootstrap, repository_sources
 from . import tool_state
 from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_input_policy, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
 
@@ -77,6 +77,28 @@ def build(root=ROOT):
                 groups=groups, selection='group' if kind == 'optional_repositories' else 'always')
             if is_key and path.name in key_links:
                 resources[identifier]['existing_key_link'] = key_links[path.name]
+    component_repositories = repository_sources.declarations(root, pk)
+    for name, spec in component_repositories.items():
+        domains = {metadata['package_domains'].get(group, 'packages') for group in spec['groups']}
+        domain = next(iter(domains)) if len(domains) == 1 else 'packages'
+        for is_key, filename, path in [(False, name, spec['source']),
+                                      *[(True, filename, path) for filename, path in spec['keys'].items()]]:
+            identifier = ('rpm-key:' if is_key else 'repository:') + filename
+            if identifier in resources:
+                resources[identifier]['groups'] = sorted(set(resources[identifier]['groups']) | set(spec['groups']))
+                shared_domains = {metadata['package_domains'].get(group, 'packages')
+                                  for group in resources[identifier]['groups']}
+                resources[identifier]['domain'] = next(iter(shared_domains)) if len(shared_domains) == 1 else 'packages'
+            else:
+                add(identifier, 'public-key' if is_key else 'repository', filename, domain, 'packages',
+                    origin='manifests/packages.json', source=str(path.relative_to(root)),
+                    target=('/etc/pki/rpm-gpg/' if is_key else '/etc/yum.repos.d/') + filename,
+                    desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': 0o644, 'uid': 0, 'gid': 0},
+                    install_policy=repository_bootstrap.POLICY, transaction_manager='system',
+                    management_scope='bootstrap-and-verification; vendor updates remain external and differences require review',
+                    groups=spec['groups'].copy(), selection='group')
+            if is_key:
+                relate('repository:' + name, identifier, 'bootstrap-key', 'manifests/packages.json')
     for group, spec in pk['grupos'].items():
         domain = metadata['package_domains'].get(group, 'packages')
         for name in spec['pacotes']:
@@ -279,6 +301,14 @@ def build(root=ROOT):
         coverage = read(root, 'observed/coverage')
         observed_coverage = coverage
         for item in coverage['requested_packages']:
+            declared = resources.get('package:' + item['name'])
+            if declared:
+                # A later declaration must not erase the dated classification or
+                # break existing qualified observation queries.
+                declared.setdefault('query_aliases', []).append('observed-package:' + item['name'])
+                declared['published_package_decision'] = dict(source='manifests/observed/coverage.json',
+                    captured=coverage['captured'], decision=dict(item), current_presence_verified=False,
+                    scope='Historical classification only; not desired installation, payload integrity or current presence')
             if 'package:' + item['name'] not in resources:
                 identifier = 'observed-package:' + item['name']
                 classification = 'MANUAL' if item['kind'] in ('manual-source', 'hardware-manual') else 'OBSERVED'

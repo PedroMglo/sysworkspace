@@ -1,5 +1,22 @@
 # Validação
 
+## ChatGPT: bootstrap por componente e histórico preservado — 24-10-2026
+
+O grupo chatgpt é manual/opt-in; repo e chave pública ficam no domínio development
+com seleção derivada de packages.json. Os 50 planos dos 25 grupos anteriores,
+defaults e --todos mantêm-se. O alias da observação antiga conserva o histórico,
+sem provar presença atual. A chave representa a confiança nativa observada,
+sem autenticação independente da autoridade; o limite de 512 MiB não mudou.
+
+A árvore c261e4e0f13d279cdf299bcbe2ac5a873450ba92 passou 1794 testes nativos
+(212,579 s, sem dispensas) e Fedora isolado (150,805 s, 30 dispensas), 106 dirigidos,
+check/Ruff/scanners e benchmark 3,4292 s/0,0645 s. A VM passou três boots/dois
+reboots, dois seeds, owner/mode/SELinux, idempotência, rollback e recuperação
+interrompida; não instalou ChatGPT nem importou confiança. [Provas e limites](reviews/2026-10-24-chatgpt-bootstrap.md).
+São 16 revisões brutas/15 sem Coucou; faltam fechar quinze das dezasseis originais
+para cumprir a autorização condicional de commits/push. Sem alteração nativa ou
+publicação; P1/P2 continuam abertos. Só documentação de evidência após a árvore.
+
 ## SSH gerado: contrato upstream e ensaio nativo — 24-10-2026
 
 A implementação dos dois outputs locais fica consultável através de referências

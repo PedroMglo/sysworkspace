@@ -71,9 +71,39 @@ class PackageLifecycleTests(unittest.TestCase):
             self.assertFalse(resource['declarative'])
             self.assertNotIn('desired', resource)
             self.assertEqual(policy['effective_state'], 'not-verified')
-        for name in ('chatgpt',):
-            self.assertIn('observed-package:' + name, pending)
+        # This negative case must remain unreviewed even as real applications
+        # gain declarations; a name or classification alone never closes it.
+        real = catalog.read
+        def read(root, name):
+            value = real(root, name)
+            if name == 'observed/coverage':
+                value = copy.deepcopy(value)
+                value['requested_packages'].append(dict(name='unreviewed-rpm-fixture',
+                    kind='manual-source', reason='Unreviewed fixture without desired installation'))
+            if name == 'capture-policy':
+                value = copy.deepcopy(value)
+                value['packages'].append(dict(pattern='unreviewed-rpm-fixture', kind='manual-source',
+                    reason='Classification is not an administrative review'))
+            return value
+        with patch.object(catalog, 'read', side_effect=read):
+            negative = coverage.report(workstation.ROOT)
+        self.assertIn('observed-package:unreviewed-rpm-fixture', {r['resource'] for r in negative['review_resources']})
         self.assertFalse(report['complete'])
+
+    def test_optional_package_declaration_preserves_old_observation_query_and_unknown_history(self):
+        data = catalog.build()
+        item = catalog.resolve(data, 'observed-package:chatgpt')
+        self.assertEqual(item['id'], 'package:chatgpt')
+        self.assertEqual(item['manager'], 'packages')
+        self.assertEqual(item['group'], 'chatgpt')
+        historical = item['published_package_decision']
+        self.assertEqual(historical['decision']['kind'], 'manual-source')
+        self.assertEqual(historical['source'], 'manifests/observed/coverage.json')
+        self.assertFalse(historical['current_presence_verified'])
+        self.assertNotIn('package_responsibilities', item)
+        group = catalog.read(workstation.ROOT, 'packages')['grupos']['chatgpt']
+        self.assertIs(group['manual'], True)
+        self.assertIs(group['omissao'], False)
 
     def test_manual_candidates_keep_native_preservation_separate_from_installation_history_and_intent(self):
         with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
@@ -99,10 +129,6 @@ class PackageLifecycleTests(unittest.TestCase):
                 self.assertNotIn(item['id'], pending)
                 self.assertTrue(item['manual_artifact_candidates'])
                 self.assertTrue(all(c['scope'].startswith('Read-only RPM candidate') for c in item['manual_artifact_candidates']))
-        for name in ('chatgpt',):
-            item = catalog.resolve(data, 'observed-package:' + name)
-            self.assertNotIn('package_responsibilities', item)
-            self.assertIn(item['id'], pending)
 
     def test_removing_manual_review_reopens_only_that_scope_without_changing_candidates_or_desired_state(self):
         before = catalog.build()

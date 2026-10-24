@@ -35,6 +35,7 @@ import vm_ssh_generator_packages
 
 ROOT = vm.ROOT
 SCENARIOS = {
+    'chatgpt-repository': ('vm_repositories.py', 'Three guarded guest boots; only two opt-in ChatGPT repository/public-key seed files, native owner/mode/SELinux/idempotence, rollback and interrupted generic bootstrap recovery; no app installation, key import or host change'),
     'ssh-generator': ('vm_ssh_generator.py', 'One guarded Fedora guest boot; native local SSH socket/template alias, four private generator cases with synthetic cmdline/credentials, no fixture activation or host authentication/listener changes'),
     'zram': ('vm_zram.py', 'Five guarded guest boots; signed offline Zram prerequisites, one public input, deferred file-only apply, native swap sizing after reboot, private backup/rollback, interrupted recovery and original package/file baseline; no host memory/swap changes'),
     'session': ('vm_login.py', 'Six declared session files; three guarded graphical guest boots, signed offline native prerequisites, active GDM preservation, explicit switch to native greetd/DMS/Hyprland/Quickshell, native IPC/surface checks, restore-gdm, rollback and interrupted alias recovery; no host authentication or visual/password/YubiKey login proof'),
@@ -313,6 +314,8 @@ def main(argv=None):
                 command = vm_firmware.configure(command, firmware)
                 report['firmware_inputs'] = firmware
             guest_program = ['python3', '-I', spec['guest_repository'] + '/automation/testing/' + SCENARIOS[args.scenario][0], run_id]
+            if args.scenario == 'chatgpt-repository':
+                guest_program += ['--variant', 'chatgpt']
             for boot, phase in enumerate(phases, 1):
                 report.update(stage=phase, boot=boot)
                 if (directory / 'cancelled').exists():

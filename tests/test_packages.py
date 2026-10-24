@@ -39,6 +39,8 @@ class PackagesTests(unittest.TestCase):
     # ── manifesto ──
 
     def test_manifest_is_consistent(self):
+        from workstation_core import repository_sources
+        component_repositories = repository_sources.declarations(ROOT, self.m)
         g = self.m["grupos"]
         self.assertTrue(g["desktop-base"]["omissao"])
         self.assertEqual([k for k, v in g.items() if v.get("omissao")], ["desktop-base", "gestao"])
@@ -48,7 +50,9 @@ class PackagesTests(unittest.TestCase):
                 self.assertNotIn(pkg, seen, f"{pkg} em {seen.get(pkg)} e {name}")
                 seen[pkg] = name
             for repo in group.get("repos", []):
-                self.assertTrue((ROOT / "domains/packages/optional-repos" / repo).is_file(), repo)
+                source = (component_repositories[repo]['source'] if repo in component_repositories
+                          else ROOT / "domains/packages/optional-repos" / repo)
+                self.assertTrue(source.is_file(), repo)
         for e in self.m["installed"]:
             self.assertEqual(seen.get(e["name"]), e["group"], e["name"])
         for cmd, pkg in self.m["comandos"].items():

@@ -1,10 +1,20 @@
 # Repositórios e chaves RPM
 
 `manifests/packages.json` seleciona os diretórios de fontes e os repositórios por
-grupo. As únicas cópias autoritativas de bootstrap são os ficheiros revistos deste
-domínio. DNF/RPM conserva as transações de pacotes e os seus ficheiros vendor;
+grupo. As cópias autoritativas são os ficheiros revistos nos diretórios legados ou
+os sources explícitos de repository_sources, junto do componente. DNF/RPM conserva as transações de pacotes e os seus ficheiros vendor;
 Ansible não escreve nestes alvos. `inspect repository:NOME --json` distingue o
 coordenador packages do motor transacional system e mostra create-or-verify.
+
+## Sources por componente
+
+repository_sources em packages.json permite manter repo e chaves no domínio da
+aplicação. O grupo usa o filename em repos; só essa seleção acrescenta as chaves.
+Um mesmo source pode servir vários grupos, sem cópias ou comandos duplicados.
+Não colocar uma chave opcional em keys: os ficheiros desse diretório legado
+continuam a ser sempre selecionados. Colisões entre os dois modelos são recusadas.
+As relações bootstrap-key e os paths do catálogo derivam da declaração.
+[Contrato e migração](../../docs/adr/0028-component-repository-bootstrap.md).
 
 ## Consultar e preparar
 

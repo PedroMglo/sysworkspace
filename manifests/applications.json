@@ -2039,6 +2039,20 @@
         "Entrada global preservada; instalador nativo conserva atualização. Procedimento, validação e recuperação em domains/development/NATIVE-CLIS.md.",
         "prepare claude-native --rpm FILE confere apenas tamanho/hash do ficheiro fornecido. Não executa, instala ou verifica a assinatura do manifesto; esse procedimento GnuPG é separado. Perfis, hooks, autenticações e ambientes continuam locais/no respetivo projeto."
       ]
+    },
+    {
+      "id": "chatgpt-desktop",
+      "name": "ChatGPT: instalação global opcional e estado privado externo",
+      "domain": "development",
+      "packages": [
+        "chatgpt"
+      ],
+      "targets": [],
+      "manual": [
+        "Grupo manual chatgpt: reconstrução opcional por DNF e bootstrap create-or-verify do repo/chave atualmente observados. Não entra nos defaults ou --todos; --grupo acrescenta defaults, portanto rever o plano completo.",
+        "A fonte da confiança é a chave já configurada nesta máquina; autoridade oficial independente, disponibilidade HTTP e recuperação de perfil não estão certificadas. Consultar domains/development/CHATGPT-DESKTOP.md antes de selecionar/aplicar.",
+        "Conta, sessões, conversas, identidades, credenciais e projetos ficam externos; não são criados alvos HOME ou importações nativas de confiança por este registo."
+      ]
     }
   ]
 }

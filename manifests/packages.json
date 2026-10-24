@@ -473,6 +473,17 @@
         "zram-generator",
         "zram-generator-defaults"
       ]
+    },
+    "chatgpt": {
+      "descricao": "ChatGPT global por DNF; bootstrap opcional da confiança atual, conta/perfil externos",
+      "omissao": false,
+      "manual": true,
+      "pacotes": [
+        "chatgpt"
+      ],
+      "repos": [
+        "chatgpt.repo"
+      ]
     }
   },
   "sistema": [
@@ -1983,6 +1994,12 @@
       "evra": "0:0.12.0-1.fc44.x86_64",
       "group": "gestao",
       "observed_at": "2026-10-22"
+    },
+    {
+      "name": "chatgpt",
+      "evra": "0:26.1013.40934-1.x86_64",
+      "group": "chatgpt",
+      "observed_at": "2026-10-24"
     }
   ],
   "build": [],
@@ -1997,5 +2014,13 @@
   "repository_key_links": {
     "RPM-GPG-KEY-rpmfusion-free-fedora-44": "RPM-GPG-KEY-rpmfusion-free-fedora-2020",
     "RPM-GPG-KEY-rpmfusion-nonfree-fedora-44": "RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020"
+  },
+  "repository_sources": {
+    "chatgpt.repo": {
+      "source": "domains/development/files/etc/yum.repos.d/chatgpt.repo",
+      "keys": {
+        "RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc": "domains/development/files/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc"
+      }
+    }
   }
 }

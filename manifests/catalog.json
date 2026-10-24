@@ -15,7 +15,8 @@
     "armazenamento": "storage",
     "manutencao": "system",
     "gestao": "automation",
-    "zram": "hardware"
+    "zram": "hardware",
+    "chatgpt": "development"
   },
   "system_domains": {
     "network": "networking",
@@ -1125,12 +1126,15 @@
       "domain": "development",
       "manager": "external",
       "classification": "EXTERNAL",
-      "purpose": "Localizar o canal e os inputs globais associados ao RPM chatgpt sem adotar instalação, confiança, estado autenticado ou configuração de projetos.",
-      "resources": [],
+      "purpose": "Instalação global opcional por DNF e bootstrap revisto do repo/chave, separando conta, perfil e inputs vendor.",
+      "resources": [
+        "app:chatgpt-desktop",
+        "package:chatgpt",
+        "repository:chatgpt.repo",
+        "rpm-key:RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc"
+      ],
       "configuration_locations": [
-        "/etc/yum.repos.d/chatgpt.repo",
         "/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt",
-        "/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc",
         "/etc/apparmor.d/chatgpt"
       ],
       "observation_command": [
@@ -1141,9 +1145,10 @@
       ],
       "procedure": "domains/development/CHATGPT-DESKTOP.md",
       "notes": [
-        "RPM/DNF conserva os ficheiros vendor e as atualizações. Os paths foram associados por metadados RPM em 23-10-2026; não há nova fonte HOME/system, pacote desejado ou importação de confiança.",
-        "A documentação oficial fornece RPM Fedora e canal de updates; links latest não fixam artefactos. Download e repomd.xml x86_64 devolveram HTTP403 nesta leitura, sem concluir ausência. Origem histórica, bytes/assinatura instalados e recuperação dos dados permanecem separados.",
-        "Não abrir perfis, usar autenticação, iniciar a aplicação, seguir links privados, carregar AppArmor ou mudar SELinux para inventário. A presença de ficheiro de política no RPM não prova mecanismo ativo."
+        "Grupo manual opt-in; fontes no domínio development. packages coordena bootstrap create-or-verify, system fornece journal/lock e RPM/DNF conserva updates vendor. Diferenças existentes não são substituídas.",
+        "A chave é a confiança nativa observada; não houve importação no anfitrião. Assinaturas de metadados e de um RPM em cache passaram sob essa chave, sem autenticação independente da autoridade oficial.",
+        "O canal local devolveu HTTP403. RPM em cache, instalado e primary atual têm versões diferentes; não há associação inventada de checksums ou receita acima do limite 512 MiB.",
+        "Não abrir perfis, iniciar a aplicação, carregar AppArmor ou mudar SELinux para inventário. Bootstrap não garante disponibilidade de versões ou recuperação de dados."
       ]
     },
     {
