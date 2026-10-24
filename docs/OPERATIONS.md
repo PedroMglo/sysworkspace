@@ -1,5 +1,7 @@
 # Consultar e alterar
 
+**Guia de utilização sem fricção:** [DAILY-WORKFLOW](DAILY-WORKFLOW.md). Não é preciso versionar pastas pessoais ou cada experiência manual; a consulta não reverte nada. `inspect`, `paths`, `drift`, `plan`, `apply`, `history`, `rollback` e `recover` têm papéis diferentes. Os atalhos futuros de `edit`, `explain`, `impact`, `changes`, `cleanup` e `checkpoint` são propostas, **não** comandos que este documento afirme já estarem implementados. A revisão final de duplicações, symlinks e arranques é um requisito posterior à missão principal: [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md).
+
 | Pergunta | Comando / interpretação |
 | --- | --- |
 | Onde está o Tailscale? | `./sysworkspace inspect tailscale` |
