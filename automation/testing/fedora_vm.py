@@ -30,9 +30,13 @@ import vm_docker_parser
 import vm_power_packages
 import vm_network_packages
 import vm_session_packages
+import vm_zram_packages
+import vm_ssh_generator_packages
 
 ROOT = vm.ROOT
 SCENARIOS = {
+    'ssh-generator': ('vm_ssh_generator.py', 'One guarded Fedora guest boot; native local SSH socket/template alias, four private generator cases with synthetic cmdline/credentials, no fixture activation or host authentication/listener changes'),
+    'zram': ('vm_zram.py', 'Five guarded guest boots; signed offline Zram prerequisites, one public input, deferred file-only apply, native swap sizing after reboot, private backup/rollback, interrupted recovery and original package/file baseline; no host memory/swap changes'),
     'session': ('vm_login.py', 'Six declared session files; three guarded graphical guest boots, signed offline native prerequisites, active GDM preservation, explicit switch to native greetd/DMS/Hyprland/Quickshell, native IPC/surface checks, restore-gdm, rollback and interrupted alias recovery; no host authentication or visual/password/YubiKey login proof'),
     'session-bootstrap': ('vm_session.py', 'Two guarded graphical guest boots; real signed desktop RPMs, native offline DNF store/replay, exact C++ baseline pair, temporary verification keyring, guest key checkpoint/recovery and interruption after native removal; no host change or frontend/authentication proof yet'),
     'graphics-probe': ('vm_graphics.py', 'One guarded guest boot; emulated 2D virtio VGA, virtual terminal and synthetic keyboard/mouse, no GL/host renderer/input sharing, frontend, authentication or host policy changes'),
@@ -62,7 +66,7 @@ SCENARIOS = {
 }
 CUT_SCENARIOS = ('home-recovery', 'home-metadata')
 UEFI_SCENARIOS = ('uefi-boot', 'bootloader-recovery')
-SCENARIO_PACKAGES = {'authentication': vm_auth_packages, 'firewall-zones': vm_firewall_packages,
+SCENARIO_PACKAGES = {'ssh-generator': vm_ssh_generator_packages, 'zram': vm_zram_packages, 'authentication': vm_auth_packages, 'firewall-zones': vm_firewall_packages,
                      'session': vm_session_packages,
                      'session-bootstrap': vm_session_packages,
                      'network': vm_network_packages,
@@ -70,7 +74,7 @@ SCENARIO_PACKAGES = {'authentication': vm_auth_packages, 'firewall-zones': vm_fi
                      'docker-daemon': vm_docker_packages,
                      'bootloader-recovery': vm_bootloader_packages, 'network-dns': vm_dns_packages,
                      'ollama-service': vm_ollama_packages}
-SCENARIO_PHASES = {'session-bootstrap': ('apply', 'verify'), 'graphics-probe': ('verify',), 'ollama-service': ('apply', 'rollback', 'recover', 'verify'),
+SCENARIO_PHASES = {'ssh-generator': ('verify',), 'zram': ('apply', 'rollback', 'recover', 'cleanup', 'verify'), 'session-bootstrap': ('apply', 'verify'), 'graphics-probe': ('verify',), 'ollama-service': ('apply', 'rollback', 'recover', 'verify'),
                    'power': ('apply', 'rollback', 'recover', 'verify'),
                    'network-routing': ('verify',),
                    'network-dns': ('verify',),

@@ -2,7 +2,7 @@
 
 [DNS: fontes, responsáveis e validação isolada](../domains/networking/DNS.md).
 
-[LinuxToys: decisão do utilizador e remoção adiada](../domains/automation/LINUXTOYS.md).
+[LinuxToys: instalação preservada e remoção cancelada](../domains/automation/LINUXTOYS.md).
 
 Começar por [utilização](GETTING-STARTED.md), [fluxo diário sem fricção](DAILY-WORKFLOW.md), [arquitetura](ARCHITECTURE.md) e
 [ADR da organização](adr/0001-domain-management.md) e
@@ -112,6 +112,7 @@ local e limita a fonte genérica à criação inicial.
 | Alterar/recuperar montagens persistentes | [Autoridade, preflight e ensaio storage-mounts](../domains/storage/RECOVERY.md) |
 | Downloads/Documents/etc., mapa XDG e marcador local de locale | [Responsabilidades e inicialização numa conta nova](../domains/storage/USER-DIRECTORIES.md) |
 | SSD opcional, udev/helper e candidatos privados por Ansible | [Fontes, fronteiras e renderização sem deployment](../domains/storage/OPTIONAL-SSD.md) |
+| Gerir só o input Zram, preservando a swap ativa | [Domínio e fonte](../domains/hardware/ZRAM.md), [contrato e compatibilidade](adr/0027-deferred-zram-input.md), [VM](../automation/testing/VM.md#input-zram-sem-ativação-na-estação) |
 | Escolha de ferramentas | [Avaliação](TOOLS.md) |
 | Manter fontes e preferências | [Gestão existente](WORKSTATION.md), [manutenção](MAINTENANCE.md) |
 

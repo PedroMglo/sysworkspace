@@ -6,10 +6,11 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-[Zram](../domains/hardware/ZRAM.md) reúne duas referências de unidades e onze
-localizações externas, sem deployment novo. A leitura nativa encontrou input
-vendor e administrativo; só o vendor foi comparado ao cabeçalho RPM. boot
-seleciona agora ocorrências públicas systemd.zram, mantendo valores desconhecidos
+Na consulta anterior à adoção explícita, [Zram](../domains/hardware/ZRAM.md)
+reunia duas referências de unidades e onze localizações externas, sem deployment
+nessa etapa. A leitura nativa encontrou input vendor e administrativo; só o vendor
+foi comparado ao cabeçalho RPM. boot seleciona ocorrências públicas systemd.zram,
+mantendo valores desconhecidos
 omitidos e precedência/política efetiva por verificar. A fila conserva 40 registos
 reportados/39 para triagem nessa etapa; localizar candidatos não encerra a revisão
 de intenção. A atualização dos dois Python deixou 38 registos/37 para triagem;
@@ -55,6 +56,12 @@ e candidato histórico verificável como arquivo opaco, deixando 18 registos/17 
 âmbito. O candidato não coincide em tamanho com o ELF nativo; versão e origem
 atuais continuam não confirmadas. Os diagnósticos de cópia isolada ficaram
 indisponíveis e não se interpretam como falha na estação ou ausência do recurso.
+A preservação manual do [LinuxToys](../domains/automation/LINUXTOYS.md), após
+cancelamento da remoção pelo utilizador em 24-10, deixa 17 registos/16 em âmbito.
+Não acrescenta requisitos nem altera o Fedora.
+O [input Zram](../domains/hardware/ZRAM.md) passa a fonte Git opt-in com
+transação isolada e sem ações de ativação. Outputs de swap/drop-ins continuam
+externos ou dinâmicos, e a revisão da política efetiva permanece separada.
 
 [SSH](../domains/security/SSH.md) tem quatro localizações globais externas e
 referência à unidade vendor. O filtro de sshd -T recusa seleção vazia/ambígua,
@@ -141,13 +148,13 @@ não certifica o toolkit ou a GPU reais.
 O [ensaio dos onze ficheiros de rede](VALIDATION.md#onze-ficheiros-de-rede-e-serviços-nativos--23-10-2026)
 acrescentou o conjunto network, com pré-condição explícita de paragem antes da
 remoção de unidades/execs novos; enable não garante paragem automática no rollback.
-As 18 revisões de responsabilidade pertencem a outra dimensão: a configuração
-Coucou mantém exclusão explícita, deixando 17 para triagem. Há dois pacotes,
+As 17 revisões de responsabilidade pertencem a outra dimensão: a configuração
+Coucou mantém exclusão explícita, deixando 16 para triagem. Há um pacote,
 7 unidades e 8 nomes executáveis. A importação explícita do relatório uv para
 Python 3.11/3.13 cruza links e versões sem os tornar requisitos; a atualização
 selecionada encontrou também um provider RPM para a entrada system python3.13.
 [Âmbito e limites](../domains/development/PYTHON-RUNTIMES.md). As
-[64 decisões nativas revistas](../domains/packages/OBSERVED.md)
+[65 decisões nativas revistas](../domains/packages/OBSERVED.md)
 separam preservação/reconstrução administrativa de origem histórica desconhecida,
 configuração efetiva e recuperação ainda não provadas. As [28 associações de
 executáveis](../domains/packages/README.md#ficheiros-próprios-e-fornecedor-observado--24-10-2026)
@@ -165,8 +172,10 @@ A fila não é uma lista de instalações ou alterações obrigatórias na máqu
 As duas decisões adicionais de [RPMs manuais](../domains/packages/MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026)
 conservam candidatos e transações DNF/RPM, aceitam origem histórica desconhecida
 e não declaram reinstalação ou configurações da aplicação. A observação original
-continua datada; a decisão atual fica na política autoritativa. ChatGPT e LinuxToys
-conservam revisão própria, incluindo o adiamento de remoção já escolhido.
+continua datada; a decisão atual fica na política autoritativa. ChatGPT conserva
+revisão própria. O LinuxToys tem preservação manual explícita, condicionada à
+evidência RPM User: em 24-10 o utilizador cancelou a remoção, sem declarar uma
+instalação desejada ou delegar a gestão de outros recursos.
 
 A [revisão de autoridades de unidades](../domains/services/README.md#revisão-das-autoridades-declaradas)
 fecha dez casos antes pendentes: sete fontes/máscaras com ativação declarada,
@@ -271,10 +280,11 @@ QtProject.conf, Yelp e Xarchiver têm depois preservação local, sem alterar in
 pacotes ou classificações: 103 políticas, 169 revisões e catálogo 2464/2186.
 [Contratos e limites](../domains/desktop/PREFERENCES.md#diálogos-qt-documentação-e-arquivos).
 
-LinuxToys tem depois decisão explícita do utilizador: instalado e nunca usado;
-remoção pedida e adiada para preservar a atualização offline pendente. A política
-preserva apenas o namespace, sem requisito ou ações: 104 políticas, 168 revisões
-e catálogo 2465/2187. [Procedimento](../domains/automation/LINUXTOYS.md).
+Na etapa anterior, LinuxToys tinha remoção pedida e adiada para preservar uma
+atualização offline: eram 104 políticas, 168 revisões e catálogo 2465/2187.
+Em 24-10 o utilizador cancelou a remoção. A decisão atual preserva a instalação
+manual e o namespace privado, sem requisito ou ações pendentes.
+[Procedimento](../domains/automation/LINUXTOYS.md).
 
 Hyprshell e Crossnote têm depois preservação pelo mesmo contrato: 106 políticas,
 166 revisões e catálogo 2465/2189, sem novos recursos, targets ou requisitos.

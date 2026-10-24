@@ -7,9 +7,9 @@ Os nomes e versões observados ficam em `manifests/observed/`; não duplicar aqu
 listas de instalação. As datas são importantes: uma observação não prova presença
 atual, intenção de reinstalar, assinatura ou integridade dos bytes.
 
-A revisão administrativa atual tem 64 nomes, incluindo os dois
+A revisão administrativa atual tem 65 nomes, incluindo os dois
 [RPMs manuais preservados](MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026).
-É uma decisão explícita de gestão/preservação; não significa 64 instalações
+É uma decisão explícita de gestão/preservação; não significa 65 instalações
 desejadas ou configurações efetivas verificadas. As revisões datadas abaixo
 conservam as contagens e os âmbitos de cada etapa.
 
@@ -74,7 +74,7 @@ reconstrução/recuperação verificadas continuam por rever.
 | hardware-manual | CUDA, integração NVIDIA de containers e módulos ligados ao kernel | [Procedimento manual e limites](../hardware/PACKAGES.md). Não instalar kernels/kmods de outra máquina nem alterar drivers ou inscrições de assinatura durante inventário. RPM/DNF conserva o payload; não há novos requisitos SDK/toolkit nem prova de recuperação física. |
 | manual-source | DBeaver, Docker Sandbox e ChatGPT observados com origem DNF @commandline | O rótulo não identifica o ficheiro original ou o instalador. DBeaver/Docker Sandbox têm candidatos fixados e preservação nativa explicitamente revista, sem requisito de reinstalação; ChatGPT mantém revisão própria. Não capturar perfis, ligações, sandboxes, volumes ou dados. Transação, compatibilidade e recuperação nativa continuam separadas. |
 | external-native | Quarenta RPMs identificados por metadados: BCC, LLVM/Clang 21, bibliotecas Python/nativas, AppStream RPM Fusion e ferramentas WireGuard | A política enumera os nomes revistos e exige a razão DNF External User. Se a razão mudar, o caso volta a review. Não atribui instalador, consumidores ou intenção de reinstalação; a origem histórica pode continuar unknown. Não são venvs nem dados de projetos. |
-| external-application | LinuxToys identificado por RPM/DNF, ainda sem requisito pessoal declarado | Preservar observação; não executar ações de administração durante inventário. O repo observado não prova build/bytes, uso atual ou intenção de instalar noutra máquina. |
+| external-application | LinuxToys identificado por RPM/DNF, com evidência publicada User | Preservação manual explícita após cancelamento da remoção em 24-10; sem requisito de reinstalação ou delegação de outros recursos. Não executar ações durante inventário. O repo observado não prova build/bytes, uso atual ou intenção de instalar noutra máquina. |
 | review | Origem/finalidade ou intenção ainda incompleta | User, External User e razões desconhecidas não viram requisitos. Manter a revisão aberta; Group, Dependency e Weak Dependency são metadados DNF, sem provar todos os consumidores ou necessidade atual. |
 
 ## Ciclo de vida nativo e âmbitos ainda por rever
@@ -322,8 +322,11 @@ NVIDIA existentes. O primeiro não deve sobrescrever um upgrade legítimo do ven
 o segundo continua opt-in e não reinstala os kmods antigos da captura. SDK CUDA e
 toolkit de containers não passam a requisitos apenas por existirem na máquina.
 
-As três aplicações de origem manual e LinuxToys continuam na fila de pacotes.
-Os seus campos de intenção/artefactos/recuperação não foram fechados por receberem
-uma regra de classificação. A remoção LinuxToys conserva o adiamento autorizado;
-sudo não interativo indisponível impediu atualizar o diagnóstico offline, e a
-ausência de /system-update não foi tomada como prova de fila vazia.
+As decisões seguintes preservaram DBeaver e Docker Sandbox como RPMs manuais;
+ChatGPT continua com revisão própria. A regra de classificação, por si só, não
+fecha intenção, artefactos ou recuperação. Em 24-10 o utilizador cancelou a
+remoção do [LinuxToys](../automation/LINUXTOYS.md): instalação preservada manualmente,
+sem requisito de reinstalação ou leitura do registo privado. A revisão exige
+que todos os registos RPM publicados confirmem User e external-application;
+evidência ausente ou contraditória reabre a revisão. Não houve transação DNF
+nem nova consulta da fila offline para este cancelamento.

@@ -273,7 +273,29 @@
       "pattern": "linuxtoys",
       "kind": "external-application",
       "installation_reason": "User",
-      "reason": "Aplicação de administração LinuxToys identificada pelo RPM e pelo repo COPR psygreg/linuxtoys na captura de 20-10. O utilizador declarou em 23-10 que a instalou e nunca usou; pediu remoção, adiada por decisão sua para preservar a atualização offline pendente. Não é requisito de reconstrução nem origem atribuída a outras alterações. Procedimento em domains/automation/LINUXTOYS.md."
+      "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+      "lifecycle": {
+        "manager": "rpm-dnf",
+        "disposition": "preserve-observed",
+        "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+        "references": [
+          "https://github.com/psygreg/linuxtoys",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      },
+      "responsibility_review": {
+        "historical_origin": "unknown-accepted",
+        "configuration": "rpm-owned-payload-only",
+        "reconstruction": "not-requested",
+        "recovery": "manual-native-transaction",
+        "reason": "Em 24-10-2026, o utilizador cancelou explicitamente a remoção do LinuxToys e mantém a instalação. Preservar o payload RPM sob DNF/RPM, sem instalação desejada ou delegação de outros recursos à aplicação. O utilizador declarou antes que a instalou e nunca usou; não ler o seu registry para inferir ações. Origem histórica, overrides, configuração efetiva e recuperação nativa continuam não verificados. Procedimento em domains/automation/LINUXTOYS.md.",
+        "references": [
+          "https://github.com/psygreg/linuxtoys",
+          "https://dnf5.readthedocs.io/en/latest/commands/history.8.html"
+        ],
+        "reviewed_at": "2026-10-24"
+      }
     }
   ],
   "executables": [

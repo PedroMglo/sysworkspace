@@ -13,8 +13,9 @@ novas sessões carregam instruções, sessões abertas podem precisar de as rele
 O piloto [Ansible](../../automation/ansible/README.md) é automação do repositório,
 sem outro estado desejado: consulta doctor, não gere destinos em concorrência.
 O [LinuxToys](LINUXTOYS.md), instalado e nunca usado segundo o utilizador,
-fica fora da reconstrução. A remoção pedida aguarda a atualização offline
-existente; o plano não alterou pacotes ou o registo privado de ações.
+fica preservado manualmente: em 24-10 o utilizador cancelou a remoção.
+Não é requisito de reinstalação nem recebe gestão dos recursos dos outros managers;
+a decisão não alterou pacotes, fila offline ou registo privado de ações.
 Timers observados não são adotados. Validação nos testes/gates e recuperação pelo
 backup HOME; credenciais e hooks privados continuam sob gestão local separada.
 

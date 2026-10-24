@@ -115,6 +115,11 @@
     "libvirt-usb-access": {
       "default": false,
       "description": "Política USB original revista: grupo libvirt e modo 0660 por VID/PID, sem série; sem reload/trigger, contas, mounts ou guests. Rever ordem uaccess e efeito real; domains/containers/LIBVIRT-USB.md"
+    },
+    "zram": {
+      "default": false,
+      "description": "Input público Zram; aplicação isolada sem ativação de swap ou generator",
+      "activation": "deferred"
     }
   },
   "files": [
@@ -361,6 +366,15 @@
       "domain": "containers",
       "source": "domains/containers/files/etc/udev/rules.d/99-sandisk-extreme-libvirt.rules",
       "capture": false
+    },
+    {
+      "path": "/etc/systemd/zram-generator.conf",
+      "source": "domains/hardware/files/etc/systemd/zram-generator.conf",
+      "group": "zram",
+      "mode": "0o644",
+      "owner": "root:root",
+      "capture": false,
+      "validation": "zram-input"
     }
   ]
 }

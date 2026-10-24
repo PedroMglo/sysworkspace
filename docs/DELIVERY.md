@@ -97,11 +97,15 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2483 recursos/2237 relações e 249 referências/246 fontes em onze domínios;
-há 18 revisões de propriedade/política reportadas (17 após a exclusão Coucou),
-com 64 decisões de preservação nativa revistas separadamente. As 113 políticas locais
+2486 recursos/2243 relações e 250 referências/247 fontes em onze domínios;
+há 17 revisões de propriedade/política reportadas (16 após a exclusão Coucou),
+com 65 decisões de preservação nativa revistas separadamente. As 113 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
+O novo [input Zram](../domains/hardware/ZRAM.md) eleva o suporte declarado para
+13 grupos/35 destinos; tem aplicação isolada e sem ativação. A prova anterior dos
+12 grupos conserva os seus hashes: payloads/defaults são iguais, mas não constitui
+reexecução dessas VMs com o helper alterado. O cenário novo tem prova própria.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
 override global de afinação. Os drop-ins por atribuir e as revisões dos artefactos
 continuam pendentes; referências a projetos não são adoção dos seus workloads.
@@ -169,9 +173,9 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Restam 18 entradas reportadas: uma
-   configuração, dois pacotes, 7 unidades e 8 nomes de executáveis; a configuração
-   Coucou tem exclusão explícita, deixando 17 para triagem. A [autoridade manual da
+1. **Responsabilidades e cobertura.** Restam 17 entradas reportadas: uma
+   configuração, um pacote, 7 unidades e 8 nomes de executáveis; a configuração
+   Coucou tem exclusão explícita, deixando 16 para triagem. A [autoridade manual da
    unidade SSD](../domains/storage/OPTIONAL-SSD.md#autoridade-manual-consultável--24-10-2026)
    e os seus candidatos estão consultáveis, sem prova de conteúdo, efeitos ou
    recuperação nativa. A [instância UWSM](../domains/desktop/UWSM.md) tem associação
@@ -179,7 +183,7 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    overrides ou ativação efetiva. Os dois Python têm
    [relatório uv explícito cruzado com links locais](../domains/development/PYTHON-RUNTIMES.md),
    sem probes automáticos, autenticidade do relatório, origem histórica ou bytes
-   certificados; não são requisitos ou novas instalações. As [64 decisões nativas
+   certificados; não são requisitos ou novas instalações. As [65 decisões nativas
    revistas](../domains/packages/OBSERVED.md)
    preservam os payloads RPM/base compatível, aceitam instalador histórico
    desconhecido e documentam recuperação manual e inputs não verificados. Não
@@ -292,11 +296,12 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    [Âmbito e recuperação](../domains/desktop/PREFERENCES.md#diálogos-qt-documentação-e-arquivos).
    Não se abriram seletores, favoritos ou arquivos nem se instalou uma aplicação
    por existir um namespace observado.
-   O utilizador confirmou depois que o LinuxToys foi instalado e nunca usado,
-   pediu remoção e escolheu adiá-la para preservar uma atualização offline
-   Quickshell já preparada. [Decisão e procedimento](../domains/automation/LINUXTOYS.md).
-   O namespace local fica preservado, sem requisito de reinstalação ou leitura
-   do registo. A simulação remove só um pacote; nenhuma transação foi aplicada.
+   Em 24-10 o utilizador cancelou a remoção do LinuxToys, anteriormente adiada.
+   A instalação atual fica preservada manualmente, sem ação de remoção pendente,
+   requisito de reinstalação ou delegação da gestão de outros recursos.
+   [Decisão e procedimento](../domains/automation/LINUXTOYS.md). A atribuição
+   exige a evidência RPM publicada User; não lê o registo de ações da aplicação.
+   A consulta de metadados confirmou o pacote instalado; nenhuma transação ocorreu.
    Hyprshell e Crossnote têm depois preservação administrativa, com fontes
    upstream e fronteiras de launcher/notebooks documentadas; não se executam
    ações, previews, scripts ou geração. Os pacotes com esses nomes exatos não

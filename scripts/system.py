@@ -30,6 +30,7 @@ import tempfile
 
 import system_root as root_helper
 from workstation_core.sources import system_source
+from workstation_core.system_activation import deferred_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / 'manifests/system.json').read_text())
@@ -48,7 +49,13 @@ def repo_file(path):
 
 
 def wanted(path):
-    return repo_file(path).read_bytes().replace(b'@USER@', USER.encode())
+    data = repo_file(path).read_bytes().replace(b'@USER@', USER.encode())
+    if path == root_helper.ZRAM_TARGET:
+        try:
+            root_helper.zram_input(data)
+        except root_helper.StepError as exc:
+            raise ValueError(str(exc)) from None
+    return data
 
 
 def unit_exists(unit):
@@ -61,6 +68,7 @@ def selected(groups):
     for name in names:
         if name not in MANIFEST['groups']:
             sys.exit(f'Grupo desconhecido: {name}')
+    deferred_selection(MANIFEST['groups'], names)
     result = []
     for name in names:
         spec = MANIFEST['groups'][name]
@@ -132,11 +140,18 @@ print(json.dumps({path: read(path) for path in sys.argv[2:]}))
 
 
 def files_for(groups):
+    deferred = deferred_selection(MANIFEST['groups'], groups)
     entries = [f for f in MANIFEST['files'] if f['group'] in groups]
+    if deferred and not entries:
+        raise ValueError('A deferred system group must contain an explicit file')
     for entry in entries:
-        if 'validation' in entry and (entry['validation'] != 'systemd-unit'
-                                     or not root_helper.systemd_unit_target(entry['path'])):
+        if 'validation' in entry and not root_helper.validation_target(entry['validation'], entry['path']):
             raise ValueError('Unsupported system file validation contract')
+        if Path(entry['path']) == Path(root_helper.ZRAM_TARGET) and (entry['path'] != root_helper.ZRAM_TARGET
+                or not deferred or groups != ['zram'] or len(entries) != 1
+                or entry.get('validation') != 'zram-input' or entry.get('mode') != '0o644'
+                or entry.get('owner') != 'root:root' or entry.get('capture') is not False):
+            raise ValueError('Zram requires an isolated, deferred, non-capturable root:root 0644 input')
     return entries
 
 
@@ -208,6 +223,8 @@ def actions_for(groups, compile_selinux=True):
     """Ordem: daemon-reload, depois por grupo SELinux, disable, enable, firewall, restart.
     watch: a ação só corre se mudar um ficheiro com um destes prefixos (sem watch: sempre;
     enable/disable/SELinux comparam o estado atual e não repetem o que já está)."""
+    if deferred_selection(MANIFEST['groups'], groups):
+        return []
     actions = [{'kind': 'daemon-reload', 'group': '*', 'watch': ['/etc/systemd/']}]
     for g in groups:
         spec = MANIFEST['groups'][g]
@@ -291,6 +308,9 @@ INTERRUPTED = ('preparing', 'files', 'actions', 'rolling_back', 'rollback_incomp
 
 def plan(groups):
     changes = diff(groups)
+    if deferred_selection(MANIFEST['groups'], groups):
+        print('Ativação diferida: só ficheiros; sem reload/restart/swapoff/reboot solicitado pelo gestor.')
+        print('Outros consumidores podem ler o input; não prova a política carregada nem o próximo boot.')
     print('Ficheiros')
     for state, f, _ in changes:
         extra = f' (quer {f["mode"][2:]} {f.get("owner", "root:root")})' if state == 'MODE' else ''
@@ -336,6 +356,10 @@ def plan(groups):
         print('Não verifica flags do serviço, configuração carregada, runtime/GPU ou workloads. Sem reload/restart automático.')
     for entry in files_for(groups):
         if 'validation' not in entry:
+            continue
+        if entry['validation'] == 'zram-input':
+            root_helper.zram_input(wanted(entry['path']))
+            print(f'  OK      {entry["path"]} — subconjunto estático zram; sem executar o generator')
             continue
         ok = root_helper.verify_systemd_unit(root_helper.Env(), entry['path'], wanted(entry['path']))
         valid = valid and ok

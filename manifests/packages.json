@@ -464,6 +464,15 @@
         "python3-tomlkit",
         "bubblewrap"
       ]
+    },
+    "zram": {
+      "descricao": "Consumidor Fedora Zram; opcional e separado do input sem ativação",
+      "omissao": false,
+      "manual": true,
+      "pacotes": [
+        "zram-generator",
+        "zram-generator-defaults"
+      ]
     }
   },
   "sistema": [

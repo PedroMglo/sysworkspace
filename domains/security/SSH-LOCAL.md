@@ -37,6 +37,30 @@ equivalente ao fstab: o gerador combina programa/pacotes, argumentos, ambiente
 de virtualização e credenciais. O catálogo liga o alias ao template por evidência
 datada e conserva essas responsabilidades externas, sem inventar configuração.
 
+## Autoridade da implementação e reprodução isolada
+
+inspect das duas unidades mostra implementation.authority ligado ao componente
+ssh-local e ao repositório público systemd/systemd. As referências de código e
+manual estão fixadas por commit/hash em manifests/catalog.json. A fonte é o
+contrato upstream v259; não comprova os bytes do binário Fedora ou a execução
+histórica. Não lhe atribui automaticamente fragmento base, inputs, política de
+ativação, endpoints privados ou autenticação. Essas revisões permanecem abertas.
+A relação de alias observada continua independente, sem herdar o provider RPM
+do target como proprietário do alias volátil.
+
+```sh
+sysworkspace test --environment vm --scenario ssh-generator --json
+sysworkspace test --environment vm --scenario ssh-generator --execute
+```
+
+O plano não executa testes. O ensaio disponível usa um boot descartável, guardas
+Fedora/DMI/marcador e SELinux enforcing; só os inputs sintéticos entram no gerador
+em Bubblewrap dentro da VM. Contrasta auto ligado/desligado e pedidos adicionais
+por cmdline/credencial fixture, sem ativar essas unidades. Consulta o socket e o
+alias que o boot limpo criou. Não lê credenciais reais ou modifica políticas da
+estação. [Isolamento e dependência partilhada](../../automation/testing/VM.md#geração-de-ssh-local-e-inputs-privados-sintéticos).
+Os resultados datados ficam em [VALIDATION](../../docs/VALIDATION.md).
+
 ## Consultar e validar
 
 ```sh

@@ -7,11 +7,15 @@ from .package_metadata import RPM_SNAPSHOT
 ORIGIN = 'manifests/capture-policy.json'
 DISPOSITIONS = {'base': 'distribution-base', 'installer': 'preserve-observed',
                 'external-native': 'preserve-observed', 'repository-provider': 'preserve-observed',
-                'hardware-manual': 'preserve-observed', 'manual-source': 'preserve-observed'}
+                'hardware-manual': 'preserve-observed', 'manual-source': 'preserve-observed',
+                'external-application': 'preserve-observed'}
 RECONSTRUCTION = {'base': 'fedora-baseline', 'installer': 'not-requested',
                   'external-native': 'not-requested', 'repository-provider': 'not-requested',
-                  'hardware-manual': 'not-requested', 'manual-source': 'not-requested'}
-PROCEDURES = {'repository-provider': 'domains/packages/REPOSITORIES.md',
+                  'hardware-manual': 'not-requested', 'manual-source': 'not-requested',
+                  'external-application': 'not-requested'}
+CONDITIONS = {'external-native': 'External User', 'external-application': 'User'}
+PROCEDURES = {'external-application': 'domains/automation/LINUXTOYS.md',
+              'repository-provider': 'domains/packages/REPOSITORIES.md',
               'hardware-manual': 'domains/hardware/PACKAGES.md',
               'manual-source': 'domains/packages/MANUAL-RPM.md#preservação-administrativa-dos-pacotes--24-10-2026'}
 
@@ -44,8 +48,8 @@ def validate(data):
             policy = decision.get('lifecycle')
             if policy is None:
                 continue
-            conditional = decision['kind'] == 'external-native'
-            reason_supported = (decision.get('installation_reason') == 'External User' if conditional
+            conditional = decision['kind'] in CONDITIONS
+            reason_supported = (decision.get('installation_reason') == CONDITIONS[decision['kind']] if conditional
                                 else 'installation_reason' not in decision)
             if (decision['kind'] not in DISPOSITIONS
                     or not reason_supported

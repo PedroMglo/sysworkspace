@@ -18,6 +18,7 @@ system.py e pelo desktop-doctor sem sudo).
 """
 import argparse
 import base64
+import configparser
 import contextlib
 import datetime as dt
 import fcntl
@@ -936,6 +937,38 @@ def systemd_unit_target(path):
             and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9@_.:-]*\.service', target.name) is not None)
 
 
+ZRAM_TARGET = '/etc/systemd/zram-generator.conf'
+
+
+def validation_target(kind, path):
+    return ((kind == 'systemd-unit' and systemd_unit_target(path))
+            or (kind == 'zram-input' and path == ZRAM_TARGET))
+
+
+def zram_input(data):
+    """Closed public subset; never evaluate expressions, commands or device paths."""
+    try:
+        if len(data) > 16 * 1024 or b'\0' in data:
+            raise ValueError
+        text = data.decode('utf-8')
+        # Reject DEFAULT even when empty, and multiline values/continuations.
+        lines = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith(('#', ';'))]
+        if any(line != line.lstrip() or (line.startswith('[') and line != '[zram0]') for line in lines):
+            raise ValueError
+        parser = configparser.RawConfigParser(strict=True, delimiters=('=',), empty_lines_in_values=False)
+        parser.optionxform = str
+        parser.read_string(text)
+        if parser.sections() != ['zram0'] or parser.defaults() or set(parser['zram0']) != {'zram-size', 'compression-algorithm'}:
+            raise ValueError
+        size, algorithm = parser['zram0']['zram-size'], parser['zram0']['compression-algorithm']
+        if (not re.fullmatch(r'(?:ram(?: / [1-9][0-9]{0,2})?|0|[1-9][0-9]{0,6})', size)
+                or algorithm not in {'zstd', 'lz4', 'lzo', 'lzo-rle', 'lz4hc', '842', 'deflate'}):
+            raise ValueError
+        return {'zram-size': size, 'compression-algorithm': algorithm}
+    except (UnicodeError, configparser.Error, ValueError):
+        raise StepError('Input zram recusado: apenas tamanho limitado e algoritmo público de zram0') from None
+
+
 def verify_systemd_unit(env, path, data):
     """Opt-in complete service validation; no host manager, HOME or network."""
     if not systemd_unit_target(path) or len(data) > 128 * 1024 or b'\0' in data:
@@ -962,6 +995,12 @@ def verify_systemd_unit(env, path, data):
 def preflight(env, tx):
     """Tudo o que pode falhar antes de mexer no sistema."""
     problems = []
+    zram = [f for f in tx['files'] if Path(f['path']) == Path(ZRAM_TARGET) or f.get('validation') == 'zram-input']
+    if zram and (len(tx['files']) != 1 or tx['groups'] != ['zram'] or tx['actions']
+            or zram[0]['path'] != ZRAM_TARGET or zram[0].get('validation') != 'zram-input'
+            or zram[0].get('mode') != '0o644' or zram[0].get('owner') != 'root:root'
+            or zram[0].get('group') != 'zram'):
+        return ['contrato zram recusado: input único root:root 0644, grupo isolado, sem ações'], {}
     if any('install_policy' in f for f in tx['files']) and any('install_policy' not in f for f in tx['files']):
         problems.append('bootstrap não pode misturar ficheiros de substituição')
     udev = any(is_udev_rule(f['path']) for f in tx['files'])
@@ -993,7 +1032,7 @@ def preflight(env, tx):
                 or f.get('mode') != '0o644' or 'validation' in f or tx['actions']):
             problems.append('contrato de bootstrap recusado: ' + path)
             continue
-        if 'validation' in f and (f['validation'] != 'systemd-unit' or not systemd_unit_target(path)):
+        if 'validation' in f and not validation_target(f['validation'], path):
             problems.append(f'contrato de validação recusado: {path}')
             continue
         if not path.startswith(('/etc/', '/usr/local/')) or '..' in Path(path).parts:
@@ -1005,6 +1044,12 @@ def preflight(env, tx):
             continue
         if sha256(data) != f['sha256']:
             problems.append(f'conteúdo corrompido na transação: {path}')
+        if f.get('validation') == 'zram-input':
+            try:
+                zram_input(data)
+            except StepError as exc:
+                problems.append(str(exc))
+                continue
         try:
             uid, gid = env.ids(f.get('owner', 'root:root'))
         except KeyError as exc:

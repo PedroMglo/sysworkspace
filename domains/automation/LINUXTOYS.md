@@ -1,20 +1,18 @@
-# LinuxToys: instalação opcional e remoção pendente
+# LinuxToys: instalação preservada manualmente
 
-## Decisão e estado observado — 23-10-2026
+## Decisão atual — 24-10-2026
 
-O utilizador confirmou que instalou o LinuxToys e nunca o usou; pediu a sua
-desinstalação e prefere voltar a instalá-lo apenas se o decidir futuramente.
-Essa informação está na aplicação em manifests/applications.json. O RPM local
-reportou 0:7.7.1-1.x86_64 e vendor Fedora Copr - user psygreg; a captura anterior
-continua datada, sem a reescrever como se observasse o presente.
+O utilizador **cancelou a remoção** e mantém a instalação. Não há desinstalação
+pendente nem é necessário esperar pela atualização offline para a executar.
+A decisão autoritativa está em manifests/capture-policy.json e a aplicação em
+manifests/applications.json. A consulta RPM de 24-10 confirmou 0:7.7.1-1.x86_64;
+a captura publicada anterior mantém a sua data e os seus limites.
 
-O plano DNF abaixo remove apenas esse pacote, cerca de 37 MiB, mantendo as
-dependências. Não há scriptlets próprios no cabeçalho consultado; isso não
-exclui triggers ou outros efeitos nativos da transação. DNF avisou que invalidaria
-uma atualização offline Quickshell já preparada. O plano terminou recusado,
-sem transação RPM. O utilizador escolheu **adiar a remoção até concluir essa
-atualização**. O pacote permanece instalado; não se cancelou a atualização,
-alterou o COPR, limpou estado pessoal ou executou a aplicação.
+Em 23-10, o utilizador tinha declarado que instalou a aplicação e nunca a usou.
+O pedido anterior de remoção foi inicialmente adiado para preservar uma atualização
+offline Quickshell, sem transação RPM; em 24-10 foi cancelado. A fila offline não
+foi alterada por esta decisão, e o seu estado atual não é inferido do cancelamento.
+Não se executou a aplicação ou leu o registo de ações para investigar uso.
 
 ## Consulta e responsabilidades
 
@@ -23,43 +21,34 @@ sysworkspace inspect linuxtoys --json
 sysworkspace inspect observed-package:linuxtoys --json
 sysworkspace paths linuxtoys --json
 rpm -q linuxtoys
-sudo dnf5 offline status
 ```
 
 DNF/RPM gere o ciclo de vida do pacote; não existe requisito de instalação em
-packages.json. A política local preserva .config/linuxtoys sem abrir o conteúdo,
+packages.json. A revisão administrativa exige os registos RPM publicados com
+motivo User; aceita histórico desconhecido, sem certificar payload/configuração
+efetivos ou recuperação. A política local preserva .config/linuxtoys sem abrir o conteúdo,
 adotar preferências ou afirmar o escritor histórico. A fonte pública lang_utils.py
 usa esse namespace para idioma/settings; a versão/path efetivos da conta não
 foram resolvidos. A presença do nome observado não prova uso ou ações realizadas.
 Não ler o registo para tentar contrariar a declaração do utilizador.
 
-## Concluir a remoção
+## Utilização e alterações futuras
 
-Depois de o utilizador concluir a atualização offline, confirmar de novo o seu
-estado e a versão instalada. Não reiniciar a estação nem executar a atualização
-como parte deste procedimento. Repetir o plano e verificar que continua limitado
-ao LinuxToys e não invalida outra operação pendente:
+A instalação da ferramenta não lhe delega os recursos geridos pelo sysworkspace.
+Antes de executar uma ação LinuxToys, rever os scripts, destinos, privilégios,
+dependências e efeitos; definir um único writer e atualizar as fontes/procedimento
+em Git quando a intervenção persistente for autorizada. Não executar manifestos
+exportados como reconciliação automática da estação. Planos e backups são próprios
+de cada ação; uma simulação não certifica ausência de efeitos.
 
-```sh
-sudo dnf5 --no-plugins --cacheonly --disable-repo='*' --assumeno \
-  remove --no-autoremove linuxtoys-7.7.1-1.x86_64
-```
+## Recuperação
 
-Se o plano corresponder ao pedido e não houver transação offline pendente,
-executar o mesmo comando sem --assumeno, mantendo a confirmação DNF. Rever o
-resultado e o histórico da transação; rpm -q linuxtoys deve confirmar ausência.
-Não usar autoremove, rpm -e para contornar o aviso, flags de ignorar dependências,
-limpeza de HOME ou remoção de repositórios. Atualizar aqui o resultado real,
-sem transformar a captura antiga numa prova atual de ausência.
+Nenhuma remoção aconteceu, pelo que esta decisão não exige rollback. Para uma
+alteração futura do pacote, DNF history info identifica a transação; history undo
+exige plano, fontes disponíveis e revisão dos efeitos. Não se promete a
+disponibilidade futura da versão 7.7.1 ou recuperação de dados por esse comando.
 
-## Recuperação e reinstalação futura
-
-A remoção ainda não aconteceu e não exige rollback. Depois dela, DNF history
-info identifica a transação exata; history undo exige primeiro plano, fontes
-disponíveis e revisão das ações. Não prometer a disponibilidade futura da versão
-7.7.1 ou recuperação de preferências/dados por esse comando.
-
-Uma reinstalação futura é opcional e exige nova decisão do utilizador. Seguir o
+Uma reinstalação futura não foi declarada por manter o pacote instalado. Seguir o
 [projeto oficial](https://github.com/psygreg/linuxtoys), confirmar origem/COPR,
 assinatura e plano DNF atuais; não executar um instalador remoto durante inventário.
 Não importar manifestos de ações para o sysworkspace nem criar requisitos agora.

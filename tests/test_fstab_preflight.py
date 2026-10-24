@@ -96,7 +96,8 @@ class FstabPreflightTests(unittest.TestCase):
 
     def test_plan_uses_the_same_checker_and_reports_failure_without_mounting(self):
         entry = self.payload()['files'][1]
-        with patch.object(system, 'diff', return_value=[]), patch.object(system, 'predict', return_value=[]), \
+        with patch.object(system, 'MANIFEST', dict(system.MANIFEST, groups={'fixture': {}})), \
+                patch.object(system, 'diff', return_value=[]), patch.object(system, 'predict', return_value=[]), \
                 patch.object(system, 'last_transaction', return_value=None), patch.object(system, 'files_for', return_value=[entry]), \
                 patch.object(system, 'wanted', return_value=b'fixture'), patch.object(sr, 'verify_fstab', return_value=False) as verify, \
                 contextlib.redirect_stdout(io.StringIO()) as output:

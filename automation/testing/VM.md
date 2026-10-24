@@ -1002,3 +1002,48 @@ ambiente dos drop-ins AI Local ou intenção de ativação na estação. As pref
 carregadas e a API sem modelos não provam efeitos em inferência ou desempenho.
 Não altera permissões, arranque ou
 serviços do anfitrião. [Fonte e fronteiras](../../domains/services/OLLAMA.md).
+
+## Input Zram sem ativação na estação
+
+```sh
+python3 automation/testing/fedora_vm.py --scenario zram
+python3 automation/testing/fedora_vm.py --scenario zram --run
+```
+
+O primeiro comando só apresenta plano; --run usa o isolamento/guardas/limpeza
+existentes do runner. Os dois RPMs Fedora fixados em zram-packages.json têm hash,
+identidade e assinatura verificados. --fetch descarrega apenas artefactos públicos
+para a cache privada quando faltarem. Instalação offline ocorre só no convidado,
+com proteção dos RPMs da baseline. Nenhum pacote, rede ou swap do anfitrião muda.
+
+Cinco boots verificam o input de 57 bytes, aplicação idempotente sem alteração do
+swap ativo, consumo nativo de ram / 2 e zstd após reboot, rollback para input
+sintético ram / 4, consumo desse anterior após novo reboot, interrupção após
+escrita do input e recuperação pelo journal. O último boot confirma ausência
+inicial do input e baseline de pacotes/runtime do cenário, após o bootstrap
+partilhado. Os dois RPMs já existentes são verificados; essa execução não prova
+uma transação de reinstalação quando não faltam pacotes. A execução exige Fedora 44
+SELinux enforcing e marcador de VM próprio antes de ler sysfs ou tocar em ficheiros.
+A prova não certifica hardware físico, pressão de memória, hibernação ou writeback.
+
+## Geração de SSH local e inputs privados sintéticos
+
+```sh
+sysworkspace test --environment vm --scenario ssh-generator --json
+sysworkspace test --environment vm --scenario ssh-generator --execute
+```
+
+Um boot descartável Fedora 44, com as guardas DMI/marcador/SELinux existentes,
+observa o socket AF_UNIX e o alias criados pelo boot normal. Instala Bubblewrap
+com o pin/signatura Fedora já usados no ensaio firewall, e repõe a baseline de
+pacotes do cenário no fim. Não há segunda fonte desse RPM. Compara apenas os
+dois ficheiros públicos selecionados com os digests dos cabeçalhos RPM; não
+certifica assinaturas históricas. O gerador nativo corre depois quatro vezes
+em Bubblewrap dentro da VM, com cmdline e diretório de credenciais sintéticos.
+Exercita auto ligado/desligado e pedidos adicionais, sem ativar as unidades
+geradas no fixture. Não lê credenciais reais, HOME, chaves, ambientes privados
+ou configuração do anfitrião. Não altera BLS, bootargs, PAM, políticas carregadas
+ou listeners. Temporários são removidos mesmo em falha; o runner preserva o
+relatório/overlay privado em falha e remove as credenciais temporárias em sucesso.
+A prova cobre geração e o boot do convidado, não autenticação, exposição efetiva
+da estação ou a totalidade dos seus inputs. [Contrato SSH local](../../domains/security/SSH-LOCAL.md).

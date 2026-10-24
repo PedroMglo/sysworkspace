@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "zram-generator",
+      "evra": "0:1.2.1-5.fc44.x86_64",
+      "filename": "zram-generator-1.2.1-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/z/zram-generator-1.2.1-5.fc44.x86_64.rpm",
+      "size": 408410,
+      "sha256": "e8a6dfafefaf906414c6df1439097e57c28d76b6e913583c8335db8d0ce3aa19"
+    },
+    {
+      "name": "zram-generator-defaults",
+      "evra": "0:1.2.1-5.fc44.noarch",
+      "filename": "zram-generator-defaults-1.2.1-5.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/z/zram-generator-defaults-1.2.1-5.fc44.noarch.rpm",
+      "size": 7542,
+      "sha256": "47a36924d38e74e0a1e6a5de4b31de17bb1223185dc9bcc64a221898e2ae82bd"
+    }
+  ]
+}

@@ -37,6 +37,10 @@ consultou DNF online, instalou ou atualizou a aplicação. A disponibilidade do
 download publicado e de repomd.xml para x86_64 ficou não verificada: ambas as
 consultas HTTP devolveram 403. Isto não prova inexistência ou falta de suporte.
 Não foi criada uma receita de artefacto fixado sem obter/verificar os bytes.
+A revisão de 24-10 voltou a confirmar o mesmo EVRA instalado e HTTP 403 nas
+duas consultas locais exatas. O leitor web reconheceu o download como RPM, mas
+não disponibilizou os bytes: isso também não é prova suficiente para uma receita
+fixada. A política de confiança e os dados da conta permanecem intactos.
 
 O ficheiro AppArmor associado ao RPM não comprova que esse mecanismo esteja
 ativo no Fedora. Não o carregar, alterar SELinux ou mudar permissões da aplicação

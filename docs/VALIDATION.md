@@ -1,5 +1,49 @@
 # Validação
 
+## SSH gerado: contrato upstream e ensaio nativo — 24-10-2026
+
+A implementação dos dois outputs locais fica consultável através de referências
+externas fixadas, sem lhes atribuir configuração ou ativação. O cenário VM
+ssh-generator passou um boot com SELinux enforcing e quatro casos sintéticos
+em Bubblewrap: auto ligado/desligado e pedidos adicionais por cmdline/credencial.
+Nenhum fixture foi ativado. O pré-requisito Bubblewrap reutiliza o pin existente,
+foi instalado/verificado só na VM e removido para repor a baseline do cenário.
+Não se recolheram credenciais reais ou alterou autenticação/listeners da estação.
+
+A árvore 121fb812872b3b5096f7ddddffcc162b3b2da44d passou 1783 testes nativos
+(184,631 s) e Fedora isolado (139,306 s, 30 dispensas), 57 dirigidos, check/Ruff/
+scanners e benchmark 2,4363 s/0,0637 s. A lacuna do artefacto ChatGPT permanece:
+as consultas locais oficiais continuam com HTTP 403. O índice e o guia RPM
+passam a refletir a remoção LinuxToys cancelada. São 2486 recursos/2243 relações;
+17 revisões/16 sem Coucou, sem fechar inputs desconhecidos pelo nome do gerador.
+[Provas, falhas corrigidas e limites](reviews/2026-10-24-ssh-generator-native.md).
+Só relatório, esta entrada e rótulo no índice foram alterados após a árvore
+validada. Sem commits, publicação ou alterações críticas; P1/P2 continuam abertos.
+
+## Zram sem ativação e LinuxToys preservado — 24-10-2026
+
+O input público Zram tem fonte no domínio hardware, aplicação isolada opt-in,
+validação estática repetida no preflight root e nenhuma ação de ativação. Os doze
+payloads/defaults anteriores mantêm-se iguais; a prova nativa antiga conserva os
+seus hashes, sem nova execução dessas VMs com o helper alterado. O novo cenário
+passou cinco boots/quatro reboots em SELinux enforcing, com ram / 2 e ram / 4
+consumidos após reboot, swap ativo preservado durante escrita/rollback/recover e
+baseline do cenário reposta. Os dois RPMs já existiam; foram verificados por
+identidade/assinatura, sem prova de reinstalação nessa execução. O parser nativo
+passou em Bubblewrap sem dispositivos/rede/HOME do anfitrião.
+
+O utilizador cancelou a remoção LinuxToys: instalação preservada, sem transação
+DNF, leitura do registry, nova instalação desejada ou ação offline pendente.
+A árvore eba2498d7f3e2e0f0400f76a56c52c4b97ec29b8 passou 1776 testes nativos
+(198.494 s, sem dispensas), Fedora isolado (147.767 s, 30 dispensas),
+41 dirigidos/19 de política RPM, check/Ruff/scanners e benchmark 2.6029 s/
+0.0654 s. O ensaio de contentor agora constrói os grupos separadamente,
+preservando cobertura dos 35 destinos. São 17 revisões reportadas/16 sem Coucou;
+13 grupos/35 destinos declarados, com limites de prova explícitos. Só relatório,
+esta entrada e a clarificação do âmbito no guia VM foram alterados após a árvore
+testada. [Resultados, correções e limitações](reviews/2026-10-24-zram-deferred-input.md).
+Sem alterações críticas no anfitrião, commits ou publicação; P1/P2 continuam abertos.
+
 ## Copilot: candidato opaco, sem versão atual presumida — 24-10-2026
 
 A entrada global tem preservação manual e uma receita pelo leitor de ficheiro

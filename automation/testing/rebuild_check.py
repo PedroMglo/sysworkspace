@@ -15,6 +15,11 @@ manage = importlib.import_module('manage')
 system = importlib.import_module('system')
 
 
+def system_payloads():
+    # Deferred groups cannot share an apply transaction; validate every group.
+    return [system.transaction([group], compile_selinux=False) for group in system.MANIFEST['groups']]
+
+
 def main():
     if os.geteuid() == 0 or ROOT != Path('/workspace') or Path.home() != Path('/tmp/account'):
         raise ValueError('This check requires the non-root disposable container contract')
@@ -34,15 +39,16 @@ def main():
     assert json.loads(launcher.stdout)['repository'] == str(ROOT)
     # All declared privileged payloads can be constructed without compiling or
     # installing SELinux policy, starting services, or touching /etc.
-    payload = system.transaction(list(system.MANIFEST['groups']), compile_selinux=False)
-    for entry in payload['files']:
-        assert base64.b64decode(entry['content_b64']) == system.wanted(entry['path'])
+    payloads = system_payloads()
+    for payload in payloads:
+        for entry in payload['files']:
+            assert base64.b64decode(entry['content_b64']) == system.wanted(entry['path'])
     with contextlib.redirect_stdout(io.StringIO()):
         manage.rollback(home, backup)
     assert original.read_text() == 'original test configuration\n'
     assert not (home / '.local/bin/sysworkspace').exists()
     print(json.dumps(dict(schema=1, fedora=release, python=sys.version.split()[0], home_restore=True, idempotent=True, rollback=True,
-        arbitrary_checkout=True, global_launcher=True, system_payloads=len(payload['files']),
+        arbitrary_checkout=True, global_launcher=True, system_payloads=sum(len(payload['files']) for payload in payloads),
         system_applied=False, boot_or_hardware_validated=False)))
 
 

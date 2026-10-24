@@ -115,7 +115,8 @@ class SystemPathTests(unittest.TestCase):
 
     def test_frontend_reports_leaf_type_drift_and_capture_preserves_the_link(self):
         self.target.symlink_to(self.private)
-        manifest = dict(files=[dict(path=str(self.target), group='fixture', mode='0o644', owner='root:root')])
+        manifest = dict(files=[dict(path=str(self.target), group='fixture', mode='0o644', owner='root:root')],
+                        groups={'fixture': {}})
         source = self.root / 'source.conf'
         source.write_bytes(b'reviewed data')
         with patch.object(system, 'MANIFEST', manifest), patch.object(
@@ -131,7 +132,7 @@ class SystemPathTests(unittest.TestCase):
     def test_frontend_rejects_symbolic_parents_before_reading_or_requesting_privilege(self):
         self.target.parent.rmdir()
         self.target.parent.symlink_to(self.outside, target_is_directory=True)
-        manifest = dict(files=[dict(path=str(self.target), group='fixture')])
+        manifest = dict(files=[dict(path=str(self.target), group='fixture')], groups={'fixture': {}})
         with patch.object(system, 'MANIFEST', manifest), patch.object(
                 system.subprocess, 'run', side_effect=AssertionError('No privilege request')), self.forbid_external_bytes():
             with self.assertRaises(ValueError):

@@ -1923,18 +1923,18 @@
     },
     {
       "id": "linuxtoys",
-      "name": "LinuxToys: ferramenta opcional fora da reconstrução",
+      "name": "LinuxToys: instalação global preservada manualmente",
       "domain": "automation",
       "packages": [],
       "targets": [],
       "manual": [
-        "Em 23-10-2026, o utilizador declarou que o LinuxToys foi instalado mas nunca usado e pediu a desinstalação; só pretende voltar a instalá-lo se o decidir futuramente. Não o usar como origem de alterações nem como requisito de reconstrução.",
-        "O plano DNF remove apenas linuxtoys, sem autoremove. O utilizador decidiu adiar a remoção até terminar a atualização offline Quickshell já preparada; não invalidar essa transação. Procedimento e estado em domains/automation/LINUXTOYS.md."
+        "Em 24-10-2026, o utilizador cancelou a remoção. Manter a instalação atual; nenhuma desinstalação ou consulta da fila offline fica pendente por esse pedido. Procedimento em domains/automation/LINUXTOYS.md.",
+        "O utilizador declarou anteriormente que instalou mas nunca usou o LinuxToys. A aplicação não é origem atribuída às outras configurações nem requisito de reinstalação. Antes de usar ações sobre o anfitrião, rever efeitos/owners e registar a intervenção em sysworkspace; não executar os seus manifestos automaticamente."
       ],
       "local_config_namespaces": [
         {
           "name": "linuxtoys",
-          "reason": "Preservar o namespace local sem captura, execução, migração ou reconstrução. O utilizador declarou a aplicação nunca usada e pediu remoção, adiada por decisão sua para preservar a atualização offline pendente. A existência observada do nome não contradiz essa declaração nem prova ações executadas; não ler registos, ratings ou preferências para tentar inferir uso. Não instalar, adotar outputs ou remover estado pessoal por esta política.",
+          "reason": "Preservar o namespace local sem captura, execução, migração ou reconstrução. O utilizador declarou a aplicação nunca usada e em 24-10 cancelou a remoção. A existência do nome não prova ações executadas; não ler registos, ratings ou preferências para inferir uso. Esta política não instala, adota outputs ou remove estado pessoal.",
           "references": [
             "https://github.com/psygreg/linuxtoys",
             "https://github.com/psygreg/linuxtoys/blob/master/p3/app/lang_utils.py"

@@ -17,6 +17,11 @@ transação com journal. `@USER@` é substituído pelo utilizador.
 | `peripheral-rules` | OpenLogi/uinput, leitura powercap e porta USB4 da máquina original | **opcional**; valida regras e instala ficheiros, sem udev control/trigger |
 | `docker-daemon` | fonte completa Docker/NVIDIA em domains/containers/files/etc/docker/daemon.json | **opcional**, capture=false; parser em sandbox antes da transação; sem enable/reload/restart; [contrato](../domains/containers/DOCKER-CONFIG.md) |
 
+O grupo [zram](../domains/hardware/ZRAM.md) é opcional e tem activation=deferred:
+seleção isolada, input público root:root 0644 e nenhuma ação de ativação.
+O preflight repete o contrato e a validação estática fechada. Não executar o
+generator no anfitrião para validar o input. [ADR e migração](adr/0027-deferred-zram-input.md).
+
 O grupo ollama não configura nem verifica o endereço de escuta. A
 [fronteira AI Local](../domains/containers/AI-LOCAL.md) distingue o override global,
 90-ai-local.conf e os outros drop-ins por rever; um listener observado em loopback

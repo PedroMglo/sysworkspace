@@ -57,7 +57,7 @@ class PackageLifecycleTests(unittest.TestCase):
         pending = {r['resource']: r for r in report['review_resources']}
         data = catalog.build()
         reviewed = report['package_responsibility_reviews']['resources']
-        self.assertEqual(len(reviewed), 64)
+        self.assertEqual(len(reviewed), 65)
         for name in ('kernel', 'grubby', 'anaconda-install-env-deps'):
             identifier = 'observed-package:' + name
             self.assertNotIn(identifier, pending)
@@ -71,7 +71,7 @@ class PackageLifecycleTests(unittest.TestCase):
             self.assertFalse(resource['declarative'])
             self.assertNotIn('desired', resource)
             self.assertEqual(policy['effective_state'], 'not-verified')
-        for name in ('chatgpt', 'linuxtoys'):
+        for name in ('chatgpt',):
             self.assertIn('observed-package:' + name, pending)
         self.assertFalse(report['complete'])
 
@@ -99,7 +99,7 @@ class PackageLifecycleTests(unittest.TestCase):
                 self.assertNotIn(item['id'], pending)
                 self.assertTrue(item['manual_artifact_candidates'])
                 self.assertTrue(all(c['scope'].startswith('Read-only RPM candidate') for c in item['manual_artifact_candidates']))
-        for name in ('chatgpt', 'linuxtoys'):
+        for name in ('chatgpt',):
             item = catalog.resolve(data, 'observed-package:' + name)
             self.assertNotIn('package_responsibilities', item)
             self.assertIn(item['id'], pending)
@@ -278,6 +278,51 @@ class PackageLifecycleTests(unittest.TestCase):
         self.assertIsNone(package_policy.responsibilities(dict(observation, kind='review'), decisions, published))
         shadow = dict(pattern='bcc', kind='external-native', reason='Unreviewed first match')
         self.assertIsNone(package_policy.responsibilities(observation, [shadow, *decisions], published))
+
+    def test_user_application_preservation_is_explicit_without_installation_or_registry_reads(self):
+        with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline catalog only')):
+            data = catalog.build()
+            report = coverage.report(workstation.ROOT)
+        item = catalog.resolve(data, 'observed-package:linuxtoys')
+        policy = item['package_responsibilities']
+        self.assertEqual(policy['published_condition']['installation_reason'], 'User')
+        self.assertEqual(policy['review']['procedure'], 'domains/automation/LINUXTOYS.md')
+        self.assertEqual(policy['lifecycle']['disposition'], 'preserve-observed')
+        self.assertTrue(policy['review']['complete_in_scope'])
+        self.assertEqual(policy['review']['reconstruction'], 'not-requested')
+        self.assertEqual(policy['historical_origin'], 'not-established-by-policy')
+        self.assertFalse(item['declarative'])
+        self.assertNotIn('desired', item)
+        self.assertEqual(item['manager'], 'none')
+        self.assertNotIn(item['id'], {row['resource'] for row in report['review_resources']})
+        decisions = copy.deepcopy(capture_inventory.policy())
+        next(row for row in decisions['packages'] if row['pattern'] == 'linuxtoys').pop('responsibility_review')
+        real = catalog.read
+        def read(root, name):
+            return decisions if name == 'capture-policy' else real(root, name)
+        with patch.object(catalog, 'read', side_effect=read):
+            pending = {row['resource'] for row in coverage.report(workstation.ROOT)['review_resources']}
+        self.assertIn(item['id'], pending)
+
+    def test_user_application_condition_needs_all_published_records_and_exact_reason(self):
+        item = catalog.resolve(catalog.build(), 'observed-package:linuxtoys')
+        decisions = capture_inventory.policy()['packages']
+        published = item['published_rpm']
+        for changed in (None, dict(published, records=[]), dict(published, snapshot_available=False),
+                        dict(published, records=[dict(published['records'][0], installation_reason='External User')]),
+                        dict(published, records=[dict(published['records'][0], snapshot_disposition='external-native')]),
+                        dict(published, records=[*published['records'], {}])):
+            with self.subTest(published=changed):
+                self.assertIsNone(package_policy.responsibilities(item['observation'], decisions, changed))
+        for reason in (None, 'External User', 'unknown', ''):
+            policy = copy.deepcopy(capture_inventory.policy())
+            value = next(row for row in policy['packages'] if row['pattern'] == 'linuxtoys')
+            if reason is None:
+                value.pop('installation_reason')
+            else:
+                value['installation_reason'] = reason
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
+                package_policy.validate(policy)
 
     def test_conditional_policy_requires_external_native_and_exact_reason(self):
         for reason in (None, 'User', 'unknown', ''):

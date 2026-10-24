@@ -102,6 +102,27 @@ class ServiceAuthorityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 authorities.project(resources, edges)
 
+    def test_ssh_upstream_implementation_does_not_invent_fragment_activation_or_private_input(self):
+        with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline contract only')):
+            data = catalog.build()
+        for name in ('sshd-unix-local.socket', 'sshd-unix-local@.service'):
+            item = catalog.resolve(data, 'service:system:' + name)
+            contract = item['responsibilities']
+            authority = contract['implementation']['authority']
+            self.assertEqual(authority['resource'], 'component:ssh-local')
+            self.assertFalse(authority['effective'])
+            self.assertTrue(all(r['repository'] == 'systemd/systemd' for r in authority['references']))
+            self.assertNotIn('base_fragment', contract['configuration'])
+            self.assertNotIn('policy_authority', contract['activation'])
+            self.assertEqual(contract['activation']['declared'], [])
+            self.assertFalse(contract['declaration_review']['complete_in_scope'])
+            self.assertIn('fragment-authority', contract['declaration_review']['missing'])
+            self.assertIn('activation-authority', contract['declaration_review']['missing'])
+            self.assertFalse(item['declarative'])
+        generation = catalog.resolve(data, 'service:system:sshd-unix-local.socket')['published_generation']
+        self.assertEqual(generation['input']['kind'], 'not-reported')
+        self.assertIsNone(generation['input']['path'])
+
     def test_application_preference_writer_cannot_override_an_external_project_contract(self):
         data = catalog.build()
         unit = copy.deepcopy(catalog.resolve(data, 'service:user:openlogi-agent.service'))

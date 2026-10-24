@@ -85,9 +85,10 @@ de uma sandbox como teste do inventário. [DBeaver](../development/DBEAVER.md) e
 
 A revisão é administrativa e limitada aos payloads associados ao RPM. Origem,
 estado efetivo, overrides e recuperação nativa continuam unverified. Retirar a
-revisão reabre a triagem; um candidato isolado não a fecha. ChatGPT e LinuxToys
-não herdam esta decisão pelo nome da família. O segundo conserva o adiamento
-de remoção escolhido pelo utilizador, sem transação durante a atualização offline.
+revisão reabre a triagem; um candidato isolado não a fecha. ChatGPT mantém
+revisão própria e não herda esta decisão pelo nome da família. O LinuxToys tem
+[decisão própria](../automation/LINUXTOYS.md): em 24-10 o utilizador cancelou a
+remoção, mantendo a instalação. Não há remoção ou espera offline pendente.
 O leitor deve suportar lifecycle manual-source antes de receber esta política;
 para voltar ao anterior, reverter código e metadados juntos. Não mudaram schemas
 de observações, journals, locks ou caminhos de recuperação.

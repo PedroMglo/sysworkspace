@@ -61,7 +61,7 @@ class DomainSourcesTests(unittest.TestCase):
             source.parent.mkdir(parents=True)
             source.write_bytes(b'old')
             entry = dict(path='/etc/test.conf', source='domains/networking/test', group='network')
-            with patch.object(system, 'ROOT', root), patch.object(system, 'MANIFEST', {'files': [entry]}), \
+            with patch.object(system, 'ROOT', root), patch.object(system, 'MANIFEST', {'files': [entry], 'groups': {'network': {}}}), \
                     patch.object(system, 'diff', return_value=[('UPDATE', entry, b'new')]):
                 system.capture(['network'], True)
             self.assertEqual(source.read_bytes(), b'new')
