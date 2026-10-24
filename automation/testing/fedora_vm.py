@@ -35,6 +35,7 @@ import vm_ssh_generator_packages
 
 ROOT = vm.ROOT
 SCENARIOS = {
+    'ollama-startup': ('vm_ollama_startup.py', 'Three guarded guest boots; only the declared opt-in Ollama enable action, owned sleep consumer, native persistence/idempotence/rollback and interrupted enable recovery; no real Ollama runtime, models, project or host change'),
     'chatgpt-repository': ('vm_repositories.py', 'Three guarded guest boots; only two opt-in ChatGPT repository/public-key seed files, native owner/mode/SELinux/idempotence, rollback and interrupted generic bootstrap recovery; no app installation, key import or host change'),
     'ssh-generator': ('vm_ssh_generator.py', 'One guarded Fedora guest boot; four synthetic generator cases and one ordinary guest AF_UNIX pre-auth identification/template-instance probe; no fixture activation or host authentication/listener changes'),
     'zram': ('vm_zram.py', 'Five guarded guest boots; signed offline Zram prerequisites, one public input, deferred file-only apply, native swap sizing after reboot, private backup/rollback, interrupted recovery and original package/file baseline; no host memory/swap changes'),

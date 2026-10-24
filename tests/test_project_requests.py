@@ -70,7 +70,15 @@ class ProjectRequestTests(unittest.TestCase):
         self.assertFalse(contracts.request_routes(resources, [edge]))
 
     def test_real_ollama_request_keeps_activation_review_unknown_and_deployment_selection_unchanged(self):
-        with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline catalog only')):
+        real = catalog.read
+        def without_startup_intent(root, name):
+            data = real(root, name)
+            if name == 'system':
+                data['groups']['ollama-startup'].pop('enable')
+            return data
+        # Isolate a project request from the separately chosen host startup action.
+        with patch.object(catalog, 'read', side_effect=without_startup_intent), \
+                patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline catalog only')):
             data = catalog.build()
             before = copy.deepcopy(data)
             unit = catalog.resolve(data, UNIT)

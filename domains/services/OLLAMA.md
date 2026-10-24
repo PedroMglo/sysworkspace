@@ -7,10 +7,53 @@ para o bridge e o drop-in 90-ai-local.conf. O gestor system do sysworkspace cons
 o override.conf de afinação já declarado no grupo ollama e prepara o fragmento
 base no grupo opt-in ollama-service. Este último ainda não foi aplicado à estação.
 
-O [pedido de reinício pela Stack](../containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
+O [pedido histórico de reinício pela Stack](../containers/AI-LOCAL.md#pedido-de-reinício-do-ollama-global--24-10-2026)
 está ligado ao serviço no catálogo, com fonte/revisão/hash públicos e condição
-de execução. Não declara enablement ou comprova reinício/autorizações na estação;
-a responsabilidade completa da ativação permanece por rever.
+de execução. AI Local/Symbiont estão ignorados por decisão atual; esses projetos
+não são consultados, adotados, apagados ou desativados. A referência não declara
+enablement ou comprova reinício/autorizações na estação.
+
+## Arranque automático escolhido para reconstrução
+
+Em 24-10-2026, o utilizador escolheu que o servidor global fique disponível para
+pedidos depois do boot. manifests/system.json declara essa intenção no grupo
+opt-in ollama-startup. O gestor system é o único responsável pelo enablement;
+o fragmento base continua em ollama-service e a afinação em ollama. Defaults,
+os ficheiros e ações dos treze grupos anteriores mantêm-se.
+
+O grupo exige ollama.service já disponível e só solicita enable persistente.
+Não instala runtime, conta, modelos ou bibliotecas, não faz start/restart e não
+pré-carrega modelos. Enable prepara o próximo boot; não inicia um serviço inativo
+nesse momento. A instalação nova requer primeiro o procedimento revisto do runtime/
+conta e o fragmento base apropriado. O simples requisito de unidade não valida
+esses pré-requisitos nem os drop-ins externos. Não aplicar todos os grupos em lote.
+
+```sh
+sysworkspace inspect service:system:ollama.service --json
+sysworkspace plan --layer system --system-group ollama-startup --json
+python3 scripts/system.py plan --group ollama-startup
+python3 scripts/system.py apply --group ollama-startup --dry-run
+sysworkspace test --environment vm --scenario ollama-startup --json
+```
+
+JSON da CLI é preview de comandos; dry-run mostra o payload sem preflight root
+ou efeitos futuros. A aplicação real usa o preflight, lock/journal, estado anterior
+e rollback/recover existentes. Reverter enablement desativa o arranque persistente,
+mas não para um consumidor já iniciado: é necessário rever clientes/modelos e
+autorizar essa paragem separadamente. Não parar workloads como parte de diagnóstico.
+
+Servidor ativo não equivale a modelo carregado. A [FAQ upstream](https://docs.ollama.com/faq#how-do-i-keep-a-model-loaded-in-memory-or-make-it-unload-immediately)
+descreve carregamento por pedido e retenção keep_alive; a fonte de afinação tem
+OLLAMA_KEEP_ALIVE=5m, que os pedidos podem sobrepor. Outros clientes podem enviar
+pedidos, e o servidor sem modelos continua a ser um processo. A leitura nativa de
+24-10 às 14:50 UTC encontrou enabled/active/running; não consultou API/modelos,
+ambientes ou dados. Não se atribui esse estado a esta intervenção.
+
+O cenário novo usa o payload real de enablement e um consumidor sleep próprio da
+VM, sem instalar/executar Ollama. Verifica persistência entre boots, ausência de
+start imediato, idempotência, rollback e recover de enable interrompido. Essa prova
+é separada do cenário de bundle/API abaixo: não prova modelos, cliente real, GPU
+ou a política efetiva da estação. Nenhum grupo foi aplicado ao anfitrião.
 
 ## Origem observada e candidato reproduzível
 

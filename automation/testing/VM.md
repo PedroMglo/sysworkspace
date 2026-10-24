@@ -1,5 +1,31 @@
 # Ensaio numa VM Fedora descartável
 
+## Arranque Ollama com consumidor sintético
+
+```sh
+sysworkspace test --environment vm --scenario ollama-startup --json
+sysworkspace test --environment vm --scenario ollama-startup --execute
+```
+
+O cenário usa apenas o payload real do grupo opt-in ollama-startup, sem ficheiros
+ou novos formatos do gestor. Em três boots Fedora/SELinux enforcing, uma unidade
+ollama.service própria do fixture executa sleep com rede/dispositivos privados.
+Não instala runtime, conta Ollama, bibliotecas, modelos ou configurações externas.
+Recusa paths já existentes, unidade/payload diferentes e execução fora do guest.
+
+Enable nativo cria o link persistente sem iniciar o consumidor; apply repetido
+não cria outra transação e rollback retira o link. A aplicação seguinte termina
+o processo de controlo logo depois do enable nativo, conservando o journal
+interrompido. O reboot inicia o consumidor sintético; novo apply tem de ficar
+bloqueado até recover. Recover desativa o próximo arranque, preservando o processo
+já iniciado, que só o fixture para explicitamente. O terceiro boot confirma
+disabled/inactive e permite remover apenas o ficheiro próprio conferido.
+
+Rollback de enablement não é paragem de modelos/workloads. A prova do daemon real,
+bundle/API e conta pertence ao cenário ollama-service, com limites separados.
+Este ensaio não contacta a API, não mede memória/GPU e não altera o anfitrião.
+[Política e procedimento](../../domains/services/OLLAMA.md#arranque-automático-escolhido-para-reconstrução).
+
 Este ambiente pertence ao projeto sysworkspace. Usa ferramentas já disponíveis
 na conta; não instala pacotes nem altera políticas do anfitrião. O default apenas
 mostra o comando e o âmbito. A execução cria ficheiros privados em local/ e inicia

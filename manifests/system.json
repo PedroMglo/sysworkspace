@@ -120,6 +120,14 @@
       "default": false,
       "description": "Input público Zram; aplicação isolada sem ativação de swap ou generator",
       "activation": "deferred"
+    },
+    "ollama-startup": {
+      "default": false,
+      "requires_unit": "ollama.service",
+      "description": "Arranque automático do servidor Ollama escolhido pelo utilizador. Só enable persistente; não instala runtime/conta/modelos, não faz start/restart nem pré-carrega modelos.",
+      "enable": [
+        "ollama.service"
+      ]
     }
   },
   "files": [

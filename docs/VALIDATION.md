@@ -1,5 +1,26 @@
 # Validação
 
+## Ollama: intenção explícita de arranque — 24-10-2026
+
+O grupo opt-in ollama-startup reutiliza system para enable persistente. Não instala
+runtime/conta/modelos, não inicia imediatamente ou altera os grupos base/afinação.
+A VM passou três boots, link nativo, idempotência/rollback, início após reboot e
+recover de enable interrompido, com preservação do consumidor já em execução.
+O consumidor é sleep próprio, separado da prova anterior do daemon/bundle/API.
+
+A árvore dfc64a78575a0d278021bfe1914caea2a0e59a4c passou 114 testes dirigidos,
+seis novos, 1831 nativos (206,690 s, sem dispensas), Fedora isolado (159,684 s,
+30 dispensas), check/Ruff/scanners e benchmark 2,5707 s/0,0646 s. Um fixture antigo
+foi corrigido para isolar o contrato file-only; as suites completas foram repetidas.
+Helpers/manifestos da VM permanecem iguais; só esse teste mudou entre árvores.
+[Provas, compatibilidade e limites](reviews/2026-10-24-ollama-startup.md).
+
+Restam apenas a observação Coucou excluída e as limitações documentadas; das
+dezasseis originais, catorze decisões estão concluídas e duas excluídas por escolha
+atual. P1/P2 continuam abertos; zero na triagem não prova a entrega integral.
+Não houve alteração ativa de serviço/modelos/autenticação. Só evidência após a
+árvore validada; commits assinados e remoto seguem a condição do utilizador.
+
 ## Sete entradas locais preservadas por decisão do utilizador — 24-10-2026
 
 observation_preservations em catalog.json regista a escolha explícita para quatro

@@ -30,7 +30,8 @@
     "docker-daemon": "containers",
     "ollama-service": "services",
     "libvirt-usb-access": "containers",
-    "zram": "hardware"
+    "zram": "hardware",
+    "ollama-startup": "services"
   },
   "components": [
     {
@@ -852,7 +853,8 @@
         "app:ollama",
         "service:system:ollama.service",
         "system-group:ollama",
-        "system-group:ollama-service"
+        "system-group:ollama-service",
+        "system-group:ollama-startup"
       ],
       "configuration_locations": [
         "/usr/local/bin/ollama",
@@ -868,7 +870,8 @@
       "procedure": "domains/services/OLLAMA.md",
       "notes": [
         "O grupo system ollama gere a afinação já declarada. ollama-service prepara o fragmento base opt-in com PATH público fixo e capture=false; não instala runtime, conta ou modelos, nem ativa/reinicia o serviço. As bibliotecas e o candidato público conservam revisão separada.",
-        "A integração da Stack é consultável em component:ai-local. Não se importam modelos, bibliotecas de workloads, credenciais ou configurações privadas desses projetos."
+        "A integração da Stack é consultável em component:ai-local. Não se importam modelos, bibliotecas de workloads, credenciais ou configurações privadas desses projetos.",
+        "O grupo ollama-startup declara enable persistente por escolha do utilizador em 24-10-2026. É opt-in, separado do fragmento base/afinação; não instala ou inicia o runtime, pré-carrega modelos ou adota integrações dos projetos ignorados."
       ]
     },
     {

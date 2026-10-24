@@ -189,7 +189,15 @@ class SystemdUnitValidationTests(unittest.TestCase):
         self.assertEqual(journal['files'][0]['status'], 'kept')
 
     def test_catalog_maps_new_source_without_claiming_runtime_or_activation_adoption(self):
-        data = catalog.build()
+        real = catalog.read
+        def file_only(root, name):
+            data = real(root, name)
+            if name == 'system':
+                data['groups']['ollama-startup'].pop('enable')
+            return data
+        # Keep the base-fragment contract separate from the chosen startup group.
+        with patch.object(catalog, 'read', side_effect=file_only):
+            data = catalog.build()
         resource = catalog.resolve(data, 'system:' + TARGET)
         self.assertEqual(resource['manager'], 'system')
         self.assertTrue(resource['declarative'])

@@ -7,16 +7,17 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
-A baseline validada de 24-10 após as decisões de observação tem duas revisões
-brutas/uma excluindo Coucou: a ativação do Ollama global. Das dezasseis originais,
-treze decisões estão concluídas nos âmbitos documentados, incluindo sete entradas
-mantidas apenas observadas por escolha do utilizador; duas têm exclusão atual
-e uma permanece pendente.
+A baseline validada de 24-10 após a intenção de arranque Ollama tem uma revisão
+bruta, Coucou, excluída pelo utilizador. Das dezasseis originais, catorze decisões
+estão concluídas nos âmbitos documentados, incluindo sete entradas mantidas apenas
+observadas por escolha do utilizador; duas têm exclusão atual.
 SourcePath, origem histórica e recuperação funcional não se tornam verificados
 por uma decisão administrativa. AI Local/Symbiont ficam ignorados e preservados.
-Commits assinados e remoto estão autorizados quando o conjunto original estiver
-revisto/validado; a condição ainda não foi atingida. P1/P2 continuam abertos.
-[Contrato e evidência](VALIDATION.md#sete-entradas-locais-preservadas-por-decisão-do-utilizador--24-10-2026).
+O conjunto original está revisto/validado; os commits assinados e a atualização
+normal do remoto ficam autorizados pela condição do utilizador. A entrega deve
+preservar os commits/documentação remotos e não implica merge. P1/P2 continuam
+abertos; a contagem não comprova toda a máquina.
+[Contrato e evidência](reviews/2026-10-24-ollama-startup.md).
 
 ## Critérios de aceitação
 

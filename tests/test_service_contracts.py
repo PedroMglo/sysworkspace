@@ -48,7 +48,8 @@ class ServiceContractsTests(unittest.TestCase):
             # Exercise a fragment/request alone, without the separately reviewed decision.
             if item.pop('request_activation_review', None):
                 item['responsibilities']['activation'].pop('policy_authority')
-                item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
+            item['responsibilities']['activation']['declared'] = []
+            item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
             review = item['responsibilities']['declaration_review']
             with self.subTest(name=name):
                 self.assertFalse(service_contracts.review_complete(item))

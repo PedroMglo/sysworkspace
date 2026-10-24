@@ -6,8 +6,10 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-A baseline atual de 24-10 tem duas revisões brutas/uma sem Coucou: a ativação do
-Ollama global. As sete decisões observation_preservations conservam quatro nomes
+A baseline atual de 24-10 tem uma revisão bruta, Coucou, excluída pelo utilizador,
+e nenhuma outra nesta triagem. A [intenção de arranque Ollama](reviews/2026-10-24-ollama-startup.md)
+é explícita e opt-in; não comprova todos os efeitos/configuração da estação.
+As sete decisões observation_preservations conservam quatro nomes
 cloud/Beszel e três unidades apenas observados, por escolha do utilizador.
 [Âmbito e limites](../domains/services/LOCAL-OBSERVED.md).
 scope_exclusions distingue os sete recursos AI Local/Symbiont

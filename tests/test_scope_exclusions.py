@@ -33,7 +33,8 @@ class ScopeExclusionTests(unittest.TestCase):
             self.assertNotIn('desired', item)
         self.assertNotIn('scope_exclusion', catalog.resolve(self.data, 'service:system:ollama.service'))
         self.assertNotIn('scope_exclusion', catalog.resolve(self.data, 'system:/etc/systemd/system/ollama.service'))
-        self.assertIn('service:system:ollama.service', pending)
+        self.assertNotIn('service:system:ollama.service', pending)
+        self.assertEqual(catalog.resolve(self.data, 'service:system:ollama.service')['group'], 'ollama-startup')
 
     def test_withdrawing_exclusion_reopens_exactly_two_reviews_and_preserves_history_graph_and_writers(self):
         metadata = copy.deepcopy(catalog.read(ws.ROOT, 'catalog'))
