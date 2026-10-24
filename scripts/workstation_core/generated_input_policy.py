@@ -3,7 +3,8 @@ from .review_metadata import review_metadata
 
 TYPES = {'system-autostart': ('rpm-dnf', 'preserve-observed'),
          'fstab': ('manual-native', 'preserve-local'),
-         'zram': ('manual-native', 'preserve-external-inputs')}
+         'zram': ('manual-native', 'preserve-external-inputs'),
+         'ssh-local': ('manual-native', 'preserve-native-inputs')}
 DECLARED_INPUT_SCOPE = 'reviewed-declared-generator-input'
 
 
@@ -106,6 +107,55 @@ def zram_preservation(generation, policy, resources):
         unverified=['historical-creator', 'current-input-content-and-precedence', 'physical-aliases',
                     'generator-execution-and-authenticity', 'runtime-state', 'memory-pressure-and-device-effects'],
         procedure='domains/hardware/ZRAM.md')
+
+
+def ssh_preservation(item, policy, resources):
+    """Preserve native/private inputs; an empty SourcePath never proves absence."""
+    generation = item.get('published_generation')
+    if (policy is None or policy.get('kind') != 'ssh-local'
+            or item.get('id') != 'service:system:sshd-unix-local.socket'
+            or not generation or generation['unit'] != 'sshd-unix-local.socket'
+            or not matches_generator(generation, 'system', 'systemd-ssh-generator')
+            or generation['documented_generators'][0]['package'] != 'systemd'
+            or generation['input'] != dict(kind='not-reported', path=None, resource=None,
+                                           package=None, provider_status='not-applicable')
+            or item.get('manager') != 'none' or item.get('declarative') is not False
+            or item.get('classification') != 'DYNAMIC' or 'desired' in item):
+        return None
+    component = resources.get('component:ssh-local', {})
+    contract = item['responsibilities']
+    if (component.get('kind') != 'component' or component.get('manager') != 'external'
+            or component.get('classification') != 'EXTERNAL'
+            or component.get('external_repository') != 'systemd/systemd'
+            or not component.get('configuration_locations')
+            or contract['configuration']['resources'] or contract['activation']['declared']):
+        return None
+    for section, field in (('configuration', 'base_fragment'), ('activation', 'policy_authority'),
+                           ('implementation', 'authority')):
+        authority = contract.get(section, {}).get(field, {})
+        if (authority.get('resource') != component['id'] or authority.get('manager') != 'external'
+                or authority.get('scope') != 'reviewed-project-contract'
+                or authority.get('effective') is not False or not authority.get('references')):
+            return None
+    locations = component['configuration_locations']
+    if any(r.get('declarative') and any(r.get('target') == path
+            or r.get('target', '').startswith(path.rstrip('/') + '/') for path in locations)
+            for r in resources.values() if r['kind'] in ('home', 'system')):
+        return None
+    return dict(policy, authority='manifests/capture-policy.json', complete_in_published_scope=True,
+        input_reference=dict(resource=component['id'], authority='manifests/catalog.json',
+            configuration_owner='native-boot-administration-and-private-systemd-credentials',
+            contract_references=contract['implementation']['authority']['references']),
+        documented_generator=dict(generation['documented_generators'][0]),
+        metadata_source='manifests/observed/generated-units.json', captured_at=generation['captured_at'],
+        native_sourcepath='not-reported', input_values='native-private; not captured',
+        desired_listener_state='not-declared', effective=False,
+        declared_input_overlap_check='lexical-component-references-only',
+        scope='Native input preservation decision only; not native source attribution, listener policy or authentication',
+        unverified=['historical-creator', 'current-input-presence-content-and-precedence', 'physical-aliases',
+                    'generator-execution-and-authenticity', 'all-listeners-and-request-routes',
+                    'runtime-overrides', 'authentication-and-identities', 'private-input-recovery'],
+        procedure='domains/security/SSH-LOCAL.md#preservação-dos-inputs-nativos')
 
 
 def declaration_edges(resources, relations):

@@ -43,8 +43,8 @@ inspect das duas unidades mostra implementation.authority ligado ao componente
 ssh-local e ao repositório público systemd/systemd. As referências de código e
 manual estão fixadas por commit/hash em manifests/catalog.json. A fonte é o
 contrato upstream v259; não comprova os bytes do binário Fedora ou a execução
-histórica. Não lhe atribui automaticamente fragmento base, inputs, política de
-ativação, endpoints privados ou autenticação. Essas revisões permanecem abertas.
+histórica. Criação e ativação têm agora contratos explícitos revistos abaixo;
+inputs, política efetiva, endpoints privados e autenticação conservam os seus limites.
 A relação de alias observada continua independente, sem herdar o provider RPM
 do target como proprietário do alias volátil.
 
@@ -60,6 +60,74 @@ por cmdline/credencial fixture, sem ativar essas unidades. Consulta o socket e o
 alias que o boot limpo criou. Não lê credenciais reais ou modifica políticas da
 estação. [Isolamento e dependência partilhada](../../automation/testing/VM.md#geração-de-ssh-local-e-inputs-privados-sintéticos).
 Os resultados datados ficam em [VALIDATION](../../docs/VALIDATION.md).
+
+## Contratos de criação e ativação
+
+systemd-ssh-generator é a autoridade do contrato de criação do socket local.
+add_local_unix_socket chama write_socket_unit para publicar o fragmento suportado.
+systemd-ssh-generator é a autoridade do contrato de criação do alias local.
+make_sshd_template_unit liga o nome local a um template adequado ou ao fallback
+gerado pelo próprio programa. Isto descreve o código fixado, não o criador
+histórico de um ficheiro nativo ou o provider do target OpenSSH.
+
+systemd-ssh-generator é a autoridade do contrato de ativação do socket local.
+O caminho automático depende de arg_auto e da disponibilidade de sshd; o código
+cria a ligação sockets.target.wants. O contrato systemd.socket é a autoridade da
+ativação por ligação do template local. Accept=yes usa o template de mesmo nome,
+conforme o [manual fixado](https://raw.githubusercontent.com/systemd/systemd/9ca433482f2281d71718718705ca8cd3bf562ad6/man/systemd.socket.xml).
+
+O socket do contrato pode instanciar o template local ao aceitar uma ligação.
+A relação may-instantiate, scope reviewed-socket-contract e effective=false,
+descreve esse caminho condicionado à ausência de overrides de Accept/Service.
+Não acrescenta Requires/Wants entre as duas unidades ou membros de aplicação.
+
+O ensaio VM acrescenta uma única ligação ao socket AF_UNIX do boot limpo.
+Recebe só a identificação SSH, observa a instância/alias e fragmento vendor,
+fecha a ligação e confirma o fim da instância própria. Não envia identificação
+de cliente, utilizador, palavra-passe ou chave. Só essa instância pode ter o seu
+failed state limpo; esse reset não incide noutras unidades e os quatro fixtures
+mantêm-se sem ativação.
+As credenciais pessoais e o socket do anfitrião ficam fora do ensaio.
+
+As relações unit-fragment-authority e unit-activation-authority usam estas fontes
+por commit/hash, com reviewed-project-contract e effective=false. A revisão
+contratual do alias não declara enablement ou autenticação pretendidos, nem herda
+a origem RPM do target. O socket gerado conserva a revisão dos inputs separada:
+SourcePath continua não reportado. Os contratos não verificam conteúdo, overrides,
+execução histórica, todos os pedidos possíveis ou política efetiva da estação.
+
+## Preservação dos inputs nativos
+
+generated_inputs/ssh-local em capture-policy.json toma uma decisão administrativa:
+conservar os inputs de arranque e as credenciais systemd na gestão nativa/privada
+existente. O gerador define a interpretação; não é dono dos valores escolhidos
+pelo administrador ou injetados pelo ambiente. A decisão não identifica quem os
+criou historicamente, nem declara listeners, chaves ou enablement pretendidos.
+Os contratos públicos fixados acima identificam os mecanismos; valores e origens
+efetivos continuam por verificar. Não se lêem nem enumeram credenciais.
+
+inspect mostra generated_input_preservation_review, com input_reference para este
+componente, native_sourcepath=not-reported e effective=false. Não há input_path,
+fonte Git ou relação generated-from inventados. Auth/OpenSSH e a recuperação das
+identidades continuam separados. A revisão genérica de fragmento/ativação conserva
+o seu limite generated-input-review; a decisão específica documenta a preservação
+administrativa, sem afirmar configuração nativa completa.
+
+A projeção exige a unidade exata, metadata completa/fresca no snapshot, associação
+do gerador a systemd e os três contratos externos de implementação/criação/ativação.
+Fonte ou ativação declarativas da saída, outro writer lexical nos caminhos do
+componente ou ausência de evidência impedem o fecho. A comparação não resolve
+aliases físicos, outros paths ou conteúdo nativo. Retirar a decisão reabre só a
+revisão do socket; o schema de observação, grafo e seleção de deployment não mudam.
+O tipo novo exige código/dados atualizados juntos; o leitor anterior recusa-o antes
+do inventário, sem tentar gerir ou capturar inputs privados.
+
+Numa instalação nova, instalar só os pacotes escolhidos e rever os inputs nativos
+de boot/SSH e todos os pedidos adicionais com o respetivo responsável. O Git não
+recupera credenciais ou parâmetros privados ausentes. Não usar esta decisão como
+instrução para ligar/desligar o socket. Backups privados, acesso de recuperação e
+validação de autenticação/listeners precedem qualquer futura mudança crítica;
+rollback do catálogo não recupera esses inputs nem muda o sistema carregado.
 
 ## Consultar e validar
 

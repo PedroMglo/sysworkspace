@@ -3,11 +3,12 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import stat
 import subprocess
 import sys
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'automation/testing'))
 import fedora_vm
@@ -39,6 +40,8 @@ class SshGeneratorVmTests(unittest.TestCase):
             for phase in fixture.PHASES:
                 with self.subTest(phase=phase), self.assertRaises(ValueError):
                     fixture.check('a' * 32, phase)
+            with patch.object(fixture.socket, 'socket', side_effect=AssertionError('No host socket')), self.assertRaises(ValueError):
+                fixture.local_activation('a' * 32)
         with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute', return_value='Permissive\n'), \
                 patch.object(fixture, 'rpm_digest', side_effect=AssertionError('No RPM read')), self.assertRaises(ValueError):
             fixture.check('a' * 32, 'verify-root')
@@ -89,6 +92,64 @@ class SshGeneratorVmTests(unittest.TestCase):
                 patch.object(vm_guest, 'execute', return_value=fixture.PROGRAM + '\t' + '0' * 64 + '\n'), \
                 self.assertRaises(ValueError):
             fixture.rpm_digest(fixture.PROGRAM, 'systemd')
+
+    def test_pre_auth_probe_uses_only_guest_unix_socket_and_cleans_only_its_new_instance(self):
+        unit = 'sshd@1-local.service'
+        alias = 'sshd-unix-local@1-local.service'
+        metadata = '\n'.join(['Id=' + unit, 'Names=' + unit + ' ' + alias, 'FragmentPath=' + fixture.TEMPLATE,
+                              'ActiveState=active', 'SubState=running', 'MainPID=42'])
+        for final_state in ('inactive', 'failed'):
+            connection = MagicMock()
+            connection.__enter__.return_value = connection
+            connection.recv.side_effect = [b'SSH-2.0-', b'public-fixture\r\n']
+            before = {'sshd@existing.service': 'failed'}
+            with self.subTest(final_state=final_state), patch.object(vm_guest, 'guard') as guard, \
+                    patch.object(vm_guest, 'execute', side_effect=['Enforcing\n', 'active\n', metadata, '']) as execute, \
+                    patch.object(fixture.vm, 'safe', return_value=Path(fixture.LOCAL)), \
+                    patch.object(Path, 'lstat', return_value=SimpleNamespace(st_mode=stat.S_IFSOCK, st_uid=0)), \
+                    patch.object(fixture, 'instances', side_effect=[before, {**before, unit: 'active'}, {**before, unit: final_state}]), \
+                    patch.object(fixture.socket, 'socket', return_value=connection) as factory:
+                result = fixture.local_activation('a' * 32)
+            guard.assert_called_once_with('a' * 32, root_phase=True)
+            factory.assert_called_once_with(fixture.socket.AF_UNIX, fixture.socket.SOCK_STREAM)
+            connection.connect.assert_called_once_with(fixture.LOCAL)
+            connection.send.assert_not_called()
+            connection.sendall.assert_not_called()
+            connection.__exit__.assert_called_once()
+            self.assertFalse(result['credentials_sent'])
+            self.assertFalse(result['authentication_attempted'])
+            self.assertFalse(result['host_socket_contacted'])
+            self.assertTrue(result['own_instance_terminated'])
+            resets = [call.args[0] for call in execute.call_args_list if 'reset-failed' in call.args[0]]
+            self.assertEqual(resets, [['systemctl', 'reset-failed', '--', unit]] if final_state == 'failed' else [])
+
+    def test_invalid_identification_closes_connection_and_omits_raw_data(self):
+        connection = MagicMock()
+        connection.__enter__.return_value = connection
+        connection.recv.return_value = b'PRIVATE_FIXTURE\n'
+        with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute', side_effect=['Enforcing\n', 'active\n']), \
+                patch.object(fixture.vm, 'safe', return_value=Path(fixture.LOCAL)), \
+                patch.object(Path, 'lstat', return_value=SimpleNamespace(st_mode=stat.S_IFSOCK, st_uid=0)), \
+                patch.object(fixture, 'instances', return_value={}), \
+                patch.object(fixture.socket, 'socket', return_value=connection), self.assertRaises(ValueError) as error:
+            fixture.local_activation('a' * 32)
+        self.assertNotIn('PRIVATE_FIXTURE', str(error.exception))
+        connection.__exit__.assert_called_once()
+        connection.sendall.assert_not_called()
+
+    def test_instance_list_rejects_other_units_duplicates_and_oversized_or_invalid_metadata(self):
+        good = dict(unit='sshd@1-local.service', active='active')
+        for rows in ([dict(unit='other.service', active='active')], [good, good], [None],
+                     [dict(good, active='PRIVATE_VALUE')], [good] * 33, {}):
+            with self.subTest(rows=rows), patch.object(vm_guest, 'execute', return_value=json.dumps(rows)), self.assertRaises(ValueError):
+                fixture.instances()
+        with patch.object(vm_guest, 'execute', return_value='x' * 65537), self.assertRaises(ValueError):
+            fixture.instances()
+
+    def test_probe_refuses_permissive_guest_before_contacting_any_socket(self):
+        with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute', return_value='Permissive\n'), \
+                patch.object(fixture.socket, 'socket', side_effect=AssertionError('No connection')), self.assertRaises(ValueError):
+            fixture.local_activation('a' * 32)
 
 
 if __name__ == '__main__':

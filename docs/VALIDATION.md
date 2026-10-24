@@ -1,5 +1,57 @@
 # Validação
 
+## SSH: inputs nativos preservados sem captura — 24-10-2026
+
+A política ssh-local em generated_inputs conserva argumentos/credenciais na
+gestão nativa/privada. O catálogo projeta-a só para o socket exato com metadata
+completa/fresca, provider systemd e três autoridades externas explícitas. Outro
+writer ou intenção declarativa bloqueia a delegação. inspect mostra a decisão
+sem inventar SourcePath, ficheiro de input ou listeners desejados. A revisão
+genérica mantém os seus limites; retirar só a política reabre só este socket.
+[Operação, reconstrução privada e recuperação](../domains/security/SSH-LOCAL.md#preservação-dos-inputs-nativos).
+
+A árvore afa6255cd1a8dd98ae7e07f60cd9e2b27745a746 passou 85 testes dirigidos,
+incluindo seis novos de ausência de captura/adoção, retirada da política, metadata
+incompleta, autoridades/escritores concorrentes e reprojeção sem revisão obsoleta.
+Passaram 1817 testes nativos em 202,415 s, sem dispensas; 1817 no Fedora 44
+isolado em 156,705 s, com as mesmas 30 dispensas e 35 payloads construídos.
+check.py, Ruff estrito dos quatro Python e scanners dos gates passaram. Benchmark
+restore mediano 2,5659 s/diff 0,0665 s, dentro do contrato. A CLI global em /tmp
+mostrou preservação e SourcePath não reportado, sem consultas nativas de SSH.
+
+O leitor anterior 7461770 recusa o tipo novo antes do inventário: atualizar/reverter
+código e dados juntos. Grafo, fontes desejadas, payloads/helpers privilegiados,
+journals, locks e paths Linux não mudam. As duas ocorrências SourcePath não
+reportadas mantêm-se; não se substitui esse metadado por inferência. A prova VM
+SSH anterior conserva o âmbito e os helpers; não foi repetida sem alterações ao
+cenário. Só documentação de evidência depois da suite; resultados ssh-native-inputs-*
+ficam privados. A leitura Zram adicional confirmou unidade ativa/sem reload pendente,
+SourcePath vazio e input administrativo igual ao Git; não prova precedência efetiva.
+
+São 2492 recursos/2263 relações e 253 referências/250 fontes. Restam nove revisões
+brutas/oito sem Coucou: quatro nomes e quatro unidades. Do conjunto original há
+seis decisões concluídas nos seus âmbitos, duas exclusões atuais e oito pendências.
+P1/P2 e a condição Git continuam abertos; nenhuma configuração ativa, credencial,
+serviço, swap, projeto, commit, push ou merge foi alterado nesta etapa.
+
+## SSH local: ativação por ligação sem autenticação — 24-10-2026
+
+As autoridades de fragmento/ativação e a relação condicional socket/template
+têm agora contratos explícitos, effective=false. O alias fica revisto nesse
+âmbito; o socket mantém inputs pendentes e SourcePath não reportado. A VM passou
+uma ligação ao socket normal do guest, identificação SSH e limpeza da instância
+própria, sem enviar credenciais ou tentar autenticar. Os fixtures sintéticos
+continuam sem ativação; a configuração da estação não foi tocada.
+
+A árvore e01ed8f47b4bb1895eccfe77b7a01f9a02282558 passou 1811 testes nativos
+(218,947 s, sem dispensas), Fedora isolado (156,847 s, 30 dispensas), 67 dirigidos,
+check/Ruff/scanners e benchmark 3,3439 s/0,0639 s. Helpers executados na VM são
+iguais aos finais; só metadados, teste e documentação mudaram entre as árvores.
+[Provas, árvores e limites](reviews/2026-10-24-ssh-socket-activation.md).
+Restam dez revisões brutas/nove sem Coucou. Do conjunto original há cinco decisões
+concluídas, duas exclusões atuais e nove pendências; condição Git e P1/P2 abertos.
+Só documentação de evidência após a árvore testada; sem publicação.
+
 ## Zram: fonte consultável sem SourcePath inventado — 24-10-2026
 
 O contrato separa input público gerido e restantes inputs preservados. A unidade

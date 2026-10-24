@@ -1064,7 +1064,7 @@
         "Saídas runtime e localizações convencionais são referências, não deployment. SourcePath vazio não significa ausência de inputs.",
         "systemd.ssh_auto é observado só como argumento público; endpoints ssh_listen e credenciais não são capturados. Não há nova intenção de enablement ou pacote pessoal.",
         "Associação de programa/template por RPM e alias observado em 22-10-2026 não provam execução histórica, bytes carregados, políticas Match ou segurança de todos os listeners.",
-        "A autoridade de implementação refere o contrato upstream v259 fixado; não atribui fragmento base, política de ativação, bytes Fedora ou inputs privados. O cenário VM ssh-generator usa só inputs sintéticos e não integra o coletor de inventário."
+        "As autoridades de implementação, criação e ativação referem contratos upstream v259 fixados, sem provar bytes Fedora ou inputs efetivos. A política ssh-local em capture-policy.json preserva inputs nativos/privados; não os captura nem declara listeners ou identidades. O cenário VM ssh-generator mantém os inputs sintéticos separados do inventário."
       ],
       "external_repository": "systemd/systemd"
     },
@@ -1949,6 +1949,149 @@
             "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
             "path": "man/systemd-ssh-generator.xml",
             "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:system:sshd-unix-local.socket",
+      "target": "component:ssh-local",
+      "relation": "unit-fragment-authority",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-project-contract",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "systemd-ssh-generator é a autoridade do contrato de criação do socket local.",
+        "external_references": [
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "src/ssh-generator/ssh-generator.c",
+            "sha256": "b89e2f9a84c9b1d54639f07fab7c38f19a9845c328f714dac01a86d5a698dddf"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd-ssh-generator.xml",
+            "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:system:sshd-unix-local@.service",
+      "target": "component:ssh-local",
+      "relation": "unit-fragment-authority",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-project-contract",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "systemd-ssh-generator é a autoridade do contrato de criação do alias local.",
+        "external_references": [
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "src/ssh-generator/ssh-generator.c",
+            "sha256": "b89e2f9a84c9b1d54639f07fab7c38f19a9845c328f714dac01a86d5a698dddf"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd-ssh-generator.xml",
+            "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:system:sshd-unix-local.socket",
+      "target": "component:ssh-local",
+      "relation": "unit-activation-authority",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-project-contract",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "systemd-ssh-generator é a autoridade do contrato de ativação do socket local.",
+        "external_references": [
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "src/ssh-generator/ssh-generator.c",
+            "sha256": "b89e2f9a84c9b1d54639f07fab7c38f19a9845c328f714dac01a86d5a698dddf"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd-ssh-generator.xml",
+            "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:system:sshd-unix-local@.service",
+      "target": "component:ssh-local",
+      "relation": "unit-activation-authority",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-project-contract",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "O contrato systemd.socket é a autoridade da\nativação por ligação do template local.",
+        "external_references": [
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "src/ssh-generator/ssh-generator.c",
+            "sha256": "b89e2f9a84c9b1d54639f07fab7c38f19a9845c328f714dac01a86d5a698dddf"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd-ssh-generator.xml",
+            "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd.socket.xml",
+            "sha256": "0282ceca026454e63bfd318f2ec45d2aa53debb2054f1159743aad22dd750be4"
+          }
+        ]
+      }
+    },
+    {
+      "source": "service:system:sshd-unix-local.socket",
+      "target": "service:system:sshd-unix-local@.service",
+      "relation": "may-instantiate",
+      "confidence": "confirmed",
+      "effective": false,
+      "scope": "reviewed-socket-contract",
+      "condition": "Accepted connection under the pinned generated Accept=yes/default-template contract; native overrides, occurrence and authentication remain unverified",
+      "evidence": {
+        "path": "domains/security/SSH-LOCAL.md",
+        "text": "O socket do contrato pode instanciar o template local ao aceitar uma ligação.",
+        "external_references": [
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "src/ssh-generator/ssh-generator.c",
+            "sha256": "b89e2f9a84c9b1d54639f07fab7c38f19a9845c328f714dac01a86d5a698dddf"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd-ssh-generator.xml",
+            "sha256": "76f1eda0bd4a5b90070f4057ebf4ad9fa9d513d1d0f32029f99674a853ac1d06"
+          },
+          {
+            "repository": "systemd/systemd",
+            "revision": "9ca433482f2281d71718718705ca8cd3bf562ad6",
+            "path": "man/systemd.socket.xml",
+            "sha256": "0282ceca026454e63bfd318f2ec45d2aa53debb2054f1159743aad22dd750be4"
           }
         ]
       }

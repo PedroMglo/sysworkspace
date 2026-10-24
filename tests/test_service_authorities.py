@@ -102,8 +102,38 @@ class ServiceAuthorityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 authorities.project(resources, edges)
 
-    def test_ssh_upstream_implementation_does_not_invent_fragment_activation_or_private_input(self):
+    def test_ssh_roles_are_explicit_and_implementation_alone_stays_insufficient(self):
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline contract only')):
+            current = catalog.build()
+            pending = {r['resource'] for r in coverage.report(ws.ROOT)['review_resources']}
+        for name in ('sshd-unix-local.socket', 'sshd-unix-local@.service'):
+            item = catalog.resolve(current, 'service:system:' + name)
+            contract = item['responsibilities']
+            for authority in (contract['configuration']['base_fragment'], contract['activation']['policy_authority']):
+                self.assertEqual(authority['resource'], 'component:ssh-local')
+                self.assertEqual(authority['scope'], 'reviewed-project-contract')
+                self.assertFalse(authority['effective'])
+            self.assertEqual(contract['activation']['declared'], [])
+            self.assertNotIn('origin_owner', item)
+            self.assertFalse(item['declarative'])
+        self.assertNotIn('service:system:sshd-unix-local@.service', pending)
+        self.assertNotIn('service:system:sshd-unix-local.socket', pending)
+        self.assertTrue(catalog.resolve(current, 'service:system:sshd-unix-local.socket')
+                        ['generated_input_preservation_review']['complete_in_published_scope'])
+        edge, = [r for r in current['relations'] if r['relation'] == 'may-instantiate']
+        self.assertFalse(edge['effective'])
+        self.assertEqual(edge['scope'], 'reviewed-socket-contract')
+        self.assertNotIn(edge['target'], catalog.members(current, edge['source']))
+        original = catalog.read
+        def without_roles(root, name):
+            data = original(root, name)
+            if name == 'catalog':
+                data['relations'] = [e for e in data['relations'] if not (
+                    e['target'] == 'component:ssh-local' and
+                    e['relation'] in ('unit-fragment-authority', 'unit-activation-authority'))]
+            return data
+        with patch.object(catalog, 'read', side_effect=without_roles), \
+                patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline contract only')):
             data = catalog.build()
         for name in ('sshd-unix-local.socket', 'sshd-unix-local@.service'):
             item = catalog.resolve(data, 'service:system:' + name)
@@ -122,6 +152,8 @@ class ServiceAuthorityTests(unittest.TestCase):
         generation = catalog.resolve(data, 'service:system:sshd-unix-local.socket')['published_generation']
         self.assertEqual(generation['input']['kind'], 'not-reported')
         self.assertIsNone(generation['input']['path'])
+        self.assertNotIn('generated_input_preservation_review',
+                         catalog.resolve(data, 'service:system:sshd-unix-local.socket'))
 
     def test_application_preference_writer_cannot_override_an_external_project_contract(self):
         data = catalog.build()

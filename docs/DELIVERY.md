@@ -7,15 +7,16 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
-A baseline validada de 24-10 após o contrato de input Zram tem onze revisões
-brutas/dez excluindo Coucou: quatro nomes e seis unidades. Das dezasseis originais,
-ChatGPT, agy, tesy-ssd e o contrato de inputs Zram têm decisões concluídas nos
-âmbitos documentados; duas entradas têm exclusão atual e dez permanecem pendentes.
+A baseline validada de 24-10 após a preservação dos inputs SSH tem nove revisões
+brutas/oito excluindo Coucou: quatro nomes e quatro unidades. Das dezasseis originais,
+ChatGPT, agy, tesy-ssd, o contrato de inputs Zram e os dois contratos SSH têm
+decisões concluídas nos âmbitos documentados; duas entradas têm exclusão atual
+e oito permanecem pendentes.
 SourcePath, origem histórica e recuperação funcional não se tornam verificados
 por uma decisão administrativa. AI Local/Symbiont ficam ignorados e preservados.
 Commits assinados e remoto estão autorizados quando o conjunto original estiver
 revisto/validado; a condição ainda não foi atingida. P1/P2 continuam abertos.
-[Contrato e evidência](reviews/2026-10-24-zram-declared-input-contract.md).
+[Contrato e evidência](VALIDATION.md#ssh-inputs-nativos-preservados-sem-captura--24-10-2026).
 
 ## Critérios de aceitação
 

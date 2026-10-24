@@ -538,6 +538,17 @@
         "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.conf.md",
         "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.md"
       ]
+    },
+    {
+      "kind": "ssh-local",
+      "manager": "manual-native",
+      "disposition": "preserve-native-inputs",
+      "reason": "Preservar os inputs de arranque e credenciais systemd sob a administração nativa/privada existente. O contrato público identifica os mecanismos possíveis; não declara os valores da estação, autoriza listeners, captura identidades ou restaura outputs voláteis. SourcePath vazio mantém-se não reportado. A reconstrução de inputs privados requer o procedimento separado do seu responsável, sem inferir ausência ou segurança por não os ler.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://raw.githubusercontent.com/systemd/systemd/9ca433482f2281d71718718705ca8cd3bf562ad6/man/systemd-ssh-generator.xml",
+        "https://raw.githubusercontent.com/systemd/systemd/9ca433482f2281d71718718705ca8cd3bf562ad6/src/ssh-generator/ssh-generator.c"
+      ]
     }
   ],
   "configurations": [

@@ -5,10 +5,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import socket
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vm_common as vm
@@ -98,6 +101,79 @@ def generate(cmdline, credential=None):
                     private_credentials_only=True, host_home_network_or_manager_shared=False)
 
 
+def instances():
+    raw = guest.execute(['systemctl', 'list-units', '--all', '--output=json', '--no-pager',
+                         '--type=service', '--', 'sshd-unix-local@*.service', 'sshd@*.service'])
+    if len(raw) > 65536:
+        raise ValueError('Guest SSH instance list exceeds its bound')
+    rows = json.loads(raw)
+    if not isinstance(rows, list) or len(rows) > 32 or any(not isinstance(row, dict) for row in rows):
+        raise ValueError('Unexpected guest SSH instance list')
+    result = {}
+    for row in rows:
+        name, active = row.get('unit'), row.get('active')
+        if (not isinstance(name, str) or not re.fullmatch(r'sshd(?:-unix-local)?@[A-Za-z0-9_.:\\-]{1,200}\.service', name)
+                or name in result or active not in ('active', 'activating', 'reloading', 'deactivating', 'inactive', 'failed')):
+            raise ValueError('Unsupported guest SSH instance metadata; raw values omitted')
+        result[name] = active
+    return result
+
+
+def local_activation(run_id):
+    """One pre-auth connection to the ordinary guest socket; no fixture or host target."""
+    guest.guard(run_id, root_phase=True)
+    if guest.execute(['getenforce']).strip() != 'Enforcing':
+        raise ValueError('Guest SSH socket proof requires SELinux Enforcing')
+    if guest.execute(['systemctl', 'is-active', 'sshd-unix-local.socket']).strip() != 'active':
+        raise ValueError('Clean guest local SSH socket is not active')
+    path = vm.safe(Path(LOCAL))
+    info = path.lstat()
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != 0:
+        raise ValueError('Expected the root-owned ordinary guest Unix socket')
+    before = instances()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(5)
+        connection.connect(LOCAL)
+        banner = b''
+        while b'\n' not in banner and len(banner) < 255:
+            block = connection.recv(255 - len(banner))
+            if not block:
+                raise ValueError('Guest SSH identification unavailable; raw data omitted')
+            banner += block
+        if not banner.startswith(b'SSH-2.0-') or b'\n' not in banner:
+            raise ValueError('Unexpected guest SSH identification; raw data omitted')
+        added = set(instances()) - set(before)
+        if len(added) != 1:
+            raise ValueError('Expected exactly one new local SSH instance')
+        unit, = added
+        metadata = guest.execute(['systemctl', 'show', '--no-pager',
+            '--property=Id,Names,FragmentPath,ActiveState,SubState,MainPID', '--', unit])
+        fields = dict(line.split('=', 1) for line in metadata.splitlines() if '=' in line)
+        expected_alias = 'sshd-unix-local@' + unit.split('@', 1)[1]
+        checks = dict(identity=fields.get('Id') == unit,
+            fragment=fields.get('FragmentPath') in (TEMPLATE, '/run/systemd/generator/sshd-unix-local@.service'),
+            alias=expected_alias in fields.get('Names', '').split(),
+            active=fields.get('ActiveState') == 'active', running=fields.get('SubState') == 'running',
+            process=fields.get('MainPID', '').isdigit() and int(fields['MainPID']) >= 2)
+        if not all(checks.values()):
+            raise ValueError('Guest SSH instance checks failed: ' + ', '.join(key for key, ok in checks.items() if not ok))
+    deadline = time.monotonic() + 8
+    while True:
+        after = instances()
+        state = after.get(unit)
+        if state not in ('active', 'activating', 'reloading', 'deactivating'):
+            if state == 'failed':
+                guest.execute(['systemctl', 'reset-failed', '--', unit])
+            break
+        if time.monotonic() >= deadline:
+            raise ValueError('Own guest SSH instance did not stop after closing the probe')
+        time.sleep(0.05)
+    return dict(ordinary_guest_socket_activated=True, vendor_template_alias_resolved=True,
+        ssh_protocol_identification_received=True, credentials_sent=False, authentication_attempted=False,
+        own_instance_terminated=True, personal_host_credentials_read=False, host_socket_contacted=False,
+        fixture_socket_activated=False)
+
+
 def check(run_id, phase):
     guest.guard(run_id, root_phase=phase.endswith('-root'))
     if phase in ('reboot', 'poweroff'):
@@ -125,11 +201,13 @@ def check(run_id, phase):
         assert result['sockets'] == sockets and result['aliases'] == aliases
         cases[name] = result
     assert public_file('/run/systemd/generator/sshd-unix-local.socket', limit=64 * 1024) == original
+    activation = local_activation(run_id)
     recovery = packages.rollback(run_id)
     assert public_file('/run/systemd/generator/sshd-unix-local.socket', limit=64 * 1024) == original
     return dict(phase='verify', clean_guest_boot_local_socket_and_alias=True, providers=providers,
                 prerequisites=prerequisites, prerequisite_recovery=recovery,
                 synthetic_cases=cases, loaded_guest_unit_unchanged=True, selinux_enforcing=True,
+                local_activation=activation,
                 native_host_changed=False, real_credentials_read=False, authentication_proven=False,
                 host_listener_or_input_policy_proven=False)
 

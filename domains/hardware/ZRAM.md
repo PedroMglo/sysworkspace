@@ -31,6 +31,18 @@ comandos/metadados; não executa preflight privilegiado nem certifica efeitos.
 
 ## Contrato declarado versus SourcePath nativo
 
+SourcePath é um campo de metadados da unidade systemd, não o campo source do
+manifesto sysworkspace. Vazio significa que a unidade não reportou esse caminho.
+A origem Git e o destino Linux acima são conhecidos; a ausência do metadado não
+impede localizar, validar ou restaurar o input. Confirmar a política efetivamente
+carregada exige ainda verificar sobreposições e estado de execução.
+O [manual systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#SourcePath=)
+define esse campo; o [gerador v1.2.1](https://github.com/systemd/zram-generator/blob/v1.2.1/src/generator.rs)
+escreve a unidade de swap sem o preencher. Isso não autentica o binário nativo.
+A leitura selecionada de 24-10 às 14:31 UTC confirmou a unidade ativa, sem reload
+pendente, SourcePath vazio e input administrativo igual à fonte Git. Não executou
+o gerador, alterou a swap ou provou qual input venceu todas as sobreposições.
+
 O tipo zram em generated_inputs de capture-policy.json revê duas responsabilidades:
 o gestor system conserva o input público já declarado; inputs vendor, drop-ins
 externos e argumentos de boot ficam sob RPM/administração nativa, com valores

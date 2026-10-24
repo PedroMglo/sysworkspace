@@ -486,6 +486,9 @@ def build(root=ROOT):
     scope_exclusions.annotate(root, resources, metadata)
     for item in resources.values():
         if item['kind'] == 'service':
+            retained = generated_input_policy.ssh_preservation(item, input_preservations.get('ssh-local'), resources)
+            if retained:
+                item['generated_input_preservation_review'] = retained
             item['responsibilities']['declaration_review'] = service_contracts.declaration_review(item)
     query_aliases = set()
     for item in resources.values():

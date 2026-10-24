@@ -6,13 +6,18 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-A baseline atual de 24-10 tem onze revisões brutas/dez sem Coucou: quatro nomes
-e seis unidades. scope_exclusions distingue os sete recursos AI Local/Symbiont
+A baseline atual de 24-10 tem nove revisões brutas/oito sem Coucou: quatro nomes
+e quatro unidades. scope_exclusions distingue os sete recursos AI Local/Symbiont
 ignorados por decisão atual, incluindo duas entradas da fila original. As quinze
 preservações manuais e o novo contrato de input Zram mantêm limites próprios:
-[SourcePath continua desconhecido](reviews/2026-10-24-zram-declared-input-contract.md),
+[SourcePath continua não reportado](reviews/2026-10-24-zram-declared-input-contract.md),
 sem output gerido ou origem/efeito nativos inferidos. As contagens seguintes
 registam etapas históricas, não substituem a baseline atual.
+
+O [alias SSH](reviews/2026-10-24-ssh-socket-activation.md) tem contratos de
+fragmento/ativação revistos e ensaio de ligação sem autenticação na VM. O socket
+tem depois [preservação dos inputs nativos/privados](../domains/security/SSH-LOCAL.md#preservação-dos-inputs-nativos)
+explícita, sem captura, adoção ou prova da política efetiva da estação.
 
 Na consulta anterior à adoção explícita, [Zram](../domains/hardware/ZRAM.md)
 reunia duas referências de unidades e onze localizações externas, sem deployment

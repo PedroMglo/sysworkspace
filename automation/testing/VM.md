@@ -1048,6 +1048,15 @@ relatório/overlay privado em falha e remove as credenciais temporárias em suce
 A prova cobre geração e o boot do convidado, não autenticação, exposição efetiva
 da estação ou a totalidade dos seus inputs. [Contrato SSH local](../../domains/security/SSH-LOCAL.md).
 
+O cenário inclui agora uma ligação ao socket AF_UNIX do boot normal do guest,
+depois das guardas Fedora/DMI/marcador/SELinux. O destino é literal e root-owned;
+não existe opção de apontar para um socket do anfitrião. Lê até 255 bytes da
+identificação pública, sem enviar dados/credenciais, e confirma uma única nova
+instância, alias e fragmento vendor. Fecha a ligação e espera pelo fim da
+instância própria; só o seu eventual failed state pode ser limpo. Os quatro
+sockets fixture não são ativados. Isto prova ativação antes de autenticação na
+VM, mantendo authentication_proven=false e sem certificar a política do host.
+
 ## Bootstrap opcional do repositório ChatGPT
 
 ```sh
