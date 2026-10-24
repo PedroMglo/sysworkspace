@@ -470,6 +470,66 @@
       "before_sha256": "22aacac9f5597a36dbabff164947c0fc691bad74ceb3a2fbfb9192a4381dcbbc",
       "after_sha256": "f614057cf91feef090f16d49051d1d377924901650f8afce89813bcb5e668f58",
       "reason": "Comment-only clarification: envinclude consumes caller-supplied configuration; no Hyprland-only activation source is declared. All executable directives, fallback colors, targets, modes and capture/seed policies remain identical. Kitty remains optional; no native deployment or session environment change."
+    },
+    ".config/quickshell/spatial/Card.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/Card.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/Card.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "98b1133b918d4191cdf4a6b089271e5d171ea376129f597bf51a14d83b4618d3",
+      "after_sha256": "1598bfb1d1e98bb0578da9315f0f96d22689265b2ff17c07fd940f82c426d38c",
+      "reason": "Preserve d47b66f already-installed autonomy guards for overview decoration; no active desktop deployment or DMS namespace migration."
+    },
+    ".config/quickshell/spatial/OverviewWindow.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/OverviewWindow.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/OverviewWindow.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "d81eb15e2fa5ac455c64bd7ba7d31ec70452be3654dd3faf5ff85ccaefee1956",
+      "after_sha256": "de3a501dd51c0fb87872ebc0effc47f5db1097f669839abbe02c9b8165f03bb6",
+      "reason": "Preserve d47b66f already-installed autonomy guard for the wallpaper effect layer; no active desktop deployment or DMS namespace migration."
+    },
+    ".config/quickshell/spatial/WindowPreview.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/WindowPreview.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/WindowPreview.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "327ca53c378cffdb0bf10eb0e27a2590c934689ba67b95eda77acfe3c6d0f128",
+      "after_sha256": "90924868fa7194a5cfb30e93dc3e72d3bd6b316ecb33534791257ebaefa68146",
+      "reason": "Preserve d47b66f already-installed autonomy guard for preview decoration; no active desktop deployment or DMS namespace migration."
+    },
+    ".config/quickshell/spatial/shell.qml": {
+      "before": {
+        "target": ".config/quickshell/spatial/shell.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/quickshell/spatial/shell.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "77a4e8733c705b4e19161251daf81c549e7ed2ae55d9bb0f7d2d7bc0e7943bef",
+      "after_sha256": "6e94dcfd08c5dcd4b9547b880f0db365eb00e5c944b4490bef9f15176e894a11",
+      "reason": "Preserve d47b66f already-installed automatic autonomy preference and immediate reduced-motion opening, while explicit preference wins; three behavioral regressions tested without active desktop deployment or DMS namespace migration."
     }
   },
   "additions": {

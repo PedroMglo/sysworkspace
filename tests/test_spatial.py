@@ -114,6 +114,99 @@ assert.equal(mapped, false); assert.deepEqual(calls, []);
 ''')
 
 
+@unittest.skipUnless(shutil.which('node'), 'Node is required for QML interaction logic')
+class ExistingAutonomyPolicy(unittest.TestCase):
+    def run_script(self, script):
+        result = subprocess.run(['node', '-e', script], capture_output=True,
+                                text=True, timeout=10, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_auto_motion_preserves_autonomy_and_explicit_preference(self):
+        shell = (SPATIAL / 'shell.qml').read_text()
+        binding = re.search(r'^    readonly property bool reducedMotion: (.*?)'
+                            r'(?=^    readonly property)', shell, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(binding)
+        self.run_script('''
+const assert = require('node:assert/strict');
+const root = {poupanca: true};
+const theme = {settings: {reduceMotion: false, animationSpeed: 1}};
+function motion(motionPref) {return EXPRESSION;}
+assert.equal(motion('auto'), true); // Existing autonomy profile.
+assert.equal(motion(false), false); // An explicit preference still wins.
+root.poupanca = false;
+assert.equal(motion('auto'), false);
+assert.equal(motion(true), true);
+theme.settings.reduceMotion = true;
+assert.equal(motion('auto'), true);
+theme.settings.reduceMotion = false; theme.settings.animationSpeed = 0;
+assert.equal(motion('auto'), true);
+'''.replace('EXPRESSION', binding[1].strip()))
+
+    def test_reduced_motion_does_not_wait_for_preview_readiness(self):
+        shell = (SPATIAL / 'shell.qml').read_text()
+        functions = '\n'.join(function(shell, name) for name in ('open', 'arm'))
+        self.run_script('''
+const assert = require('node:assert/strict');
+for (const reducedMotion of [true, false]) {
+    let opened = false, mapped = false, armed = false, progress = 0;
+    let pendingWindow = 'old', pendingWorkspace = 9, lastAction = '';
+    const statsItem = {}, animations = [], queued = [];
+    const Hyprland = {refreshMonitors() {}, refreshWorkspaces() {}, refreshToplevels() {}};
+    const anim = {stop() {}};
+    const exitTimeout = {stop() {}};
+    const armTimeout = {running: false, restart() {this.running = true;},
+                        stop() {this.running = false;}};
+    const Qt = {callLater(fn) {queued.push(fn);}};
+    const Easing = {OutQuart: 1};
+    function lua() {}
+    function checkArm() {}
+    function animate(...args) {animations.push(args);}
+FUNCTIONS
+    open();
+    assert.equal(opened, true); assert.equal(mapped, true);
+    assert.equal(pendingWindow, ''); assert.equal(pendingWorkspace, 0);
+    if (reducedMotion) {
+        assert.equal(armed, true); assert.equal(progress, 1);
+        assert.equal(armTimeout.running, false); assert.equal(queued.length, 0);
+        assert.equal(statsItem.armedBy, 'reduced-motion');
+        assert.deepEqual(animations, []);
+    } else {
+        assert.equal(armed, false); assert.equal(progress, 0);
+        assert.equal(armTimeout.running, true); assert.equal(queued.length, 1);
+        arm(); // Normal mode still waits for readiness or timeout.
+        assert.equal(statsItem.armedBy, 'ready');
+        assert.deepEqual(animations, [[1, 400, Easing.OutQuart]]);
+    }
+    open(); // Reopening an already mapped overview has no extra work.
+    assert.equal(queued.length, reducedMotion ? 0 : 1);
+}
+'''.replace('FUNCTIONS', functions))
+
+    def test_autonomy_suppresses_existing_decorative_effects(self):
+        bindings = {}
+        for filename, pattern in (
+                ('Card.qml', r'RectangularShadow \{.*?visible: ([^\n]+)'),
+                ('OverviewWindow.qml', r'layer.enabled: ([^\n]+)'),
+                ('WindowPreview.qml', r'RectangularShadow \{.*?visible: ([^\n]+)')):
+            match = re.search(pattern, (SPATIAL / filename).read_text(), re.DOTALL)
+            self.assertIsNotNone(match, filename)
+            bindings[filename] = match[1].strip()
+        self.run_script('''
+const assert = require('node:assert/strict');
+const controller = {poupanca: true, mapped: true};
+const root = {p: 1, controller}, ov = {controller};
+const pv = {controller, ipc: {fullscreen: false}};
+function effects() {return [CARD, OVERVIEW, PREVIEW];}
+assert.deepEqual(effects(), [false, false, false]);
+controller.poupanca = false;
+assert.deepEqual(effects(), [true, true, true]);
+root.p = 0; controller.mapped = false; pv.ipc.fullscreen = true;
+assert.deepEqual(effects(), [false, false, false]);
+'''.replace('CARD', bindings['Card.qml'])
+            .replace('OVERVIEW', bindings['OverviewWindow.qml'])
+            .replace('PREVIEW', bindings['WindowPreview.qml']))
+
+
 class CarouselExit(unittest.TestCase):
     @unittest.skipUnless(shutil.which('qs'), 'Native Qt animation probe is optional in CI')
     def test_exit_centers_destination_during_unfinished_carousel_animation(self):

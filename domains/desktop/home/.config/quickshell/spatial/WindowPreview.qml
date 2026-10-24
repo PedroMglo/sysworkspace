@@ -56,7 +56,7 @@ Item {
         blur: (pv.highlighted ? 34 : 18) * pv.px
         offset.y: 4 * pv.px
         color: Qt.rgba(0, 0, 0, pv.highlighted ? 0.55 : 0.32)
-        visible: !pv.ipc.fullscreen
+        visible: !pv.ipc.fullscreen && !pv.controller.poupanca
     }
     Rectangle {
         anchors.fill: parent

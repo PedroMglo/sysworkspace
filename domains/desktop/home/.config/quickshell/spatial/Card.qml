@@ -118,7 +118,7 @@ Item {
     // Sombra
     RectangularShadow {
         anchors.fill: body
-        visible: root.p > 0.02
+        visible: root.p > 0.02 && !root.controller.poupanca
         opacity: root.p
         radius: body.radius
         blur: 46 * root.px
@@ -212,7 +212,7 @@ Item {
         anchors.margins: -border.width
         radius: body.radius + border.width
         color: "transparent"
-        visible: root.p > 0.02
+        visible: root.p > 0.02 && !root.controller.poupanca
         border.width: (dropArea.containsDrag || root.central ? 3 : 1.5) * root.px
         border.color: dropArea.containsDrag ? root.theme.primary
                      : root.central ? Qt.alpha(root.theme.primary, root.p)
@@ -226,7 +226,7 @@ Item {
         anchors.bottom: body.top
         anchors.bottomMargin: 12 * root.px
         spacing: 8 * root.px
-        visible: root.p > 0.02 && root.a < 1.5
+        visible: root.p > 0.02 && !root.controller.poupanca && root.a < 1.5
         opacity: root.p * (1 - Math.min(root.a, 1) * 0.55)
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
