@@ -1221,6 +1221,40 @@
         "A vista refere só o programa/candidato. A aplicação copilot-cli existente conserva o alvo de instruções HOME e o seu seletor; esse alvo não é acrescentado a esta vista.",
         "Coucou e respetivos hooks/preferências estão fora desta revisão; não se executam instaladores ou inferências cloud."
       ]
+    },
+    {
+      "id": "antigravity-native",
+      "name": "Antigravity global: preservação e candidato",
+      "domain": "development",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Localizar a entrada global agy e as referências históricas/candidato, mantendo versão atual desconhecida, conta privada e integração HOME fora desta seleção.",
+      "resources": [
+        "binary:agy",
+        "recipe:domains/development/recipes/antigravity-cli.json",
+        "recipe:domains/development/recipes/antigravity-release.json"
+      ],
+      "procedure": "domains/development/ANTIGRAVITY.md",
+      "notes": [
+        "Candidato datado não é versão desejada nem prova dos bytes instalados. O gestor manual/vendor conserva a instalação; não há writer HOME ou instalação de pacotes por esta vista.",
+        "A aplicação google-cli mantém o alvo HOME anterior. Esta vista do programa não inclui a aplicação ou o seu alvo; Coucou/Mochi e projetos permanecem fora da reconciliação."
+      ]
+    },
+    {
+      "id": "external-ssd-entry",
+      "name": "Entrada externa tesy-ssd: link preservado",
+      "domain": "storage",
+      "manager": "external",
+      "classification": "MANUAL",
+      "purpose": "Localizar a entrada global simbólica observada, sem adotar ou inspecionar o armazenamento, programa ou projeto no destino; finalidade continua desconhecida.",
+      "resources": [
+        "binary:tesy-ssd"
+      ],
+      "procedure": "domains/storage/EXTERNAL-ENTRIES.md",
+      "notes": [
+        "A revisão cobre só a entrada link da conta; não prova disponibilidade, propriedade, origem, finalidade ou recuperação do destino.",
+        "Não há alvos HOME, requisitos, dependência de montagem ou nova rotina de instalação; alterar o catálogo não muda a máquina."
+      ]
     }
   ],
   "relations": [

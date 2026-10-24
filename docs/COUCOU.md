@@ -54,7 +54,7 @@ Para esta conta pessoal, usar **`agy`**, Antigravity CLI oficial. O utilizador
 confirmou ter concluído o login Google. A rejeição anterior não era falta de
 uma chave API no Coucou.
 
-O binário Antigravity CLI 1.4.1, Linux x64, tem URL e hashes fixados em
+A referência histórica Antigravity CLI 1.4.1, Linux x64, tem URL e hashes fixados em
 `domains/development/recipes/antigravity-cli.json`. O instalador oficial foi revisto, mas a instalação
 seletiva extraiu apenas o membro regular `antigravity` do arquivo verificado por
 SHA-512 e colocou-o em `~/.local/bin/agy`, modo 0755. Verificar também o SHA-256
@@ -63,6 +63,11 @@ do IDE. Para atualizar, rever a nova origem e hashes antes de atualizar o regist
 o cliente pode atualizar-se automaticamente, pelo que a versão deve ser novamente
 observada depois do uso. Não desativar atualizações de segurança para manter um
 hash antigo. Rollback: preservar uma cópia do binário anterior antes de atualizar.
+
+Estado global atual, candidato 1.4.7 e limites de recuperação estão no
+[domínio Antigravity](../domains/development/ANTIGRAVITY.md). A referência 1.4.1
+acima não identifica o ELF atual; esta revisão não executa o cliente nem
+reconcilia a integração Coucou/Mochi.
 
 O início de sessão usa o browser e o Secret Service. Em Coucou → Agents,
 instalar **Antigravity**; o destino `~/.gemini/config/hooks.json` é também o

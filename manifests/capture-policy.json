@@ -461,6 +461,47 @@
         "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
         "https://github.com/github/copilot-cli/releases/tag/v1.0.98"
       ]
+    },
+    {
+      "names": [
+        "agy"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/development/ANTIGRAVITY.md",
+      "reason": "Preservar a instalação global Antigravity explicitamente documentada para esta conta, sem impor uma versão estática, reinstalar ou mudar autenticação/hooks. A referência antiga 1.4.1 e o candidato oficial 1.4.7 não coincidem com o ELF nativo observado; versão e instalador históricos continuam desconhecidos. O fornecedor documenta self-update, mas isso não prova a causa desta diferença. A recuperação de bytes tem cópia privada verificada; funcionamento, dependências e perfis não foram ensaiados.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://antigravity.google/cli/install.sh",
+        "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+      ]
+    },
+    {
+      "names": [
+        "tesy-ssd"
+      ],
+      "locations": [
+        "account-local-bin"
+      ],
+      "entry_type": "symlink",
+      "manager": "manual-native",
+      "disposition": "preserve-observed",
+      "historical_origin": "unknown-accepted",
+      "reconstruction": "not-requested",
+      "recovery": "manual-verified-backup",
+      "procedure": "domains/storage/EXTERNAL-ENTRIES.md",
+      "reason": "Preservar apenas a entrada simbólica global tesy-ssd. A leitura limitada confirmou um link pertencente à conta com texto de destino sob /mnt, guardado só em metadados privados; o destino não foi seguido, aberto ou executado. Finalidade, criador, consumidores e recuperação funcional permanecem desconhecidos. Não converter armazenamento, projetos ou conteúdo externo em instalação desejada, nem recriar o link automaticamente noutra máquina.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/file-hierarchy.html",
+        "https://www.gnu.org/software/coreutils/manual/html_node/ln-invocation.html"
+      ]
     }
   ],
   "generated_inputs": [

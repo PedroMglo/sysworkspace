@@ -1,5 +1,22 @@
 # Validação
 
+## Antigravity e link externo: preservação manual — 24-10-2026
+
+O candidato Antigravity 1.4.7 passou o manifesto SHA512 e o leitor opaco por
+SHA256, sem instalar/executar. Difere do ELF nativo, cuja versão continua
+desconhecida e cuja cópia foi retida só privadamente. A referência 1.4.1 fica
+intacta. tesy-ssd tem preservação apenas do link, sem seguir o destino sob /mnt.
+Nenhuma nova vista incorpora HOME ou converte candidatos em versões desejadas.
+
+A árvore 788f704d93a6227a26d0425290bb69f645061c51 passou 1800 testes nativos
+(203,709 s, sem dispensas), Fedora isolado (145,824 s, 30 dispensas), 66 dirigidos,
+check/Ruff/scanners e benchmark 3,0366 s/0,0637 s. Código de produção e payloads
+anteriores mantêm-se. [Evidência, compatibilidade e limites](reviews/2026-10-24-native-entry-preservation.md).
+A fila tem doze revisões brutas/onze sem Coucou. Do conjunto original há três
+decisões concluídas, duas exclusões atuais e onze pendências; condição Git ainda
+por cumprir. P1/P2 continuam abertos, sem alteração ativa, commit ou push.
+Só documentação de evidência após a árvore testada.
+
 ## AI Local e Symbiont ignorados, preservados na máquina — 24-10-2026
 
 A decisão explícita do utilizador fica em scope_exclusions do catálogo: sete IDs

@@ -165,7 +165,7 @@ class FileArtifactTests(unittest.TestCase):
             self.assertNotIn('desired', item)
             self.assertNotIn('origin_owner', item)
             self.assertFalse(item['provenance_review_complete'])
-        self.assertNotIn('manual_entry_preservation_review', catalog.resolve(data, 'binary:agy'))
+        self.assertFalse(catalog.resolve(data, 'binary:agy')['provenance_review_complete'])
 
     def test_candidate_alone_never_closes_entry_review_and_policy_removal_reopens_only_two(self):
         data = catalog.build()

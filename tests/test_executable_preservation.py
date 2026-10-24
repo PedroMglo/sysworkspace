@@ -45,8 +45,8 @@ class ExecutablePreservationTests(unittest.TestCase):
                                      for e in self.data['relations']))
                 with self.assertRaisesRegex(ValueError, 'no declared HOME targets'):
                     queries.home_plan_selection(ws.ROOT, item['id'])
-        self.assertEqual(report['executable_names']['with_manual_entry_preservation_review'], 13)
-        self.assertIn('binary:agy', pending)
+        self.assertEqual(report['executable_names']['with_manual_entry_preservation_review'], 15)
+        self.assertNotIn('binary:agy', pending)
         self.assertFalse(report['complete'])
 
     def test_removing_decision_reopens_only_two_reviews_without_changing_nodes_relations_or_observations(self):
@@ -78,7 +78,10 @@ class ExecutablePreservationTests(unittest.TestCase):
             self.assertEqual(item['manager'], 'none')
             self.assertFalse(item['declarative'])
             self.assertNotIn('desired', item)
-        self.assertNotIn('manual_entry_preservation_review', catalog.resolve(data, 'binary:agy'))
+        unselected = copy.deepcopy(catalog.resolve(data, 'binary:agy'))
+        unselected['name'] = 'unreviewed-cli-fixture'
+        self.assertIsNone(executable_catalog.preservation_review(
+            unselected, unselected['published_provenance'], self.decisions, ['account-local-bin']))
 
     def test_private_helper_view_never_reads_native_sources_or_changes_legacy_application_selection(self):
         real_open = Path.open

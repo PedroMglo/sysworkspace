@@ -77,6 +77,8 @@ local e limita a fonte genérica à criação inicial.
 | Identificar uma ferramenta global pipx sem executar o ambiente | [Recibo selecionado, privacidade e responsabilidade](../domains/development/PIPX.md) |
 | Onde são mantidos os links globais Claude/Codex/HF? | [Instaladores nativos, candidato e recuperação separada](../domains/development/NATIVE-CLIS.md) |
 | Como conferir o candidato Copilot e distinguir programa/instruções? | [Entrada manual, versão desconhecida e recuperação](../domains/development/COPILOT.md) |
+| Antigravity agy: referência antiga, candidato e binário atual distintos | [Preservação manual, consulta e recuperação](../domains/development/ANTIGRAVITY.md) |
+| O que se sabe do link externo tesy-ssd? | [Entrada preservada e destino não inspecionado](../domains/storage/EXTERNAL-ENTRIES.md) |
 | Containers e projetos | [Domínio](domains/containers.md) |
 | Configuração global Docker/Podman/libvirt e serviços selecionados | [Controlos do anfitrião](../domains/containers/HOST.md) |
 | Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md), [publicação e recuperação em VM](../automation/testing/VM.md#docker-json-com-parser-público-sem-daemon) |

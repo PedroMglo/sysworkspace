@@ -36,9 +36,10 @@ restauro isolado. Versões atualizadas são informação; origens uv manuais pre
 de revisão, nunca são promovidas automaticamente. Recuperação em
 [RECOVERY](../../docs/RECOVERY.md), com os limites de rollback de pacotes/tooling.
 
-A instalação global Antigravity tem proveniência manual em
-`recipes/antigravity-cli.json`, consultável por `inspect google-cli`. Não captura
-credenciais, hooks privados ou ambientes dos projetos.
+A instalação global [Antigravity](ANTIGRAVITY.md) tem referência histórica 1.4.1,
+candidato opcional 1.4.7 e preservação manual da entrada atual, cuja versão
+continua desconhecida. inspect antigravity-native localiza programa/receitas sem
+incluir o alvo HOME da aplicação google-cli. Não captura contas, hooks ou projetos.
 
 [DBeaver](DBEAVER.md) tem uma receita de candidato RPM manual e verificação pela
 CLI, sem novo requisito de instalação ou captura de ligações/workspaces privados.

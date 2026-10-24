@@ -1,5 +1,8 @@
 # Armazenamento e ficheiros
 
+[A entrada externa tesy-ssd](EXTERNAL-ENTRIES.md) conserva só a referência do link
+local, sob preservação manual; destino, finalidade e dados não são adotados.
+
 [Zram e swap em RAM](../hardware/ZRAM.md) têm inputs e riscos próprios de memória;
 uma saída swap gerada não implica uma entrada fstab.
 

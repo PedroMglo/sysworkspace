@@ -6,12 +6,13 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-A baseline atual de 24-10 tem 14 revisões brutas/13 sem Coucou: seis nomes e sete
-unidades. scope_exclusions distingue sete recursos AI Local/Symbiont ignorados
-por decisão explícita, incluindo duas entradas da fila original. A máquina fica
-preservada; exclusão não prova origem, integridade ou reconstrução. [Contrato e
-validação](reviews/2026-10-24-ai-local-exclusion.md). As contagens seguintes registam
-as etapas históricas, não substituem a baseline atual.
+A baseline atual de 24-10 tem doze revisões brutas/onze sem Coucou: quatro nomes
+e sete unidades. scope_exclusions distingue sete recursos AI Local/Symbiont
+ignorados por decisão explícita, incluindo duas entradas da fila original.
+Há quinze preservações manuais de entradas, sem provider ou desired inferidos.
+O [candidato Antigravity e o link externo](reviews/2026-10-24-native-entry-preservation.md)
+não provam origem nativa ou reconstrução funcional. As contagens seguintes
+registam etapas históricas, não substituem a baseline atual.
 
 Na consulta anterior à adoção explícita, [Zram](../domains/hardware/ZRAM.md)
 reunia duas referências de unidades e onze localizações externas, sem deployment
