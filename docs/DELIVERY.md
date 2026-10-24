@@ -7,6 +7,14 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
+**Continuação pedida em 24-10:** o utilizador confirmou que a organização física
+local é parte do fecho. A aceitação anterior da plataforma e da adoção seletiva
+não encerrava a incoerência entre a worktree usada pela CLI e o checkout principal
+ainda antigo. A [migração local](adr/0029-canonical-local-organization.md) está
+preparada, com preservação comprovada em fixtures das seis alterações de outra
+sessão. A entrega fica reaberta até aplicar e verificar esse alinhamento real;
+não implica merge em main ou deslocar caminhos obrigatórios do Linux.
+
 A baseline validada de 24-10 após a intenção de arranque Ollama tem uma revisão
 bruta, Coucou, excluída pelo utilizador. Das dezasseis originais, catorze decisões
 estão concluídas nos âmbitos documentados, incluindo sete entradas mantidas apenas
