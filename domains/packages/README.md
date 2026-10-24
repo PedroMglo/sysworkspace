@@ -24,7 +24,8 @@ centraliza metadados RPM/uv/npm/Python user e mantém declarações separadas de
 Não atribuir origem só pelo nome do binário.
 Os [pacotes observados fora dos grupos](OBSERVED.md) têm responsabilidades,
 evidências e limites de reconstrução próprios; não são instalações desejadas.
-inspect e coverage separam agora o ciclo de vida nativo revisto de base/installer
+inspect e coverage separam o ciclo de vida nativo revisto de base/installer e
+[bibliotecas externas condicionadas à evidência](OBSERVED.md#ciclo-de-vida-externo-condicionado-à-evidência--23-10-2026)
 da origem histórica, configuração e recuperação ainda por confirmar.
 `inspect --json` inclui também `published_rpm`, com todas as versões/arquiteturas
 da captura existente, hash da fonte e limites explícitos de presença/data/origem;

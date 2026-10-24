@@ -220,7 +220,8 @@
       ],
       "notes": [
         "Servidores e domínios DNS não são capturados. O alvo de resolv.conf é observado."
-      ]
+      ],
+      "procedure": "domains/networking/DNS.md"
     },
     {
       "id": "cockpit",
@@ -291,6 +292,31 @@
         "The disposable authentication VM proves profile generation, four files, idempotence and recovery with real tools; its missing pam_u2f module, NOPASSWD access and lack of hardware/password login tests remain explicit. Enrollment and identities stay private."
       ],
       "procedure": "domains/security/AUTHENTICATION.md"
+    },
+    {
+      "id": "greeter",
+      "name": "Ecrã de início de sessão: DMS Greeter e greetd",
+      "domain": "desktop",
+      "manager": "system",
+      "classification": "MANAGED",
+      "purpose": "Localizar a configuração do ecrã de login, a autenticação PAM do greetd, os pacotes da interface e o regresso ao GDM.",
+      "resources": [
+        "system-group:session",
+        "package:gdm",
+        "package:greetd",
+        "package:dms-greeter",
+        "package:hyprland",
+        "package:quickshell",
+        "service:system:gdm.service",
+        "service:system:greetd.service"
+      ],
+      "procedure": "domains/desktop/README.md",
+      "notes": [
+        "Os seis ficheiros, origens, destinos e ações são derivados do grupo session em system.json; este componente não repete a configuração desejada.",
+        "O gestor system aplica os ficheiros/ações; packages conserva a instalação dos pacotes e systemd o runtime. O launcher DMS usa exec; uma responsabilidade não implica um processo próprio permanente.",
+        "Cache, temas sincronizados, utilizadores lembrados, credenciais e fatores de autenticação não são adotados por esta vista. Rever a política PAM pretendida e quaisquer divergências nativas antes de aplicar.",
+        "Consultar o plano selecionado e RECOVERY antes de aplicar ou usar restore-gdm; os ensaios de VM e os seus limites estão em automation/testing/VM.md."
+      ]
     },
     {
       "id": "desktop",
@@ -1023,6 +1049,33 @@
         "Fonte única em containers/files; destino Linux e ordenação 99 preservados. Sem captura automática, Ansible ou segundo writer.",
         "Os seletores são VID/PID públicos e abrangem dispositivos correspondentes; não são identidade única nem uma escolha de VM.",
         "libvirt deve existir no NSS para validação/resolução; o grupo, membros e acesso a sockets não são criados ou adotados. ACL, SELinux e política efetiva continuam separados."
+      ]
+    },
+    {
+      "id": "chatgpt-desktop",
+      "name": "ChatGPT desktop: RPM e integração global",
+      "domain": "development",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Localizar o canal e os inputs globais associados ao RPM chatgpt sem adotar instalação, confiança, estado autenticado ou configuração de projetos.",
+      "resources": [],
+      "configuration_locations": [
+        "/etc/yum.repos.d/chatgpt.repo",
+        "/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt",
+        "/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc",
+        "/etc/apparmor.d/chatgpt"
+      ],
+      "observation_command": [
+        "sysworkspace",
+        "binary",
+        "chatgpt",
+        "--json"
+      ],
+      "procedure": "domains/development/CHATGPT-DESKTOP.md",
+      "notes": [
+        "RPM/DNF conserva os ficheiros vendor e as atualizações. Os paths foram associados por metadados RPM em 23-10-2026; não há nova fonte HOME/system, pacote desejado ou importação de confiança.",
+        "A documentação oficial fornece RPM Fedora e canal de updates; links latest não fixam artefactos. Download e repomd.xml x86_64 devolveram HTTP403 nesta leitura, sem concluir ausência. Origem histórica, bytes/assinatura instalados e recuperação dos dados permanecem separados.",
+        "Não abrir perfis, usar autenticação, iniciar a aplicação, seguir links privados, carregar AppArmor ou mudar SELinux para inventário. A presença de ficheiro de política no RPM não prova mecanismo ativo."
       ]
     }
   ],

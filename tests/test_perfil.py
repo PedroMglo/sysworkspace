@@ -147,6 +147,60 @@ class PerfilTests(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual((data["perfil"], data["anterior"]), ("equilibrado", "autonomia"))
 
+    def test_external_saving_mode_updates_appearance_without_resetting_energy(self):
+        self.fake.energia = 'power-saver'
+        self.assertEqual(self.call('sincronizar')[0], 0)
+        self.assertEqual(self.mod.ler()[0], 'autonomia')
+        self.assertEqual(self.fake.named('powerprofilesctl'), [['powerprofilesctl', 'get']])
+        self.assertEqual(self.fake.named('hyprctl'), [['hyprctl', 'reload']])
+        self.fake.calls.clear()
+        self.assertEqual(self.call('sincronizar')[0], 0)
+        self.assertEqual(self.fake.named('hyprctl'), [])
+
+    def test_external_profiles_are_adopted_in_both_directions_without_power_writes(self):
+        for energy, expected in [('power-saver', 'autonomia'),
+                                 ('performance', 'desempenho'), ('balanced', 'equilibrado')]:
+            self.fake.energia = energy
+            self.assertEqual(self.call('sincronizar')[0], 0)
+            self.assertEqual(self.mod.ler()[0], expected)
+        self.assertFalse(any(c[:2] == ['powerprofilesctl', 'set'] for c in self.fake.calls))
+
+    def test_balanced_signal_preserves_presentation(self):
+        self.call('apresentacao')
+        self.fake.calls.clear()
+        self.assertEqual(self.call('sincronizar')[0], 0)
+        self.assertEqual(self.mod.ler()[0], 'apresentacao')
+        self.assertFalse(self.fake.named('dms'))
+
+    def test_unknown_external_profile_does_not_change_local_state(self):
+        self.call('autonomia')
+        self.fake.energia = 'unknown'
+        self.assertEqual(self.call('sincronizar')[0], 1)
+        self.assertEqual(self.mod.ler()[0], 'autonomia')
+
+    def test_read_only_status_does_not_create_state_or_acquire_an_action_lock(self):
+        with patch.object(self.mod.fcntl, 'flock', side_effect=AssertionError('Read-only status cannot lock')):
+            self.assertEqual(self.call('--json')[0], 0)
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.state.with_suffix('.lock').exists())
+
+    def test_action_lock_is_held_until_dispatch_returns_and_closed_after_failure(self):
+        lock = self.state.with_suffix('.lock')
+        observed = []
+        def dispatch(args):
+            self.assertEqual(args, ['sincronizar'])
+            self.assertTrue(lock.is_file())
+            self.assertFalse(observed[0].closed)
+            raise ValueError('Synthetic action failure')
+        def acquired(stream, mode):
+            observed.append(stream)
+            self.assertEqual(mode, self.mod.fcntl.LOCK_EX)
+        with patch.object(self.mod.fcntl, 'flock', side_effect=acquired), patch.object(
+                self.mod, 'dispatch', side_effect=dispatch), self.assertRaisesRegex(ValueError, 'Synthetic action failure'):
+            self.mod.main(['sincronizar'])
+        self.assertEqual(len(observed), 1)
+        self.assertTrue(observed[0].closed)
+
     def test_text_status_warns_about_external_change(self):
         self.call("autonomia")
         self.fake.energia = "performance"

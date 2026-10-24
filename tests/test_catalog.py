@@ -14,6 +14,26 @@ from workstation_core import catalog, coverage
 
 
 class CatalogTests(unittest.TestCase):
+    def test_greeter_view_derives_group_files_and_preserves_existing_package_query(self):
+        with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Offline declarations only')):
+            data = catalog.build()
+            view = catalog.inspect(data, 'greeter')
+            mapping = coverage.paths(ws.ROOT, data, resource='greeter')
+        system_files = catalog.read(ws.ROOT, 'system')['files']
+        expected = {'system:' + row['path'] for row in system_files if row['group'] == 'session'}
+        resources = {r['id']: r for r in view['resources']}
+        self.assertEqual({r['id'] for r in view['resources'] if r['kind'] == 'system'}, expected)
+        self.assertEqual(len(expected), 6)
+        self.assertEqual(view['resource']['manager'], 'system')
+        self.assertEqual(view['resource']['procedure'], 'domains/desktop/README.md')
+        self.assertEqual({row['resource'] for row in mapping['resources']}, expected)
+        self.assertTrue(all(row['manager'] == 'system' for row in mapping['resources']))
+        self.assertEqual(resources['system:/etc/pam.d/greetd']['domain'], 'security')
+        self.assertEqual(resources['package:greetd']['manager'], 'packages')
+        self.assertEqual(resources['package:gdm']['manager'], 'packages')
+        self.assertFalse(any(r['kind'] == 'home' for r in view['resources']))
+        self.assertEqual(catalog.resolve(data, 'greetd')['id'], 'package:greetd')
+
     def test_external_ai_local_reference_preserves_host_management_and_workload_boundaries(self):
         from workstation_core import coverage
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('offline reference only')):

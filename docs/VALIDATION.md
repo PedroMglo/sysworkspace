@@ -1,5 +1,995 @@
 # Validação
 
+## Seis ficheiros de sessão e greeter nativo — 24-10-2026
+
+O run 016bd7d8571841a69f133fc3cdb552b1 passou a árvore
+3d745a62ddd4372263adc7497649c551d97e4939 em três boots/dois reboots,
+com Enforcing, sem cortes de energia ou aplicação de políticas na estação.
+O gestor system publicou os seis ficheiros, root:root/modos/labels, manteve o
+PID do GDM ativo durante a publicação e passou a reaplicação idempotente.
+A troca de consumidor foi depois explícita. Greetd, Hyprland e Quickshell nativos
+produziram IPC, zero erros de configuração e uma superfície com geometria/alpha
+positivos, cujo PID pertence ao utilizador greeter. Repetiu após os dois reboots.
+
+O helper restore-gdm versionado repôs o daemon GDM antes de retirar os ficheiros
+do greetd. Rollback recuperou os estados originais dos seis destinos e a habilitação,
+mantendo o GDM ativo. Uma interrupção após mudar o alias para greetd deixou a
+ação running; o boot seguinte consumiu a configuração e abriu novamente o greeter.
+Novo apply ficou bloqueado até restore-gdm e recover reporem ficheiros/ativação,
+com recuperação repetida idempotente. O default.target gráfico, pré-condição
+específica da imagem Cloud, voltou à política e ao estado de ficheiro anteriores.
+
+Os 373 pacotes novos foram removidos, a biblioteca C++ reposta no par exato e
+apenas as duas chaves COPR acrescentadas foram retiradas. O inventário inicial
+de pacotes e confiança regressou; não se promete desfazer todo o estado de
+scriptlets. A imagem original permaneceu intacta e as credenciais de controlo
+foram removidas no run aprovado. A matriz compara os gestores, sources/paths,
+fontes e manifesto usados nas provas: doze grupos/34 ficheiros atuais, com os
+limites de consumidores/hardware próprios de cada ensaio.
+
+Duas tentativas anteriores pararam por suposições do observador: o DMS usa exec
+para se tornar start-hyprland, e o Hyprland 0.56.2 serializa a string de erros
+vazia como [""]. Os diagnósticos nativos confirmaram o handoff, IPC/superfície e
+llvmpipe sem alterações de renderer ou Enforcing. A normalização elimina apenas
+strings exatamente vazias e recusa mensagens reais/tipos malformados. Os runs
+falhados permanecem parados/retidos, sem lhes atribuir a limpeza do aprovado.
+
+A nova vista greeter deriva os seis mapeamentos do grupo session, agrega pacotes
+e serviços e preserva o significado anterior de inspect greetd. Uma suite completa
+encontrou depois cinco falhas quando faltava o inventário de providers: a referência
+GDM dependia apenas da observação RPM. GDM passou a requisito explícito desktop-base
+por ser executado pelo helper de recuperação já declarado. Não se promoveu uma
+observação de instalação a intenção; o requisito deriva desse contrato existente.
+Passaram as 50 regressões dirigidas de catálogo/providers/containers/copropriedade.
+A árvore c4d2192b48bc1c11a8093f3d9be41150e3224ec7 passou depois 1635 testes
+nativos em 150,936 s, sem skips, e 1635 no contentor Fedora 44 em 103,923 s,
+com os 30 skips explícitos. Ruff e scanners completos passaram; benchmark
+absoluto restore 2,5073 s/diff 0,0644 s medianos, três amostras, sem alterar a
+referência CI ou o motor HOME. A CLI global consultou greeter fora do checkout
+com SYSWORKSPACE_REPO explícito. O preview system usa --system-group session;
+--component conserva o contrato HOME, sem aceitar seletores ignorados.
+
+Esta prova não autentica utilizadores nem certifica aparência, password, YubiKey
+física ou a sessão pessoal. A política PAM desejada continua por esclarecer face
+à divergência nativa; não houve adoção ou aplicação dessa diferença. Coucou e os
+workloads conservam os seus projetos. Commits/publicação continuam suspensos.
+
+Relatórios privados local/login-vm-final-report.json,
+local/login-vm-final-native-gate.log, local/login-vm-final-fedora-report.json,
+local/system-group-proof-matrix-current.json, local/login-vm-targeted-tests.log,
+local/login-greeter-catalog-tests.log e diagnósticos selecionados em
+local/login-vm-ready-diagnostic.log/local/login-vm-endpoints-diagnostic.log.
+[Contrato e limites](../automation/testing/VM.md#pré-requisitos-gráficos-emulados-para-o-greeter).
+
+## Bootstrap real do greeter e recuperação — 23-10-2026
+
+O run e319fd9265f947d6ae6b83af9a378486 passou a árvore
+396445ab0fd5105ae0a640965968a9d464dde75d em dois boots/um reboot, com
+Enforcing. O DNF nativo guardou o plano sem alterar pacotes e executou replay
+estrito offline: 373 pacotes novos e só a substituição C++ declarada, preservando
+as restantes versões da baseline posterior ao runtime comum. A aplicação repetida
+foi um no-op. O Hyprland assinado executou --version como fedora, com ambiente
+limpo e diretório runtime de ownership/modo verificados; isso verifica carregamento
+e versão, sem abrir ou comprovar a interface gráfica.
+
+O checkpoint antecedeu as duas importações de confiança COPR no guest. Os
+snapshots privados incluíram o RPM anterior antes da primeira transação. Uma
+interrupção controlada depois da remoção nativa dos pacotes novos deixou a
+biblioteca e a confiança por recuperar. Após reboot, nova instalação ficou
+bloqueada; rollback repôs a versão C++ exata e o conjunto inicial de fingerprints,
+confirmou o inventário de pacotes inicial e passou a repetição idempotente.
+Não é uma interrupção dentro da transação RPM nem recuperação de todos os
+estados gerados pelos scriptlets. A imagem original permaneceu intacta e as
+credenciais de controlo foram removidas no run aprovado.
+
+Os primeiros runs pararam em condições agora tratadas: cabeçalhos virtuais
+gpg-pubkey misturados no inventário, RPMs locais ausentes do plano DNF e falta
+de XDG_RUNTIME_DIR na chamada root do Hyprland. Os inventários de pacotes e
+confiança são agora separados e ambos recuperados; packages/ contém hardlinks
+dos snapshots privados verificados, sem editar o JSON DNF. A chamada de versão
+usa a conta do ensaio. Os runs falhados ficaram parados/retidos; não lhes é
+atribuída a limpeza comprovada no aprovado. [Decisão](adr/0025-native-greeter-test-bootstrap.md).
+
+Passaram os 23 testes diretos da preparação/bootstrap/runner, Ruff e os
+validadores do índice. A mesma árvore passou 1625 testes nativos em 150,436 s,
+sem skips, e 1625 no contentor Fedora 44 em 102,746 s, com os 30 skips explícitos.
+Os scanners completos passaram; benchmark absoluto restore 2,5600 s/diff
+0,0654 s medianos, três amostras. A referência CI e o motor HOME não mudaram.
+
+Esta prova fecha os pré-requisitos específicos. Os seis ficheiros session,
+consumidores/frontend e autenticação continuam pendentes: a matriz permanece
+onze grupos/28 ficheiros. A divergência PAM nativa permanece sem adoção ou
+aplicação; a decisão de intenção ainda está pendente. Não se alteraram políticas,
+pacotes ou confiança do anfitrião. Commits/publicação continuam suspensos.
+
+Relatórios privados local/session-bootstrap-final-report.json,
+local/session-bootstrap-final-native-gate.log,
+local/session-bootstrap-final-fedora-report.json e
+local/session-bootstrap-targeted-tests.log.
+
+## Preparação gráfica real e isolamento — 23-10-2026
+
+O run 2e32f9539583417f88104ace7a911858 passou a árvore
+8d5c1d018c34ea5ce4e5fe37d8493f1cc2a6c545 num boot: GPU virtio 2D, VT1,
+teclado/rato emulados e Enforcing. Não partilha rendernode, input ou dispositivos
+físicos do anfitrião; display continua none. O comando dos outros cenários conserva
+o prefixo anterior, sem os seis argumentos opt-in, verificado por regressão.
+Imagem base intacta e credenciais de controlo removidas no run aprovado.
+
+Duas tentativas dfc9c3883e334351b52af3ce2c0e4084 e
+8cb0fa7b942a48b1919b72315c95c0f0 ficaram paradas/retidas. A sonda esperava o
+driver GPU diretamente em card/device; o kernel expôs o transporte virtio-pci
+com virtio_gpu no filho. A última tentativa registou esse estado. A sonda passa
+a validar ambas as topologias, binding GPU, vendor/device/class PCI e nós DRM;
+transporte isolado ou vendor/dispositivo/classe alheios são recusados por testes.
+Não se atribui aos runs falhados a limpeza comprovada no aprovado.
+
+O plano DNF da stack real usou as fontes públicas de repos existentes, sem mounts
+ou transação no anfitrião. Fixar a base revelou a exigência GLIBCXX_3.4.36 do
+Hyprland real. A composição seguinte fixou os outros 426 NEVRAs e selecionou só
+libstdc++ 16.0.1-0.10 → 16.2.1-2 como substituição da base. Não se usaram
+skip-broken ou compositor alternativo para esconder a incompatibilidade.
+
+Após um deadline real de 600 s, o contentor foi parado/removido e a cache pública
+previamente preservada permitiu concluir o download num novo contentor. Não se
+reiniciou por mero timeout de observação. Foram obtidos 735 RPMs, dos quais se
+selecionaram 372 ausentes e a substituição/reposição; os restantes coincidiam
+com a base. Lua, já instalado no solver mas ausente como executável no Cloud,
+foi depois descarregado explicitamente e acrescentado. O contrato recusa a sua
+omissão. Os 375 artefactos finais (398453028 bytes) passaram hash/cabeçalho/signer
+com RPM nativo e confiança temporária Fedora/COPR; nenhuma chave foi importada
+no anfitrião. Os cinco URLs públicos principais responderam ao diagnóstico HEAD.
+
+O preparador não instala pacotes. O bootstrap offline com recuperação da
+biblioteca/chaves foi depois aprovado na secção anterior; consumidores e
+autenticação/recovery da sessão continuam sem ensaio integral. A matriz continua
+onze grupos/28 ficheiros, com os seis de session pendentes.
+[Decisão e limites](adr/0025-native-greeter-test-bootstrap.md).
+
+Passaram oito testes gráficos e oito do preparador, Ruff e os validadores do
+índice. A árvore 40c210cd1a03a3aa3f81a3d59fbba92dc06d9596 passou 1610 testes
+nativos em 147,301 s, sem skips, e 1610 no Fedora 44 em 103,022 s, com os 30 skips
+explícitos. Scanners completos e benchmark absoluto passaram: restore 2,3753 s,
+diff 0,0632 s medianos, três amostras, sem alterar a referência CI.
+
+A comparação nativa readonly posterior encontrou cinco dos seis destinos session
+com bytes/modos/owners coincidentes; /etc/pam.d/greetd difere. A política carregada
+inclui system-auth; a fonte Git inclui password-auth, módulos e sessão diferentes.
+Authselect reporta o perfil custom/vfoc-yubikey com 2FA; a sequência observada
+system-auth inclui pam_u2f required, enquanto password-auth tem alternativas
+sufficient. A leitura registou só tokens estruturais/nomes de opções, sem valores
+privados ou inscrições. O ficheiro também não coincide com o digest do cabeçalho
+RPM; isso não identifica quem o modificou. Greetd está active/running e o default
+é graphical.target. Não se aplicou ou adotou esta divergência: a política desejada
+exige clarificação do utilizador, sem alterar autenticação nativa nesta etapa.
+
+Relatórios privados local/session-graphics-final-report.json,
+local/session-artifact-preparation-report.json, local/session-provider-keys.json,
+local/session-prerequisite-resolve-report.json, local/session-curated-prerequisites.json,
+local/session-artifacts-full-native-gate.log, local/session-artifacts-fedora-report.json
+e local/session-native-readonly-baseline.json. Tokens selecionados em
+local/session-pam-structure-review.json e local/session-pam-provider-review.json.
+
+## Onze ficheiros de rede e serviços nativos — 23-10-2026
+
+O run 6274c2c52769484ca95b4e55d36d029a passou a árvore
+278a524e0b509ade9889892e5d5f893aa1a0b72a em três boots/dois reboots,
+Enforcing e sem cortes de energia. Mantiveram-se gestores, manifesto e fontes
+desejadas. A aplicação nativa publicou os onze ficheiros, root:root/modos/labels,
+e confirmou idempotência. Enable mudou só a habilitação; o ensaio iniciou depois
+os consumidores explicitamente e comprovou persistência no reboot.
+
+Passaram os sete checks derivados das fontes, os dois listeners kernel Cockpit
+em loopback e a invocação explícita idempotente do dispatcher. O serviço netmap
+concluiu cinco fontes com sucesso e modos revistos; os payloads não foram copiados
+para o relatório. /run/netmap expirou no reboot, foi recriado e removido só pela
+lista exata revista. Reutilizaram-se os ensaios de routing e tráfego firewall
+sintéticos IPv4/IPv6, com namespaces removidos e regras externas preservadas.
+
+A recuperação segue um procedimento explícito: parar os consumidores novos
+enquanto os seus ExecStop/execs existem, depois rollback/recover. O gestor não
+promete parar serviços apenas porque desfaz enable. Passaram ausência, reposição
+de bytes/modo anterior de resolved e preservação de consumidores inativos. Uma
+interrupção após habilitar routing deixou running e as restantes ações pending.
+No reboot, routing arrancou e firewalld/resolved consumiram os ficheiros pendentes;
+novo apply ficou bloqueado até recover. Após a paragem explícita, recover repôs
+ficheiros, habilitação, regras/zonas e LLMNR anteriores, renovando as configurações
+carregadas pelo boot. Não se infere estado ativo histórico de um campo enabled.
+
+O solver download-only num contentor sem mounts selecionou doze RPMs ausentes da
+baseline VM, reutilizando nove pins. O primeiro run cd8e832ce1cf439399f6ea1ef0502302
+parou no DNF antes da publicação: a presença de selinux-policy-base exige
+cockpit-ws-selinux da mesma versão. Essa condição não existia no contentor mínimo.
+Acrescentou-se o RPM x86_64 assinado, cujas dependências já existem na baseline;
+um teste recusa versões diferentes do par. Um URL candidato noarch devolveu 404;
+o cabeçalho/assinatura do artefacto x86_64 confirmam a identidade fixada. Não se
+usaram skip-broken, upgrades ou relaxamento de SELinux. A tentativa preliminar
+do solver sem slirp4netns foi removida pelo ID exato; o retry usou pasta já
+instalado, sem mapeamento do gateway/portas do host. Não se instalou um backend.
+
+Os treze RPMs foram verificados por bytes, cabeçalho e assinatura, instalados só
+no guest offline e removidos só conforme o checkpoint. O inventário original
+regressou; não se promete desfazer todos os estados gerados por scriptlets.
+Imagem original intacta e credenciais de controlo removidas no run completo;
+a tentativa falhada permanece parada/retida, sem essa atribuição de limpeza.
+
+Passaram dez testes novos e os 16/29/12 existentes dos checks, VM e routing.
+A mesma árvore passou 1594 testes nativos em 145,165 s, sem skips; a suite Fedora
+também passou 1594 em 100,912 s, com os 30 skips explícitos do contentor. Scanners e Ruff
+passaram; benchmark absoluto restore 2,3763 s/diff 0,0636 s medianos, três amostras,
+sem alterar a referência CI ou o motor HOME. CI remota aguarda publicação.
+A matriz atual compara também sources/paths além dos gestores/fontes/TE: onze conjuntos/28
+ficheiros com prova, session/seis ficheiros ainda sem ensaio integral. As 159
+revisões brutas/155 para triagem, auditoria P2 e entrega assinada permanecem.
+Não há prova de VPN autenticada, kill switch real, login Cockpit ou autorização
+Polkit local/ativa. Nenhuma política do anfitrião foi aplicada; commits/publicação
+continuam suspensos.
+
+Relatórios privados local/network-vm-final-report.json,
+local/network-prerequisite-resolve-report.json, local/network-vm-targeted-tests.log,
+local/network-vm-existing-checks.log, local/network-vm-full-native-gate.log,
+local/network-vm-fedora-report.json e local/system-group-proof-matrix-current.json.
+[Contrato e limites](../automation/testing/VM.md#grupo-network-completo-com-serviços-nativos).
+
+## CDI NVIDIA com consumidores sintéticos — 23-10-2026
+
+O run 1bb5e1182b5b4ca59dbf9e25270790ea passou a árvore
+9bb7fa8a47e35f86308cd8c847178dd2d392471f em três boots/dois reboots,
+Enforcing, sem cortes de energia. Os gestores, manifesto e duas fontes declaradas
+não mudaram. Foram publicados root:root/modos/labels e recuperados pelo mesmo
+motor system, com plano e idempotência. Dois consumidores sintéticos só usam um
+marcador e um path próprio; a guarda recusa unidades/destinos/estado pré-existentes.
+
+O helper instalado correu em systemd com PCI sintético montado só de leitura,
+dispositivos e rede privados. PCI vazio omitiu o coletor sem falhar; uma entrada
+display NVIDIA sintética permitiu-o. A condição anterior conservou a ordem e a
+capacidade de recusa. O path ativo foi reiniciado; consumidores inativos ficaram
+inativos. Após reboot, rollback recuperou ausência e depois bytes/modos sintéticos
+anteriores. Uma interrupção após daemon-reload deixou o journal running; novo
+apply ficou bloqueado até recover, após outro reboot, recuperar ficheiros e
+renovar consumidores ativos. Unidades sintéticas removidas, imagem original
+intacta e credenciais locais de controlo removidas.
+
+O primeiro run 9af29a5a0311406884ea6740209bdbf1 passou a aplicação/condições,
+mas parou na preparação dos originais: o rollback tinha removido o diretório novo.
+O fixture passou a recriar os pais com a rotina existente antes de escrever os
+originais. A tentativa falhada ficou parada/retida; não se atribui a ela a limpeza
+comprovada na execução completa. Passaram sete testes direcionados novos e os
+3/29/22 testes existentes do helper, VM e CLI. A mesma árvore passou 1584 testes
+nativos em 155,742 s, sem skips, e 1584 no Fedora 44 em 107,730 s, com 30 skips
+explícitos. Scanners, Ruff e tetos absolutos do benchmark passaram: restore
+2,5250 s/diff 0,0662 s medianos, três amostras. Não mudou a referência CI.
+
+São dez conjuntos/17 ficheiros privilegiados com prova de ficheiros/ações;
+session e network (17 ficheiros) continuam sem ensaio integral. O cenário não
+instala ou executa toolkit NVIDIA, drivers, geração CDI, WSL ou workloads; não
+prova a composição com unidades vendor ou GPU física. Nenhuma configuração nativa
+foi aplicada. Commits/publicação continuam suspensos.
+
+Relatórios privados local/nvidia-cdi-final-report.json,
+local/nvidia-cdi-targeted-tests.log, local/nvidia-cdi-existing-tests.log,
+local/nvidia-cdi-full-native-gate.log e local/nvidia-cdi-fedora-report.json.
+[Contrato](../automation/testing/VM.md#cdi-nvidia-com-consumidores-sintéticos).
+
+## Ativação systemd runtime e renovação das provas — 23-10-2026
+
+Um diagnóstico nativo com unidade sintética confirmou um defeito do gestor:
+partindo de enabled-runtime/active, disable deixava enabled-runtime/inactive e
+rollback criava enabled/active persistente. O run
+57d70c4dc99f42ffbbd1c27b43072e1e executou a sonda; runtime_state_preserved=false
+regista o resultado negativo, não uma prova de recuperação correta.
+
+O gestor passa --runtime ao desativar e recuperar enabled-runtime. Recusa concluir
+disable se a unidade continuar habilitada, incluindo ativações simultâneas nos
+dois âmbitos; o rollback preserva-as. Não mudaram schema, campos, locks ou paths.
+Três regressões cobrem o âmbito temporário, journal versão 1 interrompido e
+recusa/recuperação dos dois âmbitos. Não se generaliza a prova a máscaras/aliases
+ou a outras ações sem ensaio próprio.
+
+O cenário unit-states passou no run 3044a6a237944af5b00a152e05a9e42b,
+árvore 69ed66cb272327692e5a87ac542e50f0eb94bd9f: três boots/dois reboots,
+Enforcing, ligações reais /etc versus /run, apply/rollback nos dois âmbitos,
+recusa da ativação dupla e recover do journal antigo após interrupção. Novo apply
+ficou bloqueado até recover; a ativação temporária expirou no reboot seguinte.
+A unidade sintética foi removida, sem alterações da estação.
+
+Como o gestor partilhado mudou, repetiram-se todas as nove provas integrais
+de ficheiros/ações já cobertas. Estas usam a mesma árvore 69ed66c, exceto journald
+(1feb4925891e5d43db080a59a0fb7953644790b4); a diferença posterior é só do fixture.
+Gestores de produção, fontes e TE foram comparados com os atuais.
+
+| Cenário | Run aprovado |
+| --- | --- |
+| journald | bdc3d3c6480143c190fbe3add93ac239 |
+| performance | 929dbbbc1b674f22ae42db65d1cc4ea3 |
+| peripheral-rules | 22fe835a309247588cb75315b50583d1 |
+| authentication/yubikey | 225143d2534c456293af3b66665b5718 |
+| power | cb82f2d0838b42a88b0b53e6ca8bfc57 |
+| ollama-service e ollama | e19e1529a000431caad173a25c6cf59d |
+| docker-daemon | 79dc013fd0804c1c89e1d0d2e22f0a8a |
+| libvirt-usb-access | 7e4c00fda84d402582e3c7a0e03454c6 |
+
+A primeira renovação journald, 88f33ea832b54731b7ffc4f4ad8b598f, falhou na
+preparação, antes do observador: resolved não ficou confirmado inactive. O estado
+textual original não foi registado; não se atribui uma causa exata. O fixture
+passa a aguardar até cinco segundos por inactive antes da observação, com tentativas
+limitadas e estado registado. Failed/indisponível é recusado; não há máscara,
+repetição do observador ou relaxamento da asserção inactive posterior. Três testes
+cobrem a guarda, transição e recusa. No run aprovado bastou uma tentativa inactive;
+os controlos LLMNR e ausência de ativação pelo observador passaram.
+
+A árvore 1feb492 passou 1577 testes nativos em 171,496 s, sem skips, e 1577
+no Fedora 44 em 105,897 s, com 30 skips explícitos. Passaram scanners, Ruff e
+tetos absolutos do benchmark: restore 3,5304 s/diff 0,0644 s, medianas de três
+amostras. A comparação relativa da etapa Docker continua com o mesmo contrato;
+não mudaram o motor HOME ou a referência CI. CI remota aguarda publicação.
+São nove conjuntos/15 ficheiros privilegiados provados; session, network e
+nvidia-cdi (19 ficheiros) continuam sem prova integral. Permanecem 159 revisões
+brutas/155 para triagem, a auditoria final P2 e a entrega assinada. Commits e
+publicação continuam suspensos.
+
+Relatórios privados local/runtime-unit-vm-final-report.json,
+local/runtime-fix-vm-refresh-batch.json, local/runtime-fix-journald-final-report.json,
+local/runtime-fix-full-native-gate.log, local/runtime-fix-fedora-report.json e
+local/system-group-proof-matrix-current.json. [Contrato do cenário](../automation/testing/VM.md#recuperação-de-ativação-systemd-persistente-e-temporária).
+
+## Energia, SELinux e tuned em VM — 23-10-2026
+
+O cenário power passou primeiro no run 5099bd30b12d4f94aa764351806d5b88,
+árvore 089bd7ce0f159297e1daad8df42f9fe190830d37, e foi renovado acima após
+a correção do gestor. Quatro boots/três reboots, Enforcing: o motor instalou o
+ficheiro NVIDIA e o módulo SELinux compilado nativamente, parou/desativou o tuned
+vendor e confirmou idempotência. Rollback recuperou ausência e depois um módulo
+sintético anterior, extraído/restaurado com checksum igual, sem inventar marcador
+de propriedade. Tuned regressou enabled/active. Interrupções após instalação do
+módulo e após desativação tuned foram recuperadas após reboot, bloqueando novo
+apply; ações pending não foram executadas indevidamente.
+
+Doze pré-requisitos RPM assinados foram selecionados num solver Fedora isolado,
+fixados e instalados offline só no guest; o inventário RPM original foi recuperado.
+Não se promete desfazer todos os estados gerados por scriptlets. Não houve GPU,
+suspend/resume, driver ou alteração de energia no anfitrião. Imagens originais
+intactas e credenciais locais de controlo removidas nos runs aprovados.
+
+O ensaio 0d25912ea27c4265b98ec6d077563e2f parou ao preparar o módulo anterior:
+um padrão genérico correspondia a dois blocos. Corrigiu-se para a regra allow
+exata. O run 0649f2763773408eb465e32aaf9a90b6 foi parado após a regressão
+detetar leitura ASCII de comentário UTF-8; o helper usa UTF-8 e um teste confirma
+que require não muda. Um comando composto tinha mascarado essa falha de teste;
+as sequências dependentes passaram a falhar imediatamente. Os nove testes do
+cenário passaram antes da execução aprovada. Não se atribui aos runs falhados
+a limpeza comprovada nos completos. [Contrato e limites](../automation/testing/VM.md#power-módulo-selinux-e-tuned-reais).
+
+## Docker JSON privilegiado sem daemon — 23-10-2026
+
+O run 863e516a48d6462caca3e9c1625d17d0 passou a árvore
+25fd7abbee88dc97eaa723f02f376a6f089885e7 em três boots/dois reboots, sem
+power cuts. O cenário usa o único grupo docker-daemon e o mesmo motor system,
+com Enforcing e guarda do guest antes de paths, artefactos ou comandos. Não
+mudou o JSON desejado ou a implementação dos gestores de produção.
+
+O RPM público Docker CE e a sua chave foram conferidos por tamanho/hash;
+rpmkeys verificou a assinatura com o fingerprint publicado pelo fornecedor numa
+base RPM temporária. O controlador comparou os dois membros regulares/modos
+com o cabeçalho assinado; rpm2cpio/cpio nativos extraíram só dockerd/docker-proxy
+para ficheiros privados, com limite de output/timeout. Ambos têm de coincidir com
+os hashes fixados antes de outro snapshot por run. Nenhuma chave ou pacote foi
+instalado no anfitrião, nem se executou nele o Docker selecionado. A receita
+fixa ferramentas do teste, sem criar outro requisito desejado para a estação.
+
+O guest recebeu os membros e voltou a conferir os bytes, root:root/modo e labels.
+Instalou somente o Bubblewrap Fedora já fixado e executou o validador existente
+em namespaces privados, sem daemon, sockets ou dados Docker. Passaram rejeição
+de candidatos inválidos, plano/preflight, criação do JSON, idempotência, reboot,
+rollback até ausência, backup 0600 e reposição dos bytes/modo de uma configuração
+sintética anterior. Uma edição posterior foi conservada. Após interrupção de
+outra publicação, apply ficou bloqueado até recover repor o JSON/modo anteriores.
+As fixtures/executáveis foram removidos e o inventário RPM do cenário regressou;
+imagem original intacta e credenciais locais de controlo removidas.
+
+Duas tentativas anteriores ficaram paradas/retidas. A primeira
+445feb99dc1748d7b50ff11799c31f92 parou no plano. Probes nessa VM, com o mesmo
+parser público reposto, mostraram que --validate exige docker-proxy para resolver
+userland-proxy-path. Acrescentou-se o segundo membro do mesmo RPM; o JSON não foi
+alterado para dispensar a dependência. Os membros passam também por fsync para
+preservar diagnóstico após terminação do guest. A segunda
+7df088a6970c481ea25f7c75ddceb568 passou a criação e parou numa preparação do
+fixture: o rollback tinha removido o diretório criado e a próxima fixture tentou
+escrever sem o recriar. Corrigiu-se somente essa preparação. Não se atribui aos
+runs falhados a remoção de credenciais do run completo.
+
+Passaram 11 testes direcionados, Ruff e 1557 testes nativos em 168,998 s, sem
+skips. A mesma árvore passou 1557 no Fedora 44 em 104,765 s, com 30 skips explícitos;
+34 payloads construídos, sem aplicação system no contentor. Scanners completos
+e tetos absolutos do benchmark passaram. A comparação adicional, em cinco amostras
+contra 9d9808c9eb2d3d02895a994ba4fe394a83857ecf, passou a regra relativa com o
+mesmo contrato: restore 3,3172/3,2845 s, razão 1,010; diff 0,0661/0,0641 s,
+razão 1,031. Não se usou referência alternativa ou alterou a referência da CI;
+não é uma promessa de tempo noutro ambiente ou validação remota desta etapa.
+
+A comparação dirigida dos dois executáveis públicos nativos coincidiu com os
+membros assinados. São leituras separadas de bytes/metadados, sem prova do
+instalador histórico, flags efetivas, runtime NVIDIA ou workloads. O launcher
+global aceitou o preview desde /tmp com SYSWORKSPACE_REPO explícito para esta
+worktree, sem mudar o registo default ou executar o cenário por esse preview.
+Oito grupos/14 destinos têm agora prova integral dos seus ficheiros/ações;
+quatro grupos/20 destinos permanecem sem ela. Mantêm-se 159 revisões brutas/155
+para triagem, as exclusões de Coucou/projetos e a suspensão de commits/publicação.
+
+Relatórios privados local/docker-daemon-vm-final-report.json,
+local/docker-daemon-vm-full-native-gate.log, local/docker-daemon-vm-fedora-report.json,
+local/docker-daemon-performance-comparison.json, local/docker-parser-native-public-match.json
+e local/docker-daemon-global-cli-preview.json. [Contrato e limites](../automation/testing/VM.md#docker-json-com-parser-público-sem-daemon).
+
+## Regra USB libvirt privilegiada em VM — 23-10-2026
+
+O run 8ae3909977c34a5695f857623e065cdb passou a árvore
+d442fe8277da3ffbc18150bdb76054b77ca57979 em três boots/dois reboots, sem power
+cuts. As fases root exigiram Enforcing e a guarda de guest antes de NSS, paths
+ou comandos. O parser nativo recusou a regra sem o grupo libvirt; depois de
+criar um grupo vazio com GID sintético, o gestor system publicou a única fonte
+declarada, root:root 0644, com labels conferidos e aplicação idempotente.
+Não houve ação de serviço: o watch global de reload não corresponde a /etc/udev.
+
+Após reboot, passaram rollback até ausência e preservação de uma edição
+independente posterior. Outra publicação foi interrompida antes das ações;
+após novo reboot, apply ficou bloqueado até recover repor ausência. O grupo
+sintético foi removido e os hashes das seis tabelas ativas de contas regressaram
+à baseline. Imagem original intacta e credenciais locais de controlo removidas;
+o overlay/logs continuam privados. Não houve udev control/trigger/test, acesso
+USB, libvirt/virsh, mounts ou guests; ACL/uaccess/SELinux de dispositivos e
+passthrough reais continuam fora da prova.
+
+O primeiro run 57b54f14461f4b7dabc68aa6e054179c terminou com JSONDecodeError na
+delegação: o apply fresco encaminhava stdout do helper para o canal JSON.
+A chamada passou a usar diretamente o mesmo motor com Env/stream privado;
+idempotência/bloqueio continuam no coordenador. Não se alteraram os gestores,
+a fonte udev ou a estação. O run falhado está parado e retido para diagnóstico;
+não se atribui a ele a remoção das credenciais feita no run completo.
+
+Passaram sete testes direcionados, Ruff e 1546 testes nativos em 147,253 s,
+sem skips. A mesma árvore passou 1546 no Fedora 44 em 102,518 s, com 30 skips
+explícitos; foram construídos os 34 payloads, sem aplicação system no contentor.
+Scanners completos e benchmark passaram: restore 2,4052 s/diff 0,0644 s medianos
+em três amostras, sem mudar a referência. O launcher global desde /tmp aceitou
+o preview do cenário com SYSWORKSPACE_REPO explícito para a worktree revista;
+não mudou o registo default ou executou o cenário por esse preview.
+
+A matriz passa a sete grupos/13 destinos provados. Faltam cinco grupos/21 destinos
+nessa dimensão: session, power, network, nvidia-cdi e docker-daemon. Mantêm-se
+159 revisões brutas/155 para triagem após quatro exclusões explícitas. A consulta
+readonly adicional ao estado offline do DNF não teve autenticação não interativa;
+não se assumiu concluída a atualização nem se removeu LinuxToys.
+
+Relatórios privados local/libvirt-usb-vm-report.json,
+local/libvirt-usb-vm-final-full-native-gate.log,
+local/libvirt-usb-vm-final-fedora-report.json e local/libvirt-usb-global-cli-preview.json.
+Commits/publicação continuam suspensos. [Contrato](../automation/testing/VM.md#regra-usb-libvirt-sem-dispositivos).
+
+## Afinação Ollama e restart nativo — 23-10-2026
+
+O run 134bc74a967b49428ea927026f13f865 passou a árvore
+f498f98f82ad95e91aa2fce3d53998044267253e em quatro boots/três reboots, sem
+power cuts, com Enforcing obrigatório nas fases de gestão. A prova base do
+bundle/conta/unidade mantém-se; a extensão aplica o grupo ollama separado pelo
+mesmo motor system. As quatro preferências esperadas são derivadas dos bytes
+do drop-in autoritativo, sem duplicação de valores desejados.
+
+Com o daemon privado ativo, aplicação, rollback e recover alteraram InvocationID,
+conservaram a API vazia e carregaram/retiraram as quatro propriedades Environment
+selecionadas. O controlo inativo passou apply/rollback sem iniciar o serviço:
+o restart do gestor usa try-restart. A aplicação combinada foi idempotente, sem
+outro journal. Interrupções após publicação e antes das ações foram recuperadas
+após reboot, primeiro para a unidade base e depois para o drop-in; novos apply
+ficaram bloqueados até recover. A segunda recuperação ocorreu com consumidor
+privado ativo e exigiu restart efetivo para retirar a afinação pendente.
+
+A conta/bundle sintéticos foram removidos e as tabelas ativas/inventário RPM
+regressaram. Imagem original intacta, credenciais locais de controlo removidas,
+overlay/logs privados retidos. Não houve operação no daemon, modelos, rede ou
+configuração nativa. Não prova inferência, GPU, benefícios de desempenho,
+composição AI Local ou durabilidade do bundle perante power loss.
+
+Passaram 24 testes direcionados e Ruff. A mesma árvore passou 1539 testes nativos
+em 155,173 s, sem skips, e 1539 no Fedora 44 em 106,785 s, com 30 skips explícitos.
+Passaram scanners completos e benchmark: restore 2,3862 s e diff 0,0637 s medianos
+em três amostras, executados em paralelo com os ensaios isolados; não constituem
+uma nova referência de desempenho. Os 34 payloads foram construídos sem aplicação
+system no contentor. A matriz passa a seis grupos/12 destinos provados, com seis
+grupos/22 destinos ainda sem prova integral. A fila de responsabilidades mantém
+159 registos brutos/155 para triagem após quatro exclusões explícitas.
+
+Relatórios privados local/ollama-tuning-vm-report.json,
+local/ollama-tuning-full-native-gate.log e local/ollama-tuning-fedora-report.json.
+O validador commit é apenas preflight do índice: não criou commits ou publicação.
+[Contrato do cenário](../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável).
+
+## Renovação de três provas system — 23-10-2026
+
+As provas anteriores de journald, performance e peripheral-rules usavam versões
+de system.py/system_root.py diferentes das atuais, embora as fontes dos grupos
+coincidissem. Foram repetidas no índice ebf404eaef2e385910b7d59f2701070df84d1fd3,
+com três boots por cenário: journald run 6452c87a04fe436a8bac3e3e83db03d2,
+performance run 63607fc39a0e4c51b112c8f46a160bda e peripheral-rules run
+3451091007b3414a8858bad5573d8a0f. Passaram aplicação, idempotência, rollback,
+interrupção controlada e recover previstos em cada cenário. A imagem original
+ficou intacta e as credenciais de controlo foram removidas em todos.
+
+A matriz derivada do manifesto e das provas locais identifica cinco grupos/11
+destinos com o conjunto de ficheiros/ações ensaiado usando gestores/fontes atuais;
+sete grupos/23 destinos ainda sem prova integral identificada. São contagens da
+camada system, separadas de HOME, pacotes, tooling e comportamento físico.
+[Matriz e limites por grupo](COVERAGE.md#provas-por-grupo-system--23-10-2026).
+Não houve mudanças de código após a suite de 1530 testes da etapa Ollama,
+apenas documentação e estes ensaios de atualização. Não se aplicaram políticas
+na estação nem reconciliou Coucou.
+
+Relatórios privados local/group-refresh-journald-report.json,
+local/group-refresh-performance-report.json, local/group-refresh-peripheral-report.json
+e local/system-group-proof-matrix-current.json. A versão anterior da matriz fica
+em local/system-group-proof-matrix-before-refresh.json, sem reescrever os runs antigos.
+
+## Serviço Ollama privilegiado em VM — 23-10-2026
+
+O run 62fab5264c3340a09cb7379c798e9cb8 passou a árvore
+6a5646d26296d5aa17c1ecea314fe1b3fdf92edd em três boots/dois reboots,
+sem power cuts e com SELinux Enforcing exigido nas fases de gestão. O mesmo
+bundle público fixado foi reconstruído em /usr/local, com os 19 regulares/nove
+links, root:root e labels conferidos. A conta ollama era sintética, bloqueada e
+com HOME/modelos novos; nenhum UID, identidade ou dado da estação foi adotado.
+
+O gestor system aplicou apenas o grupo ollama-service, com parser nativo,
+idempotência pelo coordenador e preservação de disabled. A API v0.24.0 e tags/ps
+vazios passaram no namespace privado do processo verificado, antes/depois do
+reboot. O rollback do ficheiro passou; uma publicação interrompida antes das
+ações bloqueou novo apply e foi recuperada após outro reboot. Tabelas ativas de
+contas e inventário RPM regressaram; removeram-se a conta/bundle do fixture e
+apenas o Bubblewrap acrescentado. A imagem original ficou intacta e as credenciais
+locais de controlo foram removidas. O overlay/logs privados permanecem até cleanup.
+
+Quatro tentativas anteriores, todas paradas, ficaram registadas com as falhas
+do fixture: rename entre subvolumes /var e /usr/local; opção useradd -K não
+suportada; expectativa de journal idêntico usando diretamente o helper root em
+vez do coordenador; e controlo de processo baseado no dono de /proc/PID/exec
+imediato. O código foi corrigido com staging junto dos destinos, opções de conta
+já ensaiadas e limpeza que admite USERGROUPS_ENAB, coordenador nas verificações
+de idempotência/bloqueio, captura explícita de logs e credenciais reais do kernel
+com espera limitada. Não se alteraram os gestores de produção ou a unidade.
+A tentativa 66fe8a1837d7458987ac5991db189bd1 passou depois; o run final acima
+acrescenta a condição explícita Enforcing, sem atribuir essa verificação ao anterior.
+
+Passaram 15 testes direcionados, incluindo recusa do host/rede não privada,
+limites de payload/ativação, colisões de identidade, falhas de cleanup, dois
+filesystems reais temporários, UID/GID/executável e espera/rejeição do exec.
+A mesma árvore passou 1530 testes nativos em 139,049 s, sem skips, e 1530 no
+Fedora 44 em 106,492 s, com 30 skips explícitos; os 34 payloads foram construídos
+sem aplicação system no contentor. Scanners completos e Ruff passaram. A CLI
+global foi consultada desde /tmp, com --json e candidato inexistente, sem o abrir
+ou executar testes. Nenhuma configuração nativa, workload ou componente Coucou
+foi alterado; commits/publicação permanecem suspensos.
+
+Relatórios privados local/ollama-service-final-vm-report.json,
+local/ollama-service-final-full-native.log, local/ollama-service-final-fedora-report.json,
+local/ollama-service-final-scanners.log e local/ollama-service-global-cli-preview.json.
+Os erros anteriores permanecem nos diretórios dos respetivos runs.
+[Contrato e limites](../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável):
+receita fechada de guest, sem instalador de produção, upgrade entre releases,
+power loss do par binário/bibliotecas, GPU/inferência/modelos reais, conta/drop-ins
+nativos, ativação automática ou prova da política AI Local. O grupo conserva um
+único writer e os paths de journals/locks existentes.
+
+## Lifecycle dos RPMs externos condicionado à evidência — 23-10-2026
+
+A árvore 5d61dedc876a0ed86a7533c3a7072885446a80ed passou 1515 testes nativos
+em 131,225 s, sem skips, e 1515 no Fedora 44 em 100,019 s, com 30 skips explícitos.
+Conserva restauro HOME/idempotência/rollback e 34 payloads construídos, sem
+aplicação system. Scanners completos, Ruff e preflight do índice passaram.
+
+Passaram 11 testes de package_policy, 13 de captura e 22 de catálogo. Os quatro
+novos testes verificam atribuição limitada e consulta offline, ausência/conflito
+de razões entre versões, primeira regra e preservação da fila/fontes quando a
+evidência deixa de servir. wireguard-tools conserva o provider externo existente;
+39 observações recebem lifecycle rpm-dnf, somando 53 decisões com base/installer.
+A regra não aceita apenas a classe histórica; exige o TSV público correspondente
+e referencia o seu hash, sem inventar data ou presença/instalador atuais.
+
+A comparação offline confirmou os mesmos 2466 recursos/2196 relações, classes,
+estado desejado e seleção de gestão. Só 39 recursos ganharam o contrato limitado
+e a ligação ao procedimento. As 159 revisões, incluindo 66 pacotes, permanecem.
+Nenhum pacote, configuração nativa, baseline ou writer de ficheiros foi alterado;
+origem, configuração, recuperação e consumidores desconhecidos continuam abertos.
+[Contrato e operação](../domains/packages/OBSERVED.md#ciclo-de-vida-externo-condicionado-à-evidência--23-10-2026).
+
+Relatórios privados local/external-lifecycle-offline-contract.json,
+local/external-lifecycle-full-native.log, local/external-lifecycle-full-fedora-report.json
+e local/external-lifecycle-full-scanners.log. A verificação de 1001 destinos locais
+inline de Markdown não encontrou ficheiros em falta; não valida anchors, URLs
+externos ou toda a gramática Markdown. Commits/publicação continuam suspensos.
+
+## Daemon Ollama sem modelos no contentor — 23-10-2026
+
+A árvore 0980bd589f25db6bfd19f9709daace0187d0a5e0 passou o bundle oficial
+fixado existente, mantendo as conferências dos 19 regulares/nove links e duas
+fronteiras de recuperação por cp/mv. A extensão iniciou o daemon dessa geração
+duas vezes em UID1000, HOME/modelos privados vazios e namespace apenas com lo.
+Passaram GET /api/version v0.24.0 e /api/tags e /api/ps com listas vazias,
+recolha dos dois filhos, listener fechado após cada stop e inventário final igual.
+Não houve inferência, download de modelos, cloud, GPU, API/modelos da estação,
+serviços nativos ou aplicação do grupo ollama-service. O contentor foi removido.
+
+Os 18 testes direcionados passaram em 0,095 s, incluindo os sete novos controlos
+de recusa do host/rede não isolada, endpoints fixos, limites de resposta, ausência
+de proxies/redirects, versão/modelos, restart e cleanup em falha. O controlador
+recusa relatórios de artefacto válido sem os controlos do daemon. Ruff e preflight
+do índice passaram. A mesma árvore passou 1511 testes nativos em 132,936 s,
+sem skips, e 1511 no Fedora 44 em 101,160 s, com 30 skips explícitos; os 34 payloads
+foram construídos, sem aplicação system. Scanners completos passaram. Relatórios
+privados local/ollama-daemon-full-native.log, local/ollama-daemon-full-fedora-report.json
+e local/ollama-daemon-full-scanners.log, além de
+local/ollama-daemon-targeted-tests.log, local/ollama-daemon-official-report.json
+e local/ollama-daemon-preflight-index-gate.log.
+
+[Contrato do cenário](../automation/testing/README.md#bundle-ollama-num-fedora-descartável)
+e [responsabilidades](../domains/services/OLLAMA.md). Não prova instalação root,
+systemd/conta de produção, SELinux dos destinos finais, durabilidade, upgrade
+entre releases, inferência/GPU ou recuperação de modelos reais.
+
+## Fonte global perfil conciliada com revisão existente — 23-10-2026
+
+A fonte veio de d47b66f7613bac305bfd22cda5ae95f65bd0a10d:home/.local/bin/perfil,
+sem captura ou escrita do destino nativo. SHA256
+7490ce6425449f91891869a46392c10a29e6087a4702f3603c03769c36a3dcbc coincide
+com o helper instalado e conserva a sincronização de energia/serialização de
+ações já versionadas noutra branch. Mapeamento, modo, capture e históricos
+permanecem; a fixture mantém o before anterior e fixa o after revisto.
+
+Passaram 26 testes de perfil com clientes simulados, cinco de layout e Ruff.
+O drift da seleção binary:perfil reportou um ficheiro ok, zero drift/unknown e
+um recurso binário excluído da comparação de ficheiros. Não se executou o helper,
+instalou o ficheiro, mudou energia ou criou um journal para reclamar a instalação
+anterior. Consumidores/plugins/preferências Coucou/DMS e outras worktrees foram
+preservados. [Fonte, consumidores e recuperação](../domains/hardware/PROFILES.md#conciliação-da-fonte-global-já-versionada).
+
+Relatórios privados local/perfil-source-reconciliation-tests.log,
+local/perfil-source-layout-tests.log e local/perfil-reconciled-native-drift.json.
+A árvore a352bcaac86ceaaab988a45220450b61c63ff11d passou depois 1504 testes
+nativos em 135,939 s, sem skips, e 1504 no Fedora 44 em 101,595 s, com 30 skips
+explícitos. Construíram-se os 34 payloads sem aplicar system; scanners completos
+passaram. Relatórios privados local/perfil-final-full-native.log,
+local/perfil-final-fedora-report.json e local/perfil-final-scanners.log. Os 1498
+anteriores precedem esta conciliação funcional da fonte; as provas de boot/rede
+anteriores mantêm o seu âmbito, sem serem atribuídas novamente a esta árvore.
+
+## Controlo DNS IPv6 reforçado e decisões da conta — 23-10-2026
+
+O run 45540ffaa2ab4b5abe855aefbe3f475d passou a árvore
+8049bbbdb94bdcc2b22b3df306154238ebd614a9, um boot/zero reboots, com o endereço
+IPv4 do peer retirado antes da resolução por IPv6. Continuaram a passar root/split,
+A/AAAA, seleção do diagnóstico e recuperação DNS/links/inventário RPM. A base
+ficou intacta, SELinux reportou Enforcing e as credenciais de controlo foram removidas.
+Relatório privado local/dns-transport-control-final-vm-report.json.
+
+Uma tentativa anterior foi recusada por index.lock durante exportações concorrentes,
+antes do arranque da VM. A repetição foi preparada depois da exportação do contentor;
+não se removeram locks ou mudaram os controlos. A primeira suite após a decisão
+do utilizador falhou duas expectativas antigas que ainda exigiam Codex desconhecido.
+Os testes passaram a usar uma observação privada sintética sem política: conservam
+unknown, SENSITIVE, ausência de estado desejado e presença na fila. Codex conserva
+SENSITIVE e a preservação escolhida, sem implantação ou captura. Passaram os 20
+testes desse módulo e 27 application-state antes da suite completa seguinte.
+
+A árvore b909ef0dfab469010a08a634c569bf3fdcdf9bdd acrescenta apenas essas correções
+de testes à prova VM. Passaram 1498 testes nativos em 137,910 s, sem skips, e
+1498 no Fedora 44 em 105,063 s, com 30 skips explícitos; construíram-se os 34
+payloads sem aplicar system. Scanners completos e Ruff passaram. Relatórios privados
+local/platform-final-review-full-native.log, local/platform-final-review-fedora-report.json
+e local/platform-final-review-scanners.log. As alterações posteriores são documentais.
+Não se alterou a rede/DNS da estação nem se fizeram commits/publicação.
+
+## Autostarts globais vendor — 23-10-2026
+
+Dez inputs regulares da baseline generated-units coincidiram em SHA256/modo/dono
+com os cabeçalhos RPM locais. Só depois se extraíram campos fechados Name,
+basename Exec e condições/booleanos; sem argumentos, conteúdos ou dados privados.
+O décimo primeiro input, ABRT, é symlink: a revisão comparou o destino exato
+esperado pelo RPM e verificou o alvo público regular com metadados estáveis.
+
+Não se leram overrides HOME, cofres, identidades, AVCs ou corpos de workloads,
+executaram apps/generators, alteraram serviços ou inferiu ativação por NoDisplay.
+[Papéis, fontes e limites](../domains/services/PROVENANCE.md#inputs-autostart-globais-revistos--23-10-2026).
+São consultas/documentação, sem alteração de manifestos ou da fila 159.
+
+## Estado observado escolhido para sete nomes da conta — 23-10-2026
+
+O utilizador escolheu preservar Antigravity, Codex, JOPDF, connections.db,
+org.gnome.Ptyxis, phtland e session apenas como estado local observado. O novo
+agrupamento administrativo não atribui produtores, formatos ou raízes efetivas.
+O lstat anterior encontrou seis diretórios e um regular, sem ler conteúdo, filhos
+ou destinos de links; Coucou não foi inspecionado. [Decisão e recuperação](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#sete-nomes-preservados-por-decisão-do-utilizador--23-10-2026).
+
+O controlo offline confirmou só sete revisões fechadas e um app administrativo,
+sem mudança das classes, fontes, recursos declarativos, seleção ou outras filas.
+A seleção HOME recusa este agrupamento. São 2466 recursos/2196 relações, 113
+políticas, 159 revisões e 245 referências/242 fontes. A configuração restante
+na fila é Coucou, já excluída; pacotes/unidades/executáveis continuam separados.
+
+Passaram os 27 testes application-state e 22 de catálogo, além de Ruff. Um teste
+antigo dependia de Codex continuar desconhecido; passou a injetar uma observação
+sintética sem política, mantendo a exigência de que um caso não revisto continue
+visível e de que só as oito políticas selecionadas nesse teste reabram revisões.
+A lógica de runtime não mudou; a suite completa de 1498 precede esta decisão.
+Relatório privado local/observed-account-decision-offline-contract.json.
+
+## Metadados das bibliotecas externas e input LLVM — 23-10-2026
+
+RPM e DNF instalado/cache-only reportaram os 40 nomes external-native selecionados;
+as razões DNF continuam External User. Só llvm21-libs tem uma entrada config nos
+cabeçalhos desse conjunto. O input selecionado ld.so.conf.d coincidiu com o digest
+SHA256/modo/owner RPM, com ficheiro regular e leituras estáveis. Não se leram os
+restantes payloads, importou código ou executou ldconfig/scripts/transações.
+
+A consulta não alterou fontes, manifestos, classes, requisitos ou a fila 166.
+Os 39 nomes sem flag config não são prova de ausência de estado pessoal; histórico,
+consumidores e recuperação continuam separados. [Gestão e limites](../domains/packages/OBSERVED.md#atualização-dirigida-das-bibliotecas-externas--23-10-2026).
+Esta etapa é de diagnóstico/documentação após a suite de 1498, sem código novo.
+
+## DNS nativo em isolamento — 23-10-2026
+
+O run 010bf14d7f8b4f46a9cb70ae43ca7a22 passou o cenário network-dns na árvore
+f612a0bde742690b054c398ea994fdbb4ef5f555, um boot/zero reboots. Apenas dnsmasq
+assinado foi acrescentado no guest, com a base protegida, e removido no fim;
+o inventário RPM original foi confirmado. O resolved usou root/split domains,
+A/AAAA e DNS por IPv6; a seleção genérica do diagnóstico coincidiu com os âmbitos
+nativos. Reposição de DNS/links, limpeza de filhos/namespaces, base intacta e
+remoção de credenciais de controlo foram confirmadas. SELinux reportou Enforcing.
+
+Nove testes de proteção/contrato e Ruff passaram. A fase inicial de teste corrigiu
+uma expectativa do teste por um campo reboots que não existe no preview atual;
+a interface existente manteve-se. O preflight passou antes do primeiro ensaio VM.
+Não se fizeram queries/mudanças DNS ou instalações no anfitrião. Não há prova de
+VPN/fugas, DNSSEC/TLS, persistência após reboot ou todos os efeitos de scriptlets.
+[Contrato](../automation/testing/VM.md#cenário-network-dns) e relatório privado
+local/dns-fixture-first-vm-report.json.
+
+A árvore 2161cc05177e479424d7886d7ef496ba427a63e0 difere da prova VM só em
+documentação. Passaram 1498 testes nativos em 134,747 s, sem skips, e 1498 no Fedora 44 em
+103,003 s, com 30 skips explícitos; os 34 payloads foram construídos sem aplicar
+system. Os scanners completos passaram. Relatórios privados
+local/dns-fixture-final-full-native.log, local/dns-fixture-final-fedora-report.json
+e local/dns-fixture-final-scanners.log. Não se alteraram políticas críticas,
+instalaram pacotes no anfitrião ou fizeram commits/publicação.
+
+Depois, só o metadado procedure do componente dns passou a apontar para o novo
+guia do domínio. O controlo offline confirmou recursos/relações/fontes/classes e
+pendências iguais; a CLI global em /tmp apresentou esse procedimento. Passaram
+os 22 testes existentes de catálogo. Esta revisão documental/de metadados sucede
+à árvore da suite completa, sem alteração dos executáveis ensaiados na VM.
+
+## Routing: tráfego TCP marcado em VM — 23-10-2026
+
+O cenário network-routing passou a árvore 35830110977ee98727a4283f8b3f79c2a0d33376,
+run fce225f0168a4e99bd963e3722da0f52, um boot/zero reboots. Os testes anteriores
+de regras/rotas/conflitos e concorrência continuaram a passar. A extensão confirmou
+identidades TCP dos peers LAN/VPN, timeout com o dummy após perda da rota VPN,
+controlo WAN quando esse dummy é retirado e preservação/política IPv6 independente.
+Um erro de rede genérico não satisfaz a expectativa de timeout.
+
+Foram removidos os servidores/namespaces próprios e verificados links/regras do
+namespace principal do guest. A imagem base ficou intacta e as credenciais
+temporárias de controlo foram removidas. Não houve tráfego, mudanças de regras,
+VPN, DNS, firewall ou autenticação na estação. Relatório privado
+local/routing-traffic-final-vm-report.json. [Contrato](../automation/testing/VM.md#extensão-de-tráfego-tcp-sintético).
+
+Passaram doze testes de guarda, preview, política, cliente sem socket real e
+limpeza sob falhas, além de Ruff e preflight do índice. A mesma árvore passou
+1489 testes nativos em 132,858 s, sem skips, e a suite Fedora 44 de 1489 testes
+com 30 skips explícitos. Construíram-se 34 payloads sem aplicar system e passaram
+os scanners completos. Relatórios privados local/routing-traffic-full-native.log,
+local/routing-traffic-final-fedora-report.json e local/routing-traffic-full-scanners.log.
+As alterações posteriores desta etapa são documentais; a prova VM não foi repetida
+por esse motivo. Não se fizeram commits, publicação ou testes na rede ativa.
+
+## Executáveis HOME declarados e divergência entre branches — 23-10-2026
+
+A consulta drift existente verificou separadamente 21 executáveis HOME regulares
+com gestor declarado: 20 ok e uma diferença de conteúdo em perfil. Coucou,
+coucou-spotify-background e dms-session-local foram excluídos. Não se executaram
+helpers, aplicações, clientes de energia, reloads ou capturas de estado privado.
+O relatório privado é local/declared-home-executables-native-drift.json.
+
+A comparação limitada com fontes Git encontrou os bytes nativos de perfil no
+commit local 1825ba7162f1f91b2a41872f4af5fb59b90501d3 de fix/dms-estabilidade,
+sem mudança local desse ficheiro na outra worktree. Isso distingue uma divergência
+entre branches de um conteúdo sem fonte conhecida; não prova instalador histórico.
+Preservaram-se ambas as versões e os outros checkouts. Não se fechou uma revisão
+de origem ou declarou toda a conta conforme. [Âmbito e conciliação futura](../domains/hardware/PROFILES.md#comparação-do-helper-entre-branches--23-10-2026).
+
+## Hyprshell e Crossnote: preservação delimitada — 23-10-2026
+
+As duas políticas usam referências upstream e preservam apenas os namespaces
+observados, sem executar launcher, plugins, previews, exports, config.js ou
+servidores. Notebooks e ambientes conservam a gestão dos projetos; os inputs
+HOME existentes não mudam. A consulta RPM não encontrou os nomes exatos, sem
+concluir ausência global ou necessidade de instalar/remover aplicações.
+
+O controlo offline confirmou só duas revisões fechadas, com classes, recursos
+declarativos, fontes, seleção e outras filas intactos. Passaram os 27 testes de
+application-state e 22 de catálogo: 2465 recursos/2189 relações, 106 políticas,
+166 revisões e as mesmas 245 referências/242 fontes. Relatório privado
+local/launcher-notebook-offline-contract.json. A suite completa de 1482 continua
+a baseline runtime; esta etapa altera só metadados/documentação.
+
+## LinuxToys: decisão e remoção adiada — 23-10-2026
+
+O utilizador confirmou instalação sem uso e pediu remoção. O plano DNF nativo,
+sem plugins/repositórios/autoremove, propôs remover apenas linuxtoys 7.7.1-1
+x86_64; recusou a transação e avisou que uma atualização offline Quickshell seria
+invalidada. O utilizador escolheu adiar a remoção até a atualização terminar.
+Não se invalidou a operação, alteraram pacotes, leram registos de ações ou
+executaram aplicações. [Procedimento e limites](../domains/automation/LINUXTOYS.md).
+
+O controlo offline, sem HOME ou subprocessos, confirmou apenas um novo app e a
+revisão do seu namespace; classes, recursos declarativos, fontes e outras filas
+ficaram iguais. O plano HOME recusa esse agrupamento. Passaram os 27 testes de
+application-state e 22 de catálogo: 2465 recursos/2187 relações, 104 políticas,
+168 revisões e as mesmas 245 referências/242 fontes. A suite completa de 1482
+abaixo precede esta revisão de metadados; não foi repetida sem mudança runtime.
+
+## Consumo nativo do fragmento Atuin — 23-10-2026
+
+O teste real em test_toml_fragment.py aplica só o fragmento Atuin num HOME
+sintético e executa /usr/bin/atuin init zsh em Bubblewrap, sem HOME/rede/sockets
+da conta. O nativo aceitou a composição, preservou os campos sintéticos não
+selecionados e não os exportou. O mesmo input com enter_accept de tipo errado
+falhou com diagnóstico de boolean; a reaplicação e o rollback também passaram.
+Não se executou o código gerado, abriu histórico/autenticação ou mudou a shell.
+
+O RPM local reportou 18.12.1-4.fc44; não é prova de assinatura ou de TUI/comandos/
+sync. O upstream main agora documenta layout mais recente; não se migraram dados
+ou aplicaram esses defaults à versão instalada. O teste opcional distingue
+executável público ausente de erro da aplicação; skip não é prova nativa.
+[Contrato e limites](adr/0016-partial-toml-preferences.md#consumo-nativo-atuin-em-isolamento--23-10-2026).
+
+A árvore 9b381b08628d749d7b20648d65b8a387920d0762 passou 1482 testes nativos
+em 135,368 s, sem skips, e 1482 no Fedora 44 em 100,534 s, com 30 skips
+explícitos. O skip adicional corresponde ao consumidor Atuin opcional ausente
+no contentor; não invalida a prova nativa acima nem a substitui. Foram construídos
+os mesmos 34 payloads, sem aplicar system; Ruff e scanners completos passaram.
+Relatórios privados local/atuin-consumer-final-full-native.log,
+local/atuin-consumer-final-fedora-report.json e local/atuin-consumer-final-scanners.log.
+
+A CLI global foi também consultada a partir de /tmp: paths shell encontrou as
+duas fontes HOME existentes, inspect chatgpt-desktop localizou o componente
+externo e test --environment vm --scenario bootloader-recovery mostrou o plano
+sem executar a VM. As três consultas usaram a worktree de desenvolvimento.
+
+## Input Docker convencional e unidades do anfitrião — 23-10-2026
+
+A leitura dirigida confirmou bytes iguais à fonte preparada, root:root 0644 em
+/etc/docker/daemon.json. Só foram guardados hash/metadados, sem conteúdos JSON,
+API, GPU ou workloads. O contexto observado unconfined_u:object_r:container_config_t:s0
+difere do default matchpathcon no campo user; não se declarou equivalência nem
+alterou labels. ACL/restantes atributos, flags/config-file, memória do daemon,
+origem histórica e adoção continuam por rever.
+[Contrato](../domains/containers/DOCKER-CONFIG.md#comparação-nativa-de-leitura--23-10-2026).
+
+A consulta nativa existente live --origins --check passou para docker.service,
+docker.socket e containerd.service: três unidades, metadata completa/fresca no
+âmbito suportado. Não leu os conteúdos dos seus overrides, reiniciou unidades,
+contactou o socket/API Docker ou pediu autenticação. A comparação não publica
+novos requisitos ou decisões de gestão; relatórios privados
+local/docker-daemon-native-fingerprint-current.json e
+local/docker-host-native-unit-metadata-current.json. A suite completa anterior
+continua 1481; esta etapa é só de diagnóstico/documentação, sem alteração runtime.
+
+## Estado de diálogos Qt, Yelp e Xarchiver — 23-10-2026
+
+Três políticas administrativas preservam esses namespaces sem gerir histórico,
+atalhos, favoritos, comandos, arquivos ou dados. As fontes primárias QSettings,
+QFileDialog 6.10 e Xarchiver foram revistas, sem assumir versões/valores efetivos.
+Yelp 49.2-1.fc44 e o seu schema público foram consultados por metadados/código
+instalado, sem ler dconf. A consulta RPM não encontrou o nome xarchiver; não se
+inferiu ausência de outras instalações, limpeza ou intenção de reinstalar.
+
+O controlo offline fechou só QtProject.conf/yelp/xarchiver com HOME inacessível
+e subprocessos proibidos. Fontes/classes/recursos declarativos, seleção HOME dos
+três agrupamentos e outras filas ficaram iguais. Passaram os 27 testes existentes
+de application-state e 22 de catálogo. São 2464 recursos/2186 relações, 103 políticas
+e 169 revisões — 11 configurações, 66 pacotes, 40 unidades e 52 nomes executáveis;
+245 referências/242 fontes permanecem. Esta revisão de metadados sucede à suite
+completa de 1481 abaixo. [Responsabilidades e recuperação](../domains/desktop/PREFERENCES.md#diálogos-qt-documentação-e-arquivos).
+
+## Sessão SSH/PAM por password em isolamento — 23-10-2026
+
+O cenário authentication passou três boots/dois reboots na árvore preparada
+73c2aa0a4727529df0dc450418e129b501e27f7b, run
+1a4f686642e549e580e179b3696d82b1. Um servidor nativo numa namespace só de
+loopback comprovou password correta, comando com UID21002 e recusa específica
+da password errada antes/depois do reboot. UsePAM/configuração efetiva, chave
+fixada, backend crypto-policies DEFAULT e SELinux Enforcing ficaram verificados.
+O requisito U2F de system-auth e as stacks existentes mantiveram-se; os controlos
+pamtester e a recuperação de perfis, ficheiros e pacotes também passaram.
+
+Identidade, namespace e credenciais temporárias próprias foram removidas;
+tabelas ativas/PAM coincidiram com os anteriores. Não se tocaram autenticação,
+rede, identidades ou chaves da estação. O teste inicial recusou o resultado
+terminal da tentativa errada; o fixture passou a usar uma tentativa no cliente
+abaixo do limiar de desconexão do servidor, mantendo a exigência da recusa
+específica. Não se aceitou exit 255 genérico nem se mudou o perfil PAM.
+
+Passaram nove testes de proteção, incluindo limpeza real de ficheiros temporários
+sob mocks após sucesso/falha, além dos testes de autenticação anteriores. Não é
+prova de consola/greeter, YubiKey física, política SSH nativa ou recuperação offline.
+Relatório privado local/ssh-password-final-vm-report.json. [Contrato e limites](../domains/security/AUTHENTICATION.md#sessão-ssh-com-password-e-identidade-sintética).
+
+A árvore 078ff10096be3e1852b46036d9646ce9a60312bc acrescenta só documentação
+e os dois testes adicionais de limpeza/alias à prova VM acima. Passaram 1481
+testes nativos em 133,617 s e 1481 no Fedora 44 em 100,664 s (29 skips explícitos),
+com os mesmos 34 payloads construídos sem aplicar system. Ruff e scanners
+completos passaram. Relatórios privados local/ssh-password-final-full-native.log,
+local/ssh-password-final-fedora-report.json e local/ssh-password-final-scanners.log.
+Sem commits, publicação/CI remota própria ou alterações à autenticação/rede do host.
+
+## Canal RPM e integração global ChatGPT desktop — 23-10-2026
+
+O novo componente EXTERNAL reúne quatro caminhos associados ao RPM chatgpt por
+metadados e um procedimento de consulta/reconstrução privada. O cabeçalho reportou
+26.1013.40934-1.x86_64 e o URL oficial; a documentação Linux oficial confirma
+RPM/canal Fedora. A leitura limitada do repo filtrou só escalares/URLs públicos,
+com enabled/gpgcheck/repo_gpgcheck iguais a 1. Não se leram perfis, chaves privadas
+ou dados autenticados, executaram aplicações, importaram chaves ou alteraram pacotes.
+
+A disponibilidade dos artefactos não foi estabelecida: HEAD/GET do download e
+GET de repomd.xml para a arquitetura exata devolveram HTTP403. Uma primeira
+consulta sem expandir basearch foi identificada como inválida e substituída,
+sem inferir ausência. Não se inventou URL de versão, checksum ou receita fixada.
+Os conteúdos/assinaturas dos restantes inputs vendor permanecem não verificados.
+
+O controlo offline confirmou só um recurso novo e zero alterações das relações,
+recursos anteriores, fontes, seleções ou revisões. Paths mostra quatro localizações
+externas sem fonte desejada; o plano HOME recusa a vista. Passaram os 22 testes
+existentes de catálogo. São 2464 recursos/2183 relações, 100 políticas, 172 revisões
+e as mesmas 245 referências/242 fontes. Esta revisão de metadados sucede à suite
+completa de 1472 abaixo. [Procedimento e limites](../domains/development/CHATGPT-DESKTOP.md).
+
+## Consulta Zsh/Atuin pelo componente shell — 23-10-2026
+
+O agrupamento shell omitia o pacote Zsh e o .zshrc, ambos já declarados. A correção
+acrescenta apenas duas relações no manifesto de aplicações; não muda fontes,
+recursos declarativos, pacotes desejados, targets, políticas locais ou a fila
+172. A comparação offline entre índice anterior e manifestos atuais confirmou
+somente os dois novos membros/arestas; paths agora mostra a fonte Zsh existente.
+O plano HOME pré-visualizou os dois targets sem executar o gestor.
+
+O drift nativo seletivo confirmou Zsh, .zshrc e a folha Atuin: três ok, zero
+drift/unknown, sete pacotes excluded por estarem fora dos grupos escolhidos.
+Não se executaram a shell, source/hooks, sincronização ou aplicações. Passaram
+os 27 testes existentes de application-state e 22 de catálogo. Catálogo:
+2463 recursos/2183 relações, 100 políticas, 245 referências/242 fontes. A suite
+completa de 1472 abaixo precede estas revisões de metadados/documentação.
+[Consulta e limites](../domains/desktop/README.md).
+
+## ABRT e preferências sealert — 23-10-2026
+
+Duas políticas administrativas preservam os namespaces locais, sem abrir dados
+de problemas, credenciais de reporting, alertas ou configurações da conta. A
+consulta RPM confirmou ABRT 2.17.9-1.fc44 e setroubleshoot 3.3.36-3.fc44;
+a leitura dirigida do browser.py público identificou a resolução do path,
+preferências e migração legada. Não se importaram módulos ou executaram aplicações,
+eventos, sugestões SELinux, testes de crash ou uploads. A documentação upstream
+ABRT tem uma versão anterior; não se usa como prova dos campos atuais da conta.
+[Responsabilidades e recuperação](../domains/system/DIAGNOSTICS.md).
+
+O controlo offline com HOME inacessível e subprocessos proibidos fechou apenas
+abrt/sealert.conf: classes, fontes, recursos declarativos e restantes filas iguais.
+A vista sem targets continua recusada pelo plano HOME. Passaram os 27 testes
+existentes de application-state e 22 de catálogo. São agora 2463 recursos/2181
+relações, 100 políticas e 172 revisões: 14 configurações, 66 pacotes, 40 unidades
+e 52 nomes executáveis; 245 referências/242 fontes mantêm-se. Estes metadados são
+posteriores à suite completa de 1472 abaixo, sem novos pacotes/targets ou aplicação.
+O resumo security também foi corrigido: o cenário authentication já tem pam_u2f
+e testes PAM sintéticos, sem alegar login completo ou sucesso com chave física.
+
 ## Recuperação de cinco inputs UEFI shim/GRUB — 23-10-2026
 
 O cenário bootloader-recovery passou na árvore preparada
@@ -28,6 +1018,14 @@ Passaram 12 testes direcionados. As tentativas falhadas e o contentor anterior �
 correção dos xattrs foram preservados; não são provas aprovadas.
 [Procedimento](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub),
 [execução](../automation/testing/VM.md#cenário-bootloader-recovery).
+
+A árvore 439f86a2a8b77d293c82bd5e401fdfb49e8bbdfb acrescenta só documentação
+à árvore VM acima. Passaram 1472 testes nativos em 134,252 s e 1472 no Fedora
+44 em 100,433 s (29 skips explícitos); 34 payloads foram construídos sem aplicação
+system. Os scanners completos e Ruff passaram. Relatórios privados
+local/bootloader-final-full-native.log, local/bootloader-final-fedora-report.json
+e local/bootloader-final-scanners.log. Não houve commit, validação remota própria
+ou alterações ao boot/pacotes do anfitrião.
 
 ## Imsettings: input declarado e seleção local — 23-10-2026
 

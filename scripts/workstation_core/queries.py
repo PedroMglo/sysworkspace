@@ -12,7 +12,7 @@ from . import repository_policy
 from . import ownership_observations
 
 COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated', 'prepare', 'repositories')
-TEST_SCENARIOS = {'vm': ('journald', 'performance', 'peripheral-rules', 'home-recovery', 'home-metadata', 'network-routing', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories'),
+TEST_SCENARIOS = {'vm': ('journald', 'performance', 'power', 'unit-states', 'nvidia-cdi', 'peripheral-rules', 'libvirt-usb-access', 'docker-daemon', 'home-recovery', 'home-metadata', 'network', 'network-routing', 'network-dns', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories', 'ollama-service', 'graphics-probe', 'session-bootstrap', 'session'),
                   'dms-outputs': ('colors', 'bindings', 'rules', 'layout'), 'dms-preferences': (), 'container': ('ollama-bundle',), 'docker-config': (),
                   'ansible-render': ('optional-ssd',)}
 
@@ -46,10 +46,10 @@ def add_parsers(subs):
             parser.add_argument('--classification', choices=catalog.CLASSES)
         if command == 'test':
             parser.add_argument('--environment', choices=tuple(TEST_SCENARIOS), default='container')
-            parser.add_argument('--candidate', type=Path, help='docker-config JSON or container/ollama-bundle pinned archive; never applied on host')
+            parser.add_argument('--candidate', type=Path, help='docker-config JSON or Ollama container/VM pinned archive; never applied on host')
             parser.add_argument('--execute', action='store_true', help='Run the isolated test; default prints its command')
             parser.add_argument('--build', action='store_true', help='Container test image only')
-            parser.add_argument('--fetch', action='store_true', help='VM public image/checksum only')
+            parser.add_argument('--fetch', action='store_true', help='VM public image and pinned test prerequisites only')
             parser.add_argument('--accel', choices=('kvm', 'tcg'), help='VM accelerator')
             parser.add_argument('--cleanup', metavar='RUN_ID', help='VM run cleanup only')
             parser.add_argument('--scenario', choices=tuple(name for names in TEST_SCENARIOS.values() for name in names), help='VM or DMS sandbox scenario')
@@ -225,11 +225,14 @@ def handle(args, adapter):
                 else:
                     print('Preview; --execute requires the pinned optional renderer and only prepares synthetic temporary candidates.')
             return 0
-        if args.environment == 'container' and args.scenario == 'ollama-bundle' and args.execute and args.candidate is None:
-            raise ValueError('Ollama bundle execution requires an explicit pinned --candidate')
+        ollama_candidate = ((args.environment == 'container' and args.scenario == 'ollama-bundle')
+                            or (args.environment == 'vm' and args.scenario == 'ollama-service'))
+        if ollama_candidate and args.execute and not args.cleanup and args.candidate is None:
+            raise ValueError('Ollama bundle/service execution requires an explicit pinned --candidate')
         if ((args.environment != 'container' and args.build)
                 or (getattr(args, 'candidate', None) is not None and args.environment != 'docker-config'
-                    and not (args.environment == 'container' and args.scenario == 'ollama-bundle'))
+                    and not ollama_candidate)
+                or (args.candidate is not None and args.cleanup)
                 or (args.environment != 'vm' and (args.fetch or args.accel or args.cleanup))
                 or (args.scenario and args.scenario not in TEST_SCENARIOS[args.environment])):
             raise ValueError('Test options do not match the selected environment')

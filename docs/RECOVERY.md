@@ -24,6 +24,15 @@ O sistema guarda journal em `/var/backups/fedora-hyprland` e resumo em
 `system.py recover`; rollback repõe ficheiros e ações, conservando alterações
 posteriores salvo force. O lock continua `/run/lock/fedora-hyprland-system.lock`.
 
+Enable gere a habilitação no arranque, sem start imediato. Se um reboot posterior
+iniciar um consumidor novo, rever a sua paragem antes de retirar a unidade ou o
+helper ExecStop. O [ensaio network](../automation/testing/VM.md#grupo-network-completo-com-serviços-nativos)
+usa uma instalação nova com paragem explícita de routing/Cockpit antes de
+rollback/recover; comprova esse procedimento, não uma paragem automática pelo
+gestor. Habilitação anterior não prova se o serviço estava ativo. Na estação,
+identificar os consumidores e o estado anterior, rever impacto/autorização de
+rede e conservar executáveis necessários até concluir a paragem.
+
 O bootstrap de repos/chaves packages usa agora o mesmo motor, com grupo
 package-repositories e journals version=3, recuperáveis só pelo helper atualizado.
 Remove apenas criações próprias confirmadas por identidade; substituições
@@ -38,6 +47,13 @@ automática de inscrições. [Procedimento e prova isolada](../domains/security/
 
 No gestor system, um alvo alterado posteriormente pode ficar kept e a operação
 devolver exit 0: rever sempre o journal e os avisos, além do código de saída.
+As ações disable preservam o âmbito de ativação systemd: enabled-runtime usa
+--runtime na desativação e reposição, sem criar ativação persistente. Se a unidade
+continuar habilitada depois de disable, a aplicação falha e inicia rollback;
+rever ativações simultâneas persistentes/runtime antes de repetir. Os campos
+before.enabled/active dos journals versão 1 continuam suficientes para recuperar
+esse estado, sem mudar locks ou caminhos. [Prova e limites](VALIDATION.md#ativação-systemd-runtime-e-renovação-das-provas--23-10-2026).
+
 Um backup de fstab recupera configuração; não recupera dados ou desmonta volumes.
 O [procedimento de storage](../domains/storage/RECOVERY.md) e a VM storage-mounts
 comprovam esse limite com dados sintéticos, conflitos e recuperação após reboot.

@@ -90,3 +90,12 @@ família, e uma política IPv6 sintética independente deve afetar apenas o caso
 marcado. Ao retirar defaults IPv6, os resultados IPv4 continuam disponíveis e o
 relatório fica parcial. Estas fixtures não são regras a instalar na estação e
 não transformam uma consulta de routing numa prova de fugas ou de kill switch.
+
+O cenário ganhou depois um [ensaio TCP sobre veths isolados](../../automation/testing/VM.md#extensão-de-tráfego-tcp-sintético).
+Os clientes marcados têm de receber a identidade do peer LAN ou VPN esperado;
+sem rota VPN ficam em timeout com o dummy presente. Retirá-lo permite receber
+WAN mesmo com as duas regras próprias conformes. Controlos positivos e negativos
+distinguem esse resultado de uma falha genérica de rede/listener. IPv6 tem tráfego
+e política sintética independentes, sem alterar o âmbito IPv4 do helper.
+O ensaio passou em 23-10, sem modificar as fontes/políticas de routing da estação.
+Não comprova túneis, DNS, nftables ou kill switch dos clientes reais.

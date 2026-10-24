@@ -28,6 +28,14 @@ Não declara que um recurso está instalado: `observed: unknown` só é resolvid
 leituras da máquina. `audit` e `inventory` são observações locais; os manifestos
 continuam a definir o desejado. `plan` delega nos gestores sem aplicar.
 
+Um **grupo** reúne configurações e ações que podem ser selecionadas em conjunto.
+Por exemplo, power inclui um ficheiro NVIDIA, um módulo SELinux e uma ação sobre
+tuned. **Fonte** é o ficheiro autoritativo no Git; **destino** é o caminho onde o
+Fedora o utiliza. Assim, a fonte domains/hardware/files/etc/modprobe.d/nvidia-s0ix.conf
+é instalada em /etc/modprobe.d/nvidia-s0ix.conf. O manifesto guarda o mapeamento e
+o gestor faz a instalação com plano, backup e recuperação. `inspect` e `paths`
+mostram estes caminhos. Um grupo pode abranger várias aplicações ou serviços.
+
 Para reconstrução, selecionar camadas e perfil seguindo [RESTORE](RESTORE.md).
 O gestor HOME requer o runtime python3-tomlkit do grupo default gestao para
 fragmentos TOML. Verificar/instalar esse requisito antes do restauro HOME numa

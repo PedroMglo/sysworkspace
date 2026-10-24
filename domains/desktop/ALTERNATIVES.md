@@ -69,3 +69,20 @@ Preferências/dados privados requerem backup privado revisto e recuperação pr�
 da aplicação; em contas novas, reconstruir os inputs suportados e rever migrações
 antes de ativar uma alternativa. Os mecanismos HOME existentes continuam a cobrir
 apenas os ficheiros selecionados das suas transações. Não há limpeza automática.
+
+## Hyprshell
+
+A decisão administrativa posterior preserva também hyprshell. O
+[README upstream](https://github.com/H3rmt/hyprshell/blob/hyprshell-release/README.md)
+descreve o switcher/launcher, ações, integração Hyprland e recarga de preferências.
+Não o iniciar, executar plugins ou gerar configurações para inventário. O
+[guia de configuração](https://github.com/H3rmt/hyprshell/blob/hyprshell-release/docs/CONFIGURE.md)
+avisa que está desatualizado; as convenções documentadas não provam formato,
+versão ou caminho efetivo na estação. Config generate/edit pode escrever e ativar
+integrações; mesmo um check precisa de revisão do input e efeitos antes de uso.
+
+Em 23-10, a consulta RPM não encontrou o nome exato hyprshell. Isso não prova
+ausência de instalação manual, namespace obsoleto ou redundância com DMS.
+Não se leu estado local, mudou compositor, removeu configuração ou instalou
+pacotes. A política reutiliza o procedimento de preservação/recuperação acima;
+não muda os inputs geridos de outros componentes ou a exclusão Coucou/DMS.

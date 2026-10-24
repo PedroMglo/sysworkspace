@@ -139,8 +139,17 @@ def main(argv=None):
             report['passed'] = report['exit_code'] == 0
             if args.scenario == 'ollama-bundle':
                 result = json.loads(report['log'])
-                if result.get('passed') is not True or result.get('artifact_sha256') != report['artifact_sha256']:
+                if (not isinstance(result, dict) or result.get('passed') is not True
+                        or result.get('artifact_sha256') != report['artifact_sha256']):
                     raise ValueError('Bundle report does not prove the pinned artifact')
+                daemon = result.get('daemon', {})
+                if (not isinstance(daemon, dict) or result.get('daemon_started') is not True
+                        or daemon.get('daemon_api_version') != pinned['version']
+                        or any(daemon.get(key) is not True for key in (
+                            'empty_model_inventory', 'no_loaded_models', 'daemon_restart',
+                            'owned_child_reaped', 'listener_closed_after_stop', 'fixture_home_and_models',
+                            'cloud_disabled_in_fixture'))):
+                    raise ValueError('Bundle report does not prove the isolated daemon controls')
                 report['bundle'] = result
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         report.update(passed=False, error=str(error))

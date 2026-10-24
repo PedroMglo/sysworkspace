@@ -94,6 +94,11 @@ aplicar os manifestos novos exige o gestor atualizado. [ADR e limites](adr/0020-
    `semodule -E` antes de instalar o novo; registo em
    `/var/lib/fedora-hyprland/selinux/`), disable, enable, firewall, restarts.
    O estado anterior de cada ação é gravado antes do comando.
+   Para uma unidade enabled-runtime, disable e restauro usam --runtime, preservando
+   a ativação temporária. Se o disable deixar outra ativação enabled ou enabled-runtime,
+   a transação recusa a conclusão e desfaz o que alterou; rever os dois âmbitos
+   antes de repetir. Os campos before existentes e os caminhos de journals/locks
+   mantêm-se; não é necessária migração de históricos.
    Para systemd-sysctl, os escalares próprios dos inputs anteriores e novos são guardados antes dos ficheiros;
    valores efetivos após o restart têm de coincidir com os inputs suportados.
 5. Se algo falha (ou Ctrl+C/SIGTERM/SIGHUP), a transação é **desfeita**: ações

@@ -2,15 +2,18 @@
 """Exercise the pinned public bundle only inside the disposable Fedora container."""
 import argparse
 import hashlib
+import http.client
 import importlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -144,6 +147,97 @@ def client_version(result, expected):
     return expected
 
 
+def daemon_response(port, endpoint):
+    """Only fixed read-only APIs on the disposable namespace's IPv4 loopback.
+
+    HTTPConnection has no proxy environment or automatic redirect handling.
+    Response bodies and child output never become diagnostic messages.
+    """
+    if type(port) is not int or not 1024 <= port <= 65535 or endpoint not in ('/api/version', '/api/tags', '/api/ps'):
+        raise ValueError('Unsupported disposable daemon request')
+    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=0.5)
+    try:
+        connection.request('GET', endpoint)
+        response = connection.getresponse()
+        raw = response.read(65537)
+        if (response.status != 200 or len(raw) > 65536
+                or response.getheader('Content-Type', '').split(';', 1)[0] != 'application/json'):
+            raise ValueError('Unexpected disposable daemon response metadata')
+        try:
+            return json.loads(raw)
+        except (ValueError, UnicodeError):
+            raise ValueError('Invalid disposable daemon JSON') from None
+    finally:
+        connection.close()
+
+
+def daemon_contract(reply, endpoint, version):
+    expected = {'version': version} if endpoint == '/api/version' else {'models': []}
+    if endpoint not in ('/api/version', '/api/tags', '/api/ps') or reply != expected:
+        raise ValueError('Disposable daemon version or empty-model control differs')
+
+
+def stop_daemon(child):
+    if child.poll() is None:
+        child.terminate()
+        try:
+            child.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=5)
+    else:
+        child.wait(timeout=5)
+
+
+def daemon_exercise(directory, prefix, version):
+    require_guest()  # Before paths, sockets, processes or API requests.
+    if {name for _, name in socket.if_nameindex()} != {'lo'}:
+        raise ValueError('Disposable daemon requires a loopback-only network namespace')
+    account = safe_path(directory, 'daemon-account')
+    models = safe_path(directory, 'daemon-models')
+    account.mkdir(mode=0o700)
+    models.mkdir(mode=0o700)
+    executable = safe_path(prefix, 'bin/ollama')
+    # This loopback belongs to --network=none, without host mounts/devices.
+    with socket.socket() as reservation:
+        reservation.bind(('127.0.0.1', 0))
+        port = reservation.getsockname()[1]
+    env = dict(ENV, HOME=str(account), OLLAMA_HOST='127.0.0.1:' + str(port),
+               OLLAMA_MODELS=str(models), OLLAMA_NO_CLOUD='1', OLLAMA_NOPRUNE='1')
+    for _ in range(2):
+        child = subprocess.Popen([str(executable), 'serve'], stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, cwd=prefix)
+        try:
+            deadline = time.monotonic() + 30
+            while True:
+                if child.poll() is not None:
+                    raise ValueError('Disposable daemon stopped before readiness')
+                try:
+                    reply = daemon_response(port, '/api/version')
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise ValueError('Disposable daemon readiness timed out') from None
+                    time.sleep(0.1)
+                    continue
+                daemon_contract(reply, '/api/version', version)
+                break
+            for endpoint in ('/api/tags', '/api/ps'):
+                daemon_contract(daemon_response(port, endpoint), endpoint, version)
+            if child.poll() is not None:
+                raise ValueError('Disposable daemon stopped during API controls')
+        finally:
+            stop_daemon(child)
+        try:
+            daemon_response(port, '/api/version')
+        except ConnectionRefusedError:
+            pass
+        else:
+            raise ValueError('Disposable listener did not close after child cleanup')
+    return dict(daemon_api_version=version, empty_model_inventory=True, no_loaded_models=True,
+                daemon_restart=True, owned_child_reaped=True, listener_closed_after_stop=True,
+                fixture_home_and_models=True, cloud_disabled_in_fixture=True)
+
+
 def exercise(directory, artifact, spec):
     pinned = directory / 'bundle.tar.zst'
     snapshot(artifact, pinned, size=spec['artifact_size'], sha256=spec['artifact_sha256'])
@@ -189,14 +283,17 @@ def exercise(directory, artifact, spec):
     move(backup, prefix)
     if prefix.stat().st_ino != original_inode or inventory(prefix, entries) != expected:
         raise ValueError('Postpublication recovery did not restore original generation')
+    daemon = daemon_exercise(directory, prefix, spec['version'])
+    if inventory(prefix, entries) != expected:
+        raise ValueError('Daemon fixture modified the reconstructed bundle')
     return dict(schema=1, passed=True, preview_destination_unchanged=preview_unchanged,
         client_version=spec['version'], regular_files=sum(r['kind'] == '-' for r in entries.values()),
         library_symlinks=sum(r['kind'] == 'l' for r in entries.values()),
         expanded_regular_bytes=sum(r['size'] for r in entries.values()),
         identical_candidate_verified=True, prepublication_recovery=True, postpublication_recovery=True,
-        original_generation_restored=True, installed_on_host=False, daemon_started=False,
-        artifact_sha256=spec['artifact_sha256'], inventory=expected,
-        scope='Disposable Fedora UID1000 disk prefix; all regular bytes and sibling links; manual mv/cp recovery boundaries, not transaction/power-loss, different-release upgrade, root ownership/SELinux, daemon/GPU/models or native installation proof')
+        original_generation_restored=True, installed_on_host=False, daemon_started=True,
+        artifact_sha256=spec['artifact_sha256'], inventory=expected, daemon=daemon,
+        scope='Disposable Fedora UID1000 disk prefix; regular bytes/sibling links, manual mv/cp recovery and native daemon loopback read-only APIs with empty private model state and restart; not transaction/power-loss, different-release upgrade, root ownership/SELinux, systemd/account, inference/GPU, real models or native installation proof')
 
 
 def require_guest():

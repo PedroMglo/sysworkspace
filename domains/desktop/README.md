@@ -12,6 +12,27 @@ remoção ou inferência de sessão ativa a partir da baseline.
 unidades, preferências pavucontrol e proteção do estado privado PulseAudio;
 o backport Bluetooth mantém gestão separada.
 
+O **greeter** é o ecrã de início de sessão: o DMS Greeter apresenta a interface,
+o greetd coordena a autenticação através de PAM e inicia a sessão escolhida.
+O grupo session de [system.json](../../manifests/system.json) declara os seis
+ficheiros dessa integração. As fontes ficam em files/ deste domínio, exceto
+[PAM](../security/files/etc/pam.d/greetd), no domínio security. Os destinos
+/etc/greetd e /etc/pam.d respeitam os contratos das aplicações. O helper
+[restore-gdm](files/usr/local/sbin/restore-gdm) permite regressar ao GDM;
+[recuperação](../../docs/RECOVERY.md) e [ensaio isolado](../../automation/testing/VM.md#pré-requisitos-gráficos-emulados-para-o-greeter)
+distinguem a configuração preparada da autenticação e sessão efetivamente testadas.
+`sysworkspace inspect greeter`, `paths greeter` e `dependencies greeter` reúnem
+esses recursos sem repetir os seis mapeamentos do manifesto. Os pacotes conservam
+o gestor packages, os ficheiros/ações system e o runtime systemd; a vista não adota
+a cache ou identidades. `inspect greetd` continua a resolver o pacote existente.
+O preview privilegiado é `sysworkspace plan --layer system --system-group session
+--json`; mostra o comando sem o executar. `--component` no plano continua limitado
+a HOME, conforme o contrato da CLI.
+GDM faz parte de desktop-base como requisito do helper de recuperação já
+versionado. A declaração permite reconstruir esse fallback sem depender da
+presença de um inventário RPM anterior; instalar o pacote e escolher o serviço
+de login continuam operações separadas dos gestores packages e system.
+
 `manage.py` gere HOME por mapeamento source/target e perfis, com fragmentos INI/JSON/TOML,
 preservação de pais externos e backup. Hyprland/DMS/Quickshell, shell e terminais
 ficam em `home/` deste domínio; [arquitetura da sessão](../../docs/ARCHITECTURE.md) e
@@ -42,11 +63,29 @@ no layout novo. A sessão não foi alterada. Não seguir/remover aliases legados
 para capturar o restante estado ou redirecionar journals antigos.
 `inspect dux` e `inspect dms` resolvem o mesmo componente e os mesmos recursos.
 
+`inspect app:shell` e `paths shell` reúnem o pacote Zsh, o .zshrc existente e
+as ferramentas já declaradas. A fonte integral está em home/.zshrc deste domínio;
+o gestor HOME mantém instalação, comparação, captura revista e recuperação.
+`plan --layer home --component shell` seleciona .zshrc e a preferência Atuin;
+não seleciona automaticamente outros inputs por serem lidos pela shell. Esta
+associação corrige uma omissão de consulta, sem novos targets ou requisitos.
+Drift continua a respeitar os grupos de pacotes escolhidos; um pacote fora deles
+é excluded, não ausente. Rever paths/identidades/comandos antes de capturar .zshrc;
+não executar source, hooks ou ferramentas de inicialização como diagnóstico.
+
 Atuin usa fragments/atuin/config.toml: enter_accept é a preferência gerida e
 sync.records é metadado só de criação. Capture copia apenas a preferência tipada;
 cabeçalhos, contas, histórico e chaves continuam locais. O plano preserva o resto
 do TOML; rollback continua por ficheiro completo e pode conflitar com edições da
 aplicação. [Contrato e runtime](../../docs/adr/0016-partial-toml-preferences.md).
+
+O Atuin 18.12.1 instalado aceitou o fragmento composto com estado privado
+sintético em Bubblewrap e recusou enter_accept com tipo inválido no mesmo path.
+O teste preserva campos não geridos, prova reaplicação/rollback e nunca executa
+o código de integração gerado ou abre histórico real. Isso valida consumo/parser;
+teclas, execução de comandos e sincronização continuam fora dessa prova. A
+documentação upstream atual descreve um layout mais recente; confirmar versão
+e paths antes de migrar dados, sem alterar os da estação para acompanhar defaults.
 
 Alterar a origem revista e usar `manage.py plan --profile portable --target-home
 /tmp/ensaio-home`. A suite aplica, verifica idempotência e recupera HOME temporário.

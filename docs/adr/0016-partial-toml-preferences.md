@@ -109,3 +109,24 @@ posteriores; force pode eliminar estado legítimo/privado criado pela aplicaçã
 Rever o plano e parar o escritor da aplicação apenas se uma futura aplicação
 seletiva o exigir e estiver autorizada. Mover fontes no Git não migra ficheiros
 ativos, não executa clientes e não autoriza aplicar a configuração à estação.
+
+## Consumo nativo Atuin em isolamento — 23-10-2026
+
+O teste opcional em test_toml_fragment.py aplica o fragmento real num HOME
+sintético com headers e sync.records não selecionados. Atuin nativo init zsh
+corre em Bubblewrap sem HOME, sockets, rede ou histórico da estação: aceita o
+resultado e não o reescreve/exporta o sentinel. Um tipo inválido em enter_accept
+no mesmo path tem de falhar; evita confundir defaults/configuração ignorada com
+consumo válido. O gestor confirma segunda aplicação sem transação e rollback
+para o conteúdo/modo anteriores. O código gerado não é executado.
+
+A prova local usou o executável regular root-owned /usr/bin/atuin, com RPM
+18.12.1-4.fc44. Não autentica o artefacto RPM, testa teclas/TUI, executa comandos,
+sincroniza dados ou valida OpenLogi. Ambientes sem os executáveis públicos
+Atuin/Bubblewrap assinalam skip explícito; esse skip não é evidência nativa.
+
+A [documentação main atual](https://docs.atuin.sh/main/configuration/config/)
+descreve layout/configuração mais recentes e compatibilidade de localizações
+antigas. A configuração XDG foi consumida pela versão instalada no ensaio;
+não se adotam novos defaults, migram dados ou mudam âmbitos de permissões por
+esse texto. Qualquer upgrade/migração exige rever a versão e os consumidores.

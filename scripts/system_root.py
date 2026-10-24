@@ -597,7 +597,10 @@ class Transaction:
                 a['status'] = 'skipped'
                 return
             self.save()
-            env.check(['systemctl', 'disable', *(['--now'] if a.get('now') else []), a['unit']])
+            scope = ['--runtime'] if a['before']['enabled'] == 'enabled-runtime' else []
+            env.check(['systemctl', 'disable', *scope, *(['--now'] if a.get('now') else []), a['unit']])
+            if self.systemctl_state(a['unit']) in ('enabled', 'enabled-runtime'):
+                raise StepError(f'{a["unit"]}: continua habilitada; rever ativações persistentes/runtime antes de repetir')
         elif kind == 'selinux':
             self.selinux(a)
         else:
@@ -635,7 +638,8 @@ class Transaction:
             env.check(['systemctl', 'mask' if before.get('enabled') == 'masked' else 'disable', a['unit']])
         elif kind == 'disable':
             if before.get('enabled') in ('enabled', 'enabled-runtime'):
-                env.check(['systemctl', 'enable', a['unit']])
+                scope = ['--runtime'] if before['enabled'] == 'enabled-runtime' else []
+                env.check(['systemctl', 'enable', *scope, a['unit']])
             if a.get('now') and before.get('active'):
                 env.check(['systemctl', 'start', a['unit']])
         elif kind == 'selinux':

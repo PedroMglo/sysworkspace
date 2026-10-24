@@ -20,11 +20,35 @@ declara, nunca à totalidade deste contrato.
 | 7. Comparar desejado/real | drift HOME/sistema/enablement/pacotes/repos/Flatpak/tooling, sete checks de rede, dois sysctl e flag S0ix NVIDIA derivados das fontes | parcial: regras próprias/zonas/socket/LLMNR global carregado, escalares kernel e parâmetro NVIDIA selecionados; restantes políticas efetivas, boot/contas/storage continuam pendentes |
 | 8. Simular alterações | gestores, seleção de camadas/grupos/alvos e dry-run privilegiado; CLI recusa seletores ignorados/HOME temporário com outras camadas | implementado com limites; JSON só mostra comandos; não garante efeitos futuros de pacotes/serviços |
 | 9. Consultar rollback | RECOVERY, journals legados, conflitos e recuperação real após reboot/cortes; HOME schema=3 inclui ownership, SELinux, ACL de acesso e user.* | comprovado nos atributos suportados; journals antigos não recuperam atributos históricos ausentes; namespaces de privilégio/integridade têm procedimento próprio; pacotes/tooling têm recuperação própria |
-| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts e package-repositories: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético, recuperação de identidade/ownership/subids e bootstrap de 12 repos/chaves | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação de raiz/recuperação offline de bootloader, firmware/inscrições físicas, UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
+| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, network-dns, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts, package-repositories, ollama-service, libvirt-usb-access e docker-daemon: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético e sessões SSH/PAM de comando, recuperação de identidade/ownership/subids , bootstrap de 12 repos/chaves e bundle/conta/serviço Ollama com API vazia | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação de raiz/recuperação offline de bootloader, firmware/inscrições físicas, UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
 | 11. Evitar regressões | suite, scanners, CI Python 3.12/3.14 e benchmark | verificar em cada alteração; testes não provam sozinhos a entrega integral |
 | 12. Extensibilidade | fontes por domínio, mapeamentos e metadados autoritativos | implementado para tipos existentes; novo tipo exige adaptador e testes |
 
 ## Cobertura do sistema e integração
+
+O critério 10 inclui também [power e unit-states](VALIDATION.md#ativação-systemd-runtime-e-renovação-das-provas--23-10-2026):
+módulo SELinux/tuned nativos, duas recuperações interrompidas e preservação da
+ativação systemd temporária, incluindo journals versão 1. As nove provas integrais
+de ficheiros/ações foram repetidas após a correção do gestor partilhado.
+O [ensaio CDI](VALIDATION.md#cdi-nvidia-com-consumidores-sintéticos--23-10-2026)
+acrescentou depois dois ficheiros/ações com consumidores sintéticos: dez grupos/17
+dos 34 ficheiros system. O [ensaio network](VALIDATION.md#onze-ficheiros-de-rede-e-serviços-nativos--23-10-2026)
+acrescentou os onze ficheiros com serviços nativos e recuperação após paragem
+explícita dos consumidores novos: onze grupos/28 ficheiros. O [ensaio session](VALIDATION.md#seis-ficheiros-de-sessão-e-greeter-nativo--24-10-2026)
+acrescentou os seis destinos e consumidores nativos, restore-gdm e recuperação
+após habilitação interrompida: doze grupos/34 ficheiros. Esse contador exclui HOME, pacotes/tooling, VPN autenticada,
+toolkit NVIDIA e efeitos físicos.
+
+A preparação do [ensaio real de sessão](adr/0025-native-greeter-test-bootstrap.md)
+acrescentou dispositivos gráficos emulados verificados e artefactos públicos
+fixados/assinados. O [bootstrap offline](VALIDATION.md#bootstrap-real-do-greeter-e-recuperação--23-10-2026)
+passou depois instalação/idempotência e recuperação do inventário, biblioteca
+C++ e confiança após interrupção/reboot, só no guest. O cenário session passou
+publicação/recuperação dos seis ficheiros e IPC/superfície Quickshell nos três
+boots. Autenticação de utilizador, aparência e fatores físicos continuam separados.
+A comparação readonly atual encontrou uma divergência PAM do greetd entre Git
+e o anfitrião; a política pretendida está pendente de clarificação, sem adoção
+automática ou aplicação de autenticação. [Evidência e limites](VALIDATION.md#preparação-gráfica-real-e-isolamento--23-10-2026).
 
 SO/kernel/boot, contas/permissões/PAM/Polkit, pacotes/aplicações manuais, rede e
 DNS/VPN/firewall/routing, segurança/atualizações, containers/virtualização do host,
@@ -48,7 +72,7 @@ depois. A [PR 16](https://github.com/PedroMglo/sysworkspace/pull/16) conserva o 
 da entrega em progresso; publicação e CI não provam a conclusão integral.
 A [proveniência por âmbito](../domains/services/PROVENANCE.md) deriva fontes de
 deployment e acrescenta associação RPM vendor opt-in, separadas de histórico,
-integridade e política efetiva. A revisão continua com 235 pendências; metadados
+integridade e política efetiva. Naquela etapa, a revisão tinha 235 pendências; metadados
 novos não fecham automaticamente esses âmbitos. A atualização atual da fila está
 na ordem de conclusão abaixo.
 
@@ -73,8 +97,8 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2462 recursos/2179 relações e 245 referências/242 fontes em onze domínios;
-as 174 revisões de propriedade/política permanecem pendentes. As 98 políticas locais
+2466 recursos/2196 relações e 245 referências/242 fontes em onze domínios;
+as 159 revisões de propriedade/política permanecem pendentes. As 113 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -95,9 +119,21 @@ coincidiu com o membro oficial. O serviço base tem agora fonte opt-in no gestor
 system, com PATH público fixo, capture=false e parser nativo em sandbox; não foi
 adotado. O bundle completo passou reconstrução/cliente e recuperação manual de
 gerações num prefixo Fedora UID1000; os 19 regulares/nove links coincidem com os
-nomes nativos esperados. Instalação privilegiada, SELinux, durabilidade, upgrade
-entre releases, conta, daemon/GPU e intenção de adoção continuam por provar. Não acrescenta requisitos ou
-fecha revisões de responsabilidade; modelos e AI Local conservam gestão externa.
+nomes nativos esperados. O cenário VM passou depois bundle root/SELinux, conta
+sintética, gestor system, API vazia antes/depois de reboot e rollback/recover da
+unidade, em Enforcing, com tabelas ativas de contas/inventário RPM repostos.
+A extensão em quatro boots passou também o drop-in de afinação, try-restart
+ativo/inativo e recuperação depois de outra interrupção; as quatro preferências
+carregadas em systemd e a API vazia não provam efeitos em inferência/GPU.
+Instalador de produção, durabilidade do bundle, upgrade entre releases, identidade
+e drop-ins reais, GPU/modelos e adoção continuam por provar. Não acrescenta
+requisitos nem fecha revisões de responsabilidade; AI Local conserva gestão externa.
+
+A extensão do ensaio Ollama passou depois as três APIs GET do daemon nativo,
+com versão fixada e modelos vazios, dois arranques e limpeza no contentor sem rede.
+Fecha esse controlo vazio em UID1000; conta/systemd, instalação privilegiada,
+SELinux dos destinos de produção, inferência/GPU e adoção continuam separados.
+[Prova e limites](../domains/services/OLLAMA.md#ensaio-do-bundle-completo-e-recuperação-manual).
 
 `inspect netmap` reúne as fontes e responsabilidades do diagnóstico de rede;
 o grafo inclui chamadas condicionais e ativação por timer com evidência. A prova
@@ -132,14 +168,17 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Rever as 174 entradas pendentes: 16
-   configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
+1. **Responsabilidades e cobertura.** Rever as 159 entradas reportadas: uma
+   configuração, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
    finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
    das observações e referências systemd ainda não inspecionadas. A copropriedade
    [RPM do network-generator](../domains/services/PROVENANCE.md#copropriedade-de-um-fragmento-vendor)
    foi revista por hashes coincidentes de ambos os providers; deixou de ser uma
    ambiguidade de associação, sem provar instalador, política completa ou ativação.
    Não atribuir origem histórica por nomes, hashes ou journals sem essa evidência.
+   Onze inputs autostart globais têm depois [papéis e bytes vendor revistos](../domains/services/PROVENANCE.md#inputs-autostart-globais-revistos--23-10-2026):
+   dez regulares e o symlink/alvo público ABRT coincidem com os cabeçalhos locais.
+   Isso não atribui instalador, overrides HOME, assinatura ou ativação efetiva.
    As 14 decisões de ciclo de vida base/installer distinguem DNF/RPM dos âmbitos
    ainda abertos de origem, configuração e recuperação; a fila não é encerrada
    por essa atribuição administrativa limitada.
@@ -186,6 +225,29 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    Imsettings relaciona depois o input autostart já declarado com a preservação
    da seleção local; o drift seletivo confirmou um target sem diferenças,
    sem instalar métodos, alterar ambiente ou iniciar aplicações.
+   ABRT/sealert têm depois preservação local revista, com reporting, relatórios
+   privados, preferências da interface e política SELinux em âmbitos separados.
+   [Procedimento e limites](../domains/system/DIAGNOSTICS.md); não há recolha de
+   crashes/AVCs, migração de inputs ou execução de sugestões de correção.
+   QtProject.conf, Yelp e Xarchiver têm depois preservação administrativa, com
+   fontes públicas revistas e seleção dos subconjuntos anteriores intacta.
+   [Âmbito e recuperação](../domains/desktop/PREFERENCES.md#diálogos-qt-documentação-e-arquivos).
+   Não se abriram seletores, favoritos ou arquivos nem se instalou uma aplicação
+   por existir um namespace observado.
+   O utilizador confirmou depois que o LinuxToys foi instalado e nunca usado,
+   pediu remoção e escolheu adiá-la para preservar uma atualização offline
+   Quickshell já preparada. [Decisão e procedimento](../domains/automation/LINUXTOYS.md).
+   O namespace local fica preservado, sem requisito de reinstalação ou leitura
+   do registo. A simulação remove só um pacote; nenhuma transação foi aplicada.
+   Hyprshell e Crossnote têm depois preservação administrativa, com fontes
+   upstream e fronteiras de launcher/notebooks documentadas; não se executam
+   ações, previews, scripts ou geração. Os pacotes com esses nomes exatos não
+   constam da consulta RPM, sem inferir ausência global ou promover instalações.
+   O utilizador escolheu depois preservar os sete nomes restantes da conta apenas
+   como estado observado. [Decisão e desconhecidos](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#sete-nomes-preservados-por-decisão-do-utilizador--23-10-2026).
+   Não há novos requisitos, fontes ou captura; a única configuração ainda na fila
+   é Coucou, excluída desta reconciliação. Os 66 pacotes, 40 unidades e 52 nomes
+   executáveis mantêm as suas dimensões de revisão.
 2. **Aplicações e geração.** Validar a integração gráfica suportada que os
    sandboxes não provam. Kitty é uma alternativa opcional, com fallback e input
    de tema manual, sem requisito de instalação ou ativação automática; a
@@ -211,7 +273,10 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    do ficheiro privado existente; a fonte genérica não prova a sua política efetiva.
    Atuin/OpenLogi têm agora [fragmentos TOML parciais](adr/0016-partial-toml-preferences.md)
    preparados; o plano nativo seletivo encontrou zero diferenças nas folhas/modos,
-   sem escrita necessária. Efeitos das aplicações continuam por validar. A
+   sem escrita necessária. O consumidor/parser Atuin 18.12 passou depois em
+   sandbox com a composição real, controlo negativo de tipo, idempotência e
+   rollback; não executa código gerado ou lê histórico. TUI/comandos/sync e os
+   efeitos OpenLogi continuam por validar. A
    unidade/ativação OpenLogi já têm [escritor único na aplicação](adr/0017-application-service-ownership.md);
    origem do fragmento, restantes drop-ins e efeitos reais continuam por rever.
 3. **Rede e segurança.** Completar relações efetivas e verificadores determinísticos
@@ -219,6 +284,14 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    switch externo; leitura DNS não prova ausência de fugas. Rever o âmbito persistente
    de PAM/sudo/SSH/Polkit/YubiKey/SELinux e procedimentos privados necessários,
    sem testar bloqueios de login ou desconexões na estação.
+   O cenário routing passou depois tráfego TCP marcado em veths entre namespaces
+   sintéticos: LAN/VPN, perda da rota com timeout, controlo WAN sem dummy e IPv6
+   independente. [Prova e limites](../automation/testing/VM.md#extensão-de-tráfego-tcp-sintético).
+   Não instala clientes nem prova a política VPN/firewall/DNS da estação.
+   O cenário network-dns passou depois resolved/dnsmasq nativos no guest: domínios
+   root/split, A/AAAA, transporte DNS IPv6 e seleção genérica do diagnóstico, com
+   limpeza runtime e reposição do inventário RPM. [Âmbito](../domains/networking/DNS.md).
+   Não prova a política VPN real, DNSSEC/TLS, persistência ou ausência de fugas.
    O [validador firewalld](../domains/networking/FIREWALL.md) agora verifica as
    zonas candidatas com o parser oficial isolado no plan/preflight. A aceitação
    nativa e os controlos negativos não provam ruleset carregado ou tráfego/VPN.
@@ -254,8 +327,12 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    baseline de pacotes. O cenário estendido provou com pamtester Fedora chamadas PAM
    e identidade sintética: password correta/incorreta e ausência de inscrição,
    repetidas após reboot, incluindo acct_mgmt nos casos positivos e recuperação
-   das tabelas ativas de contas, sem alterar a estação. Login completo, identidades
-   reais, sucesso com chave, greeter/Cockpit e recuperação offline continuam por provar.
+   das tabelas ativas de contas, sem alterar a estação. A extensão SSH nativa
+   passou depois em loopback isolado com password correta/UID esperado e recusa
+   específica da errada antes/depois do reboot, preservando o requisito U2F de
+   system-auth. [Âmbito e recuperação](../domains/security/AUTHENTICATION.md#sessão-ssh-com-password-e-identidade-sintética).
+   Consola/login gráfico, identidades reais, sucesso com chave, Cockpit e
+   recuperação offline continuam por provar.
    O [mapa SSH](../domains/security/SSH.md) localiza quatro inputs externos e a
    unidade vendor. O filtro foi ensaiado com OpenSSH real isolado e recusa seleção
    vazia/ambígua. A atualização privilegiada posterior passou nas cinco sondas
@@ -306,6 +383,17 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    instalação de raiz, interrupção dentro de DNF ou recuperação offline/media.
 5. **Pacotes, ferramentas globais e integrações externas.** Confirmar origens
    manuais e disponibilidade das fontes/versões necessárias à reinstalação.
+   A consulta posterior confirmou metadados RPM/DNF dos 40 external-native e
+   o único input config LLVM coincidente com o cabeçalho local. [Âmbito](../domains/packages/OBSERVED.md#atualização-dirigida-das-bibliotecas-externas--23-10-2026).
+   Não prova histórico, consumidores ou outros atributos e não fecha essas dimensões.
+   Quatro decisões condicionais passaram depois a mostrar lifecycle DNF/RPM em
+   39 observações, sem duplicar wireguard-tools já externo. Exigem todas as razões
+   publicadas coincidentes; há 53 políticas com base/installer e as mesmas 66
+   revisões de pacotes. [Âmbito e consulta](../domains/packages/OBSERVED.md#ciclo-de-vida-externo-condicionado-à-evidência--23-10-2026).
+   [ChatGPT desktop](../domains/development/CHATGPT-DESKTOP.md) tem referência
+   oficial RPM/canal e quatro paths vendor associados por metadados; não há
+   requisito novo ou artefacto fixado após respostas HTTP403. A origem histórica,
+   assinatura/bytes instalados e recuperação continuam explicitamente separados.
    As [políticas próprias DNF](../domains/packages/POLICY.md) passaram fisicamente
    para packages sem mudar payload/destino/grupo. libdnf5 fornece a consulta isolada
    e os dois verificadores derivados, incluindo bypass configurado. Listas adicionais
@@ -321,8 +409,19 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    reúnem agora 47 unidades, 23 caminhos externos e uma fonte daemon.json Docker/NVIDIA
    revista e opt-in. O [contrato Docker](../domains/containers/DOCKER-CONFIG.md)
    usa o gestor system exclusivo, captura proibida e parser no plano/preflight;
-   composição NVIDIA e recuperação são ensaiadas em isolamento. Adoção, flags,
-   atributos e GPU/runtime continuam por validar, assim como a política efetiva libvirt.
+   composição NVIDIA e recuperação são ensaiadas em isolamento. A comparação
+   nativa posterior confirmou bytes/mode/owner de daemon.json e metadados de três
+   unidades; o contexto difere do default no campo user e não foi alterado.
+   Adoção, flags, atributos completos/contexto e GPU/runtime continuam por validar,
+   assim como a política efetiva libvirt.
+   O cenário VM docker-daemon passou depois publicação/labels, parser assinado,
+   backup/rollback, edição posterior e recover em Enforcing, com reposição do
+   inventário RPM do cenário, sem daemon, runtime GPU ou workloads. A prova não
+   substitui instalação completa de Docker/NVIDIA ou a revisão da configuração
+   efetiva da estação.
+   O cenário VM libvirt-usb-access passou depois publicação privilegiada, NSS/parser,
+   labels, reboot, idempotência, rollback, edição posterior e recover. Repôs o
+   grupo sintético/tabelas ativas, sem provar acesso USB/ACL ou passthrough reais.
    Quatro políticas da conta preservam namespaces containers/libvirt/Boxes/virt-viewer
    sem gerir os seus dados ou acrescentar pacotes. Candidatos na cache DNF para os
    dez requisitos globais não provam artefactos disponíveis ou reinstalação.
@@ -341,13 +440,21 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 6. **Reconstrução e recuperação em isolamento.** Alargar o
    [ensaio VM](../automation/testing/VM.md) aos restantes grupos suportados e perfis,
    com falhas, idempotência, rollback/recover e limites por hardware/filesystem.
-   Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts e package-repositories têm provas
+   Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts, package-repositories, ollama-service, libvirt-usb-access e docker-daemon têm provas
    delimitadas; construir 34 payloads no contentor não prova a sua instalação.
 7. **Adoção local controlada.** Para cada fonte preparada que precise de instalação,
    rever consumidores, destino Linux, permissões/SELinux, plano, backup e recuperação;
    verificar depois só a alteração autorizada. A organização física do Git já cobre
    onze domínios. Paths obrigatórios Linux e históricos de recuperação permanecem;
    não mover a máquina para imitar o Git nem aplicar todas as fontes em massa.
+   A consulta posterior de 21 executáveis HOME encontrou 20 conformes e perfil
+   diferente desta branch, mas igual ao commit local 1825ba7 de fix/dms-estabilidade.
+   [A conciliação](../domains/hardware/PROFILES.md#comparação-do-helper-entre-branches--23-10-2026)
+   deve preservar esse trabalho e consumidores; nenhuma versão foi aplicada.
+   A fonte do helper global foi depois conciliada com d47b66f, sem copiar os
+   consumidores Coucou/DMS, alterar destinos ou executar ações. Passaram 26 testes
+   da CLI, cinco de layout e drift nativo selecionado zero. A instalação existente
+   não foi atribuída retroativamente a um journal novo desta intervenção.
    A autorização de continuação desta sessão cobre as mudanças revistas deste
    objetivo; preservar seleção, preflight, backups e possibilidade de recuperação.
    A adoção seletiva de desktop-doctor, atalhos e contexto sysworkspace já passou

@@ -94,3 +94,52 @@ A recarga deixou de ser uma pendência observada. Não se conhece o seu momento
 ou autor, nem se deduz execução do helper novo a partir do estado active/exited.
 Os settings consultados e a conformidade no disco não provam toda a configuração
 carregada, energia/holds, aparência, inibição ou limpeza DND na sessão real.
+
+### Comparação do helper entre branches — 23-10-2026
+
+Uma nova consulta drift selecionou apenas o executável declarado perfil, sem
+executá-lo ou ler o estado energético/DMS. O modo coincide, mas o conteúdo difere
+da fonte desta worktree. A leitura regular limitada confirmou que os bytes nativos
+coincidem com home/.local/bin/perfil no commit local
+1825ba7162f1f91b2a41872f4af5fb59b90501d3, branch fix/dms-estabilidade;
+esse ficheiro também não tinha alterações não commitadas na outra worktree.
+Não se copiou, reverteu ou aplicou nenhuma das versões. A comparação não identifica
+o instalador histórico nem prova os efeitos de energia, IPC ou locking.
+
+A versão dessa branch acrescenta sincronização com escolhas externas de energia
+e serialização das ações. A conciliação futura precisa de preservar esse trabalho,
+os seus consumidores/testes e o mapeamento por domínio; um apply da fonte anterior
+substituiria uma alteração que já existe em Git. Não usar um contador de drift
+para decidir automaticamente qual branch prevalece. A exclusão Coucou/DMS e a
+suspensão de commits continuam em vigor. Repetir o plano e preflight de recuperação
+depois da revisão conjunta, antes de qualquer instalação autorizada.
+
+### Conciliação da fonte global já versionada
+
+A fonte domains/hardware/home/.local/bin/perfil foi depois conciliada com o
+ficheiro do commit local d47b66f7613bac305bfd22cda5ae95f65bd0a10d, preservado em
+fix/dms-estabilidade. Não é captura automática do ficheiro ativo: os bytes vêm
+da revisão Git existente, cujo hash coincide com a leitura nativa anterior.
+O mapeamento HOME, modo 0755, capture, paths de estado e histórico não mudam.
+O registo de compatibilidade conserva o payload anterior e fixa o hash novo.
+
+sincronizar acompanha a energia escolhida externamente sem escrever de volta
+no daemon de energia. Balanced preserva Apresentação; um modo desconhecido não
+altera o estado local. As ações são serializadas pelo lock do próprio helper
+em XDG_STATE_HOME/hypr/perfil.lock, ou no fallback HOME/.local/state. Consultas
+de estado não criam nem adquirem esse lock. Este lock de runtime é distinto dos
+locks/journals de deployment HOME/system, que permanecem nos caminhos legados.
+
+Os quatro testes de sincronização da revisão anterior foram preservados/adaptados
+ao source resolver do domínio. Dois controlos adicionais verificam estado sem
+escrita/lock e libertação do ficheiro de lock após falha do dispatch. Os 26 testes
+da CLI usam HOME temporário e clientes de energia/DMS/compositor simulados; os
+cinco testes de layout conservam os contratos históricos original/portable.
+
+O drift nativo selecionado passou a ok, sem escrever o destino, executar o helper
+ou criar backup/journal novo. Journals anteriores não foram alterados para
+atribuir a esta intervenção a instalação feita por outra sessão; uma recuperação
+antiga pode recusar essa edição posterior, conforme o seu preflight. Plugins,
+preferências, providers e componentes ativos Coucou/DMS continuam excluídos da
+conciliação. Os consumidores dessa outra branch foram preservados, sem os copiar.
+Não é uma prova nova de energia, aparência, IPC ou concorrência gráfica real.

@@ -75,7 +75,22 @@ cp/mv nativos preparam uma geração idêntica e exercitam recuperação manual 
 fronteiras: depois de guardar a anterior e depois de publicar a candidata. Os hashes
 e o inode da geração original devem regressar. Isto não é um novo instalador,
 journal ou rollback automático para o anfitrião; não há prova de power loss,
-upgrade entre releases distintas, ownership root/SELinux, daemon, inferência ou GPU.
+upgrade entre releases distintas ou ownership root/SELinux.
+
+Depois da recuperação da geração, o mesmo cenário exige agora o daemon nativo
+desse prefixo. Antes de criar estado ou sockets, recusa o host e interfaces além
+de lo. HOME e OLLAMA_MODELS são diretórios novos e privados do fixture; o ambiente
+não herda proxies/credenciais e desativa cloud e prune. Duas inicializações devem
+responder GET /api/version com a versão fixada e GET /api/tags e /api/ps com listas
+vazias. Só consulta IPv4 loopback desse namespace: sem proxies, redirects,
+endpoints de escrita/inferência ou respostas acima de 64 KiB. Termina/recolhe o
+filho mesmo após falha e exige recusa da ligação depois de parar; o inventário do
+bundle tem de permanecer igual. Não exporta output do daemon ou o HOME gerado.
+O controlador rejeita relatórios antigos/parciais sem estes controlos.
+
+Isso testa a API vazia em UID1000, sem systemd, conta ollama, instalação root,
+SELinux dos destinos de produção, inferência, GPU ou modelos reais. O contentor
+continua sem rede externa e é removido; não se contacta a API da estação.
 
 O relatório separado local/fedora-ollama-bundle-report.json inclui árvore do índice,
 imagem, artefacto, inventário e resultados, em modo 0600. Não confundir este cenário

@@ -12,7 +12,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -109,7 +109,8 @@ class OllamaBundleTests(unittest.TestCase):
                 if argv[-1] == '--version':
                     return subprocess.CompletedProcess(argv, 0, b'Warning: could not connect to a running Ollama instance\nWarning: client version is 0.24.0\n', b'')
                 return native_run(argv, **kwargs)
-            with patch.object(bundle.subprocess, 'run', side_effect=dispatch):
+            with patch.object(bundle.subprocess, 'run', side_effect=dispatch), \
+                    patch.object(bundle, 'daemon_exercise', return_value={'mocked_daemon': True}):
                 result = bundle.exercise(work, artifact, spec)
             self.assertTrue(result['passed'])
             self.assertTrue(result['prepublication_recovery'])
@@ -118,6 +119,121 @@ class OllamaBundleTests(unittest.TestCase):
             self.assertEqual(result['regular_files'], 2)
             self.assertEqual(result['library_symlinks'], 1)
             self.assertEqual(result['inventory']['lib/ollama/libfixture.so']['link'], 'libfixture.so.1')
+
+    def test_daemon_refuses_host_before_files_network_or_processes(self):
+        with patch.object(bundle, 'ROOT', Path('/native-worktree')), \
+                patch.object(bundle, 'safe_path', side_effect=AssertionError('No paths')), \
+                patch.object(bundle.socket, 'socket', side_effect=AssertionError('No socket')), \
+                patch.object(bundle.subprocess, 'Popen', side_effect=AssertionError('No child')), \
+                patch.object(bundle, 'daemon_response', side_effect=AssertionError('No request')), self.assertRaises(ValueError):
+            bundle.daemon_exercise(Path('/private'), Path('/private/prefix'), '0.24.0')
+
+    def test_daemon_responses_use_only_loopback_get_no_proxies_and_bounded_json(self):
+        for endpoint in ('/api/version', '/api/tags', '/api/ps'):
+            response = Mock(status=200)
+            response.getheader.return_value = 'application/json; charset=utf-8'
+            response.read.return_value = b'{"models":[]}'
+            connection = Mock()
+            connection.getresponse.return_value = response
+            with patch.object(bundle.http.client, 'HTTPConnection', return_value=connection) as constructor:
+                self.assertEqual(bundle.daemon_response(12345, endpoint), {'models': []})
+            constructor.assert_called_once_with('127.0.0.1', 12345, timeout=0.5)
+            connection.request.assert_called_once_with('GET', endpoint)
+            response.read.assert_called_once_with(65537)
+            connection.close.assert_called_once_with()
+        for port, endpoint in ((True, '/api/tags'), (80, '/api/tags'), (65536, '/api/tags'),
+                               (12345, '/api/pull'), (12345, 'https://other/api/version')):
+            with patch.object(bundle.http.client, 'HTTPConnection', side_effect=AssertionError('No network')), self.assertRaises(ValueError):
+                bundle.daemon_response(port, endpoint)
+
+    def test_daemon_refuses_nonisolated_interfaces_before_state_or_socket_creation(self):
+        for interfaces in ([], [(1, 'lo'), (2, 'eth0')], [(1, 'native0')]):
+            with patch.object(bundle, 'require_guest'), patch.object(bundle.socket, 'if_nameindex', return_value=interfaces), \
+                    patch.object(bundle, 'safe_path', side_effect=AssertionError('No state')), \
+                    patch.object(bundle.socket, 'socket', side_effect=AssertionError('No socket')), self.assertRaises(ValueError):
+                bundle.daemon_exercise(Path('/private'), Path('/private/prefix'), '0.24.0')
+
+    def test_daemon_rejects_redirects_large_private_invalid_and_non_json_bodies_without_export(self):
+        for status, content, raw in ((302, 'application/json', b'PRIVATE_DIAGNOSTIC'),
+                                     (200, 'text/html', b'PRIVATE_DIAGNOSTIC'),
+                                     (200, 'application/json', b'x' * 65537),
+                                     (200, 'application/json', b'PRIVATE_DIAGNOSTIC')):
+            response = Mock(status=status)
+            response.getheader.return_value = content
+            response.read.return_value = raw
+            connection = Mock()
+            connection.getresponse.return_value = response
+            with patch.object(bundle.http.client, 'HTTPConnection', return_value=connection), self.assertRaises(ValueError) as error:
+                bundle.daemon_response(12345, '/api/version')
+            self.assertNotIn('PRIVATE_DIAGNOSTIC', str(error.exception))
+            connection.close.assert_called_once_with()
+
+    def test_daemon_contract_rejects_wrong_version_nonempty_models_and_extra_fields(self):
+        bundle.daemon_contract({'version': '0.24.0'}, '/api/version', '0.24.0')
+        for endpoint in ('/api/tags', '/api/ps'):
+            bundle.daemon_contract({'models': []}, endpoint, '0.24.0')
+        for reply, endpoint in (({'version': '0.23.0'}, '/api/version'),
+                                 ({'version': '0.24.0', 'ignored': True}, '/api/version'),
+                                 ({'models': [{'name': 'synthetic'}]}, '/api/tags'),
+                                 ({'models': [{'name': 'synthetic'}]}, '/api/ps'),
+                                 ({'models': []}, '/api/pull'), ([], '/api/tags')):
+            with self.subTest(endpoint=endpoint, reply=reply), self.assertRaises(ValueError):
+                bundle.daemon_contract(reply, endpoint, '0.24.0')
+
+    def test_daemon_restart_uses_empty_private_state_and_reaps_both_children(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            reservation = Mock()
+            reservation.__enter__ = Mock(return_value=reservation)
+            reservation.__exit__ = Mock(return_value=False)
+            reservation.getsockname.return_value = ('127.0.0.1', 12345)
+            children = [Mock(), Mock()]
+            for child in children:
+                child.poll.return_value = None
+            replies = [ConnectionRefusedError(), {'version': '0.24.0'}, {'models': []}, {'models': []},
+                       ConnectionRefusedError(), {'version': '0.24.0'}, {'models': []}, {'models': []},
+                       ConnectionRefusedError()]
+            with patch.object(bundle, 'require_guest'), patch.object(bundle.socket, 'if_nameindex', return_value=[(1, 'lo')]), \
+                    patch.object(bundle.socket, 'socket', return_value=reservation), \
+                    patch.object(bundle.subprocess, 'Popen', side_effect=children) as popen, \
+                    patch.object(bundle, 'daemon_response', side_effect=replies), patch.object(bundle.time, 'sleep'):
+                result = bundle.daemon_exercise(root, root / 'prefix', '0.24.0')
+            self.assertTrue(result['daemon_restart'])
+            for call, child in zip(popen.call_args_list, children):
+                self.assertEqual(call.args[0], [str(root / 'prefix/bin/ollama'), 'serve'])
+                env = call.kwargs['env']
+                self.assertEqual(env['HOME'], str(root / 'daemon-account'))
+                self.assertEqual(env['OLLAMA_MODELS'], str(root / 'daemon-models'))
+                self.assertEqual(env['OLLAMA_NO_CLOUD'], '1')
+                self.assertEqual(env['OLLAMA_NOPRUNE'], '1')
+                self.assertEqual(env['OLLAMA_HOST'], '127.0.0.1:12345')
+                self.assertNotIn('HTTP_PROXY', env)
+                self.assertEqual(call.kwargs['stderr'], subprocess.DEVNULL)
+                child.terminate.assert_called_once_with()
+                child.wait.assert_called_once_with(timeout=10)
+
+    def test_failed_daemon_api_control_still_stops_owned_child_and_stop_escalates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            child = Mock()
+            child.poll.return_value = None
+            reservation = Mock()
+            reservation.__enter__ = Mock(return_value=reservation)
+            reservation.__exit__ = Mock(return_value=False)
+            reservation.getsockname.return_value = ('127.0.0.1', 12345)
+            with patch.object(bundle, 'require_guest'), patch.object(bundle.socket, 'if_nameindex', return_value=[(1, 'lo')]), \
+                    patch.object(bundle.socket, 'socket', return_value=reservation), \
+                    patch.object(bundle.subprocess, 'Popen', return_value=child), \
+                    patch.object(bundle, 'daemon_response', return_value={'version': 'wrong'}), self.assertRaises(ValueError):
+                bundle.daemon_exercise(root, root / 'prefix', '0.24.0')
+            child.terminate.assert_called_once_with()
+            child.wait.assert_called_once_with(timeout=10)
+        child = Mock()
+        child.poll.return_value = None
+        child.wait.side_effect = [subprocess.TimeoutExpired('fixture', 10), 0]
+        bundle.stop_daemon(child)
+        child.kill.assert_called_once_with()
+        self.assertEqual([call.kwargs['timeout'] for call in child.wait.call_args_list], [10, 5])
 
     def test_version_requires_the_pinned_upstream_client_warning_not_server_or_errors(self):
         good = subprocess.CompletedProcess([], 0, b'Warning: client version is 0.24.0\n', b'')
@@ -211,19 +327,28 @@ class OllamaBundleTests(unittest.TestCase):
                 if argv[:2] == ['podman', 'create']:
                     return container
                 if argv[:2] == ['podman', 'start']:
-                    return '{"passed":true,"artifact_sha256":"wrong"}'
+                    return json.dumps(payload)
                 if argv[:2] == ['podman', 'inspect']:
                     return '{"ExitCode":0}'
                 return ''
             def snapshot(source, destination, **kwargs):
                 destination.write_bytes(b'public fixture')
-            with patch.object(rebuild, 'ROOT', root), patch.object(rebuild, 'environment', return_value=rebuild.environment()), \
-                    patch.object(rebuild, 'export_index', return_value='d' * 40), patch.object(rebuild, 'execute', side_effect=execute), \
-                    patch('workstation_core.artifact_review.snapshot', side_effect=snapshot), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(rebuild.main(['--run', '--scenario', 'ollama-bundle', '--candidate', '/explicit/archive']), 1)
-            self.assertFalse(json.loads(report.read_text())['passed'])
-            self.assertIn(['podman', 'rm', '--force', container], calls)
-            self.assertEqual(report.stat().st_mode & 0o777, 0o600)
+            artifact = recipe['artifact']['sha256']
+            for payload in ([], {'passed': True, 'artifact_sha256': 'wrong'},
+                            {'passed': True, 'artifact_sha256': artifact},
+                            {'passed': True, 'artifact_sha256': artifact, 'daemon_started': True, 'daemon': []},
+                            {'passed': True, 'artifact_sha256': artifact, 'daemon_started': True,
+                             'daemon': {'daemon_api_version': recipe['version']}}):
+                calls.clear()
+                with self.subTest(payload=payload), patch.object(rebuild, 'ROOT', root), \
+                        patch.object(rebuild, 'environment', return_value=rebuild.environment()), \
+                        patch.object(rebuild, 'export_index', return_value='d' * 40), \
+                        patch.object(rebuild, 'execute', side_effect=execute), \
+                        patch('workstation_core.artifact_review.snapshot', side_effect=snapshot), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(rebuild.main(['--run', '--scenario', 'ollama-bundle', '--candidate', '/explicit/archive']), 1)
+                self.assertFalse(json.loads(report.read_text())['passed'])
+                self.assertIn(['podman', 'rm', '--force', container], calls)
+                self.assertEqual(report.stat().st_mode & 0o777, 0o600)
 
 
 if __name__ == '__main__':

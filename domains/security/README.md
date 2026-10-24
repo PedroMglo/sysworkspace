@@ -19,8 +19,12 @@ A auditoria não valida todas as regras SELinux, SSH, sudo ou a posse física da
 [Autenticação](AUTHENTICATION.md) distingue inputs versionados de outputs gerados
 por authselect, inscrições privadas e dois históricos de recuperação. O cenário
 VM authentication usa ferramentas reais para preview, instalação, seleção e
-recuperação após reboot; a imagem não tem pam_u2f.so e não testa passwords/chave.
-Não altera autenticação na estação.
+recuperação após reboot. Os pré-requisitos assinados incluem pam_u2f; pamtester
+verifica password correta/incorreta e ausência de inscrição numa identidade
+sintética antes/depois do reboot. Um subteste SSH nativo separado comprova uma
+sessão de comando com password correta, UID esperado e recusa da password errada,
+em loopback isolado, sem mudar PAM. Consola/login gráfico e sucesso com chave
+física continuam fora dessa prova. Não altera autenticação na estação.
 
 [SSH](SSH.md) identifica inputs OpenSSH/crypto-policies externos e a unidade
 vendor, separando metadados RPM, observação selecionada e política efetiva.
@@ -34,3 +38,7 @@ impede importar seleções locais. A fonte não prova login, tray ou autenticaç
 [Semgrep global e estado privado](../development/GLOBAL-TOOL-STATE.md) distingue
 a ferramenta uv já declarada de settings/identidade/token locais. As regras e
 resultados dos projetos conservam os seus próprios gestores.
+
+[Preferências ABRT/sealert](../system/DIAGNOSTICS.md) conservam gestão local,
+separadas de relatórios/AVCs e políticas SELinux. Não executar sugestões ou
+alterar labels/módulos como parte da consulta do catálogo.

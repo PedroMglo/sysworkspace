@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "dnsmasq",
+      "evra": "0:2.92-4.fc44.x86_64",
+      "filename": "dnsmasq-2.92-4.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/dnsmasq-2.92-4.fc44.x86_64.rpm",
+      "size": 394590,
+      "sha256": "ca701eb3e7624b82d150c8289531bc6250eb215e945854c3c451cf195db659b5"
+    }
+  ]
+}

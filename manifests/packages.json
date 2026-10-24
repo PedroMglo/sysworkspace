@@ -4,7 +4,7 @@
   "captured": "2026-10-17",
   "grupos": {
     "desktop-base": {
-      "descricao": "Hyprland, DMS, Quickshell, portais, áudio, temas, terminal, ficheiros (Dolphin, Yazi) e ferramentas dos atalhos",
+      "descricao": "Hyprland, DMS, Quickshell, greeter com recuperação GDM, portais, áudio, temas, terminal, ficheiros (Dolphin, Yazi) e ferramentas dos atalhos",
       "omissao": true,
       "pacotes": [
         "hyprland",
@@ -107,6 +107,7 @@
         "gnome-menus",
         "xorg-x11-server-Xwayland",
         "pavucontrol",
+        "gdm",
         "greetd",
         "greetd-selinux",
         "dms-greeter",

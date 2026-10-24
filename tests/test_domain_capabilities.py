@@ -14,6 +14,20 @@ import workstation as ws
 from workstation_core import audit_extra, catalog, coverage, tool_state, unit_relations
 
 
+@contextlib.contextmanager
+def unreviewed_private_observation():
+    """Keep unknown-state checks independent of decisions about real applications."""
+    read = catalog.read
+    def fixture(root, name):
+        value = read(root, name)
+        if name == 'observed/coverage':
+            value['configurations'].append(dict(name='TestPrivateUnreviewedFixtureNamespace',
+                kind='private-state', reason='Synthetic private observation with no reviewed policy'))
+        return value
+    with patch.object(catalog, 'read', side_effect=fixture):
+        yield 'observed-config:TestPrivateUnreviewedFixtureNamespace'
+
+
 class UnitRelationsTests(unittest.TestCase):
     def test_section_reset_continuation_and_unresolved_specifiers(self):
         text = '[Unit]\nAfter=old.service\nAfter=\nAfter=network.target \\\n tailscaled.service\nWants=worker@%i.service\n[Service]\nAfter=not-a-dependency.service\n'
@@ -131,7 +145,8 @@ class CoverageTests(unittest.TestCase):
                 self.assertNotIn('desired', resource)
 
     def test_shared_domain_policy_preserves_mixed_subsets_and_private_unknowns(self):
-        data = catalog.build()
+        with unreviewed_private_observation() as unreviewed:
+            data = catalog.build()
         mixed = catalog.resolve(data, 'observed-config:systemd')
         self.assertGreater(len(mixed['declared_configuration_domains']), 1)
         self.assertEqual(mixed['domain_basis'], 'declared-application-local-policy')
@@ -140,10 +155,17 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(responsibilities['remaining_configuration'], 'application-local')
         self.assertGreater(len({r['domain'] for r in responsibilities['resources']}), 1)
         self.assertIn('not live creator', responsibilities['remaining_configuration_policy']['scope'])
-        private = catalog.resolve(data, 'observed-config:Codex')
+        private = catalog.resolve(data, unreviewed)
         self.assertEqual(private['classification'], 'SENSITIVE')
         self.assertEqual(private['configuration_responsibilities']['resources'], [])
         self.assertEqual(private['configuration_responsibilities']['remaining_configuration'], 'unknown')
+        self.assertEqual(private['manager'], 'none')
+        self.assertFalse(private['declarative'])
+        self.assertNotIn('desired', private)
+        preserved = catalog.resolve(data, 'observed-config:Codex')
+        self.assertEqual(preserved['classification'], 'SENSITIVE')
+        self.assertEqual(preserved['configuration_responsibilities']['remaining_configuration'], 'application-local')
+        self.assertFalse(preserved['declarative'])
 
     def test_exact_file_aliases_do_not_inflate_owner_review_or_source_counts(self):
         data = coverage.report(ws.ROOT)
@@ -193,9 +215,10 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(catalog.resolve(data, 'observed-config:BraveSoftware')['configuration_coverage'], 'not-adopted')
 
     def test_pending_resources_explain_counts_without_adopting_observed_configuration(self):
-        data = coverage.report(ws.ROOT)
+        with unreviewed_private_observation() as unreviewed:
+            data = coverage.report(ws.ROOT)
         self.assertEqual(len(data['review_resources']), data['pending']['owner_review'])
-        self.assertIn('observed-config:Codex', {r['resource'] for r in data['review_resources']})
+        self.assertIn(unreviewed, {r['resource'] for r in data['review_resources']})
 
     def test_service_review_separates_known_configuration_and_link_intent_from_unknown_origin(self):
         data = coverage.report(ws.ROOT)

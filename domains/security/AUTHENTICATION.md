@@ -223,3 +223,42 @@ duas acct_mgmt antes e depois de reboot, remoção da conta de teste e recupera�
 das tabelas ativas/ficheiros/perfil/pacotes. Só pam-u2f/pamtester foram adicionados
 e removidos, preservando as bibliotecas existentes. Suite: 1355 testes nativos
 sem skips e 1355 Fedora 44 com 28 skips. [Evidência e limites](../../docs/VALIDATION.md#chamadas-pam-sintéticas-na-vm--22-10-2026).
+
+## Sessão SSH com password e identidade sintética
+
+A extensão de 23-10 do cenário authentication usa o servidor/cliente OpenSSH
+nativos e o PAM sshd do guest, com auth/account/session a incluir password-auth.
+[UsePAM](https://man7.org/linux/man-pages/man5/sshd_config.5.html) abrange esses
+percursos; o teste exige a configuração efetiva e um comando executado com o UID
+sintético, além da autenticação. Não altera stacks, perfis, inscrições ou política
+do SSH da estação. system-auth conserva o requisito U2F e a recusa sem inscrição.
+
+O servidor existe só numa network namespace com loopback, separado do SSH de
+controlo. Tem uma chave efémera fixada no cliente, apenas password, utilizador e
+comando id -u autorizados, sem TTY/forwarding/root. O fixture usa o backend público
+DEFAULT crypto-policies e restorecon somente nos seus ficheiros temporários;
+não relaxa SELinux ou instala módulos. Uma identidade UID21002/GID nobody, sem
+HOME/mail/subids, recebe password aleatória privada. A sessão correta tem de
+retornar esse UID; a errada tem de terminar com recusa de autenticação específica.
+Falha de conexão, host key ou exit 255 genérico não conta como esse controlo.
+
+O controlador não regista credenciais, stdout/stderr de autenticação ou passwords
+em argv/ambiente. O askpass lê só o ficheiro privado temporário; chave/password
+são removidas no finally. A remoção da identidade recusa alterações independentes,
+não usa force/remove e exige tabelas ativas/PAM iguais. Só termina sessões da
+identidade criada no guest. Namespace e ficheiros próprios são removidos no sucesso;
+um log privado do servidor pode ficar para diagnóstico em falha.
+
+O ensaio 1a4f686642e549e580e179b3696d82b1 passou com a árvore preparada
+73c2aa0a4727529df0dc450418e129b501e27f7b: três boots/dois reboots,
+password correta/UID esperado e errada recusada antes/depois do reboot, juntamente
+com os controlos PAM anteriores e a recuperação de perfil/ficheiros/pacotes.
+As identidades, namespace e credenciais próprias foram removidas; SELinux ficou
+Enforcing e a imagem base/estação não foram alteradas. Os testes adicionais de
+limpeza com mocks não modificam o helper dessa prova.
+
+Isto comprova uma sessão SSH de comando na configuração sintética delimitada.
+Não prova consola, greeter/Cockpit, sessão gráfica, sucesso com YubiKey, política
+SSH efetiva da estação, todos os módulos/contextos ou recuperação offline.
+Os campos anteriores password_login_proven/full_authentication_reconstruction_proven
+continuam false no seu âmbito geral; os novos resultados SSH têm nomes próprios.

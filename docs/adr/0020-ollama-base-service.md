@@ -81,3 +81,20 @@ inalterado. Não foi iniciado/reiniciado serviço ou executado o binário pelo p
 Fontes primárias: [template e efeitos do instalador fixado](https://github.com/ollama/ollama/blob/v0.24.0/scripts/install.sh),
 [limites de unarchive](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/unarchive_module.html),
 [verificação systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html#verify%20FILE%E2%80%A6).
+
+## Prova privilegiada posterior — 23-10-2026
+
+O [cenário ollama-service](../../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável)
+passou bundle root/labels, conta sintética, aplicação/idempotência pelo mesmo
+gestor e API privada após reboot. Rollback/recover da unidade e recuperação das
+tabelas ativas/inventário RPM passaram no guest Enforcing. O writer e o âmbito
+do grupo não mudaram: setup do runtime/conta e drop-in /run pertencem apenas ao
+fixture. Não há novo instalador nativo, ativação declarada, gestão de modelos,
+prova de upgrade ou power loss do par binário/bibliotecas.
+
+A extensão posterior passou também o grupo separado ollama: drop-in derivado da
+mesma fonte, try-restart com consumidor privado ativo/inativo e recuperação após
+reboot com outra InvocationID e preferências retiradas. São dois journals/grupos
+do mesmo gestor, sem transferir a afinação para a unidade base ou para Ansible.
+A API vazia não prova efeitos dos parâmetros em GPU/inferência.
+[Evidência e limites](../VALIDATION.md#afinação-ollama-e-restart-nativo--23-10-2026).

@@ -1,4 +1,4 @@
-"""Native PAM calls and authselect/file recovery; synthetic guest only, no token/login."""
+"""Native PAM/SSH command sessions and recovery; synthetic guest, no token/console login."""
 import argparse
 import contextlib
 import io
@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vm_guest as guest
 import vm_auth_packages as prerequisites
 import vm_pam_behavior as pam
+import vm_ssh_password as ssh_password
 
 SCENARIO = 'authentication'
 PROFILE = 'vfoc-yubikey'
@@ -125,6 +126,7 @@ def check(run_id, phase):
         assert helper.last(env)['dir'] == journal['dir'], 'Idempotence must not create another transaction'
         active = states(helper, env, GENERATED)
         pam_behavior = pam.exercise(run_id)
+        ssh_behavior = ssh_password.exercise(run_id)
         assert states(helper, env, GENERATED) == active, 'PAM calls must preserve generated files'
         state.update(phase='applied', active=active)
         guest.save(state)
@@ -135,6 +137,7 @@ def check(run_id, phase):
                     pam_u2f_module_available=True, prerequisite_packages=package_bootstrap,
                     prerequisite_bootstrap_idempotent=True, module_check=module,
                     synthetic_pam_behavior=pam_behavior,
+                    synthetic_ssh_password_session=ssh_behavior,
                     yubikey_enrollment_or_authentication_proven=False, password_login_proven=False,
                     authselect_version=guest.execute(['rpm', '-q', 'authselect']).strip())
     state = json.loads(guest.STATE.read_text())
@@ -161,6 +164,7 @@ def check(run_id, phase):
         guest.execute(['authselect', 'check'])
         assert states(helper, env, GENERATED) == state['active']
         pam_behavior = pam.exercise(run_id)
+        ssh_behavior = ssh_password.exercise(run_id)
         assert states(helper, env, GENERATED) == state['active'], 'PAM calls must preserve generated files'
         # Restore the generator's selection/output BEFORE undoing its template.
         guest.execute(['authselect', 'backup-restore', state['authselect_backup']])
@@ -185,7 +189,8 @@ def check(run_id, phase):
                     native_authselect_backup_restored=True, original_selection_and_outputs_restored=True,
                     file_transaction_rolled_back=True, sudo_syntax_valid=True,
                     interruption_before_profile_activation=True, pam_prerequisites_survived_reboot=True,
-                    synthetic_pam_behavior_after_reboot=pam_behavior)
+                    synthetic_pam_behavior_after_reboot=pam_behavior,
+                    synthetic_ssh_password_session_after_reboot=ssh_behavior)
     assert phase == 'verify-root' and state['phase'] == 'prepared-interruption'
     assert helper.last(env)['status'] == 'files'
     with contextlib.redirect_stdout(io.StringIO()):

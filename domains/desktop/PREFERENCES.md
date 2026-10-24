@@ -244,3 +244,38 @@ recolher logs ou iniciar métodos para consultar o catálogo. IBus e dconf têm
 políticas privadas separadas. Uma alteração futura exige identificar consumidor,
 versão, input e efeitos, com backup e recuperação próprios. O rollback HOME do
 autostart não repõe genericamente o ambiente nem os processos da sessão.
+
+## Diálogos Qt, documentação e arquivos
+
+Três políticas administrativas preservam QtProject.conf, yelp e xarchiver nas
+aplicações/utilizador. Os inputs Qt/Dolphin/Yazi e os restantes namespaces GNOME
+conservam fontes e seleção; não se acrescentam pacotes ou targets. Inspect pelos
+IDs observed-config:NOME e paths pelos agrupamentos qt-preferences, ficheiros e
+gnome-account-state mostram a decisão, sem abrir a conta ou iniciar aplicações.
+
+[QSettings](https://doc.qt.io/qt-6/qsettings.html) permite hierarquia e overrides;
+o [QFileDialog 6.10](https://raw.githubusercontent.com/qt/qtbase/6.10/src/widgets/dialogs/qfiledialog.cpp)
+usa a organização QtProject e mantém histórico, atalhos e último local no grupo
+FileDialog. Não atribui um writer exclusivo a Qt Creator ou comprova quais campos,
+versões/consumidores existem nesta conta. Não copiar o ficheiro inteiro ou abrir
+um seletor para inventário; preferências Qt declaradas continuam separadas desse
+estado partilhado e de paths privados.
+
+[Xarchiver](https://raw.githubusercontent.com/ib/xarchiver/master/src/pref_dialog.c)
+resolve a configuração por GLib, pode criar diretórios/migrar o input legado e
+guarda comandos/paths. Não iniciar a interface ou testar arquivos, extrações,
+sobrescrita e comandos para validar esta política. O nome RPM xarchiver estava
+ausente na consulta de 23-10, sem excluir outras instalações ou autorizar limpeza.
+Não instalar a aplicação por existir um namespace observado.
+
+[Yelp](https://apps.gnome.org/Yelp/) é um visualizador de documentação com pesquisa
+e favoritos. O schema público do RPM 49.2-1.fc44 inclui preferências e estado por
+documento; não se leram valores dconf, favoritos, histórico ou documentação privada.
+Isto não comprova que o namespace yelp seja utilizado por essa versão ou tenha
+o mesmo formato. Dconf mantém a política privada já existente.
+
+Confirmar privadamente versão, input e consumidor antes de qualquer alteração,
+com backup apropriado. Uma seleção pública exige campos e recuperação próprios;
+rollback de configurações não recupera arquivos sobrescritos, documentos ou dados
+apagados. Esta preservação não oferece restauro declarativo do estado privado.
+Retirar a política só reabre a revisão, sem remover ficheiros ou mudar aplicações.

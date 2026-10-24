@@ -153,3 +153,62 @@ seus gestores. A implementação pode ter outro owner, como na telemetria AI Loc
 Estas relações não expandem catalog.members, não acrescentam deployment e não
 declaram enable/disable: a intenção privada do projeto continua fora do sysworkspace.
 Histórico, integridade e restantes overrides mantêm os desconhecidos/revisões.
+
+## Inputs autostart globais revistos — 23-10-2026
+
+A baseline generated-units referencia onze inputs system-autostart, associados a
+RPMs. A atualização nativa leu apenas esses caminhos: dez regulares coincidem em
+digest SHA256, modo e root:root com os cabeçalhos locais. Só depois da igualdade
+foram extraídos Name, basename do programa Exec e campos fechados de condição/
+booleanos presentes; argumentos, conteúdos integrais e perfis ficaram privados.
+
+| Input em /etc/xdg/autostart/ | Papel identificado nos metadados / pacote |
+| --- | --- |
+| geoclue-demo-agent.desktop | Agente demo Geoclue; geoclue2. O input tem NotShowIn=GNOME. |
+| gnome-keyring-pkcs11.desktop | Armazenamento de certificados/chaves; gnome-keyring. |
+| gnome-keyring-secrets.desktop | Serviço de armazenamento de segredos; gnome-keyring. |
+| gnome-keyring-ssh.desktop | Agente SSH; gnome-keyring. Os três inputs limitam OnlyShowIn a GNOME/Unity/MATE; não se consultaram cofres ou identidades. |
+| liveinst-setup.desktop | Setup Liveinst; anaconda-live. A presença do input conserva a gestão RPM, sem intenção de o executar ou remover deduzida. |
+| nvidia-settings-user.desktop | Cliente nvidia-settings; o input reporta Hidden=false e X-GNOME-Autostart-enabled=true. Não se abriu o cliente nem acordou a GPU. |
+| org.freedesktop.problems.applet.desktop | Reporting de problemas; abrt-gui. O input é o link vendor descrito abaixo. |
+| org.gnome.SettingsDaemon.DiskUtilityNotify.desktop | Notificações da ferramenta de discos; gnome-disk-utility, com OnlyShowIn=GNOME. |
+| sealertauto.desktop | Interface SELinux Troubleshooter; setroubleshoot. Não se leram AVCs ou executaram sugestões. |
+| vboxclient.desktop | Cliente da sessão VirtualBox; virtualbox-guest-additions. |
+| vmware-user.desktop | Agente da sessão VMware; open-vm-tools-desktop. A presença dos dois inputs não determina as condições efetivas de execução. |
+
+O input ABRT é um symlink root:root para o alvo exato
+/usr/share/applications/org.freedesktop.problems.applet.desktop esperado pelo
+cabeçalho RPM. A revisão comparou o readlink com essa definição e leu apenas o
+alvo público regular, sem outros links/pais redirecionados. O alvo também coincide
+em digest, modo e dono com o RPM. Os dois objetos e cabeçalhos permaneceram estáveis;
+não se seguiram destinos privados ou arbitrários. Modo 0777 do symlink não atribui
+esse modo de escrita ao alvo regular.
+
+As [condições autostart XDG](https://specifications.freedesktop.org/autostart/latest/)
+dependem da precedência e do ambiente. A chave
+[NoDisplay](https://specifications.freedesktop.org/desktop-entry/latest/recognized-keys.html)
+controla a apresentação em menus; não declara supressão do autostart. Hidden,
+OnlyShowIn/NotShowIn, TryExec e extensões têm semânticas próprias. Nesta leitura
+não se avaliaram overrides HOME, sessão efetiva, executáveis ou o generator;
+uma unidade observada anteriormente pode conservar estado/cache de outro momento.
+
+DNF/RPM conserva estes inputs vendor. Uma alteração pessoal futura precisa de
+seleção explícita e um único owner para o override, plano/backup/validação e
+recuperação no gestor certo. Não copiar outputs gerados para units persistentes,
+aplicar o grupo desktop em massa, mascarar serviços ou remover pacotes pela mera
+presença dos inputs. Rollback HOME só cobre os seus destinos; RPM/transações e
+estado de execução exigem os procedimentos próprios. Não reiniciar a sessão ou
+recarregar generators para validar estes metadados.
+
+```sh
+sysworkspace inspect 'service:user:app-org.freedesktop.problems.applet@autostart.service' --json
+sysworkspace generated --json --output local/generated-unit-metadata.json
+rpm -qf /etc/xdg/autostart/org.freedesktop.problems.applet.desktop
+```
+
+As consultas acima conservam os seus âmbitos anteriores e não repetem por si só
+a verificação de bytes desta revisão. Os relatórios privados são
+local/system-autostart-vendor-inputs-current.json e
+local/abrt-system-autostart-link-current.json. Assinatura, instalador histórico,
+overrides e ativação efetiva continuam separados; as 40 revisões de unidades
+não foram fechadas por esta comparação.

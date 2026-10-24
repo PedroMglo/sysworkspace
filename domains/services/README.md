@@ -236,6 +236,10 @@ Referências: [SourcePath na API systemd](https://www.freedesktop.org/software/s
 
 ### Política dos inputs autostart declarados
 
+Os [onze inputs autostart globais](PROVENANCE.md#inputs-autostart-globais-revistos--23-10-2026)
+têm também uma revisão nativa de digest/metadados e papéis documentados. Conservam
+DNF/RPM, com overrides/ativação separados, sem novos targets ou requisitos.
+
 ```sh
 sysworkspace inspect service:user:app-solaar@autostart.service --json
 sysworkspace paths service:user:app-solaar@autostart.service --json
@@ -388,6 +392,9 @@ atribui overrides privados. Ambiguidades, falhas e limites ficam explícitos.
 [Ollama](OLLAMA.md) reúne binário/bibliotecas, serviço, afinação e fronteira AI Local.
 A receita upstream permite conferir um candidato e um membro regular em sandbox;
 não instala ou atribui ao sysworkspace os modelos e workloads externos.
+O [ensaio VM](../../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável)
+passou bundle root/SELinux, conta sintética, unidade pelo gestor system e API vazia,
+com reboot/rollback/recover. É uma prova delimitada, sem adoção ou instalação nativa.
 
 ## Restante namespace systemd da conta
 

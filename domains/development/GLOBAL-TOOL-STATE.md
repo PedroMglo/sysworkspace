@@ -138,3 +138,25 @@ As referências upstream descrevem contratos, não identificam a versão instala
 
 As consultas e limites têm testes offline e passaram pelo launcher fora do checkout.
 [Resultados da revisão](../../docs/VALIDATION.md#estado-local-e-consulta-de-ferramentas-globais--22-10-2026).
+
+## Crossnote: configuração global e fronteira dos notebooks
+
+development-local-state preserva o namespace global crossnote, sem novos pacotes,
+targets ou gestor de notas. A [documentação upstream](https://shd101wyy.github.io/crossnote/)
+distingue configuração global XDG/crossnote dos inputs .crossnote por notebook,
+e admite configurações/scripts, exportação e servidores. Não importar a biblioteca,
+abrir previews, executar código, iniciar serve ou correr npx para descobrir o
+estado. Inputs, dependências e dados dos notebooks continuam nos seus projetos.
+
+A [fonte do Notebook](https://github.com/shd101wyy/crossnote/blob/develop/src/notebook/index.ts)
+também distingue opções fornecidas pelo host e inputs do notebook. Isso não prova
+o cliente, versão ou raiz efetivos desta conta, nem atribui o namespace inteiro
+ao VS Code. A consulta RPM de 23-10 não encontrou o nome crossnote; uma biblioteca
+de extensão ou projeto pode existir sem esse RPM. Não se enumeraram extensões
+privadas, seguiram symlinks ou leram notas/config.js/head.html.
+
+inspect observed-config:crossnote e paths development-local-state localizam a
+política. Os campos VS Code já selecionados conservam HOME; esta decisão não
+alarga a seleção. Alterar/restaurar os restantes inputs exige backup privado
+revisto e validação no cliente/versão certos. Não executar scripts do backup
+durante inventário; rollback HOME não restaura os notebooks ou esses conteúdos.

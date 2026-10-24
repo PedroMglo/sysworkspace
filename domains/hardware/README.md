@@ -3,6 +3,10 @@
 [Perfis da sessão](PROFILES.md): helper/unidade user, pedidos ao daemon de sistema,
 preferências DMS que excluem a troca automática e limites da recuperação runtime.
 `inspect perfil` e `paths perfil` localizam os recursos com os respetivos gestores.
+Em 23-10, o helper nativo coincidiu com o commit local 1825ba7 de
+fix/dms-estabilidade, em vez da fonte inicial desta worktree. A fonte global foi
+depois conciliada com a revisão já existente d47b66f; o drift selecionado ficou
+sem diferenças, sem instalação ou ação de energia. [Diferença e limites](PROFILES.md#comparação-do-helper-entre-branches--23-10-2026).
 
 Grupos de pacotes hardware-ASUS/NVIDIA são explícitos. Fontes de energia, udev,
 sysctl e overrides vivem no manifesto system e em `files/` e `selinux/`; variantes HOME em
@@ -126,6 +130,15 @@ desfazem automaticamente o parâmetro já carregado. Essas operações críticas
 revisão própria. Os testes usam diretórios temporários, mocks e injeção de falhas;
 não ensaiam suspend/resume ou mudanças de driver na estação.
 
+O [cenário VM power](../../automation/testing/VM.md#power-módulo-selinux-e-tuned-reais)
+comprova adicionalmente a publicação/recuperação do ficheiro, compilação,
+instalação e reposição do módulo SELinux nativo e desativação/reativação de tuned,
+com Enforcing, quatro boots e duas interrupções. A renovação
+cb82f2d0838b42a88b0b53e6ca8bfc57 usa a árvore
+69ed66cb272327692e5a87ac542e50f0eb94bd9f. Repõe o inventário dos RPMs
+adicionados ao guest; não promete desfazer todos os estados gerados por scriptlets.
+Não há GPU, carregamento de driver ou ensaio de suspensão nessa prova.
+
 ## CDI e áudio Bluetooth
 
 A [vista de áudio da sessão](../desktop/AUDIO.md) separa pacotes/unidades vendor,
@@ -135,6 +148,16 @@ preferências da aplicação e autenticação privada do backport abaixo.
 O grupo não muda drivers nem é selecionado por omissão. `inspect bluetooth-audio`
 localiza a receita manual em `recipes/pipewire-hfp/`, hashes e recuperação. O plugin
 é instalado num slot próprio da conta; os codecs do vendor não são substituídos.
+
+Para CDI, editar as duas fontes encontradas por `paths nvidia-cdi`,
+rever `plan --layer system --system-group nvidia-cdi` e os consumidores antes de
+aplicar. O gestor publica nos caminhos Linux e usa try-restart apenas nos serviços
+ativos. Backups/rollback/recover conservam os caminhos legados de system.
+O [ensaio CDI em VM](../../automation/testing/VM.md#cdi-nvidia-com-consumidores-sintéticos)
+passou três boots com PCI/consumidores sintéticos: condição anterior preservada,
+GPU ausente omite execução, entrada display sintética permite-a, restart ativo,
+preservação de inativos, ficheiros/labels, idempotência, rollback e recover.
+Não prova a composição vendor, geração CDI, WSL, dispositivos ou workloads reais.
 
 ## Regras udev
 

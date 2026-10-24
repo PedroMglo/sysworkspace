@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import capture_inventory
 import workstation
-from workstation_core import catalog, coverage, package_policy
+from workstation_core import catalog, coverage, package_metadata, package_policy
 
 
 class PackageLifecycleTests(unittest.TestCase):
@@ -54,6 +54,85 @@ class PackageLifecycleTests(unittest.TestCase):
         self.assertIsNone(package_policy.responsibilities(dict(name='unreviewed', kind='base'), decisions))
         conditional = dict(pattern='kernel', kind='base', reason='Requires evidence', installation_reason='User')
         self.assertIsNone(package_policy.responsibilities(dict(name='kernel', kind='base'), [conditional, *decisions]))
+
+    def test_external_native_lifecycle_uses_all_published_reason_evidence_without_adoption(self):
+        with patch.object(workstation.subprocess, 'run', side_effect=AssertionError('Offline only')):
+            data = catalog.build()
+            report = coverage.report(workstation.ROOT)
+        external = [r for r in data['resources'] if r.get('observation', {}).get('kind') == 'external-native']
+        self.assertEqual(len(external), 39)
+        # wireguard-tools is already represented by its external RPM provider;
+        # do not duplicate it as an unowned observation or replace that owner.
+        wireguard = catalog.resolve(data, 'package:wireguard-tools')
+        self.assertEqual(wireguard['manager'], 'external')
+        self.assertNotIn('package_responsibilities', wireguard)
+        pending = {r['resource']: r for r in report['review_resources']}
+        for resource in external:
+            policy = resource['package_responsibilities']
+            self.assertEqual(policy['lifecycle']['manager'], 'rpm-dnf')
+            self.assertEqual(policy['lifecycle']['disposition'], 'preserve-observed')
+            evidence = policy['published_condition']
+            self.assertEqual(evidence['source'], package_metadata.RPM_SNAPSHOT)
+            self.assertEqual(evidence['snapshot_sha256'], resource['published_rpm']['snapshot_sha256'])
+            self.assertIsNone(evidence['snapshot_date'])
+            self.assertEqual(evidence['matching_records'], len(resource['published_rpm']['records']))
+            self.assertEqual(policy['historical_origin'], 'not-established-by-policy')
+            self.assertEqual(policy['configuration_ownership'], 'not-assigned')
+            self.assertEqual(policy['effective_state'], 'not-verified')
+            self.assertEqual(resource['manager'], 'none')
+            self.assertFalse(resource['declarative'])
+            self.assertNotIn('desired', resource)
+            self.assertEqual(pending[resource['id']]['review_dimensions'],
+                             ['installation-origin', 'configuration-ownership', 'rebuild-recovery'])
+
+    def test_external_native_class_alone_empty_or_conflicting_snapshots_cannot_supply_reason(self):
+        data = catalog.build()
+        row = catalog.resolve(data, 'observed-package:bcc')
+        observation, published = row['observation'], row['published_rpm']
+        decisions = capture_inventory.policy()['packages']
+        self.assertIsNotNone(package_policy.responsibilities(observation, decisions, published))
+        for value in (None, [], 'invalid', {}, dict(published, snapshot_available=False),
+                      dict(published, status='not-published'), dict(published, records=[]),
+                      dict(published, snapshot_sha256=None), dict(published, source='unreviewed'),
+                      dict(published, records=[{}]),
+                      dict(published, records=[*published['records'], dict(published['records'][0], installation_reason='User')]),
+                      dict(published, records=[dict(published['records'][0], snapshot_disposition='review')]),
+                      dict(published, records=[dict(published['records'][0], name='different')])):
+            with self.subTest(snapshot=value):
+                self.assertIsNone(package_policy.responsibilities(observation, decisions, value))
+        self.assertIsNone(package_policy.responsibilities(dict(observation, kind='review'), decisions, published))
+        shadow = dict(pattern='bcc', kind='external-native', reason='Unreviewed first match')
+        self.assertIsNone(package_policy.responsibilities(observation, [shadow, *decisions], published))
+
+    def test_conditional_policy_requires_external_native_and_exact_reason(self):
+        for reason in (None, 'User', 'unknown', ''):
+            policy = capture_inventory.policy()
+            decision = next(d for d in policy['packages'] if d['kind'] == 'external-native')
+            if reason is None:
+                decision.pop('installation_reason')
+            else:
+                decision['installation_reason'] = reason
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
+                package_policy.validate(policy)
+
+    def test_lost_reason_evidence_reopens_only_lifecycle_without_erasing_review_or_sources(self):
+        before = catalog.build()
+        baseline = package_metadata.load_rpm_snapshot(workstation.ROOT)
+        changed = copy.deepcopy(baseline)
+        changed['records']['bcc'][0]['installation_reason'] = 'User'
+        with patch.object(package_metadata, 'load_rpm_snapshot', return_value=changed), \
+                patch.object(workstation.subprocess, 'run', side_effect=AssertionError('No query')):
+            after = catalog.build()
+            report = coverage.report(workstation.ROOT)
+        identifier = 'observed-package:bcc'
+        self.assertIn('package_responsibilities', catalog.resolve(before, identifier))
+        self.assertNotIn('package_responsibilities', catalog.resolve(after, identifier))
+        self.assertIn(identifier, {r['resource'] for r in report['review_resources']})
+        self.assertEqual({r['id'] for r in before['resources']}, {r['id'] for r in after['resources']})
+        self.assertEqual(before['relations'], after['relations'])
+        for resource in after['resources']:
+            if resource.get('observation', {}).get('kind') == 'external-native' and resource['id'] != identifier:
+                self.assertIn('package_responsibilities', resource)
 
     def test_invalid_administrative_metadata_fails_catalog_and_capture_before_queries(self):
         for change in (dict(manager='packages'), dict(disposition='install'), dict(reviewed_at='2026-02-30'),

@@ -8,11 +8,13 @@
   perfil alternar         Equilibrado → Autonomia; qualquer outro → Equilibrado (Super+Shift+P)
   perfil arrancar         início de sessão (perfil-sessao.service): sai da Apresentação
                           e reaplica a energia do perfil
+  perfil sincronizar      segue a energia escolhida na bateria/Centro de Controlo
 
 O perfil pede energia ao daemon de sistema através de powerprofilesctl. A política
 revista desliga a troca automática AC/bateria do DMS (acProfileName/batteryProfileName
-vazios); outros clientes e performance-run podem alterar energia runtime.
+vazios). O plugin Perfis segue alterações externas por sinais de PowerProfiles.
 """
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -157,7 +159,27 @@ def estado():
     }
 
 
-def main(argv):
+def sincronizar():
+    """Adopt external energy choices without writing back to the power daemon."""
+    alvo = {"power-saver": "autonomia", "balanced": "equilibrado",
+            "performance": "desempenho"}.get(energia())
+    if alvo is None:
+        return False
+    atual, _ = ler()
+    if atual == alvo or (atual == "apresentacao" and alvo == "equilibrado"):
+        return True
+    if atual == "apresentacao":
+        notificacoes_ok = dms("notifications", "disableDoNotDisturb")
+        inibicao_ok = dms("inhibit", "disable")
+        if not notificacoes_ok or not inibicao_ok:
+            return False
+    gravar(alvo, atual)
+    if PERFIS[alvo]["aspeto"] != PERFIS[atual]["aspeto"]:
+        run("hyprctl", "reload")
+    return True
+
+
+def dispatch(argv):
     args = [a for a in argv if not a.startswith("--")]
     if not args:
         e = estado()
@@ -178,8 +200,24 @@ def main(argv):
         return 0 if aplicar(ler()[1]) else 1
     if args[0] == "arrancar":
         return 0 if arrancar() else 1
+    if args[0] == "sincronizar":
+        return 0 if sincronizar() else 1
     print(__doc__.strip(), file=sys.stderr)
     return 2
+
+
+def main(argv):
+    # Serialize native-menu signals with CLI changes (especially Presentation).
+    # Read-only status queries never create or hold a lock.
+    actions = set(PERFIS) | {"alternar", "voltar", "arrancar", "sincronizar"}
+    args = [arg for arg in argv if not arg.startswith("--")]
+    if not args or args[0] not in actions:
+        return dispatch(argv)
+    lock = state_file().with_suffix('.lock')
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with lock.open('a') as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        return dispatch(argv)
 
 
 if __name__ == "__main__":

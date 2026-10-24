@@ -185,7 +185,8 @@
       "manual": [
         "Correr scripts/post-install.sh para preparar locais e caches do desktop.",
         "kdeglobals e as preferências KIO são partilhadas por aplicações KDE. Esta entrada reúne a política administrativa, sem atribuir um escritor exclusivo. As chaves INI declaradas continuam em files.json; o restante conteúdo fica local. Não confundir configuração literal com valores efetivos da hierarquia KConfig ou com execução de Baloo.",
-        "Consultar domains/desktop/PREFERENCES.md para KIO/reciclagem/widgets Baloo. Preservar estado e preferências locais; não executar operações/limpeza ou restaurar dados da reciclagem pelo gestor HOME. Os targets já selecionados conservam o seu contrato."
+        "Consultar domains/desktop/PREFERENCES.md para KIO/reciclagem/widgets Baloo. Preservar estado e preferências locais; não executar operações/limpeza ou restaurar dados da reciclagem pelo gestor HOME. Os targets já selecionados conservam o seu contrato.",
+        "Consultar domains/desktop/PREFERENCES.md para a preservação local de xarchiver; não acrescenta targets/pacotes nem confirma consumidor ou path efetivo."
       ],
       "local_config_namespaces": [
         {
@@ -260,6 +261,14 @@
           "reason": "Preservar preferências locais de apresentação dos widgets Baloo na aplicação/utilizador. A fonte escreve a visibilidade de propriedades no grupo Show de baloofileinformationrc; não é o índice de ficheiros nem a política de indexação baloofilerc. Não carregar metadados de documentos, indexar, ler bases ou copiar paths privados; os inputs declarados mantêm os gestores anteriores.",
           "references": [
             "https://raw.githubusercontent.com/KDE/baloo-widgets/master/src/filemetadatawidget.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "xarchiver",
+          "reason": "Preservar preferências locais Xarchiver na aplicação/utilizador. A fonte upstream resolve o diretório GLib, pode criar/migrar configuração e guarda comandos/paths; não iniciar a interface, testar extração/compressão, executar comandos ou abrir arquivos. A consulta do nome RPM não o encontrou nesta leitura, sem provar ausência de outras instalações; o namespace observado não cria requisito, intenção ou fonte de restauro.",
+          "references": [
+            "https://raw.githubusercontent.com/ib/xarchiver/master/src/pref_dialog.c"
           ],
           "reviewed_at": "2026-10-23"
         }
@@ -411,8 +420,9 @@
     },
     {
       "id": "shell",
-      "name": "Ferramentas da shell",
+      "name": "Zsh e ferramentas da shell",
       "packages": [
+        "zsh",
         "atuin",
         "starship",
         "zsh-autosuggestions",
@@ -422,10 +432,11 @@
         "fastfetch"
       ],
       "targets": [
+        ".zshrc",
         ".config/atuin/config.toml"
       ],
       "manual": [
-        "Rever .zshrc, identidades e histórico antes de adotar configurações; o histórico Atuin não é copiado."
+        "Consultar domains/desktop/README.md para Zsh/Atuin. .zshrc e a preferência parcial Atuin já declarados conservam o gestor HOME; este agrupamento não adota novos inputs ou requisitos. Rever identidades, caminhos, comandos e histórico antes de capturar preferências; não executar a shell ou sincronizar Atuin para inventário."
       ],
       "local_config_namespaces": [
         {
@@ -1004,7 +1015,8 @@
         ".config/qt6ct/qt6ct.conf"
       ],
       "manual": [
-        "Consultar domains/desktop/PREFERENCES.md e component:qt-settings. As fontes/seleções permanecem em files.json; este agrupamento não instala Qt5ct nem altera QT_QPA_PLATFORMTHEME. Validar aplicações reais separadamente."
+        "Consultar domains/desktop/PREFERENCES.md e component:qt-settings. As fontes/seleções permanecem em files.json; este agrupamento não instala Qt5ct nem altera QT_QPA_PLATFORMTHEME. Validar aplicações reais separadamente.",
+        "Consultar domains/desktop/PREFERENCES.md para a preservação local de QtProject.conf; não acrescenta targets/pacotes nem confirma consumidor ou path efetivo."
       ],
       "local_config_namespaces": [
         {
@@ -1023,6 +1035,15 @@
             "https://raw.githubusercontent.com/trialuser02/qt6ct/master/src/qt6ct-common/qt6ct.cpp"
           ],
           "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "QtProject.conf",
+          "reason": "Preservar estado partilhado QtProject.conf na aplicação/utilizador. QFileDialog upstream usa a organização QtProject e mantém histórico, atalhos e último local; QSettings permite overrides e hierarquia. Não atribuir um writer exclusivo, inferir Qt Creator ou valores/versão efetivos pelo nome. Não abrir seletores, ler paths/históricos ou promover estado de diálogos a preferência desejada; os quatro inputs Qt já declarados conservam HOME.",
+          "references": [
+            "https://doc.qt.io/qt-6/qsettings.html",
+            "https://raw.githubusercontent.com/qt/qtbase/6.10/src/widgets/dialogs/qfiledialog.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -1580,6 +1601,15 @@
             "https://github.com/nwg-piotr/nwg-displays"
           ],
           "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "hyprshell",
+          "reason": "Preservar o namespace local de Hyprshell, sem captura, geração, migração ou ativação. A referência upstream descreve um switcher/launcher com ações e recarga automática; não prova versão, raiz, writer atual, serviço ativo ou redundância com DMS. O nome RPM exato não foi encontrado em 23-10; isso não prova ausência de outra instalação nem autoriza limpeza. Não executar config generate/edit/check, histórico ou plugins para inventário.",
+          "references": [
+            "https://github.com/H3rmt/hyprshell/blob/hyprshell-release/README.md",
+            "https://github.com/H3rmt/hyprshell/blob/hyprshell-release/docs/CONFIGURE.md"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -1591,7 +1621,8 @@
       "targets": [],
       "manual": [
         "Consultar domains/desktop/PRIVATE-ACCOUNT-STATE.md. Os namespaces são preservados localmente, sem requisitos de instalação, login/sincronização ou configuração desejada nova. Dados e credenciais continuam fora do Git.",
-        "A base dconf do utilizador é potencialmente privada e não é apenas um output gerado. Seleções futuras de preferências públicas exigem recurso/keys concretos, gestor adequado e recuperação validada; não executar dumps globais ou copiar bases de outras contas."
+        "A base dconf do utilizador é potencialmente privada e não é apenas um output gerado. Seleções futuras de preferências públicas exigem recurso/keys concretos, gestor adequado e recuperação validada; não executar dumps globais ou copiar bases de outras contas.",
+        "Consultar domains/desktop/PREFERENCES.md para a preservação local de yelp; não acrescenta targets/pacotes nem confirma consumidor ou path efetivo."
       ],
       "local_config_namespaces": [
         {
@@ -1651,6 +1682,14 @@
             "https://raw.githubusercontent.com/GNOME/mutter/main/doc/monitor-configuration.md"
           ],
           "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "yelp",
+          "reason": "Preservar o namespace local Yelp na aplicação/utilizador, sem confirmar raiz, formato, writer histórico ou conteúdo efetivos. A aplicação documenta pesquisa/favoritos; o schema público instalado inclui estado por documento. Não abrir documentação privada, favoritos, dconf ou a interface, nem adotar defaults ou transferir dados. O RPM observado não prova que este namespace é utilizado pela versão atual; dconf conserva a política privada separada.",
+          "references": [
+            "https://apps.gnome.org/Yelp/"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -1694,6 +1733,15 @@
           "reason": "Preservar preferências locais Lazydocker na aplicação/utilizador. Upstream documenta config.yml, CONFIG_DIR e resolução legada; inicializar pode criar diretórios/ficheiro e os comandos personalizados podem atuar em workloads. Não iniciar a TUI, contactar runtimes ou recolher logs/Compose/dados. Runtime global pertence ao domínio containers; workloads e projetos mantêm os seus gestores.",
           "references": [
             "https://raw.githubusercontent.com/jesseduffield/lazydocker/master/pkg/config/app_config.go"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "crossnote",
+          "reason": "Preservar apenas o namespace global observado, sem ler notas, config.js, scripts, HTML, imports ou diretórios de notebooks. O upstream documenta configuração global XDG/crossnote e inputs .crossnote por notebook; esta política não adota esses inputs ou os ambientes dos projetos, não resolve o cliente/versão/raiz efetivos nem executa previews, exports, servidores ou instalação npm. Preferências VS Code já selecionadas conservam HOME; não atribuir todos os ficheiros a um único cliente.",
+          "references": [
+            "https://shd101wyy.github.io/crossnote/",
+            "https://github.com/shd101wyy/crossnote/blob/develop/src/notebook/index.ts"
           ],
           "reviewed_at": "2026-10-23"
         }
@@ -1831,6 +1879,127 @@
           "reason": "Preservar a seleção/configuração local imsettings na aplicação/utilizador, separada do input autostart HOME existente. A documentação instalada distingue xinputrc, configurações de métodos, ambiente herdado e comandos de switch/restart; nomes/opções de leitura não garantem ausência de efeitos. Não abrir/avaliar esses inputs, iniciar métodos ou recolher logs/ambiente. Raiz, formato, escritor e escolha efetivos continuam desconhecidos.",
           "references": [
             "https://gitlab.com/tagoh/imsettings/"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-local-state",
+      "name": "ABRT e alertas SELinux: estado local",
+      "domain": "system",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/system/DIAGNOSTICS.md. Preservar configurações locais ABRT/sealert na aplicação/utilizador, sem adotar relatórios, ativação ou políticas globais. RPM/DNF continua responsável pelos pacotes; esta vista não adiciona requisitos ou fontes HOME/system.",
+        "Não abrir crash dumps, logs AVC, bases de problemas, credenciais de reporting ou executar ações sugeridas, audit2allow, mudanças de permissões/SELinux ou upload para validar estas políticas. Recuperação dos dados/configurações privados pertence à aplicação/utilizador."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "abrt",
+          "reason": "Preservar configurações locais ABRT/libreport na aplicação/utilizador, incluindo escolhas de reporting e filtros privados. A documentação distingue configuração global, dados de problemas e eventos executáveis; não inferir valores/versão efetivos pelo namespace. Não abrir relatórios/core dumps, credenciais, listas pessoais ou executar testes de crash, reporting, limpezas ou uploads. A observação não é requisito de instalação nem seleção publicável.",
+          "references": [
+            "https://abrt.readthedocs.io/en/latest/conf.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "sealert.conf",
+          "reason": "Preservar preferências locais sealert na aplicação/utilizador. O browser.py público instalado resolve GLib.get_user_config_dir()/sealert.conf, grava checkonlogin e uma referência last; a leitura pode migrar o input legado. Isto não confirma conteúdo, raiz efetiva ou intenção da conta. Não importar/iniciar a GUI, ler AVCs/bases de alertas, ativar serviços, executar sugestões ou alterar políticas/labels SELinux para inventário.",
+          "references": [
+            "https://gitlab.com/setroubleshoot/setroubleshoot"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "linuxtoys",
+      "name": "LinuxToys: ferramenta opcional fora da reconstrução",
+      "domain": "automation",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Em 23-10-2026, o utilizador declarou que o LinuxToys foi instalado mas nunca usado e pediu a desinstalação; só pretende voltar a instalá-lo se o decidir futuramente. Não o usar como origem de alterações nem como requisito de reconstrução.",
+        "O plano DNF remove apenas linuxtoys, sem autoremove. O utilizador decidiu adiar a remoção até terminar a atualização offline Quickshell já preparada; não invalidar essa transação. Procedimento e estado em domains/automation/LINUXTOYS.md."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "linuxtoys",
+          "reason": "Preservar o namespace local sem captura, execução, migração ou reconstrução. O utilizador declarou a aplicação nunca usada e pediu remoção, adiada por decisão sua para preservar a atualização offline pendente. A existência observada do nome não contradiz essa declaração nem prova ações executadas; não ler registos, ratings ou preferências para tentar inferir uso. Não instalar, adotar outputs ou remover estado pessoal por esta política.",
+          "references": [
+            "https://github.com/psygreg/linuxtoys",
+            "https://github.com/psygreg/linuxtoys/blob/master/p3/app/lang_utils.py"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "observed-account-state",
+      "name": "Estado local observado da conta: preservação escolhida pelo utilizador",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Em 23-10-2026, o utilizador escolheu preservar Antigravity, Codex, JOPDF, connections.db, org.gnome.Ptyxis, phtland e session apenas como estado local observado, sem selecionar preferências para reconstrução.",
+        "Este agrupamento é administrativo e não identifica a aplicação produtora, formato, versão, origem de instalação ou caminho XDG efetivo. Só se consultaram metadados dos sete nomes convencionais; não se abriram conteúdos ou destinos de symlinks.",
+        "Consultar domains/desktop/PRIVATE-ACCOUNT-STATE.md para os limites e a recuperação privada. Coucou conserva a exclusão anterior e os subconjuntos declarados de outras aplicações conservam os seus gestores."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "Antigravity",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "Codex",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "JOPDF",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "connections.db",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "org.gnome.Ptyxis",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "phtland",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "session",
+          "reason": "Por escolha explícita do utilizador em 23-10-2026, preservar este nome apenas como estado local observado, fora da reconstrução declarativa. O produtor e a finalidade específica continuam por identificar; este agrupamento administrativo não atribui o nome a uma aplicação, não confirma versão/formato/raiz efetiva nem autoriza ler, capturar, migrar ou remover o conteúdo. A referência XDG explica apenas a convenção da localização. Preservar a classificação existente e os gestores de subconjuntos já declarados.",
+          "references": [
+            "https://specifications.freedesktop.org/basedir-spec/latest/"
           ],
           "reviewed_at": "2026-10-23"
         }

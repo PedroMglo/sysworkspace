@@ -80,3 +80,7 @@ o caminho efetivo nem o conteúdo. A configuração pessoal e os seus backups fi
 locais. Não executar init/verificar/ações durante inventário: podem enumerar pastas
 ou iniciar programas. Reconstruir o helper/exemplo usa HOME; reconstruir projetos,
 ambientes e dados cabe aos respetivos repositórios, sem os promover ao anfitrião.
+
+[ChatGPT desktop](CHATGPT-DESKTOP.md) reúne o RPM/canal global e paths vendor,
+sem adotar perfis autenticados ou inventar um artefacto fixado. Consultar
+inspect/paths chatgpt-desktop; DNF/RPM conserva as atualizações.

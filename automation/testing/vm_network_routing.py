@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vm_guest as guest
+import vm_routing_traffic as traffic
 
 
 def policy(root):
@@ -184,20 +185,23 @@ def exercise(run_id):
 
 
 def check(run_id, phase):
-    guest.guard(run_id, root_phase=phase == 'verify-root')
+    guest.guard(run_id, root_phase=phase in ('verify-root', 'traffic-root'))
     if phase == 'poweroff':
         guest.execute(['sudo', '-n', 'systemctl', 'poweroff', '--no-block'])
         return dict(phase=phase, requested=True)
     if phase == 'verify-root':
         return exercise(run_id)
+    if phase == 'traffic-root':
+        return traffic.exercise(run_id)
     result = json.loads(guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)), run_id, 'verify-root']))
-    return dict(phase=phase, **result)
+    packets = json.loads(guest.execute(['sudo', '-n', sys.executable, '-I', str(Path(__file__)), run_id, 'traffic-root']))
+    return dict(phase=phase, synthetic_tcp_traffic=packets, **result)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run_id')
-    parser.add_argument('phase', choices=('verify', 'verify-root', 'poweroff'))
+    parser.add_argument('phase', choices=('verify', 'verify-root', 'traffic-root', 'poweroff'))
     args = parser.parse_args()
     print(json.dumps(check(args.run_id, args.phase)))
 

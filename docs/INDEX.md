@@ -1,5 +1,9 @@
 # Índice da estação
 
+[DNS: fontes, responsáveis e validação isolada](../domains/networking/DNS.md).
+
+[LinuxToys: decisão do utilizador e remoção adiada](../domains/automation/LINUXTOYS.md).
+
 Começar por [utilização](GETTING-STARTED.md), [fluxo diário sem fricção](DAILY-WORKFLOW.md), [arquitetura](ARCHITECTURE.md) e
 [ADR da organização](adr/0001-domain-management.md) e
 [migração de todas as fontes](adr/0002-complete-source-domains.md).
@@ -41,14 +45,21 @@ local e limita a fonte genérica à criação inicial.
 | Conferir no final duplicações, symlinks, precedências e arranques do Fedora gerido | [Revisão obrigatória de coerência](FINAL-CONFIGURATION-REVIEW.md) e [fila P0–P3](POST-DELIVERY-OPTIMIZATION.md) |
 | Consultar componentes, origens e relações | [Operações](OPERATIONS.md) |
 | Rede, Proton/Tailscale, firewall e DNS | [Domínio físico de rede](../domains/networking/README.md) |
+| Reconstruir os onze ficheiros de rede e recuperar em isolamento | [Ensaio com serviços nativos e limites](../automation/testing/VM.md#grupo-network-completo-com-serviços-nativos) |
+| Consultar o greeter e ensaiar a sua recuperação numa VM | [Fontes e gestores](../domains/desktop/README.md), [Ensaio nativo](../automation/testing/VM.md#pré-requisitos-gráficos-emulados-para-o-greeter), [Resultados](VALIDATION.md#seis-ficheiros-de-sessão-e-greeter-nativo--24-10-2026), [ADR](adr/0025-native-greeter-test-bootstrap.md) |
 | Quem executa o diagnóstico de rede e como recuperar | [Netmap, Polkit, rede e timers](../domains/networking/DIAGNOSTICS.md) |
 | Regras próprias Proton/Tailscale e limites do kill switch | [Contrato, escritores e ensaio em namespace](../domains/networking/ROUTING.md) |
 | Zonas firewalld, validação antes da escrita e recuperação | [Fontes e parser oficial isolado](../domains/networking/FIREWALL.md) |
 | Segurança e autenticação | [Domínio](domains/security.md), [controlos do repositório](SECURITY.md) |
+| ABRT, preferências sealert e dados privados de diagnóstico | [Responsabilidades e limites](../domains/system/DIAGNOSTICS.md) |
 | Inputs PAM/sudo, perfil authselect e recuperação separada | [Procedimento e ensaio authentication](../domains/security/AUTHENTICATION.md) |
+| Sessão SSH/PAM por password num guest isolado | [Prova, recuperação e limites de consola/YubiKey](../domains/security/AUTHENTICATION.md#sessão-ssh-com-password-e-identidade-sintética) |
 | SSH, fontes globais, crypto-policies e limites Match | [Responsabilidades e diagnóstico OpenSSH](../domains/security/SSH.md) |
 | Porque existem sshd-unix-local.socket e o seu alias de template | [Gerador, inputs e consulta de alias runtime](../domains/security/SSH-LOCAL.md) |
 | Serviços e Cockpit | [Domínio](domains/services.md), [gestor privilegiado](SYSTEM.md) |
+| Energia: módulo SELinux, tuned e recuperação em VM | [Fontes e limites](../domains/hardware/README.md), [ensaio](../automation/testing/VM.md#power-módulo-selinux-e-tuned-reais) |
+| CDI NVIDIA: helper PCI, condições systemd e recuperação | [Fontes e operação](../domains/hardware/README.md#cdi-e-áudio-bluetooth), [ensaio e limites](../automation/testing/VM.md#cdi-nvidia-com-consumidores-sintéticos) |
+| Ativação temporária ou persistente de serviços | [Recuperação](RECOVERY.md), [prova com systemd nativo](VALIDATION.md#ativação-systemd-runtime-e-renovação-das-provas--23-10-2026) |
 | Dependências efetivas de serviços | [Consulta systemd limitada e datada](../domains/services/README.md#dependências-efetivas) |
 | Quem gere o ficheiro, a ativação e o runtime de uma unidade | [Responsabilidade por unidade](../domains/services/README.md#responsabilidade-por-unidade) |
 | Fonte Git versus origem histórica e drop-ins do pacote | [Proveniência de unidades por âmbito](../domains/services/PROVENANCE.md) |
@@ -58,12 +69,13 @@ local e limita a fonte genérica à criação inicial.
 | Bootstrap de repositórios/chaves com journal e recuperação | [Operação](../domains/packages/REPOSITORIES.md), [ADR](adr/0021-repository-bootstrap-transactions.md), [Ensaio VM](../automation/testing/VM.md#cenário-package-repositories), [Resultados](../domains/packages/VALIDATION.md) |
 | Exclusões Proton/Terra e NVIDIA/CUDA; opções DNF configuradas | [Responsabilidades e consulta libdnf5](../domains/packages/POLICY.md), [ADR](adr/0022-dnf-configured-policy.md) |
 | Verificar candidatos RPM de DBeaver/Docker Sandbox | [Verificação sem instalação](../domains/packages/MANUAL-RPM.md) |
+| ChatGPT desktop: canal RPM, paths vendor e estado privado | [Consulta, alteração e recuperação](../domains/development/CHATGPT-DESKTOP.md) |
 | Que aplicação fornece um binário | [Proveniência por nome e âmbito](../domains/packages/README.md#origem-de-executáveis) |
 | Containers e projetos | [Domínio](domains/containers.md) |
 | Configuração global Docker/Podman/libvirt e serviços selecionados | [Controlos do anfitrião](../domains/containers/HOST.md) |
-| Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md) |
-| Regra USB libvirt, âmbito de permissões e recuperação sem guests | [Fonte opt-in e limites](../domains/containers/LIBVIRT-USB.md) |
-| Ollama global, candidato fixado e serviço base opt-in | [Operação](../domains/services/OLLAMA.md), [ADR](adr/0020-ollama-base-service.md) |
+| Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md), [publicação e recuperação em VM](../automation/testing/VM.md#docker-json-com-parser-público-sem-daemon) |
+| Regra USB libvirt, âmbito de permissões e recuperação sem guests | [Fonte opt-in e limites](../domains/containers/LIBVIRT-USB.md), [ensaio privilegiado](../automation/testing/VM.md#regra-usb-libvirt-sem-dispositivos) |
+| Ollama global, candidato fixado e serviço base opt-in | [Operação](../domains/services/OLLAMA.md), [ADR](adr/0020-ollama-base-service.md), [reconstrução privilegiada em VM](../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável) |
 | Semgrep, Poetry, Bruno, Go, Matplotlib, Jadx e Lazydocker: estado local e projetos | [Políticas, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md) |
 | Microsoft Fabric CLI global, Python uv e preferência parcial | [Responsabilidades, planos selecionados e recuperação](../domains/development/FABRIC-CLI.md) |
 | Hardware e energia | [Domínio](domains/hardware.md), [diagnóstico](HARDWARE.md) |
@@ -73,6 +85,7 @@ local e limita a fonte genérica à criação inicial.
 | Reconstruir ficheiros shim/GRUB e recuperar em VM UEFI | [Contrato e limites](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub), [ensaio](../automation/testing/VM.md#cenário-bootloader-recovery) |
 | Conta de destino, grupos, subuid/subgid e limites de restauro | [Procedimento e consulta de contas](../domains/system/ACCOUNTS.md) |
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
+| Zsh, .zshrc e a preferência parcial Atuin | [Consulta e fontes do componente shell](../domains/desktop/README.md) |
 | Dconf, contas GNOME, teclado/monitores, LibreOffice e clientes privados | [Preservação, fontes e recuperação](../domains/desktop/PRIVATE-ACCOUNT-STATE.md) |
 | XFCE/Thunar, COSMIC/Nemo e interfaces alternativas observadas | [Responsabilidades e preservação local](../domains/desktop/ALTERNATIVES.md) |
 | Áudio PipeWire/WirePlumber, pavucontrol e cookies privados | [Responsabilidades, consulta e recuperação](../domains/desktop/AUDIO.md) |

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "package": {
+    "name": "docker-ce",
+    "evra": "3:29.9.2-1.fc44.x86_64",
+    "filename": "docker-ce-29.9.2-1.fc44.x86_64.rpm",
+    "url": "https://download.docker.com/linux/fedora/44/x86_64/stable/Packages/docker-ce-29.9.2-1.fc44.x86_64.rpm",
+    "size": 26788303,
+    "sha256": "fa60b3a7400f0d91533f39e12d0b6ba5949c163fa3e68950322a1c30c5d5b749"
+  },
+  "key": {
+    "filename": "docker-fedora.asc",
+    "url": "https://download.docker.com/linux/fedora/gpg",
+    "size": 1627,
+    "sha256": "e6c650e0700b1bf4868b693b30761b926844befc8a0acb7ac0dd9b1faf1b7423",
+    "fingerprint": "060A61C51B558A7F742B77AAC52FEB6B621E9F35"
+  },
+  "member": {
+    "path": "/usr/bin/dockerd",
+    "size": 112734056,
+    "sha256": "8bf4efaede987883d9c98dccd08cf5b5e5b04c055ce23085e1242b01a6330715"
+  },
+  "proxy": {
+    "path": "/usr/bin/docker-proxy",
+    "size": 3021560,
+    "sha256": "33f5e64eef743c697f4da75f58364dc7cb98d75aba455fcb2b1dd47d285d9ffb"
+  }
+}

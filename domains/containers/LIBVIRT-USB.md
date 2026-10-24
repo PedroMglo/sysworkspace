@@ -104,3 +104,14 @@ A fonte 03c988f093911ee49d71167750561cbd91726d91 passou 1336 testes nativos
 sem skips e a suite Fedora 44 com 28 skips, além dos scanners e benchmark.
 O parser nativo foi verificado no anfitrião. A prova em raiz temporária não foi
 reclassificada como ensaio privilegiado ou de hardware; [resultados](../../docs/VALIDATION.md#regra-usb-libvirt-opt-in--22-10-2026).
+
+O cenário privilegiado libvirt-usb-access passou no run
+8ae3909977c34a5695f857623e065cdb, árvore d442fe8277da3ffbc18150bdb76054b77ca57979,
+em três boots/dois reboots, com Enforcing. O parser recusou o grupo NSS ausente;
+depois passaram publicação/labels, idempotência, rollback, preservação de edição
+posterior e recover após interrupção/reboot. O grupo vazio sintético foi removido
+e os hashes das tabelas ativas de contas regressaram à baseline. Imagem original
+intacta e credenciais de controlo removidas. Não testa USB, uaccess/ACL reais,
+libvirt ou guests, nem fixa GID ou cria grupos na estação.
+[Contrato e comandos](../../automation/testing/VM.md#regra-usb-libvirt-sem-dispositivos).
+[Evidência e limites](../../docs/VALIDATION.md#regra-usb-libvirt-privilegiada-em-vm--23-10-2026).

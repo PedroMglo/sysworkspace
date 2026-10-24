@@ -32,7 +32,7 @@ Editar as folhas revistas no fragmento TOML; o gestor HOME usa TOML Kit para
 preservar os campos restantes e os metadados iniciais existentes. Históricos,
 chaves, contas e cabeçalhos privados ficam locais. [Contrato e limites](adr/0016-partial-toml-preferences.md).
 
-O manifesto declara 287 nomes de pacotes em 24 grupos e regista todos os RPM instalados,
+O manifesto declara 288 nomes de pacotes em 24 grupos e regista todos os RPM instalados,
 os estados das unidades e uma decisão para cada pacote pedido explicitamente.
 Imagem live, kernels antigos, providers de repositórios, CUDA e RPMs sem origem
 reproduzível têm motivos explícitos no inventário.

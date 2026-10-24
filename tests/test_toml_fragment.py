@@ -4,6 +4,8 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -14,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
 from workstation_core import toml_fragment as toml
 from workstation_core.sources import home_install_policy
+from workstation_core.sandbox import command as sandbox
 
 
 @contextmanager
@@ -35,6 +38,58 @@ def repository(source_text, fields=None, target='config.toml'):
 
 
 class TomlFragmentTests(unittest.TestCase):
+    def test_native_atuin_reads_merged_fixture_and_rejects_invalid_type_without_account_access(self):
+        if os.geteuid() == 0:
+            self.skipTest('Native application consumer requires a non-root account')
+        for name in ('atuin', 'bwrap'):
+            binary = Path('/usr/bin') / name
+            if not binary.exists():
+                self.skipTest('Optional native Atuin/Bubblewrap consumer is unavailable')
+            info = binary.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                self.fail('Native consumer requires a regular root-owned public executable')
+        target = '.config/atuin/config.toml'
+        before = 'enter_accept = false\n[extra_headers]\nAuthorization="PRIVATE_SENTINEL"\n[sync]\nrecords=false\n'
+        with tempfile.TemporaryDirectory(prefix='sysworkspace-atuin-consumer-') as temporary:
+            directory = Path(temporary)
+            home = directory / 'account'
+            path = home / target
+            path.parent.mkdir(parents=True)
+            path.write_text(before)
+            path.chmod(0o600)
+            with redirect_stdout(io.StringIO()):
+                backup = manage.apply(home, 'portable', [target])
+            merged = path.read_text()
+            data = tomllib.loads(merged)
+            self.assertTrue(data['enter_accept'])
+            self.assertFalse(data['sync']['records'])
+            self.assertEqual(data['extra_headers']['Authorization'], 'PRIVATE_SENTINEL')
+
+            def invoke():
+                return subprocess.run(sandbox(directory) + ['/usr/bin/atuin', 'init', 'zsh'],
+                    stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+
+            result = invoke()
+            self.assertEqual(result.returncode, 0, 'Isolated native Atuin rejected the merged fixture')
+            self.assertTrue(result.stdout)
+            self.assertNotIn(b'PRIVATE_SENTINEL', result.stdout + result.stderr)
+            self.assertEqual(path.read_text(), merged)
+            # Same native path, wrong type: do not mistake ignored configuration
+            # or a default fallback for successful application consumption.
+            invalid = merged.replace('enter_accept = true', 'enter_accept = "not-a-boolean"', 1)
+            self.assertNotEqual(invalid, merged)
+            path.write_text(invalid)
+            result = invoke()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b'boolean', result.stderr.lower())
+            path.write_text(merged)
+            with redirect_stdout(io.StringIO()):
+                self.assertIsNone(manage.apply(home, 'portable', [target]))
+                manage.rollback(home, backup)
+            self.assertEqual(path.read_text(), before)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            # Generated integration code is never sourced or executed by this test.
+
     def test_real_atuin_fragment_preserves_sync_and_authentication_and_captures_only_ui(self):
         entry = next(e for e in json.loads(manage.MANIFEST.read_text())['files']
                      if e['target'] == '.config/atuin/config.toml')

@@ -284,10 +284,6 @@ def build(root=ROOT):
                         origin='manifests/observed/coverage.json', purpose=item['reason'],
                         documentation='domains/packages/OBSERVED.md')
                 resources[identifier].update(classification=classification, observation=item, captured=coverage['captured'])
-                responsibilities = package_policy.responsibilities(item, package_decisions)
-                if responsibilities:
-                    resources[identifier]['package_responsibilities'] = responsibilities
-                    resources[identifier]['procedure'] = 'domains/packages/OBSERVED.md'
         for item in coverage['configurations']:
             identifier = 'observed-config:' + item['name']
             prefix = '.config/' + item['name']
@@ -331,6 +327,13 @@ def build(root=ROOT):
             if item['name'] in local_policies:
                 application_state.project(resources[identifier], local_policies[item['name']], relations)
     package_metadata.project(resources, package_metadata.load_rpm_snapshot(root))
+    for resource in resources.values():
+        if resource['kind'] == 'package' and resource.get('observation'):
+            responsibilities = package_policy.responsibilities(resource['observation'], package_decisions,
+                                                               resource.get('published_rpm'))
+            if responsibilities:
+                resource['package_responsibilities'] = responsibilities
+                resource['procedure'] = 'domains/packages/OBSERVED.md'
     manual_apps.project_rpm_candidates(resources, relations)
     provenance = binary_observations.load(root)
     for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,

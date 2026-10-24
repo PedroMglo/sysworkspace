@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "dmidecode",
+      "evra": "1:3.6-9.fc44.x86_64",
+      "filename": "dmidecode-3.6-9.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/dmidecode-3.6-9.fc44.x86_64.rpm",
+      "size": 100507,
+      "sha256": "59e6386d209b23cfb4b7240fc311e21b98aa7e63819460e7aebe3ff79a1e3ba6"
+    },
+    {
+      "name": "duktape",
+      "evra": "0:2.7.0-11.fc44.x86_64",
+      "filename": "duktape-2.7.0-11.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/d/duktape-2.7.0-11.fc44.x86_64.rpm",
+      "size": 176145,
+      "sha256": "90b487eae6fbf2636b575eedda6c752b58bd5e4b6b24c7dabcb8d74c6319a1f3"
+    },
+    {
+      "name": "ethtool",
+      "evra": "2:6.19-1.fc44.x86_64",
+      "filename": "ethtool-6.19-1.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/e/ethtool-6.19-1.fc44.x86_64.rpm",
+      "size": 336517,
+      "sha256": "5d2b5b212d14c54327cda76afaab713c6351f3a3c3d7bb1053b8a8b5c94515ac"
+    },
+    {
+      "name": "hdparm",
+      "evra": "0:9.65-10.fc44.x86_64",
+      "filename": "hdparm-9.65-10.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/h/hdparm-9.65-10.fc44.x86_64.rpm",
+      "size": 98281,
+      "sha256": "29361f8b4d5d2c41f6ec320deecd3b3e9b40ea08e70caf95c9cb6183338d44b7"
+    },
+    {
+      "name": "polkit",
+      "evra": "0:127-2.fc44.2.x86_64",
+      "filename": "polkit-127-2.fc44.2.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/polkit-127-2.fc44.2.x86_64.rpm",
+      "size": 175939,
+      "sha256": "0a54ed12ad27bb4a0341b07d3dc95d41cd0bdd0ee9ea1f8c4ab0e9e78a43f291"
+    },
+    {
+      "name": "polkit-libs",
+      "evra": "0:127-2.fc44.2.x86_64",
+      "filename": "polkit-libs-127-2.fc44.2.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/polkit-libs-127-2.fc44.2.x86_64.rpm",
+      "size": 74525,
+      "sha256": "748412047744be5216ffd7a92684edddea688b5ec1123c08de5f1f3684c719d7"
+    },
+    {
+      "name": "python3-inotify",
+      "evra": "0:0.9.6-43.fc44.noarch",
+      "filename": "python3-inotify-0.9.6-43.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-inotify-0.9.6-43.fc44.noarch.rpm",
+      "size": 67621,
+      "sha256": "9f9b9ef27ad2548c9937df05af8612e4bec96421e02a4aa0b439f83559f15f91"
+    },
+    {
+      "name": "python3-linux-procfs",
+      "evra": "0:0.7.4-2.fc44.noarch",
+      "filename": "python3-linux-procfs-0.7.4-2.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-linux-procfs-0.7.4-2.fc44.noarch.rpm",
+      "size": 38546,
+      "sha256": "1059a26a72519e2337599f5979a3efddf349a08f24dd97260cb3621b91425ed5"
+    },
+    {
+      "name": "python3-pyudev",
+      "evra": "0:0.24.4-3.fc44.noarch",
+      "filename": "python3-pyudev-0.24.4-3.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/p/python3-pyudev-0.24.4-3.fc44.noarch.rpm",
+      "size": 100009,
+      "sha256": "30b268cfc41f73487e23032d7972ba7ebd6a8e97b2f60eeb6d70f709149a3939"
+    },
+    {
+      "name": "tuned",
+      "evra": "0:2.27.0-1.fc44.noarch",
+      "filename": "tuned-2.27.0-1.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/t/tuned-2.27.0-1.fc44.noarch.rpm",
+      "size": 549449,
+      "sha256": "103e7e8d8c2365cfe068686b8cbfed9644f1c4d711cfff67279080a50af883ac"
+    },
+    {
+      "name": "virt-what",
+      "evra": "0:1.27-5.fc44.x86_64",
+      "filename": "virt-what-1.27-5.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/v/virt-what-1.27-5.fc44.x86_64.rpm",
+      "size": 40777,
+      "sha256": "11cc77e0ca7ec950c845a797a1334a7ef730d5143679521bb85ff0ec5dd6d7b4"
+    }
+  ]
+}

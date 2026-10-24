@@ -132,6 +132,27 @@ class FedoraVMTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, 'only runs'):
             vm_guest.resolver_property_check('a' * 32)
 
+    def test_resolver_stop_guard_precedes_any_command(self):
+        with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), patch.object(
+                vm_guest, 'execute', side_effect=AssertionError('No command')), self.assertRaises(ValueError):
+            vm_guest.stop_resolver_fixture('a' * 32)
+
+    def test_resolver_stop_settles_before_observation_without_relaxing_inactive(self):
+        with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute') as stop, patch.object(
+                vm_guest.subprocess, 'run', side_effect=[Mock(returncode=3, stdout='deactivating\n'),
+                    Mock(returncode=3, stdout='inactive\n')]), patch.object(vm_guest.time, 'sleep'):
+            result = vm_guest.stop_resolver_fixture('a' * 32)
+        self.assertEqual(result, dict(stop_attempts=2, observed_states=['deactivating', 'inactive']))
+        self.assertEqual(stop.call_count, 2)
+
+    def test_resolver_stop_rejects_failed_and_bounded_unsettled_states(self):
+        for state, times in [('failed', [0]), ('active', [0, 6])]:
+            with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'execute') as stop, patch.object(
+                    vm_guest.subprocess, 'run', return_value=Mock(returncode=3, stdout=state)), patch.object(
+                    vm_guest.time, 'monotonic', side_effect=times), self.assertRaises(ValueError):
+                vm_guest.stop_resolver_fixture('a' * 32)
+            self.assertEqual(stop.call_count, 1)
+
     def test_manual_prefix_fixture_refuses_the_host_before_any_file_write(self):
         with patch.object(vm_guest, 'ROOT', Path('/never-a-test-guest')), \
                 patch.object(vm_guest, 'execute', side_effect=AssertionError('no command')), \

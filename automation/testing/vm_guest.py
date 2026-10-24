@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = Path('/home/fedora/sysworkspace-test/state.json')
@@ -90,6 +91,25 @@ def python_provider_check(home):
                 cli_ignores_user_site_startup=True)
 
 
+def stop_resolver_fixture(run_id):
+    """Establish the exact inactive precondition before testing the observer once."""
+    guard(run_id, root_phase=True)
+    deadline = time.monotonic() + 5
+    observed = []
+    while True:
+        execute(['systemctl', 'stop', 'systemd-resolved.service'])
+        result = subprocess.run(['systemctl', 'is-active', 'systemd-resolved.service'],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
+        state = result.stdout.strip()
+        observed.append(state if re.fullmatch('[a-z-]{1,32}', state) else 'unavailable')
+        if result.returncode == 3 and state == 'inactive':
+            return dict(stop_attempts=len(observed), observed_states=observed)
+        if (result.returncode not in (0, 3) or state not in ('active', 'activating', 'deactivating', 'reloading', 'refreshing')
+                or time.monotonic() >= deadline):
+            raise ValueError('Resolver inactive precondition unavailable: ' + observed[-1])
+        time.sleep(0.1)
+
+
 def resolver_property_check(run_id):
     """A temporary override in the disposable guest, never host DNS or queries."""
     guard(run_id, root_phase=True)
@@ -120,8 +140,7 @@ def resolver_property_check(run_id):
         execute(['systemctl', 'restart', 'systemd-resolved.service'])
         changed = network_checks.observe(resource, ROOT)
         assert changed['status'] == 'drift' and changed['current'] == {'LLMNR': other}
-        execute(['systemctl', 'stop', 'systemd-resolved.service'])
-        assert execute(['systemctl', 'is-active', 'systemd-resolved.service'], expected=3).strip() == 'inactive'
+        stopped = stop_resolver_fixture(run_id)
         assert network_checks.observe(resource, ROOT)['status'] == 'unknown'
         assert execute(['systemctl', 'is-active', 'systemd-resolved.service'], expected=3).strip() == 'inactive'
     finally:
@@ -133,6 +152,7 @@ def resolver_property_check(run_id):
     return dict(loaded_llmnr_verified=True, unloaded_file_edit_does_not_change_property=True,
                 loaded_mismatch_detected=True, stopped_resolver_unknown_without_activation=True,
                 resolver_fixture_removed=True, original_global_llmnr_restored=True,
+                stopped_precondition=stopped,
                 no_dns_queries=True, host_configuration_changed=False)
 
 

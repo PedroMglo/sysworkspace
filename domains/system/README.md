@@ -82,3 +82,7 @@ gestores dos inputs anteriores. Para alterar preferências, confirmar privadamen
 versão/input e fazer backup revisto; uma seleção publicável futura exige formato,
 validação e recuperação próprios. O restante conteúdo continua local, sem captura
 ou execução. Reverter a política não remove a configuração nem muda processos.
+
+[ABRT e alertas SELinux](DIAGNOSTICS.md) têm políticas locais separadas dos
+relatórios, credenciais de reporting e política efetiva do sistema. Consultar
+metadados não executa eventos, importa interfaces ou envia dados.

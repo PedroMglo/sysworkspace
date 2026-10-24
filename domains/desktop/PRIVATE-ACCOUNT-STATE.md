@@ -162,3 +162,44 @@ e efeito antes de escolher um gestor. Backup/restauro privados pertencem ao clie
 responsável, com compatibilidade e validação locais. Esta revisão não inicia
 aplicações, agentes, login/sync, executa resets ou restaura stores através de HOME.
 Reverter a política só retira os metadados; não limpa ou modifica esses conteúdos.
+
+## Sete nomes preservados por decisão do utilizador — 23-10-2026
+
+O utilizador escolheu conservar Antigravity, Codex, JOPDF, connections.db,
+org.gnome.Ptyxis, phtland e session apenas como estado local observado, sem
+selecionar preferências para reconstrução. A fonte dessa decisão é
+app:observed-account-state em manifests/applications.json; este agrupamento é
+administrativo, sem targets ou pacotes. Não atribui produtor, formato, versão ou
+instalador a partir do nome. A classificação SENSITIVE mantém-se onde já existia.
+
+```sh
+sysworkspace inspect observed-account-state --json
+sysworkspace paths observed-account-state --json
+sysworkspace inspect observed-config:connections.db --json
+sysworkspace coverage --pending --json
+```
+
+Uma leitura nativa limitada a lstat dos sete caminhos convencionais encontrou seis
+diretórios e connections.db regular, sem abrir conteúdos, enumerar filhos, ler
+headers ou seguir destinos de links. O sufixo .db não confirma um formato de base
+de dados. Não se procuraram sessões, identidades, notas ou preferências privadas;
+Coucou não foi inspecionado. A observação é sequencial e datada, não um snapshot
+atómico ou prova do path usado por cada aplicação.
+
+A [especificação XDG](https://specifications.freedesktop.org/basedir-spec/latest/)
+explica apenas a convenção HOME/.config e os overrides de localização. A referência
+não identifica estes produtores; em particular, não associa automaticamente Codex
+ao RPM ChatGPT nem Antigravity à CLI agy. Instalações/fontes já declaradas para
+outras responsabilidades conservam os seus gestores e seleções anteriores.
+
+O sysworkspace não move, captura, limpa ou restaura esses sete conteúdos. Uma
+recuperação privada exige identificar primeiro o produtor, dados necessários e
+formato/versão, e escolher backup compatível; não executar scripts ou importar
+stores desconhecidos como inventário. Uma futura adoção de preferências exige
+uma nova seleção pública, plano, validação e recuperação próprios. Reverter esta
+política só reabre a revisão administrativa; não remove ficheiros ou aplicações.
+
+As sete decisões fecham a disposição desses nomes, conservando os desconhecidos
+explícitos. A única configuração ainda na fila atual é Coucou, excluída desta
+reconciliação por instrução anterior. Pacotes, unidades e executáveis mantêm as
+suas revisões separadas; esta escolha não conclui o objetivo integral.

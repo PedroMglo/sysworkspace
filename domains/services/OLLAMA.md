@@ -105,10 +105,21 @@ arquivo público fixado; não instala no anfitrião nem executa install.sh.
 [Contrato completo do ensaio](../../automation/testing/README.md#bundle-ollama-num-fedora-descartável).
 
 O teste reconstrói um prefixo temporário com o executável e bibliotecas do arquivo,
-verifica os bytes/links, executa apenas o cliente --version e ensaia duas fronteiras
+verifica os bytes/links, executa o cliente --version e ensaia duas fronteiras
 de recuperação por cp/mv nativos. A geração anterior fica separada até à conclusão
-e tem de regressar com os mesmos hashes/inode. Não há serviço, modelos, dados ou
-integrações dos projetos no fixture. O relatório é local/fedora-ollama-bundle-report.json.
+e tem de regressar com os mesmos hashes/inode. A extensão de API inicia depois
+o daemon dessa geração duas vezes, com HOME/modelos novos, cloud desativada e
+apenas loopback no namespace sem rede do contentor. Exige a versão fixada, listas
+de modelos instalados/carregados vazias e listener fechado após terminar cada filho.
+Não usa systemd, modelos/dados reais ou integrações dos projetos; não consulta
+a API da estação. Output do daemon e estado gerado ficam privados e são removidos
+com o contentor. O relatório é local/fedora-ollama-bundle-report.json.
+
+O contrato das três consultas GET e das variáveis do fixture foi revisto nas
+fontes upstream da release: [rotas v0.24.0](https://github.com/ollama/ollama/blob/v0.24.0/server/routes.go)
+e [ambiente v0.24.0](https://github.com/ollama/ollama/blob/v0.24.0/envconfig/config.go).
+A prova vazia não valida inferência, GPU, serviço privilegiado, conta de produção,
+SELinux dos destinos finais ou recuperação dos modelos.
 
 Para uma futura instalação manual nativa, ainda é necessário rever e autorizar o
 plano: parar clientes/serviço de forma controlada; guardar o executável e biblioteca
@@ -125,3 +136,42 @@ fronteiras de recuperação com hashes/inode originais. Os 28 nomes corresponden
 nativos coincidiram, sem leitura de modelos ou API do host. A prova não inclui
 instalação privilegiada, durabilidade, upgrade entre releases, conta/SELinux ou GPU.
 [Resultados e correções do ensaio](../../docs/VALIDATION.md#bundle-completo-ollama--22-10-2026).
+
+A extensão da árvore 0980bd589f25db6bfd19f9709daace0187d0a5e0 passou depois com
+o mesmo bundle oficial: API v0.24.0, tags/ps vazios em dois arranques, recolha dos
+filhos, listener fechado e inventário do bundle preservado. O contentor foi
+removido pelo ID exato. O resultado não passa a ser prova de systemd, conta
+ollama, instalação privilegiada, inferência/GPU ou workloads. [Prova delimitada](../../docs/VALIDATION.md#daemon-ollama-sem-modelos-no-contentor--23-10-2026).
+
+## Reconstrução privilegiada em VM
+
+O cenário opt-in ollama-service cobre a conta sintética,
+paths finais e gestor system: [contrato e comandos](../../automation/testing/VM.md#serviço-ollama-com-bundle-público-e-conta-descartável).
+Usa a mesma receita de bundle e a fonte de unidade existente. A conta/UID/HOME
+são sintéticos; o daemon só é iniciado por um override runtime do teste, com rede
+privada e dispositivos isolados. O run 62fab5264c3340a09cb7379c798e9cb8 passou
+a árvore 6a5646d26296d5aa17c1ecea314fe1b3fdf92edd em três boots/dois reboots,
+com Enforcing obrigatório nas fases de gestão. Conferiu bundle root:root/labels,
+parser nativo, idempotência pelo coordenador e API v0.24.0/tags/ps vazios antes e
+depois do reboot. Passaram rollback e recover após publicação interrompida, com
+reposição das tabelas ativas de contas/inventário RPM e remoção do runtime sintético.
+A imagem original ficou intacta e as credenciais locais de controlo foram removidas.
+
+São destinos Linux reais dentro do guest, com preparação junto de cada destino
+para respeitar filesystems/subvolumes distintos. A prova não cria um instalador
+de produção, fixa o UID da estação ou adota a conta existente. Gestão do runtime
+manual, upgrade entre releases, durabilidade do bundle após power loss, GPU,
+modelos/dados, identidade e drop-ins reais continuam sujeitos a revisão própria.
+Não aplica o grupo à estação nem altera a fronteira dos projetos/modelos.
+[Resultados, falhas iniciais e limites](../../docs/VALIDATION.md#serviço-ollama-privilegiado-em-vm--23-10-2026).
+
+A extensão passou também o grupo ollama no run 134bc74a967b49428ea927026f13f865,
+árvore f498f98f82ad95e91aa2fce3d53998044267253e, em quatro boots/três reboots.
+Manteve o consumidor privado ativo durante apply/rollback/recover, verificando
+o try-restart real, outra InvocationID, as quatro preferências declaradas em
+systemd e API vazia. Um controlo separado conservou a unidade inativa durante
+apply/rollback. Duas publicações interrompidas foram recuperadas após reboot,
+primeiro a unidade base e depois o drop-in, sem perder o bloqueio de novos apply.
+Baseline de contas/RPM reposta, imagem intacta e credenciais de controlo removidas.
+Não prova efeitos da afinação em inferência/GPU ou configurações dos projetos.
+[Validação da extensão](../../docs/VALIDATION.md#afinação-ollama-e-restart-nativo--23-10-2026).

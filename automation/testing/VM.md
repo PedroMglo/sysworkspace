@@ -72,7 +72,7 @@ do arranque. A imagem de teste não recebe proxies, agentes SSH ou credenciais r
 
 O seed NoCloud contém chaves SSH criadas só para este teste e um marcador de
 identidade. A conta fedora tem password bloqueada e sudo sem password **apenas
-no guest descartável**; root e passwords SSH estão desativados. O cliente usa
+no guest descartável**; root e passwords estão desativados no SSH de controlo. O cliente usa
 host key previamente fixada, identidade explícita, sem configuração pessoal,
 agente ou forwarding. O código guest recusa executar fora do checkout fixo,
 produto SMBIOS e marcador root correspondente ao UUID, antes de alterar ficheiros.
@@ -96,14 +96,31 @@ e password-auth e recusa sudo-yubikey/system-auth sem inscrição, mesmo com pas
 correta. A password aleatória só passa por stdin; não entra em argv, Git ou logs.
 A conta é removida em finally e as tabelas de contas ativas têm de voltar aos
 hashes iniciais, mantidos só em memória. Mudanças independentes da identidade
-bloqueiam a remoção. O ensaio não abre sessões nem tenta um login completo.
+bloqueiam a remoção. Este subteste pamtester não abre sessões nem tenta um login completo.
 Repete após reboot; após recuperar seleção/ficheiros,
 remove apenas os pacotes acrescentados e confirma a mesma lista RPM inicial.
 Os artefactos staged são removidos no fim. Uma falha deixa o overlay/checkpoint
 privados para diagnóstico; não é uma prova de corte durante uma transação RPM.
-SSH de fixture/NOPASSWD não provam login com password ou YubiKey.
+SSH de controlo/NOPASSWD não provam login com password ou YubiKey.
 Não se alteram autenticação ou pacotes no anfitrião. A interrupção é de
 processo; o cenário não força um corte de energia nem testa recuperação offline.
+
+O cenário authentication inclui agora um subteste SSH separado, antes/depois do
+reboot: servidor nativo numa network namespace com apenas loopback, sem exposição
+na rede do guest ou do anfitrião. Usa o PAM sshd existente e password-auth, sem
+mudar as stacks ou retirar o requisito U2F de system-auth. Uma identidade nova
+sem HOME/mail/subids só pode executar id -u; o UID tem de coincidir. A password
+errada exige uma recusa de autenticação específica: erro de ligação, host key ou
+outro exit 255 não é prova. Não há TTY, forwarding, root ou autenticação por chave.
+
+A password aleatória passa por stdin a chpasswd e por um ficheiro privado
+temporário ao askpass, sem entrar em argv/ambiente ou ser registada pelo controlador.
+A chave de servidor é gerada para o ensaio e fixada no cliente. O backend público
+crypto-policies DEFAULT e labels nativos mantêm-se; aliases de outros destinos
+são recusados. Não se lê qualquer chave da estação. O teste remove só a conta,
+namespace e ficheiros criados, e exige tabelas ativas/PAM iguais aos anteriores.
+Nove testes de proteção cobrem guardas, controlos negativos, privacidade e limpeza
+após sucesso/falha. [Prova e limites](../../domains/security/AUTHENTICATION.md#sessão-ssh-com-password-e-identidade-sintética).
 
 O cenário journald executa também test_toml_fragment.py com os fragmentos reais,
 estado privado sintético, planos, captura, idempotência, conflitos e rollback.
@@ -401,6 +418,8 @@ conflitos, compatibilidade e limites do lock consultivo.
 
 ## Cenário network-routing
 
+Para a resolução de nomes, consultar também o [cenário network-dns](#cenário-network-dns).
+
 Um único arranque, sem reboot, seguido de poweroff. A guarda de identidade é
 verificada antes de qualquer sudo/comando. Só no guest cria um namespace de rede
 com nome derivado do UUID e quatro interfaces dummy: LAN, WAN, VPN e kill switch
@@ -430,9 +449,105 @@ de repor os fixtures, remove duas vezes as regras próprias, conservando regras 
 rotas anteriores; confirma a remoção do namespace e as regras inalteradas da rede
 principal do guest. As pesquisas ip route get não enviam tráfego externo.
 
-Não instala/autentica Proton ou Tailscale, não valida nftables, DNS, IPv6, túneis,
+Não instala/autentica Proton ou Tailscale, não valida nftables, DNS, IPv6 real, túneis,
 kill switch real ou acessibilidade ponta a ponta. É uma prova do helper e do
 policy routing IPv4 do kernel, com [contrato e recuperação](../../domains/networking/ROUTING.md).
+
+### Extensão de tráfego TCP sintético
+
+O mesmo cenário executa depois vm_routing_traffic.py, com nova guarda de identidade
+antes de qualquer fonte, ficheiro, processo ou comando. Cria quatro namespaces
+novos, pares veth privados entre a origem e peers LAN/WAN/VPN, e um dummy de
+bloqueio. Nenhuma interface existente é movida, ligada ou reconfigurada; todas as
+interfaces sintéticas ficam nesses namespaces, sem ligação à rede principal.
+
+Listeners Python nativos devolvem uma identidade fixa. Os clientes usam SO_MARK
+antes de connect: confirma-se a rota LAN específica, o peer VPN para o destino
+marcado e a preservação do timeout não marcado. Retirar a default VPN deixa o
+dummy e exige timeout explícito; um erro de rede genérico não passa. Um controlo
+positivo WAN direto continua disponível. Retirar também o dummy permite atingir
+o peer WAN, mesmo com check:routing ok, expondo o limite desse check.
+
+IPv6 tem controlo TCP independente: o helper IPv4 não muda o peer WAN. Uma regra
+IPv6 sintética separada desvia apenas o cliente marcado para o peer VPN; a sua
+remoção repõe a WAN. Isso não prova a política IPv6 da Proton/Tailscale real.
+Após repor os fixtures e remover duas vezes o helper, repetem-se os controlos.
+Os três servidores e quatro namespaces são removidos; links e regras IPv4/IPv6
+do namespace principal do guest têm de coincidir com os anteriores. Falhas de
+limpeza não são ignoradas nem impedem a tentativa dos restantes recursos próprios.
+
+Em 23-10-2026, o run fce225f0168a4e99bd963e3722da0f52 passou o cenário completo,
+árvore 35830110977ee98727a4283f8b3f79c2a0d33376, um boot sem reboot. Base e
+políticas do anfitrião ficaram preservadas e as credenciais temporárias de controlo
+foram removidas. Relatório privado local/routing-traffic-final-vm-report.json.
+É tráfego real do kernel sobre peers sintéticos, sem clientes/contas VPN, firewall,
+DNS, modelos/workloads ou tráfego da estação. Os doze testes do fixture incluem
+recusa do host/colisões antes de mutações, semântica do cliente e limpeza sob falhas.
+
+## Cenário network-dns
+
+```sh
+sysworkspace test --environment vm --scenario network-dns --json
+sysworkspace test --environment vm --scenario network-dns --execute --fetch
+```
+
+Um boot/zero reboots. A guarda de identidade recusa o anfitrião antes de qualquer
+leitura, processo, pacote ou configuração. O bundle de teste usa apenas dnsmasq
+2.92-4.fc44 x86_64 do Fedora 44, com URL, tamanho, SHA256, assinatura e cabeçalho
+verificados. O helper de pré-requisitos existente instala offline sem permitir
+upgrade/remoção da base, verifica idempotência e recupera o inventário RPM no fim.
+Não é um requisito global nem um novo instalador de DNS para a estação.
+
+Dois namespaces novos contêm os servidores, ligados por veths próprias ao resolved
+do guest. Inputs existentes não são alterados: recusam-se colisões de nomes ou
+root domains anteriores. dnsmasq recebe configuração vazia explícita, sem hosts,
+resolv.conf, includes ou upstreams. Só fornece respostas sintéticas sysworkspace.test;
+não se lê uma zona real nem se implementa um protocolo DNS próprio.
+
+resolvectl configura apenas os dois links de teste. A sequência confirma que um
+root domain prevalece sobre DefaultRoute, o domínio split mais específico escolhe
+o segundo servidor e os registos A/AAAA têm o nome/classe/tipo/endereço esperados.
+O segundo servidor passa a ser configurado só por IPv6; a resolução deve continuar.
+O controlo reforçado retira também o endereço IPv4 do peer e confirma a sua
+ausência antes de consultar. Um registo A deve continuar a chegar por esse caminho:
+o tipo do registo e a família de transporte DNS são verificações distintas.
+O diagnóstico existente dns_links/generic_dns_links consome os metadados nativos:
+um root, dois candidatos empatados, depois outro root exclusivo. O empate conserva
+ambos os candidatos de configuração; a resposta recebida não prova que só um
+servidor foi contactado. A retirada/reposição do root muda/restaura a resposta.
+
+Os clientes desativam cache/stale data, síntese, pesquisa e validação DNSSEC nesta
+fixture; usam só nomes/tipos fixos e DNS unicast. Um erro, tipo errado, outro nome,
+endereço inesperado ou formato não suportado falha; não são tratados como sucesso.
+Não há query, configuração DNS, privilégio ou instalação de pacote no anfitrião.
+
+A limpeza tenta todos os filhos, revert dos links próprios, remoção dos veths e
+namespaces, mesmo após falhas. Depois confirma metadados DNS/links iguais à baseline
+do guest. O inventário RPM é recuperado e só o artefacto staged deste bundle é
+removido. Não se afirma recuperar todos os efeitos dos scriptlets de pacote,
+identidades criadas pelo RPM ou o estado integral da VM; o overlay é descartado.
+
+Em 23-10-2026, o run 010bf14d7f8b4f46a9cb70ae43ca7a22 passou na árvore
+f612a0bde742690b054c398ea994fdbb4ef5f555, com SELinux Enforcing reportado, base
+intacta e credenciais temporárias de controlo removidas. Relatório privado
+local/dns-fixture-first-vm-report.json. Passaram nove testes de guarda, preview,
+manifesto, respostas/queries fechadas, origem do servidor e recuperação sob falha.
+A prova é de runtime isolado: não valida VPNs reais, DNSSEC/TLS, clientes que
+contornam o resolved, política persistente após reboot ou ausência de fugas.
+
+A repetição com o controlo IPv4 retirado passou no run
+45540ffaa2ab4b5abe855aefbe3f475d, árvore 8049bbbdb94bdcc2b22b3df306154238ebd614a9,
+também com um boot, base intacta e credenciais temporárias removidas. O relatório
+local/dns-transport-control-final-vm-report.json regista explicitamente esse controlo.
+Uma tentativa anterior foi recusada por index.lock durante exportações concorrentes,
+antes de criar/arrancar a VM; repetiu-se depois da exportação do contentor, sem
+remover locks ou contornar a validação do índice.
+
+Fontes primárias: [resolved](https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html),
+[resolvectl](https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html),
+[JSON RR v259](https://github.com/systemd/systemd/blob/v259/src/shared/dns-rr.c),
+[cliente v259](https://github.com/systemd/systemd/blob/v259/src/resolve/resolvectl.c)
+e [dnsmasq](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html).
 
 ## Cenário home-metadata
 
@@ -528,3 +643,362 @@ o programa recusa a estação antes de construir payloads ou executar comandos.
 É uma prova de ficheiros e recuperação após falha de processo/reboot. Não é power
 loss, instalação RPM/scriptlets, disponibilidade/assinatura dos repos, confiança
 das chaves, política de rede ou adoção nativa. [Operação e contrato](../../domains/packages/REPOSITORIES.md).
+
+## Pré-requisitos gráficos emulados para o greeter
+
+```sh
+./sysworkspace test --environment vm --scenario graphics-probe --json
+./sysworkspace test --environment vm --scenario graphics-probe --execute
+```
+
+Este passo prepara a prova real de sessão: acrescenta exclusivamente virtio-vga
+2D e teclado/rato emulados ao guest, mantendo display none, sem GL, rendernode,
+VFIO, fontes de input ou dispositivos físicos do anfitrião. Os outros cenários
+conservam o mesmo comando sem estes dispositivos. O guest confirma identidade,
+Fedora e Enforcing antes de carregar virtio_gpu e observar DRM/VT/input.
+Não abre o greeter, autentica utilizadores ou altera políticas do anfitrião.
+O cenário session continua pendente até instalação e recuperação da stack real.
+[Decisão do bootstrap gráfico](../../docs/adr/0025-native-greeter-test-bootstrap.md).
+
+session-packages.json e vm_session_packages.py acrescentam a preparação verificável
+dos artefactos reais: 374 RPMs de avanço (373 novos e uma substituição C++), um
+RPM anterior e duas chaves públicas COPR. prepare valida hash, identidade e signer
+com RPM nativo numa base de confiança temporária, usando só as três chaves públicas
+fixadas, sem importar confiança no anfitrião. Fetch é explícito; esse módulo
+apenas prepara. O cenário específico abaixo verifica a baseline, instala offline
+e recupera a biblioteca e a confiança do guest. Preparar RPMs não comprova os
+consumidores, a configuração ou a autenticação da sessão.
+
+```sh
+./sysworkspace test --environment vm --scenario session-bootstrap --json
+./sysworkspace test --environment vm --scenario session-bootstrap --execute
+```
+
+session-bootstrap usa dois boots e vm_session_bootstrap.py para ensaiar esses
+pré-requisitos. O primeiro plano é guardado pelo DNF --store, sem mudar pacotes,
+e executado por replay estrito, sem ignore/skip. O checkpoint precede qualquer
+importação de chaves no guest; os snapshots completos são root:root 0600 e
+verificados também dentro dele. Só o par C++ declarado pode substituir a base.
+Os outros pacotes preexistentes ficam protegidos e versões inesperadas recusadas.
+Os cabeçalhos virtuais gpg-pubkey são comparados no inventário separado de
+fingerprints, sem omitir confiança da recuperação. O plano inclui hardlinks
+privados dos RPMs de avanço verificados, porque o DNF da imagem não copiou os
+inputs locais para packages/. O JSON da transação permanece produzido pelo DNF.
+
+A recuperação remove só os novos pacotes antes de repor o RPM anterior e apaga
+somente as chaves acrescentadas pelo bootstrap. Uma interrupção controlada depois
+da remoção nativa mantém restoring; após reboot, nova instalação fica bloqueada
+até a recuperação retomar. Não simula corte durante a transação RPM, não desfaz
+todos os estados de scriptlets e exige consumidores GDM/greetd parados. O módulo
+conserva checkpoints/planos privados no guest para diagnóstico. Este cenário não
+instala os seis ficheiros session nem comprova frontend/autenticação. O cenário
+session abaixo acrescenta os ficheiros e consumidores; a autenticação e a decisão
+sobre a política PAM divergente conservam validação separada.
+[Prova aprovada e limites](../../docs/VALIDATION.md#bootstrap-real-do-greeter-e-recuperação--23-10-2026).
+
+O cenário adicional session passou. Aceita exclusivamente os seis
+ficheiros e as ações atuais desse grupo. Prepara a mesma stack assinada, mantém
+o GDM ativo durante a publicação e só depois troca explicitamente de consumidor.
+Exige IPC Hyprland, configuração sem erros e uma superfície Quickshell com
+geometria/alpha positivos e PID do utilizador greeter, além dos processos nativos.
+O launcher DMS usa exec para se tornar start-hyprland; a sua ausência posterior
+como processo Go não prova uma falha ([implementação 2.0.0](https://github.com/duxlabs-dev/dux-greeter/blob/v2.0.0/core/internal/launcher/logging.go)). O verificador observa compositor/UI e
+consulta também o identificador journal próprio do launcher, separado da unidade
+pela sessão PAM. A primeira tentativa foi recusada pela suposição de um launcher
+residente; os diagnósticos encontraram Hyprland/Quickshell e llvmpipe nativos,
+mantendo Enforcing e os dispositivos 2D, sem opções de renderer inventadas.
+Um segundo diagnóstico encontrou a superfície nativa, mas configerrors devolveu
+[""] para a string de erros vazia. A normalização aceita só entradas exatamente
+vazias; não elimina espaços ou mensagens reais e recusa tipos malformados.
+[Formato nativo 0.56.2](https://github.com/hyprwm/Hyprland/blob/v0.56.2/src/debug/HyprCtl.cpp).
+Passaram três boots, helper restore-gdm, rollback e recuperação de uma habilitação
+interrompida; o default gráfico, pré-condição própria do ensaio Cloud, foi
+recuperado no fim. Não comprova aparência visual, password ou YubiKey.
+[Resultados e limites](../../docs/VALIDATION.md#seis-ficheiros-de-sessão-e-greeter-nativo--24-10-2026).
+
+```sh
+./sysworkspace test --environment vm --scenario session --json
+./sysworkspace test --environment vm --scenario session --execute
+```
+
+## Grupo network completo com serviços nativos
+
+```sh
+./sysworkspace test --environment vm --scenario network --json
+./sysworkspace test --environment vm --scenario network --execute
+```
+
+O preview não descarrega ou executa. A execução aceita só os onze ficheiros e
+ações atuais do grupo network, depois da guarda do Fedora descartável e Enforcing.
+network-packages.json fixa quatro RPMs e reutiliza nove pins existentes de firewall
+e Polkit; os treze são verificados antes do arranque e novamente no guest. Inclui
+a [política SELinux do Cockpit](https://packages.fedoraproject.org/pkgs/cockpit/cockpit-ws-selinux/),
+dependência condicional quando a base SELinux existe. Runtime e política exigem
+a mesma versão; não se contorna a dependência ou desliga Enforcing. A
+instalação offline protege a baseline completa e recusa upgrades. A recuperação
+remove só os pacotes acrescentados e compara o inventário, sem prometer desfazer
+todos os estados gerados pelos scriptlets. --fetch é explícito se faltar cache.
+
+O ensaio publica ficheiros root:root com modos/labels, executa o dispatcher
+explicitamente e o helper pelo serviço, compara sete checks derivados das fontes,
+observa os listeners Cockpit no kernel, executa o netmap sem exportar os payloads,
+e reutiliza os testes de tráfego IPv4/IPv6 e routing sintéticos. Não há sessão
+Cockpit ou autenticação Polkit local/ativa comprovada. /run/netmap é dinâmico:
+expira no reboot e os outputs do ensaio são removidos só pela lista exata revista.
+
+Enable só define arranque futuro; não se confunde isso com start. Após reboot,
+o procedimento explícito para retirar as unidades/execs novos para primeiro os
+seus consumidores, enquanto ExecStop ainda existe, e depois chama rollback ou
+recover. Isso é uma pré-condição do ensaio e não uma garantia de paragem automática
+do gestor. A prova cobre ausência, bytes/modo anterior de resolved, idempotência,
+preservação de inativos e interrupção após enable. No boot seguinte, firewalld e
+resolved podem consumir ficheiros cujas ações ainda estavam pending; recover
+tem de renovar a configuração carregada depois de restaurar os ficheiros.
+
+A rede externa da VM fica restrita ao SSH de controlo. Os namespaces/veth são
+descartáveis; não existem Proton/Tailscale autenticados, VPN real, garantia de
+kill switch/leaks da estação, workloads ou alterações de rede no anfitrião.
+
+## CDI NVIDIA com consumidores sintéticos
+
+```sh
+./sysworkspace test --environment vm --scenario nvidia-cdi --json
+./sysworkspace test --environment vm --scenario nvidia-cdi --execute
+```
+
+O preview só apresenta o comando. A execução exige o guest descartável Fedora 44,
+identidade do run e SELinux Enforcing antes de paths/comandos privilegiados. Usa
+os dois ficheiros autoritativos do grupo nvidia-cdi e as ações do gestor system,
+sem alterar o manifesto. Recusa unidades/destinos/estado já existentes. Cria duas
+unidades sintéticas com os nomes esperados para satisfazer requires_unit; não
+instala o toolkit ou copia unidades vendor. O serviço só escreve um marcador;
+o path observa um ficheiro próprio, sem eventos de drivers ou workloads.
+
+O helper instalado é executado pelo systemd com metadados PCI sintéticos montados
+só de leitura no namespace do serviço, dispositivos privados e rede privada.
+PCI vazio deve omitir o coletor sem falhar; uma entrada NVIDIA display sintética
+deve permiti-lo. Uma condição anterior continua capaz de recusar execução e a
+ordem ExecCondition é conferida. O ensaio verifica ficheiros root:root, modos e
+labels, plano, idempotência, restart do path ativo e preservação dos consumidores
+inativos, persistência após reboot, rollback até ausência ou bytes/modos anteriores,
+e recover após interrupção do daemon-reload com consumidor ativo após novo reboot.
+Apply fica bloqueado até recuperação; as unidades sintéticas são removidas.
+
+Não prova composição com a unidade vendor, geração CDI, nvidia-ctk/nvidia-smi,
+drivers, GPU física, WSL real, containers ou workloads. Estes testes de metadados
+não carregam módulos, criam dispositivos NVIDIA ou aplicam a configuração à estação.
+
+## Recuperação de ativação systemd persistente e temporária
+
+```sh
+sysworkspace test --environment vm --scenario unit-states --json
+sysworkspace test --environment vm --scenario unit-states --execute
+```
+
+Três boots, sem pré-requisitos adicionais além do runtime comum. A guarda e
+Enforcing precedem quaisquer operações. A única unidade sintética executa sleep
+como fedora, com rede/dispositivos privados e NoNewPrivileges; não é uma aplicação
+do anfitrião. O gestor existente deve desativar/restaurar tanto enablement persistente
+como runtime, conservando o respetivo âmbito e o estado ativo. Links em /etc e
+/run são conferidos separadamente para esta unidade conhecida.
+
+Uma ativação nos dois âmbitos deve provocar recusa e rollback, conservando ambos,
+em vez de declarar concluído um disable parcial. Interrompe depois uma ação
+runtime após o comando, ainda com status=running num journal version=1. O segundo
+boot exige bloqueio de apply e recover nativo para enabled-runtime/active, sem
+links persistentes. O terceiro confirma que essa ativação temporária desapareceu
+no novo reboot e remove a unidade conferida. O formato e os caminhos legados não
+mudaram; esta prova não valida todos os grafos de aliases/dependências systemd.
+
+## Power: módulo SELinux e tuned reais
+
+```sh
+sysworkspace test --environment vm --scenario power --json
+sysworkspace test --environment vm --scenario power --execute --fetch
+```
+
+O preview mostra os 12 pré-requisitos Fedora assinados do tuned. Onze têm pins
+próprios em power-packages.json; python3-gobject-base reutiliza a autoridade de
+firewall-packages.json. A imagem Cloud fixada já contém checkmodule e
+semodule_package. O DNF conserva a instalação offline e a proteção de todos os
+pacotes anteriores; não há instalação no anfitrião ou segundo writer Ansible.
+
+O cenário tem quatro boots. A guarda de identidade e Enforcing precede paths,
+pacotes ou compilação. Exige ausência de driver/dispositivo NVIDIA e de destinos,
+marcador e módulo local anteriores. Usa apenas o ficheiro/TE/ações do grupo power;
+compila a fonte existente dentro do guest e inicia o tuned vendor para provar a
+desativação real. Não fornece uma unidade substituta. Confere bytes/modo/labels,
+checksum nativo do módulo a prioridade 300, serviço disabled/inactive e idempotência.
+
+Após reboot, o rollback deve retirar módulo/marcador/ficheiro e reativar o tuned.
+Uma política anterior sintética, derivada do mesmo TE com apenas getattr e versão
+0.9, exige extração/restauro nativos pelo gestor, checksum anterior reposto e
+marcador de propriedade ausente. Não é outra configuração desejada do anfitrião.
+Interrompe depois uma transação após instalar o módulo, quando a ação ainda está
+running e disable do tuned permanece pending. O terceiro boot recupera esse caso
+e interrompe outra transação depois de todas as ações, antes da conclusão. No
+quarto, recover deve retirar o módulo e reativar o tuned mesmo após boot disabled.
+Novos apply devem ficar bloqueados até cada recover.
+
+No fim, para o tuned e repõe o inventário RPM do cenário, retirando somente os
+pré-requisitos acrescentados. Isto não equivale a reposição integral dos efeitos
+dos scriptlets/configurações/contas geradas dentro da VM. A política da estação,
+NVIDIA, initramfs, suspensão e energia do hardware real não são alterados ou
+provados. O ensaio cobre enablement persistente; outros estados systemd exigem
+revisão própria. [Fontes e limites](../../domains/hardware/README.md).
+
+## Docker JSON com parser público, sem daemon
+
+```sh
+sysworkspace test --environment vm --scenario docker-daemon --json
+sysworkspace test --environment vm --scenario docker-daemon --execute --fetch
+```
+
+O preview mostra o RPM, chave, fingerprint e membro fixados em docker-parser.json,
+sem abrir artefactos. --fetch obtém os dois inputs públicos da Docker e o Bubblewrap
+Fedora já fixado para outros cenários; não há nova versão dessa dependência.
+O controlador verifica tamanho/hash de RPM/chave, assinatura com o fingerprint
+publicado pela [Docker](https://docs.docker.com/engine/install/fedora/) numa base
+RPM temporária e os metadados assinados dos membros /usr/bin/dockerd e
+/usr/bin/docker-proxy. O parser exige esse segundo executável para resolver
+userland-proxy-path, mesmo em --validate; não se altera o JSON para o dispensar.
+Não importa chaves ou instala RPMs no anfitrião.
+
+rpm2cpio/cpio nativos escrevem somente esses membros para ficheiros privados;
+não extraem paths, executam scriptlets ou percorrem configurações. prlimit limita
+o tamanho de output e os processos têm timeout/cleanup. Os bytes têm de coincidir
+com o hash/tamanho de cada membro no cabeçalho e na receita antes da publicação.
+A cópia local fica 0600 e não é executada; o runner faz outro snapshot por run.
+Esta receita fixa uma ferramenta do ensaio, sem declarar outra versão desejada
+do runtime Docker da workstation.
+
+No guest, UUID/identidade e Enforcing precedem paths, artefactos ou operações.
+Recusa parser/config/estado anteriores e qualquer unidade/socket/storage Docker.
+Instala apenas o Bubblewrap assinado, com o bundle offline/journal existente;
+os dois executáveis são cópias root:root de hash conferido nos caminhos vendor,
+com labels repostos e fsync antes da validação para conservar diagnóstico de
+falhas. Não instala o RPM Docker ou as suas unidades. Executa somente o parser
+na sandbox de verify_docker_config existente, sem acesso à rede, sockets ou dados.
+
+O primeiro boot exige rejeição de candidatos inválidos, plano/preflight reais,
+criação do único JSON declarado, root:root 0644, labels e idempotência. O segundo
+confirma persistência e rollback até ausência; ensaia depois backup privado e
+reposição de bytes/modo de um JSON sintético anterior. Outra edição independente
+deve sobreviver ao rollback. Interrompe por fim uma publicação sobre o JSON
+anterior antes das ações. No terceiro boot, apply fica bloqueado até recover
+repor os bytes/modo anteriores. Só as fixtures e os executáveis conferidos são removidos,
+e o inventário RPM inicial é reposto.
+
+O grupo não declara ações de serviço; o watch global de daemon-reload não se
+aplica ao JSON. Nenhum daemon Docker, API, rede Docker, NVIDIA ou workload é
+exercitado. A prova não valida flags efetivas, runtime GPU, dados, compatibilidade
+de containers ou instalação completa do Docker. [Fonte e recuperação](../../domains/containers/DOCKER-CONFIG.md).
+
+## Regra USB libvirt sem dispositivos
+
+```sh
+sysworkspace test --environment vm --scenario libvirt-usb-access --json
+sysworkspace test --environment vm --scenario libvirt-usb-access --execute
+```
+
+O cenário tem três boots e aceita apenas o ficheiro/owner/modo do grupo opt-in
+existente. A guarda do guest, UUID e Enforcing precede consultas NSS, paths ou
+operações. Recusa um destino, grupo libvirt ou GID sintético já existentes.
+Antes de publicar, exige que o parser recuse a regra sem o grupo NSS; cria depois
+somente esse grupo vazio e temporário dentro da VM. O GID de teste não é política
+de deployment ou identidade a reproduzir na estação.
+
+O gestor system existente executa plano, preflight e publicação; o parser nativo
+udevadm verify resolve nomes antecipadamente. Confere bytes, root:root 0644 e
+matchpathcon, com apply idempotente sem outro journal. O watch global de reload
+não corresponde a /etc/udev, pelo que não há ações de serviço. Não executa
+udevadm control/trigger/test, libvirtd, virsh, mounts ou acesso USB/guests.
+
+Após reboot, desfaz a criação e confirma ausência. Outro apply seguido de edição
+independente deve conservar essa edição no rollback; só o fixture conferido é
+removido. Uma nova publicação termina antes das ações. No terceiro boot, um apply
+fica bloqueado até recover repor ausência; remove-se o grupo sintético de
+identidade confirmada e exigem-se os hashes iniciais das tabelas ativas de contas,
+sem exportar conteúdos. Falhas conservam o overlay privado.
+
+Prova a gestão privilegiada do ficheiro, NSS/parser, labels e recuperação após
+falha de processo/reboot. Não prova eventos/hotplug, ordem efetiva uaccess,
+permissões/ACL/contextos de dispositivos físicos, passthrough ou dados dos guests.
+Não instala libvirt ou toca na regra/grupos da estação.
+[Fonte e limites](../../domains/containers/LIBVIRT-USB.md).
+
+## Serviço Ollama com bundle público e conta descartável
+
+```sh
+sysworkspace test --environment vm --scenario ollama-service --candidate /caminho/ollama.tar.zst --json
+sysworkspace test --environment vm --scenario ollama-service --candidate /caminho/ollama.tar.zst --execute
+```
+
+O preview não abre o candidato. Executar exige o arquivo público explicitamente
+indicado e fixado na receita existente do domínio services; não o descarrega.
+O controlador faz snapshot privado e transfere-o separadamente do índice Git.
+Só este cenário expande o overlay descartável para 20 GiB; a imagem original
+fica read-only. O guest recusa falta de espaço antes de extrair. Reutiliza apenas
+o Bubblewrap da receita de pré-requisitos firewall, com os mesmos bytes/assinatura,
+sem uma segunda versão ou instalação no anfitrião.
+
+No primeiro boot, a guarda confirma UUID, marcador root, Fedora e identidade antes
+de ler contas ou publicar ficheiros. Recusa conta/grupo/UID existentes e destinos
+já ocupados; não adota instalações. Confere arquivo, listagem limitada e membros
+públicos através do verificador já usado no contentor. Publica o bundle em
+/usr/local/bin/ollama e /usr/local/lib/ollama, root:root, repõe/verifica labels
+SELinux e compara todos os regulares/links. Cria uma conta ollama bloqueada, UID
+sintético e HOME novo, sem grupos GPU ou inscrição de credenciais.
+
+A preparação da biblioteca fica junto do seu destino; o executável passa por
+um snapshot com hash num staging criado junto de bin. Cada rename fica no
+filesystem/subvolume do respetivo destino. O primeiro ensaio recusou a tentativa
+de mover /var para /usr/local entre subvolumes Fedora; o teste temporário em dois
+filesystems cobre a publicação corrigida, sem fallback de rename para cópia cega.
+
+O grupo ollama-service continua exclusivamente no motor system: um ficheiro e
+daemon-reload, sem enable/start/restart declarados. O teste exige parser nativo,
+idempotência e unidade disabled. Só então usa um drop-in runtime /run criado pelo
+fixture, com PrivateNetwork, PrivateDevices, NoNewPrivileges, HOME/modelos novos,
+cloud/prune desativados e output descartado. Inicia manualmente o serviço; entra
+apenas no namespace de rede do seu MainPID/UID/executável conferidos e exige
+somente lo antes dos três GET de versão/tags/ps. Não consulta APIs do anfitrião
+nem faz inferência, pulls ou leitura de modelos/identidades reais.
+
+A unidade mantém Type=simple: MainPID/start não garantem que credenciais e exec
+já estejam prontos. O fixture aguarda no máximo cinco segundos e exige os quatro
+UIDs/GIDs real/efetivo/saved/fs de /proc/PID/status e o inode do executável previsto.
+O dono do diretório /proc/PID não é usado como prova de credenciais. Contratos:
+[systemd.service](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)
+e [campos proc do kernel](https://docs.kernel.org/filesystems/proc.html).
+
+Ainda no primeiro boot, aplica separadamente o grupo ollama de afinação, mantendo
+o daemon privado ativo. As quatro preferências esperadas são derivadas da fonte
+declarada do drop-in; não há uma segunda cópia dos valores no fixture. O motor
+existente faz daemon-reload e o seu restart observado usa systemctl try-restart.
+O ensaio exige outra InvocationID, as quatro preferências carregadas e API vazia
+disponível antes/depois. Repete o apply combinado sem novo journal ou restart.
+
+O segundo boot confirma bundle/unidade/drop-in persistentes. Faz rollback da
+afinação com o consumidor privado ativo e exige outro restart com remoção das
+quatro preferências. Um controlo adicional aplica/desfaz a afinação com a unidade
+inativa e exige que try-restart a mantenha inativa. Só depois faz rollback da
+unidade base e interrompe outra publicação depois do ficheiro, antes das ações.
+O terceiro boot exige bloqueio de novo apply, recupera essa unidade e volta a
+instalá-la. Interrompe então a publicação do drop-in antes das suas ações.
+
+No quarto boot, outro apply continua bloqueado. O fixture inicia o consumidor
+privado com a afinação pendente e exige que recover remova o drop-in e reinicie
+efetivamente o serviço: outra InvocationID, preferências retiradas e API vazia.
+Desfaz a unidade base, remove apenas a identidade e os paths sintéticos conferidos
+e repõe o inventário RPM anterior. Compara hashes das tabelas ativas de contas;
+não exporta o seu conteúdo, o HOME gerado ou output do daemon.
+
+O setup/remoção do runtime e conta são uma receita fechada do guest, não um novo
+instalador de produção. Falhas conservam o overlay privado para diagnóstico.
+O cenário não prova upgrade entre releases, durabilidade do par binário/bibliotecas
+perante power loss, recuperação de modelos, efeitos da afinação na GPU/inferência,
+ambiente dos drop-ins AI Local ou intenção de ativação na estação. As preferências
+carregadas e a API sem modelos não provam efeitos em inferência ou desempenho.
+Não altera permissões, arranque ou
+serviços do anfitrião. [Fonte e fronteiras](../../domains/services/OLLAMA.md).

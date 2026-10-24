@@ -29,6 +29,8 @@ da Proton não está modelada: desconhecida até revisão específica.
 detalhes desta integração e os limites das duas regras próprias.
 [Backends VPN e fronteiras de responsabilidade](VPN.md) relaciona o código RPM,
 a unidade de boot e as consultas de routing, sem adotar o estado externo.
+[DNS](DNS.md) reúne o input declarado, os escritores runtime/privados e a
+prova isolada de root/split domains com resolved/dnsmasq nativos.
 [Contrato firewall](FIREWALL.md) reúne fontes, escritores, validador oficial,
 limites e recuperação das duas zonas, sem operar sobre o ruleset ativo.
 
@@ -49,6 +51,16 @@ ficheiro ausente. Recuperação: [procedimento](../../docs/RECOVERY.md).
 Perfis NM, estado Tailscale e contas Proton são privados. Rotas, interfaces VPN,
 DNS negociado e nftables dos runtimes são DYNAMIC/EXTERNAL, sem captura de segredos.
 A migração física está descrita no [ADR](../../docs/adr/0001-domain-management.md).
+
+O [cenário VM network](../../automation/testing/VM.md#grupo-network-completo-com-serviços-nativos)
+passou os onze ficheiros/ações com serviços nativos e três boots: sete checks,
+listeners kernel limitados a loopback, dispatcher invocado explicitamente,
+netmap sem exportação dos payloads, tráfego sintético, idempotência, rollback e
+recover. O procedimento de recuperação de uma instalação nova inclui parar os
+consumidores explícitos antes de remover unidades/execs; enable define o arranque,
+sem start imediato ou paragem automática posterior. [Resultados e limites](../../docs/VALIDATION.md#onze-ficheiros-de-rede-e-serviços-nativos--23-10-2026).
+VPN autenticada/kill switch real, sessão Cockpit e autorização Polkit local/ativa
+permanecem fora da prova; não executar o ensaio na rede da estação.
 
 ## Verificação das políticas próprias
 

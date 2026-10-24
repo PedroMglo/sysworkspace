@@ -381,8 +381,8 @@
         "mode": "0o755",
         "capture": true
       },
-      "after_sha256": "6b8d6e9939710924f15368997f7fd3404baa8816d8abadc85c8222bc06b9b018",
-      "reason": "Correct user/system scope ordering and report bounded runtime failures while attempting both presentation cleanups;no native energy or session changes"
+      "after_sha256": "7490ce6425449f91891869a46392c10a29e6087a4702f3603c03769c36a3dcbc",
+      "reason": "Correct user/system scope ordering and report bounded runtime failures while attempting both presentation cleanups;no native energy or session changes; preserve the already-committed d47b66f host helper for external energy synchronization and serialized actions, whose bytes match the native helper; source-only reconciliation, no session or energy action"
     },
     ".config/systemd/user/perfil-sessao.service": {
       "before": {

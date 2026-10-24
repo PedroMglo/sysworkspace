@@ -10,6 +10,18 @@ executar nem afirmar que Docker carrega o ficheiro. [Decisão](../../docs/adr/00
 
 ## Consultar, alterar e recuperar
 
+O cenário VM docker-daemon passou no run 863e516a48d6462caca3e9c1625d17d0,
+árvore 25fd7abbee88dc97eaa723f02f376a6f089885e7, em três boots/dois reboots,
+com Enforcing. Conferiu parser, publicação/labels, idempotência, backup privado,
+rollback de criação e de bytes/modo anteriores, edição posterior preservada e
+recover após interrupção/reboot. O parser e docker-proxy vieram do mesmo RPM
+público assinado, fixado apenas como ferramenta do teste; não se instalou Docker
+ou iniciou daemon. As fixtures/executáveis foram removidos e o inventário RPM
+do cenário foi reposto; imagem original intacta e credenciais de controlo removidas.
+Flags efetivas, runtime NVIDIA e workloads continuam fora da prova.
+[Contrato e comandos](../../automation/testing/VM.md#docker-json-com-parser-público-sem-daemon).
+[Resultados e limites](../../docs/VALIDATION.md#docker-json-privilegiado-sem-daemon--23-10-2026).
+
 ```sh
 sysworkspace paths docker-host --json
 sysworkspace inspect system:/etc/docker/daemon.json --json
@@ -155,3 +167,21 @@ de ferramentas; não houve daemon/API ou GPU expostos à sandbox.
 
 Os outputs são provas locais de parser/compositor. A intenção dos campos,
 configuração efetiva e integração/reconstrução dos workloads continuam separadas.
+
+## Comparação nativa de leitura — 23-10-2026
+
+O ficheiro convencional /etc/docker/daemon.json coincidiu integralmente em bytes
+com a fonte Git preparada, além de root:root 0644. A leitura guardou só hash e
+metadados, sem publicar valores do JSON ou contactar a API/workloads. O contexto
+observado foi unconfined_u:object_r:container_config_t:s0; matchpathcon indicou
+system_u:object_r:container_config_t:s0. A diferença é no campo user, sem decisão
+de equivalência da política ou alteração de labels. Restantes atributos e o
+histórico do writer continuam separados.
+
+A consulta live --origins --check passou para docker.service, docker.socket e
+containerd.service, com metadados completos/frescos no âmbito suportado. Isso não
+prova os bytes carregados, ExecStart/config-file, configuração em memória ou GPU.
+A igualdade do ficheiro não o adota no motor transacional, autoriza um reload ou
+transforma updates externos em reconciliação automática. Antes de qualquer escrita,
+rever consumidores, intenção, atributos completos, plano e recuperação conforme
+este contrato. A observação fica privada em local/docker-daemon-native-fingerprint-current.json.

@@ -456,8 +456,14 @@ class ApplicationStateTests(unittest.TestCase):
 
     def test_removing_a_policy_reopens_only_the_remaining_responsibility_review(self):
         read = catalog.read
-        def without_policy(root, name):
+        def with_unknown_fixture(root, name):
             value = read(root, name)
+            if name == 'observed/coverage':
+                value['configurations'].append(dict(name='TestUnreviewedFixtureNamespace',
+                    kind='local-state', reason='Synthetic observation with no reviewed policy'))
+            return value
+        def without_policy(root, name):
+            value = with_unknown_fixture(root, name)
             if name == 'applications':
                 for application in value['applications']:
                     if application['id'] in ('keepassxc', 'vscode', 'brave', 'virtualizacao'):
@@ -465,7 +471,8 @@ class ApplicationStateTests(unittest.TestCase):
             return value
         with patch.object(catalog, 'read', side_effect=without_policy):
             before = coverage.report(ws.ROOT)
-        after = coverage.report(ws.ROOT)
+        with patch.object(catalog, 'read', side_effect=with_unknown_fixture):
+            after = coverage.report(ws.ROOT)
         before_ids = {r['resource'] for r in before['review_resources']}
         after_ids = {r['resource'] for r in after['review_resources']}
         self.assertEqual(before_ids - after_ids, {'observed-config:Code', 'observed-config:keepassxc',
@@ -473,7 +480,7 @@ class ApplicationStateTests(unittest.TestCase):
                                                'observed-config:containers', 'observed-config:libvirt',
                                                'observed-config:gnome-boxes', 'observed-config:virt-viewer'})
         remaining = {r['resource'] for r in after['review_resources']}
-        self.assertIn('observed-config:Codex', remaining)
+        self.assertIn('observed-config:TestUnreviewedFixtureNamespace', remaining)
         self.assertNotIn('observed-config:environment.d', remaining)
         self.assertNotIn('observed-config:systemd', remaining)
         self.assertNotIn('observed-config:Code', remaining)
