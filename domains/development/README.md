@@ -33,6 +33,11 @@ CLI, sem novo requisito de instalação ou captura de ligações/workspaces priv
 procedimentos para o estado global da conta. A instalação Semgrep já declarada
 conserva tooling; tokens, stores e ambientes dos projetos ficam separados.
 
+O mesmo [guia](GLOBAL-TOOL-STATE.md#go-matplotlib-jadx-e-lazydocker--23-10-2026)
+documenta a preservação de Go, Matplotlib, Jadx e Lazydocker, com caminhos,
+overrides e recuperação privada. O componente development-local-state não
+instala ferramentas ou transforma ambientes, módulos e workloads em requisitos.
+
 [Microsoft Fabric CLI](FABRIC-CLI.md) reúne instalação global uv, pedido Python
 portátil e um campo JSON público em fragments/fab. Autenticação, cache, contextos
 e recursos cloud não são capturados nem geridos por este repositório.

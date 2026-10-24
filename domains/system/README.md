@@ -67,3 +67,18 @@ lê explicitamente HOME/.config/desktop-doctor/hardware.json; a
 no gestor HOME e domínio hardware. Cache e medições usam os seus caminhos XDG e
 continuam locais. Não iniciar o diagnóstico geral, ler relatórios ou inferir
 hardware a partir desta decisão; [procedimento GPU](../../docs/HARDWARE.md).
+
+## Preferências procps da conta
+
+O agrupamento diagnostico preserva o namespace procps na aplicação/utilizador,
+sem acrescentar pacotes ou targets. O [manual top](https://man7.org/linux/man-pages/man1/top.1.html)
+e o manual instalado procps-ng 4.0.6 descrevem configuração pessoal XDG/procps,
+compatibilidade de input legado e entradas Inspect que leem ficheiros ou executam
+comandos/pipelines. Não se inicia top, lê processos/comandos privados ou ativa
+essas entradas para inventário. A política não prova o conteúdo ou raiz nativos.
+
+inspect observed-config:procps e paths diagnostico localizam a convenção e os
+gestores dos inputs anteriores. Para alterar preferências, confirmar privadamente
+versão/input e fazer backup revisto; uma seleção publicável futura exige formato,
+validação e recuperação próprios. O restante conteúdo continua local, sem captura
+ou execução. Reverter a política não remove a configuração nem muda processos.

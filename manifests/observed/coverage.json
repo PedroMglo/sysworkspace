@@ -1531,8 +1531,8 @@
     },
     {
       "name": "dconf",
-      "kind": "generated-state",
-      "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."
+      "kind": "private-state",
+      "reason": "Base partilhada de preferências do utilizador pode conter valores privados de várias aplicações; preservar sem abrir, exportar ou copiar a base."
     },
     {
       "name": "desktop-doctor",

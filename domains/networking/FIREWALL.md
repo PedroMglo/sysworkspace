@@ -77,6 +77,52 @@ A consulta de Properties.Get deve usar o objeto devolvido e a interface
 org.fedoraproject.FirewallD1.config.service, mantendo as mesmas restrições.
 Erro/indisponibilidade não significam serviço ausente nem justificam ativá-lo.
 
+### Verificação autenticada dos caminhos selecionados — 23-10-2026
+
+A leitura autorizada dos nove caminhos fixos confirmou que as duas zonas próprias
+coincidem com as fontes Git em bytes, tamanho, modo 0644 e ownership root:root.
+Não se seguiram symlinks, exportaram conteúdos ou alteraram regras/permissões.
+Esta observação fecha o desconhecimento anterior desses atributos dos dois XML;
+não acrescenta uma prova de SELinux, atributos estendidos ou tráfego.
+
+direct.xml e os cinco overrides /etc dos serviços acima estavam ausentes nessa
+observação. A contagem imediata encontrou zero entradas em services e ipsets,
+uma em policies e cinco em zones. Não foram recolhidos nomes ou conteúdos das
+entradas adicionais: as suas finalidades e efeitos permanecem por rever.
+firewalld.conf tem um tipo diferente de ficheiro regular; a leitura recusou
+segui-lo. Não se inferem destino, conteúdo, defaults ou ausência desse recurso.
+
+Os resultados são sequenciais e datados, separados da consulta API anterior.
+Não foi feito reload, escrita, contacto com VPNs ou teste na rede ativa.
+As regras carregadas, o kill switch e o DNS conservam os seus âmbitos próprios.
+
+Uma leitura suplementar autorizada esclareceu os metadados: firewalld.conf é
+um symlink relativo para firewalld-workstation.conf. Este último consta do
+cabeçalho firewalld 2.4.4-1.fc44 com digest e flags config/noreplace. Uma leitura
+posterior pelo path exato confirmou o hash, root:root 0644 e 4697 bytes, sem
+seguir o symlink ou exportar o conteúdo. A igualdade é com o cabeçalho local,
+sem prova da assinatura do RPM ou do instalador histórico. O link ghost e o alvo
+empacotado têm contratos distintos.
+As cinco entradas de zones são os dois XML próprios, dois backups .old e docker.xml;
+policies contém docker-forwarding.xml. Só XML regulares foram reduzidos a hashes,
+sem exportar regras; backups e alvos de symlinks não foram lidos ou eliminados.
+
+### Integração Docker e objetos firewalld
+
+A [documentação Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/#integration-with-firewalld)
+descreve a criação condicional da zona docker e da policy docker-forwarding quando
+firewalld e as opções apropriadas estão ativos. Esse contrato global pertence
+ao runtime e à sua integração; não aos Compose ou dados dos projetos.
+O catálogo relaciona docker-host com firewalld-platform por may-create-firewalld-objects,
+com condição explícita e effective=false. paths firewalld-platform localiza os inputs.
+
+Os nomes/hashes observados não provam o escritor histórico, igualdade com o
+contrato upstream, interfaces, regras carregadas ou backend efetivo desta máquina.
+As consultas RPM dos dois caminhos ficaram sem acesso; isso não significa ausência
+de provider. Não copiar esses outputs para o gestor system, alterar iptables/ip6tables,
+apagar regras ou criar outro writer Ansible para os reconciliar. Uma mudança
+deliberada exige plano do runtime, backup/recuperação e validação separada da rede.
+
 ### Oito opções globais pela CLI
 
 ```sh

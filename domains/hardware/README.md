@@ -203,3 +203,26 @@ inputs suportados; preferências/identidades dos periféricos exigem revisão e
 recuperação local privada adequadas ao hardware. Não restaurar identificadores
 de outra máquina indiscriminadamente. Remover a política reabre a revisão,
 sem remover ou mudar configuração nativa.
+
+## Preferências ROG da conta
+
+app:hardware-asus mantém os dois pacotes opt-in existentes, agora com domínio
+hardware explícito, e preserva o namespace rog na aplicação/utilizador.
+inspect observed-config:rog e paths hardware-asus relacionam a decisão com
+as fontes existentes, sem novos requisitos, targets ou leitura da conta.
+
+O [GUI upstream 6.5.0](https://raw.githubusercontent.com/OpenGamingCollective/asusctl/6.5.0/rog-control-center/src/config.rs)
+define rog/rog-control-center.cfg, cria o diretório e guarda opções de autostart
+e comandos para AC/bateria. Também dispõe de escrita/remoção do input autostart.
+Não executar o cliente ou comandos de preferências para inventário. A consulta
+RPM identificou asusctl/asusctl-rog-gui 6.5.0-1.fc44 e o URL desse upstream;
+não comparou os bytes instalados ou confirmou escolhas nativas.
+
+Preferências do GUI, outputs autostart e estado do daemon/dispositivo são âmbitos
+distintos. Não copiar a configuração para outra máquina, mudar fans/energia/BIOS,
+iniciar serviços ou usar a presença do namespace como intenção de ativação.
+Mudanças futuras exigem consumidores/capacidades reais, backup privado, plano
+e validação/recuperação no hardware apropriado. Os journals HOME/system não
+revertem genericamente efeitos no firmware ou dispositivos. Esta preservação
+não captura preferências ou acrescenta um writer Ansible; retirar a política
+reabre a revisão sem eliminar ficheiros ou mudar os pacotes.

@@ -1,4 +1,4 @@
-# Estado local de Semgrep, Poetry e Bruno
+# Configuração local das ferramentas de desenvolvimento
 
 Revisto em 22-10-2026. manifests/applications.json é a fonte única das políticas
 de preservação dos três namespaces; os componentes relacionam aplicação, gestor
@@ -86,6 +86,37 @@ contas, stores, cookies, tokens, certificados e ligações fora do Git. Não abr
 cliente para validar esta política; catálogo/testes bastam. Recuperação de dados
 e autenticação usa a aplicação, o projeto ou armazenamento privado apropriado;
 os journals HOME/system não contêm nem restauram esses stores.
+
+## Go, Matplotlib, Jadx e Lazydocker — 23-10-2026
+
+O componente development-local-state preserva quatro namespaces pelo contrato
+existente, sem novos pacotes/targets ou preferências desejadas. São decisões
+administrativas sobre o estado restante; não identificam o criador histórico,
+versão instalada, conteúdo ou path efetivo. As consultas são offline:
+
+```sh
+sysworkspace inspect development-local-state --json
+sysworkspace paths development-local-state --json
+sysworkspace inspect observed-config:go --json
+```
+
+| Namespace / finalidade | Contrato confirmado upstream e responsabilidade |
+| --- | --- |
+| go — defaults do comando Go | [EnvFile](https://go.dev/src/cmd/go/internal/cfg/cfg.go) usa go/env na raiz de configuração, GOENV explícito ou off; defaults GOROOT são separados. Preferências globais ficam na aplicação/utilizador. go.mod, go.sum, módulos e builds pertencem aos projetos. |
+| matplotlib — personalização gráfica Python | [MPLCONFIGDIR](https://matplotlib.org/stable/install/environment_variables_faq.html) pode alterar a raiz; os defaults Linux distinguem configuração/cache e admitem fallback temporário. Não importar a biblioteca para descobrir paths; o ambiente Python continua no seu projeto. |
+| jadx — preferências da ferramenta de análise | [DirsLoader](https://raw.githubusercontent.com/skylot/jadx/master/jadx-commons/jadx-app-commons/src/main/java/jadx/commons/app/JadxCommonFiles.java) separa configuração/cache e aceita overrides JADX_CONFIG_DIR/JADX_CACHE_DIR; a inicialização pode criar diretórios. Plugins, arquivos analisados e outputs ficam locais/no projeto. |
+| lazydocker — interface para runtimes | [Configuração](https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md) e [resolver](https://raw.githubusercontent.com/jesseduffield/lazydocker/master/pkg/config/app_config.go) descrevem config.yml, CONFIG_DIR e compatibilidade de diretórios. Inicializar pode criar estado; templates/comandos podem atuar nos workloads. Não iniciar a TUI ou contactar daemons como inventário. |
+
+Para alterar preferências, primeiro confirmar privadamente versão, raiz e âmbito
+efetivos. Usar a interface nativa revista com backup privado, sem capturar configs
+inteiras ou valores de ambiente. Uma seleção global publicável exige fonte/keys
+e gestor exclusivos, plano e ensaio de recuperação; a política atual não os cria.
+Validação desta preservação usa catálogo/check/testes sem executar as ferramentas.
+Restauro de preferências privadas pertence à aplicação/backup apropriado; os
+journals HOME/system não guardam esses bytes. Para reverter só a decisão, retirar
+a política em applications.json e repetir os validadores, sem apagar estado local.
+O [runtime global](../containers/HOST.md) conserva responsabilidades separadas;
+nenhum Compose, imagem, volume, módulo ou ambiente de projeto é adotado aqui.
 
 ## Limites e evolução
 

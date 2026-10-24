@@ -12,7 +12,7 @@ from . import repository_policy
 from . import ownership_observations
 
 COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated', 'prepare', 'repositories')
-TEST_SCENARIOS = {'vm': ('journald', 'performance', 'peripheral-rules', 'home-recovery', 'home-metadata', 'network-routing', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'authentication', 'accounts', 'package-repositories'),
+TEST_SCENARIOS = {'vm': ('journald', 'performance', 'peripheral-rules', 'home-recovery', 'home-metadata', 'network-routing', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories'),
                   'dms-outputs': ('colors', 'bindings', 'rules', 'layout'), 'dms-preferences': (), 'container': ('ollama-bundle',), 'docker-config': (),
                   'ansible-render': ('optional-ssd',)}
 

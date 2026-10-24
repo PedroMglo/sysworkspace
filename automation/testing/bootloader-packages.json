@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "name": "shim-x64",
+      "evra": "0:16.1-5.x86_64",
+      "filename": "shim-x64-16.1-5.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/s/shim-x64-16.1-5.x86_64.rpm",
+      "size": 493898,
+      "sha256": "a1bbabaca8e4398b2483c678240f4be4803e91390b512a7b618da3bc88e49917"
+    },
+    {
+      "name": "grub2-efi-x64",
+      "evra": "1:2.12-56.fc44.x86_64",
+      "filename": "grub2-efi-x64-2.12-56.fc44.x86_64.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/grub2-efi-x64-2.12-56.fc44.x86_64.rpm",
+      "size": 2220136,
+      "sha256": "567c34501ac6f00af8a809cf16291711148f19a777834d9b35985407374c11d3"
+    },
+    {
+      "name": "grub2-common",
+      "evra": "1:2.12-56.fc44.noarch",
+      "filename": "grub2-common-2.12-56.fc44.noarch.rpm",
+      "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/grub2-common-2.12-56.fc44.noarch.rpm",
+      "size": 1046555,
+      "sha256": "a77fdcb6c51465d00811e025b31208119ec7183911b18283971ec7947ddb1a2e"
+    }
+  ]
+}

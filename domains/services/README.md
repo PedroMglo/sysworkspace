@@ -237,10 +237,10 @@ Referências: [SourcePath na API systemd](https://www.freedesktop.org/software/s
 ### Política dos inputs autostart declarados
 
 ```sh
-sysworkspace inspect service:user:app-Coucou@autostart.service --json
-sysworkspace paths service:user:app-Coucou@autostart.service --json
-sysworkspace drift --component home:.config/autostart/Coucou.desktop --json
-sysworkspace plan --layer home --home-target .config/autostart/Coucou.desktop
+sysworkspace inspect service:user:app-solaar@autostart.service --json
+sysworkspace paths service:user:app-solaar@autostart.service --json
+sysworkspace drift --component home:.config/autostart/solaar.desktop --json
+sysworkspace plan --layer home --home-target .config/autostart/solaar.desktop
 ```
 
 generation.input_policy deriva gestor, fonte, target, hash e chaves literais do
@@ -265,8 +265,10 @@ paths acrescenta a origem reportada à consulta e conserva a evidência datada.
 Essa relação não muda membros, planos ou drift da unidade: consultar explicitamente
 o recurso HOME para comparar/aplicar. O HOME continua a guardar/restaurar esse
 ficheiro com os journals/locks existentes; não se cria uma cópia gerida em /run.
-Rever o plano antes de qualquer aplicação, especialmente Coucou, cuja
-entrada atual difere da fonte preparada. Não houve reconciliação desse autostart.
+Rever o plano antes de qualquer aplicação. A reconciliação DMS/Coucou está excluída
+por instrução do utilizador: não usar aquele autostart como exemplo de comparação
+ou aplicação nativa nesta revisão. O exemplo acima só consulta/pré-visualiza Solaar;
+não inicia o agente ou atua sobre dispositivos.
 
 O desktop-file-validate disponível rejeita NotShowIn=Hyprland nos inputs imsettings
 e Solaar por nome de ambiente não registado. O aviso permanece explícito: não se
@@ -274,6 +276,27 @@ renomeia o identificador para satisfazer a ferramenta. Um teste isolado do helpe
 systemd confirma aceitação/rejeição dos nomes literais em quatro ambientes
 sintéticos; não valida a sessão, precedência ou geração completa dos ficheiros.
 [Implementação do helper](https://github.com/systemd/systemd/blob/main/src/xdg-autostart-generator/xdg-autostart-condition.c).
+
+### Restante namespace autostart
+
+autostart-local-state preserva administrativamente as entradas restantes na
+aplicação/utilizador, com a política única em applications.json. O
+[contrato XDG](https://specifications.freedesktop.org/autostart/latest/) descreve
+diretórios, precedência, supressão e condições; não prova consumidores, ativação
+ou escritores efetivos desta conta. Não percorrer/copiar a pasta, avaliar Exec ou
+TryExec, iniciar sessões/aplicações ou transformar entradas privadas em fontes.
+
+Os sete recursos HOME associados a observed-config:autostart conservam os seus
+gestores e os papéis de ficheiro integral/seed; KeePassXC continua privado após
+a criação. As unidades geradas mantêm revisão própria. inspect/paths dessa
+observação mostram os subconjuntos, sem aumentar a seleção do agrupamento novo,
+que não tem targets ou pacotes. Selecionar só inputs autorizados, mantendo a
+exclusão DMS/Coucou e a fronteira dos projetos.
+
+Uma preferência nova exige input publicável, consumidor/condições revistos, plano,
+backup e recuperação apropriada. Restaurar ficheiros pode alterar o próximo login,
+sem reverter processos já iniciados. O restante conteúdo usa backup privado da
+aplicação/utilizador; retirar a política só reabre a revisão e não limpa a pasta.
 
 ## Dependências efetivas
 

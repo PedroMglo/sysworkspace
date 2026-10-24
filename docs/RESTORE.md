@@ -143,6 +143,10 @@ Após rever o plano e os efeitos no destino, a aplicação usa exatamente esse g
 ./sysworkspace apply --layer system --system-group journald
 ```
 
+Para boot UEFI, consultar o [procedimento de recuperação shim/GRUB](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub).
+O ensaio isolado prova cinco inputs na imagem fixada; não instala de raiz nem
+recupera a workstation por media. Os RPMs de teste não são requisitos do host.
+
 Os outros grupos têm procedimentos próprios. session altera o login/greeter;
 power e os grupos de hardware afetam dispositivos/energia; network reúne VPN,
 firewall, DNS e Cockpit. O grupo yubikey é manual e opt-in. Adoção Docker, serviços

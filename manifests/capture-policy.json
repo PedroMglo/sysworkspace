@@ -18,6 +18,7 @@
     {"pattern": "(?:BraveSoftware|mozilla|GitHub|Yubico|goa-1\\.0|evolution|rclone|connections\\.db|bruno|warp-terminal|Codex|Antigravity|google-chrome-for-testing|\\.semgrep)", "kind": "private-state", "reason": "Pode conter contas, tokens, sessões, ligações ou dados; instalar a app e autenticar localmente."},
     {"pattern": "(?:containers|libvirt|gnome-boxes)", "kind": "workloads", "reason": "Projetos, imagens, discos e segredos de workloads são geridos separadamente; metadados apenas."},
     {"pattern": "pulse", "kind": "private-state", "reason": "Namespace PulseAudio pode conter cookie de autenticação, configuração e estado local; preservar sem ler conteúdos ou exportar credenciais."},
-    {"pattern": "(?:dconf|session|\\..*|.*-done|user-dirs\\..*)", "kind": "generated-state", "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."}
+    {"pattern": "dconf", "kind": "private-state", "reason": "Base partilhada de preferências do utilizador pode conter valores privados de várias aplicações; preservar sem abrir, exportar ou copiar a base."},
+    {"pattern": "(?:session|\\..*|.*-done|user-dirs\\..*)", "kind": "generated-state", "reason": "Estado gerado ou específico da sessão; preferências são adotadas por chaves revistas."}
   ]
 }

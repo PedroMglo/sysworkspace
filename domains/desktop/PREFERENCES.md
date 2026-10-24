@@ -179,3 +179,68 @@ declarado, editar a fonte e rever seleção/backup/rollback HOME; um seed existe
 não é reconciliado. Preferências adicionais exigem seleção pública revista ou
 recuperação privada pelo seu responsável. Não se promete restauro do tema ou
 aparência efetiva a partir destes três inputs.
+
+## KIO, reciclagem e apresentação Baloo
+
+O agrupamento ficheiros preserva mais quatro configurações partilhadas na
+aplicação/utilizador. Os pacotes e fragmentos HOME anteriores mantêm gestores,
+fontes e seleção. inspect observed-config:NOME e paths ficheiros localizam a
+política administrativa, sem ler conteúdos ou atribuir um escritor exclusivo.
+
+| Namespace | Contrato público e limite |
+| --- | --- |
+| kiorc | O [handler KIO](https://raw.githubusercontent.com/KDE/kio/master/src/widgets/widgetsaskuseractionhandler.cpp) lê/grava confirmações de operações. Não executar apagar/mover ficheiros, alterar confirmações ou confundir esse input com todo o KIO. |
+| ktrashrc | O [worker Trash](https://raw.githubusercontent.com/KDE/kio/master/src/kioworkers/trash/trashimpl.cpp) lê limites por localização, com efeitos de remoção em operações. Preservar paths/políticas locais; não testar quotas, limpeza ou limites zero. |
+| trashrc | A mesma fonte mantém estado, incluindo Empty, atualizado pelo worker. Não repor esse output como requisito estático nem copiar a reciclagem de outra conta. |
+| baloofileinformationrc | O [widget Baloo](https://raw.githubusercontent.com/KDE/baloo-widgets/master/src/filemetadatawidget.cpp) grava a visibilidade de propriedades em Show. Isto é distinto de baloofilerc e do índice/dados; não carregar metadados de documentos para inventário. |
+
+As referências descrevem código upstream, sem comprovar versão, bytes, campos
+restantes ou autoria históricos na estação. Não se abriram estes inputs ou
+reciclagens, invocaram workers, moveram/eliminaram dados ou iniciaram indexação.
+Uma preferência pública futura precisa de seleção própria, formato/efeito,
+plano, backup e recuperação testados. Políticas com efeitos sobre dados exigem
+revisão específica; rollback de ficheiros não recupera genericamente dados apagados.
+O restante conteúdo e dados seguem recuperação privada apropriada. Retirar a
+política no Git só reabre a revisão e não restaura, remove ou limpa esses recursos.
+
+## Seleção XDG de terminais e menus
+
+O agrupamento terminais preserva xdg-terminals.list e gnome-xdg-terminals.list.
+A [proposta e implementação de referência](https://raw.githubusercontent.com/Vladimir-csp/xdg-terminal-exec/master/README.md)
+xdg-terminal-exec descreve inputs genéricos/por desktop e fallbacks na hierarquia
+XDG. Continua uma proposta com contratos dependentes da versão. Os nomes não
+identificam consumidor/terminal efetivo ou a instalação dessa implementação;
+a consulta do path /usr/bin/xdg-terminal-exec não o encontrou, sem excluir outros
+locais/implementações. Não executar seletores ou interpretar Exec/ações para inventário.
+
+Os targets, pacotes e launchers já declarados conservam a sua seleção; estas
+listas não são escritas por HOME nesta revisão. Uma escolha pública futura exige
+identificar consumidor/versão, precedência e entrada terminal, com plano/recuperação.
+Não tratar uma variável TERMINAL ou o nome GNOME como prova de toda essa seleção.
+
+desktop-menu-state preserva menus. A [especificação freedesktop](https://specifications.freedesktop.org/menu/latest/paths.html)
+distingue layouts XML, diretórios de merge e entradas .desktop. Preservar escolhas
+locais, sem interpretar launchers, abrir interfaces ou atribuir o writer histórico.
+Não se inventam relações com o compositor ou DMS por existir um namespace;
+a exclusão DMS/Coucou mantém-se. Migração de menus exige o consumidor e backups
+apropriados; retirar a política só reabre a revisão, sem eliminar ou repor ficheiros.
+
+## Imsettings e métodos de introdução
+
+`app:imsettings` reúne o input autostart já declarado e a política de preservação
+da seleção local. `paths imsettings` distingue ambos. O literal NotShowIn=Hyprland
+da fonte não prova o consumidor ou a condição efetivos na sessão. Não se adicionam
+pacotes, engines, targets ou ativação; o gestor HOME mantém o input existente.
+
+A documentação pública instalada do RPM imsettings 1.8.12-2.fc44 e o
+[projeto upstream](https://gitlab.com/tagoh/imsettings/) distinguem xinputrc,
+descritores de métodos, ambiente herdado e operações switch/restart. O manual
+apresenta paths HOME diferentes entre secções; não se usa isso para afirmar a
+raiz efetiva desta conta. Uma opção read-xinputrc num comando switch não torna
+a operação um diagnóstico sem efeitos.
+
+Não abrir/avaliar esses inputs, invocar D-Bus, alterar IM_MODULE/XMODIFIERS,
+recolher logs ou iniciar métodos para consultar o catálogo. IBus e dconf têm
+políticas privadas separadas. Uma alteração futura exige identificar consumidor,
+versão, input e efeitos, com backup e recuperação próprios. O rollback HOME do
+autostart não repõe genericamente o ambiente nem os processos da sessão.

@@ -188,15 +188,23 @@
         "/etc/firewalld/policies",
         "/usr/lib/firewalld/policies",
         "/etc/firewalld/direct.xml",
-        "/etc/firewalld/ipsets"
+        "/etc/firewalld/ipsets",
+        "/etc/firewalld/firewalld-workstation.conf",
+        "/etc/firewalld/zones/docker.xml",
+        "/etc/firewalld/policies/docker-forwarding.xml"
       ],
       "procedure": "domains/networking/FIREWALL.md",
       "notes": [
         "RPM conserva as definições vendor; ficheiros locais podem vir do administrador ou das interfaces firewalld. O escritor e intenção de cada override permanecem por rever.",
-        "Não capturar diretórios, regras privadas ou outputs nft. paths não verifica presença e não expande deployment/capture para estas localizações."
+        "Não capturar diretórios, regras privadas ou outputs nft. paths não verifica presença e não expande deployment/capture para estas localizações.",
+        "A leitura selecionada de23-10 confirmou firewalld.conf como symlink relativo para firewalld-workstation.conf, associado ao RPM firewalld; o hash do alvo regular coincide com o digest RPM local, sem prova de assinatura do artefacto ou regras efetivas. Nomes/hashes dos dois XML Docker foram observados, sem provar writer ou regras efetivas; preservar o contrato do runtime e não adotar outputs."
       ],
       "observation_command": [
-        "sysworkspace", "audit", "--probe", "firewalld_configuration", "--json"
+        "sysworkspace",
+        "audit",
+        "--probe",
+        "firewalld_configuration",
+        "--json"
       ]
     },
     {
@@ -1542,6 +1550,19 @@
       "evidence": {
         "path": "domains/storage/OPTIONAL-SSD.md",
         "text": "O helper original faz findmnt/mountpoint e mount por target; não formata o disco."
+      }
+    },
+    {
+      "source": "component:docker-host",
+      "target": "component:firewalld-platform",
+      "relation": "may-create-firewalld-objects",
+      "confidence": "confirmed",
+      "scope": "documented-upstream-contract",
+      "effective": false,
+      "condition": "Docker with applicable iptables/ip6tables options and firewalld enabled; native backend/settings and actual writer unverified",
+      "evidence": {
+        "path": "domains/networking/FIREWALL.md",
+        "text": "descreve a criação condicional da zona docker e da policy docker-forwarding quando"
       }
     }
   ],

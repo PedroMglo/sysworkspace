@@ -19,10 +19,15 @@ from fedora_rebuild import export_index
 import vm_common as vm
 import vm_runtime
 import vm_auth_packages
+import vm_bootloader_packages
 import vm_firewall_packages
+import vm_firmware
 
 ROOT = vm.ROOT
 SCENARIOS = {
+    'bootloader-recovery': ('vm_bootloader.py', 'Four UEFI guest boots; five missing inputs repaired with three signed, pinned, already-installed shim/GRUB RPMs, native syntax checks, content/attribute rollback and recovery after native transaction completion; no host boot, native NVRAM, physical enrollment or offline rescue-media proof'),
+    'uefi-boot': ('vm_uefi.py', 'Two guest boots with pinned public OVMF vendor inputs, private pflash copies, SMM protection, SecureBoot/SetupMode and kernel lockdown checks; no native EFI variables, keys, firmware, bootloader installation or host boot changes'),
+    'initramfs': ('vm_initramfs.py', 'Four guest boots; native dracut rebuilds only the current conventional initramfs, lsinitrd verifies a synthetic hook, runtime consumption is confirmed after reboot, original inode/attributes and later edits are protected, interrupted publication is recovered; no host boot, firmware, Secure Boot, driver or production boot manager changes'),
     'firewall-zones': ('vm_firewall.py', 'Two declared zones only; signed offline prerequisites, native firewalld/nftables and synthetic IPv4/IPv6 veth traffic in the disposable guest, three boots, rollback and recovery of a partial write consumed by reboot; no workstation network, actual VPN, kill switch, DNS or workloads'),
     'package-repositories': ('vm_repositories.py', 'Declared repository/key bootstrap only; three guest boots, root ownership and SELinux, idempotence, rollback and interrupted exclusive-publication recovery with an identical independent file; no DNF, key import or service actions'),
     'accounts': ('vm_accounts.py', 'Three guest boots; synthetic locked account only, native identity reconstruction, numeric ownership/ACL/subid retention, collision refusal and recovery after process interruption; no workstation accounts, credentials, login or workload migration'),
@@ -37,8 +42,13 @@ SCENARIOS = {
     'peripheral-rules': ('vm_peripherals.py', 'Three declared udev files only; parser/labels, three boots, partial-write recovery and preservation of an independent pending file; no device trigger'),
 }
 CUT_SCENARIOS = ('home-recovery', 'home-metadata')
-SCENARIO_PACKAGES = {'authentication': vm_auth_packages, 'firewall-zones': vm_firewall_packages}
+UEFI_SCENARIOS = ('uefi-boot', 'bootloader-recovery')
+SCENARIO_PACKAGES = {'authentication': vm_auth_packages, 'firewall-zones': vm_firewall_packages,
+                     'bootloader-recovery': vm_bootloader_packages}
 SCENARIO_PHASES = {'network-routing': ('verify',),
+                   'uefi-boot': ('apply', 'verify'),
+                   'bootloader-recovery': ('apply', 'rollback', 'recover', 'verify'),
+                   'initramfs': ('apply', 'rollback', 'recover', 'verify'),
                    'boot-arguments': ('apply', 'rollback', 'recover', 'verify')}
 
 
@@ -189,6 +199,7 @@ def main(argv=None):
             cleanup=args.cleanup,
             scenario=args.scenario, scope=SCENARIOS[args.scenario][1],
             runtime_packages=vm_runtime.packages(ROOT),
+            firmware_inputs=vm_firmware.specification(ROOT) if args.scenario in UEFI_SCENARIOS else None,
             scenario_package_artifacts=SCENARIO_PACKAGES[args.scenario].packages(ROOT) if args.scenario in SCENARIO_PACKAGES else [],
             power_cuts=2 if args.scenario in CUT_SCENARIOS else 0,
             boots=len(phases),
@@ -237,6 +248,10 @@ def main(argv=None):
             archive = directory / 'sources.tar'
             archive_sources(Path(temporary), archive)
             command = vm.qemu_command(spec, run_id, directory, base, port, args.accel)
+            firmware = vm_firmware.prepare(ROOT, ROOT / 'local/vm-rebuild/cache', directory) if args.scenario in UEFI_SCENARIOS else None
+            if firmware:
+                command = vm_firmware.configure(command, firmware)
+                report['firmware_inputs'] = firmware
             guest_program = ['python3', '-I', spec['guest_repository'] + '/automation/testing/' + SCENARIOS[args.scenario][0], run_id]
             for boot, phase in enumerate(phases, 1):
                 report.update(stage=phase, boot=boot)
@@ -292,6 +307,10 @@ def main(argv=None):
                 child = None
             if vm.image_digest(base) != spec['sha256']:
                 raise ValueError('Base image changed during test; preserve all state for inspection')
+            if firmware:
+                vm_firmware.verify_unchanged(ROOT, ROOT / 'local/vm-rebuild/cache', firmware)
+                report.update(public_firmware_sources_unchanged=True, firmware_code_unchanged=True,
+                              private_varstore_retained=True, native_nvram_accessed=False)
             for relative in ('client-key', 'host-key', 'seed/user-data', 'seed.iso'):
                 (directory / relative).unlink()
             cuts = len(report.get('power_cut_after', []))

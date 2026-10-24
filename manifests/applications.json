@@ -110,7 +110,8 @@
       ],
       "manual": [
         "Ficheiros de shell pessoais precisam de revisão antes de serem adotados; podem conter variáveis privadas.",
-        "Kitty é uma alternativa opcional sem requisito de instalação nesta aplicação. O fallback de kitty.conf é autónomo; envinclude KITTY_HYPRLAND_THEME só consome configuração fornecida explicitamente pelo chamador, não um booleano ou caminho. Não existe export automático desse input nas fontes de sessão revistas. Rever fonte e âmbito de sessão antes de qualquer ativação futura; não inferir Hyprland/GNOME pelo nome da variável."
+        "Kitty é uma alternativa opcional sem requisito de instalação nesta aplicação. O fallback de kitty.conf é autónomo; envinclude KITTY_HYPRLAND_THEME só consome configuração fornecida explicitamente pelo chamador, não um booleano ou caminho. Não existe export automático desse input nas fontes de sessão revistas. Rever fonte e âmbito de sessão antes de qualquer ativação futura; não inferir Hyprland/GNOME pelo nome da variável.",
+        "Consultar domains/desktop/PREFERENCES.md para as listas XDG de escolha de terminal. São inputs locais preservados, sem escolha efetiva ou instalação inferida; abrir-terminal e outros launchers declarados mantêm o seu contrato."
       ],
       "local_config_namespaces": [
         {
@@ -145,6 +146,22 @@
             "https://starship.rs/config/"
           ],
           "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "xdg-terminals.list",
+          "reason": "Lista genérica preservada na aplicação/utilizador. A referência xdg-terminal-exec distingue listas e fallbacks XDG, sem provar consumidor, versão ou escolha efetiva. Não executar seletores/ações, capturar perfis ou alterar launchers. Não instala uma implementação; os targets anteriores conservam os gestores.",
+          "references": [
+            "https://raw.githubusercontent.com/Vladimir-csp/xdg-terminal-exec/master/README.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "gnome-xdg-terminals.list",
+          "reason": "Lista específica do desktop GNOME preservada na aplicação/utilizador. A referência xdg-terminal-exec distingue listas e fallbacks XDG, sem provar consumidor, versão ou escolha efetiva. Não executar seletores/ações, capturar perfis ou alterar launchers. Não instala uma implementação; os targets anteriores conservam os gestores.",
+          "references": [
+            "https://raw.githubusercontent.com/Vladimir-csp/xdg-terminal-exec/master/README.md"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -167,7 +184,8 @@
       ],
       "manual": [
         "Correr scripts/post-install.sh para preparar locais e caches do desktop.",
-        "kdeglobals e as preferências KIO são partilhadas por aplicações KDE. Esta entrada reúne a política administrativa, sem atribuir um escritor exclusivo. As chaves INI declaradas continuam em files.json; o restante conteúdo fica local. Não confundir configuração literal com valores efetivos da hierarquia KConfig ou com execução de Baloo."
+        "kdeglobals e as preferências KIO são partilhadas por aplicações KDE. Esta entrada reúne a política administrativa, sem atribuir um escritor exclusivo. As chaves INI declaradas continuam em files.json; o restante conteúdo fica local. Não confundir configuração literal com valores efetivos da hierarquia KConfig ou com execução de Baloo.",
+        "Consultar domains/desktop/PREFERENCES.md para KIO/reciclagem/widgets Baloo. Preservar estado e preferências locais; não executar operações/limpeza ou restaurar dados da reciclagem pelo gestor HOME. Os targets já selecionados conservam o seu contrato."
       ],
       "local_config_namespaces": [
         {
@@ -212,6 +230,38 @@
             "https://community.kde.org/Baloo/Configuration"
           ],
           "reviewed_at": "2026-10-21"
+        },
+        {
+          "name": "kiorc",
+          "reason": "Preservar preferências partilhadas KIO na aplicação/utilizador. A fonte upstream lê/grava confirmações de apagar/mover para a reciclagem em kiorc; não atribui um writer exclusivo ou valores efetivos nesta conta. Não executar operações, alterar confirmações, abrir caminhos/dados ou promover observação a preferência desejada. Subconjuntos Dolphin/KDE já declarados mantêm HOME.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/kio/master/src/widgets/widgetsaskuseractionhandler.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "ktrashrc",
+          "reason": "Preservar política local de limites da reciclagem KIO na aplicação/utilizador. Upstream lê limites por caminho e pode eliminar dados durante operações; não copiar esses paths ou testar quotas/limpeza. Não adotar valores, executar o worker ou atribuir autoria histórica. Dados/volumes mantêm recuperação privada.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/kio/master/src/kioworkers/trash/trashimpl.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "trashrc",
+          "reason": "Preservar estado local do worker de reciclagem KIO; upstream mantém trashrc e atualiza o estado Empty ao adicionar/remover ficheiros. Não tratar esse output como requisito estático, listar conteúdos, limpar dados ou restaurar o estado de outra conta. Conteúdo e versão nativos continuam desconhecidos.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/kio/master/src/kioworkers/trash/trashimpl.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "baloofileinformationrc",
+          "reason": "Preservar preferências locais de apresentação dos widgets Baloo na aplicação/utilizador. A fonte escreve a visibilidade de propriedades no grupo Show de baloofileinformationrc; não é o índice de ficheiros nem a política de indexação baloofilerc. Não carregar metadados de documentos, indexar, ler bases ou copiar paths privados; os inputs declarados mantêm os gestores anteriores.",
+          "references": [
+            "https://raw.githubusercontent.com/KDE/baloo-widgets/master/src/filemetadatawidget.cpp"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -491,7 +541,8 @@
         ".config/desktop-doctor/hardware.json"
       ],
       "manual": [
-        "desktop-doctor gpu recolhe presença PCI, BIOS e driver sem acordar a GPU; expectativas por modelo DMI e recuperação em docs/HARDWARE.md."
+        "desktop-doctor gpu recolhe presença PCI, BIOS e driver sem acordar a GPU; expectativas por modelo DMI e recuperação em docs/HARDWARE.md.",
+        "Consultar domains/system/README.md para a preservação de procps; esta política não executa monitores ou recolhe processos/ambiente e não muda os targets de diagnóstico existentes."
       ],
       "local_config_namespaces": [
         {
@@ -509,6 +560,14 @@
             "https://github.com/PedroMglo/sysworkspace"
           ],
           "reviewed_at": "2026-10-22"
+        },
+        {
+          "name": "procps",
+          "reason": "Preservar preferências locais dos monitores procps na aplicação/utilizador. O manual top descreve configuração pessoal sob procps/XDG, input legado e entradas Inspect que podem ler ficheiros ou executar pipelines. Não iniciar o monitor, ler processos/linhas de comandos, ativar Inspect ou adotar esses comandos durante inventário. Não se confirmam ficheiros, versão/formato ou escolhas da conta pelo namespace.",
+          "references": [
+            "https://man7.org/linux/man-pages/man1/top.1.html"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     },
@@ -669,7 +728,19 @@
       ],
       "targets": [],
       "manual": [
-        "Selecionar explicitamente o grupo compatível com o hardware e rever driver/Secure Boot."
+        "Selecionar explicitamente o grupo compatível com o hardware e rever driver/Secure Boot.",
+        "Consultar domains/hardware/README.md para a preservação do namespace rog. O GUI/asusd conserva preferências/outputs locais; não iniciar clientes, mudar energia/fans/BIOS ou copiar configuração de outro dispositivo como inventário."
+      ],
+      "domain": "hardware",
+      "local_config_namespaces": [
+        {
+          "name": "rog",
+          "reason": "Preservar o namespace local ROG na aplicação/utilizador, sem gerir dados/outputs de hardware. A fonte upstream6.5.0 do GUI define rog-control-center.cfg, cria o diretório e inclui comandos AC/bateria e gestão de autostart. Isso não prova os bytes ou escolhas nativos. Não ler/executar esses comandos, iniciar GUI/daemons, mudar energia/fans/BIOS ou copiar identificadores; os dois pacotes já declarados mantêm seleção hardware explícita.",
+          "references": [
+            "https://raw.githubusercontent.com/OpenGamingCollective/asusctl/6.5.0/rog-control-center/src/config.rs"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
       ]
     },
     {
@@ -1399,6 +1470,369 @@
             "https://docs.pipewire.org/page_man_pipewire-pulse_conf_5.html"
           ],
           "reviewed_at": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "id": "alternate-desktop-state",
+      "name": "Ambientes, gestores de ficheiros e interfaces alternativos: estado local",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/ALTERNATIVES.md. Esta vista reúne preservação administrativa de observações, sem requisitos de instalação, ficheiros desejados ou seleção de sessão. Não apaga resíduos nem declara que as aplicações estão em uso.",
+        "Uma futura adoção exige preferências selecionadas e fontes revistas, instalação/versão adequadas e teste isolado. O restante estado continua nas aplicações/utilizador; não copiar configurações recursivamente, executar scripts ou promover observações a requisitos. A origem histórica e os conteúdos nativos não foram verificados."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "Thunar",
+          "reason": "Preservar o namespace local Thunar sob gestão da aplicação/utilizador; a fonte upstream confirma leitura/escrita de Thunar/uca.xml para ações personalizadas. Não ler ou executar comandos, scripts e dados dessa configuração, nem atribuir instalador histórico. Preferências xfconf têm namespace e writer próprios.",
+          "references": [
+            "https://raw.githubusercontent.com/xfce-mirror/thunar/master/plugins/thunar-uca/thunar-uca-model.c"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "xfce4",
+          "reason": "Preservar os canais e preferências da plataforma XFCE/xfconf na aplicação/utilizador. O backend documentado usa ficheiros por canal em XDG_CONFIG_HOME/xfce4/xfconf/xfce-perchannel-xml e admite políticas de sistema; não copiar o namespace, iniciar o daemon, escrever XML ou inferir quais canais estão ativos.",
+          "references": [
+            "https://github.com/xfce-mirror/xfconf/blob/master/docs/spec/perchannel-xml.txt"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "cosmic",
+          "reason": "Preservar preferências COSMIC da aplicação/utilizador, sem adoção nesta etapa. A API cosmic_config distingue inputs por aplicação/versão, defaults de sistema e estado XDG separado, incluindo raízes personalizadas. A referência convencional não confirma versão instalada, raiz efetiva, bytes ou sessão ativa.",
+          "references": [
+            "https://pop-os.github.io/libcosmic/src/cosmic_config/lib.rs.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "cosmic-initial-setup-done",
+          "reason": "Preservar o marcador de inicialização sob gestão da aplicação/utilizador; upstream cosmic-initial-setup lê/cria esse caminho relativo ao HOME para controlar a experiência inicial. Não capturar, criar, remover ou reproduzir o marcador noutra conta; a presença observada não prova quando ou quem concluiu o setup.",
+          "references": [
+            "https://github.com/pop-os/cosmic-initial-setup/blob/master/src/main.rs"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "nemo",
+          "reason": "Preservar o namespace local Nemo sob gestão da aplicação/utilizador. A fonte pública resolve nemo no diretório de configuração e distingue scripts no diretório de dados; preferências GSettings e dados/projetos têm âmbitos próprios. Não ler históricos, scripts, ligações ou iniciar o gestor para rever este contrato.",
+          "references": [
+            "https://raw.githubusercontent.com/linuxmint/nemo/master/libnemo-private/nemo-file-utilities.c"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "nemo-compare.conf",
+          "reason": "Preservar a configuração local nemo-compare sob gestão da extensão/utilizador. A fonte confirma um ficheiro XDG separado, fallback em /etc e possível escrita durante load/save, incluindo escolha de executáveis. Não importar o módulo, executar comparadores, ler projetos ou atribuir esses consumidores sem evidência nativa.",
+          "references": [
+            "https://github.com/linuxmint/nemo-extensions/blob/master/nemo-compare/src/utils.py"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "rofi",
+          "reason": "Preservar configuração e temas Rofi como inputs locais do utilizador. Upstream documenta config.rasi, imports e temas no namespace XDG; isto não confirma versão, raiz efetiva, módulos/scripts ativos ou origem histórica. Não executar dump-config, imports ou launchers durante inventário.",
+          "references": [
+            "https://github.com/davatorium/rofi/blob/next/CONFIG.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "swayosd",
+          "reason": "Preservar configuração/estilo SwayOSD sob gestão da aplicação/utilizador. A fonte pública descreve config.toml XDG, fallback de sistema e caminho explícito; não iniciar servidor/backend, alterar volume/brilho, aceder a input ou adotar ativação a partir da presença de um namespace.",
+          "references": [
+            "https://raw.githubusercontent.com/ErikReider/SwayOSD/main/src/config/user.rs",
+            "https://github.com/ErikReider/SwayOSD/blob/main/README.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "waybar",
+          "reason": "Preservar configuração/estilo Waybar como inputs locais do utilizador. A documentação descreve config/config.jsonc XDG, outros locais e includes; presença não prova barra ativa ou redundância com DMS. Não executar comandos/módulos, sinais/reloads ou copiar scripts e dados pessoais.",
+          "references": [
+            "https://github.com/Alexays/Waybar/wiki/Configuration"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "wofi",
+          "reason": "Preservar inputs locais Wofi do utilizador. O manual upstream distribuído pelo Debian documenta config/style XDG, camadas de sistema e overrides explícitos; não prova implementação/versão nativa, instalação manual, execução ou ficheiros efetivos. Não lançar menus, comandos, ler caches ou capturar dados.",
+          "references": [
+            "https://manpages.debian.org/unstable/wofi/wofi.1.en.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "swaync",
+          "reason": "Preservar a configuração local SwayNotificationCenter na aplicação/utilizador. Upstream distingue config.json/estilo XDG e permite scripts/comandos; não ler notificações, executar ações, iniciar cliente/daemon ou pedir reload durante inventário. A máscara e o drop-in systemd já declarados conservam o gestor HOME; esta política não altera ativação, bytes nativos ou intenção de reinstalação.",
+          "references": [
+            "https://raw.githubusercontent.com/ErikReider/SwayNotificationCenter/main/README.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "nwg-displays",
+          "reason": "Preservar as preferências locais da interface nwg-displays na aplicação/utilizador. Upstream distingue o config JSON do GUI dos outputs de monitores/workspaces e admite destinos explícitos; a execução pode aplicar mudanças no compositor. Não lançar GUI, modificar displays/includes ou atribuir-lhe outputs da sessão por existir o namespace. A reconciliação DMS/Coucou continua excluída e as fontes declaradas mantêm os seus gestores.",
+          "references": [
+            "https://github.com/nwg-piotr/nwg-displays"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "gnome-account-state",
+      "name": "Preferências partilhadas e contas GNOME: preservação privada",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/PRIVATE-ACCOUNT-STATE.md. Os namespaces são preservados localmente, sem requisitos de instalação, login/sincronização ou configuração desejada nova. Dados e credenciais continuam fora do Git.",
+        "A base dconf do utilizador é potencialmente privada e não é apenas um output gerado. Seleções futuras de preferências públicas exigem recurso/keys concretos, gestor adequado e recuperação validada; não executar dumps globais ou copiar bases de outras contas."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "dconf",
+          "reason": "Preservar a base partilhada de preferências do utilizador sob gestão de dconf/aplicações. Não confundir user-db gravável com bases de sistema compiladas de keyfiles; pode conter valores privados de várias aplicações. Não abrir, exportar, copiar a base, seguir aliases ou adotar chaves; uma futura seleção pública exige schema/keys explícitos e um único writer. Perfil/raiz efetivos e conteúdo permanecem desconhecidos.",
+          "references": [
+            "https://help.gnome.org/system-admin-guide/dconf-profiles.html",
+            "https://help.gnome.org/system-admin-guide/dconf-keyfiles.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "goa-1.0",
+          "reason": "Preservar identidades e parâmetros de contas GNOME Online Accounts na aplicação/utilizador; a documentação distingue accounts.conf XDG, credenciais no keyring e políticas globais em goa.conf. Não ler contas, chamar APIs de credenciais, sincronizar, autenticar ou alterar providers; formato/migrações e recuperação privada pertencem à aplicação.",
+          "references": [
+            "https://gnome.pages.gitlab.gnome.org/gnome-online-accounts/configuration.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "evolution",
+          "reason": "Preservar configuração, fontes de contas e estado Evolution na aplicação/utilizador, separados de dados, caches, GSettings partilhados e credenciais. Não abrir correio, contactos, calendários, certificados ou dumps dconf. Backup/restauro privados usam o procedimento da aplicação e limites documentados, sem promessa de recuperação de keyring ou filtros externos.",
+          "references": [
+            "https://gnome.pages.gitlab.gnome.org/evolution/help/data-storage.html",
+            "https://gnome.pages.gitlab.gnome.org/evolution/help/backup-restore.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "gnome-initial-setup-done",
+          "reason": "Preservar o marcador de primeira inicialização sob gestão da aplicação/utilizador; a documentação upstream descreve leitura/gravação do stamp e alterações de comportamento entre versões. Não criar, remover, copiar para outra conta ou concluir setup/login a partir da mera presença observada; autoria e execução histórica não foram confirmadas.",
+          "references": [
+            "https://github.com/GNOME/gnome-initial-setup/blob/main/CONTRIBUTING.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": ".gsd-keyboard.settings-ported",
+          "reason": "Preservar o marcador local de migração do teclado sob gestão da aplicação/utilizador. A fonte GNOME Settings Daemon verifica/cria o stamp para não repetir uma migração de gtk-im-module; não é o mapa desejado de teclas nem prova a migração nativa. Não criar, remover, copiar para outra conta ou executar o daemon para inventário.",
+          "references": [
+            "https://raw.githubusercontent.com/GNOME/gnome-settings-daemon/master/plugins/keyboard/gsd-keyboard-manager.c"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "ibus",
+          "reason": "Preservar o namespace local IBus sob gestão da aplicação/utilizador. A fonte upstream lê/escreve metadados de sessão em ibus/bus e admite IBUS_ADDRESS_FILE/IBUS_ADDRESS; esses outputs não devem ser configuração estática de outra sessão. Não recolher endereços, PIDs, identidades de máquina, iniciar o daemon ou adotar engines/dados. Conteúdo, raiz efetiva e autoria nativos continuam desconhecidos.",
+          "references": [
+            "https://raw.githubusercontent.com/ibus/ibus/main/src/ibusshare.c"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "monitors.xml",
+          "reason": "Preservar configurações locais de monitores sob gestão da aplicação/utilizador. O contrato Mutter distingue XML user/system e políticas de precedência; a aplicação de preferências pelo painel pode substituir o ficheiro user. Não copiar identificadores de hardware, mudar monitores, chamar APIs de alteração ou replicar para greeter/outra conta. O nome observado não prova Mutter ativo ou writer histórico.",
+          "references": [
+            "https://raw.githubusercontent.com/GNOME/mutter/main/doc/monitor-configuration.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "development-local-state",
+      "name": "Ferramentas de desenvolvimento: configuração local preservada",
+      "domain": "development",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/development/GLOBAL-TOOL-STATE.md. Esta vista administrativa reúne quatro políticas locais sem instalar ferramentas, adotar preferências ou associar ambientes de projetos à gestão global. Os paths são convenções, sem leitura de HOME ou execução das aplicações.",
+        "Alterações globais futuras exigem valores publicáveis selecionados, um único gestor e recuperação própria. Estado privado, caches, módulos, arquivos analisados, Compose, runtimes de projetos e dados permanecem nos seus âmbitos; uma política não prova instalador, versão ou bytes efetivos."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "go",
+          "reason": "Preservar configuração global local do comando Go na aplicação/utilizador, sem a promover a ambiente de projeto ou requisitos globais. A fonte upstream resolve go/env no diretório de configuração, admite GOENV explícito/off e leitura de defaults GOROOT; não prova raiz efetiva, valores, instalação ou autoria histórica. Não ler go/env, executar go env, compilar ou descarregar módulos para inventário.",
+          "references": [
+            "https://go.dev/src/cmd/go/internal/cfg/cfg.go"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "matplotlib",
+          "reason": "Preservar preferências e estado local Matplotlib na aplicação/utilizador, sem adotar dependências Python de projetos. Upstream distingue personalizações/caches, MPLCONFIGDIR, defaults Linux separados e fallback temporário; o nome observado não identifica ambiente Python, backend ou configuração efetiva. Não importar a biblioteca, pesquisar fontes ou ler projetos e caches para esta revisão.",
+          "references": [
+            "https://matplotlib.org/stable/install/environment_variables_faq.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "jadx",
+          "reason": "Preservar configuração local Jadx na aplicação/utilizador; upstream separa diretórios de configuração/cache, admite JADX_CONFIG_DIR/JADX_CACHE_DIR e cria diretórios durante inicialização. Não executar o programa para descoberta, carregar plugins, abrir arquivos analisados ou promover esses dados a fontes desejadas. O namespace não prova versão, path efetivo ou instalador histórico.",
+          "references": [
+            "https://raw.githubusercontent.com/skylot/jadx/master/jadx-commons/jadx-app-commons/src/main/java/jadx/commons/app/JadxCommonFiles.java"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "lazydocker",
+          "reason": "Preservar preferências locais Lazydocker na aplicação/utilizador. Upstream documenta config.yml, CONFIG_DIR e resolução legada; inicializar pode criar diretórios/ficheiro e os comandos personalizados podem atuar em workloads. Não iniciar a TUI, contactar runtimes ou recolher logs/Compose/dados. Runtime global pertence ao domínio containers; workloads e projetos mantêm os seus gestores.",
+          "references": [
+            "https://raw.githubusercontent.com/jesseduffield/lazydocker/master/pkg/config/app_config.go"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "office-local-state",
+      "name": "Perfis e dicionários de aplicações: estado local",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/PRIVATE-ACCOUNT-STATE.md. Preservar estado local LibreOffice/PDF Arranger sem instalar aplicações, importar documentos, iniciar macros ou adotar preferências. Configuração/dados privados exigem backup e recuperação da aplicação."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "libreoffice",
+          "reason": "Preservar o perfil local LibreOffice na aplicação/utilizador. A documentação distingue preferências e dados do perfil, incluindo dicionários, autotexto, templates e backups de documentos; não o tratar como dotfiles publicáveis. Não abrir, copiar recursivamente, iniciar a aplicação ou assumir versão/raiz efetiva pelo namespace. Uma seleção pública futura exige campos próprios e recuperação revista; documentos e credenciais permanecem privados.",
+          "references": [
+            "https://help.libreoffice.org/latest/en-US/text/shared/optionen/01010300.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "pdfarranger",
+          "reason": "Preservar preferências locais PDF Arranger na aplicação/utilizador. A fonte pública resolve config.ini no diretório de configuração por domínio e pode criar diretórios durante inicialização; formato, raiz efetiva e bytes nativos não foram verificados. Não importar o módulo, abrir PDFs, ler recentes, imprimir, modificar metadados/documentos ou adotar ambientes Python de projetos para inventário.",
+          "references": [
+            "https://raw.githubusercontent.com/pdfarranger/pdfarranger/main/pdfarranger/config.py"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "enchant",
+          "reason": "Preservar configurações e dicionários pessoais Enchant na aplicação/utilizador. O manual distingue ordenação de providers, word lists .dic/.exc e overrides ENCHANT_CONFIG_DIR/XDG; podem existir dados pessoais e partilha entre clientes. Não ler palavras, chamar spellcheckers, fundir dicionários, seguir links ou atribuir um cliente exclusivo. A política OBSERVED não certifica conteúdo público ou raiz efetiva.",
+          "references": [
+            "https://rrthomas.github.io/enchant/lib/enchant.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "private-client-state",
+      "name": "Perfis de clientes: preservação privada",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/PRIVATE-ACCOUNT-STATE.md. Três namespaces privados são preservados sem abrir perfis, instalar clientes ou adotar preferências. As referências upstream descrevem contratos, não presença, raiz efetiva, instalador histórico ou conteúdo desta máquina.",
+        "Autenticação e recuperação privada usam o cliente/gestor de segredos apropriado. Ambientes de browser testing, dependências e dados dos projetos permanecem nos seus gestores; não converter nomes observados em requisitos globais."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "mozilla",
+          "reason": "Preservar administrativamente o namespace mozilla observado e classificado privado, sem atribuir writer ou perfil efetivo pelo nome. A documentação Firefox explica que perfis misturam preferências, histórico, passwords e dados; não prova que esse perfil esteja neste caminho XDG. Não resolver aliases, abrir perfis, iniciar clientes ou copiar dados. Root/version/autoria e recuperação privada continuam por confirmar no cliente responsável.",
+          "references": [
+            "https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "google-chrome-for-testing",
+          "reason": "Preservar o namespace privado observado no cliente/projeto responsável. Chromium documenta esse default Linux para Chrome for Testing, mistura dados de perfil e admite overrides XDG/Chrome/user-data-dir; o nome não prova instalação global, sessão ou uso por um projeto específico. Não capturar perfis, cookies, contas, visitar páginas ou gerir browsers/ambientes de testes dos projetos.",
+          "references": [
+            "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+          ],
+          "reviewed_at": "2026-10-23"
+        },
+        {
+          "name": "warp-terminal",
+          "reason": "Preservar o namespace privado Warp na aplicação/utilizador, sem instalação ou migração automática. A documentação atual descreve settings.toml, sincronização bidirecional com a UI, hot reload e migração de preferências anteriores; não prova versão/formato nativos. Não ler bases/histórico, iniciar terminal/agentes, autenticar, sincronizar ou alterar permissões de agentes; qualquer seleção pública futura exige writer e recuperação próprios.",
+          "references": [
+            "https://docs.warp.dev/terminal/settings/"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "desktop-menu-state",
+      "name": "Menus XDG: definições locais preservadas",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/desktop/PREFERENCES.md. Preservar definições locais de menus sem inferir consumidor, instalar aplicações, interpretar launchers ou adotar outputs. Os contratos de sessão/generators e as fontes declaradas mantêm o seu âmbito; DMS/Coucou conserva a exclusão de reconciliação."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "menus",
+          "reason": "Preservar definições locais de menus na aplicação/utilizador; a especificação freedesktop distingue layouts XML, merge dirs e entradas .desktop, com seleção e precedência dependentes do consumidor. Não abrir menus, lançar Exec, percorrer aplicações/projetos ou inferir a configuração da sessão pelo namespace. Não copiar outputs de menus como requisitos nem alterar a reconciliação DMS/Coucou excluída.",
+          "references": [
+            "https://specifications.freedesktop.org/menu/latest/paths.html"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "autostart-local-state",
+      "name": "Autostart XDG: estado local e inputs selecionados",
+      "domain": "services",
+      "packages": [],
+      "targets": [],
+      "manual": [
+        "Consultar domains/services/README.md. Preservar o restante namespace autostart na aplicação/utilizador, sem atribuir um writer exclusivo ou adotar entradas. Os sete inputs HOME existentes, seeds privados e unidades geradas conservam contratos próprios; não iniciar sessões/serviços ou reconciliar DMS/Coucou.",
+        "A vista administrativa não seleciona novos targets. Consultar observed-config:autostart para os subconjuntos declarados e selecionar explicitamente só inputs autorizados; nunca aplicar a pasta ou copiar ficheiros privados."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "autostart",
+          "reason": "Preservar entradas XDG de arranque não selecionadas na aplicação/utilizador. O contrato freedesktop define diretórios, precedência, Hidden e condições; não confirma consumidores, intenção ou escritor de cada ficheiro desta conta. Os subconjuntos HOME existentes e o seed KeePassXC mantêm os seus gestores/limites. Não percorrer/copiar a pasta, avaliar Exec/TryExec, iniciar aplicações ou adotar outputs dos projetos.",
+          "references": [
+            "https://specifications.freedesktop.org/autostart/latest/"
+          ],
+          "reviewed_at": "2026-10-23"
+        }
+      ]
+    },
+    {
+      "id": "imsettings",
+      "name": "Seleção de métodos de introdução: imsettings",
+      "domain": "desktop",
+      "packages": [],
+      "targets": [
+        ".config/autostart/imsettings-start.desktop"
+      ],
+      "manual": [
+        "Consultar domains/desktop/PREFERENCES.md. O input autostart já declarado conserva a fonte e o gestor HOME; NotShowIn=Hyprland é literal, sem provar consumidor/condição efetivos. A vista não instala imsettings ou engines, ativa o serviço ou muda métodos de introdução.",
+        "Seleção local xinputrc, configurações dos métodos e dados de engines continuam nas aplicações/utilizador. Não executar switch/reload ou avaliar ficheiros como diagnóstico; backup e recuperação da seleção/ambiente têm âmbito próprio. IBus/dconf mantêm as políticas separadas."
+      ],
+      "local_config_namespaces": [
+        {
+          "name": "imsettings",
+          "reason": "Preservar a seleção/configuração local imsettings na aplicação/utilizador, separada do input autostart HOME existente. A documentação instalada distingue xinputrc, configurações de métodos, ambiente herdado e comandos de switch/restart; nomes/opções de leitura não garantem ausência de efeitos. Não abrir/avaliar esses inputs, iniciar métodos ou recolher logs/ambiente. Raiz, formato, escritor e escolha efetivos continuam desconhecidos.",
+          "references": [
+            "https://gitlab.com/tagoh/imsettings/"
+          ],
+          "reviewed_at": "2026-10-23"
         }
       ]
     }

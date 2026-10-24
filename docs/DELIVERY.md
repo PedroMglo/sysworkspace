@@ -20,7 +20,7 @@ declara, nunca à totalidade deste contrato.
 | 7. Comparar desejado/real | drift HOME/sistema/enablement/pacotes/repos/Flatpak/tooling, sete checks de rede, dois sysctl e flag S0ix NVIDIA derivados das fontes | parcial: regras próprias/zonas/socket/LLMNR global carregado, escalares kernel e parâmetro NVIDIA selecionados; restantes políticas efetivas, boot/contas/storage continuam pendentes |
 | 8. Simular alterações | gestores, seleção de camadas/grupos/alvos e dry-run privilegiado; CLI recusa seletores ignorados/HOME temporário com outras camadas | implementado com limites; JSON só mostra comandos; não garante efeitos futuros de pacotes/serviços |
 | 9. Consultar rollback | RECOVERY, journals legados, conflitos e recuperação real após reboot/cortes; HOME schema=3 inclui ownership, SELinux, ACL de acesso e user.* | comprovado nos atributos suportados; journals antigos não recuperam atributos históricos ausentes; namespaces de privilégio/integridade têm procedimento próprio; pacotes/tooling têm recuperação própria |
-| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, firewall-zones, storage-mounts, boot-arguments, authentication, accounts e package-repositories: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético, recuperação de identidade/ownership/subids e bootstrap de 12 repos/chaves | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação/recuperação de bootloader, Secure Boot/UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
+| 10. Reconstruir em isolamento | contentor Fedora 44 com HOME/suite/34 payloads; VM HOME/journald, performance, peripheral-rules, home-recovery, home-metadata, network-routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts e package-repositories: reboots/cortes, SELinux enforcing/ACL, rollback/recover, routing dummy, tráfego firewalld IPv4/IPv6 sintético, fstab/Btrfs loop, argumento BLS, perfil authselect/PAM sintético, recuperação de identidade/ownership/subids e bootstrap de 12 repos/chaves | comprovado nesses âmbitos; login completo por password/YubiKey, VPN/DNS e política firewall integral da estação, instalação de raiz/recuperação offline de bootloader, firmware/inscrições físicas, UKIs/media, identidades/fatores reais, storage nativo, dispositivos e restantes grupos não estão provados |
 | 11. Evitar regressões | suite, scanners, CI Python 3.12/3.14 e benchmark | verificar em cada alteração; testes não provam sozinhos a entrega integral |
 | 12. Extensibilidade | fontes por domínio, mapeamentos e metadados autoritativos | implementado para tipos existentes; novo tipo exige adaptador e testes |
 
@@ -73,8 +73,8 @@ fica excluída desta revisão enquanto o projeto evolui nesta máquina: não alt
 fontes, preferências, provider ou componentes ativos para os conciliar com snapshots
 antigos. As limitações anteriores ficam registadas, sem constituírem uma condição
 de conclusão da reconstrução suportada do anfitrião. O catálogo tem
-2454 recursos/2137 relações e 245 referências/242 fontes em onze domínios;
-as 214 revisões de propriedade/política permanecem pendentes. As 58 políticas locais
+2462 recursos/2179 relações e 245 referências/242 fontes em onze domínios;
+as 174 revisões de propriedade/política permanecem pendentes. As 98 políticas locais
 têm [fonte e âmbito explícitos](adr/0013-application-local-state.md),
 sem captura do restante estado ou mudança dos gestores dos ficheiros declarados.
 `inspect ai-local` localiza as responsabilidades externas documentadas e o
@@ -132,7 +132,7 @@ diagnósticos podem encontrar recursos ainda desconhecidos. Encerrar uma revisã
 exige uma decisão sustentada de gestão, preservação, exclusão ou procedimento
 manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 
-1. **Responsabilidades e cobertura.** Rever as 214 entradas pendentes: 56
+1. **Responsabilidades e cobertura.** Rever as 174 entradas pendentes: 16
    configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Confirmar
    finalidade, origem disponível, gestor e âmbito restante, a atualidade/completude
    das observações e referências systemd ainda não inspecionadas. A copropriedade
@@ -150,6 +150,42 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    o marcador de locale e mantém pacote/mapa no âmbito anterior. A ordem nativa
    de inicialização antes do mapa passou num HOME descartável; não cria novos
    requisitos, copia dados ou prova outro idioma/versão.
+   Por decisão do utilizador em 23-10, os dez namespaces de ambientes e interfaces
+   alternativos conservam estado local observado. [Contrato](../domains/desktop/ALTERNATIVES.md),
+   sem novos pacotes/targets, ativação de sessão, captura ou limpeza.
+   As quatro políticas [GNOME de estado privado](../domains/desktop/PRIVATE-ACCOUNT-STATE.md)
+   preservam dconf, GOA, Evolution e o marcador inicial, sem chaves/contas desejadas.
+   Dconf deixa de ser classificado apenas como gerado: a base user partilhada
+   conserva SENSITIVE, sem leitura/exportação ou alteração da data da captura.
+   Quatro políticas adicionais preservam Go, Matplotlib, Jadx e Lazydocker,
+   sem executar ferramentas, instalar requisitos ou adotar ambientes/workloads.
+   [Responsabilidades, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md#go-matplotlib-jadx-e-lazydocker--23-10-2026).
+   A revisão seguinte preserva o stamp de teclado GNOME, IBus, monitors.xml e
+   o perfil LibreOffice, sem copiar dados, iniciar daemons ou mudar dispositivos.
+   [Políticas e recuperação](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#teclado-e-monitores).
+   Mozilla, Chrome for Testing e Warp têm depois preservação privada revista,
+   sem abrir perfis, instalar clientes ou adotar ambientes de testes dos projetos.
+   As raízes/versões efetivas e o histórico continuam separados da decisão.
+   O namespace ROG conserva depois preferências/outputs na aplicação, sem mudar
+   os dois pacotes opt-in ou tocar em energia/firmware; hardware-asus passa a ter
+   domínio hardware explícito. [Âmbito e recuperação](../domains/hardware/README.md#preferências-rog-da-conta).
+   Swaync/nwg-displays e PDF Arranger conservam depois configuração local, sem
+   mudar máscaras, monitores, documentos ou a exclusão DMS/Coucou. Os controlos
+   offline preservaram todos os recursos declarativos e as restantes filas.
+   KIO/reciclagem/widgets Baloo têm depois quatro políticas de preservação,
+   distinguindo confirmações, limites e estado do worker sem tocar em dados.
+   [Âmbito e recuperação](../domains/desktop/PREFERENCES.md#kio-reciclagem-e-apresentação-baloo).
+   Procps/top e Enchant têm depois preservação de preferências/comandos e
+   listas pessoais, sem consultar processos ou palavras e sem mudar os
+   subconjuntos HOME dos agrupamentos diagnóstico/documentos.
+   As duas listas XDG de terminais e menus têm depois preservação local e
+   precedências documentadas, sem escolher consumidor/terminal ou executar launchers.
+   O restante autostart conserva depois gestão local, sem mudar os sete inputs
+   HOME, o seed privado KeePassXC ou a revisão das unidades geradas; os exemplos
+   nativos usam Solaar, mantendo a exclusão DMS/Coucou.
+   Imsettings relaciona depois o input autostart já declarado com a preservação
+   da seleção local; o drift seletivo confirmou um target sem diferenças,
+   sem instalar métodos, alterar ambiente ou iniciar aplicações.
 2. **Aplicações e geração.** Validar a integração gráfica suportada que os
    sandboxes não provam. Kitty é uma alternativa opcional, com fallback e input
    de tema manual, sem requisito de instalação ou ativação automática; a
@@ -193,7 +229,13 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    2.4.4 da estação. O bundle PAM foi novamente ensaiado após partilhar o helper.
    firewalld-platform referencia os inputs globais/overrides pelo contrato
    externo existente. Cinco definições vendor coincidem com digests RPM locais;
-   os inputs /etc protegidos continuam unknown, sem inferir ausência ou defaults.
+   a leitura autenticada posterior de nove caminhos confirmou bytes/modo/owner
+   dos dois XML e ausência de direct.xml/cinco overrides selecionados. A contagem
+   revelou entradas adicionais em policies/zones sem lhes recolher conteúdo;
+   o levantamento posterior distinguiu dois backups .old e os XML docker e
+   docker-forwarding. O link firewalld.conf aponta para firewalld-workstation.conf;
+   a leitura exata do alvo confirmou o digest RPM, modo e owner. As regras efetivas,
+   o writer histórico e a integridade/assinatura do artefacto continuam separados.
    A API nativa reportou origem vendor/defaults dos cinco objetos permanentes,
    sem acesso root ou conteúdos; runtime, disco/overrides e regras efetivas
    mantêm verificação separada.
@@ -246,6 +288,22 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
    um marcador por grubby em quatro arranques, distinguindo estado persistente de
    runtime e preservando outros argumentos. Não prova bootloader/firmware/media,
    Secure Boot, UKIs, initramfs, novos kernels ou os drivers do anfitrião.
+   O [cenário initramfs](../domains/system/BOOT.md#reconstrução-de-initramfs-em-isolamento)
+   passou depois com dracut/lsinitrd nativos, quatro boots, consumo efetivo do
+   candidato e reposição do inode/atributos após publicação interrompida. Isso
+   prova somente o kernel/imagem convencional do guest; não a política física
+   da estação ou a recuperação de firmware/bootloader.
+   O [ensaio UEFI](../domains/system/BOOT.md#ensaio-uefi-e-indicadores-secure-boot)
+   passou depois em dois boots com inputs públicos fixados, SecureBoot=1,
+   SetupMode=0, lockdown integrity e SELinux Enforcing. QEMU usa cópias privadas;
+   não se leu NVRAM da estação nem se alterou boot físico. A prova de indicadores
+   não valida todos os elos de assinatura, UKIs, bootloader ou media de recuperação.
+   O [ensaio bootloader-recovery](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub)
+   passou depois com cinco inputs ausentes, três RPMs assinados da mesma versão,
+   quatro boots Secure Boot/SELinux, BLS/pacotes preservados, rollback com conflito
+   e recuperação após interrupção posterior à transação nativa. A regeneração
+   explícita evita alterações BLS descobertas no primeiro ensaio. Não prova
+   instalação de raiz, interrupção dentro de DNF ou recuperação offline/media.
 5. **Pacotes, ferramentas globais e integrações externas.** Confirmar origens
    manuais e disponibilidade das fontes/versões necessárias à reinstalação.
    As [políticas próprias DNF](../domains/packages/POLICY.md) passaram fisicamente
@@ -283,7 +341,7 @@ manual; não exige transformar tudo em MANAGED nem forçar o contador a zero.
 6. **Reconstrução e recuperação em isolamento.** Alargar o
    [ensaio VM](../automation/testing/VM.md) aos restantes grupos suportados e perfis,
    com falhas, idempotência, rollback/recover e limites por hardware/filesystem.
-   Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, authentication, accounts e package-repositories têm provas
+   Journald, HOME portable, performance, peripheral-rules, routing, firewall-zones, storage-mounts, boot-arguments, initramfs, uefi-boot, bootloader-recovery, authentication, accounts e package-repositories têm provas
    delimitadas; construir 34 payloads no contentor não prova a sua instalação.
 7. **Adoção local controlada.** Para cada fonte preparada que precise de instalação,
    rever consumidores, destino Linux, permissões/SELinux, plano, backup e recuperação;

@@ -1,5 +1,345 @@
 # Validação
 
+## Recuperação de cinco inputs UEFI shim/GRUB — 23-10-2026
+
+O cenário bootloader-recovery passou na árvore preparada
+bb232713caa2fb194b2f3278da607000020a1886, run
+c84fc7cb94224c1cb9b1ea57293812e9. Quatro boots/três reboots reconstruíram
+cinco ficheiros ausentes com o gerador GRUB e três RPMs locais assinados da
+mesma versão, sem mudar o inventário de pacotes, BLS ou kernel por omissão.
+Os três binários publicados coincidiram com digests do payload assinado;
+os dois configs passaram o parser nativo. SecureBoot=1, SetupMode=0,
+lockdown integrity e SELinux Enforcing mantiveram-se em todas as fases.
+
+Rollback recusou uma edição posterior antes de restaurar qualquer destino,
+restaurou bytes/owner/modo/xattrs e repetiu uma reparação interrompida depois
+da transação nativa, antes do recibo final. O boot seguinte recuperou os originais;
+o quarto confirmou o arranque recuperado. Não testa corte de energia, interrupção
+dentro de DNF, identidade FAT, ESP perdida, instalação de raiz ou rescue media.
+Base, código e fontes públicas do firmware ficaram iguais; as credenciais efémeras
+foram removidas. Relatório privado local/bootloader-vm-final-report.json.
+
+O primeiro ensaio recusou a reescrita BLS pelo scriptlet vendor; a leitura dirigida
+confirmou a alteração. O gerador explícito com --no-grubenv-update mantém a igualdade
+antes e depois de DNF, sem relaxar a verificação. O ensaio seguinte revelou que FAT
+expõe contexto SELinux sem aceitar setxattr. A correção evita escrever atributos já
+iguais e mantém erro em diferenças não suportadas; os dois casos têm testes novos.
+Passaram 12 testes direcionados. As tentativas falhadas e o contentor anterior à
+correção dos xattrs foram preservados; não são provas aprovadas.
+[Procedimento](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub),
+[execução](../automation/testing/VM.md#cenário-bootloader-recovery).
+
+## Imsettings: input declarado e seleção local — 23-10-2026
+
+A vista imsettings reúne o input autostart existente e uma política administrativa
+para a seleção local. O controlo offline fechou só observed-config:imsettings,
+com classes, fontes, recursos declarativos, seleção HOME e restantes filas iguais.
+O plano CLI pré-visualizou só o target existente; o drift seletivo confirmou bytes
+e modo sem diferenças. Nenhum comando de switch, método, D-Bus ou aplicação foi
+executado. Passaram 27 testes existentes de application-state e 22 de catálogo.
+[Contrato e limites](../domains/desktop/PREFERENCES.md#imsettings-e-métodos-de-introdução).
+
+Catálogo: 2462 recursos/2179 relações, 98 políticas e 174 revisões — 16
+configurações, 66 pacotes, 40 unidades e 52 nomes executáveis. Mantêm-se as
+245 referências/242 fontes, sem novos pacotes/targets. A suite completa de 1460
+refere-se à árvore UEFI anterior; esta revisão posterior é de metadados/documentação.
+
+## Restante namespace autostart — 23-10-2026
+
+A política administrativa preserva entradas não selecionadas na aplicação/utilizador.
+O controlo offline fechou só observed-config:autostart, com classes, fontes,
+recursos declarativos, sete subconjuntos HOME e restantes filas iguais. A vista
+sem targets não permite nova seleção HOME. Seeds privados e unidades geradas
+conservam contratos/revisões separados. Não se percorreu a pasta, interpretou
+Exec/TryExec ou iniciou qualquer entrada. Passaram 27 testes existentes de
+application-state e 22 de catálogo. Os exemplos documentais agora usam a entrada
+Solaar, cuja consulta offline passou; não promovem reconciliação DMS/Coucou.
+[Contrato](../domains/services/README.md#restante-namespace-autostart).
+
+Catálogo: 2461 recursos/2177 relações, 97 políticas e 175 revisões — 17
+configurações, 66 pacotes, 40 unidades e 52 nomes executáveis. Mantêm-se
+245 referências/242 fontes, sem novos pacotes/targets ou instalação. Esta é
+uma revisão de metadados posterior à suite completa UEFI de 1460.
+
+## Listas XDG de terminais e menus — 23-10-2026
+
+As três políticas preservam xdg-terminals.list, gnome-xdg-terminals.list e menus.
+A documentação distingue proposta/implementação xdg-terminal-exec, precedência
+por desktop/fallback e menus/entradas .desktop; não identifica os consumidores
+ou a escolha efetiva nesta conta. O path /usr/bin/xdg-terminal-exec estava ausente,
+sem provar ausência de outras instalações/implementações. Não se executaram
+seletores, launchers, interfaces ou comandos de entradas.
+
+O controlo offline fechou exatamente três revisões sem HOME ou subprocessos;
+fontes, classes, recursos declarativos, seleção HOME existente e outras filas
+mantiveram-se. Passaram 27 testes existentes de application-state e 22 de catálogo.
+São 2460 recursos/2176 relações, 96 políticas e 176 revisões: 18 configurações,
+66 pacotes, 40 unidades e 52 nomes executáveis. As 245 referências/242 fontes
+permanecem. Esta revisão não instala programas, altera a sessão ou reconcilia
+DMS/Coucou. [Contrato e recuperação](../domains/desktop/PREFERENCES.md#seleção-xdg-de-terminais-e-menus).
+
+A primeira tentativa colocou menus no agrupamento de sessão existente e um teste
+recusou a expansão do seu contrato de três namespaces. A política passou para
+desktop-menu-state, sem alterar o teste ou o âmbito anterior. As duas suites
+foram repetidas após essa correção; a tentativa falhada não é a prova aprovada.
+
+## Procps/top e dicionários Enchant — 23-10-2026
+
+As duas políticas preservam preferências locais e listas pessoais, sem targets
+ou pacotes novos. Manuais públicos e os manuais instalados procps-ng 4.0.6 e
+enchant2 2.8.21 distinguem inputs/overrides, comandos Inspect e dados pessoais.
+Não se executaram monitores/corretores, leram processos/palavras ou fundiram listas.
+O controlo offline com HOME inacessível e subprocessos proibidos fechou exatamente
+essas duas revisões e preservou fontes, classes, recursos declarativos, seleção
+HOME e restantes filas. Passaram 27 testes existentes de application-state e
+22 de catálogo. [Procps](../domains/system/README.md#preferências-procps-da-conta),
+[Enchant](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#dicionários-pessoais-enchant).
+
+São agora 2459 recursos/2173 relações, 93 políticas e 179 revisões: 21 configurações,
+66 pacotes, 40 unidades e 52 nomes executáveis. Mantêm-se 245 referências/242 fontes.
+A classificação OBSERVED não prova conteúdo público; dados e recuperação privada
+continuam separados. Esta revisão de metadados é posterior à suite completa UEFI
+de 1460 e não tem commit/CI ou instalação próprios.
+
+## KIO, reciclagem e widgets Baloo — 23-10-2026
+
+Quatro políticas em ficheiros preservam kiorc, ktrashrc, trashrc e
+baloofileinformationrc. As fontes primárias distinguem confirmações, limites,
+estado do worker e visibilidade de propriedades; não se atribuem campos nativos
+ou um writer histórico exclusivo. O controlo offline com HOME inacessível e
+subprocessos proibidos fechou só essas quatro revisões, preservando fontes,
+classes, recursos declarativos e restantes filas. A seleção de plano HOME e os
+paths de fontes de ficheiros ficaram iguais; não se listou a reciclagem, moveu
+ou eliminou dados, carregou metadados ou iniciou indexação.
+
+Passaram 27 testes existentes de application-state, 22 de catálogo e check.py.
+São 2459 recursos/2171 relações, 91 políticas e 181 revisões: 23 configurações,
+66 pacotes, 40 unidades e 52 nomes executáveis. As 245 referências/242 fontes
+permanecem. São controlos de metadados posteriores à suite completa UEFI de 1460,
+sem instalação ou validação de recuperação dos conteúdos privados.
+[Contrato e recuperação](../domains/desktop/PREFERENCES.md#kio-reciclagem-e-apresentação-baloo).
+
+## Swaync, nwg-displays e PDF Arranger — 23-10-2026
+
+Três decisões administrativas preservam estes namespaces sem requisitos ou
+targets novos. A comparação offline com HOME indisponível e subprocessos proibidos
+fechou só essas revisões: fontes, classes, recursos declarativos e outras filas
+permaneceram iguais. As vistas sem targets continuam recusadas pelo plano HOME.
+Passaram 27 testes existentes de application-state e 22 de catálogo; check.py
+também passou. Não se iniciaram clientes, alteraram máscaras/displays, abriram
+PDFs ou reconciliaram DMS/Coucou. [Interfaces](../domains/desktop/ALTERNATIVES.md#swaync-e-nwg-displays),
+[documentos](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#pdf-arranger).
+
+O catálogo tem agora 2459 recursos/2167 relações, 87 políticas e 185 revisões:
+27 configurações, 66 pacotes, 40 unidades e 52 nomes executáveis. Mantêm-se
+245 referências/242 fontes. Estes controlos são de metadados posteriores à suite
+completa UEFI de 1460; não implicam instalação, CI remota ou recuperação dos dados.
+
+## Estado ROG e fronteira de hardware — 23-10-2026
+
+Uma política em app:hardware-asus preserva rog na aplicação/utilizador e torna
+o domínio hardware explícito. Mantêm-se os dois pacotes opt-in, sem targets ou
+serviços novos. O controlo offline fechou só observed-config:rog e preservou
+fontes, classes, recursos declarativos, seleção existente e outras filas.
+O plano HOME continua a recusar a vista sem targets. A consulta RPM identificou
+asusctl/asusctl-rog-gui 6.5.0-1.fc44 e o URL OpenGamingCollective; a fonte upstream
+da mesma release distingue preferências/comandos/autostart, sem prova de bytes
+nativos ou execução. Não se leu a conta, iniciou GUI/daemon ou mudou hardware.
+[Contrato e recuperação](../domains/hardware/README.md#preferências-rog-da-conta).
+
+Catálogo atual: 2459 recursos/2164 relações, 84 políticas e 188 revisões — 30
+configurações, 66 pacotes, 40 unidades e 52 nomes executáveis. Mantêm-se 245
+referências/242 fontes. A alteração de domínio do agrupamento administrativo
+não muda domínio/gestor dos seus pacotes ou intenção de os aplicar.
+
+## Preservação de três clientes privados — 23-10-2026
+
+As políticas mozilla/google-chrome-for-testing/warp-terminal têm contratos e
+limites documentados em [estado da conta](../domains/desktop/PRIVATE-ACCOUNT-STATE.md#outros-clientes-privados).
+A comparação offline com HOME indisponível e subprocessos proibidos fechou só
+três revisões: fontes, classificações SENSITIVE, recursos declarativos e outras
+filas ficaram iguais. paths mostra convenções sem presença/deployment e o plano
+HOME recusa a vista sem targets. Não se abriram perfis, executaram clientes ou
+adotaram browsers/ambientes dos projetos. O catálogo tem 2459 recursos/2163 relações,
+83 políticas e 189 revisões: 31 configurações, 66 pacotes, 40 unidades e 52 nomes
+executáveis. Mantêm-se 245 referências/242 fontes. As evidências são locais;
+não há publicação/CI ou aplicação nativa desta revisão.
+Passaram 27 testes existentes de application-state, 22 de catálogo e o gate
+do índice. A suite completa de 1460 refere-se à árvore UEFI anterior; não foi
+repetida para estes metadados e documentação sem alterações do runtime.
+
+## Inputs firewalld, teclado, monitores e perfil de escritório — 23-10-2026
+
+A leitura suplementar autorizada do layout confirmou firewalld.conf como symlink
+relativo para firewalld-workstation.conf. As cinco entradas de zones são os dois
+XML próprios, dois backups .old e docker.xml; policies contém docker-forwarding.xml.
+Um script fixado por hash recolheu só metadados e hashes de XML regulares,
+sem seguir links ou ler backups. Quatro fixtures Bubblewrap passaram guardas de
+tipos, tamanho e pais, incluindo recusa de relatório parcial. O alvo exato
+firewalld-workstation.conf foi depois lido separadamente: hash igual ao digest
+RPM local firewalld 2.4.4-1.fc44, root:root 0644, 4697 bytes. Não houve reload,
+escrita, exportação de regras ou consulta de workloads; SELinux/xattrs, artefacto
+RPM assinado, histórico e ruleset efetivo continuam fora dessa prova.
+
+Três paths externos no catálogo e uma relação may-create-firewalld-objects
+documentam o contrato condicional Docker. O controlo offline confirmou
+effective=false, fontes/recursos declarativos e seleção de membros inalterados;
+não nasce um writer de ficheiros ou reconciliação. A documentação upstream não
+prova que aquele daemon escreveu os bytes nativos. [Contrato](../domains/networking/FIREWALL.md#integração-docker-e-objetos-firewalld).
+
+As políticas para o stamp .gsd-keyboard.settings-ported, IBus, monitors.xml e
+perfil LibreOffice passaram uma comparação offline com HOME indisponível e
+subprocessos proibidos: exatamente quatro revisões fechadas, sem mudar classes,
+fontes, recursos declarativos ou restantes filas. Passaram 27 testes existentes
+de application-state e 22 de catálogo; não se executaram aplicações ou se leram
+perfis/monitores da conta. Catálogo atual: 2458 recursos/2160 relações, 80 políticas,
+192 revisões — 34 configurações, 66 pacotes, 40 unidades e 52 nomes executáveis.
+As 245 referências/242 fontes permanecem. A suite completa de 1460 abaixo é anterior
+a esta revisão só de dados/documentação; os seus controlos são os direcionados.
+
+## Metadados de oito unidades e seis nomes globais — 23-10-2026
+
+inspect --live --origins consultou oito unidades exatas, sem conteúdos, ambiente,
+ações ou reload. Seis estavam loaded, completas/fresh nas propriedades selecionadas;
+hyprpolkitagent e swaync estavam masked, com dependências/origens incompletas
+explicitamente assinaladas. O drift separado dos dois componentes confirmou quatro
+targets HOME ok e excluiu os dois estados de serviço sem requisito runtime.
+Máscara conforme não transforma uma leitura parcial de dependências em completa.
+Passaram os oito testes existentes de application-services.
+
+A consulta binary de seis nomes usou só os seis diretórios globais e os backends
+de metadados existentes; passaram 40 testes de proveniência. O local npm system
+de codex associa-se a @openai/codex 0.157.0 e chatgpt a RPM, mas outros locais
+permanecem sem provider confirmado. Aliases bin/sbin não contam como instalações
+independentes. Não se seguiram alvos externos, leram programas, executaram versões
+ou atribuiu o instalador histórico; não se publicou nova baseline nem se fechou
+essas revisões. Relatórios privados em local/, sem mudanças ou commits.
+
+## UEFI e indicadores Secure Boot no guest — 23-10-2026
+
+O cenário uefi-boot passou com a árvore preparada
+15b4e20c512e638ed42831dd03ef3de240889f4a, run
+5579c24d3cbe42478ab338bb07117d6c. Dois boots/um reboot confirmaram UEFI,
+SecureBoot ativo, SetupMode desligado, lockdown integrity e SELinux Enforcing,
+kernel 6.19.10-300.fc44.x86_64. A imagem base e os três inputs públicos ficaram
+iguais; só cópias privadas chegam ao pflash QEMU, código read-only e proteção
+SMM. As credenciais temporárias foram removidas. NVRAM e inscrições do anfitrião não foram consultadas;
+boot e pacotes do anfitrião não foram alterados por esse cenário.
+
+Os três inputs fixados coincidiram com digests dos cabeçalhos locais edk2-ovmf
+20260812-8.fc44.noarch. A URL pública exata do RPM respondeu a HEAD; não se
+descarregou/verificou a assinatura desse artefacto nesta etapa. Uma primeira
+execução também passou, antes de reforçar a revalidação: o controlo final exige
+agora os caminhos públicos efetivamente consumidos e a mesma especificação,
+sem escolher outra cópia válida se a original mudar/desaparecer. Passaram os
+12 testes específicos e Ruff dos cinco Python do cenário; incluem a recusa de
+Secure Boot inativo, SetupMode ativo, kernel sem lockdown, variáveis EFI fora
+da seleção, aliases e substituição da fonte de verificação.
+
+A prova não instala/recupera shim/GRUB, valida UKIs, todos os elos de assinatura,
+recusa cada loader adulterado ou certifica firmware físico/MOK/TPM/hardware.
+[Contrato](../domains/system/BOOT.md#ensaio-uefi-e-indicadores-secure-boot),
+[execução](../automation/testing/VM.md#cenário-uefi-boot). A suite completa e os
+gates desta etapa: 1460 testes nativos em 139,701 s sem skips e os mesmos
+1460 no Fedora 44 em 98,553 s, com 29 skips. O contentor reconstruiu HOME portable,
+idempotência/rollback e 34 payloads sem os aplicar. A árvore exportada para Fedora
+foi 88cd6af690fb511d62b0c595d906b5e9582ad039; as diferenças face à árvore da VM
+eram documentação. Passaram scanners completos e gate do índice. A revisão
+de quatro ferramentas abaixo é posterior e tem os seus controlos offline próprios.
+
+## Estado local de quatro ferramentas — 23-10-2026
+
+Go, Matplotlib, Jadx e Lazydocker ganham decisões administrativas de preservação
+em applications.json e consulta por development-local-state. O controlo offline
+com HOME inacessível e subprocessos proibidos fechou exatamente quatro revisões,
+preservando fontes, classificações, recursos declarativos e filas de pacotes,
+serviços e executáveis. paths expõe só convenções sem deployment/presença efetiva;
+a seleção de plano HOME recusa a vista sem targets. Passaram os 27 testes existentes
+de application-state; a revisão não executou aplicações ou leu configurações locais.
+
+São 2457 recursos/2155 relações, 76 políticas e 196 revisões restantes: 38
+configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. As 245 referências
+e 242 fontes não mudam. A preservação não instala ferramentas ou adota módulos,
+ambientes Python, arquivos analisados ou workloads. [Contrato e fontes](../domains/development/GLOBAL-TOOL-STATE.md#go-matplotlib-jadx-e-lazydocker--23-10-2026).
+
+## Leitura protegida firewalld — 23-10-2026
+
+Após autenticação local autorizada, a auditoria de nove caminhos fixos confirmou
+os hashes/tamanhos, modo 0644 e ownership root:root dos dois XML declarados.
+direct.xml e os cinco overrides /etc selecionados estavam ausentes. Contaram-se
+zero entradas imediatas em services/ipsets, uma em policies e cinco em zones;
+os nomes/conteúdos adicionais não foram recolhidos. firewalld.conf não é regular
+e a leitura não o seguiu: destino e conteúdo continuam desconhecidos.
+
+O script de leitura foi fixado por SHA-256 antes de sudo; verificou pais root
+sem escrita de grupo/outros, tipos, tamanho limitado e estabilidade do fd/path.
+Quatro fixtures isoladas anteriores tinham passado as suas guardas. O relatório
+e a comparação de fontes permanecem privados em local/. Não houve reload,
+alteração de firewall/rede ou exportação de regras/credenciais. A prova é só de
+ficheiros/metadados selecionados e não de SELinux, ruleset, VPN ou DNS efetivos.
+[Âmbito e limitações](../domains/networking/FIREWALL.md#verificação-autenticada-dos-caminhos-selecionados--23-10-2026).
+
+## Estado observado de ambientes e contas — 23-10-2026
+
+O utilizador confirmou a preservação local de XFCE/Thunar, COSMIC/Nemo,
+Rofi/Waybar/Wofi e SwayOSD. Dez políticas em applications.json relacionam as
+convenções públicas e os limites, sem adotar instalação/configuração. O controlo
+offline, com HOME inacessível e subprocessos proibidos, fechou só essas dez
+revisões; preservou classes, fontes, gestores e todos os recursos declarativos.
+Passaram os 27 testes existentes de application-state e 22 de catálogo.
+
+A revisão seguinte acrescenta quatro políticas GNOME: dconf, GOA, Evolution e
+o marcador inicial. Outra comparação offline confirmou exatamente essas quatro
+revisões fechadas, sem novos pacotes/targets ou alteração de outros âmbitos.
+Só dconf muda de classificação para SENSITIVE: user-db gravável e bases de
+sistema compiladas são responsabilidades distintas, e a base partilhada pode
+conter valores privados. A captura continua datada de 20-10; só a classificação
+foi corrigida em 23-10. O teste de captura agora exige metadados privados para
+pulse e dconf sem conteúdos adicionais; passaram os 13 testes de capture-origins
+e Ruff do Python alterado. Não foram exportadas bases, contas, keyrings ou dados.
+
+São agora 2456 recursos/2151 relações, 72 políticas e 200 revisões: 42
+configurações, 66 pacotes, 40 unidades e 52 nomes de executáveis. Mantêm-se
+245 referências/242 fontes. A prova de initramfs e a suite completa abaixo
+referem-se à árvore 772e00b, anterior a estas políticas/documentação; não lhes
+atribuir validação remota ou adoção nativa. Os controlos offline e testes
+direcionados desta etapa têm relatórios privados separados em local/.
+
+## Reconstrução e recuperação de initramfs — 23-10-2026
+
+A árvore preparada 772e00b67bc273a19bcce200feaf08a2e99cd942 passou 1448 testes
+nativos em 128,601 s, sem skips, e os mesmos 1448 no Fedora 44 em 96,810 s,
+com 29 skips do ambiente. Passaram os scanners completos, gate do índice,
+Ruff dos quatro Python alterados e onze testes específicos de segurança,
+seleção, identidade, preimages, conflitos e previews do cenário initramfs.
+
+O ensaio VM cd6caad503334a5a9b83924bd4a97387 passou quatro boots/três reboots
+com SELinux Enforcing. Dracut reconstruiu somente a imagem convencional do kernel
+atual; lsinitrd confirmou os bytes do hook sintético antes da publicação. O segundo
+arranque confirmou o marcador efetivo, rollback/idempotência e preservação de
+uma edição posterior de metadados. Outra publicação foi interrompida antes do
+checkpoint; o terceiro arranque consumiu-a e recover repôs o inode original,
+incluindo atributos. O quarto confirmou o arranque com o original, sem marcador,
+BLS/defaults/inputs intactos. A base qcow2 permaneceu idêntica e as credenciais
+temporárias do ensaio bem-sucedido foram removidas. Não houve boot/drivers/rede
+ou autenticação alterados na estação.
+
+As três tentativas anteriores ficam privadas e não são resultados aprovados.
+A primeira recusou publicar: o alias usr/lib do hook é materializado sob var/lib
+no arquivo e lsinitrd devolve zero mesmo sem bytes do membro pedido. A segunda
+também parou antes de publicar porque o contexto SELinux completo diferia; a
+referência passou a ser a preimage exata, sem relaxar a igualdade. A terceira
+arrancou o candidato, mas recusou a comparação depois do reboot: mudou só st_dev,
+51 para 50, com inode/hash/atributos iguais. O cenário reutiliza agora a identidade
+filesystem/inode do gestor HOME; testes preservam a recusa de um inode independente
+com bytes idênticos. O percurso final completo foi repetido num overlay novo.
+
+O cenário não instala um bootloader, cobre UKIs/Secure Boot, LUKS, hardware físico,
+outros kernels ou recuperação por media/corte de energia. Não acrescenta um gestor
+de produção, fontes desejadas, formatos de journal ou locks. As 214 revisões de
+responsabilidade permanecem separadas. [Contrato](../domains/system/BOOT.md#reconstrução-de-initramfs-em-isolamento),
+[execução](../automation/testing/VM.md#cenário-initramfs).
+
 ## Referência versionada do benchmark HOME — 22-10-2026
 
 O utilizador aprovou a calibração explícita do novo protocolo em

@@ -18,6 +18,12 @@ de serviços dos outros componentes quando uma baseline fica incompleta.
 
 ## Consultar por runtime
 
+A [integração firewalld](../networking/FIREWALL.md#integração-docker-e-objetos-firewalld)
+separa objetos condicionais do runtime das duas zonas próprias do sysworkspace.
+dependencies docker-host relaciona esse contrato; paths firewalld-platform
+localiza os inputs externos. Nomes/hashes não atribuem o criador histórico ou
+provam regras efetivas; não adotar esses outputs como configuração estática.
+
 ```sh
 sysworkspace inspect docker-host --json
 sysworkspace paths docker-host --json

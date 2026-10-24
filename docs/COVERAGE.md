@@ -37,7 +37,7 @@ Lua desconhecido é recusado. Estes resultados não são cobertura integral da e
 | Tooling global | tooling por tipo; pedido Python uv opcional explícito | presença/origem de extensões/uv/npm; comparação Python por pyvenv.cfg selecionado; Python user via RECORD; versões de pacotes informativas | intérpretes/apps não executados; metadados ausentes deixam Python unknown; origens autónomas/ambíguas por rever; projetos excluídos |
 | Serviços/timers | ações system.json; links .wants/.requires e máscaras HOME explícitos; ficheiros por gestor | responsabilidades por âmbito, origem RPM, relações declaradas/efetivas; entradas e generators documentados para saídas geradas | intenção não inferida de [Install]; runtime, política das entradas e restantes overrides não são assumidos conhecidos |
 | PAM/YubiKey/SSH/SELinux | grupos manuais, fontes security e hardware; authselect gere outputs | authselect/enforcement/permissões, campos SSH/Polkit/visudo/SELinux; VM authentication com quatro inputs, preview/seleção, backup-restore/recover, módulo pam_u2f carregado de RPM assinado, baseline de pacotes recuperada; cenário estendido com pamtester e identidade sintética para aceitação/recusa de password e ausência de inscrição | login completo/password da estação, chave física, inscrições, greeter, recuperação offline e políticas completas não estão provados; loader e chamadas PAM são verificadores separados |
-| Boot/kernel | ferramentas Fedora conservam a gestão; requisitos pontuais declarados | boot/inspect/paths: runtime, inputs kernel-install, literais GRUB e BLS anonimizado; VM boot-arguments com grubby, quatro arranques, preservação de argumentos e recuperação de marcador sintético | não resolve precedência de toda a estação, instalação/recuperação de bootloader, UKIs, Secure Boot ou media; sem adoção de boot nativo |
+| Boot/kernel | ferramentas Fedora conservam a gestão; requisitos pontuais declarados | boot/inspect/paths: runtime, inputs kernel-install, literais GRUB e BLS anonimizado; VM boot-arguments com grubby, quatro arranques, preservação de argumentos e recuperação de marcador sintético; VM initramfs com reconstrução dracut, consumo após reboot, recuperação do inode/atributos e preservação de edições posteriores; VM UEFI com firmware público fixado, Secure Boot ativo, SetupMode desligado, lockdown integrity e SELinux enforcing nos dois boots; VM bootloader-recovery com cinco inputs ausentes reconstruídos por três RPMs assinados, quatro boots, BLS/pacotes preservados, rollback e recuperação após transação nativa | não resolve precedência de toda a estação, instalação de raiz/recuperação offline de bootloader, UKIs, cada elo de assinatura, firmware/inscrições físicos ou media; sem adoção de boot nativo |
 | Hardware/energia | grupos opt-in, overrides e variantes | sysfs GPU, power, sysctl; parser udev partilhado em plan/preflight; cenários VM performance e peripheral-rules | escalares e ficheiros provados no guest; efeitos em dispositivos, driver, suspensão e política externa exigem validação própria |
 | Containers/VMs | instalação global, fontes Docker/NVIDIA e regra USB libvirt opt-in e referências do host | 47 unidades, 23 caminhos externos e dois destinos com parser no plano/preflight e capture=false; nove inputs libvirt comparados com RPM nativo e sockets modulares system observados | configuração efetiva/ativação desejada e atributos nativos Docker por validar; ACL/SELinux/acesso USB e política efetiva libvirt por rever; projetos conservam Compose, redes, volumes, imagens e dados |
 | Storage/contas | preferências storage; fstab nativo MANUAL, restante observado | mounts/fstab selecionados, contas/grupos sem shadow; VM storage-mounts com Btrfs loop, três arranques, dados retidos e rollback/recover de fstab | entradas nativas, discos, topologia, dados, UID/ACL e contas continuam por definir/provar; não são adotados automaticamente |
@@ -64,7 +64,71 @@ declarativos permanecem iguais. A classificação pulse na baseline de 20-10 foi
 corrigida em 22-10, sem nova captura ou leitura de cookies. Novos targets
 convencionais de autenticação são recusados no gestor HOME e na política Git;
 um subconjunto público não reduz a privacidade do namespace restante.
+
+A decisão explícita de 23-10 preserva os dez [namespaces alternativos](../domains/desktop/ALTERNATIVES.md)
+como estado local observado. Só essas revisões fecham: catálogo 2455/2147, 68
+políticas e 204 pendências. Classificações, recursos declarativos, gestores,
+fontes e revisões de pacotes/unidades/executáveis permanecem iguais. Não se
+confundem presença histórica, instalação, sessão em uso e intenção de reconstrução.
+
+A revisão [GNOME privada](../domains/desktop/PRIVATE-ACCOUNT-STATE.md) acrescenta quatro
+políticas administrativas de preservação, sem recursos declarativos novos:
+2456 recursos/2151 relações, 72 políticas e 200 revisões. Só dconf muda de classe
+para SENSITIVE; a base user não é apenas um output gerado. O catálogo/testes
+conservam a separação entre localizações convencionais, writer efetivo, dados
+privados e futuros inputs públicos selecionados. Não se exportaram bases ou contas.
 Passaram 64 testes direcionados; esta etapa ainda não tem commit/CI próprios.
+
+A revisão das [quatro ferramentas](../domains/development/GLOBAL-TOOL-STATE.md#go-matplotlib-jadx-e-lazydocker--23-10-2026)
+preserva Go, Matplotlib, Jadx e Lazydocker: 2457 recursos/2155 relações, 76 políticas
+e 196 pendências. Só quatro revisões de configuração fecham; classificações,
+fontes, recursos declarativos e restantes filas permanecem iguais. A prova offline
+recusa HOME privado e subprocessos, sem instalar ferramentas ou adotar projetos.
+
+Mais quatro políticas preservam teclado GNOME/IBus, monitores e perfil LibreOffice.
+São 80 políticas, 192 revisões e 2458 recursos/2160 relações. As quatro revisões
+de configuração fecham sem mudar fontes, classificações ou recursos declarativos.
+O catálogo acrescenta três paths externos firewalld e uma relação Docker condicional,
+com effective=false e seleção de deployment inalterada; não cria um segundo writer.
+
+Três políticas posteriores preservam clientes privados Mozilla/Chrome for Testing/Warp,
+sem alterar SENSITIVE ou ler perfis. São 83 políticas, 189 revisões e catálogo
+2459/2163. O controlo offline conservou fontes, recursos declarativos e outras filas;
+não atribui instalação global ou projeto consumidor pelo nome observado.
+
+A política ROG preserva preferências/outputs do GUI e mantém os dois pacotes
+opt-in; hardware-asus tem domínio hardware explícito. São 84 políticas, 188 revisões
+e catálogo 2459/2164. Não há novos requisitos/targets ou mudanças de dispositivos;
+a prova offline conservou fontes/classes/recursos declarativos e restantes filas.
+
+As três políticas Swaync/nwg-displays/PDF Arranger preservam configuração local:
+87 políticas, 185 revisões e catálogo 2459/2167, sem novos pacotes/targets.
+A decisão não modifica máscaras/displays, abre documentos ou adota outputs
+atribuídos pelo nome; a exclusão DMS/Coucou e os gestores declarados mantêm-se.
+
+Quatro políticas KIO/reciclagem/widgets Baloo preservam confirmações, limites e
+estado local, sem operar sobre dados. São 91 políticas, 181 revisões e catálogo
+2459/2171. A seleção HOME de ficheiros, os recursos declarativos, fontes/classes
+e restantes filas não mudam; não há captura de paths, índices ou reciclagem.
+
+As políticas procps/Enchant preservam preferências/comandos e listas pessoais,
+sem ler processos ou palavras. São 93 políticas, 179 revisões e catálogo
+2459/2173. A seleção HOME existente, fontes/classes/recursos declarativos e outras
+filas mantêm-se; não se instalam ferramentas ou fundem dicionários.
+
+As listas XDG de terminais e menus passam a preservação local pelo contrato
+existente: 96 políticas, 176 revisões e catálogo 2460/2176. Fontes, classes,
+recursos declarativos, seleção HOME e outras filas ficam iguais; não se executam
+seletores ou launchers e não se infere o consumidor/terminal pelo nome.
+
+A revisão posterior de imsettings preserva a seleção local e reúne o input
+autostart já declarado: 98 políticas, 174 revisões e catálogo 2462/2179. O drift
+seletivo confirmou um target sem diferenças, sem avaliar inputs ou mudar métodos.
+
+A preservação do restante autostart fecha só a revisão do namespace: 97 políticas,
+175 revisões e catálogo 2461/2177. Os sete recursos HOME, o seed privado KeePassXC,
+a seleção e as revisões das unidades geradas mantêm-se; não se percorre a pasta
+ou executam entradas. DMS/Coucou continuam excluídos da reconciliação.
 
 A fonte 33f7eafd749268488b3189997b13c5000602fb2e passou 1412 testes nativos
 e Fedora isolado (29 skips), gate/scanners/índice e as duas VMs HOME: seis
@@ -353,10 +417,10 @@ parciais, perfis, fontes desconhecidas, metadados stale/incompletos ou generator
 não confirmado também conservam revisão. paths localiza o input reportado sem
 expandir apply/capture/drift. [Contrato](../domains/services/README.md#política-dos-inputs-autostart-declarados).
 
-A fila tem **214 recursos pendentes: 56 configurações, 66 pacotes, 40 unidades e
+A fila tem **174 recursos pendentes: 16 configurações, 66 pacotes, 40 unidades e
 52 nomes de executáveis**. A copropriedade do fragmento foi revista; as restantes
 responsabilidades conservam os seus limites. O catálogo tem agora
-2454 recursos/2137 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
+2462 recursos/2179 relações, 245 referências/242 fontes e zero fontes legadas/órfãs
 ou relações por resolver. As cinco decisões seguintes preservam nvim/uwsm/portais/
 cava/solaar pelo contrato existente, sem novos alvos ou requisitos.
 A revisão do seed KeePassXC reabriu uma intenção privada não demonstrada; quatro

@@ -64,13 +64,17 @@ local e limita a fonte genérica à criação inicial.
 | Fonte Docker opt-in, plano seguro e composição NVIDIA sem daemon | [Contrato e ensaio](../domains/containers/DOCKER-CONFIG.md), [ADR](adr/0018-docker-daemon-source.md) |
 | Regra USB libvirt, âmbito de permissões e recuperação sem guests | [Fonte opt-in e limites](../domains/containers/LIBVIRT-USB.md) |
 | Ollama global, candidato fixado e serviço base opt-in | [Operação](../domains/services/OLLAMA.md), [ADR](adr/0020-ollama-base-service.md) |
-| Semgrep, Poetry e Bruno: gestores globais, estado privado e projetos | [Políticas, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md) |
+| Semgrep, Poetry, Bruno, Go, Matplotlib, Jadx e Lazydocker: estado local e projetos | [Políticas, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md) |
 | Microsoft Fabric CLI global, Python uv e preferência parcial | [Responsabilidades, planos selecionados e recuperação](../domains/development/FABRIC-CLI.md) |
 | Hardware e energia | [Domínio](domains/hardware.md), [diagnóstico](HARDWARE.md) |
 | Quem controla aparência, energia e saída de Apresentação | [Perfis, clientes e limites de recuperação](../domains/hardware/PROFILES.md) |
 | Fontes de boot, argumentos e recuperação | [Contrato do domínio system](../domains/system/BOOT.md) |
+| Reconstruir e recuperar um initramfs com dracut em VM | [Contrato e limites](../domains/system/BOOT.md#reconstrução-de-initramfs-em-isolamento), [ensaio](../automation/testing/VM.md#cenário-initramfs) |
+| Reconstruir ficheiros shim/GRUB e recuperar em VM UEFI | [Contrato e limites](../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub), [ensaio](../automation/testing/VM.md#cenário-bootloader-recovery) |
 | Conta de destino, grupos, subuid/subgid e limites de restauro | [Procedimento e consulta de contas](../domains/system/ACCOUNTS.md) |
 | Desktop | [Domínio](domains/desktop.md), [guia existente](DESKTOP-GUIDE.md) |
+| Dconf, contas GNOME, teclado/monitores, LibreOffice e clientes privados | [Preservação, fontes e recuperação](../domains/desktop/PRIVATE-ACCOUNT-STATE.md) |
+| XFCE/Thunar, COSMIC/Nemo e interfaces alternativas observadas | [Responsabilidades e preservação local](../domains/desktop/ALTERNATIVES.md) |
 | Áudio PipeWire/WirePlumber, pavucontrol e cookies privados | [Responsabilidades, consulta e recuperação](../domains/desktop/AUDIO.md) |
 | Preparar Coucou e selecionar a versão global | [Prefixo manual e ativação HOME](../domains/desktop/COUCOU.md) |
 | Preferências DMS versus outputs gerados | [Inputs, seeds e recuperação](../domains/desktop/GENERATED.md) |

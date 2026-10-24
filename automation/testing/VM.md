@@ -211,6 +211,98 @@ confirmada no quarto arranque. Requer BLS Type 1 literal e grubby já disponíve
 não altera o boot do anfitrião, instala bootloaders ou prova Secure Boot/UKIs/media.
 O contrato fica junto do domínio em [BOOT](../../domains/system/BOOT.md#ensaio-isolado-de-argumentos-bls).
 
+## Cenário initramfs
+
+O cenário opt-in --scenario initramfs usa quatro arranques e três reboots normais,
+com a imagem Fedora verificada e o isolamento existentes. Dracut gera um candidato
+para o kernel atual em diretório privado do /boot do guest; lsinitrd verifica um
+hook sintético antes da publicação. O marcador em /run/initramfs após reboot
+distingue imagem gerada de imagem efetivamente consumida. Backup por hardlink
+retém inode/atributos, conflitos posteriores bloqueiam rollback, e uma publicação
+interrompida antes do checkpoint é recuperada após o terceiro arranque. O quarto
+confirma a imagem original e ausência do marcador. SELinux permanece Enforcing.
+
+```sh
+sysworkspace test --environment vm --scenario initramfs --json
+sysworkspace test --environment vm --scenario initramfs --execute
+```
+
+Não instala pacotes, muda argumentos BLS/defaults, toca no boot do anfitrião ou
+introduz um gestor de produção. Requer dracut/lsinitrd já presentes e uma imagem
+initramfs convencional única para a entrada corrente. UKIs, imagens de mais de
+256 MiB, aliases e tipos especiais são recusados. Não prova UEFI/Secure Boot,
+drivers físicos, LUKS, recuperação por media ou cortes de energia; logs/preimages
+ficam privados no overlay. [Contrato e recuperação](../../domains/system/BOOT.md#reconstrução-de-initramfs-em-isolamento).
+
+## Cenário uefi-boot
+
+O cenário opt-in uefi-boot usa dois arranques/um reboot com inputs OVMF públicos
+fixados em uefi-firmware.json. O descriptor exige firmware x86_64/q35, SMM,
+Secure Boot e certificados pré-inscritos pelo fornecedor. Cada ficheiro tem
+tamanho/hash; o código e o template de variáveis são copiados para o diretório
+privado do ensaio. QEMU recebe só essas cópias raw: código read-only, variável
+privada gravável e proteção pflash por SMM. Os inputs públicos são revistos no fim.
+
+```sh
+sysworkspace test --environment vm --scenario uefi-boot --json
+python3 automation/testing/fedora_vm.py --scenario uefi-boot
+sysworkspace test --environment vm --scenario uefi-boot --execute
+```
+
+Os dois primeiros são previews; não leem firmware nativo, criam pflash ou lançam
+QEMU. A execução usa ficheiros vendor com os hashes exatos, ou cópias públicas
+em local/vm-rebuild/cache/firmware com os mesmos nomes/hashes. A origem RPM exata
+está no JSON; a URL pública foi verificada na preparação. Ao obter esse RPM,
+verificar assinatura Fedora antes de extrair somente os três inputs para a cache.
+O ensaio não instala firmware nem altera pacotes no anfitrião. --fetch conserva o âmbito anterior de
+imagem/runtime; não descarrega ou instala firmware automaticamente.
+
+No guest, a guarda precede todas as leituras. Consultam-se apenas SecureBoot,
+SetupMode e o modo lockdown do kernel; exigem-se Secure Boot ativo, SetupMode
+desligado, lockdown integrity/confidentiality e SELinux Enforcing nos dois boots.
+O diagnóstico não lê/exporta PK/KEK/db, MOK ou BootOrder do guest; firmware e kernel
+usam naturalmente o seu estado virtual de arranque. Não se leem variáveis do anfitrião. Um indicador
+inativo, formato desconhecido ou dado inacessível faz falhar o ensaio.
+
+O template tem certificados públicos de distribuição, sem identidades da estação.
+Não se altera firmware físico, cria enrollment, instala um bootloader ou prova
+recuperação por media, TPM, GPU, UKIs ou recusa de cada imagem adulterada. A
+evidência é dos indicadores efetivos no guest com aquele firmware/kernel;
+não certifica a máquina pessoal. O varstore privado do ensaio fica no overlay/run.
+
+## Cenário bootloader-recovery
+
+Este cenário usa o mesmo firmware público/cópias privadas do ensaio UEFI, com
+quatro arranques e três RPMs fixados em bootloader-packages.json. A imagem tem de
+conter exatamente essas versões: não há upgrade, downgrade ou instalação de
+dependências. --fetch obtém apenas os artefactos públicos declarados em falta;
+hash, identidade RPM e assinatura Fedora são verificados antes do lançamento.
+
+```sh
+sysworkspace test --environment vm --scenario bootloader-recovery --json
+sysworkspace test --environment vm --scenario bootloader-recovery --execute --fetch
+```
+
+O preview não descarrega, copia firmware ou executa QEMU. No guest, a guarda e
+os pré-requisitos precedem qualquer operação. Cinco preimages/atributos ficam
+privados; o fixture remove somente três binários EFI e os dois grub.cfg. O gerador
+nativo recria primeiro o config principal com --no-grubenv-update, verificando
+BLS antes de prosseguir; evita a regeneração ampla do scriptlet common. DNF
+reinstala os três RPMs locais da mesma versão, com todos os repositórios desligados
+e a baseline de pacotes protegida. Os scriptlets vendor fazem a publicação;
+os três binários finais têm de corresponder aos digests dos RPMs assinados, e
+grub2-script-check tem de aceitar os dois configs. BLS, default e inventário RPM
+mantêm-se. O próximo boot volta a exigir os indicadores Secure Boot/lockdown/SELinux.
+
+Rollback recusa uma edição posterior antes de restaurar qualquer destino e repõe
+bytes, owner, modo e xattrs suportados. Uma segunda reparação termina abruptamente
+depois da transação nativa e do checkpoint de resultados, antes do recibo final;
+o boot seguinte recupera as preimages e o quarto confirma o arranque recuperado.
+Não simula interrupção dentro de DNF, corte de energia ou perda da partição EFI.
+Não prova identidade de inodes FAT ou deteção de substituições independentes com
+bytes/atributos idênticos. Os checkpoints pertencem ao fixture, sem novo gestor
+de produção/journal system. [Procedimento e limites](../../domains/system/BOOT.md#recuperação-uefi-de-ficheiros-shimgrub).
+
 ## Cenário storage-mounts
 
 `--scenario storage-mounts` está descrito junto do domínio em

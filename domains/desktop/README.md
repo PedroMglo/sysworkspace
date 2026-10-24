@@ -1,5 +1,13 @@
 # Desktop e conta
 
+[Estado local da conta](PRIVATE-ACCOUNT-STATE.md): dconf, contas GNOME,
+teclado/monitores, perfil LibreOffice e clientes privados preservados localmente,
+sem exportar identidades, bases ou dados.
+
+[Ambientes e interfaces alternativos](ALTERNATIVES.md): convenções XFCE/Thunar,
+COSMIC/Nemo, Rofi/Waybar/Wofi e SwayOSD, com preservação local e sem adoção,
+remoção ou inferência de sessão ativa a partir da baseline.
+
 [Áudio da sessão](AUDIO.md): pacotes PipeWire/WirePlumber, proveniência das
 unidades, preferências pavucontrol e proteção do estado privado PulseAudio;
 o backport Bluetooth mantém gestão separada.

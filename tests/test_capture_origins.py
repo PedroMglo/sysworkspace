@@ -66,12 +66,12 @@ class PackageOriginCaptureTests(unittest.TestCase):
         self.assertEqual({row['name'] for row in rows}, set(names))
         self.assertTrue(all(row['kind'] == 'private-state' for row in rows))
 
-    def test_pulse_namespace_is_sensitive_metadata_without_reading_cookies(self):
-        result = self.build(configurations=('pulse',))
+    def test_private_audio_and_shared_preferences_publish_only_sensitive_metadata(self):
+        result = self.build(configurations=('pulse', 'dconf'))
         rows = json.loads(result['coverage.json'])['configurations']
-        self.assertEqual(len(rows), 1)
-        self.assertEqual((rows[0]['name'], rows[0]['kind']), ('pulse', 'private-state'))
-        self.assertEqual(set(rows[0]), {'name', 'kind', 'reason'})
+        self.assertEqual({row['name'] for row in rows}, {'pulse', 'dconf'})
+        self.assertTrue(all(row['kind'] == 'private-state' for row in rows))
+        self.assertTrue(all(set(row) == {'name', 'kind', 'reason'} for row in rows))
 
     def test_a_declared_safe_preference_cannot_downgrade_a_sensitive_namespace(self):
         decisions = capture.policy()
