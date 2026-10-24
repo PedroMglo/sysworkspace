@@ -219,7 +219,8 @@ def description(root, resource):
     return found
 
 
-def annotate(root, resources, relations, *, input_preservation=None, manual_input_preservation=None):
+def annotate(root, resources, relations, *, input_preservation=None, manual_input_preservation=None,
+             zram_input_preservation=None):
     configuration, activation = defaultdict(list), defaultdict(list)
     requests = request_routes(resources, relations)
     for resource in resources.values():
@@ -236,6 +237,7 @@ def annotate(root, resources, relations, *, input_preservation=None, manual_inpu
             continue
         item.pop('generated_input_preservation_review', None)
         item.pop('generated_input_policy_review', None)
+        item.pop('declared_generator_input_review', None)
         item.pop('manual_service_preservation_review', None)
         item.pop('request_activation_review', None)
         files, descriptions, intents = [], [], []
@@ -279,6 +281,12 @@ def annotate(root, resources, relations, *, input_preservation=None, manual_inpu
                 generator_execution='unverified', remaining_input_configuration='unknown')
             if generation['confirmed_generated']:
                 item['responsibilities']['installation_origin']['status'] = 'generated-output-observed'
+            declared_input = generated_input_policy.zram_preservation(
+                generation, zram_input_preservation, resources)
+            if declared_input:
+                item['declared_generator_input_review'] = declared_input
+                item['responsibilities']['generation']['declared_input'] = declared_input['managed_input']
+                item['responsibilities']['generation']['remaining_input_configuration'] = 'external-preserved; not adopted'
             preservation = autostart_policy.vendor_preservation(
                 item['responsibilities']['generation'], input_preservation, declared_targets)
             preservation = preservation or generated_input_policy.fstab_preservation(

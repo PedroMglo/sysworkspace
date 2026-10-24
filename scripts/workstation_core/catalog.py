@@ -476,7 +476,9 @@ def build(root=ROOT):
                 raise ValueError('Unknown relation endpoint: ' + relation[endpoint])
     service_contracts.annotate(root, resources, relations,
         input_preservation=input_preservations.get('system-autostart'),
-        manual_input_preservation=input_preservations.get('fstab'))
+        manual_input_preservation=input_preservations.get('fstab'),
+        zram_input_preservation=input_preservations.get('zram'))
+    relations = generated_input_policy.declaration_edges(resources, relations)
     service_authorities.project(resources, relations)
     application_services.project(resources, relations, application_services.policies(root, applications, files['files']))
     service_authorities.project_manual(resources, relations)

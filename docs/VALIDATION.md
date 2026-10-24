@@ -1,5 +1,22 @@
 # Validação
 
+## Zram: fonte consultável sem SourcePath inventado — 24-10-2026
+
+O contrato separa input público gerido e restantes inputs preservados. A unidade
+continua dinâmica, SourcePath não reportado e sem desired swap. paths encontra a
+fonte por relação declarada com deployment=false; não expande aplicação da saída.
+O tipo novo exige atualização de código/dados; planos e helpers root não mudam.
+
+A árvore afc234df2662c821919f40dce8b6b8cd3006c061 passou 1807 testes nativos
+(220,627 s, sem dispensas), Fedora isolado (161,229 s, 30 dispensas), 94 dirigidos,
+check/Ruff/scanners e benchmark 3,0875 s/0,0658 s. A CLI global comparou o input
+nativo como ok, sem ativação. Os dois primeiros ensaios completos expuseram um
+fixture vendor demasiado amplo; a seleção foi corrigida e a suite inteira repetida.
+[Provas e limites](reviews/2026-10-24-zram-declared-input-contract.md).
+Restam onze revisões brutas/dez sem Coucou. Do conjunto original há quatro decisões
+concluídas, duas exclusões atuais e dez pendências; condição Git e P1/P2 abertos.
+Sem escrita na configuração ativa ou publicação. Só evidência após a árvore.
+
 ## Antigravity e link externo: preservação manual — 24-10-2026
 
 O candidato Antigravity 1.4.7 passou o manifesto SHA512 e o leitor opaco por

@@ -44,7 +44,8 @@ class VendorAutostartPolicyTests(unittest.TestCase):
 
     def test_metadata_alone_without_preservation_decision_reopens_review_without_resource_or_graph_adoption(self):
         policy = copy.deepcopy(capture_inventory.policy())
-        policy.pop('generated_inputs')
+        policy['generated_inputs'] = [entry for entry in policy['generated_inputs']
+                                      if entry['kind'] != 'system-autostart']
         real = catalog.read
 
         def read(root, name):
@@ -56,6 +57,8 @@ class VendorAutostartPolicyTests(unittest.TestCase):
             pending = {r['resource'] for r in coverage.report(ws.ROOT)['review_resources']}
         self.assertEqual({r['id'] for r in data['resources']}, {r['id'] for r in self.data['resources']})
         self.assertEqual(data['relations'], self.data['relations'])
+        before_pending = {r['resource'] for r in coverage.report(ws.ROOT)['review_resources']}
+        self.assertEqual(pending - before_pending, {item['id'] for item in self.units})
         for item in self.units:
             self.assertIn(item['id'], pending)
             self.assertNotIn('generated_input_preservation_review', catalog.resolve(data, item['id']))

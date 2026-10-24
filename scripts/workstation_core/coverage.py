@@ -2,7 +2,7 @@
 from collections import Counter
 from pathlib import Path
 
-from . import audit, binary_observations, catalog, executable_catalog, package_policy, privileged_audit, service_contracts
+from . import audit, binary_observations, catalog, executable_catalog, generated_input_policy, package_policy, privileged_audit, service_contracts
 from .sources import home_source, regular_source
 
 
@@ -46,6 +46,20 @@ def paths(root, data, profile='original', resource=None, domain=None):
     if chosen is not None:
         chosen.update(edge['source'] for edge in references)
         chosen.update(edge['target'] for edge in input_references)
+    declared_inputs = []
+    for item in data['resources']:
+        review = item.get('declared_generator_input_review')
+        if chosen is None or item['id'] not in selected_members or not review:
+            continue
+        target = review['managed_input']['resource']
+        if target not in source_ids or not any(edge['source'] == item['id'] and edge['target'] == target
+                and edge.get('scope') == generated_input_policy.DECLARED_INPUT_SCOPE
+                and edge['relation'] == 'uses-declared-generator-input' for edge in data['relations']):
+            continue
+        chosen.add(target)
+        declared_inputs.append(dict(selected_service=item['id'], resource=target,
+            scope=generated_input_policy.DECLARED_INPUT_SCOPE, native_sourcepath='not-reported',
+            effective=False, deployment=False))
     entries = {e['target']: e for e in catalog.read(root, 'files')['files']}
     def declared_path(item):
         source = (home_source(root, entries[item['target']], profile) if item['kind'] == 'home'
@@ -136,6 +150,7 @@ def paths(root, data, profile='original', resource=None, domain=None):
             native_path_verified=False, deployment=False,
             scope='Declared preservation namespace only; HOME convention, effective application path not resolved; declared managed subsets retain their own writers'))
     return dict(repository=str(root), profile=profile, domain=domain, resources=rows,
+                declared_generator_inputs=declared_inputs,
                 declared_links=links, request_sources=request_sources,
                 request_sources_scope='One-hop managed requester files/links only; not activation intent, effective policy or additional plan/apply selection',
                 observed_executables=executables,
@@ -248,6 +263,7 @@ def report(root, live=False, home=None, privileged=False):
     reviews = [review_resource(r)
                for r in data['resources'] if r['manager'] == 'none' and not r.get('origin_owner') and not r.get('origin_owners') and
                not r.get('scope_exclusion') and not r.get('provenance_review_complete') and
+               not r.get('declared_generator_input_review', {}).get('complete_in_published_scope') and
                not r.get('declared_entry_ownership_review', {}).get('complete_in_published_scope') and
                not r.get('manual_entry_preservation_review', {}).get('complete_in_published_scope') and
                not package_policy.review_complete(r) and
@@ -258,6 +274,8 @@ def report(root, live=False, home=None, privileged=False):
     units = [r for r in data['resources'] if r['kind'] == 'service']
     generated = [r for r in units if r.get('published_generation')]
     generation_summary = dict(published=len(generated),
+        declared_input_contracts=sum(r.get('declared_generator_input_review', {}).get('complete_in_published_scope', False)
+                                    for r in generated),
         metadata_unverified=sum(not r.get('published_generation', {}).get('metadata_complete') for r in units
             if r.get('published_observation', {}).get('state') == 'generated' or r.get('published_generation')),
         metadata_stale=sum(r['published_generation']['fresh'] is not True for r in generated),

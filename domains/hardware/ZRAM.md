@@ -15,6 +15,8 @@ sysworkspace paths zram --json
 sysworkspace dependencies zram --mermaid
 sysworkspace inspect system:/etc/systemd/zram-generator.conf --json
 sysworkspace inspect service:system:dev-zram0.swap --json
+sysworkspace paths service:system:dev-zram0.swap --json
+sysworkspace dependencies service:system:dev-zram0.swap --json
 sysworkspace boot --json
 sysworkspace plan --layer system --system-group zram
 python3 scripts/system.py apply --group zram --dry-run
@@ -26,6 +28,41 @@ ocorrências repetidas não são reduzidas a uma política efetiva. O plano comp
 apenas o input declarado: diferenças de rotas, swap ocupada, tamanho carregado
 ou estado de execução não passam a drift deste ficheiro. Preview JSON mostra
 comandos/metadados; não executa preflight privilegiado nem certifica efeitos.
+
+## Contrato declarado versus SourcePath nativo
+
+O tipo zram em generated_inputs de capture-policy.json revê duas responsabilidades:
+o gestor system conserva o input público já declarado; inputs vendor, drop-ins
+externos e argumentos de boot ficam sob RPM/administração nativa, com valores
+preservados e não adotados. O catálogo deriva a fonte e a referência aos restantes
+caminhos dos manifestos existentes, sem outra lista de valores ou paths.
+
+inspect da saída mostra declared_generator_input_review e generation.declared_input.
+A relação uses-declared-generator-input tem scope reviewed-declared-generator-input,
+effective=false e native_sourcepath=not-reported. É a associação do contrato
+suportado ao input Git, não a origem do fragmento carregado ou a prova de que esse
+input venceu outros ficheiros. published_generation.input continua not-reported.
+Não se cria uma relação generated-from por inferência, nem se copia a unidade
+volátil para /etc.
+
+paths da unidade localiza o source selecionado e mostra declared_generator_inputs,
+com deployment=false. A relação não expande membros de deployment, não solicita
+aplicação e não transforma a saída em ficheiro gerido. Drift da saída dinâmica
+continua separado; comparar a fonte pelo componente zram e grupo system zram.
+
+A revisão só é projetada para dev-zram0.swap com metadados completos/frescos no
+snapshot e o generator documentado associado ao RPM esperado. Exige o input
+declarado com validação/captura/permissões próprias e grupo opt-in/deferred.
+Falta do contrato, fonte ou evidência reabre a revisão. Outro escritor declarado
+nos caminhos externos ou na saída também impede a delegação. A comparação de
+overlap é lexical: aliases físicos e conteúdo nativo continuam não verificados.
+
+Este fecho administrativo não valida instalador histórico, execução do generator,
+precedência efetiva, swap carregada ou pressão de memória. O review genérico de
+fragmento/ativação continua a indicar as suas limitações. Retirar a política
+reabre só esta decisão e remove a relação derivada, sem alterar a máquina.
+O novo tipo exige código/dados atualizados juntos: o leitor anterior recusa-o
+antes da captura. Os schemas das observações e os planos/journals não mudam.
 
 ## Fonte, consumidores e limites
 

@@ -7,15 +7,15 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
-A baseline validada de 24-10 após a preservação Antigravity/tesy-ssd tem doze
-revisões brutas/onze excluindo Coucou: quatro nomes e sete unidades. Das dezasseis
-originais, ChatGPT, agy e tesy-ssd têm decisões concluídas nos âmbitos documentados;
-duas entradas estão excluídas por decisão atual e onze permanecem pendentes.
-Preservação não prova origem ou reconstrução funcional. AI Local/Symbiont ficam
-ignorados e preservados na máquina, sem decisão de descontinuação. Commits assinados
-e atualização do remoto estão autorizados quando o conjunto original estiver
+A baseline validada de 24-10 após o contrato de input Zram tem onze revisões
+brutas/dez excluindo Coucou: quatro nomes e seis unidades. Das dezasseis originais,
+ChatGPT, agy, tesy-ssd e o contrato de inputs Zram têm decisões concluídas nos
+âmbitos documentados; duas entradas têm exclusão atual e dez permanecem pendentes.
+SourcePath, origem histórica e recuperação funcional não se tornam verificados
+por uma decisão administrativa. AI Local/Symbiont ficam ignorados e preservados.
+Commits assinados e remoto estão autorizados quando o conjunto original estiver
 revisto/validado; a condição ainda não foi atingida. P1/P2 continuam abertos.
-[Preservação e limites](reviews/2026-10-24-native-entry-preservation.md).
+[Contrato e evidência](reviews/2026-10-24-zram-declared-input-contract.md).
 
 ## Critérios de aceitação
 

@@ -527,6 +527,17 @@
         "https://www.freedesktop.org/software/systemd/man/latest/systemd-fstab-generator.html",
         "https://man7.org/linux/man-pages/man5/fstab.5.html"
       ]
+    },
+    {
+      "kind": "zram",
+      "manager": "manual-native",
+      "disposition": "preserve-external-inputs",
+      "reason": "O input público /etc/systemd/zram-generator.conf tem fonte declarada no gestor system, grupo zram opt-in sem ativação. Preservar os restantes inputs vendor/locais e de boot sob as suas responsabilidades nativas, sem adotar valores, forçar precedência ou restaurar a saída dinâmica. O contrato declarado permite localizar a fonte suportada; SourcePath não reportado, execução histórica, conteúdo efetivo e estado da swap permanecem desconhecidos.",
+      "reviewed_at": "2026-10-24",
+      "references": [
+        "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.conf.md",
+        "https://github.com/systemd/zram-generator/blob/v1.2.1/man/zram-generator.md"
+      ]
     }
   ],
   "configurations": [

@@ -51,3 +51,24 @@ de payloads e testes não se apresentam como nova execução dessas VMs com o he
 alterado. Zram tem cenário próprio, cinco boots, consumidor RPM assinado, política
 pública, rollback, interrupção e recuperação da baseline. Nenhuma migração ou
 ativação no anfitrião é parte desta implementação.
+
+## Consulta do contrato com SourcePath não reportado
+
+O catálogo associa agora o input declarado ao output suportado por uma relação
+própria, uses-declared-generator-input, com âmbito explícito e effective=false.
+SourcePath continua desconhecido. Preencher esse campo a partir do nome do
+generator inventaria uma observação; manter só o componente impedia localizar a
+fonte ao consultar a unidade. O adaptador do tipo zram resolve essa lacuna sem
+outro scanner ou writer.
+
+generated_inputs em capture-policy.json declara preservação dos inputs externos;
+a fonte gerida e o mapa de caminhos derivam dos manifestos existentes. Só a
+combinação suportada de output dinâmico, evidência completa, fonte com validação
+declarada e grupo diferido produz a revisão administrativa. O plano/preflight
+valida os bytes; esta consulta não os interpreta. Escritores adicionais reabrem-na.
+Isso não certifica conteúdo/precedência/execução nativos, autentica o RPM ou
+converte o runtime em desired. A relação serve consulta, sem expandir deployment.
+
+O tipo novo é recusado pelo leitor anterior: atualizar/reverter código e decisão
+em conjunto. Retirar a decisão reabre a revisão sem qualquer rollback nativo.
+Não mudam helpers privilegiados, payloads, transações, locks ou recuperação.

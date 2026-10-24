@@ -114,7 +114,7 @@ local e limita a fonte genérica à criação inicial.
 | Alterar/recuperar montagens persistentes | [Autoridade, preflight e ensaio storage-mounts](../domains/storage/RECOVERY.md) |
 | Downloads/Documents/etc., mapa XDG e marcador local de locale | [Responsabilidades e inicialização numa conta nova](../domains/storage/USER-DIRECTORIES.md) |
 | SSD opcional, udev/helper e candidatos privados por Ansible | [Fontes, fronteiras e renderização sem deployment](../domains/storage/OPTIONAL-SSD.md) |
-| Gerir só o input Zram, preservando a swap ativa | [Domínio e fonte](../domains/hardware/ZRAM.md), [contrato e compatibilidade](adr/0027-deferred-zram-input.md), [VM](../automation/testing/VM.md#input-zram-sem-ativação-na-estação) |
+| Localizar o input Git a partir da unidade Zram; preservar a swap ativa | [Contrato declarado versus SourcePath](../domains/hardware/ZRAM.md#contrato-declarado-versus-sourcepath-nativo), [compatibilidade](adr/0027-deferred-zram-input.md), [VM](../automation/testing/VM.md#input-zram-sem-ativação-na-estação) |
 | Repor opcionalmente o repo/chave do ChatGPT com DNF | [Fontes e limites](../domains/development/CHATGPT-DESKTOP.md), [contrato](adr/0028-component-repository-bootstrap.md) |
 | Escolha de ferramentas | [Avaliação](TOOLS.md) |
 | Manter fontes e preferências | [Gestão existente](WORKSTATION.md), [manutenção](MAINTENANCE.md) |
