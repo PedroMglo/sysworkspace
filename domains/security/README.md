@@ -47,3 +47,9 @@ resultados dos projetos conservam os seus próprios gestores.
 [Preferências ABRT/sealert](../system/DIAGNOSTICS.md) conservam gestão local,
 separadas de relatórios/AVCs e políticas SELinux. Não executar sugestões ou
 alterar labels/módulos como parte da consulta do catálogo.
+
+Os defaults de contexto SELinux pertencem à política Fedora. A [revisão P2](../../docs/reviews/2026-10-24-final-configuration-review.md)
+regista a comparação por caminho, a normalização autorizada de 23 tipos e as
+verificações posteriores. A operação usa restorecon selecionado, snapshot privado
+e recuperação condicionada à identidade do alvo; não cria regras fcontext ou um
+segundo gestor. [Limites dos backups históricos](../../docs/RECOVERY.md#metadados-após-manutenção-selinux).

@@ -219,3 +219,14 @@ O rollback HOME do helper/unidade/preferências repõe fontes, não energia ou I
 já alterados. Uma limpeza falhada conserva o estado Apresentação para retentativa
 explícita; não se declara sucesso de bloqueio/DND por esse estado.
 [Limites, validação e recuperação](../domains/hardware/PROFILES.md).
+
+## Metadados após manutenção SELinux
+
+A [revisão P2 de 24-10](reviews/2026-10-24-final-configuration-review.md) alinhou
+23 tipos por autorização específica, sem mudar bytes/modos/owners ou user/role/range.
+O snapshot privado dessa manutenção guarda os contextos anteriores. Journals e
+backups históricos permanecem inalterados: um rollback pode recuperar labels
+antigos ou revelar um conflito legítimo com os metadados atuais. Rever o preflight
+e a política ativa; não usar force para contornar o conflito ou normalizar todo
+o HOME. A reposição de tipos exige o mesmo inode ainda sem edições independentes;
+restauro de transação e manutenção de labels são operações distintas.

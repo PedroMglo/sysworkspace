@@ -155,8 +155,8 @@ dirigida para [4.2.1](https://github.com/tox-dev/filelock/releases/tag/4.2.1)
 altera apenas essa versão transitiva, acrescenta o mínimo em security.in e
 regenera os dois hashes a partir do PyPI. A instalação com hashes no venv do
 projeto e a auditoria estrita de ambos os locks passaram sem findings conhecidos.
-Os workflows, hooks e critérios de segurança mantêm-se; a CI remota da nova
-revisão ainda tem de passar. Esta correção pertence às ferramentas do projeto e
+Os workflows, hooks e critérios de segurança mantêm-se; os dez checks remotos
+passaram para c1110b8. Esta correção pertence às ferramentas do projeto e
 não altera o Python global ou a configuração do anfitrião. Para recuperar o
 ambiente, reconstruir o venv a partir de um lock revisto e corrigido; não repor
 a versão vulnerável como solução para uma falha de instalação.
@@ -181,6 +181,13 @@ depende das regras e funcionalidades disponíveis no repositório; esta PR não
 altera essas regras nem permite merge automático.
 
 ## Domínios e integração opcional
+
+Os defaults de labels SELinux pertencem à política Fedora; não criar regras
+fcontext concorrentes só para reproduzir um label observado. A [revisão P2](reviews/2026-10-24-final-configuration-review.md)
+regista a normalização autorizada de 23 tipos, com snapshot privado, consulta
+passiva, ensaio de recuperação e verificações posteriores. Não houve recursão,
+alteração de conteúdo ou enfraquecimento da política. Backups/journals anteriores
+mantêm os atributos históricos e podem exigir revisão no preflight de rollback.
 
 O gate inclui Ruff no pacote `scripts/workstation_core/` e na entrada
 `sysworkspace`; Bandit e Gitleaks continuam a selecionar o código/ficheiros

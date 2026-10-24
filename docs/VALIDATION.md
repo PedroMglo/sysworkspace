@@ -1,5 +1,30 @@
 # Validação
 
+## P1 aceite no âmbito funcional e revisão P2 — 24-10-2026
+
+Os quinze commits assinados até c1110b8 passaram os dez checks de push/PR,
+incluindo a auditoria filelock. Sete exemplos dos novos guias passaram; planos
+JSON continuam a mostrar comandos sem execução ou validação de destinos.
+O relatório [P1/P2](reviews/2026-10-24-final-configuration-review.md) relaciona
+evidência, âmbito, desvios e recuperação, sem certificar uma imagem da estação.
+
+A conciliação de quatro fontes do overview preserva comportamento já instalado
+e presente em d47b66f. Três testes comportamentais reproduziram a regressão antes
+da correção. O primeiro ensaio completo bloqueou os novos payloads no contrato
+de preservação; quatro entradas revistas guardam hashes antes/depois e motivo,
+sem mudar os baselines ou desativar o controlo. A árvore
+22fd09537869b678f112484cd028ac9e967bc80c passou 1834 testes nativos (216,781 s,
+sem dispensas), Fedora isolado (165,659 s, 33 dispensas, incluindo os três novos
+testes Node indisponíveis nesse contentor), scanners e benchmark 2,8138 s/0,0662 s.
+
+P2 comparou 147 HOME/35 system, sete links, 30 unidades e 37 sondas limitadas.
+As quatro leituras protegidas passaram. O alinhamento explícito de 23 tipos
+SELinux preservou bytes/inodes/modos/owners e user/role/range, sem ação de serviços.
+Depois passaram os 12 verificadores; zero recargas pendentes nas 30 unidades,
+zero alterações propostas na consulta passiva e SELinux Enforcing. O ensaio
+descartável validou consulta, mudança de tipo e recuperação de atributos; não é
+prova de todos os consumidores. Dock física e restantes limites estão no relatório.
+
 ## Lock de segurança filelock — 24-10-2026
 
 A auditoria CI rejeitou filelock 4.2.0 por seis vulnerabilidades. O lock agora
@@ -12,8 +37,9 @@ repetem o pin, ou alterações de workflows/hooks.
 
 Esta etapa muda apenas a dependência dos validadores e documentação. As provas
 Fedora/VM anteriores conservam os seus hashes e limites; não foram repetidas
-para esta atualização. A CI remota da nova revisão continua por executar, antes
-da aceitação P1. P2 não foi antecipada e não houve mudança persistente no Fedora.
+para esta atualização. A publicação posterior c1110b8 passou os dez checks remotos
+antes da aceitação funcional P1 e do início P2. Esta etapa filelock não fez
+mudanças persistentes no Fedora.
 [Finding, correção e recuperação do ambiente](SECURITY.md).
 
 ## Ollama: intenção explícita de arranque — 24-10-2026

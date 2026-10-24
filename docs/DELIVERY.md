@@ -15,8 +15,12 @@ SourcePath, origem histórica e recuperação funcional não se tornam verificad
 por uma decisão administrativa. AI Local/Symbiont ficam ignorados e preservados.
 O conjunto original está revisto/validado; os commits assinados e a atualização
 normal do remoto ficam autorizados pela condição do utilizador. A entrega deve
-preservar os commits/documentação remotos e não implica merge. P1/P2 continuam
-abertos; a contagem não comprova toda a máquina.
+preservar os commits/documentação remotos e não implica merge. A aceitação funcional
+P1 ficou registada após a publicação c1110b8 e dez checks remotos aprovados; a
+[revisão P2](reviews/2026-10-24-final-configuration-review.md) está em curso, com
+correções delimitadas e autorização explícita para 23 tipos SELinux. A análise
+física da dock está adiada pelo utilizador; as pendências e limites continuam
+explícitos. Nem a contagem nem esta aceitação certificam toda a máquina.
 [Contrato e evidência](reviews/2026-10-24-ollama-startup.md).
 
 ## Critérios de aceitação
