@@ -2187,5 +2187,22 @@
       "reviewed_at": "2026-10-24",
       "procedure": "domains/containers/AI-LOCAL.md"
     }
+  ],
+  "observation_preservations": [
+    {
+      "id": "local-user-helpers",
+      "resources": [
+        "binary:beszel-agent-start-when-docked",
+        "binary:cloud-sftp",
+        "binary:cloud-upload",
+        "binary:cloud-upload-battery-guard",
+        "service:user:beszel-agent-when-docked.service",
+        "service:user:beszel-agent-when-docked.timer",
+        "service:user:cloud-upload-mosaic.service"
+      ],
+      "reason": "Decisão explícita do utilizador: preservar apenas como estado local observado. Não adotar como requisito global ou atribuir a projetos sem evidência; não remover, desativar, capturar código/configuração privada ou prometer reconstrução. Origem, finalidade específica, configuração, intenção de ativação e recuperação permanecem não verificadas.",
+      "reviewed_at": "2026-10-24",
+      "procedure": "domains/services/LOCAL-OBSERVED.md"
+    }
   ]
 }

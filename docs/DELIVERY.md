@@ -7,22 +7,22 @@ Um catálogo navegável, zero diferenças num subconjunto ou CI verde não prova
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
 
-A baseline validada de 24-10 após a preservação dos inputs SSH tem nove revisões
-brutas/oito excluindo Coucou: quatro nomes e quatro unidades. Das dezasseis originais,
-ChatGPT, agy, tesy-ssd, o contrato de inputs Zram e os dois contratos SSH têm
-decisões concluídas nos âmbitos documentados; duas entradas têm exclusão atual
-e oito permanecem pendentes.
+A baseline validada de 24-10 após as decisões de observação tem duas revisões
+brutas/uma excluindo Coucou: a ativação do Ollama global. Das dezasseis originais,
+treze decisões estão concluídas nos âmbitos documentados, incluindo sete entradas
+mantidas apenas observadas por escolha do utilizador; duas têm exclusão atual
+e uma permanece pendente.
 SourcePath, origem histórica e recuperação funcional não se tornam verificados
 por uma decisão administrativa. AI Local/Symbiont ficam ignorados e preservados.
 Commits assinados e remoto estão autorizados quando o conjunto original estiver
 revisto/validado; a condição ainda não foi atingida. P1/P2 continuam abertos.
-[Contrato e evidência](VALIDATION.md#ssh-inputs-nativos-preservados-sem-captura--24-10-2026).
+[Contrato e evidência](VALIDATION.md#sete-entradas-locais-preservadas-por-decisão-do-utilizador--24-10-2026).
 
 ## Critérios de aceitação
 
 | Critério original | Evidência atual | Estado / prova ainda necessária |
 | --- | --- | --- |
-| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | parcial: 4 nomes em âmbito com origens por rever e dois excluídos por decisão atual, outras origens manuais e finalidades específicas ainda pendentes; metadados não provam bytes |
+| 1. Consultar componentes | list/inspect/audit/owners, proveniência RPM/uv/pipx/npm/Python user, importação explícita uv Python, preservação manual por entrada e captura sanitizada datada em manifests/observed | sete entradas ficam apenas observadas por escolha do utilizador e duas têm exclusão atual; origens/finalidades manuais continuam não verificadas nesses âmbitos; metadados não provam bytes |
 | 2. Encontrar ficheiros | paths, fontes em onze domínios, localizações datadas de executáveis nas seis raízes inventariadas, boot externo e inspect --live que relaciona caminhos carregados com destinos declarados | implementado para os declarados/documentados e entradas publicadas; presença atual e restantes caminhos mantêm-se não inspecionados |
 | 3. Identificar o gestor | contratos em OPERATIONS; responsabilidades de ficheiros executáveis por localização/âmbito, links/ações, runtime, origem RPM, política literal dos inputs autostart completos e decisões separadas de preservação de inputs vendor, fstab e bootstrap privado | parcial: restantes entradas, configuração efetiva e origens manuais exigem revisão; origem RPM não prova propriedade de overrides |
 | 4. Consultar dependências | fontes com evidência e snapshots systemd por unidade/componente, entrada/saída e Mermaid | parcial: leitura limitada aos membros e propriedades selecionados; não atribui cada relação a um ficheiro nem cobre toda a máquina |
@@ -57,9 +57,10 @@ passou depois instalação/idempotência e recuperação do inventário, bibliot
 C++ e confiança após interrupção/reboot, só no guest. O cenário session passou
 publicação/recuperação dos seis ficheiros e IPC/superfície Quickshell nos três
 boots. Autenticação de utilizador, aparência e fatores físicos continuam separados.
-A comparação readonly atual encontrou uma divergência PAM do greetd entre Git
-e o anfitrião; a política pretendida está pendente de clarificação, sem adoção
-automática ou aplicação de autenticação. [Evidência e limites](VALIDATION.md#preparação-gráfica-real-e-isolamento--23-10-2026).
+A comparação readonly encontrou uma divergência PAM do greetd entre Git
+e o anfitrião. O utilizador escolheu depois manter password-auth já no Git como
+alvo de reconstrução; a máquina conserva system-auth, sem aplicação de autenticação.
+[Decisão e limites](../domains/security/AUTHENTICATION.md).
 
 SO/kernel/boot, contas/permissões/PAM/Polkit, pacotes/aplicações manuais, rede e
 DNS/VPN/firewall/routing, segurança/atualizações, containers/virtualização do host,

@@ -1,5 +1,38 @@
 # Validação
 
+## Sete entradas locais preservadas por decisão do utilizador — 24-10-2026
+
+observation_preservations em catalog.json regista a escolha explícita para quatro
+nomes cloud/Beszel e três unidades user. inspect/coverage distinguem essa decisão
+das exclusões AI Local/Symbiont. Não atribui origem, gestor de ficheiros, ativação
+ou reconstrução. Consultas/paths permanecem disponíveis; ausência de captura
+mantém referências simbólicas e presença desconhecida. [Contrato e recuperação](../domains/services/LOCAL-OBSERVED.md).
+O utilizador escolheu também manter password-auth já no Git para reconstrução
+do greetd, sem alterar a autenticação ativa. [Âmbito da escolha](../domains/security/AUTHENTICATION.md).
+
+A árvore ebcc4581c70ebf8b9181b93f0aef0fd66c7a0905 passou 109 testes dirigidos,
+incluindo oito novos. Passaram 1825 testes nativos em 209,347 s, sem dispensas;
+1825 no Fedora 44 isolado em 162,837 s, com as mesmas 30 dispensas e 35 payloads.
+check.py, Ruff estrito dos cinco Python, gates/scanners e benchmark passaram:
+restore mediano 2,6629 s/diff 0,0651 s. CLI global em /tmp verificada sem sondas.
+Grafo, fontes desejadas e payloads/helpers/journals/locks anteriores não mudam.
+O leitor 5f98569 ignora a decisão nova e reabre conservadoramente as sete revisões,
+sem alterar grafo/writers; código/dados atuais são necessários para a vista nova.
+
+O primeiro ensaio completo encontrou três erros com snapshots ausentes e uma
+expectativa antiga de Beszel pendente. A construção passou a validar/criar apenas
+referências simbólicas explícitas, sem fabricar observações, e o teste antigo
+passou a exigir a decisão do utilizador e a revisão genérica ainda incompleta.
+Acrescentaram-se dois testes para ausência/nomes inválidos; a suite completa foi
+repetida com sucesso. Ambos os resultados falhados ficaram privados. Nenhum teste
+ou controlo foi removido. Resultados local-observed-entries-* ficam em local/.
+
+São 2492 recursos/2263 relações e 253 referências/250 fontes. Restam duas revisões
+brutas/uma sem Coucou: ativação do Ollama global. Das dezasseis originais, treze
+decisões estão concluídas nos seus âmbitos, duas têm exclusão atual e uma permanece
+pendente. P1/P2 e a condição Git continuam abertos. Só evidência após a árvore
+testada, sem alteração ativa, commit, push ou merge.
+
 ## SSH: inputs nativos preservados sem captura — 24-10-2026
 
 A política ssh-local em generated_inputs conserva argumentos/credenciais na

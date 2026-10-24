@@ -12,6 +12,17 @@ depois do login. O ecrã de bloqueio de uma sessão já aberta é uma função s
 Uma divergência nos inputs PAM do greetd exige rever a política de autenticação
 pretendida; explicar ou reorganizar estes ficheiros não autoriza aplicar a mudança.
 
+Em 24-10-2026, após a explicação dos dois percursos, o utilizador escolheu manter
+para reconstrução a política password-auth já versionada em
+[files/etc/pam.d/greetd](files/etc/pam.d/greetd). O template personalizado permite
+chave ou palavra-passe como alternativas; o ramo U2F de system-auth foi revisto
+como required. Os nomes não garantem esse comportamento noutros perfis, e outros
+percursos, como biometria, precisam da sua validação. A escolha foi pedida apenas
+para o Git: o greetd ativo continua a referir system-auth e não foi alterado.
+Aplicar essa diferença ao login exige uma intervenção própria, acesso de recuperação
+e autorização explícita. A prova sintética password-auth não é prova de login
+gráfico, fatores físicos ou recuperação completa da conta.
+
 ## Um escritor por responsabilidade
 
 | Recurso | Autoridade e âmbito |

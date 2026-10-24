@@ -58,6 +58,7 @@ def build(root=ROOT):
     metadata = read(root, 'catalog')
     if metadata['schema'] != 1:
         raise ValueError('Unknown catalog schema')
+    preserved_references = scope_exclusions.observation_references(root, metadata)
     directories = package_directories(root, pk)
     key_links = repository_bootstrap.key_links(root, pk)
     for kind, folder in directories.items():
@@ -373,6 +374,8 @@ def build(root=ROOT):
     query_names = {reference.removeprefix('binary:') for component in metadata['components']
                    if isinstance(component.get('resources'), list) for reference in component['resources']
                    if isinstance(reference, str) and reference.startswith('binary:')}
+    query_names.update(reference.removeprefix('binary:') for reference in preserved_references
+                       if reference.startswith('binary:'))
     for definition in executable_catalog.definitions(list(resources.values()), observed_coverage,
             provenance['entries'], binary_observations.RELATIVE, query_names=query_names):
         fields = {k: v for k, v in definition.items() if k not in ('id', 'name', 'domain', 'origin')}
@@ -397,6 +400,8 @@ def build(root=ROOT):
                 scope=fields[1], origin='manifests/catalog.json', query_reference=True,
                 purpose='Conventional unit query; installation, activation and configuration not established')
 
+    for reference in preserved_references:
+        service_reference(reference)
     for component in metadata['components']:
         identifier = 'component:' + component['id']
         add(identifier, 'component', component['name'], component['domain'], component['manager'],
@@ -484,6 +489,7 @@ def build(root=ROOT):
     service_authorities.project_manual(resources, relations)
     service_contracts.project_request_authorities(resources, relations)
     scope_exclusions.annotate(root, resources, metadata)
+    scope_exclusions.preserve_observations(root, resources, metadata)
     for item in resources.values():
         if item['kind'] == 'service':
             retained = generated_input_policy.ssh_preservation(item, input_preservations.get('ssh-local'), resources)

@@ -54,7 +54,10 @@ class RequestActivationTests(unittest.TestCase):
                 self.assertNotIn('desired', unit)
                 self.assertNotIn(identifier, pending)
         self.assertIn('service:system:ollama.service', pending)
-        self.assertIn('service:user:beszel-agent-when-docked.service', pending)
+        self.assertNotIn('service:user:beszel-agent-when-docked.service', pending)
+        beszel = catalog.resolve(self.data, 'service:user:beszel-agent-when-docked.service')
+        self.assertEqual(beszel['observation_preservation_review']['disposition'], 'preserve-observed')
+        self.assertFalse(beszel['responsibilities']['declaration_review']['complete_in_scope'])
 
     def test_removing_decisions_reopens_exactly_two_reviews_and_preserves_members_paths_and_plans(self):
         real = catalog.read

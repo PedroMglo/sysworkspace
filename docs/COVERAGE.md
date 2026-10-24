@@ -6,8 +6,11 @@ fontes, observação, origem conhecida e responsabilidade pendente. O resultado
 refere-se apenas aos recursos declarados/auditados, nunca ao sistema todo.
 O [contrato integral](DELIVERY.md) conserva os doze critérios de aceitação.
 
-A baseline atual de 24-10 tem nove revisões brutas/oito sem Coucou: quatro nomes
-e quatro unidades. scope_exclusions distingue os sete recursos AI Local/Symbiont
+A baseline atual de 24-10 tem duas revisões brutas/uma sem Coucou: a ativação do
+Ollama global. As sete decisões observation_preservations conservam quatro nomes
+cloud/Beszel e três unidades apenas observados, por escolha do utilizador.
+[Âmbito e limites](../domains/services/LOCAL-OBSERVED.md).
+scope_exclusions distingue os sete recursos AI Local/Symbiont
 ignorados por decisão atual, incluindo duas entradas da fila original. As quinze
 preservações manuais e o novo contrato de input Zram mantêm limites próprios:
 [SourcePath continua não reportado](reviews/2026-10-24-zram-declared-input-contract.md),

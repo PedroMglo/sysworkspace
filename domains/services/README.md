@@ -6,6 +6,10 @@ publicados de unidades ainda sem owner; `inventory` observa todas
 as unidades instaladas e `audit` observa execução/timers, incluindo o utilizador.
 Não se promove uma unidade observada a serviço desejado.
 
+As sete [entradas locais preservadas como observação](LOCAL-OBSERVED.md) têm uma
+decisão explícita do utilizador, consultável em inspect/coverage. Continuam sem
+adoção ou reconstrução; as consultas de leitura mantêm-se disponíveis.
+
 `system.json` é dono das ações de enable/disable do sistema. `files.json` é dono
 dos links .wants/.requires e máscaras explicitamente declarados na conta. O
 conteúdo vem da fonte mapeada; a simples presença de uma unidade ou de [Install]
