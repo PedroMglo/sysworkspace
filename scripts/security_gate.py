@@ -101,6 +101,8 @@ def main():
             '-r', 'requirements/security.txt')
         run(scanner('pip-audit'), '--strict', '--disable-pip', '--require-hashes',
             '-r', 'automation/ansible/requirements.txt')
+        run(scanner('pip-audit'), '--strict', '--disable-pip', '--require-hashes',
+            '-r', 'requirements/ui.txt')
         return 0
     if args.stage == 'commit':
         run('git', 'diff', '--cached', '--check')
@@ -109,6 +111,8 @@ def main():
     run(sys.executable, 'scripts/check.py')
     if args.stage == 'commit':
         correctness()
+        from workstation_core.experience.commit_guard import verify_environment
+        verify_environment(ROOT)
         return 0
     code()
     if args.stage == 'push':

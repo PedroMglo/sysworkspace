@@ -148,3 +148,11 @@ com conflitos de edições posteriores; restantes configurações precisam de ba
 e recuperação próprios. Não iniciar geradores/hooks, fazer reload do compositor ou
 executar Lua/QML para verificar esta política. Coucou/Mochi/DMS continuam sem
 reconciliação nesta revisão. [Inputs e outputs](GENERATED.md).
+
+Na continuação UX, `guided_write_holds` em `manifests/catalog.json` bloqueia
+operações guiadas nos membros HOME de `companions` e `dms`, incluindo inputs
+partilhados. É uma restrição do novo percurso, distinta da classificação e dos
+gestores históricos: as diferenças continuam visíveis, sem prometer que o estado
+local corresponde ao Git. Não captura projetos nem executa geradores. Rever a
+política e a seleção de campos antes de levantar esta restrição; não contorná-la
+aplicando um grupo maior.

@@ -2191,6 +2191,18 @@
       "procedure": "domains/containers/AI-LOCAL.md"
     }
   ],
+  "guided_write_holds": [
+    {
+      "id": "coucou-mochi-shared-desktop-inputs",
+      "resources": [
+        "component:companions",
+        "component:dms"
+      ],
+      "reason": "Coucou/Mochi permanecem excluídos de reconciliação. A nova UI também suspende escritas nos inputs DMS e atalhos partilhados até existir seleção mais estreita. As fontes, gestores, classificações e diferenças declaradas continuam visíveis; esta restrição não remove recursos nem oculta drift.",
+      "reviewed_at": "2026-10-24",
+      "procedure": "domains/desktop/README.md"
+    }
+  ],
   "observation_preservations": [
     {
       "id": "local-user-helpers",
