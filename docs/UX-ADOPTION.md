@@ -76,6 +76,14 @@ são preservados, o checkout anterior é recuperável e uma edição concorrente
 é apagada. São objetos Git sintéticos; não commits reais desta tarefa. O ensaio
 prova comportamento Git, não que a adoção canónica já aconteceu.
 
-A publicação e adoção estão autorizadas e ainda exigem execução e evidência
-próprias. Este documento não substitui o preflight renovado nem a validação
-pós-transição.
+## Execução nesta estação — 25-10-2026
+
+O procedimento foi executado: migração assinada `468c767`, publicação inicial
+`862cb61` na [PR #23](https://github.com/PedroMglo/sysworkspace/pull/23), checkout
+normal para `delivery/daily-management-20261025` no canónico e setup local.
+O registo global permaneceu canónico. A navegação, consultas e diagnósticos
+selecionados foram validados de `/tmp`, sem aplicar grupos do Fedora.
+
+O [registo de execução](reviews/2026-10-25-ux-adoption.md) contém evidência,
+limites e recuperação. Para repetir a transição noutra revisão, renovar todo o
+preflight; esta execução não autoriza substituir alterações futuras.

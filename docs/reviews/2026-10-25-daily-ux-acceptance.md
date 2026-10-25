@@ -5,6 +5,8 @@ adoção global, commits e publicação ainda não executados sob a suspensão e
 vigente. Em 25-10, o utilizador autorizou retomar esses passos junto da YubiKey.
 Este documento verifica o objetivo completo;
 não transforma uma suite verde ou a contagem do catálogo em entrega concluída.
+O resultado posterior da publicação/adoção está no
+[registo efetivo de execução](2026-10-25-ux-adoption.md).
 
 ## Baseline e instalação efetiva
 
@@ -67,7 +69,7 @@ na sua autoridade e não serve para esconder drift ou apagar histórico.
 | Sem falsos defeitos | Opcional ausente, alias/máscara, atualizações normais, runtime e metadados incompletos têm testes próprios. Não há pontuação de saúde. |
 | Privacidade e projetos | Só caminhos/campos declarados e metadata global; sem captura recursiva HOME/.config, perfis autenticados, arquivos privados ou dados de workloads. AI Local/Symbiont, Coucou/Mochi, LinuxToys e dock mantêm as decisões anteriores. |
 | Código/testes/documentação | Recolha/modelo/operações/apresentação separados; CLI/TUI partilham a API, sem raspagem de saída humana ou shell montada com inputs. Guias e ADRs distinguem disponível, limitado e pendente. |
-| Disponibilização final | Pendente. Registo global preservado, migração/publicação preparadas e ensaiadas; sem contornar suspensão de commits, hooks, assinatura ou pedir merge automático. |
+| Disponibilização final | Executada após a retoma autorizada: [publicação e adoção efetivas](2026-10-25-ux-adoption.md), com registo global preservado, assinatura/hooks e sem merge automático. |
 
 ## Doze testes de aceitação da experiência
 

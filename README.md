@@ -4,7 +4,8 @@ Gestão declarativa e conhecimento da estação pessoal Fedora: fontes revistas,
 inventário, catálogo, relações, planos e recuperação. Estado observado nunca é
 adotado automaticamente como configuração desejada.
 
-Na continuação UX, `./sysworkspace` abre a interface num terminal e apresenta
+A experiência diária está disponível no checkout canónico: `sysworkspace` abre
+a interface de qualquer diretório. No repositório, `./sysworkspace` faz o mesmo e apresenta
 um resumo sem bloquear quando a entrada não é interativa. Preparar a dependência
 opcional **apenas neste projeto**:
 
@@ -29,10 +30,10 @@ consultar operações RPM escolhidas, sem as confundir com rollback HOME.
 As revisões RPM têm encerramento explícito com exclusão nativa e preservação de
 provas. “Analisar máquina” permite escolher um domínio, consultar achados/evidência
 e preparar uma ação suportada por recurso. A análise não corrige automaticamente;
-leituras indisponíveis continuam explícitas. Adoção global e revisão final continuam
-em desenvolvimento. A CLI técnica e a
+leituras indisponíveis continuam explícitas. A [adoção local e validação](docs/reviews/2026-10-25-ux-adoption.md)
+registam a versão efetivamente disponibilizada. A CLI técnica e a
 recuperação existentes continuam disponíveis sem Textual. O launcher global
-permanece no checkout canónico; [executar a continuação correta](docs/DAILY-WORKFLOW.md#abrir-a-interface-desta-continuação).
+permanece no checkout canónico; [começar a usar](docs/DAILY-WORKFLOW.md#abrir-a-interface-desta-continuação).
 
 Consultas técnicas existentes:
 

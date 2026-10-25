@@ -43,8 +43,15 @@ Na raiz **desta versão**:
 ./sysworkspace
 ```
 
-Durante o desenvolvimento, o launcher global continua a usar o checkout canónico.
-Para experimentar a continuação de qualquer diretório sem trocar esse registo:
+Nesta estação, o launcher global já usa a nova versão no checkout canónico.
+Abrir de qualquer diretório:
+
+```sh
+sysworkspace
+```
+
+O [registo de adoção](reviews/2026-10-25-ux-adoption.md) identifica a revisão,
+testes e recuperação. Só para selecionar explicitamente a worktree de desenvolvimento:
 
 ```sh
 SYSWORKSPACE_REPO="$HOME/sysworkspace/local/worktrees/daily-management-ux" sysworkspace ui
@@ -161,8 +168,8 @@ Na CLI, `application PACOTE --intent permanent --related-operation JOURNAL
 original e é incompatível com `--related-operation`. Ver [ADR 0037](adr/0037-fresh-intent-after-installation.md).
 
 A disponibilização final no checkout canónico tem
-[plano próprio de adoção](UX-ADOPTION.md), com autorização de retoma registada.
-O override acima permite usar a continuação sem mudar o registo.
+[plano próprio de adoção](UX-ADOPTION.md), executado e validado nesta estação.
+O override acima permite selecionar a worktree sem mudar o registo.
 
 ### A. Quero compreender algo, sem alterar nada
 
@@ -363,9 +370,9 @@ As interfaces futuras **não devem renomear ou quebrar** a CLI atual sem compati
    fixtures nativas. Instalação seletiva e continuação para adoção/Git também
    implementadas, com navegação RPM e atualização da pesquisa após adoção;
    encerramento explícito de revisões RPM também implementado. A adoção global
-   da entrega continua pendente, tal como os limites de recuperação documentados.
-3. Análise guiada por domínio e triagem implementadas em validação; faltam a
-   revisão de cobertura/deltas e a regressão final da experiência completa.
+   do código foi executada e validada; mantêm-se os limites de recuperação documentados.
+3. Análise guiada por domínio e triagem implementadas e validadas, com revisão
+   de cobertura/deltas, regressão e demonstração de leitura na máquina real.
 
 A [revisão P2](FINAL-CONFIGURATION-REVIEW.md) é baseline e fonte de deltas, não
 motivo para voltar a adiar a interface. Ver [UX-DELIVERY](UX-DELIVERY.md).

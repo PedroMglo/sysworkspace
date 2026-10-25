@@ -16,11 +16,11 @@ suportado. Para preparar a dependência opcional e abrir **este checkout**:
 Executar a interface e o setup como utilizador normal, sem sudo. A autorização
 privilegiada é pedida pelo gestor apenas na operação selecionada.
 
-Durante a entrega, o launcher global ainda usa a versão canónica anterior.
-Para usar a continuação de qualquer diretório sem trocar o registo:
+Nesta estação, a versão foi adotada no checkout canónico. De qualquer diretório:
 
 ```sh
-SYSWORKSPACE_REPO="$HOME/sysworkspace/local/worktrees/daily-management-ux" sysworkspace ui
+sysworkspace
+sysworkspace search VPN
 ```
 
 Pesquisar “VPN” → Tailscale → fontes/relações; “Alterações” → escolher uma
@@ -31,7 +31,8 @@ Ctrl+G cancela uma leitura. Sem TTY, a entrada mostra resumo e termina.
 CLI equivalente sem Textual: `summary`, `search VPN`, `component tailscale`,
 `changes` e `analyze --domain networking`; aceitam `--json`. A interface separa
 Git aprovado, propostas no checkout e observação datada. Uma leitura indisponível
-não é um recurso ausente. A [adoção global](UX-ADOPTION.md) continua pendente.
+não é um recurso ausente. A [adoção local](reviews/2026-10-25-ux-adoption.md)
+documenta a transição, a validação e a recuperação do código.
 
 Para a CLI técnica: **compreender** (`inspect`/`paths`), **rever diferenças**
 (`drift`), **planear** (`plan`) e **aplicar seletivamente** (`apply`) apenas quando

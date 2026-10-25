@@ -4,6 +4,9 @@
 principal. Seguir [UX-DELIVERY](UX-DELIVERY.md): implementar interface e percursos,
 sem voltar a adiar com base em P3. O contrato abaixo conserva a baseline técnica,
 segurança e limites de recuperação; não é uma nova fila anterior à UI.
+**Atualização de 25-10:** a [experiência diária foi publicada e adotada no checkout
+canónico](reviews/2026-10-25-ux-adoption.md). A retoma autorizou commits assinados;
+as referências abaixo à suspensão e a P3 conservam o contexto histórico.
 
 O objetivo é gerir e compreender a configuração persistente do anfitrião e da conta,
 com uma fonte Git por recurso. Dados, credenciais e ambientes de projetos conservam

@@ -1,4 +1,4 @@
-# Usabilidade: missão atual
+# Usabilidade: entrega da experiência diária
 
 A orientação de 24-10-2026 promove a experiência diária a objetivo principal.
 P1/P2 anteriores são uma baseline, não motivo para adiar a interface. A migração
@@ -6,7 +6,7 @@ local foi concluída operacionalmente e validada. Em 25-10-2026, o utilizador
 retomou a entrega final junto da YubiKey, autorizando commits assinados,
 publicação e adoção do código, sem aplicar grupos/configurações do Fedora.
 
-Implementar em três incrementos funcionais:
+Foram implementados e validados três incrementos funcionais:
 
 1. Terminal navegável: abrir, pesquisar, compreender componentes, rever diferenças
    classificadas, consultar fontes/relações e operações. Sem TTY, saída estável e
@@ -48,12 +48,12 @@ os exemplos antigos de propostas não são comandos implementados por este texto
   RPM e continuação para adoção/versionamento estão implementadas e ensaiadas em
   raízes temporárias. Consulta/navegação e encerramento humano de revisões RPM
   implementados, separados de HOME. A revisão da experiência está documentada
-  abaixo; publicação e adoção ainda pendentes.
+  abaixo; publicação e adoção do código estão registadas no fecho desta entrega.
 - Entrega 3 implementada e validada: análise rápida/por domínio, recolha incremental,
   classificação/evidência e encaminhamento para ações exatas implementados.
   Navegação/correção HOME e cancelamento ensaiados na interface. Cobertura dos
-  seis percursos e do objetivo revista com evidência e limites; falta a adoção
-  global e a sua validação real, agora autorizadas.
+  seis percursos e do objetivo revista com evidência e limites; adoção global
+  do código e validação real executadas no checkout canónico.
 
 A decisão interna está na [ADR 0030](adr/0030-task-oriented-terminal.md). A
 [revisão desta entrega](reviews/2026-10-24-terminal-experience.md) distingue testes,
@@ -71,7 +71,7 @@ A preparação com DNF nativo está na
 [ADR 0033](adr/0033-native-dnf-preparation.md). A resolução/descarga é isolada;
 replay foi ensaiado numa raiz temporária assinada. O executor da
 [ADR 0034](adr/0034-native-package-execution.md) já usa esse protocolo, mas esta
-continuação não está adotada globalmente na máquina.
+continuação foi disponibilizada no checkout canónico, sem instalar RPM no anfitrião.
 [Validação desta etapa](reviews/2026-10-25-installation-preparation.md).
 
 Execução e continuação da intenção:
@@ -92,10 +92,11 @@ Quando falta a preparação privada de instalação, já há um percurso de deci
 nova ligado ao journal aplicado, com RPM atual e campos novamente escolhidos.
 Não recupera nem inventa a intenção arquivada; ver
 [ADR 0037](adr/0037-fresh-intent-after-installation.md).
-A adoção no checkout canónico segue o [plano revisto](UX-ADOPTION.md), ainda não
-executado. Os commits, publicação e adoção foram autorizados; é necessário
-registar o resultado real antes de encerrar a missão.
+A adoção no checkout canónico seguiu o [plano revisto](UX-ADOPTION.md). A
+[publicação e validação efetivas](reviews/2026-10-25-ux-adoption.md) registam os
+commits assinados, PR, transição Git normal e ensaios pelo comando global.
 
 [Revisão dos requisitos, percursos e validação final](reviews/2026-10-25-daily-ux-acceptance.md).
-«Validada» aqui não significa publicada, adotada globalmente ou saúde integral
-do Fedora. Até à adoção, usar o override documentado para a versão candidata.
+A versão está disponível pelo comando global nesta estação. A entrega é da
+experiência de gestão no âmbito suportado; não certifica saúde integral do Fedora,
+nem conclui os acompanhamentos físicos/exclusões documentados.
