@@ -167,12 +167,12 @@ class PackageExecutionTests(unittest.TestCase):
         self.assertTrue(all(cmd[0] == '/usr/bin/rpm' and '-qa' in cmd for cmd in self.calls))
 
     def test_offline_permission_failure_is_unknown_not_absence(self):
-        original = os.lstat
+        original = Path.lstat
         def restricted(path, *args, **kwargs):
             if str(path) == str(self.target / reviews.OFFLINE_STATE):
                 raise PermissionError('private native state')
             return original(path, *args, **kwargs)
-        with patch('workstation_core.package_review.os.lstat', side_effect=restricted):
+        with patch.object(Path, 'lstat', restricted):
             self.assertEqual(reviews.offline_state(self.target), dict(pending=True, status='unavailable'))
 
     def test_another_staged_manifest_version_is_not_replaced_or_applied(self):
