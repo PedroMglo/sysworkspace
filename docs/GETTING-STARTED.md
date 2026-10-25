@@ -4,9 +4,45 @@
 
 **Não é necessário utilizar o Git para criar pastas, guardar documentos, trabalhar em projetos ou experimentar preferências na interface das aplicações.** O sysworkspace não observa para remover nem reverte automaticamente alterações manuais. Só gere recursos explicitamente declarados; dados pessoais e workloads pertencem aos seus proprietários.
 
-Quando for necessário intervir numa configuração permanente: **compreender** (`inspect`/`paths`), **rever diferenças** (`drift`), **planear** a fonte e camada corretas (`plan`), **aplicar seletivamente** (`apply`) apenas quando autorizado e **validar** (`doctor`). Para regressar ao estado versionado, usar a reaplicação do recurso; `rollback` desfaz uma transação, e `recover` trata interrupções. Não existe um “voltar toda a máquina ao original” garantido.
+Nesta continuação, o percurso principal é o terminal navegável: pesquisar,
+escolher componente, comparar/editar a fonte, rever o plano e confirmar só o alvo
+suportado. Para preparar a dependência opcional e abrir **este checkout**:
 
-Para o fluxo completo e as melhorias futuras identificadas **sem as apresentar como comandos já existentes**, ver [DAILY-WORKFLOW](DAILY-WORKFLOW.md). A auditoria final obrigatória de duplicações/configurações/symlinks/arranques, **não uma sessão de tuning de performance**, está em [FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md) e ocorre depois da missão principal.
+```sh
+./sysworkspace ui --setup
+./sysworkspace
+```
+
+Executar a interface e o setup como utilizador normal, sem sudo. A autorização
+privilegiada é pedida pelo gestor apenas na operação selecionada.
+
+Durante a entrega, o launcher global ainda usa a versão canónica anterior.
+Para usar a continuação de qualquer diretório sem trocar o registo:
+
+```sh
+SYSWORKSPACE_REPO="$HOME/sysworkspace/local/worktrees/daily-management-ux" sysworkspace ui
+```
+
+Pesquisar “VPN” → Tailscale → fontes/relações; “Alterações” → escolher uma
+diferença → preservar/adotar/repor; “Analisar máquina” → domínio → achado →
+evidência/ação suportada. Tab, setas e Enter navegam; Esc volta, F1 abre ajuda e
+Ctrl+G cancela uma leitura. Sem TTY, a entrada mostra resumo e termina.
+
+CLI equivalente sem Textual: `summary`, `search VPN`, `component tailscale`,
+`changes` e `analyze --domain networking`; aceitam `--json`. A interface separa
+Git aprovado, propostas no checkout e observação datada. Uma leitura indisponível
+não é um recurso ausente. A [adoção global](UX-ADOPTION.md) continua pendente.
+
+Para a CLI técnica: **compreender** (`inspect`/`paths`), **rever diferenças**
+(`drift`), **planear** (`plan`) e **aplicar seletivamente** (`apply`) apenas quando
+autorizado. `doctor` verifica catálogo e recuperação legível; não certifica saúde.
+Repor uma referência, desfazer uma transação (`rollback`) e recuperar interrupções
+(`recover`) são ações distintas. Não há restauro universal da máquina.
+
+Para os percursos e limites atuais, ver [DAILY-WORKFLOW](DAILY-WORKFLOW.md).
+A revisão histórica de configuração está em
+[FINAL-CONFIGURATION-REVIEW](FINAL-CONFIGURATION-REVIEW.md); os seus critérios
+P1/P2 não adiam a missão de UX atual.
 
 No checkout, sem instalar nada:
 
@@ -27,6 +63,11 @@ No checkout, sem instalar nada:
 Não declara que um recurso está instalado: `observed: unknown` só é resolvido por
 leituras da máquina. `audit` e `inventory` são observações locais; os manifestos
 continuam a definir o desejado. `plan` delega nos gestores sem aplicar.
+As leituras automáticas comuns recusam getters firewalld que podem abrir Polkit
+e clientes DNS/energia que podem ativar daemons; os respetivos campos ficam
+indisponíveis no inventário legado. `analyze` tem leitores passivos próprios de
+DNS/energia. O schema JSON legado e os previews de comandos permanecem; não
+interpretar indisponibilidade como ausência. Uma revisão privilegiada é explícita.
 
 Um **grupo** reúne configurações e ações que podem ser selecionadas em conjunto.
 Por exemplo, power inclui um ficheiro NVIDIA, um módulo SELinux e uma ação sobre

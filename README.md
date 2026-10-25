@@ -4,6 +4,38 @@ Gestão declarativa e conhecimento da estação pessoal Fedora: fontes revistas,
 inventário, catálogo, relações, planos e recuperação. Estado observado nunca é
 adotado automaticamente como configuração desejada.
 
+Na continuação UX, `./sysworkspace` abre a interface num terminal e apresenta
+um resumo sem bloquear quando a entrada não é interativa. Preparar a dependência
+opcional **apenas neste projeto**:
+
+```sh
+./sysworkspace ui --setup
+./sysworkspace ui
+./sysworkspace search VPN
+./sysworkspace component tailscale
+./sysworkspace changes --component hyprland
+```
+
+Pesquisar → abrir componente → expandir fontes/relações → voltar funciona por
+teclado. Nos ficheiros HOME suportados, a interface também permite editar a
+fonte, avaliar/confirmar aplicação seletiva, adotar campos revistos e recuperar
+uma transação escolhida e guardar um commit focado com assinatura nativa.
+Adoção de um RPM já instalado: escolher “Aplicações globais”, indicar a intenção,
+rever o patch e preparar o requisito; o registo Git usa o mesmo mecanismo nativo.
+A preparação de instalação já permite escolher origem/versão e rever dependências
+resolvidas pelo DNF, rever/confirmar execução seletiva e continuar para adoção/Git.
+Esse percurso foi ensaiado em raízes temporárias. “Recuperar” também permite
+consultar operações RPM escolhidas, sem as confundir com rollback HOME.
+As revisões RPM têm encerramento explícito com exclusão nativa e preservação de
+provas. “Analisar máquina” permite escolher um domínio, consultar achados/evidência
+e preparar uma ação suportada por recurso. A análise não corrige automaticamente;
+leituras indisponíveis continuam explícitas. Adoção global e revisão final continuam
+em desenvolvimento. A CLI técnica e a
+recuperação existentes continuam disponíveis sem Textual. O launcher global
+permanece no checkout canónico; [executar a continuação correta](docs/DAILY-WORKFLOW.md#abrir-a-interface-desta-continuação).
+
+Consultas técnicas existentes:
+
 ```sh
 ./sysworkspace coverage
 ./sysworkspace paths --domain networking
@@ -21,7 +53,7 @@ adotado automaticamente como configuração desejada.
 [Operações](docs/OPERATIONS.md) · [Arquitetura](docs/ARCHITECTURE.md) ·
 [Recuperação](docs/RECOVERY.md) · [Restauro](docs/RESTORE.md)
 
-**Usar o Fedora normalmente não exige Git:** pastas pessoais, documentos, projetos e experiências não são automaticamente capturados nem revertidos. Para configurações geridas, consultar → rever plano → aplicar seletivamente; para voltar ao estado Git, reaplicar a fonte desejada não é o mesmo que rollback. O fluxo sem fricção e as futuras melhorias estão em [Dia a dia](docs/DAILY-WORKFLOW.md).
+**Usar o Fedora normalmente não exige Git:** pastas pessoais, documentos, projetos e experiências não são automaticamente capturados nem revertidos. Para configurações geridas, consultar → rever plano → aplicar seletivamente; uma fonte alterada no checkout é uma proposta, não um commit aprovado; reaplicar fontes também não é rollback. O fluxo sem fricção e as futuras melhorias estão em [Dia a dia](docs/DAILY-WORKFLOW.md).
 
 Para chamar `sysworkspace` de qualquer diretório, usar o
 [registo seletivo da CLI](docs/OPERATIONS.md#registar-a-cli-na-conta).

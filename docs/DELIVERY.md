@@ -1,5 +1,10 @@
 # Contrato de entrega integral do Fedora
 
+**Missão atual:** a instrução posterior de 24-10 promoveu a usabilidade a objetivo
+principal. Seguir [UX-DELIVERY](UX-DELIVERY.md): implementar interface e percursos,
+sem voltar a adiar com base em P3. O contrato abaixo conserva a baseline técnica,
+segurança e limites de recuperação; não é uma nova fila anterior à UI.
+
 O objetivo é gerir e compreender a configuração persistente do anfitrião e da conta,
 com uma fonte Git por recurso. Dados, credenciais e ambientes de projetos conservam
 a sua gestão. Este contrato conserva o âmbito integral enquanto as entregas progridem.
