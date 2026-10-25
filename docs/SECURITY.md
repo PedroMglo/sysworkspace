@@ -44,6 +44,11 @@ não existir, pode usar-se o diálogo já instalado nesta estação para o coman
 `SSH_ASKPASS=/usr/libexec/seahorse/ssh-askpass SSH_ASKPASS_REQUIRE=force git commit`.
 O desbloqueio e o toque FIDO ocorrem localmente; não alterar `commit.gpgsign`,
 desativar hooks ou colocar segredos no terminal/chat para contornar a falha.
+A interface seleciona esse frontend já instalado apenas no subprocesso de um
+commit confirmado, quando há sessão gráfica e não existem preferências explícitas
+`SSH_ASKPASS`/`SSH_ASKPASS_REQUIRE`. Não exporta variáveis globais, instala um
+frontend ou recolhe credenciais; consultas não iniciam esse diálogo. Sem sessão
+gráfica/frontend, mantém o mecanismo nativo e o resultado Git pendente em caso de falha.
 
 Se `~/.cache/pre-commit` apontar para um disco externo desligado, manter o
 symlink e executar o comando com `PRE_COMMIT_HOME="$PWD/.cache/pre-commit"`

@@ -23,6 +23,22 @@ CONTROL_FILES = ('.pre-commit-config.yaml', 'scripts/security_gate.py',
                  'scripts/workstation_core/experience/commit_guard.py')
 
 
+def commit_environment():
+    """Use the installed native GUI only for an explicitly selected commit.
+
+    Do not change user authentication preferences or persist global variables.
+    The helper exchanges credentials with OpenSSH, never with the interface.
+    """
+    env = git_environment(read_only=False)
+    if (not (env.get('DISPLAY') or env.get('WAYLAND_DISPLAY'))
+            or 'SSH_ASKPASS' in env or 'SSH_ASKPASS_REQUIRE' in env):
+        return env
+    frontend = Path('/usr/libexec/seahorse/ssh-askpass')
+    if frontend.is_file() and os.access(frontend, os.X_OK):
+        env.update(SSH_ASKPASS=str(frontend), SSH_ASKPASS_REQUIRE='force')
+    return env
+
+
 def git_path(root, name):
     path = Path(git_read(root, 'rev-parse', '--git-path', name).strip())
     return path if path.is_absolute() else root / path
@@ -154,7 +170,7 @@ def commit_plan(root, plan, expected_token, message, *, refresh, scanner=scan_pr
         if refresh()['token'] != expected_token:
             raise ValueError('Fonte ou índice mudou antes de iniciar o commit; nada foi versionado')
         readiness(root)
-        env = git_environment(read_only=False)
+        env = commit_environment()
         env[PLAN_ENV] = str(plan_path)
         timed_out = False
         try:

@@ -20,6 +20,37 @@ from test_experience import git, synthetic_repository
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class NativeCommitEnvironmentTests(unittest.TestCase):
+    def test_graphical_default_uses_installed_native_dialog_without_changing_parent_environment(self):
+        for display in ('DISPLAY', 'WAYLAND_DISPLAY'):
+            with self.subTest(display=display), patch.dict(os.environ, {display: 'fixture-display'}, clear=True), \
+                    patch.object(Path, 'is_file', return_value=True), patch.object(os, 'access', return_value=True):
+                environment = native_versioning.commit_environment()
+                self.assertEqual(environment['SSH_ASKPASS'], '/usr/libexec/seahorse/ssh-askpass')
+                self.assertEqual(environment['SSH_ASKPASS_REQUIRE'], 'force')
+                self.assertNotIn('SSH_ASKPASS', os.environ)
+                self.assertNotIn('SSH_ASKPASS_REQUIRE', os.environ)
+
+    def test_explicit_authentication_preferences_are_preserved(self):
+        for preference in ({'SSH_ASKPASS': '/chosen/frontend'}, {'SSH_ASKPASS': ''}, {'SSH_ASKPASS_REQUIRE': 'never'}):
+            with self.subTest(preference=preference), patch.dict(os.environ, dict(DISPLAY='fixture', **preference), clear=True), \
+                    patch.object(Path, 'is_file', side_effect=AssertionError('Explicit preference must not probe a fallback')):
+                environment = native_versioning.commit_environment()
+                for key, value in preference.items():
+                    self.assertEqual(environment[key], value)
+
+    def test_headless_or_missing_frontend_does_not_install_or_force_a_dialog(self):
+        for environment, exists, executable in (({}, True, True), ({'DISPLAY': 'fixture'}, False, True),
+                                                 ({'DISPLAY': 'fixture'}, True, False)):
+            with self.subTest(environment=environment, exists=exists, executable=executable), \
+                    patch.dict(os.environ, environment, clear=True), patch.object(Path, 'is_file', return_value=exists), \
+                    patch.object(os, 'access', return_value=executable), \
+                    patch.object(subprocess, 'run', side_effect=AssertionError('Preparing an environment must not execute')):
+                selected = native_versioning.commit_environment()
+                self.assertNotIn('SSH_ASKPASS', selected)
+                self.assertNotIn('SSH_ASKPASS_REQUIRE', selected)
+
+
 def public_fixture_sources(root):
     """Tracked sources plus this feature's explicit public code, never all untracked."""
     names = set(filter(None, subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z']).decode().split('\0')))
