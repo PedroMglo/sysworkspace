@@ -104,6 +104,28 @@ class PackagesTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             s(self.m, ["grupo-inexistente"], False)
 
+    def test_exact_selection_does_not_add_default_packages_or_other_assets(self):
+        commands, fetches = self.mod.plan(self.m, [], False, selected=['btop'])
+        self.assertEqual(commands[-1], ['sudo', 'dnf', 'install', '--exclude=coucou', 'btop'])
+        self.assertEqual(fetches, [])
+        self.assertNotIn('hyprland', commands[-1])
+        # No repository/key preparation is hidden behind the exact selection.
+        # This remains an argv preview, not an evaluated dependency solve.
+        self.assertEqual(len(commands), 1)
+
+    def test_explicit_version_intent_overrides_observed_locked_snapshot(self):
+        self.m['requirements'] = {'btop': dict(version_policy='exact', evra='0:9.1-2.fc44.x86_64', purpose='Reviewed purpose')}
+        commands, _ = self.mod.plan(self.m, [], True, selected=['btop'])
+        self.assertIn('btop-0:9.1-2.fc44.x86_64', commands[-1])
+        self.m['requirements']['btop']['evra'] = '--bad'
+        with self.assertRaises(ValueError):
+            self.mod.plan(self.m, [], False, selected=['btop'])
+
+    def test_exact_cli_rejects_group_amplification_before_plan_or_apply(self):
+        with patch.object(self.mod, 'plan', side_effect=AssertionError('Expanded selection')):
+            with self.assertRaisesRegex(ValueError, 'ampliar'):
+                self.mod.main(['plan', '--package', 'btop', '--grupo', 'dev'])
+
     def test_base_plan_has_no_optional_repos_or_packages(self):
         dnf, repos, fetches = self.dnf(["desktop-base"])
         self.assertFalse([r for r in repos if "optional" in r or r.endswith(("protonvpn-stable.repo", "vscode.repo"))])

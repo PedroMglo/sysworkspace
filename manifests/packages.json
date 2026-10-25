@@ -458,10 +458,11 @@
       ]
     },
     "gestao": {
-      "descricao": "Runtime dos gestores sysworkspace: edição TOML e validação nativa isolada com Bubblewrap",
+      "descricao": "Runtime dos gestores sysworkspace: TOML, API/locks DNF e validação isolada com Bubblewrap",
       "omissao": true,
       "pacotes": [
         "python3-tomlkit",
+        "python3-libdnf5",
         "bubblewrap"
       ]
     },
