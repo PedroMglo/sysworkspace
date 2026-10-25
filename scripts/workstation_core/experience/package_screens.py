@@ -95,11 +95,12 @@ class PackageOperationScreen(TaskScreen):
         self.query_one('#reading', Static).update(literal(data['package'] + ' · ' + status_text(data)))
         self.query_one('#package-operation-summary', Static).update(literal(
             'Data: ' + data['updated'] + '\nVersão: ' + data['candidate'] + '\n' +
-            ('Requer revisão; efeitos podem ter ocorrido.' if data['requires_review'] else data['scope']) +
+            ('Finalizar os registos desta instalação; não repetir DNF.' if data.get('finalization_pending') else
+             'Requer revisão; efeitos podem ter ocorrido.' if data['requires_review'] else data['scope']) +
             '\nSem backup de ficheiros/dados ou rollback universal.'))
         self.query_one('#package-operation-detail', Static).update(literal(self.copy_text))
         self.query_one('#continue-adoption', Button).disabled = not (
-            data['status'] == 'applied' and data['verified'] and data['intent'] == 'permanent')
+            data['status'] == 'applied' and data['verified'] and data['intent'] == 'permanent' and not data['requires_review'])
         self.query_one('#review-record', Button).disabled = not data['requires_review']
         self.query_one('#new-adoption', Button).disabled = not (
             data['status'] == 'applied' and data['verified'] and not data['requires_review'])

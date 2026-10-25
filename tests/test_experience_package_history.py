@@ -64,6 +64,27 @@ class PackageHistoryUiTests(unittest.IsolatedAsyncioTestCase):
             await pilot.pause(.02)
         self.fail('Native operation screen did not finish')
 
+    async def test_applied_journal_with_pending_marker_routes_to_review_before_adoption(self):
+        from workstation_core.experience.package_screens import PackageOperationScreen
+        from workstation_core.experience.package_review_screen import PackageReviewScreen
+        from workstation_core.experience.tui import WorkspaceApp
+        case, service = fixture(self)
+        marker = case.root / package_history.ACTIVE.lstrip('/')
+        marker.write_text(json.dumps(dict(operation_id=case.older.parent.name, status='running')))
+        app = WorkspaceApp(service)
+        with patch('packages.native_operation', side_effect=AssertionError('History requested authentication')):
+            async with app.run_test(size=(80, 24)) as pilot:
+                app.push_screen(PackageOperationScreen(str(case.older)))
+                await self.wait_for(pilot, lambda: app.screen.operation is not None)
+                self.assertTrue(app.screen.operation['finalization_pending'])
+                self.assertIn('finalização', str(app.screen.query_one('#reading').content))
+                self.assertFalse(app.screen.query_one('#review-record').disabled)
+                self.assertTrue(app.screen.query_one('#continue-adoption').disabled)
+                self.assertTrue(app.screen.query_one('#new-adoption').disabled)
+                app.screen.query_one('#review-record').focus()
+                await pilot.press('enter')
+                self.assertIsInstance(app.screen, PackageReviewScreen)
+
     async def test_choose_older_applied_operation_and_newer_unknown_without_home_rollback(self):
         from textual.widgets import OptionList
         from workstation_core.experience.package_screens import PackageHistoryScreen, PackageOperationScreen

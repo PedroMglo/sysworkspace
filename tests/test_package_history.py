@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from workstation_core import package_history as native
+from workstation_core import package_history as native, package_records
 
 
 class PackageHistoryTests(unittest.TestCase):
@@ -36,10 +36,11 @@ class PackageHistoryTests(unittest.TestCase):
         return path
 
     def test_order_exact_selection_and_only_public_metadata_are_read(self):
-        with patch.object(native, 'regular_bytes', wraps=native.regular_bytes) as read:
+        with patch.object(package_records, 'regular_bytes', wraps=package_records.regular_bytes) as read:
             result = native.history(self.uid, root=self.root)
         self.assertTrue(result['available'])
         self.assertEqual([row['journal'] for row in result['operations']], [str(self.newer), str(self.older)])
+        self.assertEqual(read.call_count, 2)
         self.assertTrue(all(call.args[1] == 'journal.json' for call in read.call_args_list))
         self.assertNotIn('must-not', json.dumps(result))
         selected = native.operation(self.older, self.uid, root=self.root)

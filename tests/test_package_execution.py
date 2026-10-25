@@ -1,5 +1,6 @@
 """Root adapter on a fake system; selected data, failure and legacy isolation."""
 from copy import deepcopy
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -70,6 +71,9 @@ class PackageExecutionTests(unittest.TestCase):
         self.native_code = 0
         self.signature_ok = True
         self.race = None
+        self.record_guards = 0
+        self.record_busy = False
+        self.record_race = None
         for target, value in [('freedesktop_os_release', dict(ID='fedora', VERSION_ID='44')), ('machine', 'x86_64')]:
             mock = patch('workstation_core.package_review.platform.' + target, return_value=value)
             mock.start()
@@ -99,10 +103,84 @@ class PackageExecutionTests(unittest.TestCase):
     def execute(self, plan=None, ack=False):
         plan = plan or self.review()
         return execution.execute(system_root, self.env, self.owner, self.directory, plan['token'], ack,
-            run=self.run_native, inspect_rpm=self.inspect,
+            run=self.run_native, inspect_rpm=self.inspect, native_locked=self.record_guard,
             native_locations=lambda *args, **kwargs: dict(schema=1, dnf_persistdir='/var/lib/dnf',
                 rpm_lock='/usr/lib/sysimage/rpm/.rpm.lock',
                 runtime_rpms=['dnf5-0:5-1.x86_64', 'libdnf5-0:5-1.x86_64', 'python3-libdnf5-0:5-1.x86_64', 'rpm-libs-0:6-1.x86_64']))
+
+    @contextmanager
+    def record_guard(self, root, values):
+        with self.assertRaises(system_root.StepError), system_root.locked(self.env):
+            pass
+        self.record_guards += 1
+        if self.record_busy:
+            raise ValueError('Native lock busy')
+        if self.record_race:
+            self.record_race()
+        yield
+
+    def test_interrupted_applied_marker_is_finalized_without_replaying_dnf(self):
+        from workstation_core import package_history
+        plan = self.review()
+        original = system_root.write_json
+        active = self.env.p(execution.ACTIVE)
+        def fail(path, value, mode=0o644):
+            if path == active and value.get('status') == 'applied':
+                raise OSError('Fixture final marker failure')
+            return original(path, value, mode)
+        with patch.object(system_root, 'write_json', side_effect=fail), self.assertRaises(OSError):
+            self.execute(plan)
+        journal = self.env.p(execution.STATE) / self.directory.name / 'journal.json'
+        before = journal.read_bytes()
+        self.assertEqual(json.loads(before)['status'], 'applied')
+        self.assertTrue(package_history.operation(journal, self.owner.uid, root=self.target)['requires_review'])
+        with self.assertRaisesRegex(ValueError, 'Finalizar'):
+            execution.completed_installation(self.owner, journal, root=self.target)
+        with self.assertRaises(system_root.StepError):
+            system_root.package_guard(self.env)
+        result = self.execute(plan)
+        self.assertEqual(result['status'], 'already-applied')
+        self.assertTrue(result['operation_records_changed'])
+        self.assertTrue(result['verified'])
+        self.assertFalse(result['machine_changed'])
+        self.assertEqual(result['finalization'], 'finished')
+        self.assertEqual(journal.read_bytes(), before)
+        self.assertEqual(json.loads(active.read_text())['status'], 'applied')
+        system_root.package_guard(self.env)
+        self.assertEqual(execution.completed_installation(self.owner, journal, root=self.target)['record']['status'], 'applied')
+        self.assertFalse(self.execute(plan)['operation_records_changed'])
+        self.assertEqual(self.record_guards, 1)
+        self.assertEqual(sum(cmd[0] == '/usr/bin/dnf5' for cmd in self.calls), 1)
+
+    def test_applied_retry_preserves_another_or_absent_active_marker(self):
+        plan = self.review()
+        self.execute(plan)
+        active = self.env.p(execution.ACTIVE)
+        other = dict(operation_id='e' * 32, status='needs-review')
+        active.write_text(json.dumps(other))
+        self.assertFalse(self.execute(plan)['operation_records_changed'])
+        self.assertEqual(json.loads(active.read_text()), other)
+        active.unlink()
+        self.assertFalse(self.execute(plan)['operation_records_changed'])
+        self.assertFalse(active.exists())
+        self.assertEqual(self.record_guards, 0)
+        self.assertEqual(sum(cmd[0] == '/usr/bin/dnf5' for cmd in self.calls), 1)
+
+    def test_busy_or_changed_native_state_blocks_applied_marker_finalization(self):
+        plan = self.review()
+        self.execute(plan)
+        active = self.env.p(execution.ACTIVE)
+        active.write_text(json.dumps(dict(operation_id=self.directory.name, status='running')))
+        before = active.read_bytes()
+        self.record_busy = True
+        with self.assertRaisesRegex(ValueError, 'busy'):
+            self.execute(plan)
+        self.record_busy = False
+        self.record_race = lambda: self.records.append('concurrent-installation-0:1-1.noarch')
+        with self.assertRaisesRegex(ValueError, 'finalização'):
+            self.execute(plan)
+        self.assertEqual(active.read_bytes(), before)
+        self.assertEqual(sum(cmd[0] == '/usr/bin/dnf5' for cmd in self.calls), 1)
 
     def test_selected_installation_records_actual_outcome_and_idempotent_repeat(self):
         personal = self.home / 'personal'

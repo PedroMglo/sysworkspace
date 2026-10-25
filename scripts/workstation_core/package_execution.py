@@ -17,7 +17,7 @@ from .package_review import (Owner, job_directory, load_inputs, offline_state, p
                              review, source_state)
 from .package_transactions import RPM_OPTIONS, digest, records_state, regular_bytes, rpm_records
 from .paths import safe_path
-from .package_records import ACTIVE, STATE
+from .package_records import ACTIVE, STATE, marker, read as read_record
 from . import package_native_locks
 
 TERMINAL = {'applied', 'reviewed'}
@@ -123,7 +123,7 @@ def result(journal, path, *, unchanged=False):
 
 
 def execute(api, env, owner, directory, token, acknowledge_critical=False, *, run=subprocess.run, inspect_rpm=None,
-            native_locations=package_native_locks.locations):
+            native_locations=package_native_locks.locations, native_locked=package_native_locks.locked):
     """Only the root entrypoint calls this on the host; tests inject a private Env."""
     directory = job_directory(owner, directory)
     envelope = private_json(owner, directory, 'execution.json')
@@ -136,15 +136,31 @@ def execute(api, env, owner, directory, token, acknowledge_critical=False, *, ru
         # Idempotence is a verified recorded outcome, never an ignore-installed
         # retry of a stale DNF transaction.
         if os.path.lexists(path):
-            existing = json.loads(regular_bytes(operation, 'journal.json'))
+            existing = read_record(path, owner.uid, root=env.root)
             if existing.get('user_uid') != owner.uid or existing.get('token') != token:
                 raise ValueError('Este registo pertence a outra revisão; preservar e escolher a operação correta')
             native, context = load_inputs(owner, directory, inspect_rpm=inspect_rpm)
             sources, indices, _ = source_state(owner, context)
             if (existing.get('status') == 'applied' and existing.get('verified') is True
+                    and type(existing.get('native_returncode')) is int and existing['native_returncode'] == 0
+                    and existing.get('after') == existing.get('expected_after')
                     and records_state(rpm_records(run=run, root=env.root)) == existing['after']
                     and sources == envelope['sources'] and indices == envelope['index']):
-                return result(existing, path, unchanged=True)
+                active = marker(env.root)
+                finish = bool(active and active['operation_id'] == directory.name
+                              and active['status'] in ('running', 'needs-review'))
+                if finish:
+                    # The journal is durable before the final pointer. Repair
+                    # that narrow crash window without invoking DNF again.
+                    with native_locked(env.root, package_native_locks.validate(existing.get('native_locks'))):
+                        sources, indices, _ = source_state(owner, context)
+                        if (read_record(path, owner.uid, root=env.root) != existing or marker(env.root) != active
+                                or records_state(rpm_records(run=run, root=env.root)) != existing['after']
+                                or sources != envelope['sources'] or indices != envelope['index']):
+                            raise ValueError('A finalização RPM mudou; rever o journal sem repetir DNF')
+                        durable(api, env.p(ACTIVE), dict(operation_id=directory.name, status='applied'))
+                return dict(result(existing, path, unchanged=True), operation_records_changed=finish,
+                            finalization='finished' if finish else 'not-needed')
             raise ValueError('Operação já registada ou estado posterior alterado; rever o journal, sem repetir automaticamente')
         guard(api, env)
         previous = api.last(env)
@@ -244,6 +260,12 @@ def completed_installation(owner, journal_path, *, root=Path('/')):
             or record.get('status') != 'applied' or record.get('verified') is not True
             or record.get('user_uid') != owner.uid or record.get('operation_id') != job.name):
         raise ValueError('O journal não comprova uma instalação concluída deste utilizador')
+    from .package_closure import pending_record
+    active = marker(root)
+    pending = pending_record(path, owner.uid, root=root)
+    if (active and active['operation_id'] == job.name and active['status'] != 'applied'
+            or pending and pending['status'] == 'prepared'):
+        raise ValueError('Finalizar os registos desta operação antes de continuar a adoção')
     context = private_json(owner, job, 'context.json')
     envelope = private_json(owner, job, 'execution.json')
     if (envelope.get('token') != record['token']

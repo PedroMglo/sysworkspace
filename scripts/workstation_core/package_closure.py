@@ -12,12 +12,13 @@ import subprocess
 
 from . import package_native_locks
 from .package_execution import durable, timestamp
-from .package_records import ACTIVE, read as read_record, selected, trusted
+from .package_records import ACTIVE, marker, read as read_record, selected, trusted
 from .package_review import engine_fingerprint
 from .package_selection import name
 from .package_transactions import digest, identity, records_state, regular_bytes, rpm_records, unique_object
 
 DECISION = 'accept-current-state-after-manual-review'
+FINALIZE = 'finish-verified-applied-record'
 HASH = re.compile('[0-9a-f]{64}')
 
 
@@ -36,15 +37,6 @@ def pending_record(path, uid, *, root):
             or type(value['user_uid']) is not int or value['user_uid'] != uid or value['status'] not in ('prepared', 'complete')
             or not isinstance(value['token'], str) or not HASH.fullmatch(value['token'])):
         raise ValueError('Metadados de revisão incompleta inválidos; preservar os registos')
-    return value
-
-
-def marker(root):
-    value = optional_record(root / ACTIVE.lstrip('/'), root=root)
-    if value is not None and (not isinstance(value, dict) or set(value) != {'operation_id', 'status'}
-            or not isinstance(value['operation_id'], str) or not re.fullmatch('[0-9a-f]{32}', value['operation_id'])
-            or value['status'] not in ('running', 'needs-review', 'reviewed', 'applied')):
-        raise ValueError('Marcador RPM ilegível ou inválido; não presumir ausência de operação')
     return value
 
 
@@ -78,17 +70,25 @@ def review(path, uid, *, root=Path('/'), run=subprocess.run):
         risks.append(dict(package=name(row.get('package')), action=row['action'], domain=row['domain']))
     current = records_state(rpm_records(run=run, root=root))
     incomplete = record['status'] == 'reviewed' and pending and pending['status'] == 'prepared'
-    supported = record['status'] in ('running', 'needs-review') or bool(incomplete)
+    finishing = (record['status'] == 'applied' and record.get('verified') is True
+        and type(record.get('native_returncode')) is int and record['native_returncode'] == 0
+        and current == state(record.get('after')) == record['expected_after']
+        and (bool(active and active['operation_id'] == record['operation_id'] and active['status'] in ('running', 'needs-review'))
+             or bool(pending and pending['status'] == 'prepared' and record.get('review', {}).get('decision') == FINALIZE)))
+    supported = record['status'] in ('running', 'needs-review') or bool(incomplete) or finishing
     evidence = dict(schema=1, operation='review-native-rpm-record', journal=str(path),
         operation_id=record['operation_id'], user_uid=uid, journal_sha256=digest(record),
         marker=active, pending_review=pending, current_rpm=current, native_locks=locks,
-        engine_sha256=engine_fingerprint(), decision=DECISION)
+        engine_sha256=engine_fingerprint(), decision=FINALIZE if finishing else DECISION)
     return dict(evidence, token=digest(evidence), evaluated=True, execute=False, supported=supported,
         status=record['status'], package=package, candidate=candidate['nevra'],
         critical=risks, recorded_before=state(record.get('before')), recorded_expected=state(record.get('expected_after')),
         matches_before=current == record['before'], matches_expected=current == record['expected_after'],
-        action='finish-review-record' if incomplete else 'accept-current-state',
-        reason='Revisão já encerrada ou operação concluída; não há novo encerramento a aplicar' if not supported else None,
+        action='finish-applied-record' if finishing else 'finish-review-record' if incomplete else 'accept-current-state',
+        reason=(('Finalização não comprovada neste estado RPM; preservar os registos e rever manualmente sem repetir DNF.'
+                 if record['status'] == 'applied' and active and active['operation_id'] == record['operation_id']
+                 and active['status'] in ('running', 'needs-review') else
+                 'Revisão já encerrada ou operação concluída; não há novo encerramento a aplicar') if not supported else None),
         affects_active_marker=bool(active and active['operation_id'] == record['operation_id']),
         machine_changed=False, automatic_rollback=False,
         privileges='Consulta sem sudo. Confirmação explícita e autenticação nativa para escrever só os registos.',
@@ -96,6 +96,7 @@ def review(path, uid, *, root=Path('/'), run=subprocess.run):
                        'Se o motor DNF/RPM foi atualizado, o contrato anterior exige confirmação manual; não adivinhar locks antigos.',
                        'Rever manualmente os serviços, configurações e dados afetados; o inventário RPM não os valida.'],
         effects=['Arquivar metadados anteriores e inventário RPM desta revisão, sem backup de dados de aplicações.',
+                 'Conservar o resultado aplicado já verificado; finalizar só os registos.' if finishing else
                  'Registar a decisão humana sem declarar instalação verificada ou rollback.',
                  'Libertar apenas o marcador desta operação, se ainda for o selecionado; preservar outro marcador.'],
         exclusions=['Sem instalar/remover/repetir RPM, executar scriptlets, reiniciar serviços ou alterar fontes/índice Git.'],
@@ -130,8 +131,11 @@ def close(api, env, owner, path, token, acknowledge_review=False, acknowledge_cr
     with api.locked(env):
         record = read_record(path, owner.uid, root=env.root)
         pending = pending_record(path, owner.uid, root=env.root)
-        if (record['status'] == 'reviewed' and pending and pending['status'] == 'complete'
-                and pending['token'] == token and record.get('review', {}).get('token') == token):
+        active = marker(env.root)
+        if (record['status'] in ('reviewed', 'applied') and pending and pending['status'] == 'complete'
+                and pending['token'] == token and record.get('review', {}).get('token') == token
+                and (record['status'] != 'applied' or not active
+                     or active['operation_id'] != record['operation_id'] or active['status'] == 'applied')):
             directory = path.parent / 'reviews'
             receipt = optional_record(directory / (token + '.json'), root=env.root)
             trusted(env.root, directory / (token + '-before.json'))
@@ -161,7 +165,7 @@ def close(api, env, owner, path, token, acknowledge_review=False, acknowledge_cr
             directory.mkdir(mode=0o755, exist_ok=True)
             trusted(env.root, directory, directory=True)
             receipt = dict(schema=1, kind='native-rpm-review', token=token, user_uid=owner.uid,
-                operation_id=record['operation_id'], decision=DECISION, journal_sha256=plan['journal_sha256'],
+                operation_id=record['operation_id'], decision=plan['decision'], journal_sha256=plan['journal_sha256'],
                 current_rpm=plan['current_rpm'], critical_acknowledged=bool(acknowledge_critical),
                 native_locks=locks, previous_review=pending, status='prepared', updated=timestamp())
             once(api, env.root, directory / (token + '-before.json'), before, 0o600)
@@ -169,12 +173,12 @@ def close(api, env, owner, path, token, acknowledge_review=False, acknowledge_cr
             durable(api, directory / (token + '.json'), receipt)
             pointer = dict(schema=1, token=token, status='prepared', user_uid=owner.uid)
             durable(api, path.parent / 'review-pending.json', pointer)
-            record.update(status='reviewed', updated=timestamp(),
-                review=dict(token=token, decision=DECISION, user_uid=owner.uid, current_rpm=plan['current_rpm'],
+            record.update(status='applied' if plan['decision'] == FINALIZE else 'reviewed', updated=timestamp(),
+                review=dict(token=token, decision=plan['decision'], user_uid=owner.uid, current_rpm=plan['current_rpm'],
                             original_status=before.get('review', {}).get('original_status', before['status'])))
             durable(api, path, record)
             if plan['affects_active_marker']:
-                durable(api, env.p(ACTIVE), dict(operation_id=record['operation_id'], status='reviewed'))
+                durable(api, env.p(ACTIVE), dict(operation_id=record['operation_id'], status=record['status']))
             receipt.update(status='complete', updated=timestamp())
             durable(api, directory / (token + '.json'), receipt)
             pointer['status'] = 'complete'

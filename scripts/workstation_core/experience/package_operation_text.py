@@ -5,6 +5,8 @@ STATUS = {'applied': 'Aplicada e verificada na data registada', 'running': 'Exec
 
 
 def status_text(row):
+    if row.get('finalization_pending'):
+        return 'Instalação verificada; finalização dos registos pendente'
     return 'Revisão incompleta; reler e confirmar' if row.get('review_state') == 'prepared' else STATUS[row['status']]
 
 

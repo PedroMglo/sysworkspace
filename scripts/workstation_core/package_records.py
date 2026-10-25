@@ -48,3 +48,17 @@ def read(path, user_uid, *, root=Path('/')):
             or type(data.get('user_uid')) is not int or data['user_uid'] != user_uid):
         raise ValueError('Registo RPM inválido ou de outro utilizador')
     return data
+
+
+def marker(root):
+    path = root / ACTIVE.lstrip('/')
+    try:
+        trusted(root, path)
+    except FileNotFoundError:
+        return None
+    value = json.loads(regular_bytes(path.parent, path.name, limit=65536), object_pairs_hook=unique_object)
+    if (not isinstance(value, dict) or set(value) != {'operation_id', 'status'}
+            or not isinstance(value['operation_id'], str) or not UUID.fullmatch(value['operation_id'])
+            or not isinstance(value['status'], str) or value['status'] not in STATUSES):
+        raise ValueError('Marcador RPM ilegível ou inválido; não presumir ausência de operação')
+    return value

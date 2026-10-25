@@ -91,3 +91,21 @@ A intenção privada da instalação continua a ser necessária para a continua�
 automática da adoção. O arquivo root é conservado, mas recuperá-lo pela interface
 quando a preparação privada desaparece permanece trabalho posterior. A alternativa
 atual é rever uma adoção explícita do RPM instalado; não inventar a intenção perdida.
+
+## Finalização interrompida depois de uma instalação verificada
+
+O journal `applied` é persistido antes do marcador ativo. Se uma interrupção
+deixar apenas o marcador em `running`/`needs-review`, o histórico identifica a
+finalização pendente. Não apagar o marcador nem repetir a transação DNF.
+
+Uma repetição explícita da execução original pode finalizar apenas esse marcador,
+com preparação/fontes/índice ainda iguais, journal privilegiado verificado,
+inventário RPM esperado e exclusão nativa DNF/RPM. Revalida tudo sob os locks e
+preserva marcadores ausentes ou pertencentes a outra operação.
+
+Sem a preparação privada, escolher o journal no histórico e rever `package-review`
+oferece a finalização dos registos. Exige token fresco, confirmação humana, ACK
+crítico aplicável, inventário correspondente e exclusão nativa. Preserva o estado
+`applied` e a prova original; snapshots/recibos conservam cada tentativa. Também
+recupera uma interrupção na gravação do marcador ou do recibo final. Não certifica
+runtime/scriptlets nem instala, remove ou reexecuta pacotes.

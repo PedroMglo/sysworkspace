@@ -4,14 +4,15 @@ Never read logs, artifacts, private intent or RPM databases, authenticate, pick
 the latest operation for execution, or treat a journal as a universal backup.
 """
 from datetime import datetime
-import json
 import os
 from pathlib import Path
 import re
 
-from .package_records import ACTIVE, STATE, STATUSES, UUID, read as read_record, selected, trusted
+from .package_records import ACTIVE as ACTIVE
+from .package_records import STATUSES as STATUSES
+from .package_records import STATE, UUID, marker, read as read_record, selected, trusted
 from .package_selection import name
-from .package_transactions import MAX_PACKAGES, identity, regular_bytes, repository, unique_object
+from .package_transactions import MAX_PACKAGES, identity, repository
 
 HASH = re.compile('[0-9a-f]{64}')
 
@@ -51,26 +52,26 @@ def operation(path, user_uid, *, root=Path('/')):
         rows.append(dict(package=parsed['name'], nevra=parsed['nevra'], action=row['action']))
     from .package_closure import pending_record
     review = pending_record(path, user_uid, root=root)
+    active_marker = marker(root)
+    finalization_pending = bool(data['status'] == 'applied' and active_marker
+        and active_marker['operation_id'] == data['operation_id'] and active_marker['status'] in ('running', 'needs-review'))
     return dict(schema=1, kind='native-rpm-operation', journal=str(path), operation_id=data['operation_id'],
         package=package, candidate=candidate['nevra'], repository=origin, intent=data['intent'], profile=data['profile'],
         started=dated(data.get('started')), updated=dated(data.get('updated')), status=data['status'],
         verified=data['verified'], source_revision=data['source_revision'], token=data['token'], rows=rows,
         backup=None, automatic_rollback=False, review_state=review['status'] if review else None,
-        requires_review=data['status'] in ('running', 'needs-review') or bool(review and review['status'] == 'prepared'),
+        requires_review=data['status'] in ('running', 'needs-review') or finalization_pending or bool(review and review['status'] == 'prepared'),
+        finalization_pending=finalization_pending,
         verification_scope='Resultado DNF e inventário RPM na data da operação; runtime/scriptlets não auditados',
         recovery='Rever esta operação e o histórico DNF pela data/pacotes. Sem rollback HOME, repetição automática ou remoção de registos.',
         scope='Registo histórico; esta consulta não verifica o estado atual da aplicação ou dos pacotes')
 
 
 def active(*, root=Path('/')):
-    path = root / ACTIVE.lstrip('/')
     try:
-        trusted(root, path)
-        data = json.loads(regular_bytes(path.parent, path.name, limit=65536), object_pairs_hook=unique_object)
-        if (not isinstance(data, dict) or set(data) != {'operation_id', 'status'}
-                or not isinstance(data['operation_id'], str) or not UUID.fullmatch(data['operation_id'])
-                or data['status'] not in STATUSES):
-            raise ValueError('Estado ativo inválido')
+        data = marker(root)
+        if data is None:
+            return dict(available=True, present=False, blocked=False)
         return dict(available=True, present=True, operation_id=data['operation_id'], status=data['status'],
                     blocked=data['status'] not in ('applied', 'reviewed'))
     except FileNotFoundError:

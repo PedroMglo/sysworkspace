@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import json
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import sys
@@ -43,6 +44,67 @@ class PackageClosureTests(unittest.TestCase):
         plan = plan or self.review()
         return closure.close(api, self.env, self.owner, self.path, plan['token'], acknowledge, critical,
             run=self.case.run_native, native_locked=self.native_guard)
+
+    def applied_gap(self):
+        record = json.loads(self.original)
+        record.update(status='applied', verified=True, native_returncode=0,
+                      after=record['expected_after'], machine_changed=True)
+        self.case.records = [*self.case.before, 'example-0:1-1.noarch']
+        self.path.write_text(json.dumps(record))
+        self.env.p(ACTIVE).write_text(json.dumps(dict(operation_id=record['operation_id'], status='running')))
+        return self.path.read_bytes()
+
+    def test_applied_gap_can_be_closed_from_history_without_private_preparation(self):
+        before = self.applied_gap()
+        shutil.rmtree(self.case.directory)
+        row = package_history.operation(self.path, self.owner.uid, root=self.root)
+        self.assertTrue(row['requires_review'])
+        self.assertTrue(row['finalization_pending'])
+        marker_before = self.env.p(ACTIVE).read_bytes()
+        self.case.records.append('later-installation-0:1-1.noarch')
+        changed = self.review()
+        self.assertFalse(changed['supported'])
+        with self.assertRaisesRegex(ValueError, 'mudou'):
+            self.close(changed)
+        self.assertEqual(self.env.p(ACTIVE).read_bytes(), marker_before)
+        self.case.records.pop()
+        plan = self.review()
+        self.assertTrue(plan['supported'])
+        self.assertEqual(plan['action'], 'finish-applied-record')
+        calls = len(self.case.calls)
+        self.close(plan)
+        record = json.loads(self.path.read_text())
+        self.assertEqual(record['status'], 'applied')
+        self.assertTrue(record['verified'])
+        self.assertEqual(json.loads(self.env.p(ACTIVE).read_text())['status'], 'applied')
+        self.assertTrue(all(cmd[0] == '/usr/bin/rpm' for cmd in self.case.calls[calls:]))
+        snapshot = self.path.parent / 'reviews' / (plan['token'] + '-before.json')
+        self.assertEqual(json.loads(snapshot.read_text()), json.loads(before))
+        self.assertFalse(package_history.operation(self.path, self.owner.uid, root=self.root)['requires_review'])
+        self.assertEqual(self.close(plan)['status'], 'already-reviewed')
+        system_root.package_guard(self.env)
+
+    def test_applied_finalization_survives_marker_or_pointer_write_failure(self):
+        for failure in ('marker', 'pointer'):
+            with self.subTest(failure=failure):
+                self.applied_gap()
+                pending = self.path.parent / 'review-pending.json'
+                pending.unlink(missing_ok=True)
+                plan = self.review()
+                original = system_root.write_json
+                def fail(path, value, mode=0o644):
+                    if ((failure == 'marker' and path == self.env.p(ACTIVE) and value.get('status') == 'applied')
+                            or (failure == 'pointer' and path == pending and value.get('status') == 'complete')):
+                        raise OSError('Fixture finalization failure')
+                    return original(path, value, mode)
+                with patch.object(system_root, 'write_json', side_effect=fail), self.assertRaises(OSError):
+                    self.close(plan)
+                retry = self.review()
+                self.assertTrue(retry['supported'])
+                self.assertEqual(self.close(retry)['status'], 'reviewed')
+                self.assertEqual(json.loads(self.path.read_text())['status'], 'applied')
+                self.assertTrue(json.loads(self.path.read_text())['verified'])
+                system_root.package_guard(self.env)
 
     def test_manual_review_archives_metadata_without_replay_or_claiming_machine_recovery(self):
         plan = self.review()
