@@ -25,6 +25,16 @@ do Codex e as credenciais permanecem locais.
 ## Onde fazer alterações
 
 - Pacotes/grupos/comandos: `manifests/packages.json`; origens em `domains/packages/`.
+- Preparação DNF avaliada: `scripts/workstation_core/package_preparation.py` e
+  contrato em `package_transactions.py`; apresentação em `experience/installation*`.
+  Revisão em `package_review.py`; execução em `package_execution.py`, pelo
+  `system_root.py package-apply` e lock legado. A preparação isolada não instala;
+  execução exige token/confirmação e autenticação nativa. Não converter o preview
+  legado de argv numa alegada simulação. Registos RPM não são rollback HOME.
+  Revisão incerta: `package_closure.py`, autoridade em `package_records.py`,
+  exclusão nativa em `package_native_locks.py`; contrato na ADR 0035. Não apagar
+  marcadores, trocar o protocolo `fcntl` por `flock` ou certificar efeitos de
+  scriptlets só por igualdade de versões. O ACK humano não é um teste/backup.
 - Preferências HOME: fontes em `domains/*/home/`, fragmentos em `domains/*/fragments/` e entradas em `manifests/files.json`.
 - Hardware: overrides em `domains/*/profiles/portable/home/` para outro computador.
 - Sistema: origens `source` em `domains/*/files/` (fallback legado só para manifestos antigos), `manifests/system.json` e os gestores existentes.
@@ -53,11 +63,43 @@ SSH/GPG ou estado autenticado de VPN/sincronização. A seleção e os segredos 
 YubiKey ficam locais. Um restauro de preferências não deve mudar fatores de
 autenticação nem programar a chave.
 
-## Experiência do utilizador e revisão de qualidade da PR #18
+## Missão atual: utilização diária simples
+
+Por instrução posterior de 24-10-2026, a usabilidade deixou de ser P3 adiada e é
+agora a missão principal. Implementar uma interface de terminal real, pesquisa,
+componentes legíveis e percursos completos de alteração/recuperação, reutilizando
+os gestores. Seguir [docs/UX-DELIVERY.md](docs/UX-DELIVERY.md); não voltar a adiar
+a interface com base na ordem histórica abaixo. A PR #18 já foi integrada; esta
+continuação preserva a migração local validada e o trabalho concorrente.
+
+Em 25-10-2026, o utilizador retomou a entrega final junto da YubiKey: commits
+focados/assinados, publicação da continuação e adoção do código no checkout
+canónico estão autorizados. Manter hooks/assinatura; não fazer merge automático
+nem aplicar grupos/configurações do Fedora como parte dessa adoção. Testes Git
+sintéticos em diretórios temporários conservam o seu âmbito isolado.
+
+Análise guiada: `experience/analysis*` e `observations.py`; CLI/TUI partilham o
+modelo da ADR 0036. Não transformar inventário/cache em intenção desejada ou
+autorização de escrita. Sondas automáticas não pedem autenticação; não reintroduzir
+firewalld/sshd efetivo nesses workers sem um contrato seguro revisto. As ações
+encaminham para gestores existentes e seleção exata; nunca corrigir um grupo
+apenas porque os sintomas aparecem juntos.
+
+Intenção pós-instalação: `--after-installation` mantém a prova privada original;
+`--related-operation` inicia uma decisão nova ligada ao journal aplicado, com RPM
+atual e campos novamente escolhidos (ADR 0037). Não ler arquivos root com sudo
+num worker de consulta nem inventar a intenção perdida. A adoção global tem plano
+em `docs/UX-ADOPTION.md`; consultar aí a execução e a validação efetivas.
+
+## Experiência do utilizador e revisão histórica de qualidade da PR #18
 
 O utilizador continua livre para trabalhar e experimentar localmente sem Git; as regras de commit para **intervenções persistentes executadas por agentes** não impõem versionamento a pastas ou dados pessoais. A experiência simples pretendida, a distinção entre comandos atuais e futuros e os limites da recuperação estão em [docs/DAILY-WORKFLOW.md](docs/DAILY-WORKFLOW.md).
 
-**Não desviar da missão principal.** Seguir a ordem de [docs/DELIVERY.md](docs/DELIVERY.md). Apenas após concluir a entrega principal, e **antes de declarar a PR pronta**, realizar a [auditoria final de coerência entre Fedora e sysworkspace](docs/FINAL-CONFIGURATION-REVIEW.md): fontes/writers duplicados, configurações sobrepostas, symlinks mal resolvidos, serviço/autostart/timer indevido, resíduos e permissões, com provas e aprovação antes de alterações críticas/remoções. **Não confundir esta auditoria com tuning de performance.** Melhorias de UX e comandos novos são P3 opcionais e diferidos, segundo [docs/POST-DELIVERY-OPTIMIZATION.md](docs/POST-DELIVERY-OPTIMIZATION.md).
+A ordem P1/P2/P3 em [docs/DELIVERY.md](docs/DELIVERY.md) regista a entrega anterior.
+A [auditoria final](docs/FINAL-CONFIGURATION-REVIEW.md) continua a ser referência
+para deltas, segurança e evidência; não repetir todos os ensaios históricos antes
+de entregar a UI. Manter exclusões, transações e recuperação. Não confundir esta
+missão com tuning de performance ou autorização para limpeza/reconciliação.
 
 ## Compatibilidade e validação
 

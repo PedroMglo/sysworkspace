@@ -1,7 +1,17 @@
 # Índice da estação
 
+Continuação atual: [experiência diária](DAILY-WORKFLOW.md),
+[estado UX](UX-DELIVERY.md) e [ADR da interface](adr/0030-task-oriented-terminal.md).
+[Análise guiada por domínio, evidência e ações exatas](adr/0036-guided-domain-analysis.md).
+[Nova decisão quando falta a intenção privada](adr/0037-fresh-intent-after-installation.md) e
+[plano de adoção global da interface](UX-ADOPTION.md).
+[Revisão de aceitação da experiência completa e pendências reais](reviews/2026-10-25-daily-ux-acceptance.md).
+[Publicação, adoção local efetiva e validação do comando global](reviews/2026-10-25-ux-adoption.md).
+
 [Aceitação P1 e revisão P2: provas, correções e pendências](reviews/2026-10-24-final-configuration-review.md).
 [Adoção final seletiva no Fedora ativo e recuperação](reviews/2026-10-24-native-adoption.md).
+[Organização local e migração do checkout principal](adr/0029-canonical-local-organization.md).
+[Resultado da migração local, trabalho preservado e recuperação](reviews/2026-10-24-local-organization.md).
 
 [DNS: fontes, responsáveis e validação isolada](../domains/networking/DNS.md).
 

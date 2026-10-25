@@ -12,6 +12,16 @@ from . import account_state, audit_extra
 
 
 def command(argv):
+    if os.geteuid() != 0 and (Path(str(argv[0])).name == 'firewall-cmd' or
+            any(str(value).startswith('/org/fedoraproject/FirewallD1') for value in argv[1:])):
+        # firewalld's server may request interactive Polkit even when the client
+        # disallows it. Ordinary inventory must not contact those getters.
+        # Explicit privileged managers already run after native authorization.
+        raise ValueError('Firewalld query requires an explicit privileged review; no interactive authorization during inventory')
+    if os.geteuid() != 0 and (
+            Path(str(argv[0])).name == 'resolvectl' and 'dns' in argv[1:] or
+            Path(str(argv[0])).name == 'powerprofilesctl' and 'get' in argv[1:]):
+        raise ValueError('This query may activate a daemon; use the passive guided-analysis reader')
     try:
         result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True,
                                 text=True, timeout=12, env=dict(os.environ, LC_ALL='C', LANG='C'))

@@ -22,6 +22,11 @@ TERMINAL = {'rolled-back', 'recovered', 'reverted-after-error'}
 PHASES = {'pending', 'writing', 'done', 'restoring', 'restored'}
 
 
+def emit(api, *args, **kwargs):
+    """Adapters may handle messages without redirecting process-wide stdout."""
+    getattr(api, 'output', print)(*args, **kwargs)
+
+
 def sync_directory(path):
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
@@ -216,7 +221,7 @@ def active(home):
     return Path(data['backup'])
 
 
-def history(home):
+def history(home, *, details=False):
     base = location(home, 'backups')
     if base.is_symlink():
         raise ValueError('Symbolic HOME backup directory refused')
@@ -233,6 +238,9 @@ def history(home):
                 rows.append(dict(backup=str(path), status=data['status'], schema=data.get('schema', 1),
                                  metadata_scope='owner-selinux-acl-user-xattrs' if data.get('schema') == 3 else 'historical-metadata-not-recorded',
                                  incomplete=unfinished(data), records=len(data['records'])))
+                if details:
+                    rows[-1].update(updated=data.get('updated'), profile=data.get('profile'),
+                                    targets=[row['target'] for row in data['records']])
             except (OSError, ValueError, KeyError, TypeError):
                 rows.append(dict(backup=str(path), status='unknown', incomplete=True, records=None))
     pointer = active(home)
@@ -378,7 +386,7 @@ def restore(api, home, backup, data, force, final):
     eligible = preflight(api, home, backup, data, force)
     if data.get('schema') != 3:
         data['metadata_warnings'] = ['Original ownership/SELinux/ACL/xattrs were not recorded; preserve current metadata or use current policy for recreated types']
-        print('Warning:', data['metadata_warnings'][0])
+        emit(api, 'Warning:', data['metadata_warnings'][0])
     data['status'] = 'rolling-back'
     save(api, backup, data)
     for row in reversed(eligible):
@@ -400,7 +408,7 @@ def restore(api, home, backup, data, force, final):
     data['status'] = final
     save(api, backup, data)
     clear(api, home, backup)
-    print('Restored', len(eligible), 'paths. Packages and services unchanged.')
+    emit(api, 'Restored', len(eligible), 'paths. Packages and services unchanged.')
 
 
 def apply(api, home, profile, targets):
@@ -472,20 +480,22 @@ def apply(api, home, profile, targets):
                 data.update(status='recovery-required', restoration_error=str(restoration))
                 with contextlib.suppress(OSError):
                     save(api, backup, data)
-                print('Automatic rollback blocked; review preserved changes. Backup:', backup, file=api.sys.stderr)
+                emit(api, 'Automatic rollback blocked; review preserved changes. Backup:', backup, file=api.sys.stderr)
             raise
         data['status'] = 'applied'
         save(api, backup, data)
         clear(api, home, backup)
-        print('Backup:', backup)
-        print('No running service or compositor was reloaded.')
+        emit(api, 'Backup:', backup)
+        emit(api, 'No running service or compositor was reloaded.')
         return backup
 
 
-def rollback(api, home, backup, force=False, dry_run=False):
+def rollback(api, home, backup, force=False, dry_run=False, *, precondition=None):
     if dry_run:
         return preview(api, home, backup, force, 'rollback')
     with locked(home):
+        if precondition:
+            precondition()
         backup = backup.absolute()
         if any(row['incomplete'] and row['backup'] != str(backup) for row in history(home)):
             raise ValueError('Recover the other unfinished HOME transaction first')
@@ -502,19 +512,21 @@ def rollback(api, home, backup, force=False, dry_run=False):
             raise
 
 
-def recover(api, home, backup=None, force=False, legacy_owned=None, dry_run=False):
+def recover(api, home, backup=None, force=False, legacy_owned=None, dry_run=False, *, precondition=None):
     if legacy_owned is not None and backup is None:
         raise ValueError('Legacy ownership review requires an explicit backup')
     if dry_run:
         return preview(api, home, backup, force, 'recover', legacy_owned)
     with locked(home):
+        if precondition:
+            precondition()
         if backup is None:
             pending = [row for row in history(home) if row['incomplete']]
             if not pending:
                 pointer = active(home)
                 if pointer:
                     clear(api, home, pointer)
-                print('No interrupted HOME transaction.')
+                emit(api, 'No interrupted HOME transaction.')
                 return None
             if len(pending) != 1 or pending[0]['status'] == 'external-or-missing-uninspected':
                 raise ValueError('Select an interrupted HOME backup explicitly with --backup')
@@ -523,7 +535,7 @@ def recover(api, home, backup=None, force=False, legacy_owned=None, dry_run=Fals
         data = load(home, backup)
         if not unfinished(data):
             clear(api, home, backup)
-            print('HOME transaction already complete; recover did not roll it back.')
+            emit(api, 'HOME transaction already complete; recover did not roll it back.')
             return None
         if data.get('schema') in (None, 1) and data['status'] == 'prepared':
             if legacy_owned is None:

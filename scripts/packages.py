@@ -6,6 +6,10 @@
         rede, perifericos, apps ou dev; --todos todos. Nada é removido e o DNF mostra
         a transação. --locked exige as versões capturadas (os COPR mudam depressa:
         não é garantia de que versões antigas continuem a existir).
+  packages.py [plan|apply] --package NOME [--package NOME]...
+        apenas os RPM declarados escolhidos; não acrescenta grupos por omissão,
+        nem prepara repositórios/chaves. Exige origens já configuradas. O plano
+        legado mostra argv; as dependências são resolvidas/confirmadas pelo DNF.
   packages.py grupos                  grupos, descrição e o que está instalado
   packages.py verificar [--sistema]   cada comando dos atalhos, lançadores, unidades e
                                       wrappers tem um pacote declarado; --sistema confirma
@@ -40,7 +44,7 @@ import manage
 from workstation_core.sources import home_sources, package_directories, regular_source, source_for
 from workstation_core.package_metadata import DEPENDENCY_REASONS as DEPENDENCY_REASONS
 from workstation_core.package_metadata import observed_repository as observed_repository, origin_rows as origin_rows
-from workstation_core import repository_bootstrap, repository_sources
+from workstation_core import package_selection, repository_bootstrap, repository_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'manifests/packages.json'
@@ -54,7 +58,46 @@ EXEC_LINE = re.compile(r'^Exec(?:Start|StartPre|StartPost|Stop|StopPost|Conditio
 
 
 def load():
-    return json.loads(MANIFEST.read_text())
+    manifest = json.loads(MANIFEST.read_text())
+    package_selection.validate_requirements(manifest)
+    return manifest
+
+
+def apply_prepared(directory, token, acknowledge_critical=False, *, run=None):
+    """New evaluated adapter; legacy argv/group apply keeps its own contract."""
+    return native_operation('package-apply', directory, token, acknowledge_critical, run=run)
+
+
+def close_review(journal, token, acknowledge_review=False, acknowledge_critical=False, *, run=None):
+    return native_operation('package-review', journal, token, acknowledge_critical,
+                            acknowledge_review=acknowledge_review, run=run)
+
+
+def native_operation(action, path, token, acknowledge_critical=False, *, acknowledge_review=False, run=None):
+    if run is None:
+        run = subprocess.run
+    if not isinstance(token, str) or not re.fullmatch('[0-9a-f]{64}', token):
+        raise ValueError('Execução exige o token exato da revisão')
+    command = ['/usr/bin/sudo', '/usr/bin/python3', '-I', str(ROOT / 'scripts/system_root.py'),
+               action, str(path), '--expected', token]
+    if acknowledge_critical:
+        command.append('--ack-critical')
+    if acknowledge_review:
+        command.append('--ack-review')
+    try:
+        native = run(command, stdout=subprocess.PIPE, stderr=None, text=True, timeout=960)
+        data = json.loads(native.stdout)
+        if not isinstance(data, dict) or data.get('schema') != 1 or not isinstance(data.get('status'), str):
+            raise ValueError('Native outcome schema unavailable')
+        if data['status'] in ('applied', 'already-applied') and (native.returncode or data.get('verified') is not True):
+            raise ValueError('Native outcome was not verified')
+        if action == 'package-review' and data['status'] in ('reviewed', 'already-reviewed') and (
+                native.returncode or data.get('record_verified') is not True or data.get('verified') is not False):
+            raise ValueError('Native review record was not verified')
+        return data
+    except (subprocess.TimeoutExpired, OSError, ValueError):
+        return dict(schema=1, status='outcome-unknown', machine_changed=None, verified=False,
+            message='O processo nativo não devolveu um resultado verificável. Consultar o journal RPM antes de repetir; não presumir rollback.')
 
 
 def owners(m):
@@ -109,24 +152,30 @@ def manual_packages(m, groups):
 
 # ── plan / apply ──
 
-def plan(m, groups, locked):
+def plan(m, groups, locked, *, selected=None):
+    requirements = package_selection.validate_requirements(m)
+    if selected is not None:
+        selected, groups = package_selection.exact(m, selected)
     directories = package_directories(ROOT, m)
     repository_bootstrap.key_links(ROOT, m)
     component_repositories = repository_sources.declarations(ROOT, m)
     # Installation ownership applies even when another group is selected; DNF
     # must not change a manual package as an indirect dependency either.
     manual = set(manual_packages(m, list(m['grupos'])))
-    names = [p for g in groups for p in m['grupos'][g]['pacotes']]
+    names = selected if selected is not None else [p for g in groups for p in m['grupos'][g]['pacotes']]
     assets = json.loads((ROOT / 'manifests/assets.json').read_text())
     from_assets = {rpm_name(a['path']) for a in assets if a['kind'] == 'remote-rpm'}
     versions = {v['name']: v['evra'] for v in m['installed'] if v['evra'].endswith(('.x86_64', '.noarch'))}
-    specs = [n + '-' + versions[n] if locked and n in versions else n for n in names if n not in from_assets | manual]
-    repos = sorted(directories['repositories'].glob('*.repo'))
-    selected_repositories = [r for g in groups for r in m['grupos'][g].get('repos', [])]
+    specs = [package_selection.specification(n, requirements, versions, locked)
+             for n in names if n not in from_assets | manual]
+    # Exact package selection does not silently bootstrap all base repositories
+    # or keys. Existing configured repositories are an explicit prerequisite.
+    repos = sorted(directories['repositories'].glob('*.repo')) if selected is None else []
+    selected_repositories = [r for g in groups for r in m['grupos'][g].get('repos', [])] if selected is None else []
     repos += [component_repositories[r]['source'] if r in component_repositories
               else directories['optional_repositories'] / r for r in selected_repositories]
     repos = list(dict.fromkeys(repos))  # Several groups may share the same repository.
-    keys = sorted(directories['keys'].glob('*'))
+    keys = sorted(directories['keys'].glob('*')) if selected is None else []
     keys += [key for name in selected_repositories if name in component_repositories
              for key in component_repositories[name]['keys'].values()]
     keys = list(dict.fromkeys(keys))
@@ -139,6 +188,12 @@ def plan(m, groups, locked):
     for asset in assets:
         # A manifest cannot escape the repository/cache through absolute paths or '..'.
         manage.safe_path(ROOT, asset['path'])
+        if (selected is not None and asset['kind'] in ('rpm', 'remote-rpm')
+                and rpm_name(asset['path']) not in selected):
+            continue
+        if (asset['kind'] in ('rpm', 'remote-rpm') and rpm_name(asset['path']) in requirements
+                and requirements[rpm_name(asset['path'])]['version_policy'] == 'exact'):
+            raise ValueError('RPM de asset exige versão/checksum da receita; não aplicar um pin DNF ignorado')
         if asset['kind'] in ('rpm', 'remote-rpm') and rpm_name(asset['path']) in manual:
             continue
         if asset['kind'] == 'public-key':
@@ -182,10 +237,16 @@ def cmd_plan(m, a, apply):
         if osinfo.get('ID') != 'fedora' or osinfo.get('VERSION_ID') != str(m['fedora']) \
                 or platform.machine() != m['architecture']:
             raise SystemExit(f'Este manifesto é para Fedora {m["fedora"]} {m["architecture"]}; rever antes de usar')
-    groups = select(m, a.grupo, a.todos)
-    commands, fetches = plan(m, groups, a.locked)
+    selected = getattr(a, 'package', []) or None
+    if selected is not None and (a.grupo or a.todos):
+        raise ValueError('--package não pode ampliar implicitamente grupos ou --todos')
+    groups = package_selection.exact(m, selected)[1] if selected is not None else select(m, a.grupo, a.todos)
+    commands, fetches = plan(m, groups, a.locked, selected=selected)
     print('# grupos:', ', '.join(groups))
-    manual = manual_packages(m, groups)
+    if selected is not None:
+        print('# seleção exata:', ', '.join(selected))
+        print('# pré-requisito: repositórios já configurados; este percurso não instala repositórios/chaves')
+    manual = manual_packages(m, groups) if selected is None else []
     versions = {v['name']: v['evra'] for v in m['installed']}
     for name in manual:
         print(f'# MANUAL {name}: preservado; origem/receita em `sysworkspace inspect {name}`; '
@@ -203,7 +264,7 @@ def cmd_plan(m, a, apply):
     repositories = [cmd for cmd in commands if cmd[1] == 'install']
     payload = repository_bootstrap.transaction(ROOT, repositories, key_links=repository_bootstrap.key_links(ROOT, m))
     repository_bootstrap.describe(payload)
-    if apply:
+    if apply and repositories:
         try:
             repository_bootstrap.apply(ROOT, payload)
         except subprocess.CalledProcessError as error:
@@ -507,6 +568,7 @@ def main(argv=None):
                    choices=['plan', 'apply', 'grupos', 'verificar', 'compat', 'capture', 'flatpak'])
     p.add_argument('sub', nargs='?', choices=['capture', 'plan', 'apply'], help='ação do flatpak')
     p.add_argument('--grupo', action='append', default=[], help='grupo a acrescentar ao desktop-base (repetível)')
+    p.add_argument('--package', action='append', default=[], help='seleção RPM exata declarada, sem grupos por omissão (repetível)')
     p.add_argument('--todos', action='store_true', help='todos os grupos')
     p.add_argument('--locked', action='store_true', help='exigir as versões capturadas')
     p.add_argument('--sistema', action='store_true', help='verificar: confirmar no sistema com rpm')
@@ -514,6 +576,8 @@ def main(argv=None):
     p.add_argument('--apply', action='store_true', help=argparse.SUPPRESS)
     p.add_argument('--optional', action='store_true', help=argparse.SUPPRESS)
     a = p.parse_args(argv)
+    if a.package and a.cmd not in ('plan', 'apply'):
+        raise ValueError('--package só seleciona plan/apply; não limita capture/verificar/Flatpak')
     m = load()
     a.todos = a.todos or a.optional
     if a.cmd in ('plan', 'apply'):

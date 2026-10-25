@@ -16,7 +16,7 @@ import sys
 import tempfile
 
 from workstation_core.paths import pulse_auth_cookie, safe_path
-from workstation_core.sources import home_install_policy, home_source, regular_source
+from workstation_core.sources import home_install_policy, home_source
 from workstation_core import dms_layout, dms_rules, home_metadata, home_transactions, toml_fragment
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,9 +202,11 @@ def matches(current, desired):
     return current == desired
 
 
-def items(home, profile, targets=None, *, only=None):
+def items(home, profile, targets=None, *, only=None, source_root=None):
     targets = target_selection(targets, only)
-    manifest = json.loads(MANIFEST.read_text())
+    root = ROOT if source_root is None else source_root
+    manifest_path = MANIFEST if source_root is None else root / 'manifests/files.json'
+    manifest = json.loads(manifest_path.read_text())
     seen = set()
     result = []
     for entry in selected_entries(manifest, targets):
@@ -227,7 +229,7 @@ def items(home, profile, targets=None, *, only=None):
             content = entry['link'].replace('@HOME@', str(home))
             wanted = {'type': 'symlink', 'link': content}
         else:
-            source = home_source(ROOT, entry, profile)
+            source = home_source(root, entry, profile)
             text = source.read_text().replace('@HOME@', str(home))
             if entry.get('json_initial_keys'):
                 initial = json.loads(text)
@@ -236,7 +238,7 @@ def items(home, profile, targets=None, *, only=None):
             if entry.get('repository_template'):
                 if entry.get('capture') or '\n' in str(ROOT) or '\r' in str(ROOT):
                     raise ValueError('Repository pointer must be non-capturable and one line')
-                text = text.replace('@REPOSITORY@', str(ROOT))
+                text = text.replace('@REPOSITORY@', str(root))
             toml = home_install_policy(entry) == 'toml-fragment'
             if toml or any(key in entry for key in ('json_keys', 'ini_keys', 'dms_window_rules', 'dms_layout_state')):
                 preimage, current_text = partial_snapshot(path, toml_fragment.LIMIT if toml else None)
@@ -270,9 +272,10 @@ def items(home, profile, targets=None, *, only=None):
     return result
 
 
-def plan(home, profile, targets=None, *, only=None):
+def plan(home, profile, targets=None, *, only=None, source_root=None):
     targets = target_selection(targets, only)
-    all_items = items(home, profile, targets) if targets else items(home, profile)
+    options = {} if source_root is None else dict(source_root=source_root)
+    all_items = items(home, profile, targets, **options) if targets else items(home, profile, **options)
     for relative, _, current, _, _ in all_items:
         if current['type'] == 'external':
             print(f'PRESERVE {relative} (external parent; destination not followed)')
@@ -288,7 +291,8 @@ def plan(home, profile, targets=None, *, only=None):
     for _, path, before, after, _ in changes:
         policy = home_metadata.prepare(path, before, after.get('seed', after))
         print('       Metadata:', policy['policy']['basis'], '; owner/xattrs preserved; ACL mask follows declared mode.')
-    layout_inputs = {entry['target'] for entry in json.loads(MANIFEST.read_text())['files'] if entry.get('dms_layout_state')}
+    manifest_path = MANIFEST if source_root is None else source_root / 'manifests/files.json'
+    layout_inputs = {entry['target'] for entry in json.loads(manifest_path.read_text())['files'] if entry.get('dms_layout_state')}
     for relative, _, before, after, _ in changes:
         print(f'{"CREATE" if before["type"] == "absent" else "UPDATE":6} {relative} ({after["type"]})')
         if relative in layout_inputs and before.get('sha256') != after.get('sha256'):
@@ -340,22 +344,25 @@ def history(home):
     return home_transactions.history(home.absolute())
 
 
-def _capture(home, write=False, targets=None):
-    """Recapture only reviewed manifest entries, never recursively scan HOME."""
+def capture_updates(home, targets=None, *, source_root=None, profile='original', output=None):
+    """Structured projection of the existing capture policy; no writes or output."""
+    root = ROOT if source_root is None else source_root
+    manifest_path = MANIFEST if source_root is None else root / 'manifests/files.json'
     updates = []
-    for entry in selected_entries(json.loads(MANIFEST.read_text()), targets):
+    for entry in selected_entries(json.loads(manifest_path.read_text()), targets):
         if 'link' in entry or not entry.get('capture'):
             continue
         try:
             path = safe_path(home, entry['target'])
         except ValueError as error:
             if entry.get('preserve_external') and str(error).startswith('Refusing symlink parent:'):
-                print('PRESERVE', entry['target'], '(external parent; capture skipped)')
+                if output:
+                    output('PRESERVE', entry['target'], '(external parent; capture skipped)')
                 continue
             raise
         if path.is_symlink() or not path.is_file():
             raise ValueError('Missing/changed source type: ' + str(path))
-        source = regular_source(ROOT, entry['source'])
+        source = home_source(root, entry, profile)
         initial = None
         if entry.get('json_initial_keys'):
             initial = json.loads(source.read_text())
@@ -381,21 +388,32 @@ def _capture(home, write=False, targets=None):
         text = text.replace(str(home), '@HOME@')
         if text != source.read_text():
             updates.append((source, text))
+    return updates
+
+
+def _capture(home, write=False, targets=None, *, profile='original', before_publish=None, output=print):
+    """Recapture only reviewed manifest entries, never recursively scan HOME."""
+    updates = capture_updates(home, targets, profile=profile, output=output)
     for path, text in updates:
-        print('CAPTURE', path.relative_to(ROOT))
+        output('CAPTURE', path.relative_to(ROOT))
         if write:
-            atomic_file(path, text.encode(), stat.S_IMODE(path.stat().st_mode))
-    print(len(updates), 'source updates' + (' written; review git diff before committing.' if write else '; add --write to save.'))
+            atomic_file(path, text.encode(), stat.S_IMODE(path.stat().st_mode),
+                        before_publish=(lambda staged: before_publish(path, staged)) if before_publish else None)
+    output(len(updates), 'source updates' + (' written; review git diff before committing.' if write else '; add --write to save.'))
+    return updates
 
 
-def capture(home, write=False, targets=None):
+def capture(home, write=False, targets=None, *, profile='original', precondition=None, output=print):
     home = home.absolute()
     if write:
         selected_entries(json.loads(MANIFEST.read_text()), targets)
         with home_transactions.locked(home):
             home_transactions.guard(sys.modules[__name__], home)
-            return _capture(home, write, targets)
-    return _capture(home, write, targets)
+            if precondition:
+                precondition()
+            return _capture(home, write, targets, profile=profile,
+                            before_publish=(lambda path, staged: precondition()) if precondition else None, output=output)
+    return _capture(home, write, targets, profile=profile, output=output)
 
 
 def main():

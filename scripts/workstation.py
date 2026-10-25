@@ -14,6 +14,7 @@ import sys
 import manage
 import packages
 from workstation_core import audit, queries
+from workstation_core.experience import cli as experience
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -74,10 +75,10 @@ def collect_flatpak():
     return sorted(result, key=lambda row: (row['scope'], row['id'], row['branch'], row['arch']))
 
 
-def collect_units(user):
+def collect_units(user, *, reader=None):
     command = ['systemctl', *(['--user'] if user else []), 'list-unit-files',
                '--no-legend', '--no-pager', '--output=json']
-    rows = json.loads(query(command))
+    rows = json.loads((reader or query)(command))
     if not isinstance(rows, list):
         raise ValueError('systemctl não devolveu uma lista de unidades')
     return sorted([{'unit': row['unit_file'], 'state': row['state']}
@@ -314,9 +315,12 @@ def track_package(name, group, description, write):
 
 
 def main(argv=None):
+    if not (sys.argv[1:] if argv is None else argv):
+        return experience.default(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
     queries.add_parsers(subs)
+    experience.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
         p.add_argument('--profile', choices=('original', 'portable'), default='original',
@@ -351,6 +355,8 @@ def main(argv=None):
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.command in experience.COMMANDS:
+        return experience.handle(args, ROOT)
     if args.command in queries.COMMANDS:
         return queries.handle(args, sys.modules[__name__])
     if args.command == 'track-package':

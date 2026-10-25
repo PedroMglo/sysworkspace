@@ -1,11 +1,33 @@
 # Contrato de entrega integral do Fedora
 
+**Missão atual:** a instrução posterior de 24-10 promoveu a usabilidade a objetivo
+principal. Seguir [UX-DELIVERY](UX-DELIVERY.md): implementar interface e percursos,
+sem voltar a adiar com base em P3. O contrato abaixo conserva a baseline técnica,
+segurança e limites de recuperação; não é uma nova fila anterior à UI.
+**Atualização de 25-10:** a [experiência diária foi publicada e adotada no checkout
+canónico](reviews/2026-10-25-ux-adoption.md). A retoma autorizou commits assinados;
+as referências abaixo à suspensão e a P3 conservam o contexto histórico.
+
 O objetivo é gerir e compreender a configuração persistente do anfitrião e da conta,
 com uma fonte Git por recurso. Dados, credenciais e ambientes de projetos conservam
 a sua gestão. Este contrato conserva o âmbito integral enquanto as entregas progridem.
 Um catálogo navegável, zero diferenças num subconjunto ou CI verde não provam a
 entrega integral. `coverage.complete` refere-se apenas ao âmbito que o comando
 declara, nunca à totalidade deste contrato.
+
+**Continuação pedida em 24-10:** o utilizador confirmou que a organização física
+local é parte do fecho. A aceitação anterior da plataforma e da adoção seletiva
+não encerrava a incoerência entre a worktree usada pela CLI e o checkout principal
+ainda antigo. A [migração local](reviews/2026-10-24-local-organization.md) foi
+aplicada: o checkout principal contém os onze domínios, a CLI aponta para ele e
+as seis alterações de outra sessão estão intactas numa worktree própria. Nove
+caches antigos foram guardados em local/ sem apagar ficheiros. Os testes completos,
+scanners e benchmark passaram; o registo final está preparado e sem commit por
+suspensão explícita posterior do utilizador. A publicação/CI desta proposta ficam
+pendentes. Não implica merge em main ou deslocar caminhos obrigatórios do Linux.
+A PR #18 foi entretanto integrada remotamente em 7d7ff23, com b57f720. As
+alterações locais posteriores não fizeram parte desse merge e estão preservadas
+para continuação; não se reescreve o histórico integrado.
 
 A baseline validada de 24-10 após a intenção de arranque Ollama tem uma revisão
 bruta, Coucou, excluída pelo utilizador. Das dezasseis originais, catorze decisões

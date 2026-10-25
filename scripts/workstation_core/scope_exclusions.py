@@ -94,3 +94,23 @@ def preserve_observations(root, resources, metadata):
 def require_in_scope(item):
     if item.get('scope_exclusion'):
         raise ValueError('Resource excluded by user decision: ' + item['id'] + '; see ' + item['scope_exclusion']['procedure'])
+
+
+def guided_write_holds(root, resources, relations, metadata):
+    """Restrict new guided writers, preserving declarations and visible drift."""
+    from .catalog import members
+    data = dict(resources=list(resources.values()), relations=relations)
+    for decision in decisions(root, resources, metadata, 'guided_write_holds'):
+        selected = set()
+        for identifier in decision['resources']:
+            if resources[identifier]['kind'] != 'component':
+                raise ValueError('Guided write hold requires an explicit component')
+            selected.update(members(data, identifier))
+            selected.add(identifier)
+        for identifier in selected:
+            item = resources[identifier]
+            if item['kind'] not in ('home', 'component'):
+                continue
+            item['guided_write_hold'] = dict(id=decision['id'], reason=decision['reason'],
+                reviewed_at=decision['reviewed_at'], procedure=decision['procedure'],
+                authority='manifests/catalog.json', scope='Guided writes only; declaration, comparison and ownership remain visible')

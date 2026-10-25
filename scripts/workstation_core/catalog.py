@@ -5,7 +5,7 @@ import hashlib
 import re
 
 from .sources import home_install_policy, package_directories, regular_source, system_source
-from . import repository_bootstrap, repository_sources
+from . import package_selection, repository_bootstrap, repository_sources
 from . import scope_exclusions
 from . import tool_state
 from . import application_services, application_state, binary_observations, dms_layout, dms_rules, executable_catalog, generated_input_policy, generated_units, manual_apps, ownership_observations, package_metadata, package_policy, service_authorities, service_contracts, unit_relations, verification
@@ -55,6 +55,7 @@ def build(root=ROOT):
                               confidence='confirmed', evidence=origin))
 
     pk = read(root, 'packages')
+    requirements = package_selection.validate_requirements(pk)
     metadata = read(root, 'catalog')
     if metadata['schema'] != 1:
         raise ValueError('Unknown catalog schema')
@@ -110,6 +111,9 @@ def build(root=ROOT):
                 origin='manifests/packages.json', group=group,
                 purpose=spec['descricao'], desired='manual prerequisite when group selected' if manual else 'installed when group selected',
                 repositories=spec.get('repos', []))
+            if name in requirements:
+                resources['package:' + name]['version_requirement'] = requirements[name].copy()
+                resources['package:' + name]['purpose'] = requirements[name]['purpose']
             for repository in spec.get('repos', []):
                 relate('package:' + name, 'repository:' + repository, 'uses-repository', 'manifests/packages.json')
     for name in pk['sistema']:
@@ -490,6 +494,7 @@ def build(root=ROOT):
     service_contracts.project_request_authorities(resources, relations)
     scope_exclusions.annotate(root, resources, metadata)
     scope_exclusions.preserve_observations(root, resources, metadata)
+    scope_exclusions.guided_write_holds(root, resources, relations, metadata)
     for item in resources.values():
         if item['kind'] == 'service':
             retained = generated_input_policy.ssh_preservation(item, input_preservations.get('ssh-local'), resources)
@@ -527,16 +532,19 @@ def resolve(data, query):
 
 def members(data, identifier):
     """Expand membership only; a dependency does not transfer ownership or scope."""
+    outgoing = {}
+    for relation in data['relations']:
+        if relation['relation'] in ('includes', 'contains', 'uses-package', 'configures',
+                'configured-by', 'activation-configured-by', 'contains-managed-subset',
+                'manual-provenance', 'uses-repository', 'validated-by', 'enable', 'disable'):
+            outgoing.setdefault(relation['source'], []).append(relation['target'])
     result, pending = set(), [identifier]
     while pending:
         current = pending.pop()
         if current in result:
             continue
         result.add(current)
-        pending.extend(r['target'] for r in data['relations'] if r['source'] == current and
-                       r['relation'] in ('includes', 'contains', 'uses-package', 'configures',
-                                         'configured-by', 'activation-configured-by', 'contains-managed-subset',
-                                         'manual-provenance', 'uses-repository', 'validated-by', 'enable', 'disable'))
+        pending.extend(outgoing.get(current, ()))
     return result
 
 

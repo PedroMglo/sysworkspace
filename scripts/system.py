@@ -79,7 +79,7 @@ def selected(groups):
     return result
 
 
-def live(path, sudo_cache):
+def live(path, sudo_cache, *, limit=None):
     try:
         target = root_helper.managed_target(path)
         info = os.lstat(target)
@@ -87,13 +87,18 @@ def live(path, sudo_cache):
             return SYMLINK
         if not stat.S_ISREG(info.st_mode):
             raise ValueError('Declared system target is not a regular file: ' + str(target))
+        if limit is not None and info.st_size > limit:
+            raise ValueError('Declared system target exceeds selected read limit')
         if path in sudo_cache:
             return sudo_cache[path]
         fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, 'rb') as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                 raise ValueError('Declared system target changed type: ' + str(target))
-            return stream.read()
+            data = stream.read() if limit is None else stream.read(limit + 1)
+            if limit is not None and len(data) > limit:
+                raise ValueError('Declared system target exceeds selected read limit')
+            return data
     except root_helper.StepError as exc:
         raise ValueError(str(exc)) from None
     except FileNotFoundError:
@@ -170,9 +175,10 @@ def meta_ok(path, entry):
     return (st.st_mode & 0o7777, st.st_uid, st.st_gid) == (int(entry['mode'], 8), *owner_ids(entry))
 
 
-def compare_file(entry, cache=None):
+def compare_file(entry, cache=None, *, read_limit=None):
     """Read one selected entry using the same strict path/type protections."""
-    current = live(entry['path'], cache if cache is not None else {})
+    selected = {} if cache is None else cache
+    current = live(entry['path'], selected) if read_limit is None else live(entry['path'], selected, limit=read_limit)
     if current is SYMLINK:
         state = 'SYMLINK'
     elif current is None:

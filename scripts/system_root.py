@@ -40,6 +40,7 @@ import uuid
 BACKUPS = '/var/backups/fedora-hyprland'
 STATE = '/var/lib/fedora-hyprland'
 LOCK = '/run/lock/fedora-hyprland-system.lock'
+PACKAGE_ACTIVE = STATE + '/package-active.json'
 FINAL = ('done', 'rolled_back', 'recovered', 'preflight_failed', 'undone')
 STATEFUL = ('enable', 'disable', 'selinux')
 REAPPLY = ('daemon-reload', 'firewall-reload', 'restart')
@@ -1190,8 +1191,30 @@ def begin(env, tx, wanted):
     return t
 
 
+def package_guard(env):
+    """Keep the standalone legacy helper independent of optional UI modules."""
+    path = env.p(PACKAGE_ACTIVE)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    except OSError:
+        raise StepError('Estado de operação RPM indisponível; não presumir ausência') from None
+    no_symlink_parents(path, include_self=True)
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+            or info.st_mode & 0o022 or info.st_size > 65536):
+        raise StepError('Registo de operação RPM inseguro; preservar e rever')
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        raise StepError('Registo de operação RPM ilegível; preservar e rever antes de aplicar') from None
+    if not isinstance(data, dict) or data.get('status') not in ('applied', 'reviewed'):
+        raise StepError('Operação RPM pendente de revisão nativa; consultar package-operations, sem repetir ou usar rollback HOME')
+
+
 def apply(env, tx):
     with locked(env):
+        package_guard(env)
         previous = last(env)
         if previous and previous.get('status') not in FINAL:
             raise StepError(f'transação interrompida em {previous.get("dir")} (estado {previous.get("status")}); '
@@ -1265,13 +1288,40 @@ def rollback(env, directory=None, force=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('action', choices=['apply', 'recover', 'rollback'])
+    p.add_argument('action', choices=['apply', 'recover', 'rollback', 'package-apply', 'package-review'])
     p.add_argument('arg', nargs='?')
     p.add_argument('--force', action='store_true')
+    p.add_argument('--expected', help='Token exato da revisão de package-apply')
+    p.add_argument('--ack-critical', action='store_true')
+    p.add_argument('--ack-review', action='store_true')
     a = p.parse_args(argv)
     if os.geteuid() != 0:
         sys.exit('system_root.py corre como root (através de system.py)')
     env = Env()
+    if a.action in ('package-apply', 'package-review'):
+        # -I excludes the script directory. Add only the reviewed repository
+        # code for this new operation; legacy standalone actions stay stdlib.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from workstation_core.package_execution import execute, root_owner
+        try:
+            if not a.arg or not a.expected or a.force:
+                raise ValueError('Operação RPM exige caminho/token; não suporta --force')
+            if a.action == 'package-apply':
+                if a.ack_review:
+                    raise ValueError('--ack-review só se aplica a package-review')
+                outcome = execute(sys.modules[__name__], env, root_owner(), Path(a.arg), a.expected, a.ack_critical)
+            else:
+                from workstation_core.package_closure import close
+                outcome = close(sys.modules[__name__], env, root_owner(), Path(a.arg), a.expected, a.ack_review, a.ack_critical)
+        except ValueError as error:
+            outcome = dict(schema=1, status='refused', machine_changed=False, verified=False, message=str(error))
+        except Exception:
+            outcome = dict(schema=1, status='outcome-unknown', machine_changed=None, verified=False,
+                           message='Resultado indisponível; verificar o registo RPM antes de repetir. Não presumir rollback.')
+        print(json.dumps(outcome, ensure_ascii=True))
+        return 0 if outcome['status'] in ('applied', 'already-applied', 'reviewed', 'already-reviewed') else 2
+    if a.expected or a.ack_critical or a.ack_review:
+        p.error('--expected/--ack-critical/--ack-review só se aplicam às operações RPM')
     try:
         if a.action == 'apply':
             return apply(env, json.loads(Path(a.arg).read_text()))

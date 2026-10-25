@@ -11,29 +11,9 @@ import sys
 import yaml
 
 from workstation_core.paths import pulse_auth_cookie
+from workstation_core.content_policy import content_issues
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE_KEY = re.compile(rb'-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----')
-KEESHARE = re.compile(rb'<Private' rb'Key>\s*[^<\s][^<]*</PrivateKey>', re.IGNORECASE)
-FORBIDDEN_DIRS = {'.ssh', '.gnupg', 'keyrings'}
-
-
-def content_issues(name, data):
-    path = PurePosixPath(name)
-    issues = []
-    if (path.is_absolute() or '..' in path.parts or set(path.parts) & FORBIDDEN_DIRS
-            or path.suffix.lower() in {'.kdbx', '.keyx', '.p12', '.pfx'}
-            or (path.name.startswith('.env') and not path.name.endswith('.example'))):
-        issues.append('private or unsafe path is forbidden')
-    if PRIVATE_KEY.search(data):
-        issues.append('private key material is forbidden')
-    if KEESHARE.search(data):
-        issues.append('KeeShare private identity is forbidden')
-    if pulse_auth_cookie(name):
-        issues.append('PulseAudio authentication cookie path is forbidden')
-    if data.startswith(b'\x03\xd9\xa2\x9a'):
-        issues.append('KeePass database content is forbidden')
-    return issues
 
 
 def workflow_issues(text):
