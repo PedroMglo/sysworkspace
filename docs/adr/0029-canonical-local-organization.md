@@ -1,6 +1,8 @@
 # ADR 0029 — Organização local e checkout autoritativo
 
-Estado: migração preparada e testada em isolamento; 24-10-2026.
+Estado: migração aplicada e verificada; 24-10-2026.
+
+[Resultado real, preservação e recuperação](../reviews/2026-10-24-local-organization.md).
 
 O utilizador confirmou que a entrega inclui a organização física local, além das
 fontes no Git. A aceitação anterior cobria a plataforma e a adoção seletiva, mas
@@ -79,9 +81,10 @@ Se houver novas edições em qualquer árvore, preservá-las e rever a recupera�
 
 ## Prova
 
-Três cenários passaram em repositórios Git descartáveis: migração e rollback com
+Quatro cenários passaram em repositórios Git descartáveis: migração e rollback com
 árvore preparada/bytes preservados, bloqueio perante uma edição posterior e
-recuperação após retirar as mudanças do caminho principal. O fixture também
+recuperação após retirar as mudanças do caminho principal; um cenário adicional
+confirma a preservação/recuperação de um ficheiro novo preparado. O fixture também
 inclui um path com espaços. Só esses fixtures isolam a configuração Git global;
 hooks e assinatura do repositório real não são desativados. O scan das seis
 mudanças reais preparadas passou, com conteúdo redigido na saída do scanner.

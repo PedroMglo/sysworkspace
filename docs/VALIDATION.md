@@ -1,5 +1,46 @@
 # Validação
 
+## Organização física do checkout e registo global — 24-10-2026
+
+A [migração local](reviews/2026-10-24-local-organization.md) foi aplicada: branch
+da entrega e onze domínios no caminho principal, CLI registada para esse checkout,
+seis mudanças preparadas preservadas com a mesma árvore/bytes/modos noutra
+worktree e nove caches antigos guardados sem leitura dos conteúdos ou apagamento.
+Quatro provas em repositórios Git descartáveis passaram migração/rollback,
+bloqueio por edição posterior, recuperação após retirada das mudanças e novo
+ficheiro preparado. Não se alteraram hooks ou configuração Git global reais.
+
+O comando de regeneração anunciado pelo helper atalhos ainda referia home/ e
+falhou com exit2 no novo checkout. A correção limita-se ao comando documentado;
+o teste executa os argv sem shell/redirecionamento e passou depois. Nove testes
+de atalhos, cinco de layout e Ruff dos dois Python alterados passaram; o guard
+de preservação conserva o before histórico e uma única alteração revista.
+O helper foi publicado seletivamente pelo gestor HOME; não se geraram dados
+DMS/atalhos na sessão. O registo da CLI e o helper têm backups independentes,
+segunda aplicação sem mudanças e preflights de rollback aprovados.
+
+Após a migração: 144 HOME conformes, 31 system relidos conformes/quatro com prova
+protegida anterior explícita, 30 unidades sem recarga pendente, 12 verificadores ok,
+zero correções propostas nos 23 tipos e doctor válido fora do checkout. Nenhum
+serviço ou política de rede/autenticação foi renovado por esta continuação. O
+venv security foi reconciliado com o lock existente e pip check passou; não houve
+instalações Python globais ou mudança do cache externo indisponível.
+
+A árvore preparada dcae221d3e58b31a422fc41901b1ca47c50bb730 passou 1835 testes
+nativos (194,490 s, sem dispensas) e 1835 no Fedora 44 isolado (163,188 s,
+33 dispensas). Scanners e auditoria estrita dos dois locks passaram. O benchmark
+nativo, após os ensaios concorrentes, mediu restore=1,6901 s/28,0 MiB e
+diff=0,0645 s/34,6 MiB, dentro dos tetos existentes. Os resultados, logs e árvore
+ficam nos registos privados da migração. Só estas notas documentais foram
+acrescentadas após congelar o código testado.
+
+O utilizador suspendeu novos commits durante esta continuação. O plano 4741247
+já estava assinado localmente antes da suspensão; a correção/registo final ficam
+preparados e não publicados. A máquina está alterada com backups, e o registo Git
+final permanece pendente por essa instrução. Os checks remotos de b57f720 não
+validam automaticamente esta proposta local; publicação/CI posteriores continuam
+a exigir os hooks e a assinatura normais.
+
 ## Adoção final seletiva e fecho P2 — 24-10-2026
 
 A [adoção nativa](reviews/2026-10-24-native-adoption.md) terminou: 144 alvos HOME

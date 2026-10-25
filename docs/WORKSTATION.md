@@ -6,6 +6,15 @@ HOME, pacotes e sistema continuam a ser os responsáveis por aplicar as mudança
 `scripts/workstation.py` oferece uma entrada comum e observa as peças que ainda
 não estão declaradas.
 
+## Checkout principal da estação
+
+Na máquina ativa, /home/pmglo/sysworkspace contém a branch da entrega e as fontes
+por onze domínios. A CLI global está registada para esse caminho, sem depender da
+worktree técnica. Consultar [a migração local](reviews/2026-10-24-local-organization.md)
+para o trabalho preservado noutra branch e os backups exatos. Não houve merge em
+main ou deslocação de /etc/XDG. Mudar de branch muda fontes; não aplica essas
+configurações ao Fedora automaticamente.
+
 ## Estado desejado e estado observado
 
 | Informação | Fonte | É restaurada? |

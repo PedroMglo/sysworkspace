@@ -5,6 +5,8 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -66,6 +68,19 @@ class RepoConfig(unittest.TestCase):
         self.assertIn("Super+1…0", keys)
         self.assertNotIn("Super+5", keys)
         self.assertNotIn("function()", json.dumps(sheet))
+
+    def test_documented_regeneration_command_runs_from_canonical_checkout(self):
+        markdown = self.m.markdown({"binds": {}})
+        command = markdown.split("```sh\n", 1)[1].split("\n```", 1)[0]
+        args = shlex.split(command)
+        redirect = args.index(">")
+        result = subprocess.run([sys.executable, "-I", *args[1:redirect]], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((ROOT / args[1]).resolve(), SCRIPT.resolve())
+        self.assertEqual((ROOT / args[args.index("--config") + 1]).resolve(), CONFIG.resolve())
+        self.assertIn("# Atalhos deste ambiente", result.stdout)
+        self.assertIn("## Workspaces", result.stdout)
 
 
 class Detection(unittest.TestCase):

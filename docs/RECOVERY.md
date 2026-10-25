@@ -245,3 +245,14 @@ restart do Ollama ou renovação dos sysctl. Repor PAM é uma mudança de autent
 e exige revisão da situação atual antes de executar. Edições posteriores podem
 bloquear a reposição; não usar force sem analisar o conflito. O backup não contém
 inscrições da chave, modelos ou dados e não repõe o estado interno do processo.
+
+## Migração do checkout principal
+
+A [organização local de 24-10](reviews/2026-10-24-local-organization.md#recuperar-esta-migração)
+tem dois backups HOME próprios, uma cópia exata do índice/trabalho antigo e nove
+caches preservados por rename em local/. O registo da CLI é recuperado pelo
+gestor HOME; branches/índice usam o procedimento Git do ADR 0029. Não executar
+rollback de ficheiros system para desfazer uma escolha de checkout, nem usar
+reset destrutivo ou apagar uma worktree preparada. Rever edições posteriores antes
+de repor um patch ou os diretórios antigos. O venv do projeto segue o seu lock e
+não é um backup portátil de dependências.

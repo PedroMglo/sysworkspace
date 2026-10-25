@@ -324,7 +324,7 @@ def markdown(sheet):
              "Esta é a mesma cábula de **Super+F1**, gerada pelo comando `atalhos`.",
              "**Super** é a tecla Windows/Logótipo; `1…0` corresponde aos workspaces 1–10.", "",
              "Atualizar a partir da configuração do repositório:", "", "```sh",
-             "python3 home/.local/bin/atalhos --config home/.config/hypr --markdown > docs/ATALHOS.md",
+             "python3 domains/desktop/home/.local/bin/atalhos --config domains/desktop/home/.config/hypr --markdown > docs/ATALHOS.md",
              "```", ""]
     for category, entries in sheet["binds"].items():
         lines += [f"## {category}", "", "| Contexto | Teclas | Ação |", "| --- | --- | --- |"]

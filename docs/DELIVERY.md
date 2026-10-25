@@ -10,10 +10,16 @@ declara, nunca à totalidade deste contrato.
 **Continuação pedida em 24-10:** o utilizador confirmou que a organização física
 local é parte do fecho. A aceitação anterior da plataforma e da adoção seletiva
 não encerrava a incoerência entre a worktree usada pela CLI e o checkout principal
-ainda antigo. A [migração local](adr/0029-canonical-local-organization.md) está
-preparada, com preservação comprovada em fixtures das seis alterações de outra
-sessão. A entrega fica reaberta até aplicar e verificar esse alinhamento real;
-não implica merge em main ou deslocar caminhos obrigatórios do Linux.
+ainda antigo. A [migração local](reviews/2026-10-24-local-organization.md) foi
+aplicada: o checkout principal contém os onze domínios, a CLI aponta para ele e
+as seis alterações de outra sessão estão intactas numa worktree própria. Nove
+caches antigos foram guardados em local/ sem apagar ficheiros. Os testes completos,
+scanners e benchmark passaram; o registo final está preparado e sem commit por
+suspensão explícita posterior do utilizador. A publicação/CI desta proposta ficam
+pendentes. Não implica merge em main ou deslocar caminhos obrigatórios do Linux.
+A PR #18 foi entretanto integrada remotamente em 7d7ff23, com b57f720. As
+alterações locais posteriores não fizeram parte desse merge e estão preservadas
+para continuação; não se reescreve o histórico integrado.
 
 A baseline validada de 24-10 após a intenção de arranque Ollama tem uma revisão
 bruta, Coucou, excluída pelo utilizador. Das dezasseis originais, catorze decisões

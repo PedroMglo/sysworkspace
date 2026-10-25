@@ -3,6 +3,7 @@
 [Aceitação P1 e revisão P2: provas, correções e pendências](reviews/2026-10-24-final-configuration-review.md).
 [Adoção final seletiva no Fedora ativo e recuperação](reviews/2026-10-24-native-adoption.md).
 [Organização local e migração do checkout principal](adr/0029-canonical-local-organization.md).
+[Resultado da migração local, trabalho preservado e recuperação](reviews/2026-10-24-local-organization.md).
 
 [DNS: fontes, responsáveis e validação isolada](../domains/networking/DNS.md).
 

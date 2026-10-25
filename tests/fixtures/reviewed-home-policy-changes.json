@@ -286,8 +286,8 @@
         "capture": true
       },
       "before_sha256": "b6d4f71c4d27c29c26911e9765478099abf7fa719c432f3ed0e2d0307dd44e7e",
-      "after_sha256": "01e6ab19713c019c34085315f7eee3dd0e3e4701209a5c8fad1a50ada782cab9",
-      "reason": "Reviewed Dux2 canonical XDG consumer path; preserve logic and existing preferences; no native deployment."
+      "after_sha256": "c4453dfa46514af20aca84cd57a0c80d25ab994fea7246eb7bf0c7016d88b92c",
+      "reason": "Reviewed Dux2 canonical XDG consumer path without reconciling excluded preferences; later canonical-checkout repair changes only the documented regeneration command. Native helper adoption is reviewed separately; no bindings/preferences written."
     },
     ".config/quickshell/spatial/Theme.qml": {
       "before": {
