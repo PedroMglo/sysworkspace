@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import stat
 import subprocess
 import uuid
 
@@ -199,23 +200,40 @@ def registry_command(args, root):
 
 def save_private(root, data):
     root = Path(root).absolute()
-    directory = safe_path(root, 'local/security')
+    directory = safe_path(root, 'local/security/report.json').parent
     ignored = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root),
                               'check-ignore', '--quiet', '--', 'local/security/'],
                              stdin=subprocess.DEVNULL, capture_output=True, timeout=3)
     if ignored.returncode:
         raise ValueError('local/security não está excluído do Git; não guardar o inventário')
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
-        raise ValueError('Diretório de inventário não é privado')
-    path = directory / ('security-' + uuid.uuid4().hex + '.json')
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, 'w') as stream:
-        json.dump(data, stream, indent=2, ensure_ascii=False)
-        stream.write('\n')
-        stream.flush()
-        os.fsync(stream.fileno())
-    return str(path)
+    descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for part in ('local', 'security'):
+            try:
+                os.mkdir(part, mode=0o700, dir_fd=descriptor)
+            except FileExistsError:
+                pass
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = child
+            info = os.fstat(descriptor)
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & (0o077 if part == 'security' else 0o022)):
+                raise ValueError('Diretório de inventário não é privado')
+        name = 'security-' + uuid.uuid4().hex + '.json'
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                     0o600, dir_fd=descriptor)
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, indent=2, ensure_ascii=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.fsync(descriptor)
+        return str(directory / name)
+    except OSError:
+        raise ValueError('Diretório de inventário inseguro ou alterado; relatório não publicado') from None
+    finally:
+        os.close(descriptor)
 
 
 def handle(args, root):

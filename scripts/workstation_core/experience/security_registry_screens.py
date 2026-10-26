@@ -21,6 +21,7 @@ class SecurityRegistryScreen(TaskScreen):
     def __init__(self, registry=None, *, scanner=None):
         super().__init__()
         self.registry = registry
+        self._injected_registry = registry is not None
         self.scanner = scanner
         self.data = None
         self.operations = None
@@ -42,13 +43,13 @@ class SecurityRegistryScreen(TaskScreen):
         yield Footer()
 
     def on_mount(self):
-        context = self.app.service.context
-        if self.registry is None and not Center(context.root, context.home).native:
-            self.query_one('#reading', Static).update(literal('HOME alternativo: registo da conta real não consultado.'))
-            return
         self.load()
 
     def load(self):
+        context = self.app.service.context
+        if not self._injected_registry and not Center(context.root, context.home).native:
+            self.query_one('#reading', Static).update(literal('HOME alternativo: registo da conta real não consultado.'))
+            return
         self.query_one('#identity-refresh', Button).disabled = True
         def collect():
             registry = self.registry or Registry.for_repository(self.app.service.context.root)

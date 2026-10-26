@@ -241,6 +241,48 @@ class SecurityCenterTests(unittest.TestCase):
         self.assertEqual(first.parent.stat().st_mode & 0o777, 0o700)
         self.assertEqual(json.loads(first.read_text()), {'private': True})
 
+    def test_private_report_refuses_linked_local_and_report_directories(self):
+        with tempfile.TemporaryDirectory(prefix='outside-report-fixture-') as temporary:
+            outside = Path(temporary)
+            sentinel = outside / 'preserved.txt'
+            sentinel.write_text('preserved')
+            for component in ('local', 'security'):
+                with self.subTest(component=component):
+                    root = self.root / (component + '-repository')
+                    subprocess.run(['git', 'init', '--quiet', str(root)], check=True)
+                    (root / '.gitignore').write_text('local/\n')
+                    if component == 'security':
+                        (root / 'local').mkdir(mode=0o700)
+                    (root / 'local' if component == 'local' else root / 'local/security').symlink_to(
+                        outside, target_is_directory=True)
+                    with self.assertRaises(ValueError):
+                        save_private(root, {'private': 'fixture report'})
+                    self.assertEqual(list(outside.iterdir()), [sentinel])
+                    self.assertEqual(sentinel.read_text(), 'preserved')
+
+    def test_private_report_rejects_directory_replaced_before_open(self):
+        subprocess.run(['git', 'init', '--quiet', str(self.root)], check=True)
+        (self.root / '.gitignore').write_text('local/\n')
+        with tempfile.TemporaryDirectory(prefix='outside-report-race-') as temporary:
+            outside = Path(temporary)
+            original = os.open
+            swapped = False
+
+            def replace(path, *args, **kwargs):
+                nonlocal swapped
+                if path == 'security' and not swapped:
+                    swapped = True
+                    (self.root / 'local/security').rename(self.root / 'local/preserved-security')
+                    (self.root / 'local/security').symlink_to(outside, target_is_directory=True)
+                return original(path, *args, **kwargs)
+
+            with patch('workstation_core.security_center.cli.os.open', side_effect=replace):
+                with self.assertRaises(ValueError):
+                    save_private(self.root, {'private': 'fixture report'})
+            self.assertTrue(swapped)
+            self.assertFalse(list(outside.iterdir()))
+            self.assertFalse(list((self.root / 'local/preserved-security').iterdir()))
+
 
 if __name__ == '__main__':
     unittest.main()

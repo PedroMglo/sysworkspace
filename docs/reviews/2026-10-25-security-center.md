@@ -83,3 +83,21 @@ demais origens não declaradas, provas específicas de OpenPGP/PIV/fornecedores 
 recuperação privada real. Enrolment, distribuição, rotação/revogação e mudança de
 fatores continuam sem execução automática. Não se declara a missão de nove fases
 completa com base neste incremento; [limites e procedimentos](../../domains/security/CENTER.md).
+
+## Revisão da PR #25
+
+A revisão automática identificou dois contornos não cobertos pelos ensaios
+iniciais: um symlink no diretório final de relatórios e a atualização do registo
+num HOME alternativo. A disponibilização inicial foi revertida para o código
+anterior enquanto se preparava a correção; não houve aplicação de configurações.
+
+A escrita de relatórios passa a abrir local/security por descritores, com
+O_DIRECTORY/O_NOFOLLOW e validação de dono/permissões; não segue uma substituição
+do diretório por symlink. A verificação do contexto HOME passou para a entrada
+comum de carregamento do registo, preservando os registos isolados explicitamente
+injetados pelos testes. Abrir ou atualizar não permite contornar a fronteira.
+
+Três novos testes cobrem symlinks nos dois níveis, substituição antes da abertura
+e refresh pela TUI sem consulta ao registo real. O refresh de um registo sintético
+continua funcional. Os 40 testes focados passaram, assim como Ruff e check.py;
+hooks e CI da revisão corrigida continuam obrigatórios antes da nova adoção.

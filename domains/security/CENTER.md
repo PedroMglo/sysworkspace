@@ -32,6 +32,9 @@ A CLI básica não requer Textual. Consultas não criam relatórios por omissão
 
 `--save` escreve apenas em `local/security/`, excluído do Git, diretório 0700 e
 ficheiro novo 0600. JSON contém metadados privados; não publicar inventários.
+Diretórios com symlinks são recusados; a criação usa descritores dos diretórios
+validados, sem seguir uma substituição por symlink. No HOME alternativo, abrir
+ou atualizar o registo não consulta nem permite editar o registo da conta real.
 Não há writer público automático. Observação não é configuração desejada.
 
 ## Responsabilidades e autoridades
