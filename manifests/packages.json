@@ -193,14 +193,15 @@
       ]
     },
     "seguranca": {
-      "descricao": "KeePassXC, porta-chaves e ferramentas YubiKey (a associação ao cofre é local)",
+      "descricao": "KeePassXC, porta-chaves, YubiKey e OpenSSL para consultar certificados públicos (fatores/cofre são locais)",
       "omissao": false,
       "pacotes": [
         "keepassxc",
         "yubikey-manager",
         "ykpers",
         "libsecret",
-        "seahorse"
+        "seahorse",
+        "openssl"
       ]
     },
     "shell": {
@@ -549,6 +550,7 @@
     "zsh": "zsh",
     "keepassxc": "keepassxc",
     "ykman": "yubikey-manager",
+    "openssl": "openssl",
     "ykchalresp": "ykpers",
     "busctl": "systemd",
     "grim": "grim",
@@ -1301,6 +1303,11 @@
     {
       "name": "seahorse",
       "evra": "0:47.0.1-6.fc44.x86_64",
+      "group": "seguranca"
+    },
+    {
+      "name": "openssl",
+      "evra": "1:3.5.9-1.fc44.x86_64",
       "group": "seguranca"
     },
     {
