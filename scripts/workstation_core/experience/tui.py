@@ -129,6 +129,7 @@ class HomeScreen(TaskScreen):
                 yield Button('Analisar máquina', id='analyze', disabled=True)
                 yield Button('Recuperar', id='operations', disabled=True)
             yield Button('Aplicações globais', id='applications', disabled=True)
+            yield Button('Segurança', id='security')
             with Horizontal(classes='actions'):
                 yield Button('Recarregar resumo', id='refresh')
                 yield Button('Ajuda', id='help')
@@ -207,6 +208,9 @@ class HomeScreen(TaskScreen):
         elif event.button.id == 'applications':
             from .application_screens import ApplicationScreen
             self.app.push_screen(ApplicationScreen())
+        elif event.button.id == 'security':
+            from .security_screens import SecurityScreen
+            self.app.push_screen(SecurityScreen())
         elif event.button.id == 'refresh':
             self.load(refresh=True)
 

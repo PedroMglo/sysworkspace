@@ -15,6 +15,7 @@ import manage
 import packages
 from workstation_core import audit, queries
 from workstation_core.experience import cli as experience
+from workstation_core.security_center import cli as security
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -321,6 +322,7 @@ def main(argv=None):
     subs = parser.add_subparsers(dest='command', required=True)
     queries.add_parsers(subs)
     experience.add_parsers(subs)
+    security.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
         p.add_argument('--profile', choices=('original', 'portable'), default='original',
@@ -355,6 +357,8 @@ def main(argv=None):
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.command == 'security':
+        return security.handle(args, ROOT)
     if args.command in experience.COMMANDS:
         return experience.handle(args, ROOT)
     if args.command in queries.COMMANDS:
