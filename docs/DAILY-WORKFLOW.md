@@ -1,5 +1,13 @@
 # Uso quotidiano do sysworkspace
 
+A continuação [Security Center](../domains/security/CENTER.md) acrescenta a
+página Segurança e `security audit/keys/helpers/plan/registry/rotations`. Consultas
+não escrevem; edições de metadados privados exigem rever a proposta e confirmar
+o token exato. Não gera/revoga chaves nem abre cofres. Executar pela worktree enquanto
+não for publicada/adotada; o launcher global conserva o checkout registado.
+Em Segurança → Identidades, pesquisar, registar/editar, planear e recuperar
+metadados já têm revisão de diferenças, confirmação e resultado verificável.
+
 > A instrução posterior de 24-10 tornou esta experiência a missão principal:
 > [UX-DELIVERY](UX-DELIVERY.md). A antiga ordem P3 é histórica. **Os comandos
 > identificados como propostas continuam a ser metas até implementação/teste**;
@@ -347,7 +355,7 @@ acima. Os restantes exemplos continuam metas; não duplicar gestores.
 | “Quero experimentar e desfazer.” | `sysworkspace checkpoint create/diff/restore` opcional, limitado aos recursos cobertos, com manifesto de cobertura, preflight/plan e autorização. Não substituir backups/Btrfs, nem prometer rollback universal. |
 | “Posso limpar coisas antigas?” | `sysworkspace cleanup scan/plan` propõe candidatos com evidência, dependências, risco e destino; nenhuma eliminação ou desativação automática. |
 | “Quero adotar uma configuração.” | `sysworkspace adopt COMPONENTE` prepara patch do manifesto, confirma writer/privacidade e pede revisão, sem copiar estado privado. |
-| “Quero uma interface simples.” | `sysworkspace` já abre a TUI em TTY e mostra resumo sem TTY. Percursos de escrita completos estão no incremento seguinte; não é um servidor ou daemon. |
+| “Quero uma interface simples.” | `sysworkspace` já abre a TUI em TTY e mostra resumo sem TTY. Os percursos HOME, aplicações e recuperação suportados estão descritos acima; as lacunas de cada gestor continuam explícitas. |
 
 As interfaces futuras **não devem renomear ou quebrar** a CLI atual sem compatibilidade e testes. Não criar duas formas concorrentes de aplicar o mesmo recurso. A experiência simples deve funcionar sem ligação à Internet ou serviços adicionais para consultas locais suportadas.
 

@@ -1,5 +1,10 @@
 # Arquitetura
 
+O [Security Center](../domains/security/CENTER.md) acrescenta evidência privada e
+planeamento à CLI/TUI, preservando as autoridades nativas de hardware, cofre,
+SSH/assinatura e serviços. Inventários locais não são intenção desejada nem
+publicação automática. [ADR 0038](adr/0038-security-center-private-metadata.md).
+
 ## Gestão por domínios
 
 A decisão de organização, contratos e migração está no

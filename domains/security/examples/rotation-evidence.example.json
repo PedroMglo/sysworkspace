@@ -1,0 +1,7 @@
+{
+  "stage": "recovery",
+  "destination": null,
+  "result": "pending",
+  "proof_reference": "local/security/example-proof-not-created.json",
+  "proof_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}
