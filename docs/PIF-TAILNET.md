@@ -108,3 +108,32 @@ desligar apenas o Serve svc:pif no socket dedicado e
 `systemctl --user disable --now pif-tailnet.service`. Remoção da identidade na
 consola exige confirmar o nó exato. Este procedimento não declara Service live
 sem autenticação, aprovação e verificação; preservar o acesso anterior se falhar.
+
+## Ativação PIF Service — 31-10-2026
+
+O conector userspace exclusivo PIF foi autenticado no browser como `pif-host`,
+com `tag:pif-host`. O utilizador definiu o Service `pif`, aprovou esse host e
+guardou um grant da sua conta para `tag:pif-host`, só `tcp:443`. Esta tag cobre
+a PIF na política efetiva; não a reutilizar em workloads alheios. A descrição
+foi completada sem alterar permissões. As quatro regras anteriores ficaram
+preservadas. Login real e sufixo DNS permanecem privados no workload.
+
+Antes do grant faltavam DNS/rota; depois MagicDNS e rota TailVIP pela interface
+Tailscale foram confirmados. Após emissão ACME, HTTPS com certificado validado
+e `scripts/e2e_private.py --url "$PIF_SERVICE_URL"` passaram: bearer obrigatório,
+SDK/CLI/curl coerentes, pipelines registada/efémera, idempotência, worker e audit.
+Só dados sintéticos development, sem promoção de conectores/dados pessoais.
+
+O proxy antigo PIF na Fedora:8443 foi então removido. Antes: comparar exatamente
+TCP/Web com o backend 127.0.0.1:8765, verificar ausência de Funnel, obter backup
+0600 do Serve em `.pif/host-serve-before-cutover-*.json` e readiness no Service.
+Aplicação limitada a `sudo tailscale serve --https=8443 off`, com autenticação
+nativa. Depois: comparar todo o estado restante e readiness 200 do Service.
+Não houve reset, Funnel, mudanças manuais de DNS/rotas/VPN/firewall nem alteração
+de serviços alheios. Grants e atributos globais preexistentes não foram alargados.
+
+Rollback do proxy: só após rever o estado atual, repor a entrada 8443 com o
+comando anterior, sem substituir outros endpoints. Rollback do novo Service:
+desligar apenas svc:pif no socket privado e parar `pif-tailnet.service`; revogação
+da identidade exige confirmar o nó exato na consola. Não apagar estado para
+fingir revogação. Teste por outro utilizador real continua pendente.
