@@ -6,7 +6,7 @@ PyYAML==6.0.3
 ruff==0.17.1
 zizmor==1.31.1
 # GHSA-6q48-6c7w-9gw2: refreshed CA bundle required by the audit tools.
-certifi>=2026.10.19
+certifi>=2026.10.23
 # Patched pre-commit dependency; CVE-2026-113722 affects the previous lock.
 virtualenv>=21.14.11
 # The strict CI audit reports six filelock 4.2.0 findings, fixed in 4.2.1.
