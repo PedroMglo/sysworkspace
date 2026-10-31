@@ -3,7 +3,7 @@ bandit==1.9.4
 pip-audit==2.10.1
 pre-commit==4.7.0
 PyYAML==6.0.3
-ruff==0.17.1
+ruff==0.17.3
 zizmor==1.31.1
 # GHSA-6q48-6c7w-9gw2: refreshed CA bundle required by the audit tools.
 certifi>=2026.10.19
