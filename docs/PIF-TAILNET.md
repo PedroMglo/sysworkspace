@@ -69,3 +69,42 @@ de serviços existentes. Não armazenar identidades de dispositivo, certificados
 auth keys ou tokens nesta fonte. Arranque/restart, ambientes e artefactos da PIF
 pertencem ao projeto PIF. A ativação live só se regista depois de observada; este
 procedimento por si só não comprova que o serviço esteja ativo.
+
+## Identidade lógica do conector PIF
+
+Para a aplicação aparecer em Services como `svc:pif`, preparar um nó lógico
+dedicado no mesmo computador. Não exige VM/computador adicional. A unidade
+opcional PIF `pif-tailnet.service` usa o tailscaled já instalado, em modo
+userspace, sem TUN, DNS/rotas do sistema ou credenciais da máquina Fedora.
+Estado privado `.pif/tailscale/`, socket privado
+`$XDG_RUNTIME_DIR/pif-tailnet/tailscaled.sock`; nunca os copiar para Git.
+
+O utilizador define na consola `tag:pif-host` (owner revisto) e o serviço `pif`
+com endpoint `tcp:443`. Só o conector recebe a tag, não a Fedora pessoal.
+Renderer/validação e instalação, na raiz PIF:
+
+```sh
+.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO --with-tailnet-node
+systemd-analyze --user verify .pif/systemd/pif-tailnet.service
+systemctl --user link "$PWD/.pif/systemd/pif-tailnet.service"
+systemctl --user daemon-reload
+systemctl --user enable --now pif-tailnet.service
+tailscale --socket="$XDG_RUNTIME_DIR/pif-tailnet/tailscaled.sock" up \
+  --hostname=pif-host --advertise-tags=tag:pif-host \
+  --accept-dns=false --accept-routes=false --ssh=false --timeout=60s
+tailscale --socket="$XDG_RUNTIME_DIR/pif-tailnet/tailscaled.sock" serve \
+  --service=svc:pif --https=443 http://127.0.0.1:8765
+```
+
+Autenticação do novo nó só no browser local; sem recolher auth keys/chaves do
+daemon existente. O utilizador aprova o novo host em Services e revê grants ao
+destino `svc:pif`, `tcp:443`. Não ativar auto-approval amplo nem alterar grants
+alheios. Os comandos acima não se podem executar sem `--socket`: isso atuaria
+sobre a Fedora, fora deste âmbito. A unidade não depende do daemon do sistema.
+
+Manter a rota Fedora:8443 até passar E2E HTTPS/auth/worker pelo novo DNS. Depois
+retirar só a entrada PIF antiga, após confirmar ownership. Rollback do conector:
+desligar apenas o Serve svc:pif no socket dedicado e
+`systemctl --user disable --now pif-tailnet.service`. Remoção da identidade na
+consola exige confirmar o nó exato. Este procedimento não declara Service live
+sem autenticação, aprovação e verificação; preservar o acesso anterior se falhar.
