@@ -24,7 +24,8 @@ executa migrações nem usa PostgreSQL pessoal.
 Na raiz do projeto PIF, depois de fonte e commit revistos:
 
 ```sh
-.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO
+.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO \
+  --runtime-root .pif/runtime/0.4.0
 systemd-analyze --user verify .pif/systemd/pif-api.service .pif/systemd/pif-worker.service
 systemctl --user link "$PWD/.pif/systemd/pif-api.service" "$PWD/.pif/systemd/pif-worker.service"
 systemctl --user daemon-reload
@@ -84,7 +85,8 @@ com endpoint `tcp:443`. Só o conector recebe a tag, não a Fedora pessoal.
 Renderer/validação e instalação, na raiz PIF:
 
 ```sh
-.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO --with-tailnet-node
+.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO \
+  --runtime-root .pif/runtime/0.4.0 --with-tailnet-node
 systemd-analyze --user verify .pif/systemd/pif-tailnet.service
 systemctl --user link "$PWD/.pif/systemd/pif-tailnet.service"
 systemctl --user daemon-reload
@@ -137,3 +139,44 @@ comando anterior, sem substituir outros endpoints. Rollback do novo Service:
 desligar apenas svc:pif no socket privado e parar `pif-tailnet.service`; revogação
 da identidade exige confirmar o nó exato na consola. Não apagar estado para
 fingir revogação. Teste por outro utilizador real continua pendente.
+
+
+## Runtime de wheel fixo — 01-11-2026
+
+Perfil preparado: API/worker usam um runtime versionado privado do projeto, em vez do venv editable
+de desenvolvimento. Wheel, dependências e estado continuam no âmbito PIF;
+sysworkspace guarda apenas este procedimento de integração. Templates/renderer e
+prepare_runtime.py pertencem ao repositório PIF, sem cópia de venv ou credenciais.
+
+Antes da troca, confirmar release/tag/hash, runtime preparado e ausência de jobs
+ativos. Na raiz PIF, gerar lock mínimo a partir do uv.lock aprovado e preparar:
+
+```sh
+uv export --frozen --no-dev --extra paperless --no-emit-project \
+  --format requirements-txt -o .pif/runtime-0.4.0.lock
+.venv/bin/python scripts/prepare_runtime.py --home .pif \
+  --wheel dist/personal_ingestion_framework-0.4.0-py3-none-any.whl \
+  --release-manifest deploy/release.json --requirements .pif/runtime-0.4.0.lock
+.venv/bin/python scripts/render_user_services.py --allowed-user LOGIN_REVISTO \
+  --runtime-root .pif/runtime/0.4.0 --output-dir .pif/systemd-candidate
+systemd-analyze --user verify .pif/systemd-candidate/pif-api.service .pif/systemd-candidate/pif-worker.service
+```
+
+Downloads exigem --allow-downloads explícito. O preparer verifica hash do wheel,
+instala dependências locked/hash-verificadas e compara fontes instaladas com o
+artefacto. Recusa substituir runtime existente diferente. O renderer verifica
+manifest/ficheiros e não altera unidades ativas. O Python/OS continua gerido pela
+estação; não se declara imagem hermética ou aprovação production.
+
+Rever diff das unidades: apenas ExecStart para runtime/0.4.0/bin/pif e
+PYTHONDONTWRITEBYTECODE. Preservar paths de estado, login, scopes, limites e proxy.
+Fazer backup 0600 das duas unidades correntes e confirmar links systemd ainda
+pertencentes à PIF. Parar apenas API/worker, instalar exatamente as candidatas,
+daemon-reload e arrancar. Tailscale/conector, rede e outros workloads não mudam.
+
+Depois: is-active dos três serviços PIF; OpenAPI deve reportar a versão esperada;
+E2E HTTPS privado e inventário por API/SDK/CLI. Uma identidade temporária pode ser
+emitida com scopes mínimos e revogada no fim, sem substituir credenciais atuais.
+Rollback restaura somente as duas unidades guardadas, daemon-reload e restart
+API/worker, após verificar que não existem alterações posteriores. Preservar
+dados, artefactos, ambientes e histórico. Registar aplicação apenas quando observada.
