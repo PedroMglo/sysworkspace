@@ -1,5 +1,9 @@
 # Coucou: integração global e instalação por utilizador
 
+## Atualização de 01/11/2026 — versão32
+
+A receita fixa agora mochi.32, a fonte assinada e o RPM verificado. A ativação HOME fica limitada ao launcher .local/bin/coucou; o helper, preferências, autostart e RPM de sistema são preservados. [Evidência e estado da aplicação](../../docs/reviews/2026-11-01-coucou32.md). A cronologia de mochi.25 abaixo conserva o seu âmbito histórico.
+
 O código, build, dependências e dados do Coucou pertencem ao projeto da aplicação.
 Este domínio gere a integração global da conta. A receita
 [coucou-fork.json](recipes/coucou-fork.json) identifica o artefacto selecionado;

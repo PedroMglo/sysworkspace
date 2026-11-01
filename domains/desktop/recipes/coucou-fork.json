@@ -1,32 +1,35 @@
 {
-  "version": "0.5.1-mochi.25",
+  "version": "0.5.1-mochi.32",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": null,
+    "commit": "25b2a0b26c00ccdc47b2155145588597157c7962",
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "prepared_from_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
+    "prepared_from_commit": "25b2a0b26c00ccdc47b2155145588597157c7962",
     "signed_commit_pending": false,
-    "signature_verified": false,
-    "commit_deferred_by_user": true,
-    "rebuild_status": "Exact mochi.25 source commit is pending user-authorized registration in the application repository; prepared_from_commit is not the complete candidate source."
+    "signature_verified": true,
+    "commit_deferred_by_user": false,
+    "rebuild_status": "Registered source commit verified against 1033 public build inputs; trusted relay separately pinned. Network-isolated optimized RPM and packaged-binary native synthetic QA passed. Not a claim of a clean or bit-identical rebuild."
   },
   "artifact": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.25-source25-e7d8c719de21.rpm",
-    "sha256": "e7d8c719de212ffddac0f5f2ae0671927a1f7734bf6a310825386383e4f4c583"
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.32-source32-e274213cd618.rpm",
+    "sha256": "e274213cd618a022218787cdabdfd9b787a5564f7234c9232d86a08be5078400"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
     "recipe": "linux/build-fedora-rpm.sh",
-    "jobs": 2
+    "jobs": 2,
+    "image": "824cea00ee675fdffb75a89ce50014aee772d58b6c0af7ca8d98c601b7f2e6b6",
+    "network": "none",
+    "review": "docs/reviews/2026-11-01-coucou32.md"
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.25",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.32",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
@@ -56,6 +59,29 @@
     }
   },
   "previous_active_release": {
+    "version": "0.5.1-mochi.30",
+    "source": {
+      "repository": "https://github.com/PedroMglo/coucou",
+      "commit": null,
+      "status": "historical source registration not re-attested by this intervention"
+    },
+    "artifact": {
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.30-source30-94febbfe61d1.rpm",
+      "sha256": "94febbfe61d1a6ce62896178b9dafd78b1a16a0c60f36dccf8e5f169e9ec1712"
+    },
+    "install": {
+      "mode": "versioned-user-prefix",
+      "prefix": ".local/opt/coucou/0.5.1-mochi.30",
+      "launcher": ".local/bin/coucou"
+    }
+  },
+  "bootstrap_asset": {
+    "path": "coucou-0.5.0-1.x86_64.rpm",
+    "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
+    "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm"
+  },
+  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically.",
+  "previous_recorded_release": {
     "version": "0.5.1-mochi.24",
     "source": {
       "repository": "https://github.com/PedroMglo/coucou",
@@ -81,10 +107,35 @@
       "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
     }
   },
-  "bootstrap_asset": {
-    "path": "coucou-0.5.0-1.x86_64.rpm",
-    "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
-    "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm"
-  },
-  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically."
+  "recorded_release_history": [
+    {
+      "version": "0.5.1-mochi.25",
+      "source": {
+        "repository": "https://github.com/PedroMglo/coucou",
+        "branch": "feat/mochi-cli-accounts",
+        "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
+        "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
+        "commit": "25b2a0b26c00ccdc47b2155145588597157c7962",
+        "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
+        "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
+        "prepared_from_commit": "25b2a0b26c00ccdc47b2155145588597157c7962",
+        "signed_commit_pending": false,
+        "signature_verified": true,
+        "commit_deferred_by_user": false,
+        "rebuild_status": "Registered source commit verified against 1033 public build inputs; trusted relay separately pinned. Network-isolated optimized RPM and packaged-binary native synthetic QA passed. Not a claim of a clean or bit-identical rebuild."
+      },
+      "artifact": {
+        "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.25-source25-e7d8c719de21.rpm",
+        "sha256": "e7d8c719de212ffddac0f5f2ae0671927a1f7734bf6a310825386383e4f4c583"
+      },
+      "install": {
+        "mode": "versioned-user-prefix",
+        "prefix": ".local/opt/coucou/0.5.1-mochi.32",
+        "installer": "scripts/coucou_user_install.py",
+        "launcher": ".local/bin/coucou",
+        "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
+        "role": "Prepare immutable application files only; HOME manager owns launchers and helpers"
+      }
+    }
+  ]
 }
