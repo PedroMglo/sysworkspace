@@ -47,6 +47,27 @@ outro perfil authselect. visudo -c só valida sintaxe, não acesso ou posse da c
 
 ## Instalação nova e alteração controlada
 
+### Origem FIDO estável do sudo
+
+O input sudo-yubikey fixa `origin=pam://fedora appid=pam://fedora`. Este valor é
+a identidade da inscrição existente, não o hostname que o computador deve usar.
+Em 03-11-2026, o hostname transitório vinha do DHCP e alternava entre fedora e
+NOSdrive. O ensaio PAM isolado, expressamente autorizado, autenticou com
+pam://fedora, enquanto o sudo normal falhava. Não se leu/exportou a inscrição.
+
+A origem explícita evita que uma mudança de rede altere essa identidade.
+Numa instalação nova, confirmar que a inscrição usa a mesma origem; não regenerar
+ou substituir fatores por rotina. A configuração sudo-password e sudoers fica
+intacta. Esta alteração desejada requer autorização própria antes da aplicação.
+Aplicação seletiva usa o payload do gestor SYSTEM com apenas sudo-yubikey e
+nenhuma ação, conservando os locks, preflight, backup/journal e rollback existentes.
+Nunca aplicar o grupo inteiro para corrigir este único input. Não alterar
+authselect/system-auth, Polkit ou o hostname como efeito indireto da correção.
+
+Ver a [orientação Yubico sobre redes dinâmicas](https://github.com/Yubico/pam-u2f).
+
+### Preparação e instalação
+
 1. Confirmar versão Fedora/authselect, pacote pam-u2f/pamu2fcfg e requisitos da
    stack. Os dois pacotes estão declarados no grupo desktop-base; a imagem mínima
    não contém pam-u2f e o cenário VM prepara agora esse requisito separadamente.

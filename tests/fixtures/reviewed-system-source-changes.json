@@ -5,6 +5,11 @@
       "before_sha256": "4291855c24831f7f92d6256b87d2612272fbb0fbe1eb1f99b4c2bea64d290175",
       "after_sha256": "63bef86305041979d197b908cabfe805e82ffa2acdc3a085a46a2ab97256abfc",
       "reason": "Remove the duplicate vm.swappiness assignment; 99-swappiness.conf remains its only desired source. Destinations, metadata and desired scalar values stay unchanged."
+    },
+    "/etc/pam.d/sudo-yubikey": {
+      "before_sha256": "47721d5933e61ede141e4f069a4f0c442b01915c3263084294ab3d7eee1e95d1",
+      "after_sha256": "29b14c5bd6dc74705ace82f9835de5b7056d048f14e04cfc979f1a23ae952dd8",
+      "reason": "Pin the RP origin accepted by the existing enrollment in the approved isolated physical test; DHCP hostname changes between fedora and NOSdrive must not change sudo authentication. No enrollment, fallback or other PAM stack is modified."
     }
   }
 }
