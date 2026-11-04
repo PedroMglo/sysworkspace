@@ -157,6 +157,16 @@ Conservar ambos os repositórios e os backups privados num destino seguro antes
 de reinstalar. O checkout sysworkspace integra o projeto em ~/home-infrastructure,
 mas não contém o workload nem os seus dados. Repor esse checkout próprio, manter
 a assinatura Git e ativar os seus hooks versionados com `git config core.hooksPath
-.githooks` dentro do projeto. Não foi configurado remoto nem publicado esse
-repositório automaticamente. A recuperação de credenciais/dados segue os backups
-privados do workload, nunca capture HOME.
+.githooks` dentro do projeto. O repositório privado
+[PedroMglo/home-infrastructure](https://github.com/PedroMglo/home-infrastructure)
+contém as fontes e o histórico assinado do laboratório. Para recuperar o checkout,
+com autenticação GitHub autorizada:
+
+```sh
+git clone https://github.com/PedroMglo/home-infrastructure.git ~/home-infrastructure
+git -C ~/home-infrastructure config core.hooksPath .githooks
+```
+
+Dados runtime, inventário privado, backups e credenciais não são enviados para
+esse repositório. A recuperação desses dados segue os backups privados do
+workload, nunca capture HOME.
