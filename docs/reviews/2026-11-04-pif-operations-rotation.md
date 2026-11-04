@@ -72,11 +72,18 @@ Preservar reviews/backups PDKP e outros ficheiros staged concorrentes.
 ## SHA256 das fontes revistas
 
 - scripts/production_guard.py: 4e49b75bc778affce862cd403fa384b32941a62dd1416a047571b5315fb43d4f
-- scripts/production_rotation.py: 70721f48996098ee13516d9a0a0ab52fab92aa7cfdca48bfbee0e39ed9e04512
-- scripts/production_maintenance.py: bf448b6f7ae275b772e3b0b9e242ec55a84b757c2d65adb74386eb48ec44fb9e
+- scripts/production_rotation.py: 39aca6fd0706180c9ecd795dea2b2b4e3938cc301043763db0497a83a15c5dd1
+- scripts/production_maintenance.py: 1bc52bce61e67ae21e5881500e9b3e987071f11fd8c22cf2181d1697e1605d65
 - scripts/production_cutover.py: 9499774a6c8ff90c7ad0a67a0b1f0c9df96648a6f2b6f5efe96cc258c30281cc
 - scripts/knowledge_onboarding.py: c454781088ac014cab77a18ba6a8e6c8ddb1f32aa9551fcaedcba0d5e4ad2bc0
 - scripts/production_client.py: 083f68b42c567557954f4819e79471d8d83c70a8ae9d12451c2faf06af89356e
 - deploy/pif-api-graceful.conf.example: 41d5da46f70eba2e71f1c242be8f8d3551a7cd1066fe6e0d7c73a839967c2854
 - deploy/pif-identity-rotation.service.example: 9b6ab53418f2723f1f453a1e85f59eab300d74e07a746307d7587734fa4bd781
 - deploy/pif-identity-rotation.timer.example: d455e074fcb5f47abe7972aa86301758d5ffc3c974468da45adaa08f68fa728d
+- scripts/production_control.py: cbdf7bc5a44da05dec2719a78ee5154ce006b41fa628f7f578aa42fea926ccd3
+- scripts/production_smoke.py: 5a1dee820e70df48522d80d3aa2213bba02ee7a26d4bd48822733fb79d9c8761
+
+Nota: saídas de erro do operador usam códigos sanitizados; enroll permite
+selecionar uma geração já emitida para um nome estável, respeitando revogações
+manuais. Checkpoint directo do bootstrap recusa uso após deployment; o hook
+coordenado é a entrada suportada. Smoke também partilha o lock global.
