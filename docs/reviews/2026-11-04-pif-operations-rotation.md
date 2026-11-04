@@ -14,7 +14,9 @@ Scripts e timers pertencem ao projeto; esta review guarda só a integração hos
 Fonte API deploy/pif-api-graceful.conf.example -> privado
 .pif/production/operations/30-pif-graceful.conf. Symlink único na conta:
 .config/systemd/user/pif-api.service.d/30-pif-graceful.conf. Recusar destino alheio.
-Apenas TimeoutStopSec=infinity: Uvicorn fecha admissão e espera pedidos em curso;
+TimeoutStopSec=infinity e ExecStop=podman stop --ignore --time -1 pif-api.
+Reset ExecStopPost, substituindo rm -f por rm -v -i apenas do container parado.
+Uvicorn fecha admissão e espera pedidos em curso;
 SQL tem os próprios limites. O operador pode desistir de esperar sem SIGKILL no
 executor. Não alterar o override padrão Fedora ou sinais/serviços de outros projetos.
 
@@ -58,7 +60,8 @@ TimeoutStopUSec=infinity. Enroll dos quatro perfis explícitos, status redigido,
 provar os ficheiros por identidade via HTTPS, sem imprimir valores. Só depois do
 ACK consumidor activar pif-identity-rotation.timer. Sem source role/control novos.
 
-Provas dirigidas:8testes de rotação/locks/manutenção passaram; SQL real aprovado
+Provas dirigidas:8testes de rotação/locks/manutenção passaram; mais1caso novo
+recuperou auditoria após revogação confirmada (0,12s); SQL real aprovado
 em PGUUID/55432 terminou succeeded após SIGTERM da API no runtime congelado,
 sem unknown/replay (1pass/4,57s). Não repetidas baterias/LLM anteriores. Verificar
 unit/timer nativos e um ciclo real; recibos privados PIF, sem tokens nos logs.
@@ -72,12 +75,12 @@ Preservar reviews/backups PDKP e outros ficheiros staged concorrentes.
 ## SHA256 das fontes revistas
 
 - scripts/production_guard.py: 4e49b75bc778affce862cd403fa384b32941a62dd1416a047571b5315fb43d4f
-- scripts/production_rotation.py: 39aca6fd0706180c9ecd795dea2b2b4e3938cc301043763db0497a83a15c5dd1
-- scripts/production_maintenance.py: 1bc52bce61e67ae21e5881500e9b3e987071f11fd8c22cf2181d1697e1605d65
+- scripts/production_rotation.py: c217da5272321ab6d184806012878d04749cd9ae351d113f0d34ab72ebf82314
+- scripts/production_maintenance.py: 0da94ef4fd3b4df7bec688c383c353c6d8faac0fb940e72d5412f5923d3895ef
 - scripts/production_cutover.py: 9499774a6c8ff90c7ad0a67a0b1f0c9df96648a6f2b6f5efe96cc258c30281cc
 - scripts/knowledge_onboarding.py: c454781088ac014cab77a18ba6a8e6c8ddb1f32aa9551fcaedcba0d5e4ad2bc0
 - scripts/production_client.py: 083f68b42c567557954f4819e79471d8d83c70a8ae9d12451c2faf06af89356e
-- deploy/pif-api-graceful.conf.example: 41d5da46f70eba2e71f1c242be8f8d3551a7cd1066fe6e0d7c73a839967c2854
+- deploy/pif-api-graceful.conf.example: df9949217899e9901027ad71a6c5013513c774e28da65522cdd893848dc3a969
 - deploy/pif-identity-rotation.service.example: 9b6ab53418f2723f1f453a1e85f59eab300d74e07a746307d7587734fa4bd781
 - deploy/pif-identity-rotation.timer.example: d455e074fcb5f47abe7972aa86301758d5ffc3c974468da45adaa08f68fa728d
 - scripts/production_control.py: cbdf7bc5a44da05dec2719a78ee5154ce006b41fa628f7f578aa42fea926ccd3
@@ -87,3 +90,12 @@ Nota: saídas de erro do operador usam códigos sanitizados; enroll permite
 selecionar uma geração já emitida para um nome estável, respeitando revogações
 manuais. Checkpoint directo do bootstrap recusa uso após deployment; o hook
 coordenado é a entrada suportada. Smoke também partilha o lock global.
+
+Delta final: a revogação reconcilia audit_event ausente após commit já confirmado,
+sem duplicar a prova numa repetição; falha dirigida verificada antes do timer.
+
+Correção Quadlet: só TimeoutStopSec=infinity não bastava, pois ExecStop gerado
+continuava rm -f com prazo Podman10s. Prova nativa nova em user unit/container
+descartável sem rede terminou drenagem12s (1passed/12,66s), sem force-kill.
+Helper oficial recusa tanto deadline finito como ExecStop/ExecStopPost inseguros.
+Não foi parado nem reiniciado qualquer container de produção nesta prova.
