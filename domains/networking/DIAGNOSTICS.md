@@ -195,3 +195,9 @@ a decisão administrativa, rever a relação do catálogo e executar check.py e 
 suite, sem aplicar configurações. Reverter a decisão reabre a fila; não restaura
 nem altera estado de execução. Backups, journals, locks, permissões e destinos
 Linux existentes mantêm os seus contratos.
+
+## Performance e entrada central
+
+`sysworkspace network status|diagnose|benchmark|routes|firewall|vpn|optimize|diff|validate|rollback`
+integra consultas pontuais e medições sem outro gestor. [Guia e limites](PERFORMANCE.md)
+e [auditoria de 04-11-2026](../../docs/reviews/2026-11-04-network-audit.md).

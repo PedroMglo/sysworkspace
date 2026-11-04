@@ -13,7 +13,7 @@ import sys
 
 import manage
 import packages
-from workstation_core import audit, queries
+from workstation_core import audit, network, queries
 from workstation_core.experience import cli as experience
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -319,6 +319,7 @@ def main(argv=None):
         return experience.default(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
+    network.add_parser(subs)
     queries.add_parsers(subs)
     experience.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
@@ -355,6 +356,8 @@ def main(argv=None):
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
     args = parser.parse_args(argv)
+    if args.command == 'network':
+        return network.handle(args, ROOT)
     if args.command in experience.COMMANDS:
         return experience.handle(args, ROOT)
     if args.command in queries.COMMANDS:
