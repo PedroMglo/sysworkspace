@@ -69,15 +69,17 @@ def firewall():
 
 
 def status(root):
-    module = network_checks.rede(root)
-    links = module.dns_links()
+    services = {u: run(['systemctl', 'is-active', u]) for u in
+                ('NetworkManager', 'systemd-resolved', 'firewalld', 'tailscaled', 'docker',
+                 'proton-tailscale-routing')}
+    # resolvectl may activate its D-Bus service: passive views must not do that.
+    links = (network_checks.rede(root).dns_links()
+             if services['systemd-resolved']['text'].strip() == 'active' else None)
     dns = None if links is None else [dict(device=r['dev'], default=r['default'],
         root_domain=r['root_domain'], server_count=len(r['servers'].split())) for r in links]
     return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 interfaces=interfaces(), dns=dns, routes=network_checks.route_decisions(root),
-                services={u: run(['systemctl', 'is-active', u]) for u in
-                          ('NetworkManager', 'systemd-resolved', 'firewalld', 'tailscaled', 'docker',
-                           'proton-tailscale-routing')}, firewall=firewall(),
+                services=services, firewall=firewall(),
                 limitations=['Presença de interface/serviço e rota não prova kill switch, tráfego ou acesso remoto.',
                              'Sem consulta de IP público, perfis autenticados ou ativação de serviços.'])
 

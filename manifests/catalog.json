@@ -1258,6 +1258,26 @@
         "A revisão cobre só a entrada link da conta; não prova disponibilidade, propriedade, origem, finalidade ou recuperação do destino.",
         "Não há alvos HOME, requisitos, dependência de montagem ou nova rotina de instalação; alterar o catálogo não muda a máquina."
       ]
+    },
+    {
+      "id": "household",
+      "name": "Casa inteligente",
+      "domain": "networking",
+      "manager": "external",
+      "classification": "EXTERNAL",
+      "purpose": "Arquitetura doméstica local-first, inventário privado e diagnóstico; workload Home Assistant num projeto separado.",
+      "resources": [],
+      "observation_command": [
+        "sysworkspace",
+        "home",
+        "status",
+        "--json"
+      ],
+      "procedure": "domains/networking/HOUSEHOLD.md",
+      "notes": [
+        "Candidatos e políticas são propostas; não criam VLANs nem alteram router, VPN ou firewall.",
+        "Home Assistant, dados e backups pertencem ao projeto home-infrastructure."
+      ]
     }
   ],
   "relations": [

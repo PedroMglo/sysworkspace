@@ -12,7 +12,7 @@ import manage
 import packages
 import system_root
 from workstation_core.sources import regular_source, system_source
-from workstation_core import coverage, manual_apps
+from workstation_core import coverage, household, manual_apps
 from workstation_core.system_activation import validate_groups
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +85,7 @@ def main():
         for profile in ['original', 'portable']:
             paths = manage.items(Path(temp) / profile, profile)
             assert paths and all('@HOME@' not in str(item[4]) for item in paths)
+    household.load(ROOT)
     report = coverage.report(ROOT)
     assert not report['unreferenced_sources'], report['unreferenced_sources']
     print(f'OK: {count} text files; JSON/TOML/Python, home templates, system manifest, manifests and asset hashes')

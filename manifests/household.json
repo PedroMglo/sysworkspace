@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "production": {
+    "strategy": "home-assistant-os",
+    "host": "unassigned",
+    "initial_topology": "shared-lan",
+    "remote_access": "tailscale",
+    "automatic_activation": false
+  },
+  "networks": [
+    {
+      "id": "personal",
+      "prefix": "192.168.10.0/24",
+      "state": "candidate"
+    },
+    {
+      "id": "iot",
+      "prefix": "192.168.20.0/24",
+      "state": "candidate"
+    },
+    {
+      "id": "services",
+      "prefix": "192.168.30.0/24",
+      "state": "candidate"
+    },
+    {
+      "id": "guests",
+      "prefix": "192.168.40.0/24",
+      "state": "candidate"
+    }
+  ],
+  "policies": [
+    {
+      "from": "guests",
+      "to": "internal",
+      "action": "deny",
+      "state": "proposed"
+    },
+    {
+      "from": "iot",
+      "to": "personal",
+      "action": "deny",
+      "state": "proposed"
+    },
+    {
+      "from": "personal",
+      "to": "home-assistant",
+      "action": "authorized-administration",
+      "state": "proposed"
+    },
+    {
+      "from": "home-assistant",
+      "to": "iot",
+      "action": "integration-specific",
+      "state": "proposed"
+    }
+  ],
+  "lab": {
+    "project": "~/home-infrastructure",
+    "interface": "127.0.0.1",
+    "port": 18123
+  },
+  "capabilities": {
+    "router_model": "unknown",
+    "router_vlan": "unknown",
+    "dhcp_reservations": "unknown",
+    "managed_switch": "absent-user-confirmed",
+    "vlan_access_points": "unknown",
+    "production_host": "unassigned",
+    "thread_border_router": "unknown",
+    "zigbee_coordinator": "unknown"
+  },
+  "physical_layout": {
+    "source": "user-confirmed",
+    "router_location": "ATI",
+    "direct_ethernet_rooms": [
+      "sala",
+      "suite",
+      "escritorio"
+    ],
+    "dedicated_switch": false
+  }
+}

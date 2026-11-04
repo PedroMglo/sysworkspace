@@ -157,3 +157,9 @@ completa. O resultado selected_probes explicita o âmbito; disponível não sign
 que uma observação parcial esteja completa. A sonda routing_decisions preserva
 sucessos por família e complete_in_supported_scope=false quando falta leitura de
 rota/interface. É DYNAMIC, sem desejado, reconciliação, sudo, novo daemon ou polling.
+
+## Casa inteligente
+
+`sysworkspace home` integra inventário, arquitetura e diagnóstico doméstico.
+[Operação, laboratório e limites](HOUSEHOLD.md). Os prefixos são candidatos;
+workloads e dados Home Assistant permanecem no projeto próprio.

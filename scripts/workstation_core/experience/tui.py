@@ -129,6 +129,7 @@ class HomeScreen(TaskScreen):
                 yield Button('Analisar máquina', id='analyze', disabled=True)
                 yield Button('Recuperar', id='operations', disabled=True)
             yield Button('Aplicações globais', id='applications', disabled=True)
+            yield Button('Casa inteligente', id='household', disabled=True)
             with Horizontal(classes='actions'):
                 yield Button('Recarregar resumo', id='refresh')
                 yield Button('Ajuda', id='help')
@@ -163,7 +164,7 @@ class HomeScreen(TaskScreen):
 
     def load(self, refresh=False):
         self.started = time.monotonic()
-        for name in ('search', 'changes', 'analyze', 'operations', 'applications'):
+        for name in ('search', 'changes', 'analyze', 'operations', 'applications', 'household'):
             self.query_one('#' + name, Button).disabled = True
         self.query_one('#reading', Static).update(literal('A atualizar catálogo e referência Git…'))
         self.begin(lambda: self.app.service.overview(refresh=refresh), self.loaded)
@@ -188,7 +189,7 @@ class HomeScreen(TaskScreen):
         count = str(data['proposals']) if data['proposals'] is not None else 'desconhecido'
         self.query_one('#proposals', Static).update(literal('Propostas no checkout: ' + count + ' (não são problemas do Fedora).'))
         self.render_observations()
-        for name in ('search', 'changes', 'analyze', 'operations', 'applications'):
+        for name in ('search', 'changes', 'analyze', 'operations', 'applications', 'household'):
             self.query_one('#' + name, Button).disabled = False
         self.app.metrics['initial_read_seconds'] = time.monotonic() - self.started
         self.query_one('#search', Button).focus()
@@ -207,8 +208,40 @@ class HomeScreen(TaskScreen):
         elif event.button.id == 'applications':
             from .application_screens import ApplicationScreen
             self.app.push_screen(ApplicationScreen())
+        elif event.button.id == 'household':
+            self.app.push_screen(HouseholdScreen())
         elif event.button.id == 'refresh':
             self.load(refresh=True)
+
+
+class HouseholdScreen(TaskScreen):
+    """Passive household view; no runtime calls, service activation or active probes."""
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=False)
+        with VerticalScroll(id='body'):
+            yield block('Casa inteligente', classes='heading')
+            yield block('A consultar estado passivo…', id='reading')
+            yield Button('Estado', id='household-status')
+            yield Button('Arquitetura e dependências', id='household-plan')
+            yield block('CLI: sysworkspace home doctor --active\n'
+                        'Laboratório: sysworkspace home lab plan\n'
+                        'Abrir este ecrã não arranca serviços nem executa sondas ativas.')
+        yield Footer()
+
+    def on_mount(self):
+        self.load('status')
+
+    def load(self, action):
+        from workstation_core import household
+        root = self.app.service.context.root
+        operation = (lambda: household.architecture(root)) if action == 'plan' else (lambda: household.observe(root))
+        self.begin(operation, lambda data: self.query_one('#reading', Static).update(literal(household.render(data))))
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == 'household-status':
+            self.load('status')
+        elif event.button.id == 'household-plan':
+            self.load('plan')
 
 
 class SearchScreen(TaskScreen):

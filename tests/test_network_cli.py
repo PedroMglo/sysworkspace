@@ -97,3 +97,12 @@ class NetworkTests(unittest.TestCase):
         value['sources']['nft.txt']['rc'] = 1
         with patch.object(Path, 'read_text', return_value=json.dumps(value)):
             self.assertFalse(network.firewall()['available'])
+
+    def test_passive_status_does_not_query_inactive_resolver(self):
+        with patch.object(network, 'run', return_value={'available': False, 'rc': 3, 'text': 'inactive'}), \
+                patch.object(network, 'interfaces', return_value=[]), \
+                patch.object(network.network_checks, 'route_decisions', return_value={}), \
+                patch.object(network.network_checks, 'rede') as rede:
+            data = network.status(Path('/repo'))
+        rede.assert_not_called()
+        self.assertIsNone(data['dns'])
