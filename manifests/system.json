@@ -128,6 +128,10 @@
       "enable": [
         "ollama.service"
       ]
+    },
+    "network-link-priority": {
+      "default": false,
+      "description": "Métricas padrão NetworkManager: Ethernet 300, Wi-Fi 400; perfis explícitos requerem revisão separada. Sem restart automático."
     }
   },
   "files": [
@@ -383,6 +387,13 @@
       "owner": "root:root",
       "capture": false,
       "validation": "zram-input"
+    },
+    {
+      "path": "/etc/NetworkManager/conf.d/50-prefer-ethernet.conf",
+      "mode": "0o644",
+      "group": "network-link-priority",
+      "domain": "networking",
+      "source": "domains/networking/files/etc/NetworkManager/conf.d/50-prefer-ethernet.conf"
     }
   ]
 }
