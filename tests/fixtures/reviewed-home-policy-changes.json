@@ -591,6 +591,15 @@
         ]
       },
       "sha256": "a842e2bf36ff88906304e5d1318175f466689acfc797d3eacc86af598d3a4c6c"
+    },
+    ".config/systemd/user/home-assistant.service": {
+      "reason": "User selected the Fedora workstation as the first production Home Assistant host. Explicitly selected user unit supervises only the rootless project; no network policy, sleep or VPN changes.",
+      "entry": {
+        "target": ".config/systemd/user/home-assistant.service",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "4785ff051f9a89d1af47989da4ab28bc52d1bc1fabc4753b55bbed0ae8994033"
     }
   },
   "retired": {

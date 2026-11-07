@@ -46,8 +46,9 @@ fora do levantamento. Código 0 = conforme no âmbito; 1 = problema confirmado;
 
 ## Intenção e inventário
 
-manifests/household.json é a fonte da arquitetura proposta: produção HAOS,
-topologia inicial simples, quatro prefixos candidatos e políticas futuras.
+manifests/household.json é a fonte da arquitetura proposta: primeira instalação
+de produção em Home Assistant Container no Fedora, bridge rootless, quatro
+prefixos candidatos e políticas futuras. HAOS dedicado fica como evolução.
 `check.py` valida esse contrato; editar e versionar a fonte não cria redes reais.
 Não há writer de router/VLAN/Avahi nem scripts para aplicar regras experimentais.
 
@@ -72,30 +73,88 @@ tokens ou informação de presença pessoal. A CLI não associa automaticamente 
 vizinho a um dispositivo registado: a cache pode conter entradas antigas/falhadas.
 Exemplos sintéticos existem apenas nos testes.
 
-## Laboratório manual
+## Home Assistant no Fedora
 
 ```sh
-sysworkspace home lab plan
-sysworkspace home lab start --execute
-sysworkspace home lab status
-sysworkspace home lab stop --execute
-sysworkspace home lab backup --execute
-sysworkspace home lab restore --backup /caminho/exato/backup.tar.gz --execute
+sysworkspace home service plan
+sysworkspace home service status
+sysworkspace home service doctor
+sysworkspace home service validate
+sysworkspace home service configure # preview; só aceita migração revista
+sysworkspace home service start --execute
+sysworkspace home service stop --execute
 ```
 
 O código, lock da imagem e configuração do workload vivem no seu repositório
 próprio ~/home-infrastructure. Sysworkspace só integra o ponto de entrada.
-A imagem oficial é fixada por digest. O projeto gere uma rede rootless interna
+A imagem oficial é fixada por digest. O projeto gere uma rede rootless
 exclusiva e um container identificado; não toca em outros recursos Docker/Podman.
-Uma prova descartável tem de confirmar localhost e bloqueio de saída para LAN e
-Internet IPv4/IPv6 antes de arrancar o Home Assistant.
+A branch main contém a aplicação de produção. A branch dev e o checkout
+~/home-infrastructure-dev contêm os testes e probes descartáveis, com porta
+18124, prefixo 10.204.0.0/24, rede isolada e dados próprios. Nunca trocar o
+checkout ativo para dev nem copiar os seus dados privados para fazer testes.
+O código comum é testado a partir de dev nas duas árvores antes da publicação.
 
 A interface usa exclusivamente http://127.0.0.1:18123; sem USB, sockets do host,
-modo privilegiado, host networking ou autostart. Usa 2 CPUs/2 GiB. O seed mínimo
+modo privilegiado ou host networking. Usa 2 CPUs/2 GiB. O seed mínimo
 omite default_config, descoberta LAN e cloud; não substitui configurações runtime.
-Isto testa interface/configuração e recuperação, não é infraestrutura Matter real.
-A entrega deixa o laboratório parado. Falha no isolamento impede ativação, sem
-relaxar firewall ou usar rede host como fallback.
+A configuração atual permite saída para Internet e LAN, autorizada pelo utilizador,
+com verificação do routing Proton antes do arranque. O kill switch continua sob
+gestão da aplicação VPN; a observação de rotas não é um ensaio de fugas. A entrada
+web fica apenas no computador. Descoberta LAN, callbacks e Matter não estão validados.
+O seed inclui ficheiros privados próprios para automações, scripts e cenas da UI;
+a migração exige configuração anterior exata e backup, sem substituir preferências.
+
+A fonte da unidade home-assistant.service pertence a este domínio e tem uma entrada
+HOME própria. O runtime e a configuração continuam no projeto. A unidade adota o
+container existente e tenta reiniciar após falha; não muda suspensão, VPN, routing
+ou regras de firewall. `systemctl --user status home-assistant.service` mostra a
+supervisão efetiva. O Fedora tem de permanecer ligado e acordado. O arranque antes
+de login depende da VPN e do linger existente; sem VPN o arranque é recusado.
+`home lab` continua como alias de compatibilidade, sem criar outro gestor.
+
+A publicação de versões pertence à pipeline do projeto: dev passa por lint/testes,
+a promoção prepara uma PR com o SHA dev fixado, e main validada gera tag, release,
+fontes e checksum. Não há auto-merge nem runner público com acesso à LAN.
+O deploy é local e explícito:
+
+```sh
+sysworkspace home service deploy --release v0.1.0
+sysworkspace home service deploy --release v0.1.0 --execute
+```
+
+A segunda operação só aceita uma release publicada com CI concluída. Guarda backup,
+fixa o checkout na versão, valida YAML e recupera a versão anterior em falhas
+previstas. A produção usa um HEAD destacado na tag; desenvolver no checkout dev.
+Consultar CONTRIBUTING.md no projeto para os limites de recuperação de falhas
+abruptas. O plano GitHub atual recusa proteção de branches em repositórios privados;
+o fluxo por PR continua uma convenção de operação, sem imposição pelo servidor.
+
+Aplicação revista da unidade, por seleção exata:
+
+```sh
+python3 scripts/manage.py plan --target .config/systemd/user/home-assistant.service
+python3 scripts/manage.py apply --target .config/systemd/user/home-assistant.service
+systemctl --user daemon-reload
+systemctl --user enable --now home-assistant.service
+```
+
+Antes de backup/restauro, parar o gestor para impedir recuperação concorrente:
+
+```sh
+systemctl --user stop home-assistant.service
+sysworkspace home service stop --execute
+sysworkspace home service backup --execute
+# Apenas para recuperar um backup escolhido explicitamente:
+sysworkspace home service restore --backup /caminho/exato/backup.tar.gz --execute
+systemctl --user start home-assistant.service
+```
+
+Rollback do arranque: `systemctl --user disable --now home-assistant.service`,
+rever `scripts/manage.py history`, planear o rollback do journal exato com
+`rollback --backup CAMINHO --dry-run`, depois executar esse rollback e
+`systemctl --user daemon-reload`. Isto para o HA; para continuar manualmente,
+usar `home service start --execute`. Não apagar os dados para reverter a unidade.
 
 Backups de configuração e dados pertencem ao projeto, em arquivos privados 0600
 com checksum e imagem. Exigem laboratório parado. O restauro recusa links/caminhos
@@ -109,10 +168,10 @@ restaurar um ficheiro não recompõe sessões VPN, DHCP ou políticas dinâmicas
 
 | Opção | Operação, protocolos e recuperação | Decisão |
 |---|---|---|
-| HAOS dedicado | Independente do desktop; gestão integrada de apps/updates/backups; USB físico; requer anfitrião disponível | Estratégia de produção, sem compra agora |
+| HAOS dedicado | Independente do desktop; gestão integrada de apps/updates/backups; USB físico; requer anfitrião disponível | Evolução futura, sem compra agora |
 | HAOS numa VM | Mesma experiência HAOS; requer hypervisor permanente e rede/USB revistos; backup HA mais guest | Alternativa futura se existir anfitrião adequado |
-| HA Container | Runtime/updates/serviços auxiliares geridos separadamente; USB e multicast exigem integração; backup de dados próprio | Laboratório isolado, sem representar Matter suportado |
-| Desenvolvimento temporário Fedora | Arranque manual e descartável; depende do computador e VPN; sem continuidade operacional | Ambiente desta entrega |
+| HA Container | Runtime/updates/serviços auxiliares geridos separadamente; USB e multicast exigem integração; backup de dados próprio | Primeira instalação real no Fedora, sem representar Matter suportado |
+| Desenvolvimento Fedora | Checkout dev com estado, rede e porta próprios; depende do computador | Testes e experiências separados da casa |
 
 A documentação oficial recomenda HAOS e identifica HAOS + Matter Server como o
 percurso suportado de Matter. Container requer serviços e configuração adicionais;
@@ -159,7 +218,7 @@ mas não contém o workload nem os seus dados. Repor esse checkout próprio, man
 a assinatura Git e ativar os seus hooks versionados com `git config core.hooksPath
 .githooks` dentro do projeto. O repositório privado
 [PedroMglo/home-infrastructure](https://github.com/PedroMglo/home-infrastructure)
-contém as fontes e o histórico assinado do laboratório. Para recuperar o checkout,
+contém as fontes e o histórico assinado da aplicação. Para recuperar o checkout,
 com autenticação GitHub autorizada:
 
 ```sh

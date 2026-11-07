@@ -18,16 +18,17 @@ FIELDS = {'id', 'name', 'room', 'type', 'protocol', 'manufacturer', 'model', 'ip
 
 def add_parser(subs):
     p = subs.add_parser('home', help='Casa inteligente: arquitetura, inventário e diagnóstico')
-    p.add_argument('action', choices=('status', 'doctor', 'inventory', 'plan', 'validate', 'lab'), nargs='?', default='status')
-    p.add_argument('lab_action', nargs='?', choices=('plan', 'start', 'status', 'stop', 'backup', 'restore'))
+    p.add_argument('action', choices=('status', 'doctor', 'inventory', 'plan', 'validate', 'service', 'lab'), nargs='?', default='status')
+    p.add_argument('lab_action', nargs='?', choices=('plan', 'start', 'status', 'stop', 'backup', 'restore', 'validate', 'doctor', 'configure', 'deploy'))
     p.add_argument('--json', action='store_true')
     p.add_argument('--active', action='store_true', help='doctor: consultas DNS e poucos pacotes; sem scans')
     p.add_argument('--workloads', action='store_true', help='inventory/validate: consultar runtimes explicitamente')
     p.add_argument('--private', action='store_true', help='Incluir IP/MAC e nomes do inventário privado')
     p.add_argument('--output', type=Path, help='Snapshot privado exclusivo, pasta existente')
     p.add_argument('--inventory', type=Path, help='Registo privado de dispositivos (JSON schema 1)')
-    p.add_argument('--execute', action='store_true', help='Só lab: executar a operação apresentada')
-    p.add_argument('--backup', type=Path, help='Só lab restore: arquivo exato a recuperar')
+    p.add_argument('--execute', action='store_true', help='Só service/lab: executar a operação apresentada')
+    p.add_argument('--backup', type=Path, help='Só service/lab restore: arquivo exato a recuperar')
+    p.add_argument('--release', help='Só service deploy: tag publicada vMAJOR.MINOR.PATCH')
 
 
 def checked_json(path, limit=2_000_000):
@@ -39,9 +40,10 @@ def checked_json(path, limit=2_000_000):
 
 def load(root):
     data = checked_json(root / 'manifests/household.json')
-    if data.get('schema') != 1 or data['production']['strategy'] != 'home-assistant-os':
+    supported = {('home-assistant-os', 'shared-lan'), ('home-assistant-container-fedora', 'rootless-bridge')}
+    if data.get('schema') != 1 or (data['production']['strategy'], data['production']['initial_topology']) not in supported:
         raise ValueError('Contrato doméstico não suportado')
-    if data['production']['automatic_activation'] is not False or data['production']['initial_topology'] != 'shared-lan':
+    if data['production']['automatic_activation'] is not False:
         raise ValueError('Ativação automática/topologia de produção não suportada')
     if data['lab'] != dict(project='~/home-infrastructure', interface='127.0.0.1', port=18123):
         raise ValueError('Contrato de laboratório não suportado')
@@ -173,7 +175,7 @@ def observe(root, inventory=None, private=False, workloads=False):
                     limitation='Cache Avahi; não prova descoberta fim a fim nem disponibilidade de Matter.'),
                 inventory=dict(registered=safe_devices, observed=observed, available=neighbors['available']),
                 lab=dict(project_present=project.is_dir(), runtime='not-queried',
-                         command='sysworkspace home lab status'),
+                         command='sysworkspace home service status'),
                 conflicts=conflicts, runtime_coverage=runtimes['available'],
                 routes_available=all(r['available'] for r in families.values()),
                 capabilities=desired['capabilities'],
@@ -224,9 +226,10 @@ def assessment(data):
 def architecture(root):
     desired = load(root)
     return dict(schema=1, desired=desired, changes_applied=False,
-                operations=['Inventário e diagnóstico pontuais', 'Laboratório rootless manual num projeto separado'],
+                operations=['Inventário e diagnóstico pontuais', 'Serviço rootless no projeto próprio; ativação explícita'],
                 readiness=[dict(feature='segmentação VLAN', state=STATES[3], reason='Gateway/switch/AP por confirmar'),
-                           dict(feature='HAOS de produção', state=STATES[3], reason='Estratégia escolhida; anfitrião permanente não atribuído'),
+                           dict(feature='Home Assistant no Fedora', state=STATES[2], reason='Anfitrião escolhido; consultar home service doctor e systemctl --user status home-assistant'),
+                           dict(feature='HAOS dedicado', state=STATES[5], reason='Evolução futura; primeira instalação no Fedora por decisão do utilizador'),
                            dict(feature='Matter/Thread/Zigbee', state=STATES[4], reason='Hardware, commissioning e configuração real não verificados')])
 
 
@@ -254,16 +257,21 @@ def render(data):
 
 
 def handle(args, root):
-    if args.action == 'lab':
+    if args.action in ('service', 'lab'):
         if args.active or args.workloads or args.inventory or args.private or args.output:
-            raise ValueError('Opções de diagnóstico não são opções do laboratório')
+            raise ValueError('Opções de diagnóstico não são opções do serviço')
         if args.backup and args.lab_action != 'restore':
             raise ValueError('--backup exige lab restore')
+        if args.release and (args.action != 'service' or args.lab_action != 'deploy'):
+            raise ValueError('--release exige service deploy')
         project = Path(load(root)['lab']['project']).expanduser()
-        entry = project / 'lab.py'
+        deploy = args.lab_action == 'deploy'
+        if deploy and (args.action != 'service' or not args.release):
+            raise ValueError('Usar service deploy --release vMAJOR.MINOR.PATCH')
+        entry = project / ('deploy.py' if deploy else 'home.py' if args.action == 'service' else 'lab.py')
         if not entry.is_file() or entry.is_symlink() or project.is_symlink():
             raise ValueError('Projeto de laboratório ausente ou redirecionado; consultar o guia doméstico')
-        argv = [sys.executable, str(entry), args.lab_action or 'plan']
+        argv = [sys.executable, str(entry), '--tag', args.release] if deploy else [sys.executable, str(entry), args.lab_action or 'plan']
         if args.execute:
             argv.append('--execute')
         if args.backup:
@@ -271,7 +279,7 @@ def handle(args, root):
         if args.json:
             argv.append('--json')
         return subprocess.call(argv)
-    if args.lab_action or args.execute or args.backup or (args.active and args.action != 'doctor'):
+    if args.lab_action or args.execute or args.backup or args.release or (args.active and args.action != 'doctor'):
         raise ValueError('Opções de execução incompatíveis com esta consulta')
     if args.workloads and args.action not in ('inventory', 'validate'):
         raise ValueError('--workloads exige inventory ou validate')

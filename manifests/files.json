@@ -313,6 +313,13 @@
       "domain": "networking"
     },
     {
+      "target": ".config/systemd/user/home-assistant.service",
+      "source": "domains/networking/home/.config/systemd/user/home-assistant.service",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "networking"
+    },
+    {
       "target": ".config/systemd/user/spatial-overview.service",
       "source": "domains/desktop/home/.config/systemd/user/spatial-overview.service",
       "mode": "0o644",
