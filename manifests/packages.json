@@ -494,7 +494,8 @@
     "iproute",
     "less",
     "systemd",
-    "util-linux"
+    "util-linux",
+    "util-linux-core"
   ],
   "comandos": {
     "bash": "bash",
@@ -554,7 +555,8 @@
     "grim": "grim",
     "loginctl": "systemd",
     "wlrctl": "wlrctl",
-    "wtype": "wtype"
+    "wtype": "wtype",
+    "logger": "util-linux-core"
   },
   "installed": [
     {
@@ -2022,6 +2024,13 @@
       "keys": {
         "RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc": "domains/development/files/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc"
       }
+    }
+  },
+  "external_commands": {
+    "%h/_projects/personal-document-knowledge-platform/.venv/bin/python": {
+      "owner": "project:personal-document-knowledge-platform",
+      "purpose": "Interpretador do coordenador de backup e recuperação do projeto; não instalar nem gerir o seu ambiente pelo anfitrião.",
+      "documentation": "docs/reviews/2026-11-04-pdkp-backups.md"
     }
   }
 }

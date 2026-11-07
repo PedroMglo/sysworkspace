@@ -98,6 +98,47 @@ def fake_proton(**broken):
 
 
 class ProtonSessionTests(unittest.TestCase):
+    def test_autostart_waits_for_clock_after_uplink_without_changing_wall_time(self):
+        now = [0.0]
+        with mock.patch.object(self.s, 'physical_uplink', return_value=True), \
+                mock.patch.object(self.s, 'clock_synchronized', side_effect=[False, False, True]), \
+                mock.patch.object(self.s.time, 'monotonic', side_effect=lambda: now[0]), \
+                mock.patch.object(self.s.time, 'sleep', side_effect=lambda n: now.__setitem__(0, now[0] + n)):
+            result = self.s.wait_for_startup(timeout=10)
+        self.assertTrue(result['ntp_synchronized'])
+        self.assertFalse(result['deadline_expired'])
+        self.assertEqual(now[0], 4)
+
+    def test_unavailable_clock_is_unknown_and_wait_has_a_monotonic_deadline(self):
+        now = [0.0]
+        with mock.patch.object(self.s, 'physical_uplink', return_value=True), \
+                mock.patch.object(self.s, 'clock_synchronized', return_value=None), \
+                mock.patch.object(self.s.time, 'monotonic', side_effect=lambda: now[0]), \
+                mock.patch.object(self.s.time, 'sleep', side_effect=lambda n: now.__setitem__(0, now[0] + n)):
+            result = self.s.wait_for_startup(timeout=5)
+        self.assertIsNone(result['ntp_synchronized'])
+        self.assertTrue(result['deadline_expired'])
+        self.assertEqual(now[0], 5)
+
+    def test_clock_failure_does_not_prevent_vpn_bootstrap_and_check_never_waits(self):
+        native = types.ModuleType(f'{BASE}.__main__')
+        native.main = mock.Mock(return_value=0)
+        startup = {'physical_uplink': True, 'ntp_synchronized': False, 'deadline_expired': True}
+        status = {'patches': [], 'tested': True, 'versions': {}}
+        with mock.patch.dict(sys.modules, {f'{BASE}.__main__': native}), \
+                mock.patch.object(sys, 'argv', ['x', '--start-minimized']), \
+                mock.patch.object(self.s, 'wait_for_startup', return_value=startup), \
+                mock.patch.object(self.s, 'apply_patches', return_value=status), \
+                mock.patch.object(self.s, 'save_status') as save:
+            self.assertEqual(self.s.main(), 0)
+        native.main.assert_called_once()
+        self.assertEqual(save.call_args.args[0]['startup'], startup)
+        with mock.patch.object(sys, 'argv', ['x', '--check']), \
+                mock.patch.object(self.s, 'apply_patches', return_value=status), \
+                mock.patch.object(self.s, 'wait_for_startup', side_effect=AssertionError('unexpected wait')), \
+                mock.patch('builtins.print'):
+            self.assertEqual(self.s.main(), 0)
+
     def run_patches(self, **broken):
         mods = fake_proton(**broken)
         with mock.patch.dict(sys.modules, mods), mock.patch.object(self.s, 'versions', lambda: {'proton-vpn-gtk-app': '4.18.6'}):

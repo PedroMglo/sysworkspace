@@ -12,7 +12,8 @@
    they have a close button (Hyprland does not draw titlebars).
 5. The tray icon re-registers whenever the bar's StatusNotifierWatcher
    restarts (upstream registers once and the icon is lost).
-6. With --start-minimized (autostart), wait up to 45s for a physical uplink.
+6. Autostart waits up to 120s for the uplink and clock synchronisation. The
+   deadline still launches the app, so NTP blocked by the VPN cannot deadlock it.
 
 Each patch checks that its target still exists *and* is still used by the code
 that matters (co_names), so an upstream refactor shows up as "alvo-ausente"
@@ -46,6 +47,29 @@ STATUS = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / 
 
 class TargetMissing(Exception):
     """O código do Proton mudou: o patch já não tem onde atuar."""
+
+
+def clock_synchronized():
+    try:
+        result = subprocess.run(
+            ["timedatectl", "show", "-p", "NTPSynchronized", "--value"],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    value = result.stdout.strip()
+    return value == "yes" if result.returncode == 0 and value in ("yes", "no") else None
+
+
+def wait_for_startup(timeout=120):
+    """Bounded observation only; never change the clock, firewall or VPN state."""
+    deadline = time.monotonic() + timeout
+    while True:
+        uplink, synchronized = physical_uplink(), clock_synchronized()
+        ready = uplink and synchronized is True
+        if ready or time.monotonic() >= deadline:
+            return {"physical_uplink": uplink, "ntp_synchronized": synchronized,
+                    "deadline_expired": not ready}
+        time.sleep(min(2, max(0, deadline - time.monotonic())))
 
 
 def need(obj, *names):
@@ -282,12 +306,13 @@ def main() -> int:
         return 1 if any(p["impact"] == "reconexão" for p in bad) else 2 if bad else 0
 
     sys.argv[0] = "protonvpn-app"
-    if "--start-minimized" in sys.argv:
-        deadline = time.monotonic() + 45
-        while not physical_uplink() and time.monotonic() < deadline:
-            time.sleep(1)
+    startup = wait_for_startup() if "--start-minimized" in sys.argv else None
+    if startup and startup["deadline_expired"]:
+        _log("Autostart readiness deadline: uplink/clock not confirmed; starting app to allow VPN bootstrap")
 
     status = apply_patches()
+    if startup is not None:
+        status["startup"] = startup
     save_status(status)
     report(status)
 
