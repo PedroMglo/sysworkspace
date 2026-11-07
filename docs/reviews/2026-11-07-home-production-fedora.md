@@ -23,9 +23,9 @@ inventário privado ou backups da aplicação.
 | Preservação | Configuração anterior comparada à fonte revista; backup privado antes da migração; morada, autenticação e armazenamento UI preservados |
 | Serviço | IMPLEMENTADO E VALIDADO em sessão: home-assistant.service enabled/active, adoção do container existente e doctor saudável |
 | Arranque sem login/reboot | IMPLEMENTADO MAS NÃO VALIDADO: depende da VPN e do linger existente; não foi feito reboot nem alterada a suspensão |
-| CI e releases | IMPLEMENTADO E VALIDADO: CI real em main/dev; v0.1.0 criada pela pipeline, com fontes e checksum |
-| Promoção por PR | IMPLEMENTADA; não faz merge automaticamente; exige decisão explícita de integração |
-| Deploy local | Contrato publicado/CI verificado e idempotência exercitada; recuperação de configuração testada em temporários; não foi injetada falha de imagem real na produção |
+| CI e releases | IMPLEMENTADO E VALIDADO: CI real em main/dev; v0.1.0 e v0.1.1 criadas pela pipeline, com fontes e checksum |
+| Promoção por PR | IMPLEMENTADO E VALIDADO: a pipeline criou a PR #2; merge realizado após autorização explícita do utilizador, sem auto-merge |
+| Deploy local | IMPLEMENTADO E VALIDADO: v0.1.1 aplicada a partir da release publicada, com backup, validação YAML sem rede, checkout imutável e reinício saudável; falhas de recuperação ensaiadas em temporários, sem injeção de falhas de imagem na produção |
 | Proteção de main no servidor | BLOQUEADO POR CONFIGURAÇÃO EXTERNA: GitHub HTTP 403 exige Pro para esta funcionalidade num repositório privado; não houve mudança de visibilidade ou contratação |
 | Dispositivos, callbacks e descoberta LAN | IMPLEMENTADO MAS NÃO VALIDADO: saída LAN permitida; faltam modelos e ensaios reais |
 | Matter/Thread/Zigbee | BLOQUEADO POR HARDWARE/CONFIGURAÇÃO EXTERNA: controladores, rádios/border router e multicast/IPv6 ainda por validar |
@@ -59,8 +59,16 @@ divisões, auxiliares e lógica; integrações físicas serão validadas por mod
 
 `python3 scripts/check.py`, Ruff dos Python alterados e a suite completa passaram:
 2070 testes, com 28 testes opcionais ignorados. A release inicial passou a suite
-do projeto com 27 testes; a correção de recuperação preparada em dev acrescenta
-um teste (28). A CI de promoção criou a PR #2 e validou o candidato; o merge
-permanece uma decisão explícita. O arquivo da release inicial foi descarregado,
+do projeto com 27 testes; a correção de recuperação na v0.1.1 acrescenta um teste
+(28). A CI de promoção criou a PR #2 e validou o candidato; o merge foi autorizado
+explicitamente antes de executar. O arquivo da release inicial foi descarregado,
 o SHA-256 foi confirmado e a lista de membros não contém dados privados, tests
 ou tools. Gitleaks verificou o histórico público do projeto sem encontrar fugas.
+
+Depois do deploy real da v0.1.1, o journal privado confirmou HTTP saudável,
+autenticação exigida (401 sem credenciais), unidade ativa, rotas/regras IPv4/IPv6
+inalteradas, os mesmos containers em execução e Tailscale Running/Online. A imagem,
+rede e recursos permaneceram iguais à v0.1.0. A evidência de uma eventual tentativa
+falhada com outra imagem fica marcada como não restaurável; só o backup válido
+anterior é usado na recuperação. O reboot e os equipamentos físicos continuam
+fora do âmbito de validação desta sessão.
