@@ -90,7 +90,7 @@ instalador Arch do fornecedor; lido como texto, sem execução, fixa o fingerpri
 Verificação isolada com keyring de ficheiros temporário confirmou `digests
 signatures OK` para o RPM 26.1103.32239. Não alterou a base/keyring RPM nativa.
 
-Proposta delimitada, pendente de autorização específica de confiança: importar
+Intervenção delimitada, autorizada especificamente pelo utilizador: importar
 apenas `/etc/pki/rpm-gpg/RPM-GPG-KEY-chatgpt-3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.asc`
 com `sudo rpmkeys --import`, e verificar novamente o RPM em cache. Não executar
 DNF automatic, atualizar aplicações, alterar repositórios ou desligar gpgcheck.
@@ -99,3 +99,15 @@ ausência da chave no keyring nativo. A remoção posterior da confiança desta 
 exata é uma decisão separada, pois impede futuras validações e não desfaz updates.
 SHA256 da chave pública revista:
 `6c8933f828af390b2457f9e2d234082d783d6e4bb1911615b4861c6c61f4ea5a`.
+
+Executada com autenticação nativa e sucesso: a chave estava ausente no keyring
+RPM antes da importação; fingerprint/bytes novamente conferidos. A verificação
+posterior no keyring real devolveu `digests signatures OK` para o RPM em cache.
+Nenhum DNF/update foi executado. `dnf5-automatic.service` conserva o resultado
+histórico failed até uma nova execução; não se apagou essa falha com reset-failed
+nem se declarou sucesso de uma transação que ainda não ocorreu.
+
+As alterações do anfitrião e este procedimento estão na branch
+`fix/startup-alerts-20261107`, com commits assinados e hooks nativos. Sem push
+ou merge nesta intervenção. As fontes novas da recuperação permanecem no projeto
+PIF, respeitando a suspensão de commits desse projeto.
