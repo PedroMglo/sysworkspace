@@ -463,6 +463,7 @@
         "networkPreference",
         "cursorSettings",
         "acLockTimeout",
+        "acSuspendTimeout",
         "acPostLockMonitorTimeout",
         "batteryMonitorTimeout",
         "batteryLockTimeout",

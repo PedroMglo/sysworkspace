@@ -298,6 +298,7 @@
     }
   },
   "acLockTimeout": 600,
+  "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 60,
   "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 600,

@@ -132,6 +132,10 @@
     "network-link-priority": {
       "default": false,
       "description": "Métricas padrão NetworkManager: Ethernet 300, Wi-Fi 400; perfis explícitos requerem revisão separada. Sem restart automático."
+    },
+    "remote-access-power": {
+      "default": false,
+      "description": "Acesso remoto na corrente: fechar a tampa bloqueia a sessão sem suspender. Em bateria mantém a política existente. Recarregar systemd-logind após aplicar."
     }
   },
   "files": [
@@ -394,6 +398,13 @@
       "group": "network-link-priority",
       "domain": "networking",
       "source": "domains/networking/files/etc/NetworkManager/conf.d/50-prefer-ethernet.conf"
+    },
+    {
+      "path": "/etc/systemd/logind.conf.d/60-remote-access-ac.conf",
+      "mode": "0o644",
+      "group": "remote-access-power",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/systemd/logind.conf.d/60-remote-access-ac.conf"
     }
   ]
 }
