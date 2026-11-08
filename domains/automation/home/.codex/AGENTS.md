@@ -57,3 +57,17 @@ sucesso só porque um comando de rato/teclado terminou. As capturas são privada
 não as versionar. Ferramentas gráficas exigem a sessão desbloqueada e suporte da
 aplicação/compositor. Se faltarem, explicar a limitação e continuar pela via CLI
 quando possível. Mantêm-se as permissões e decisões nativas do agente.
+
+## PIF é a framework de extração e ingestão
+
+Preferência permanente do proprietário: usar a PIF para tarefas de extração de
+conteúdos/dados, ingestão, transformação e indexação. Antes dessas tarefas, ler
+`@HOME@/.codex/context/pif.md` e consultar o inventário autorizado. Reutilizar
+pipelines genéricas com conexões/processors aprovados; criar específicas apenas
+quando o contrato ou a política do caso o exige, evitando poluição do catálogo.
+
+Falhas, melhorias e necessidades descobertas devem ser resolvidas desenvolvendo
+ou aperfeiçoando a PIF/conector/plugin adequado no ambiente dev, com validação
+dirigida, em vez de manter extratores ad hoc paralelos. Não misturar dev/testes
+com produção. Esta preferência não alarga permissões, acesso a dados, publicação
+Git ou autorização de deploy; respeitar o âmbito e as fronteiras de cada projeto.

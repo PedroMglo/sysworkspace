@@ -1536,6 +1536,13 @@
       "mode": "0o644",
       "capture": true,
       "domain": "services"
+    },
+    {
+      "target": ".codex/context/pif.md",
+      "source": "domains/automation/home/.codex/context/pif.md",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "automation"
     }
   ],
   "symlinks": [
