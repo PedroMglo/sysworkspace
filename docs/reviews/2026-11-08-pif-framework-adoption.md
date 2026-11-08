@@ -64,5 +64,7 @@ sem apagar PG/data/identidades/datasets. Preservar estado experimental.
 | Ficheiro | SHA-256 |
 | --- | --- |
 | scripts/development_environment.py | e236c5be275f44c8d2aca8b3aefb0b682a260ea49f81f1fe9ba7a8f1770db62a |
-| scripts/upgrade_development.py | 2d6c0c355c953462388bc34e478cd334d32cc3345c7019fd152fe7be6db2f72c |
+| scripts/upgrade_development.py | 915653c252df71afac1bac6b4b641ae45f319c77decdb47281bf82918d064797 |
 | deploy/pif-dev-worker.container.example | e879d049a534312c2acc0c868b473e66c009629fdb61e540d55af2e98143a918 |
+
+Delta antes da aplicação dev: readiness espera até15s por bind/HTTP200, mantendo timeout de request2s, sem proxies/redirects. Teste dirigido cobre ConnectError transitório e deadline;1passed. Não muda plano, imagem, migração ou units.
