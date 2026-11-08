@@ -5,6 +5,18 @@ Este domínio gere a integração global da conta. A receita
 [coucou-fork.json](recipes/coucou-fork.json) identifica o artefacto selecionado;
 não constitui uma prova de reconstrução da sua fonte.
 
+## Fonte e entrega incremental mochi.33 — 08-11-2026
+
+A receita passa a selecionar o RPM mochi.33 construído nativamente da composição local1219. Os inputs e o arquivo de fontes selecionadas estão fixados por hash no projeto Coucou; o HEAD histórico indicado não contém todo esse trabalho. Commits/push Coucou continuam suspensos, `source.commit=null` e não há alegação de assinatura Git da fonte ou rebuild bit a bit. O relay previamente confiado permanece byte a byte igual.
+
+O RPM e o prefixo privado de QA foram verificados pelo instalador restrito existente (13 ficheiros permitidos, relay e recursos Copilot exatos, dependências ELF presentes). A app empacotada assumiu a identidade normal `fr.louisraille.coucou` e mostrou a versão33 e a página dos pets no desktop real, com perfil core gerado e bus privado sem autoativação. Nenhum modelo foi chamado. A vista Flow identificou metadados de modelos instalados; este ensaio não comprova isolamento de todas as preferências legadas Flow, áudio físico, aceitação humana ou conclusão de Guardian/autonomia.
+
+A versão operacional anterior32 está preservada pelo recibo, RPM retido e prefixo. A receita anteriormente registada25 mantém-se como referência histórica separada. A fonte do launcher seleciona33; o helper adota a compatibilidade já ativa com sockets `dms`/`danklinux`, conservando UID/tipo/campos/limites, e o desktop entry conserva o encaminhamento já ativo para o launcher desta conta. Isto não aplica preferências, não ativa autostart/serviços e não altera Wi-Fi ou Sistema. A publicação do prefixo e a ativação HOME são passos separados, com os journals locais próprios.
+
+A ativação foi concluída na mesma data, após Quit normal da32 e backup nativo verificado dos dados Coucou (16 ficheiros). O gestor HOME aplicou apenas o launcher e o desktop entry; o helper já coincidia com a fonte. O processo ativo33, o dono D-Bus `fr.louisraille.coucou.SingleInstance`, a versão visível e o percurso Pets foram confirmados. Dos 45 ficheiros existentes observados antes do arranque, 44 conservaram os bytes e apenas `coucou.log` mudou; nenhum desapareceu. A prova local está em `release33-native/INSTALLED33-VERIFIED.json`, referenciada pela receita. Isto verifica a entrega incremental, sem fechar a aceitação do objetivo integral.
+
+Os registos seguintes descrevem a entrega anterior25 e não substituem a receita atual.
+
 ## Fontes e responsáveis
 
 | Recurso | Fonte autoritativa / responsável | Destino e recuperação |

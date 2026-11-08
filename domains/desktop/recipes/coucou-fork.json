@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1-mochi.25",
+  "version": "0.5.1-mochi.33",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
@@ -8,25 +8,49 @@
     "commit": null,
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "prepared_from_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
+    "prepared_from_commit": "0a1ba8173625ac255646b4650a3a688ff3e20d4e",
     "signed_commit_pending": false,
     "signature_verified": false,
     "commit_deferred_by_user": true,
-    "rebuild_status": "Exact mochi.25 source commit is pending user-authorized registration in the application repository; prepared_from_commit is not the complete candidate source."
+    "rebuild_status": "Native mochi.33 built from the exact retained local snapshot below. prepared_from_commit is an incomplete historical base; Coucou code commits remain suspended by the user. No signed-source or bit-reproducible-build claim.",
+    "snapshot_manifest": {
+      "path_in_project": ".build/pet-goal-execution-next-r1/release33-native/SOURCE.json",
+      "sha256": "b7eca7c86998b573ba26bba8b2a329cad9ca1c5f2496d9afe467acca8010d499",
+      "source_files": 1219
+    },
+    "snapshot_archive": {
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.33-source-b7eca7c86998b573.tar.gz",
+      "sha256": "14479e80776c659cc95b1862c0a640344921b7b580cfb45e4c064756a840e3e4",
+      "additional_trusted_binary_inputs": 1
+    }
   },
   "artifact": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.25-source25-e7d8c719de21.rpm",
-    "sha256": "e7d8c719de212ffddac0f5f2ae0671927a1f7734bf6a310825386383e4f4c583"
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.33-native-201fa38e4d616327.rpm",
+    "sha256": "201fa38e4d6163271f0c590585a81b0b81dbaaa253946f26e187be969a39aedc",
+    "packaged_binary_sha256": "c9f9789e01cbae1de0df31561e305c3da60825376bf1d71969256a650f633f58",
+    "native_compiled_binary_sha256": "82ab6f586b04a4c484a1c13a490d7ce22770ae38f1a9c21e67ad3907fdb69d70",
+    "packaging_transform": "Exactly one __TAURI_BUNDLE_TYPE_VAR_UNK marker becomes __TAURI_BUNDLE_TYPE_VAR_RPM; all other executable bytes match."
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
     "recipe": "linux/build-fedora-rpm.sh",
-    "jobs": 2
+    "jobs": 2,
+    "execution": "native-fedora-host",
+    "arguments": [
+      "--",
+      "--locked",
+      "--offline"
+    ],
+    "project_environment": {
+      "path_in_project": ".build/pet-goal-execution-next-r1/release33-native/ENVIRONMENT.json",
+      "sha256": "79c4a59dc227fa87a801a2159e1417ad9e5a0d567b4fc2efda8bbd6630d7bede",
+      "ownership": "Project environment/dependencies only, not managed or installed globally by sysworkspace."
+    }
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.25",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.33",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
@@ -56,35 +80,75 @@
     }
   },
   "previous_active_release": {
-    "version": "0.5.1-mochi.24",
-    "source": {
-      "repository": "https://github.com/PedroMglo/coucou",
-      "branch": "feat/mochi-cli-accounts",
-      "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
-      "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-      "commit": "83184d0dc37032247c3647c9b3449fda1c4973c1",
-      "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
-      "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-      "prepared_from_commit": "365589278b4c483badbd7a7116fcc8cf58ae64f1",
-      "signed_commit_pending": false,
-      "signature_verified": true
-    },
+    "version": "0.5.1-mochi.32",
     "artifact": {
-      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.24-source24-04ea788d9da2.rpm",
-      "sha256": "04ea788d9da200308a02d54bed79c6e47c6b844d489edddd4eb702c9d02cc86c"
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.32-source32-e274213cd618.rpm",
+      "sha256": "e274213cd618a022218787cdabdfd9b787a5564f7234c9232d86a08be5078400"
     },
     "install": {
       "mode": "versioned-user-prefix",
-      "prefix": ".local/opt/coucou/0.5.1-mochi.24",
-      "installer": "scripts/coucou_user_install.py",
-      "launcher": ".local/bin/coucou",
+      "prefix": ".local/opt/coucou/0.5.1-mochi.32",
       "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
-    }
+    },
+    "source_note": "Operational prefix, public receipt and retained RPM verified in this update; historical Git source/signature not re-audited."
   },
   "bootstrap_asset": {
     "path": "coucou-0.5.0-1.x86_64.rpm",
     "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
     "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm"
   },
-  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically."
+  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically.",
+  "previous_registered_release": {
+    "version": "0.5.1-mochi.25",
+    "source": {
+      "repository": "https://github.com/PedroMglo/coucou",
+      "branch": "feat/mochi-cli-accounts",
+      "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
+      "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
+      "commit": null,
+      "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
+      "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
+      "prepared_from_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
+      "signed_commit_pending": false,
+      "signature_verified": false,
+      "commit_deferred_by_user": true,
+      "rebuild_status": "Exact mochi.25 source commit is pending user-authorized registration in the application repository; prepared_from_commit is not the complete candidate source."
+    },
+    "artifact": {
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.25-source25-e7d8c719de21.rpm",
+      "sha256": "e7d8c719de212ffddac0f5f2ae0671927a1f7734bf6a310825386383e4f4c583"
+    },
+    "install": {
+      "mode": "versioned-user-prefix",
+      "prefix": ".local/opt/coucou/0.5.1-mochi.25",
+      "installer": "scripts/coucou_user_install.py",
+      "launcher": ".local/bin/coucou",
+      "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
+      "role": "Prepare immutable application files only; HOME manager owns launchers and helpers"
+    },
+    "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67"
+  },
+  "validation": {
+    "date": "2026-11-08",
+    "scope": "Incremental application delivery, not completion of the autonomous pets/Guardian goal.",
+    "record_in_project": ".build/pet-goal-execution-next-r1/release33-native/NATIVE-QA-VERIFIED.json",
+    "record_sha256": "bde3d6d3afefc6788f5f5094a2e385eeee82d141c9d4520ab502900c9f2a7fbf",
+    "packaged_normal_id_native_startup": true,
+    "generated_core_profile": true,
+    "paid_or_real_provider_model_requests": 0,
+    "human_or_physical_audio_acceptance": false,
+    "installed": {
+      "version": "0.5.1-mochi.33",
+      "record_in_project": ".build/pet-goal-execution-next-r1/release33-native/INSTALLED33-VERIFIED.json",
+      "record_sha256": "c443074613e9ecbb1c4a6ed9bbe0f374f7f837ee257e92ceae8beb4755ababf0",
+      "same_validated_rpm": true,
+      "normal_profile_startup_and_pets_observed": true,
+      "existing_data_files": 45,
+      "existing_data_files_identical": 44,
+      "only_existing_file_changed": "coucou.log",
+      "missing_existing_files": 0,
+      "native_coucou_backup_verified": true,
+      "previous_version_preserved": true
+    }
+  }
 }

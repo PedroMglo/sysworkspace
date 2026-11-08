@@ -803,7 +803,7 @@
         "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
         "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
         "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
-        "Versão, hash e preparação do prefixo em domains/desktop/recipes/coucou-fork.json e domains/desktop/COUCOU.md. O código/build permanece no projeto Coucou; a fonte exata mochi.25 ainda está por registar.",
+        "Versão, hash e preparação do prefixo em domains/desktop/recipes/coucou-fork.json e domains/desktop/COUCOU.md. O código/build e o snapshot exato1219 mochi.33 permanecem no projeto; commits/push Coucou suspensos, sem atribuir as fontes completas ao HEAD histórico.",
         "Preparar o prefixo fixado com sysworkspace prepare coucou --rpm FILE; --write publica apenas ficheiros da aplicação. Rever separadamente a ativação HOME por alvo; o RPM de sistema é um fallback preservado."
       ],
       "provenance": [
@@ -869,7 +869,7 @@
         "coucou"
       ],
       "manual": [
-        "Construir o RPM identificado em domains/desktop/recipes/coucou-fork.json no contentor do projeto e instalá-lo após verificar o SHA-256.",
+        "Construir o RPM identificado em domains/desktop/recipes/coucou-fork.json pelo ambiente do projeto (nativo Fedora ou contentor) e preparar o prefixo apenas após verificar o SHA-256; a ativação HOME é separada.",
         "Executar linux/prepare-edge-voice.py no projeto Coucou; este ambiente privado não é uma ferramenta global da conta.",
         "Raquel é uma voz online do Read Aloud via cliente não oficial; o texto da resposta é enviado à Microsoft, sem chave API configurada.",
         "Aplicar apenas os quatro alvos revistos e recarregar Hyprland; Super alterna a sessão e preserva as restantes combinações.",
