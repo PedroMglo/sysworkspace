@@ -803,7 +803,7 @@
         "Instalar os hooks através de Settings → Agents, revendo o diff e o backup; procedimento e validação em docs/COUCOU.md.",
         "No Codex CLI, rever e confiar nos hooks com /hooks. Credenciais cloud ficam no Secret Service; autenticações e hooks privados dos agentes não são capturados.",
         "Ollama deve estar instalado e ativo para o chat local. Escolher um modelo de chat já instalado; modelos, conversas e dados de voz permanecem locais.",
-        "Versão, hash e preparação do prefixo em domains/desktop/recipes/coucou-fork.json e domains/desktop/COUCOU.md. O código/build e o snapshot exato1219 mochi.33 permanecem no projeto; commits/push Coucou suspensos, sem atribuir as fontes completas ao HEAD histórico.",
+        "Versão, hash e preparação do prefixo em domains/desktop/recipes/coucou-fork.json e domains/desktop/COUCOU.md. O código/build e o snapshot exato1224 mochi.35 permanecem no projeto; commits/push Coucou suspensos, sem atribuir as fontes completas ao HEAD histórico.",
         "Preparar o prefixo fixado com sysworkspace prepare coucou --rpm FILE; --write publica apenas ficheiros da aplicação. Rever separadamente a ativação HOME por alvo; o RPM de sistema é um fallback preservado."
       ],
       "provenance": [

@@ -5,6 +5,24 @@ Este domínio gere a integração global da conta. A receita
 [coucou-fork.json](recipes/coucou-fork.json) identifica o artefacto selecionado;
 não constitui uma prova de reconstrução da sua fonte.
 
+## Entrega incremental mochi.35 — 08-11-2026
+
+A receita seleciona o RPM nativo da raiz1224 e o launcher revisto aponta para o novo prefixo. A33 permanece preservada com receita/artefacto e prefixo; código, fontes exatas e dados continuam no projeto Coucou. Mantêm-se commits/push Coucou suspensos, fonte sem commit completo e relay confiado inalterado.
+
+Acrescenta retoma passiva sem exigir disponibilidade do motor, primeira invalidação observável e ronda final correta no Driver comum. O percurso funcional de retoma foi verificado na build10; o novo pacote35 comprovou versão visível, arranque e gestão Pets em perfil gerado/bus privado. As provas e o seu âmbito estão em `release35-native/VERIFICATION-SCOPE.json` no projeto. Não se apresentam fixtures/providers sintéticos como aceitação humana ou produção.
+
+A política pública de iteração permanece fechada e as três falhas intermitentes originais continuam abertas; o diagnóstico posterior passou sem demonstrar a causa. A ativação foi concluída após Quit normal da34 e backup nativo Coucou verificado. O gestor HOME aplicou só `.local/bin/coucou`, com backup transacional. Processo35, executável/hash, dono D-Bus, versão visível e página Pets foram confirmados no perfil habitual. Dos45 ficheiros acompanhados,44 conservaram-se; só `coucou.log` mudou e nenhum desapareceu. Modelos grandes foram comparados por metadados. A prova está em `release35-native/INSTALLED35-VERIFIED.json`. Não houve modelos reais/quota de teste, formatos/grants novos, serviços/autostart ou alterações sensíveis. O registo34 preparado permanece no histórico desta mesma alteração; o commit focado de integração34/35 mantém hooks e assinatura nativos.
+
+## Entrega incremental mochi.34 — 08-11-2026
+
+A receita seleciona o RPM nativo da raiz1224 e o launcher revisto aponta para o novo prefixo. A33 permanece preservada com receita/artefacto e prefixo; código, fontes exatas e dados continuam no projeto Coucou. Mantêm-se commits/push Coucou suspensos, fonte sem commit completo e relay confiado inalterado.
+
+Inclui revisão/retoma do executor mantendo admissão, lease, prazos, consumo, recibos e reservas; o arranque e a aprovação da operação continuam separados. A janela nativa gerada comprovou entrega apenas pendente, reinício e Cancel dos ramos. Backup/restauro Goal54/Grant44, recusa não destrutiva do leitor33 e histórico sem autoridade foram verificados. A política pública de iteração continua fechada; readiness só determinística, Guardian e objetivo integral continuam pendentes.
+
+O pacote passou o instalador restrito, hashes de recursos/relay, ELF e arranque com identidade normal em perfil gerado/bus privado. Não houve modelo real ou quota. A ativação local foi concluída após Quit normal da33 e backup nativo Coucou verificado. O gestor HOME aplicou apenas `.local/bin/coucou` e guardou o backup da transação. Processo34, executável/hash, dono D-Bus, versão visível e página Pets foram observados no perfil habitual. Dos45 ficheiros acompanhados,44 mantiveram-se iguais; apenas `coucou.log` mudou e nenhum desapareceu (os modelos grandes foram comparados por metadados). A prova está em `release34-native/INSTALLED34-VERIFIED.json`, referenciada pela receita. Não houve autostart/serviços novos ou alterações sensíveis do sistema.
+
+É uma atualização de desenvolvimento autorizada. Duas falhas intermitentes de handoff no ensaio runtime alargado e uma falha posterior de continuação finita continuam abertas; os ensaios isolados passaram, sem causa demonstrada. A decisão de entrega está em `LOCAL-DEVELOPMENT-DELIVERY-DECISION.json`: a nova iteração permanece recusada na admissão pública, não existem objetivos no perfil instalado e o código da resposta finita afetado é igual ao33. Esta entrega não fecha a aceitação privada/global nem reclassifica os ensaios falhados como aprovados.
+
 ## Fonte e entrega incremental mochi.33 — 08-11-2026
 
 A receita passa a selecionar o RPM mochi.33 construído nativamente da composição local1219. Os inputs e o arquivo de fontes selecionadas estão fixados por hash no projeto Coucou; o HEAD histórico indicado não contém todo esse trabalho. Commits/push Coucou continuam suspensos, `source.commit=null` e não há alegação de assinatura Git da fonte ou rebuild bit a bit. O relay previamente confiado permanece byte a byte igual.
