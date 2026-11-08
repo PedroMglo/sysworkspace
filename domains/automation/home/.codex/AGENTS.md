@@ -66,8 +66,10 @@ conteúdos/dados, ingestão, transformação e indexação. Antes dessas tarefas
 pipelines genéricas com conexões/processors aprovados; criar específicas apenas
 quando o contrato ou a política do caso o exige, evitando poluição do catálogo.
 
-Falhas, melhorias e necessidades descobertas devem ser resolvidas desenvolvendo
-ou aperfeiçoando a PIF/conector/plugin adequado no ambiente dev, com validação
-dirigida, em vez de manter extratores ad hoc paralelos. Não misturar dev/testes
-com produção. Esta preferência não alarga permissões, acesso a dados, publicação
-Git ou autorização de deploy; respeitar o âmbito e as fronteiras de cada projeto.
+Os agentes consumidores não podem desenvolver, corrigir ou alterar a própria
+PIF. Perante falha, melhoria ou capacidade em falta, devem abrir uma issue em
+`PedroMglo/PIF`, com o máximo de detalhe técnico e evidência sanitizada, para o
+proprietário decidir e desenvolver a solução. Não modificar core/SDK/conectores,
+registry, limites, deployment ou criar forks/extratores paralelos como contorno.
+A utilização não alarga permissões, acesso a dados, publicação Git ou autorização
+de deploy; preservar a separação dev/produção e as fronteiras de cada projeto.
