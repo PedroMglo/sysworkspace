@@ -68,3 +68,37 @@ sem apagar PG/data/identidades/datasets. Preservar estado experimental.
 | deploy/pif-dev-worker.container.example | e879d049a534312c2acc0c868b473e66c009629fdb61e540d55af2e98143a918 |
 
 Delta antes da aplicação dev: readiness espera até15s por bind/HTTP200, mantendo timeout de request2s, sem proxies/redirects. Teste dirigido cobre ConnectError transitório e deadline;1passed. Não muda plano, imagem, migração ou units.
+
+## Fecho DEV0.7.0 — budgets, progresso e checkpoints
+
+Autorização explícita do proprietário08-11, implementação e promoção P1/P2/P3.
+Aplicar só API/worker DEV pelo operador existente, mantendo prod0.6.0 e suas units.
+Plano privado .pif/development/upgrades/0.7.0/plan.json SHA256:
+d70c9b830d167cae8bcccd2c9ad4a42b34c96c03b8d532b4c848b36b9ed91dbf
+
+Core0.7.0 e0bbed9ac4dbeda2c1654946ac5efb23c8843ec433d15ef476c7dcd5575fa398;
+SDK0.3.4 preservado56ce4af7894726dc3c7279b6488a857b84946944a2452e15826bdba8c6ee5f1f;
+imagem88ad9d202df504e9a8ea07508989fde2ee6977bb17b5a8130a89d43b0f2274db.
+
+Delta de integração: worker recebe PIF_INFERENCE_LOCK_DIR=/run/pif-inference e
+mount rw,z do diretório privado PIF .pif/inference-admission, só locks/guardas de
+admissão GPU. Não partilha control/datasets/credenciais dev/prod. Os workers que
+participem devem montar o mesmo diretório; não cerca outros clientes GPU.
+Nenhuma alteração de firewall/VPN/Serve/grants/Ollama/GPU, nenhum modelo invocado.
+PGdev/scratch não reiniciam; schema7 sem DDL/migração. Recusa pendências e
+drift, conserva preimages/metadata, fecha API e troca conjuntamente API/worker.
+Rollback anterior com zero pendências; nunca executar jobs0.7 com worker0.6.
+Commits/tags/push PIF continuam suspensos; este é só o registo host exigido.
+
+Provas: wheel instalado19passed/8,11s, com imports do runtime0.7, testes novos
+de checkpoint/UNKNOWN/cancel/tempo GPU, PGdescartável e backup/restauro nativo;
+API/SDK034 coerentes. Guardas/upgrade DEV13passed/0,74s. Packaging/contexto
+passou com quatro ficheiros. Scanner local:11HIGH/47ocorrências,0CRITICAL,
+mesmos achados da0.6.2, sem alegar scan limpo ou aprovação nova de risco prod.
+Não repetir P2 nem o run f1cancelado. Ensaio83p ficará a cargo do consumidor.
+
+| Fonte PIF | SHA-256 |
+| --- | --- |
+| scripts/development_environment.py | 929573fa35dbc53707a3089c0035b2662121f4b73bc1d8f53abb8d43235aefbf |
+| scripts/upgrade_development.py | 87c44ecc2224839584f656348c69e64f40b9020495abe16e4c8acde301f7c768 |
+| deploy/pif-dev-worker.container.example | 0fc3bbc0172d78341849ff815748a1096d0202832b924c986ceb2a725a92ed6e |
