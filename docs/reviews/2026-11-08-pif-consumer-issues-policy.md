@@ -27,3 +27,13 @@ agentes consumidores. A suspensão de commits/tags/push PIF permanece. Este comm
 regista apenas a preferência global e mantém hooks/assinatura YubiKey ativos.
 Preservar fontes e reviews PDKP concorrentes, workstation.py/network.py/rede/GPU.
 Rollback pelo journal dos dois targets; não capturar .codex recursivamente.
+
+## Clarificação posterior do proprietário
+
+Agentes podem criar/versionar/executar pipelines e preparar processors do próprio
+projeto quando a tarefa e os contratos os autorizam, usando conexões existentes
+aprovadas. Usar o ciclo oficial do registry não é alterar o seu código/políticas.
+Novas connections/conexões, inclusive configuração de driver existente, ou novos
+conectores devem ser pedidos por issue ao proprietário, sem auto-registo/ativação/
+mounts como contorno de extração. Operar a plataforma não é desenvolver o núcleo.
+Só os mesmos dois targets globais são atualizados; nenhum serviço ou credencial.

@@ -66,10 +66,13 @@ conteúdos/dados, ingestão, transformação e indexação. Antes dessas tarefas
 pipelines genéricas com conexões/processors aprovados; criar específicas apenas
 quando o contrato ou a política do caso o exige, evitando poluição do catálogo.
 
+Os agentes podem criar, versionar e executar pipelines e preparar processors do
+seu projeto quando autorizados, usando conexões/capacidades já aprovadas. Novas
+connections/conexões ou conectores devem ser pedidos por issue ao proprietário.
 Os agentes consumidores não podem desenvolver, corrigir ou alterar a própria
 PIF. Perante falha, melhoria ou capacidade em falta, devem abrir uma issue em
 `PedroMglo/PIF`, com o máximo de detalhe técnico e evidência sanitizada, para o
-proprietário decidir e desenvolver a solução. Não modificar core/SDK/conectores,
-registry, limites, deployment ou criar forks/extratores paralelos como contorno.
+proprietário decidir e desenvolver a solução. Não modificar código do core/SDK/conectores/registry,
+limites ou deployment da plataforma, nem criar forks/extratores paralelos como contorno.
 A utilização não alarga permissões, acesso a dados, publicação Git ou autorização
 de deploy; preservar a separação dev/produção e as fronteiras de cada projeto.

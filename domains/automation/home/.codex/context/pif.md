@@ -74,11 +74,21 @@ Não executar novos testes/capturas de produção só para enriquecer a issue. S
 for possível publicar por falta de acesso, guardar o rascunho sanitizado no
 workspace consumidor e reportar o impedimento; não inventar URL/número de issue.
 
-Pipelines/conexões e processors do próprio domínio consumidor podem ser
-preparados pelos contratos existentes quando a tarefa os autoriza; isso não
-inclui alterar o framework, alargar scopes ou aprovar/deployar artefactos sem
-autoridade. Enquanto faltar a capacidade PIF, explicitar o bloqueio dessa tarefa
-e continuar as partes independentes, sem contorno ad hoc silencioso.
+A utilização da plataforma continua permitida aos agentes: criar/versionar/
+validar/registar/executar pipelines, inclusive efémeras, com conexões e capacidades
+já aprovadas e os scopes necessários. Podem preparar processors do próprio projeto
+pelos contratos existentes quando a tarefa o autoriza; publicação/aprovação/deploy
+desses artefactos seguem a autoridade concedida. Usar o registry oficial não é
+alterar o código ou as políticas do registry/framework.
+
+Novas connections/conexões de origem/destino ou conectores novos devem constar
+numa issue para o proprietário, mesmo quando a proposta de conexão usa um driver
+existente. O agente pode descrever o contrato pretendido, com placeholders e
+sem segredos; não registar/ativar a nova conexão ou montar uma nova drive como
+parte de uma extração. Pode usar/testar/listar as conexões existentes autorizadas.
+Não alargar scopes, mexer no core/SDK/built-ins/registry/hooks/runtime, limites ou
+deployment da plataforma. Enquanto faltar essa capacidade/conexão, explicitar
+o bloqueio e continuar as partes independentes, sem contorno ad hoc silencioso.
 
 ## Ambientes e autoridade
 
