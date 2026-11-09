@@ -183,9 +183,13 @@ schedule()
 -- Terminal suspenso (SUPER + S): cria-se sozinho na primeira utilização.
 hl.workspace_rule({
     workspace = "special:terminal",
-    on_created_empty = "uwsm app -- wezterm start --class hypr-scratch",
     gaps_out = 48,
 })
+hl.on("workspace.created", function(ws)
+    if ws.addressable_name == "special:terminal" and ws.is_empty then
+        hl.exec_cmd("uwsm app -- wezterm start --class hypr-scratch", { workspace = "special:terminal silent" })
+    end
+end)
 
 -- Janelas minimizadas: a área mantém a disposição das janelas e o acesso ao dock.
 hl.workspace_rule({ workspace = "special:minimized", gaps_out = 48 })

@@ -12,8 +12,8 @@
    they have a close button (Hyprland does not draw titlebars).
 5. The tray icon re-registers whenever the bar's StatusNotifierWatcher
    restarts (upstream registers once and the icon is lost).
-6. Autostart waits up to 120s for the uplink and clock synchronisation. The
-   deadline still launches the app, so NTP blocked by the VPN cannot deadlock it.
+6. Autostart gives the first physical uplink up to 120s for clock synchronisation,
+   bounded to 240s overall. The deadline still permits VPN bootstrap if NTP is blocked.
 
 Each patch checks that its target still exists *and* is still used by the code
 that matters (co_names), so an upstream refactor shows up as "alvo-ausente"
@@ -63,8 +63,14 @@ def clock_synchronized():
 def wait_for_startup(timeout=120):
     """Bounded observation only; never change the clock, firewall or VPN state."""
     deadline = time.monotonic() + timeout
+    uplink_seen = False
     while True:
         uplink, synchronized = physical_uplink(), clock_synchronized()
+        # A USB dock may appear late. Give NTP its window after that first uplink,
+        # without extending the deadline again when a connection flaps.
+        if uplink and not uplink_seen:
+            uplink_seen = True
+            deadline = time.monotonic() + timeout
         ready = uplink and synchronized is True
         if ready or time.monotonic() >= deadline:
             return {"physical_uplink": uplink, "ntp_synchronized": synchronized,

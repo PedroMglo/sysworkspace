@@ -98,6 +98,36 @@ def fake_proton(**broken):
 
 
 class ProtonSessionTests(unittest.TestCase):
+    def test_late_dock_gets_a_clock_window_after_its_first_uplink(self):
+        now = [0.0]
+        with mock.patch.object(self.s, 'physical_uplink', side_effect=lambda: now[0] >= 38), \
+                mock.patch.object(self.s, 'clock_synchronized', side_effect=lambda: now[0] >= 134), \
+                mock.patch.object(self.s.time, 'monotonic', side_effect=lambda: now[0]), \
+                mock.patch.object(self.s.time, 'sleep', side_effect=lambda n: now.__setitem__(0, now[0] + n)):
+            result = self.s.wait_for_startup()
+        self.assertFalse(result['deadline_expired'])
+        self.assertEqual(now[0], 134)
+
+    def test_flapping_uplink_cannot_extend_the_clock_wait_repeatedly(self):
+        now = [0.0]
+        with mock.patch.object(self.s, 'physical_uplink', side_effect=lambda: now[0] % 4 == 2), \
+                mock.patch.object(self.s, 'clock_synchronized', return_value=False), \
+                mock.patch.object(self.s.time, 'monotonic', side_effect=lambda: now[0]), \
+                mock.patch.object(self.s.time, 'sleep', side_effect=lambda n: now.__setitem__(0, now[0] + n)):
+            result = self.s.wait_for_startup(timeout=10)
+        self.assertTrue(result['deadline_expired'])
+        self.assertEqual(now[0], 12)
+
+    def test_missing_uplink_keeps_the_original_bounded_bootstrap_deadline(self):
+        now = [0.0]
+        with mock.patch.object(self.s, 'physical_uplink', return_value=False), \
+                mock.patch.object(self.s, 'clock_synchronized', return_value=False), \
+                mock.patch.object(self.s.time, 'monotonic', side_effect=lambda: now[0]), \
+                mock.patch.object(self.s.time, 'sleep', side_effect=lambda n: now.__setitem__(0, now[0] + n)):
+            result = self.s.wait_for_startup(timeout=5)
+        self.assertTrue(result['deadline_expired'])
+        self.assertEqual(now[0], 5)
+
     def test_autostart_waits_for_clock_after_uplink_without_changing_wall_time(self):
         now = [0.0]
         with mock.patch.object(self.s, 'physical_uplink', return_value=True), \

@@ -136,6 +136,11 @@
     "remote-access-power": {
       "default": false,
       "description": "Acesso remoto na corrente: fechar a tampa bloqueia a sessão sem suspender. Em bateria mantém a política existente. Recarregar systemd-logind após aplicar."
+    },
+    "clock-recovery": {
+      "default": false,
+      "requires_unit": "chronyd.service",
+      "description": "Recuperação nativa do relógio após perda do RTC: chronyd -s usa o drift persistente como limite inferior. Sem restart automático; efeito no próximo arranque do serviço. NTP e opções locais preservados."
     }
   },
   "files": [
@@ -405,6 +410,13 @@
       "group": "remote-access-power",
       "domain": "hardware",
       "source": "domains/hardware/files/etc/systemd/logind.conf.d/60-remote-access-ac.conf"
+    },
+    {
+      "path": "/etc/systemd/system/chronyd.service.d/20-rtc-floor.conf",
+      "mode": "0o644",
+      "group": "clock-recovery",
+      "domain": "system",
+      "source": "domains/system/files/etc/systemd/system/chronyd.service.d/20-rtc-floor.conf"
     }
   ]
 }
