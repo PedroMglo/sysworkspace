@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "changes": {
+    ".local/bin/protonvpn-app-session": {
+      "before_sha256": "a3646fc4c942a80ae0f180685fb666fb49deba92c0e2f0d9b7bbbe52e402f703",
+      "after_sha256": "bf076af57c07f5e354696f8894b62648ddfc0446f53bd60bdd781f6dc18c5d49",
+      "reason": "Reuse the exact GTK D-Bus owner before creating a secondary Proton controller; keep autostart silent and bound native-crash retries without modifying VPN, kill switch or credentials."
+    },
+    ".config/systemd/user/protonvpn-app.service": {
+      "before_sha256": "65646cc3bbbe53cf1d44349a6a0cf6284c64d03e22eb070cb4d04a854cdb992b",
+      "after_sha256": "c9ae6e49c168cc5888dfbd5a600865874a323b935e78da98cecfeb986e2d826a",
+      "reason": "Reuse the exact GTK D-Bus owner before creating a secondary Proton controller; keep autostart silent and bound native-crash retries without modifying VPN, kill switch or credentials."
+    }
+  }
+}

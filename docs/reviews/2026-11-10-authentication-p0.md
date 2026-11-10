@@ -141,3 +141,12 @@ aberta. Não abriram uma nova sessão PAM. Login real no greeter/TTY e persistê
 após novo arranque continuam uma etapa de aceitação separada; não houve logout,
 reboot automático nem nova descarga total de bateria. O issue permanece aberto
 até essa validação, sem confundir chamadas PAM bem-sucedidas com boot já testado.
+
+## Confirmação após novo arranque
+
+O utilizador reiniciou normalmente depois dos commits assinados e confirmou
+login real por palavra-passe à primeira tentativa, com a chave desligada. O
+arranque seguinte teve dificuldades Ethernet/Proton, explicitamente distintas
+da sessão: a autenticação não voltou a bloquear. Isso confirma a persistência
+da via de password após reboot. A via física U2F já tinha passado nos dois
+serviços PAM; não se declara um novo login completo por chave nesse boot.

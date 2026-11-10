@@ -296,6 +296,12 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
   confirmação em `startup` no estado local. A abertura manual e `--check` não
   aguardam. Isto evita a corrida observada no arranque, mas não prova retenção do
   RTC entre desligamentos ou corrige hardware que perde a hora.
+  O launcher consulta primeiro o owner D-Bus da aplicação GTK, sem importar o
+  controller Proton. Se já existe, o autostart termina sem ativar a janela;
+  abertura explícita encaminha Activate ao nome único observado, sem auto-start.
+  Repete a consulta depois da espera, cobrindo uma abertura manual nesse intervalo.
+  A unidade limita tentativas a três por 120 segundos e não reinicia após SIGSEGV
+  ou SIGABRT; esses erros continuam visíveis no journal/FUMonitor para diagnóstico.
   - Corrige em memória (sem tocar no pacote) cinco problemas da app; cada
     correção verifica primeiro que o alvo existe e tem a forma esperada:
 

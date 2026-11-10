@@ -98,6 +98,56 @@ def fake_proton(**broken):
 
 
 class ProtonSessionTests(unittest.TestCase):
+    def test_existing_primary_skips_wait_patches_and_controller(self):
+        for arguments, autostart in ((['launcher'], False), (['launcher', '--start-minimized'], True)):
+            with self.subTest(arguments=arguments), mock.patch.object(sys, 'argv', arguments), \
+                    mock.patch.object(self.s, 'handoff_existing', return_value=True) as handoff, \
+                    mock.patch.object(self.s, 'wait_for_startup', side_effect=AssertionError('No wait')), \
+                    mock.patch.object(self.s, 'apply_patches', side_effect=AssertionError('No Proton imports')):
+                self.assertEqual(self.s.main(), 0)
+                handoff.assert_called_once_with(autostart)
+
+    def test_primary_started_during_clock_wait_is_not_activated_by_autostart(self):
+        with mock.patch.object(sys, 'argv', ['launcher', '--start-minimized']), \
+                mock.patch.object(self.s, 'handoff_existing', side_effect=[False, True]) as handoff, \
+                mock.patch.object(self.s, 'wait_for_startup', return_value={'deadline_expired': False}), \
+                mock.patch.object(self.s, 'apply_patches', side_effect=AssertionError('No second controller')):
+            self.assertEqual(self.s.main(), 0)
+            self.assertEqual(handoff.call_args_list, [mock.call(True), mock.call(True)])
+
+    def test_handoff_uses_exact_bus_owner_without_auto_start(self):
+        class BusError(Exception):
+            pass
+        bus = mock.Mock()
+        bus.call_sync.return_value.unpack.return_value = (':1.42',)
+        gio = types.SimpleNamespace(
+            bus_get_sync=lambda *a: bus, BusType=types.SimpleNamespace(SESSION=1),
+            DBusCallFlags=types.SimpleNamespace(NO_AUTO_START=2),
+            DBusError=types.SimpleNamespace(get_remote_error=lambda e: str(e)))
+        glib = types.SimpleNamespace(Variant=lambda signature, value: (signature, value),
+                                     VariantType=types.SimpleNamespace(new=lambda value: value), Error=BusError)
+        with mock.patch.dict(sys.modules, {'gi.repository': types.SimpleNamespace(Gio=gio, GLib=glib)}):
+            self.assertTrue(self.s.handoff_existing(True))
+            self.assertEqual(bus.call_sync.call_count, 1)
+            bus.reset_mock()
+            self.assertTrue(self.s.handoff_existing(False))
+            activation = bus.call_sync.call_args.args
+            self.assertEqual(activation[:4], (':1.42', self.s.APPLICATION_PATH, 'org.freedesktop.Application', 'Activate'))
+            self.assertEqual(activation[-3:], (2, 2000, None))
+            bus.call_sync.side_effect = BusError('org.freedesktop.DBus.Error.NameHasNoOwner')
+            self.assertFalse(self.s.handoff_existing(True))
+            bus.call_sync.side_effect = BusError('unavailable')
+            with self.assertRaises(BusError):
+                self.s.handoff_existing(True)
+
+    def test_bus_failure_does_not_initialize_another_controller(self):
+        with mock.patch.object(sys, 'argv', ['launcher']), \
+                mock.patch.object(self.s, 'handoff_existing', side_effect=RuntimeError('bus')), \
+                mock.patch.object(self.s, 'apply_patches', side_effect=AssertionError('No unsafe fallback')):
+            with self.assertRaises(SystemExit) as result:
+                self.s.main()
+            self.assertEqual(result.exception.code, 1)
+
     def test_late_dock_gets_a_clock_window_after_its_first_uplink(self):
         now = [0.0]
         with mock.patch.object(self.s, 'physical_uplink', side_effect=lambda: now[0] >= 38), \
@@ -157,6 +207,7 @@ class ProtonSessionTests(unittest.TestCase):
         status = {'patches': [], 'tested': True, 'versions': {}}
         with mock.patch.dict(sys.modules, {f'{BASE}.__main__': native}), \
                 mock.patch.object(sys, 'argv', ['x', '--start-minimized']), \
+                mock.patch.object(self.s, 'handoff_existing', return_value=False), \
                 mock.patch.object(self.s, 'wait_for_startup', return_value=startup), \
                 mock.patch.object(self.s, 'apply_patches', return_value=status), \
                 mock.patch.object(self.s, 'save_status') as save:

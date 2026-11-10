@@ -14,6 +14,8 @@
    restarts (upstream registers once and the icon is lost).
 6. Autostart gives the first physical uplink up to 120s for clock synchronisation,
    bounded to 240s overall. The deadline still permits VPN bootstrap if NTP is blocked.
+7. Reuse an existing GTK application before creating another VPN controller.
+   Autostart stays silent; explicit launches activate the exact existing bus owner.
 
 Each patch checks that its target still exists *and* is still used by the code
 that matters (co_names), so an upstream refactor shows up as "alvo-ausente"
@@ -38,6 +40,8 @@ import sys
 import time
 
 APP = "proton-vpn-gtk-app"
+APPLICATION_ID = "proton.vpn.app.gtk"
+APPLICATION_PATH = "/proton/vpn/app/gtk"
 # Versões em que todos os patches foram verificados ao vivo (ver docs/ARCHITECTURE.md).
 TESTED = {APP: ("4.18.6",), "proton-vpn-api-core": ("5.8.7",)}
 PROC_NET = Path("/proc/net")
@@ -47,6 +51,33 @@ STATUS = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / 
 
 class TargetMissing(Exception):
     """O código do Proton mudou: o patch já não tem onde atuar."""
+
+
+def handoff_existing(autostart):
+    """No Proton imports, controller, account access or bus auto-start.
+
+    The packaged entry point creates its threaded controller before GTK decides
+    whether this is a secondary instance. Avoid that initialization/teardown
+    entirely when a primary already exists, including one opened during the wait.
+    """
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    try:
+        owner = bus.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "GetNameOwner", GLib.Variant("(s)", (APPLICATION_ID,)),
+            GLib.VariantType.new("(s)"), Gio.DBusCallFlags.NO_AUTO_START, 2000, None).unpack()[0]
+    except GLib.Error as exc:
+        if Gio.DBusError.get_remote_error(exc) == "org.freedesktop.DBus.Error.NameHasNoOwner":
+            return False
+        raise
+    if not autostart:
+        # A unique owner prevents activation of a replacement or a bus auto-start.
+        bus.call_sync(owner, APPLICATION_PATH, "org.freedesktop.Application", "Activate",
+                      GLib.Variant("(a{sv})", ({},)), None,
+                      Gio.DBusCallFlags.NO_AUTO_START, 2000, None)
+    _log("existing application retained" if autostart else "existing application activated")
+    return True
 
 
 def clock_synchronized():
@@ -311,8 +342,24 @@ def main() -> int:
         bad = degraded(status)
         return 1 if any(p["impact"] == "reconexão" for p in bad) else 2 if bad else 0
 
+    autostart = "--start-minimized" in sys.argv
+    activation_only = all(arg == "--start-minimized" for arg in sys.argv[1:])
+
+    def reuse_primary():
+        if not activation_only:
+            return False
+        try:
+            return handoff_existing(autostart)
+        except Exception as exc:  # Bus errors must not create a second controller.
+            _log(f"existing application check failed: {type(exc).__name__}")
+            raise SystemExit(1) from None
+
+    if reuse_primary():
+        return 0
     sys.argv[0] = "protonvpn-app"
-    startup = wait_for_startup() if "--start-minimized" in sys.argv else None
+    startup = wait_for_startup() if autostart else None
+    if startup is not None and reuse_primary():
+        return 0
     if startup and startup["deadline_expired"]:
         _log("Autostart readiness deadline: uplink/clock not confirmed; starting app to allow VPN bootstrap")
 
