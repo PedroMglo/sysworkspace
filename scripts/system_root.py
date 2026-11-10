@@ -939,11 +939,80 @@ def systemd_unit_target(path):
 
 
 ZRAM_TARGET = '/etc/systemd/zram-generator.conf'
+AUTH_PROFILE = '/etc/authselect/custom/vfoc-yubikey/'
+U2F_CONFIG = '/etc/security/pam_u2f.conf'
+
+
+def u2f_origin(data):
+    """Only a stable public relying-party identity, never bypass/default options."""
+    try:
+        if len(data) > 4096 or b'\0' in data:
+            raise ValueError
+        values = {}
+        for line in data.decode('utf-8').splitlines():
+            if not line.strip() or line.lstrip().startswith('#'):
+                continue
+            key, separator, value = line.partition('=')
+            key, value = key.strip(), value.strip()
+            if not separator or key not in ('origin', 'appid') or key in values:
+                raise ValueError
+            values[key] = value
+        if (set(values) != {'origin', 'appid'} or values['origin'] != values['appid']
+                or not re.fullmatch(r'pam://[A-Za-z0-9][A-Za-z0-9.-]{0,252}', values['origin'])):
+            raise ValueError
+        return values['origin']
+    except (UnicodeError, ValueError):
+        raise StepError('U2F origin refused: require identical, explicit origin/appid and no other options') from None
+
+
+def authentication_template(data):
+    """Closed authselect input contract for independent password/U2F branches.
+
+    Kept in the standalone root helper: callers cannot bypass it by dropping the
+    optional validation field. No credentials, generated PAM files or vendor
+    templates are read. Authselect still owns rendering and activation.
+    """
+    expected = [
+        'auth required pam_env.so',
+        'auth required pam_faildelay.so delay=2000000',
+        'auth required pam_faillock.so preauth silent {include if "with-faillock"}',
+        'auth sufficient pam_u2f.so cue {include if "with-pam-u2f"}',
+        'auth sufficient pam_unix.so {if not "without-nullok":nullok}',
+        'auth sufficient pam_systemd_home.so {include if "with-systemd-homed"}',
+        'auth required pam_faillock.so authfail {include if "with-faillock"}',
+        'auth optional pam_gnome_keyring.so only_if=login auto_start {include if "with-pam-gnome-keyring"}',
+        'auth required pam_deny.so',
+    ]
+    try:
+        if len(data) > 16 * 1024 or b'\0' in data:
+            raise ValueError
+        rows = [' '.join(line.split()) for line in data.decode('utf-8').splitlines()
+                if line.strip() and not line.lstrip().startswith('#')]
+        auth = [line for line in rows if line.split()[0].lstrip('-') == 'auth']
+        fingerprint = 'auth sufficient pam_fprintd.so {include if "with-fingerprint"}'
+        if fingerprint in auth:
+            if auth.index(fingerprint) != 3 or auth.count(fingerprint) != 1:
+                raise ValueError
+            auth.remove(fingerprint)
+        if (auth != expected or any('with-pam-u2f-2fa' in line or 'nouserok' in line for line in rows)
+                or any(line.startswith('{') for line in rows)):
+            raise ValueError
+        # Account lock/expiry remains enforced even after a sufficient auth.
+        account = [line for line in rows if line.startswith('account ')]
+        if account != [
+                'account required pam_access.so {include if "with-pamaccess"}',
+                'account required pam_faillock.so {include if "with-faillock"}',
+                'account sufficient pam_systemd_home.so {include if "with-systemd-homed"}',
+                'account required pam_unix.so']:
+            raise ValueError
+    except (UnicodeError, ValueError):
+        raise StepError('PAM alternative policy refused: require independent sufficient U2F/password, ordered denial and account checks') from None
 
 
 def validation_target(kind, path):
     return ((kind == 'systemd-unit' and systemd_unit_target(path))
-            or (kind == 'zram-input' and path == ZRAM_TARGET))
+            or (kind == 'zram-input' and path == ZRAM_TARGET)
+            or (kind == 'pam-alternative' and path in (AUTH_PROFILE + 'system-auth', AUTH_PROFILE + 'password-auth')))
 
 
 def zram_input(data):
@@ -1045,6 +1114,18 @@ def preflight(env, tx):
             continue
         if sha256(data) != f['sha256']:
             problems.append(f'conteúdo corrompido na transação: {path}')
+        if path in (AUTH_PROFILE + 'system-auth', AUTH_PROFILE + 'password-auth'):
+            try:
+                authentication_template(data)
+            except StepError as exc:
+                problems.append(str(exc))
+                continue
+        if path == U2F_CONFIG:
+            try:
+                u2f_origin(data)
+            except StepError as exc:
+                problems.append(str(exc))
+                continue
         if f.get('validation') == 'zram-input':
             try:
                 zram_input(data)

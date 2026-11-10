@@ -50,6 +50,10 @@ def repo_file(path):
 
 def wanted(path):
     data = repo_file(path).read_bytes().replace(b'@USER@', USER.encode())
+    if path in (root_helper.AUTH_PROFILE + 'system-auth', root_helper.AUTH_PROFILE + 'password-auth'):
+        root_helper.authentication_template(data)
+    if path == root_helper.U2F_CONFIG:
+        root_helper.u2f_origin(data)
     if path == root_helper.ZRAM_TARGET:
         try:
             root_helper.zram_input(data)
@@ -366,6 +370,10 @@ def plan(groups):
         if entry['validation'] == 'zram-input':
             root_helper.zram_input(wanted(entry['path']))
             print(f'  OK      {entry["path"]} — subconjunto estático zram; sem executar o generator')
+            continue
+        if entry['validation'] == 'pam-alternative':
+            root_helper.authentication_template(wanted(entry['path']))
+            print(f'  OK      {entry["path"]} — política PAM alternativa; sem autenticar ou ativar')
             continue
         ok = root_helper.verify_systemd_unit(root_helper.Env(), entry['path'], wanted(entry['path']))
         valid = valid and ok

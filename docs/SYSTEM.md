@@ -186,11 +186,13 @@ nvidia-cdi-refresh.service`. O rollback usa a transação normal de sistema.
 - `sudo` → `sudo-yubikey`: só toque na chave (`/etc/u2f_mappings`), sem cache
   (`timestamp_timeout=0`); `sudo -A` usa `sudo-password`.
 - Login/greeter/Cockpit → `password-auth`: chave **ou** palavra-passe.
-- `system-auth` (perfil `with-pam-u2f-2fa`): palavra-passe **e** chave
-  (`~/.config/Yubico/u2f_keys`).
+- `system-auth` e `password-auth` com `with-pam-u2f`: chave **ou** palavra-passe.
+  `with-pam-u2f-2fa` é proibido nesta política (P0 #29).
+- `/etc/security/pam_u2f.conf` fixa origin/appid da inscrição desta estação; não
+  depende de hostname transitório no arranque.
 
 As inscrições ficam privadas. O [procedimento de autenticação](../domains/security/AUTHENTICATION.md)
-separa criação do perfil, quatro inputs, outputs gerados, backup authselect e
+separa criação do perfil, seis inputs, outputs gerados, backup authselect e
 recuperação do gestor. Inclui preview nativo, criação sem symlink-pam, acesso root
 de recuperação e limites do ensaio isolado. Não reexecutar criação num perfil
 existente nem sobrescrever inscrições. Instalar sudoers pode mudar sudo antes

@@ -1,135 +1,133 @@
-# Autenticação: fontes, geração e recuperação
+# Autenticação: palavra-passe OU YubiKey
 
-O grupo opt-in yubikey gere quatro inputs públicos, não inscrições ou fatores.
-Consultar `sysworkspace inspect authentication`, `paths authentication` e
-`plan --layer system --system-group yubikey`. Preparar fontes ou consultar planos
-não autoriza mudar a autenticação da estação. Os comandos de escrita abaixo são
-um procedimento de instalação autorizada, não diagnósticos para executar agora.
+Política atual, revista no P0 [#29](https://github.com/PedroMglo/sysworkspace/issues/29):
+sem chave, a palavra-passe basta; com chave, o toque basta, sem pedir também a
+palavra-passe. Aplica-se a `system-auth` e `password-auth`: greetd, TTY/login,
+Polkit e serviços que deleguem nessas stacks. O bloqueio DMS é separado do greeter;
+a preferência revista usa `/etc/pam.d/password-auth`, gerido externamente.
 
-O greeter é a interface de entrada onde se escolhe a sessão e se faz login.
-greetd gere essa interface e pede autenticação através de PAM; Hyprland arranca
-depois do login. O ecrã de bloqueio de uma sessão já aberta é uma função separada.
-Uma divergência nos inputs PAM do greetd exige rever a política de autenticação
-pretendida; explicar ou reorganizar estes ficheiros não autoriza aplicar a mudança.
+O perfil antigo combinava `with-pam-u2f-2fa` com um password-auth modificado para
+alternativas. O system-auth continuava a exigir chave **e** palavra-passe. O
+procedimento e a VM anteriores fixavam essa divergência. Isso é uma falha de
+política confirmada; não prova a causa da intermitência nem da palavra-passe
+anterior. A [investigação do incidente](../../docs/reviews/2026-11-10-authentication-p0.md)
+distingue factos, testes e limitações.
 
-Em 24-10-2026, após a explicação dos dois percursos, o utilizador escolheu manter
-para reconstrução a política password-auth já versionada em
-[files/etc/pam.d/greetd](files/etc/pam.d/greetd). O template personalizado permite
-chave ou palavra-passe como alternativas; o ramo U2F de system-auth foi revisto
-como required. Os nomes não garantem esse comportamento noutros perfis, e outros
-percursos, como biometria, precisam da sua validação. A escolha foi pedida apenas
-para o Git. Na [adoção final posterior](../../docs/reviews/2026-10-24-native-adoption.md),
-autorizou especificamente aplicar o ficheiro à estação, incluindo GNOME Keyring,
-namespace e sepermit opcionais. A transação concluiu com backup; authselect check
-passa e sudo, inscrições/chave e a sessão atual foram preservados. Aplicações
-futuras continuam a exigir revisão e autorização pertinentes. A prova sintética
-password-auth e a comparação dos bytes não são prova de login gráfico, fatores
-físicos ou recuperação completa da conta.
+## Fontes e autoridade
 
-## Um escritor por responsabilidade
+O grupo manual `yubikey` tem seis inputs. `system.py` instala-os com o journal,
+backup, lock e rollback existentes. Não seleciona authselect automaticamente.
 
-| Recurso | Autoridade e âmbito |
+| Recurso | Autoridade |
 | --- | --- |
-| Custom template password-auth | Fonte em files/etc/authselect/custom/vfoc-yubikey/password-auth; system.py instala o input. authselect expande operadores/feature flags. |
-| sudo-yubikey, sudo-password e 90-yubikey-auth | Fontes em files/etc/pam.d/ e files/etc/sudoers.d/; system.py instala, valida sudoers e mantém backup/journal. PAM/sudo consomem estes ficheiros diretamente. |
-| Perfil ativo, outputs /etc/authselect e links PAM/nsswitch | authselect. Não copiar outputs gerados para o Git nem escrever diretamente nos links /etc/pam.d/password-auth e system-auth. |
-| Templates base local e restantes ficheiros criados com o perfil | Pacote authselect-libs e criação nativa do perfil. Rever diferenças de versão; não capturar recursivamente perfis como estado desejado. |
-| /etc/u2f_mappings, ~/.config/Yubico/u2f_keys, inscrições e chave | Gestão privada, fora do Git e dos inventários de conteúdo. Restauro seguro e confirmação física separados. |
-| greetd | Input do grupo session, separado destes quatro ficheiros. O ensaio abaixo não ativa o greeter nem testa login gráfico. |
+| custom/vfoc-yubikey/{system-auth,password-auth} | Cópias próprias em `files/etc/authselect/custom/vfoc-yubikey/`; nunca editar o destino de um symlink vendor. O gestor substitui o próprio link atomicamente e conserva-o no journal. |
+| /etc/security/pam_u2f.conf | Origem/RP estável da inscrição desta estação; independente do hostname DHCP. Não contém inscrições nem segredos. Rever a origem da inscrição antes de adotar noutro computador. |
+| sudo-yubikey, sudo-password, 90-yubikey-auth | Inputs explícitos: sudo normal só chave; sudo com askpass usa palavra-passe. Esta escolha administrativa é distinta da política de login. A instalação pode afetar sudo imediatamente. |
+| Seleção authselect, outputs em /etc/authselect e links /etc/pam.d | Authselect e o respetivo backup nativo. Não copiar outputs gerados para Git. |
+| /etc/u2f_mappings e ~/.config/Yubico/u2f_keys | Inscrições privadas. Não capturar, regenerar ou substituir nesta correção. |
+| greetd | Grupo `session` separado. Corrigir ambas as stacks evita depender apenas do nome escolhido pelo greeter. Não reiniciar greetd com uma sessão em uso. |
 
-O template password-auth permite o ramo U2F sufficient e o ramo pam_unix
-sufficient; o system-auth da base, com with-pam-u2f-2fa, tem o ramo U2F required.
-Isto descreve os controlos emitidos, não prova todos os caminhos da stack nem
-autenticação real. Os dois inputs sudo escolhem serviços PAM distintos. O sudoers
-declara pam_service, pam_login_service, pam_askpass_service e timestamp_timeout=0.
-**A sua instalação pode mudar sudo imediatamente**, mesmo antes de selecionar
-outro perfil authselect. visudo -c só valida sintaxe, não acesso ou posse da chave.
+U2F e pam_unix usam `sufficient`, antes de `pam_deny`; um erro obrigatório anterior
+continua a impedir sucesso. As verificações de conta/expiração permanecem ativas.
+`nouserok` não é permitido no ramo alternativo. O helper privilegiado recusa inputs
+com U2F obrigatório, bypass, reordenação ou remoção dos controlos conhecidos,
+mesmo quando o payload omite `validation`. `capture: false` protege estes inputs
+revistos. `scripts/check.py` verifica o mesmo contrato em CI.
 
-## Instalação nova e alteração controlada
+A seleção exige `with-pam-u2f` e proíbe `with-pam-u2f-2fa`. `authselect check`
+sozinho só verifica consistência estrutural; executar também:
 
-1. Confirmar versão Fedora/authselect, pacote pam-u2f/pamu2fcfg e requisitos da
-   stack. Os dois pacotes estão declarados no grupo desktop-base; a imagem mínima
-   não contém pam-u2f e o cenário VM prepara agora esse requisito separadamente.
-   Manter acesso root/console de recuperação já
-   validado, sem depender do sudo que se pretende alterar.
-2. Consultar `authselect current --raw` e `authselect check`. Conservar em local
-   privado a seleção e os backups necessários. Uma configuração inválida exige
-   diagnóstico próprio; não acrescentar --force para a ultrapassar.
-3. Preparar/restaurar as inscrições por procedimento privado, com participação
-   física do utilizador e permissões revistas. Não executar pamu2fcfg com
-   redirecionamento sobre uma inscrição existente nem copiar identidades para Git.
-   Confirmar os caminhos esperados pelos dois serviços PAM antes de instalar sudoers.
-4. Só numa instalação onde o perfil ainda não existe, criar a base:
+```sh
+python3 scripts/authentication.py --preview  # candidato nativo, sem ativar
+python3 scripts/authentication.py            # seleção, inputs e serviços públicos
+```
+
+A auditoria de includes não é um interpretador PAM completo. Não comprova posse
+da chave, credenciais, sessão gráfica nem overrides privados sudoers.
+
+## Aplicação com acesso preservado
+
+1. Manter uma sessão administrativa já autenticada aberta. Confirmar previamente
+   palavra-passe sem chave e toque sem palavra-passe. Não usar logout, bloquear o
+   único acesso ou reboot como primeiro teste. Rever inscrições e origem por via
+   privada. A origem desta estação só é adotada após autenticação física válida;
+   novas inscrições devem usar os mesmos `-o`/`-i`, sem sobrescrever as existentes.
+2. Consultar `authselect current --raw` e `authselect check`. Criar um backup
+   nativo com nome novo, conservando a seleção original e o caminho comunicado.
+   Não acrescentar `--force` a uma configuração inválida.
+3. Em instalação nova, criar o perfil **sem --symlink-pam**:
 
    ```sh
    sudo authselect create-profile vfoc-yubikey --base-on=local --base-on-default --symlink-meta
    ```
 
-   Não usar --symlink-pam nesta criação: o password-auth vai ser personalizado.
-   A [documentação authselect](https://github.com/authselect/authselect/blob/1.7.1/src/man/authselect.8.adoc)
-   define estas opções; a [orientação Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/configuring_authentication_and_authorization_in_rhel/configuring-user-authentication-using-authselect)
-   recomenda cópias dos templates PAM que serão alterados. As cópias restantes
-   exigem revisão em atualizações de authselect-libs. Um perfil existente, incluindo
-   links antigos, não é recriado nem convertido automaticamente por este procedimento.
-5. Rever o plano e aplicar **apenas o grupo autorizado**, conservando o diretório
-   de transação comunicado pelo gestor:
+   Num perfil existente, o gestor conserva os links antigos no backup; não
+   recriar a pasta nem escrever em `/usr/share/authselect/default`.
+4. Rever `sysworkspace plan --layer system --system-group yubikey`; aplicar só
+   esse grupo com `python3 scripts/system.py apply --group yubikey`. Guardar o
+   diretório exato do journal. Os três inputs sudo existentes devem ser revistos;
+   não confundir a instalação do perfil com autorização para mudar fatores sudo.
+5. Executar o preview acima. Preservar as features locais revistas, substituindo
+   explicitamente a feature 2FA por alternativa. Remover também
+   `without-pam-u2f-nouserok`: a opção era exclusiva do ramo 2FA eliminado;
+   `nouserok` já não existe nestes inputs. Seleção da estação:
 
    ```sh
-   sysworkspace plan --layer system --system-group yubikey
-   python3 scripts/system.py apply --group yubikey
-   ```
-
-   Os inputs e sudoers são consumidos diretamente; esta etapa já exige todas as
-   precauções de acesso. O gestor não seleciona o perfil nem gera os outputs.
-6. Rever os outputs sem ativar:
-
-   ```sh
-   authselect test custom/vfoc-yubikey --password-auth with-silent-lastlog with-mdns4 with-fingerprint with-pam-u2f-2fa without-pam-u2f-nouserok
-   authselect test custom/vfoc-yubikey --system-auth with-silent-lastlog with-mdns4 with-fingerprint with-pam-u2f-2fa without-pam-u2f-nouserok
-   ```
-
-   O teste expande templates; não verifica disponibilidade de cada módulo,
-   passwords, presença da chave, sessão gráfica ou acesso sudo. Rever requisitos
-   específicos de hardware antes de escolher flags como with-fingerprint.
-7. Apenas depois da revisão/autorização de ativação, selecionar com backup nomeado:
-
-   ```sh
-   sudo authselect select custom/vfoc-yubikey with-silent-lastlog with-mdns4 with-fingerprint with-pam-u2f-2fa without-pam-u2f-nouserok --backup=sysworkspace-before-yubikey
+   sudo authselect select custom/vfoc-yubikey with-silent-lastlog with-mdns4 with-fingerprint with-pam-u2f --backup=NOME_NOVO_REVISTO
    authselect check
+   python3 scripts/authentication.py
    sudo visudo -c
    ```
 
-   Escolher um nome novo e guardar a localização privada indicada pelo authselect.
-   Não sobrescrever backups anteriores. A leitura check e a validação de sintaxe
-   não substituem testes reais de acesso com a sessão de recuperação preservada.
-   Esses testes exigem decisão explícita e presença física; não são automáticos.
+6. Se o preview/seleção/check falhar, recuperar os inputs pelo journal e o backup
+   authselect conforme a fase. Não terminar a sessão administrativa. Validar os
+   dois métodos no serviço greetd e login, depois no greeter real e TTY. Um
+   reboot/arranque a frio só ocorre depois da validação, com recuperação disponível.
 
-## Recuperação: duas operações distintas
+Os dois históricos não formam uma única transação atómica. Uma interrupção exige
+rever ambos: seleção/outputs pelo backup nativo e inputs pelo journal system.
+Após os inputs estarem repostos, restaurar o backup authselect revisto e verificar
+os dois métodos. Não usar automaticamente um backup histórico que reintroduza 2FA.
+`rollback` protege edições posteriores; `recover` trata transações interrompidas.
+Não alterar os paths/locks legados, apagar marcadores nem usar `--force` como atalho.
 
-Há dois históricos: o backup nativo authselect para seleção/outputs e o journal
-system.py para os quatro inputs. Não há transação atómica conjunta ou rollback
-automático de inscrições. Não alterar os paths legados de backups/locks do gestor.
+## Diagnóstico e recuperação offline
 
-Se o perfil novo foi selecionado, repor primeiro o backup authselect revisto
-através de acesso root/recuperação que continue disponível:
+Recolher metadados, features, controlos PAM, estados de conta e eventos relevantes
+por boot ID. Após descarga total o relógio pode saltar: filtrar apenas por data
+pode ocultar o arranque com falhas. Distinguir falha U2F antes do toque, recusa de
+password, falha de conta, SELinux e faillock. Nunca publicar shadow, hashes,
+inscrições, conteúdo de debug U2F ou dumps integrais de autenticação.
 
-```sh
-sudo authselect backup-list --raw
-sudo authselect backup-restore NOME_REVISTO
-authselect check
-```
+Se nenhum acesso funcionar, o procedimento observado no incidente foi:
 
-Este comando sobrescreve configuração atual: confirmar nome/conteúdo e eventuais
-mudanças posteriores antes de o autorizar. Depois, desfazer os quatro inputs
-pela transação exata do gestor. Se houve interrupção antes de ativar o perfil,
-confirmar que a seleção anterior continua válida e usar recover para a transação
-pendente, conforme [RECOVERY](../../docs/RECOVERY.md). Não usar --force para
-descartar edições posteriores. Não eliminar um custom profile que continue ativo.
+1. Ligar alimentação. Revelar o GRUB com Esc/Shift conforme firmware; selecionar
+   a entrada normal e premir `e`. O editor pode usar layout US.
+2. Em sistema sem proteção que o impeça, substituir o argumento isolado `ro` por
+   `rw`, acrescentar `init=/bin/bash plymouth.enable=0` e arrancar com Ctrl+X.
+   A edição é temporária. LUKS exige a chave de desbloqueio; GRUB protegido,
+   Secure Boot/lockdown e políticas locais podem exigir media de recuperação.
+   Não desativar essas proteções nem desbloquear root preventivamente.
+3. Confirmar que se está no sistema instalado. Em `rd.break` pode ser necessário
+   montar e fazer chroot em /sysroot; a conta root bloqueada impediu o emergency
+   shell neste incidente. O /home Btrfs separado pode ainda não estar montado.
+4. Rever authselect e restaurar a política alternativa com backup. Só se for
+   necessário redefinir a palavra-passe: `passwd pmglo`, localmente. Não editar
+   shadow à mão nem partilhar credenciais. Após alteração offline, criar
+   `/.autorelabel`, executar `sync` e, neste shell sem systemd, `reboot -f`;
+   deixar o relabel terminar.
+5. Entrar por palavra-passe e revalidar a chave separadamente. Alteração PAM,
+   redefinição e relabel juntos não permitem atribuir causalidade a um só passo.
 
-Reposição de ficheiros não garante recuperação de um sistema sem console/root,
-de um greeter bloqueado, de uma palavra-passe desconhecida ou de uma chave perdida.
-Esses casos exigem o procedimento de recuperação do Fedora e os meios privados
-de acesso correspondentes; esta etapa não os declara ensaiados.
+Este runbook descreve a recuperação efetivamente executada pelo utilizador;
+a correção não força nova descarga de bateria, recuperação offline ou reboot.
+
+## Evidência histórica (anterior ao P0)
+
+Os ensaios abaixo documentam a política antiga e os respetivos limites. A VM foi
+agora atualizada para seis inputs e password positiva/negativa também em
+system-auth. Um novo resultado só é declarado após execução; não reinterpretar
+relatórios antigos como prova da política corrigida.
 
 ## Prova isolada e limites
 

@@ -48,6 +48,12 @@ def main():
         if 'validation' in entry:
             assert system_root.validation_target(entry['validation'], entry['path']), entry['path']
         source = system_source(ROOT, entry)
+        if entry['path'] in (system_root.AUTH_PROFILE + 'system-auth', system_root.AUTH_PROFILE + 'password-auth'):
+            assert entry.get('validation') == 'pam-alternative' and entry.get('capture') is False, entry['path']
+            system_root.authentication_template(source.read_bytes())
+        if entry['path'] == system_root.U2F_CONFIG:
+            assert entry.get('capture') is False, entry['path']
+            system_root.u2f_origin(source.read_bytes())
         if entry['path'] == system_root.ZRAM_TARGET:
             assert (entry.get('validation') == 'zram-input' and entry.get('capture') is False
                     and entry.get('owner') == 'root:root' and entry.get('mode') == '0o644'

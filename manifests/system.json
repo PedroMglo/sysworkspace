@@ -282,7 +282,26 @@
       "mode": "0o644",
       "group": "yubikey",
       "domain": "security",
-      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth"
+      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth",
+      "validation": "pam-alternative",
+      "capture": false
+    },
+    {
+      "path": "/etc/authselect/custom/vfoc-yubikey/system-auth",
+      "mode": "0o644",
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/system-auth",
+      "validation": "pam-alternative",
+      "capture": false
+    },
+    {
+      "path": "/etc/security/pam_u2f.conf",
+      "mode": "0o644",
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/security/pam_u2f.conf",
+      "capture": false
     },
     {
       "path": "/etc/pam.d/sudo-yubikey",

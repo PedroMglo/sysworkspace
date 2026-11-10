@@ -89,10 +89,11 @@ class SourceLayoutTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(links, sort_keys=True).encode()).hexdigest(), before['links'])
         for record in before['system_contract']:
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == record['path'])
+            reviewed = functional['changes'].get(entry['path'])
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
+                             reviewed['after'] if reviewed and 'after' in reviewed else
                              {k: v for k, v in record.items() if k != 'sha256'})
             sha = hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest()
-            reviewed = functional['changes'].get(entry['path'])
             if reviewed:
                 self.assertTrue(reviewed['reason'])
                 self.assertEqual(sha, reviewed['after_sha256'])
