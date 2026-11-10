@@ -33,9 +33,11 @@ A [documentação Yubico](https://developers.yubico.com/pam-u2f/) recomenda
 origin/appid explícitos quando o hostname é dinâmico. O
 [NetworkManager](https://www.networkmanager.dev/docs/api/latest/NetworkManager.conf.html)
 pode obter o nome por DHCP ou DNS inverso quando não existe hostname estático.
-O utilizador refere mudança recente de operador/router e ligação por cabo: isso
-é compatível com esta origem do nome, sem provar ainda qual resposta DHCP/DNS
-atribuiu NOSdrive. O nome por si só não é evidência de intrusão.
+O utilizador refere mudança recente de operador/router e ligação por cabo.
+A origem do nome foi confirmada por consulta local: a ligação ativa entrega `host_name = NOSdrive`
+via DHCP e o DNS inverso do IPv4 dessa ligação devolve `NOSdrive`. Não se
+publicaram endereços ou perfis de ligação. Este nome veio da rede; por si só
+não é evidência de intrusão.
 
 ## Informação adicional do utilizador
 
@@ -46,7 +48,7 @@ de bateria parece agravar o problema; o utilizador não a tinha provocado nas
 ocorrências intermitentes anteriores.
 
 A dependência de hostname no U2F foi reproduzida e eliminada da configuração
-preparada. A descarga total e o relógio são pistas, não causas confirmadas:
+aplicada. A descarga total e o relógio são pistas, não causas confirmadas:
 o journal apresenta arranques com datas não monotónicas (inclusive outubro
 antes de eventos de novembro). O RTC observado após recuperação estava correto.
 Não se provocou descarga total nem se alterou firmware/RTC para testar hipóteses.
@@ -102,5 +104,40 @@ inputs pelo journal e restaurou o backup nativo. O rollback foi observado;
 nenhuma sessão foi terminada. A seleção corrigida remove também essa feature,
 e o preview agora valida list-features antes de renderizar.
 
-A aplicação seguinte, os testes posteriores e o estado Git são registados após
-observação; preparação não é reportada como ativação.
+A aplicação seguinte concluiu às 22:46, com três ficheiros alterados e os três
+inputs sudo preservados. Journal:
+`/var/backups/fedora-hyprland/20261110-224638-8nzt4prz`.
+Backup nativo: `sysworkspace-p0-before-20261110-224638`.
+
+A seleção ativa ficou `custom/vfoc-yubikey with-silent-lastlog with-mdns4
+with-fingerprint with-pam-u2f`; o guardião e `authselect check` passam. Os três
+inputs alterados passam `matchpathcon -V`. A verificação RPM de authselect-libs,
+excluindo modo/dono/grupo do namespace de teste, não apresentou alterações vendor.
+
+O commit da implementação é `0f96105`, com assinatura ED25519-SK verificada e
+hook de commit aprovado. A suite foi executada numa cópia com apenas o delta
+P0 sobre HEAD: **2079 testes, zero falhas, 32 skips** de capacidades opcionais.
+Ruff/check.py e o scanner fixado Gitleaks passaram. A cópia isolada evita os
+mismatches de fixtures de outras alterações em curso; essas fontes não foram
+alteradas para fazer passar os testes do P0. Os dez ficheiros e entradas de índice
+alheios à tarefa mantiveram os hashes/estados anteriores após o commit.
+
+A validação física posterior confirmou os quatro casos, com hostname ainda
+`NOSdrive` e sem alterar inscrições:
+
+| Serviço real PAM | Password sem chave | Chave sem password |
+| --- | --- | --- |
+| greetd | Aceite; um prompt de password | Aceite por toque; zero prompts de password |
+| login (TTY) | Aceite; um prompt de password | Aceite por toque; zero prompts de password |
+
+Uma primeira tentativa de password foi recusada; o utilizador referiu possível
+engano na introdução e pediu repetição. Sem qualquer alteração de configuração
+entre tentativas, a repetição passou nos dois serviços, seguida do sucesso U2F.
+Não se publicou nem guardou a palavra-passe. Resultado sanitizado privado em
+`local/authentication-after-fix-20261110.json`.
+
+Os testes chamaram pam_authenticate e pam_acct_mgmt, mantendo a sessão gráfica
+aberta. Não abriram uma nova sessão PAM. Login real no greeter/TTY e persistência
+após novo arranque continuam uma etapa de aceitação separada; não houve logout,
+reboot automático nem nova descarga total de bateria. O issue permanece aberto
+até essa validação, sem confundir chamadas PAM bem-sucedidas com boot já testado.
