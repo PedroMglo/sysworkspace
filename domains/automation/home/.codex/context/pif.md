@@ -11,9 +11,15 @@ esse âmbito.
 
 Repositório atual: @HOME@/_projects/personal-ingestion-framework-v0.2
 (remoto PedroMglo/PIF). Começar por README.md, docs/DAILY_WORKFLOWS.md,
-docs/ENVIRONMENTS.md e docs/FILE_DISCOVERY.md. Confirmar a release realmente
+docs/RUNTIME_HANDOFF_CURRENT.md e docs/FILE_DISCOVERY.md. Confirmar a release realmente
 ativa e as capabilities; a versão do checkout não prova deployment. O estado
 operacional é documentado no próprio repositório e nos recibos do owner.
+
+`main` é a árvore operacional: release aprovada, contratos, deploy/manutenção e
+guias essenciais. Código de desenvolvimento, testes do framework, laboratórios
+e histórico pertencem a `develop`, num worktree separado; não os acrescentar
+a main. As tags ligam os artefactos ao fonte CI validado; o recibo de produção
+identifica a projeção operacional efetivamente instalada.
 
 ## Reutilização e operação
 
