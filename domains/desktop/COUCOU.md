@@ -1,9 +1,62 @@
+## Composição44/Source35 preparada —13/11/2026
+
+Preparação só no projeto, sem instalar ou alterar a estação. Compilação normal
+nova,1323 inputs exatos; fontes/arquivo/RPM/prefixo privado verificados. Provas35:
+voz/roster/CID/Stop/reinício, frase completa em áudio virtual por dados conservados
+e ASR independente, revisão6/7/recuperação/revogação e preservação CLI/histórica.
+As duas falhas dos observadores de voz permanecem conservadas e qualificadas.
+Outros recibos conservam composição/âmbito antigos; não são aceitação integral35.
+Ver docs/PETS-INSTALLED-DELIVERY-SOURCE35.md no projeto. Antes de substituir43,
+confirmar âmbito, backup nativo específico, atividade/IO/quota e registo focado
+assinado da estação; manter hooks/YubiKey, dados/modelos/contas e índice alheio.
+Não ativar se não for possível assegurar o registo exigido. Rollback do launcher
+não desfaz migração de dados. Sem autoridade histórica renovada ou inferência
+de conversa real/paga. Uso instalado/hardware/humano e49 continuam abertos.
+
 # Coucou: integração global e instalação por utilizador
+
+## Atualização43 ativada tecnicamente —09/11/2026
+
+Fonte exata1268 e pacote nativo normal43 preservados no Coucou, sem commits/push do projeto. Inclui Guardian com consulta manual de saúde e objetivos finitos de CPU/memória/uptime pela framework comum; não conclui segurança, baselines, remediação ou proatividade.26 entradas do catálogo incluem opções, observadores e integrações, não26 pets ativos/operacionais. A seleção do utilizador é preservada, sem ativação ou grants novos.
+
+O pacote passou migração25/26 sem reescrever preferências na leitura, dois objetivos Guardian/Ollama sem modelos, revisões/recibos assinados, revogação independente, reinício e recusa do leitor42. Backup/restauro63/48 colocou autoridade histórica em quarentena e ativou perfil futuro sem grants. Provas privadas: release43-native/app4/RESULT.json e maintenance/RESULT.json. Não são aceitação humana ou ensaio de áudio físico. Atualização local autorizada aplicada após Quit normal da42 e backup Coucou verificado. O gestor HOME alterou apenas o launcher; PID1968272, executável/hash/dono D-Bus43 confirmados.48/49 ficheiros mantiveram bytes, apenas log mudou, nenhum desapareceu. Seleção dos5 pets, providers/modelos/endpoints/autostart e ficheiro settings.json preservados. Interface instalada43/Pets e opção Guardian ainda desligada observadas por captura/acessibilidade; prova automatizada, não aceitação humana. Provas privadas INSTALLED43-TECHNICAL.json e INSTALLED43-VISUAL.json. Registo Git assinado pendente do dispositivo local indisponível, sem nova tentativa, alteração de autenticação ou bypass de hooks/assinatura. Instalação42 e prefixos/receitas anteriores preservados.
+
+
+## Atualização42 ativada tecnicamente — 09/11/2026
+
+Pacote nativo42, fontes exatas1261 e arquivo explícito preservados no projeto. O instalador restrito verificou os13 ficheiros, relay e recursos Copilot, ELF e dependências. A aplicação com identidade normal passou duas tarefas de Som pelo runtime comum (Ollama/Spotify), conclusão assinada, recusa de replay, revogação independente e Stop durante IO, num perfil/bus/áudio virtual privados e sem modelos. Um roundtrip dirigido de dados incertos62/48 passou com o pacote42 e leitor41; as provas completas anteriores de formatos mantêm os seus limites. Provas: release42-native/app1/RESULT.json e release42-native/maintenance/RESULT.json. Ativação local autorizada aplicada após Quit normal da38 e backup nativo verificado dos19 ficheiros Coucou. O gestor HOME alterou apenas o launcher com backup transacional; executável42/hash/dono D-Bus foram confirmados. Dos49 ficheiros acompanhados,48 conservaram bytes, só o log mudou e nenhum desapareceu; modelos grandes comparados por metadados. A sessão gráfica bloqueada impede aceitação visual instalada. Prova: release42-native/INSTALLED42-TECHNICAL.json. O registo Git assinado no anfitrião mantém-se pendente; não existe falta de autorização, nem bypass de hooks/assinatura. Não fecha os49 requisitos globais ou áudio físico.
+
 
 O código, build, dependências e dados do Coucou pertencem ao projeto da aplicação.
 Este domínio gere a integração global da conta. A receita
 [coucou-fork.json](recipes/coucou-fork.json) identifica o artefacto selecionado;
 não constitui uma prova de reconstrução da sua fonte.
+
+## Entrega incremental mochi.38 — 09-11-2026
+
+Candidata local autorizada, com fonte exata1227/arquivo privado no projeto e relay confiado preservado. A37 mantém prefixo e artefactos. Commits/push Coucou continuam suspensos; o HEAD histórico não representa todas as fontes locais.
+
+Contexto recebido selecionado e consentimento próprio alimentam a iteração governada25/58, sem copiar memória bruta nem conceder autoridade aos destinatários59/60. Foram verificados retoma58 após perda real, notas próprias conjuntas, revogação, limite de profundidade e recibos6/7 idempotentes. Corrigidos a autoespera da publicação Prepared após contenção e o controlo manual de respostas a delegações derivadas12/14/16. O runtime afetado passou817 casos/0falhas;12 auxiliares privados ignorados têm âmbito explícito.
+
+O mesmo RPM passou o instalador restrito, ELF, janela com identidade normal, versão38 visível e percurso17→58→16→60 com F2/admissões/revisão próprios. Destinatário respondeu uma vez sem inferência; pai pausou sem conclusão semântica falsa, grants fechados. Reinício do pacote conservou6ficheiros de objetivos/grants. Backup/restauro inativo59/60 e histórico sem autoridade passaram em perfis gerados. Provas delimitadas em `release38-native/VERIFICATION-SCOPE.json` e `NATIVE-QA-VERIFIED.json`. Não é aceitação humana/provider real/áudio ou produção integral dos49 critérios.
+
+Ativação concluída após Quit normal da37 e backup nativo Coucou verificado. O gestor HOME alterou apenas `.local/bin/coucou`, com backup transacional; a38 foi observada com executável/hash, dono D-Bus, versão e página Pets no perfil habitual. Dos49ficheiros acompanhados,48 conservaram bytes, só o log mudou e nenhum desapareceu; modelos grandes foram comparados por metadados. Prova: `release38-native/INSTALLED38-VERIFIED.json`. O registo Git assinado do anfitrião mantém-se pendente da disponibilidade do assinador local; fontes e mecanismo são preservados sem contornar hooks/assinatura.
+
+## Entrega incremental mochi.37 — 08-11-2026
+
+Atualização local de desenvolvimento autorizada, com fonte exata1226 e arquivo privado no Coucou, commits/push Coucou suspensos e relay confiado preservado. A36 e os seus artefactos/prefixo permanecem disponíveis; regressar ao executável antigo não converte dados novos nem desfaz efeitos.
+
+Inclui memória própria selecionada na cooperação/iteração governada, dependências/revogação nas entregas e no contexto posterior, e recuperação55 com os limites originais sem repetir inferência. A janela Tauri com protocolos sintéticos comprovou source55/destinatário57 literal, segunda DATA exata e destinatário56 com binding LM Studio, F2 e saldo próprios; os resultados ficam por verificar quando os critérios são livres. Goal55/56/57 e Grant45 são condicionais; o leitor36 recusa formatos desconhecidos sem os destruir, e restauro conserva histórico sem reativar autoridade.
+
+Pacote37 validado pelo instalador restrito/ELF e arranque com identidade normal, versão e gestão Pets em perfil gerado sem chamadas ao modelo. Provas e limites em `release37-native/VERIFICATION-SCOPE.json` e `iterative-selected-memory/CHECKPOINT.json`. Contexto recebido/copiado/transitivo no planeamento, aceitação humana/provider real/áudio e os49 critérios integrais continuam abertos. Ativação concluída após Quit normal da36 e backup nativo verificado. O gestor HOME alterou só `.local/bin/coucou`, com backup transacional. Executável/hash, dono D-Bus, versão e página Pets confirmados no perfil habitual; dos45 ficheiros acompanhados,44 conservaram bytes, só o log mudou e nenhum desapareceu. Modelos grandes comparados por metadados. Prova: `release37-native/INSTALLED37-VERIFIED.json`. Registo Git assinado desta integração36/37 permanece pendente do agente/chave de assinatura local já indisponível; hooks/assinatura não foram contornados.
+
+## Entrega incremental mochi.36 — 08-11-2026
+
+Atualização local de desenvolvimento autorizada, mantendo a35 e os seus artefactos/prefixo. Fonte exata1224 e arquivo privado permanecem no projeto Coucou; commits/push Coucou suspensos, relay confiado preservado. Nenhuma mudança de formato Goal54/Grant44, permissão, serviço/autostart ou operação sensível do sistema.
+
+Inclui a admissão inicial pública do catálogo iterativo explicitamente escolhido, limites/saldo comuns, captura passiva cedida e preparação DATA sem depender de readiness envelhecida. Efeitos continuam a exigir destino/modelo exatos, consentimento próprio e verificação ativa. Inclui ainda fecho comum consistente e aviso de listagem que desaparece após recuperação sem apagar feedback do utilizador. Native run3 da build13 comprovou a delegação e resposta determinística do especialista sem modelo, segunda DATA/inferência e pai pausado/fechado sem sucesso falso; o corpo revisto6389bytes coincidiu com o HTTP. A prova do pacote confirma identidade normal, versão e gestão Pets num perfil gerado, sem modelo real/quota.
+
+As provas reutilizadas e limites estão em `release36-native/VERIFICATION-SCOPE.json`. Não é aceitação humana/áudio, Guardian operacional ou produção integral; as falhas intermitentes históricas continuam registadas. A ativação foi concluída após Quit normal da35 e backup nativo verificado. O gestor HOME aplicou só `.local/bin/coucou`, com backup transacional. Processo36, executável/hash, dono D-Bus, versão e página Pets foram confirmados no perfil habitual. Dos45 ficheiros acompanhados,43 mantiveram bytes; o log mudou e recap acrescentou uma decisão, preservando as1305 anteriores e os restantes campos. Nenhum desapareceu; modelos grandes comparados por metadados. Prova: `release36-native/INSTALLED36-VERIFIED.json`.
 
 ## Entrega incremental mochi.35 — 08-11-2026
 
