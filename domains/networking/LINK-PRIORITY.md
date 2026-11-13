@@ -24,5 +24,11 @@ para desfazer a alteração num perfil revisto, usar o comando acima com os valo
 anteriores 100/100 e recarregar a ligação quando apropriado. Não restaurar em
 massa sem verificar alterações posteriores. Para verificar, comparar as métricas
 dos perfis e as rotas IPv4 e IPv6 ativas com cabo e Wi-Fi ligados, tendo em conta
-as tabelas da VPN. A observação inicial foi feita com o Wi-Fi desligado, pelo que
-a comutação real de ambas as ligações permanece por testar.
+as tabelas da VPN. A observação inicial foi feita com o Wi-Fi desligado. Uma revisão
+posterior deve comparar também os valores atuais dos perfis: em 13-11-2026, o
+perfil Wi-Fi ativo voltou a ter 100/100, com precedência sobre os 300/300 do cabo.
+O registo anterior não prova que a preferência continue aplicada.
+
+Para docks USB/Thunderbolt, consultar também
+[identidade estável do perfil Ethernet](DOCK-ETHERNET.md). Uma métrica correta
+não resolve um perfil associado a um nome antigo da interface.
