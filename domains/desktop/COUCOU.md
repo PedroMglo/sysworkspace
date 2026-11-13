@@ -1,17 +1,36 @@
-## Composição44/Source35 preparada —13/11/2026
+## Composição44/Source35 entregue —13/11/2026
 
-Preparação só no projeto, sem instalar ou alterar a estação. Compilação normal
-nova,1323 inputs exatos; fontes/arquivo/RPM/prefixo privado verificados. Provas35:
-voz/roster/CID/Stop/reinício, frase completa em áudio virtual por dados conservados
-e ASR independente, revisão6/7/recuperação/revogação e preservação CLI/histórica.
-As duas falhas dos observadores de voz permanecem conservadas e qualificadas.
-Outros recibos conservam composição/âmbito antigos; não são aceitação integral35.
-Ver docs/PETS-INSTALLED-DELIVERY-SOURCE35.md no projeto. Antes de substituir43,
-confirmar âmbito, backup nativo específico, atividade/IO/quota e registo focado
-assinado da estação; manter hooks/YubiKey, dados/modelos/contas e índice alheio.
-Não ativar se não for possível assegurar o registo exigido. Rollback do launcher
-não desfaz migração de dados. Sem autoridade histórica renovada ou inferência
-de conversa real/paga. Uso instalado/hardware/humano e49 continuam abertos.
+Instalada a compilação normal nova da Source35/1323 inputs, RPM98149dc1… e
+executável87400570…, após autorização explícita e registo focado assinado
+16d53be. O Quit normal da43 usou o PID/menu atuais revistos; um reinício anterior
+foi observado, sem atribuir a sua causa ao agente. Backup Coucou específico
+verificado pelos leitores43 e35, sem restaurar/renovar autoridade. Prefixo43
+preservado; instalador restrito publicou apenas44 e gestor HOME alterou só
+`.local/bin/coucou`, com backup transacional. Nenhum serviço/compositor recarregado.
+
+PID1127174/binário/dono D-Bus normais, versão44 e Hub/Pets observados na janela
+real.49 ficheiros existentes:48 mantiveram estado, só log mudou; nenhum ausente
+ou novo. Settings e pets JSON integralmente iguais, incluindo seleção, modelos,
+endpoints, nomes/aliases e permissões; seis caminhos de integração e relay
+confiado preservados. Modelo grande comparado por metadados. Fonte/arquivo/RPM
+e recibo em `installed-source35-delivery/INSTALLED44-TECHNICAL.json`, sob
+`.build/upstream-parity-20261111/` do projeto Coucou. Capturas e backup são privados.
+
+QA35 anterior: voz/roster/resposta/histórico/Stop/reinício e recusa, frase inteira
+em áudio virtual com ASR independente, revisão6/7/recuperação/revogação e
+preservação CLI/histórica. Seis formatos de código/diff atuais coincidem com as
+observações originais; imagem Wayland legível tem falha posterior de Back
+qualificada, sem declarar sucesso integral desse ensaio. Quatro arranques
+Wayland35/oficial mediram +38,4MiB PSS e um WebKit, CPU menor; superfícies/oclusão
+não equivalentes impedem conclusão geral de desempenho. Sem inferência real/paga
+ou quota Copilot/GitHub de teste. Aceitação humana, áudio físico/Bluetooth,
+contas reais, fluidez instalada e49 critérios integrais continuam abertos.
+
+O commit de preparação incluiu o registo43 que estava pendente; este registo
+conclui a entrega44 com hooks e assinatura YubiKey. Índice alheio preservado.
+Commits do fork, pushes e merges mantêm-se suspensos. Reverter launcher não
+desfaz migrações: antes de usar43 com dados futuros, rever compatibilidade ou
+restauro nativo específico. Não houve rollback automático de dados.
 
 # Coucou: integração global e instalação por utilizador
 

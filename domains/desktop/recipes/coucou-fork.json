@@ -373,7 +373,7 @@
   },
   "validation": {
     "date": "2026-11-13",
-    "scope": "Prepared only. Current35 own native voice roster target/CID/reply/TTS start/Stop/restart and denial; complete spoken phrase recovered from retained actual output/full resource identity and independent unprompted selected-model ASR, read-only same-profile restart0new model/action. Both original natural observer cases stay failed/qualified; no third voice mutation. Current35 Rule6/7/native3synthetic replies/crash recovery/revoke/restart/13CLI preservation/restored historical refusal. Other original/component proofs retain prior exact source scopes. No whole app/49/human/physical/installed acceptance.",
+    "scope": "Installed after owner authorization, native normal Quit43, backup verified by43/35, restricted new44 prefix and launcher-only HOME transaction. Same native owner/binary, actual installed Hub/version/Pets observed;49 existing files,48 unchanged/only log changed, no missing/new files. Whole settings/pets JSON and6 integration baseline paths exact; large model checked by metadata. Current35 own native voice roster target/CID/reply/TTS start/Stop/restart and denial; complete spoken phrase recovered from retained actual output/full resource identity and independent unprompted selected-model ASR, read-only same-profile restart0new model/action. Both original natural observer cases stay failed/qualified; no third voice mutation. Current35 Rule6/7/native3synthetic replies/crash recovery/revoke/restart/13CLI preservation/restored historical refusal. Other original/component proofs retain prior exact source scopes. No whole app/49/human/physical/installed acceptance.",
     "records": {
       "voice_roster": {
         "path_in_project": ".build/upstream-parity-20261111/VOICE-ROSTER-SOURCE35-VERIFIED.json",
@@ -386,6 +386,14 @@
       "rule67": {
         "path_in_project": ".build/upstream-parity-20261111/RULE67-SOURCE35-VERIFIED.json",
         "sha256": "a07a7dce9507bb01456e6afe74530fc4311b56ff2a91e002cd42524e2d3a7337"
+      },
+      "canonical_code_formats_current35": {
+        "path_in_project": ".build/upstream-parity-20261111/HOOK-FORMATS-SOURCE35-VERIFIED.json",
+        "sha256": "8dc5337094adbd32f52ca07c9069e8945e0133f342185c123137cbc8e2913da4"
+      },
+      "normal_wayland_resources_current35": {
+        "path_in_project": ".build/upstream-parity-20261111/RESOURCES-SOURCE35-VERIFIED.json",
+        "sha256": "024842ec739afb57fabfefedce1fa1f054f4e3bc920ea6a74cb1bdf004bbbd20"
       }
     },
     "source_delta_record_in_project": ".build/upstream-parity-20261111/SOURCE35-DELTA.json",
@@ -398,9 +406,12 @@
     ],
     "packaged_normal_id_native_startup": true,
     "generated_core_profiles": true,
-    "installed": false,
+    "installed": true,
     "human_or_physical_audio_acceptance": false,
     "paid_or_real_chat_model_requests_this_delivery_scope": 0,
-    "host_registration": "Prepared patch only. Actual substitution and focused signed station commit exception require explicit owner scope. Fork commits/pushes/merges stay suspended. Existing43 pending registration and unrelated staged work must be preserved."
+    "host_registration": "Owner authorized focused signed Coucou station commits only. Preparation16d53be2598fa309d47ab81d9de8eb34135df4ac signature verified before installation; this completion registers applied state. Fork commits/pushes/merges remain suspended. Other staged entries preserved.",
+    "installed_record_in_project": ".build/upstream-parity-20261111/installed-source35-delivery/INSTALLED44-TECHNICAL.json",
+    "installed_record_sha256": "ac8250a7a091e8c489e6f3ea36653b49240effaa9256783ceb9a75a432c5ac4a",
+    "installed_visual_acceptance": "Technical actual owned Hub/version/Pets screenshots and accessibility only; no human/physical/all49 acceptance."
   }
 }
