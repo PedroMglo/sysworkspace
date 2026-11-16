@@ -1,0 +1,10 @@
+[Unit]
+Description=PostgreSQL lightweight health and backup checks
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.config/containers/Postgres/postgres-ops
+ExecStart=/usr/bin/python3 %h/.config/containers/Postgres/postgres-ops/scripts/monitor.py
+UMask=0077
+NoNewPrivileges=true
+TimeoutStartSec=2min

@@ -1,0 +1,13 @@
+[Unit]
+Description=PostgreSQL encrypted logical backup and independent copy
+OnFailure=postgres-ops-alert.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.config/containers/Postgres/postgres-ops
+ExecStart=/usr/bin/python3 %h/.config/containers/Postgres/postgres-ops/scripts/postgresctl.py backup --json
+UMask=0077
+NoNewPrivileges=true
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

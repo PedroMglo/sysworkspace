@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily PostgreSQL supplemental logical backup
+
+[Timer]
+OnCalendar=*-*-* 04:45:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=postgres-ops-backup.service
+
+[Install]
+WantedBy=timers.target
