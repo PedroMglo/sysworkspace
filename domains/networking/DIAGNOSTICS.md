@@ -201,3 +201,19 @@ Linux existentes mantêm os seus contratos.
 `sysworkspace network status|diagnose|benchmark|routes|firewall|vpn|optimize|diff|validate|rollback`
 integra consultas pontuais e medições sem outro gestor. [Guia e limites](PERFORMANCE.md)
 e [auditoria de 04-11-2026](../../docs/reviews/2026-11-04-network-audit.md).
+
+## Erros parciais e leitores do export — 21-11-2026 (#37/#41)
+
+As consultas de default/active zones propagam agora o erro ao shell pai, mesmo
+quando as consultas seguintes passam. O formato de sucesso é preservado.
+O exportador recolhe com umask 077 e publica diretório 0750 e ficheiros 0640,
+incluindo stderr/status. A unidade seleciona NETMAP_GROUP=@USER@, o grupo privado
+da conta desta estação, confirmado antes da aplicação. Noutro anfitrião rever
+esse grupo e os leitores; não assumir que o nome do grupo coincide com a conta.
+Uma execução standalone sem NETMAP_GROUP conserva o GID do processo.
+
+A política não produz resumo público: leitores sem autorização recebem ausência
+de acesso, não um firewall vazio. A troca de diretórios conserva o mecanismo
+existente; não oferece snapshot atómico a leitores que abram vários ficheiros
+através de uma troca. Não altera regras de rede. Para recuperar, usar o journal
+system da aplicação selecionada e voltar a produzir o export com a versão revista.

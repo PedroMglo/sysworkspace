@@ -143,7 +143,7 @@ sudo NOPASSWD somente dentro da VM; isso preserva o acesso do teste e **não pro
 que a nova política permita autenticação por palavra-passe/YubiKey.
 
 Authselect real cria e expande o perfil, sem ativação no preview. O gestor real
-instala os quatro inputs, verifica sudoers/labels e idempotência. Após reboot,
+instala os seis inputs, verifica sudoers/labels e idempotência. Após reboot,
 backup-restore repõe seleção e outputs; o rollback do gestor repõe os inputs.
 Uma nova aplicação é interrompida depois do primeiro ficheiro e antes de qualquer
 seleção authselect. Outro reboot prova bloqueio de trabalho novo e recover.
@@ -219,10 +219,10 @@ backups locais da VM. Não se transporta uma identidade ou password da estação
 Subprocessos não expõem stdout/stderr ou buffers de timeout nos relatórios.
 
 O pamtester chama authenticate nos quatro serviços existentes. sudo-password é
-o controlo Unix positivo/negativo; password-auth deve aceitar a password correta
-e recusar a incorreta. sudo-yubikey e system-auth devem recusar sem inscrição,
-mesmo recebendo a password correta. Nos dois casos positivos também chama
-acct_mgmt. Não executa open_session, chauthtok, sudo como o utilizador, greeter ou
+o controlo Unix positivo/negativo; password-auth e system-auth devem aceitar a
+password correta sem inscrição e recusar a incorreta. sudo-yubikey deve recusar sem inscrição, mesmo recebendo
+a password correta. Nos três casos positivos também chama acct_mgmt. Não executa
+open_session, chauthtok, sudo como o utilizador, greeter ou
 login completo. O retorno de pamtester é sucesso/falha; não identifica sozinho
 o código PAM específico ou cada decisão interna dos módulos.
 
@@ -249,7 +249,8 @@ nativos e o PAM sshd do guest, com auth/account/session a incluir password-auth.
 [UsePAM](https://man7.org/linux/man-pages/man5/sshd_config.5.html) abrange esses
 percursos; o teste exige a configuração efetiva e um comando executado com o UID
 sintético, além da autenticação. Não altera stacks, perfis, inscrições ou política
-do SSH da estação. system-auth conserva o requisito U2F e a recusa sem inscrição.
+do SSH da estação. Na política corrigida do P0, system-auth também aceita
+a palavra-passe sem inscrição; só sudo-yubikey exige a chave.
 
 O servidor existe só numa network namespace com loopback, separado do SSH de
 controlo. Tem uma chave efémera fixada no cliente, apenas password, utilizador e

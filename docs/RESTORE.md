@@ -13,6 +13,29 @@ ou reconstruir versões antigas dessa aplicação. Projetos conservam código,
 ambientes, Compose, imagens, volumes e dados; sysworkspace trata as integrações
 globais do anfitrião.
 
+## Revisão corrigida para autenticação (P0 #29)
+
+Antes de reconstruir PAM/YubiKey, confirmar que o checkout contém a correção
+`0f96105065d67fcc2442f53a72852717c5a6b584`, publicada na
+[PR #30](https://github.com/PedroMglo/sysworkspace/pull/30). O nome `main` ou uma
+branch, por si só, não prova a presença dessa correção. Num clone completo:
+
+```sh
+git merge-base --is-ancestor 0f96105065d67fcc2442f53a72852717c5a6b584 HEAD
+python3 scripts/check.py
+```
+
+Se a revisão não existir, faltar histórico num clone shallow ou a verificação
+falhar, parar antes de aplicar autenticação e obter/rever a revisão corrigida.
+A presença do commit é uma pré-condição histórica, não prova que alterações
+posteriores preservem a política: rever o diff, o plano exato e executar o preview
+e o guardião do [runbook de autenticação](../domains/security/AUTHENTICATION.md).
+A seleção de authselect é uma fase separada; manter acesso já autenticado.
+
+Guardar o runbook e uma cópia sanitizada da revisão corrigida em media de
+recuperação independente quando disponível. O SSD externo ausente não permite
+confirmar essa cópia; uma cópia no mesmo NVMe não a substitui.
+
 ## Preparar a instalação de destino
 
 A baseline declarada é Fedora 44 x86_64. É preciso Git/Python, acesso ao repositório,

@@ -4,4 +4,5 @@ After=network-online.target firewalld.service
 
 [Service]
 Type=oneshot
+Environment=NETMAP_GROUP=@USER@
 ExecStart=/usr/local/sbin/netmap-dump

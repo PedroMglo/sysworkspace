@@ -656,8 +656,8 @@
         "mode": "0o755",
         "capture": false
       },
-      "sha256": "8ae51c3a45554b49a1801bb6a359d9ca349ed4afbb563ed72fac2ecbeb9cddf6",
-      "reason": "Review the mochi.35 version selection already committed in aa66ef3, preserving the DMS helper and argument forwarding. Existing activation and rollback limits are documented in domains/desktop/COUCOU.md; no new native deployment or private state captured."
+      "sha256": "213c28c7bcfa82912bb63a31a7bd709c117ab82068faedcfcfc72aa30b8c19d6",
+      "reason": "Review the mochi.35 version selection already committed in aa66ef3, preserving the DMS helper and argument forwarding. Existing activation and rollback limits are documented in domains/desktop/COUCOU.md; no new native deployment or private state captured. Reconcile the reviewed fixture with committed Source35 selection in 16d53be; no new Coucou deployment or source edit."
     },
     ".config/gtk-4.0/dank-colors.css": {
       "entry": {
@@ -697,8 +697,8 @@
         "mode": "0o644",
         "capture": true
       },
-      "sha256": "de624bbdcb35fa869c38cff754328a12e742587ef9ef0511ba684b9f63545173",
-      "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured."
+      "sha256": "8890401a507860dc5970212d68b7cfaededf37b0ff1c0a1a990a0c01539336f6",
+      "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured. Reconcile the reviewed fixture with committed operational PIF context in 5bc6066; preserve consumer/platform boundaries and capture no private context."
     }
   },
   "retired": {

@@ -733,6 +733,30 @@ class WatchTests(RedeCase):
 
 # ---------------------------------------------------------------- netmap-dump
 class NetmapDumpTests(unittest.TestCase):
+    def test_firewalld_subqueries_propagate_partial_failure(self):
+        # Exported shell function replaces the executable: no D-Bus/firewall access.
+        fake = r'''firewall-cmd() {
+          case "$*" in
+            *"$FAIL_QUERY"*) [ -z "$FAIL_QUERY" ] || return 7 ;;
+          esac
+          case "$*" in
+            --get-default-zone) echo public ;;
+            --get-active-zones) printf 'public\n  interfaces: eth0\n' ;;
+            *) echo fixture ;;
+          esac
+        }
+        export -f firewall-cmd
+        exec bash "$1" --firewalld
+        '''
+        for query in ('', '--get-default-zone', '--get-active-zones',
+                      '--zone=public', '--list-all-policies', '--direct'):
+            with self.subTest(query=query):
+                result = subprocess.run(['bash', '-c', fake, 'fixture', str(NETMAP_DUMP)],
+                    env=dict(os.environ, FAIL_QUERY=query), capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, bool(query))
+                self.assertIn('direct:', result.stdout)
+
+
     def test_static_contract(self):
         txt = NETMAP_DUMP.read_text()
         self.assertNotIn("2>&1", txt)
@@ -745,6 +769,9 @@ class NetmapDumpTests(unittest.TestCase):
             out = Path(t) / "nm"
             subprocess.run(["bash", str(NETMAP_DUMP)], env={**os.environ, "NETMAP_OUT": str(out)},
                            check=True, timeout=120, capture_output=True)
+            self.assertEqual(out.stat().st_mode & 0o777, 0o750)
+            for entry in out.iterdir():
+                self.assertEqual(entry.stat().st_mode & 0o777, 0o640)
             st = json.loads((out / "status.json").read_text())
             datetime.datetime.fromisoformat(st["timestamp"])
             self.assertEqual(set(st["sources"]), {"nft.txt", "nft-tables.txt", "wg.txt", "ss.txt", "firewalld.txt"})
