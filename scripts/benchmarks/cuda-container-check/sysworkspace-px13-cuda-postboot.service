@@ -1,0 +1,16 @@
+[Unit]
+Description=Verificar CUDA no Podman uma vez após o próximo arranque do PX13 em AC
+ConditionPathExists=%h/sysworkspace-px13-integrado-20261121/local/cuda-container-check/boot-origem
+
+[Service]
+Type=exec
+UMask=0077
+WorkingDirectory=%h/sysworkspace-px13-integrado-20261121
+ExecCondition=/usr/bin/sh -c '/usr/bin/cmp -s /proc/sys/kernel/random/boot_id local/cuda-container-check/boot-origem; test "$$?" = 1'
+ExecCondition=/usr/bin/grep -qx 1 /sys/class/power_supply/AC0/online
+# Desarmar só depois de confirmar o novo boot e AC, inclusive se o teste falhar.
+ExecStartPre=/usr/bin/systemctl --root=/ --user --no-reload disable %n
+ExecStart=/usr/bin/sh -C -c 'exec /usr/bin/python3 -IB scripts/benchmarks/cuda-container-check/run.py --opt-in >local/cuda-container-check/pos-arranque-%b.json'
+
+[Install]
+WantedBy=default.target

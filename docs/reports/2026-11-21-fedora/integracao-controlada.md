@@ -1,8 +1,8 @@
-# Integração e validação do ASUS ProArt PX13
+# Fecho da auditoria geral do ASUS ProArt PX13
 
 21 de novembro de 2026 · Fedora 44 · kernel 7.3.4-200.fc44.x86_64
 
-O trabalho fixo de compilação demorou menos 0,517 s de mediana nesta sessão. O Coucou instalado também reproduziu a redução de CPU com renderização na iGPU real. O acesso à RTX por Podman tem uma causa adicional própria, observável mesmo quando o mesmo cálculo passa no host.
+A auditoria geral fica encerrada na branch `integration/px13-20261121`. Compilar os 12 programas demorou menos 0,517 s de mediana. O Coucou .63 consumiu menos 73,7% de CPU com o Hub visível no ensaio com a Radeon. O cálculo CUDA passou duas vezes no Podman rootless com seleção explícita do domínio SELinux. As condições e os controlos estão na tabela.
 
 | Componente e causa | Antes | Depois e dispersão | Impacto, regressão e decisão |
 |---|---|---|---|
@@ -40,4 +40,25 @@ A medição de descarga anterior registou 24,48 e 29,47 W em janelas pessoais co
 
 A NPU respondeu a consultas de firmware, topologia e relógios e regressou a suspensão. O NVMe reportou 6% de desgaste e zero erros de media. Os cinco contadores de erro do Btrfs estavam a zero. O proprietário adiou o scrub integral e confirmou a indisponibilidade de destino independente de backup. A integridade integral e a recuperação após perda do disco ficam por demonstrar. O kernel continua a indicar `Vulnerable: No microcode` para TSA. Uma decisão de firmware exige confirmar a mitigação com a ASUS para este modelo. [Inventário, riscos e testes por dispositivo](cobertura-componentes.md)
 
-A dock e o AOC, o SSD de modelos e um segundo peer da rede estão indisponíveis. Os resultados de apresentação pertencem ao painel interno. O cálculo CUDA e a compilação têm entradas sintéticas ou fixas e não estimam a velocidade de inferência do Tesy.
+A dock e o AOC, o SSD de modelos e um segundo peer da rede estavam indisponíveis no fecho. Os resultados de apresentação pertencem ao painel interno.
+
+### Validação de CUDA no próximo arranque normal
+
+Os dois recibos físicos são do arranque `6d9f2ae9`, iniciado às 18:59 UTC. O recibo de adoção foi gravado às 20:13 UTC. Ao fechar a auditoria, `AC0/online` indicava 0 e o identificador de arranque continuava igual. A persistência fica pendente até haver um resultado de outro boot.
+
+A unidade de utilizador ficou habilitada para o primeiro arranque posterior com AC0 ligado ao iniciar a sessão. Nesse momento desarma-se e executa o verificador existente. Um novo login no mesmo boot ou em bateria conserva a verificação para a próxima oportunidade. A validação do systemd passou. Os três cenários simulados distinguiram o mesmo boot, um boot novo em bateria e um boot novo em AC.
+
+O JSON privado fica em `local/cuda-container-check/pos-arranque-<boot>.json` nesta worktree. Confirmar código de saída 0, `passed=true`, `checked=1024 errors=0` no host e no contentor opt-in, os controlos negativos de domínio e dispositivo, Enforcing, categorias MCS e limpeza. Uma falha fica no journal da unidade e requer revisão. O ensaio usa uma imagem local descartável. [Unidade de verificação](../../../scripts/benchmarks/cuda-container-check/sysworkspace-px13-cuda-postboot.service)
+
+Para cancelar antes da execução, usar `systemctl --root=/ --user --no-reload disable sysworkspace-px13-cuda-postboot.service`. Esta remoção atua nas duas ligações da unidade de ensaio. O rollback da política CUDA adotada é uma operação separada descrita no [procedimento da transação](../../../scripts/benchmarks/cuda-container-check/TRANSACTION.md).
+
+### Seguimento condicionado
+
+| Questão | Quando retomar e que evidência guardar |
+|---|---|
+| Teto histórico da CPU | Reabrir **só por recorrência** dos 2 GHz em AC/performance com boost local ligado. Nesse instante guardar perfil, máximos das políticas, instante monotónico e, se capturável, o pedido sysfs/QoS e a mudança efetiva. O caso em poupança com boost desligado tem outra assinatura. Manter CPUFreq e os perfis. |
+| Restauro independente | Quando houver um destino de backup independente do NVMe, copiar uma amostra com hashes conhecidos e restaurá-la desse destino para uma pasta descartável. Confirmar a correspondência de todos os hashes. A recuperação após perda do disco continua por demonstrar. |
+| Scrub Btrfs | Adiado pelo proprietário para uma janela própria em AC. Guardar o estado final, bytes verificados, duração e erros não corrigíveis. Os cinco contadores previamente a zero descrevem apenas o histórico disponível. |
+| Autonomia da RTX | Os 24,48 e 29,47 W são descargas do portátil inteiro em condições diferentes. Falta comparar em bateria a RTX ativa e efetivamente suspensa, com a mesma tarefa, ecrã, brilho, perfil e carga concorrente. Confirmar os estados por runtime PM passivo e medir energia por tempo em janelas estáveis. O efeito da RTX em watts e na autonomia continua por medir. |
+| TSA no HN7306WV | A BIOS 316 e a indicação do kernel `Vulnerable: No microcode` constam do inventário. A confirmação da ASUS está pendente. Guardar a resposta ou nota oficial específica do SKU que identifique a primeira BIOS com a revisão PI de mitigação aplicável. [Evidência de firmware](cobertura-componentes.md) |
+| Inferência do Tesy | Quando estiver disponível o SSD de modelos, usar o mesmo modelo e quantização (identificação ou hash), revisão do backend, parâmetros de execução, prompt fixo, contexto, amostragem e limite de saída do perfil de referência. Com o cliente em streaming, medir do envio do pedido ao primeiro token de conteúdo. Para o decode, dividir os tokens seguintes pelo tempo entre o primeiro e o último token, usando as contagens do backend. Separar carga fria de modelo residente. Guardar tempos monotónicos, contagens e mediana [mín.–máx.] de pelo menos três pedidos comparáveis por condição. Até lá, tempo até ao primeiro token e tokens/s ficam sem medição. |
