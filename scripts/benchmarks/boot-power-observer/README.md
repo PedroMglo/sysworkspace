@@ -38,7 +38,7 @@ python3 -I -B scripts/benchmarks/boot-power-observer/verify-notify.py
 ruff check --no-cache scripts/benchmarks/boot-power-observer/
 ```
 
-O primeiro teste verifica BTF, nove símbolos, as declarações de dois tracepoints, as três modalidades de prontidão através de um socket Unix, evidência temporal contraditória e deteção parcial ou falhada. A admissão real em tracefs e a cobertura temporal sob SELinux serão medidas na experiência autorizada. [Recibo da preparação e hashes das fontes](../../../local/otimizacao-20261121/boot/verificacao-prontidao.json)
+O primeiro teste verifica BTF, nove símbolos, as declarações de dois tracepoints, as três modalidades de prontidão, a comparação temporal e a escrita integral de um comando de tracefs sem posicionamento. No arranque observado com a revisão `f435b16`, os dois tracepoints estáticos funcionaram e seis tentativas de kprobe falharam na abertura em anexação. A regressão de abertura foi reproduzida. A admissão das sondas com a correção continua a exigir um ensaio privilegiado autorizado. O recibo original identifica especificamente a revisão instalada nessa experiência. [Recibo original](../../../local/otimizacao-20261121/boot/verificacao-prontidao.json)
 
 ## Armar após autorização expressa
 
@@ -57,7 +57,9 @@ O bloco exige caminhos novos e evita sobreposição com outra instalação. Exec
   for target in "$lib" "$state" "$unit"; do
     test ! -e "$target" && test ! -L "$target" || exit 1
   done
-  python3 -I -B "$src/verify.py" | cmp - local/otimizacao-20261121/boot/verificacao-prontidao.json
+  git verify-commit HEAD
+  git diff --quiet HEAD -- "$src"
+  python3 -I -B "$src/verify.py"
   sudo install -d -o root -g root -m 0755 "$lib"
   sudo install -o root -g root -m 0644 "$src/observer.py" "$src/trace_capture.py" "$lib/"
   sudo install -o root -g root -m 0644 "$src/sysworkspace-boot-power-observer.service" "$unit"

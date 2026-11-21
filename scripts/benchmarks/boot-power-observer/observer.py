@@ -15,7 +15,7 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from trace_capture import Capture, CPUS, GROUP, HOST_CPUS, PROBES, TRACE  # noqa: E402
+from trace_capture import Capture, CPUS, GROUP, HOST_CPUS, PROBES, TRACE, append_control  # noqa: E402
 
 STATE = Path("/var/lib/sysworkspace-boot-power-observer")
 BDFS = ("0000:c4:00.0","0000:c4:00.1","0000:00:03.1")
@@ -259,8 +259,7 @@ def cleanup_owned(folder):
         instance.rmdir()
     for name in reversed(PROBES):
         if (TRACE/"events"/GROUP/name).exists():
-            with (TRACE/"dynamic_events").open("a") as ctrl:
-                ctrl.write(f"-:{GROUP}/{name}\n")
+            append_control(TRACE/"dynamic_events", f"-:{GROUP}/{name}")
     (folder/"owned").unlink()
 
 

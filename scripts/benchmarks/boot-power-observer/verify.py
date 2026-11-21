@@ -1,5 +1,6 @@
 """Unprivileged checks for this prepared experiment. No live event registration."""
 from contextlib import ExitStack
+import errno
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+from unittest import TestCase
 from unittest.mock import Mock, patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -142,6 +144,45 @@ def failure_fixtures():
         os.close(capture.fd)
 
 
+def control_write_fixture():
+    # proc_pid_comm(5), like dynamic_events on this kernel, rejects SEEK_END.
+    # Opening and closing without a write leaves the thread name untouched.
+    check = TestCase()
+    with check.assertRaises(OSError) as old:
+        with Path("/proc/self/comm").open("a"):
+            pass
+    assert old.exception.errno == errno.EINVAL
+    path = Path("/proc/self/comm")
+    flags = os.O_WRONLY | os.O_APPEND | os.O_CLOEXEC
+    payload = b"fixture-command\n"
+    with patch.object(os, "open", wraps=os.open) as opening, patch.object(os, "write", return_value=len(payload)) as write:
+        trace_capture.append_control(path, "fixture-command")
+        opening.assert_called_once_with(path, flags)
+        assert write.call_count == 1
+        fd, data = write.call_args.args
+        assert data == payload
+    with check.assertRaises(OSError) as closed:
+        os.fstat(fd)
+    assert closed.exception.errno == errno.EBADF
+    with patch.object(os, "write", return_value=1) as short, check.assertRaises(OSError) as incomplete:
+        trace_capture.append_control(path, "fixture-command")
+    assert incomplete.exception.errno == errno.EIO and short.call_count == 1
+    with check.assertRaises(OSError) as closed:
+        os.fstat(short.call_args.args[0])
+    assert closed.exception.errno == errno.EBADF
+    # Test actual appends and interrupted-cleanup routing on a private file.
+    with tempfile.TemporaryDirectory() as tmp, patch.object(observer, "TRACE", Path(tmp)):
+        root = Path(tmp)
+        control = root / "dynamic_events"
+        control.write_bytes(b"preexisting\n")
+        (root / "events" / observer.GROUP / "observe").mkdir(parents=True)
+        (root / "owned").touch()
+        trace_capture.append_control(control, "fixture-create")
+        observer.cleanup_owned(root)
+        assert control.read_bytes() == b"preexisting\nfixture-create\n-:sw_boot_power/observe\n"
+        assert not (root / "owned").exists()
+
+
 def compositor_fixture():
     def sample(second):
         return {"event": "sample", "mono_s": second, "sample_begin_mono_ns": int(second*1e9)-100,
@@ -203,6 +244,7 @@ def main():
     assert "TRACE_EVENT(cpu_frequency_limits," in (header/"power.h").read_text()
     assert "TRACE_EVENT(rpm_status," in (header/"rpm.h").read_text()
     failure_fixtures()
+    control_write_fixture()
     compositor_fixture()
     hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.glob("*.py"))}
     unit=root/"sysworkspace-boot-power-observer.service"
@@ -213,6 +255,7 @@ def main():
         "capture_ready_before_notify_modes":["complete","partial","samples_only"],
         "unix_notify_socket_and_order_comparison":"passed",
         "pci_before_after_and_previous_greeter":"passed",
+        "tracefs_command_no_seek_single_write_and_cleanup":"passed",
         "static_trace_survives_denied_kprobes":"passed","sha256":hashes,
         "live_trace_registration":"requires privileged authorized boot"},indent=2))
 

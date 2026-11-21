@@ -1,4 +1,5 @@
 """Private tracefs instance for this verified x86-64 Fedora build only."""
+import errno
 import os
 from pathlib import Path
 import re
@@ -36,8 +37,16 @@ ALLOWED_TASK = {"asusd", "nvidia-powerd", "power-profiles-", "power-profiles-d",
 
 
 def append_control(path, command):
-    with path.open("a") as out:
-        out.write(command + "\n")
+    # Text-mode append seeks to EOF on open. tracefs dynamic_events uses
+    # seq_lseek, which rejects SEEK_END before any command reaches the parser.
+    data = (command + "\n").encode("ascii")
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CLOEXEC)
+    try:
+        if os.write(fd, data) != len(data):
+            # Each write is a command. Never submit the remainder as another.
+            raise OSError(errno.EIO, "incomplete tracefs command")
+    finally:
+        os.close(fd)
 
 
 def classify(line, policies):
@@ -125,7 +134,8 @@ class Capture:
             self.probe(name,condition)
         except OSError as error:
             # A rejected filter never enables the event. Keep all admitted events.
-            self.record({"event":"probe_unavailable","probe":name,"errno":error.errno})
+            self.record({"event":"probe_unavailable","probe":name,"errno":error.errno,
+                         "stage":"configure_event" if name in self.probes else "register_event"})
         else:
             self.enabled.add(name)
 
