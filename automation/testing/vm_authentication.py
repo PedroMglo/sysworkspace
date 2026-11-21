@@ -16,8 +16,10 @@ import vm_ssh_password as ssh_password
 SCENARIO = 'authentication'
 PROFILE = 'vfoc-yubikey'
 FEATURES = ('with-silent-lastlog', 'with-mdns4', 'with-fingerprint',
-            'with-pam-u2f-2fa', 'without-pam-u2f-nouserok')
-TARGETS = ('/etc/authselect/custom/vfoc-yubikey/password-auth', '/etc/pam.d/sudo-yubikey',
+            'with-pam-u2f')
+TARGETS = ('/etc/authselect/custom/vfoc-yubikey/password-auth',
+           '/etc/authselect/custom/vfoc-yubikey/system-auth', '/etc/security/pam_u2f.conf',
+           '/etc/pam.d/sudo-yubikey',
            '/etc/pam.d/sudo-password', '/etc/sudoers.d/90-yubikey-auth')
 PAM_FILES = ('system-auth', 'password-auth', 'fingerprint-auth', 'smartcard-auth', 'postlogin')
 GENERATED = ('/etc/authselect/authselect.conf', '/etc/authselect/nsswitch.conf', '/etc/nsswitch.conf',
@@ -26,7 +28,7 @@ GENERATED = ('/etc/authselect/authselect.conf', '/etc/authselect/nsswitch.conf',
 
 
 def policy(system):
-    """Pin this experiment to the four opt-in files, without activation actions."""
+    """Pin this experiment to the six opt-in files, without activation actions."""
     payload = system.transaction(['yubikey'], compile_selinux=False)
     if (system.MANIFEST['groups']['yubikey']['default'] is not False
             or payload['groups'] != ['yubikey']
@@ -40,17 +42,10 @@ def policy(system):
 
 
 def render_contract(password, system):
-    """Check emitted controls only; never interpret PAM or attempt authentication."""
-    def rows(text):
-        return [line.split() for line in text.splitlines()
-                if line.strip() and not line.lstrip().startswith('#')]
-    p, s = rows(password), rows(system)
-    if (any('{' in token or '}' in token for row in p + s for token in row)
-            or [row for row in p if len(row) > 2 and row[2] == 'pam_u2f.so'] !=
-               [['auth', 'sufficient', 'pam_u2f.so', 'cue']]
-            or not any(row[:3] == ['auth', 'sufficient', 'pam_unix.so'] for row in p)
-            or not any(row[:3] == ['auth', 'required', 'pam_u2f.so'] and 'nouserok' not in row for row in s)):
-        raise ValueError('Generated PAM controls differ from the reviewed fixture')
+    # Share the production guard; native PAM behavior is exercised separately.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+    from authentication import render_contract as validate
+    validate(password, system)
 
 
 def states(helper, env, paths):
@@ -106,7 +101,7 @@ def check(run_id, phase):
             assert system.plan(['yubikey']) == 0
         assert helper.apply(env, payload) == 0
         journal = helper.last(env)
-        assert journal['status'] == 'done' and journal['files_changed'] == 4 and journal['actions_done'] == []
+        assert journal['status'] == 'done' and journal['files_changed'] == 6 and journal['actions_done'] == []
         state['file_backup'] = journal['dir']
         guest.save(state)
         password = guest.execute(['authselect', 'test', 'custom/' + PROFILE, '--password-auth', *FEATURES])
@@ -130,7 +125,7 @@ def check(run_id, phase):
         assert states(helper, env, GENERATED) == active, 'PAM calls must preserve generated files'
         state.update(phase='applied', active=active)
         guest.save(state)
-        return dict(phase='apply', files_applied=4, native_profile_preview=True,
+        return dict(phase='apply', files_applied=6, native_profile_preview=True,
                     preview_did_not_activate=True, native_profile_selected=True,
                     native_sudo_syntax_valid=True, selinux_labels_valid=True,
                     vendor_templates_preserved=True, idempotent=True,

@@ -79,6 +79,7 @@
           "networkPreference",
           "cursorSettings",
           "acLockTimeout",
+          "acSuspendTimeout",
           "acPostLockMonitorTimeout",
           "batteryMonitorTimeout",
           "batteryLockTimeout",
@@ -93,6 +94,8 @@
           "notificationTimeoutLow",
           "notificationTimeoutNormal",
           "notificationCompactMode",
+          "notificationRules",
+          "notificationDndAllowCritical",
           "osdPowerProfileEnabled",
           "displayNameMode",
           "barConfigs",
@@ -111,7 +114,7 @@
         ]
       },
       "before_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302",
-      "after_sha256": "7cf388919176d4a67a431dd3dcdba39ab7fe038eab7b691502125ade8612e521",
+      "after_sha256": "f630fc649a692bfbb63dce1526edbfa3878145c14a0438107a170fafa3fedff5",
       "subsequent_changes": [
         {
           "before_sha256": "563d2112268fbcbb42fda2b154c865e6cbf23b90ad4f8438ed7e0d569b268622",
@@ -161,6 +164,57 @@
             ]
           },
           "reason": "Make the documented energy coordination policy explicit:empty DMS AC/battery automatic profiles;not adopted from native settings"
+        },
+        {
+          "before_sha256": "7cf388919176d4a67a431dd3dcdba39ab7fe038eab7b691502125ade8612e521",
+          "before": {
+            "target": ".config/dms/settings.json",
+            "mode": "0o644",
+            "capture": true,
+            "json_keys": [
+              "currentThemeName",
+              "popupTransparency",
+              "floatingWindowTransparency",
+              "hyprlandResizeOnBorder",
+              "blurEnabled",
+              "foregroundLayerTransparency",
+              "controlCenterWidgets",
+              "appIdSubstitutions",
+              "networkPreference",
+              "cursorSettings",
+              "acLockTimeout",
+              "acPostLockMonitorTimeout",
+              "batteryMonitorTimeout",
+              "batteryLockTimeout",
+              "batterySuspendTimeout",
+              "batteryPostLockMonitorTimeout",
+              "lockBeforeSuspend",
+              "launchPrefix",
+              "lockScreenShowProfileImage",
+              "lockScreenShowWeather",
+              "lockPamPath",
+              "lockPamExternallyManaged",
+              "notificationTimeoutLow",
+              "notificationTimeoutNormal",
+              "notificationCompactMode",
+              "osdPowerProfileEnabled",
+              "displayNameMode",
+              "barConfigs",
+              "builtInPluginSettings",
+              "clockFormat",
+              "lockScreenWidgetInstances",
+              "radiusStrength",
+              "blurBorderEnabled",
+              "dockConfigs",
+              "blurBorderSeeded",
+              "acProfileName",
+              "batteryProfileName"
+            ],
+            "json_initial_keys": [
+              "configVersion"
+            ]
+          },
+          "reason": "User selected continuous remote access on AC: explicitly manage acSuspendTimeout=0; battery and locking policy preserved."
         }
       ]
     },

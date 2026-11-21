@@ -293,7 +293,7 @@
       ],
       "notes": [
         "Catalog queries do not change authentication. Applying the opt-in inputs can affect sudo immediately; authselect selection and generated outputs have separate native management and backups. Review the manual procedure before any authorized deployment.",
-        "The disposable authentication VM proves profile generation, four files, idempotence and recovery with real tools; its missing pam_u2f module, NOPASSWD access and lack of hardware/password login tests remain explicit. Enrollment and identities stay private."
+        "The authentication scenario now targets six public inputs and independent password/U2F policy. Historical VM reports tested the previous mixed policy; hardware and graphical login require separate validation. Run scripts/authentication.py before activation; enrollment and identities stay private."
       ],
       "procedure": "domains/security/AUTHENTICATION.md"
     },

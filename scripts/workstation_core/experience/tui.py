@@ -224,7 +224,7 @@ class HouseholdScreen(TaskScreen):
             yield Button('Estado', id='household-status')
             yield Button('Arquitetura e dependências', id='household-plan')
             yield block('CLI: sysworkspace home doctor --active\n'
-                        'Laboratório: sysworkspace home lab plan\n'
+                        'Home Assistant: sysworkspace home service plan\n'
                         'Abrir este ecrã não arranca serviços nem executa sondas ativas.')
         yield Footer()
 

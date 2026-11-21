@@ -128,6 +128,19 @@
       "enable": [
         "ollama.service"
       ]
+    },
+    "network-link-priority": {
+      "default": false,
+      "description": "Métricas padrão NetworkManager: Ethernet 300, Wi-Fi 400; perfis explícitos requerem revisão separada. Sem restart automático."
+    },
+    "remote-access-power": {
+      "default": false,
+      "description": "Acesso remoto na corrente: fechar a tampa bloqueia a sessão sem suspender. Em bateria mantém a política existente. Recarregar systemd-logind após aplicar."
+    },
+    "clock-recovery": {
+      "default": false,
+      "requires_unit": "chronyd.service",
+      "description": "Recuperação nativa do relógio após perda do RTC: chronyd -s usa o drift persistente como limite inferior. Sem restart automático; efeito no próximo arranque do serviço. NTP e opções locais preservados."
     }
   },
   "files": [
@@ -269,7 +282,26 @@
       "mode": "0o644",
       "group": "yubikey",
       "domain": "security",
-      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth"
+      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/password-auth",
+      "validation": "pam-alternative",
+      "capture": false
+    },
+    {
+      "path": "/etc/authselect/custom/vfoc-yubikey/system-auth",
+      "mode": "0o644",
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/authselect/custom/vfoc-yubikey/system-auth",
+      "validation": "pam-alternative",
+      "capture": false
+    },
+    {
+      "path": "/etc/security/pam_u2f.conf",
+      "mode": "0o644",
+      "group": "yubikey",
+      "domain": "security",
+      "source": "domains/security/files/etc/security/pam_u2f.conf",
+      "capture": false
     },
     {
       "path": "/etc/pam.d/sudo-yubikey",
@@ -383,6 +415,27 @@
       "owner": "root:root",
       "capture": false,
       "validation": "zram-input"
+    },
+    {
+      "path": "/etc/NetworkManager/conf.d/50-prefer-ethernet.conf",
+      "mode": "0o644",
+      "group": "network-link-priority",
+      "domain": "networking",
+      "source": "domains/networking/files/etc/NetworkManager/conf.d/50-prefer-ethernet.conf"
+    },
+    {
+      "path": "/etc/systemd/logind.conf.d/60-remote-access-ac.conf",
+      "mode": "0o644",
+      "group": "remote-access-power",
+      "domain": "hardware",
+      "source": "domains/hardware/files/etc/systemd/logind.conf.d/60-remote-access-ac.conf"
+    },
+    {
+      "path": "/etc/systemd/system/chronyd.service.d/20-rtc-floor.conf",
+      "mode": "0o644",
+      "group": "clock-recovery",
+      "domain": "system",
+      "source": "domains/system/files/etc/systemd/system/chronyd.service.d/20-rtc-floor.conf"
     }
   ]
 }

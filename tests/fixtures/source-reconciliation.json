@@ -354,6 +354,21 @@
       "after_sha256": "7331e3eb2f515ac0daf529f0bf61eb588bad3f8c005e44cd1404bea1433f2a7b",
       "incoming_source": "home/.config/DankMaterialShell/plugins/IAStatus/IAStatusWidget.qml",
       "incoming_sha256": "7331e3eb2f515ac0daf529f0bf61eb588bad3f8c005e44cd1404bea1433f2a7b"
+    },
+    ".local/bin/protonvpn-app-session": {
+      "before": {
+        "target": ".local/bin/protonvpn-app-session",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/protonvpn-app-session",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "b9efbccda172685bbb86c2e96761b66bb747b6d14457927ecb91b9ad4134d5ea",
+      "after_sha256": "0a166896d5f042b32dd31dbe73487906c4ccccb7b97e726a79b32b9fe99d1ba8",
+      "reason": "Autostart now waits for physical uplink and NTP synchronisation with a bounded monotonic deadline; timeout still starts Proton to preserve VPN bootstrap under a kill switch. No network/time policy writes."
     }
   },
   "additions": [
@@ -371,7 +386,11 @@
     ".config/DankMaterialShell/plugins/MochiSpace/plugin.json",
     ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
     ".local/bin/coucou-spotify-background",
-    ".config/user-dirs.dirs"
+    ".config/user-dirs.dirs",
+    ".config/systemd/user/pdkp-backup.service",
+    ".config/systemd/user/pdkp-backup.timer",
+    ".config/systemd/user/pdkp-recovery.service",
+    ".config/systemd/user/pdkp-backup-alert.service"
   ],
   "added_contracts": {
     ".config/hypr/conf/coucou-voice.lua": {
@@ -523,6 +542,42 @@
         "capture": false
       },
       "sha256": "87899f947e8ced390c0114834ddb0bd86bf6b17d9c1f436a8b18ed5f9103b7aa"
+    },
+    ".config/systemd/user/pdkp-backup.service": {
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "cac8e6e81f0531d2340199b339539ad5f42bcd331ed76c6b1f2aa480262d848c",
+      "reason": "Integração de backup aprovada em fde99ad e docs/reviews/2026-11-04-pdkp-backups.md; fontes exatas do anfitrião, sem gestão do projeto."
+    },
+    ".config/systemd/user/pdkp-backup.timer": {
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup.timer",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "dd704d57a97942bfef4ae75fd4cfa3b83e0df5d0901359d841ade290238838c3",
+      "reason": "Integração de backup aprovada em fde99ad e docs/reviews/2026-11-04-pdkp-backups.md; fontes exatas do anfitrião, sem gestão do projeto."
+    },
+    ".config/systemd/user/pdkp-recovery.service": {
+      "entry": {
+        "target": ".config/systemd/user/pdkp-recovery.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "56fc7c8f38cfc6471ca12e0bb114beb8ce1d28e6d22513595f4fdde9ed4cadf2",
+      "reason": "Integração de backup aprovada em fde99ad e docs/reviews/2026-11-04-pdkp-backups.md; fontes exatas do anfitrião, sem gestão do projeto."
+    },
+    ".config/systemd/user/pdkp-backup-alert.service": {
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup-alert.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "f38576bf472f6f9e02d988534dedf04c70c4b3001a6ad012d242308f0bb3013b",
+      "reason": "Integração de backup aprovada em fde99ad e docs/reviews/2026-11-04-pdkp-backups.md; fontes exatas do anfitrião, sem gestão do projeto."
     }
   },
   "system_additions": {

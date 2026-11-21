@@ -313,6 +313,13 @@
       "domain": "networking"
     },
     {
+      "target": ".config/systemd/user/home-assistant.service",
+      "source": "domains/networking/home/.config/systemd/user/home-assistant.service",
+      "mode": "0o644",
+      "capture": false,
+      "domain": "networking"
+    },
+    {
       "target": ".config/systemd/user/spatial-overview.service",
       "source": "domains/desktop/home/.config/systemd/user/spatial-overview.service",
       "mode": "0o644",
@@ -456,6 +463,7 @@
         "networkPreference",
         "cursorSettings",
         "acLockTimeout",
+        "acSuspendTimeout",
         "acPostLockMonitorTimeout",
         "batteryMonitorTimeout",
         "batteryLockTimeout",
@@ -470,6 +478,8 @@
         "notificationTimeoutLow",
         "notificationTimeoutNormal",
         "notificationCompactMode",
+        "notificationRules",
+        "notificationDndAllowCritical",
         "osdPowerProfileEnabled",
         "displayNameMode",
         "barConfigs",
@@ -1529,6 +1539,13 @@
       "mode": "0o644",
       "capture": true,
       "domain": "services"
+    },
+    {
+      "target": ".codex/context/pif.md",
+      "source": "domains/automation/home/.codex/context/pif.md",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "automation"
     }
   ],
   "symlinks": [

@@ -111,6 +111,27 @@ class HouseholdTests(unittest.TestCase):
             household.handle(self.args('lab', 'start', '--execute'), ROOT)
             self.assertIn('--execute', call.call_args.args[0])
 
+    def test_production_service_delegates_to_project_without_activating_host(self):
+        with patch.object(Path, 'is_file', return_value=True), patch.object(Path, 'is_symlink', return_value=False), \
+                patch.object(household.subprocess, 'call', return_value=0) as call:
+            household.handle(self.args('service', 'configure'), ROOT)
+            argv = call.call_args.args[0]
+            self.assertTrue(argv[1].endswith('/home-infrastructure/home.py'))
+            self.assertEqual(argv[2], 'configure')
+            self.assertNotIn('--execute', argv)
+            self.assertNotIn('systemctl', argv)
+
+    def test_release_deployment_requires_exact_tag_and_explicit_execution(self):
+        with patch.object(Path, 'is_file', return_value=True), patch.object(Path, 'is_symlink', return_value=False), \
+                patch.object(household.subprocess, 'call', return_value=0) as call:
+            with self.assertRaises(ValueError):
+                household.handle(self.args('service', 'deploy'), ROOT)
+            household.handle(self.args('service', 'deploy', '--release', 'v0.1.0'), ROOT)
+            self.assertEqual(call.call_args.args[0][-2:], ['--tag', 'v0.1.0'])
+            self.assertNotIn('--execute', call.call_args.args[0])
+            household.handle(self.args('service', 'deploy', '--release', 'v0.1.0', '--execute'), ROOT)
+            self.assertIn('--execute', call.call_args.args[0])
+
     def test_passive_view_never_activates_inactive_avahi(self):
         commands = []
         def run(argv, **kwargs):

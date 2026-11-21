@@ -298,6 +298,7 @@
     }
   },
   "acLockTimeout": 600,
+  "acSuspendTimeout": 0,
   "acPostLockMonitorTimeout": 60,
   "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 600,
@@ -441,5 +442,24 @@
   },
   "configVersion": 42,
   "acProfileName": "",
-  "batteryProfileName": ""
+  "batteryProfileName": "",
+  "notificationDndAllowCritical": false,
+  "notificationRules": [
+    {
+      "enabled": true,
+      "field": "appName",
+      "pattern": "FUMonitor",
+      "matchType": "exact",
+      "conditions": [
+        {
+          "field": "body",
+          "pattern": "^pif-[A-Za-z0-9@_.:-]+\\.service$",
+          "matchType": "regex"
+        }
+      ],
+      "action": "ignore",
+      "urgency": "default",
+      "bypassDnd": false
+    }
+  ]
 }

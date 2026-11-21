@@ -33,7 +33,9 @@ end
 
 local function restore_workspaces()
     for _, ws in ipairs(hl.get_workspaces()) do
-        local home = (ws.id >= 1 and ws.id <= 5 and homes.a) or (ws.id >= 6 and ws.id <= 10 and homes.b) or nil
+        -- Hyprland 0.57: workspaces especiais e nomeados não têm ID numérico.
+        local id = ws.id
+        local home = id and ((id >= 1 and id <= 5 and homes.a) or (id >= 6 and id <= 10 and homes.b)) or nil
         if home and ws.monitor and ws.monitor.name ~= home and hl.get_monitor(home) then
             hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(ws.id), monitor = home }))
         end
@@ -63,7 +65,7 @@ end
 local function spaces()
     local list = {}
     for _, ws in ipairs(hl.get_workspaces()) do
-        if ws.id > 0 and not ws.special and ws.monitor and hl.get_monitor(ws.monitor.name) then
+        if ws.id and ws.id > 0 and not ws.special and ws.monitor and hl.get_monitor(ws.monitor.name) then
             list[#list + 1] = ws
         end
     end
@@ -183,9 +185,13 @@ schedule()
 -- Terminal suspenso (SUPER + S): cria-se sozinho na primeira utilização.
 hl.workspace_rule({
     workspace = "special:terminal",
-    on_created_empty = "uwsm app -- wezterm start --class hypr-scratch",
     gaps_out = 48,
 })
+hl.on("workspace.created", function(ws)
+    if ws.addressable_name == "special:terminal" and ws.is_empty then
+        hl.exec_cmd("uwsm app -- wezterm start --class hypr-scratch", { workspace = "special:terminal silent" })
+    end
+end)
 
 -- Janelas minimizadas: a área mantém a disposição das janelas e o acesso ao dock.
 hl.workspace_rule({ workspace = "special:minimized", gaps_out = 48 })

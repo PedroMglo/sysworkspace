@@ -60,7 +60,7 @@ local function monitor_workspaces()
     local mon = hl.get_active_monitor()
     local ids = {}
     for _, ws in ipairs(hl.get_workspaces()) do
-        if not ws.special and ws.id > 0 and ws.monitor and ws.monitor.id == mon.id then
+        if not ws.special and ws.id and ws.id > 0 and ws.monitor and ws.monitor.id == mon.id then
             ids[#ids + 1] = ws.id
         end
     end
@@ -72,7 +72,7 @@ local function step(dir, opts)
     opts = opts or {}
     return function()
         local ids, cur = monitor_workspaces()
-        if not cur then return end
+        if not cur or not cur.id then return end
         local target
         if dir > 0 then
             for _, id in ipairs(ids) do

@@ -53,16 +53,18 @@ class AuthenticationVMTests(unittest.TestCase):
             auth.policy(fixture)
 
     def test_rendered_controls_must_match_without_nouserok_or_unexpanded_templates(self):
-        password = '# Synthetic public policy\nauth sufficient pam_u2f.so cue\nauth sufficient pam_unix.so\n'
-        system_pam = 'auth required pam_u2f.so cue\n'
-        auth.render_contract(password, system_pam)
-        for left, right in [(password.replace('cue', 'cue nouserok'), system_pam),
-                            (password.replace('sufficient pam_u2f', 'required pam_u2f'), system_pam),
-                            (password, system_pam.replace('required', 'optional')),
-                            (password + 'auth sufficient pam_unix.so {if "fixture":nullok}\n', system_pam),
-                            (password.replace('auth sufficient pam_unix.so', ''), system_pam)]:
-            with self.subTest(left=left, right=right), self.assertRaisesRegex(ValueError, 'controls differ'):
-                auth.render_contract(left, right)
+        password = ('auth required pam_env.so\nauth required pam_faildelay.so delay=2000000\n'
+                    'auth sufficient pam_u2f.so cue\nauth sufficient pam_unix.so\n'
+                    'auth required pam_deny.so\naccount required pam_unix.so\n')
+        auth.render_contract(password, password)
+        for mutation in (password.replace('cue', 'cue nouserok'),
+                         password.replace('sufficient pam_u2f', 'required pam_u2f'),
+                         password.replace('pam_deny.so', 'pam_permit.so'),
+                         password.replace('auth sufficient pam_unix.so', ''),
+                         password + 'auth sufficient pam_unix.so {if "fixture":nullok}\n'):
+            for pair in ((mutation, password), (password, mutation)):
+                with self.subTest(pair=pair), self.assertRaisesRegex(ValueError, 'controls differ'):
+                    auth.render_contract(*pair)
 
     def test_central_cli_only_previews_vm_and_rejects_non_vm_environment(self):
         with patch.object(ws.subprocess, 'run', side_effect=AssertionError('Preview only')), contextlib.redirect_stdout(io.StringIO()) as output:

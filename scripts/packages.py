@@ -329,6 +329,12 @@ def managed_scripts():
 
 def classify(prog, m, scripts):
     """(tipo, pacote, grupo, problema) de um programa."""
+    external = m.get('external_commands', {}).get(prog)
+    if external is not None:
+        if (not isinstance(external, dict) or set(external) != {'owner', 'purpose', 'documentation'}
+                or not all(isinstance(value, str) and value.strip() for value in external.values())):
+            return 'externo', None, None, f'{prog}: declaração externa incompleta'
+        return 'externo', None, external['owner'], None
     name = prog.rsplit('/', 1)[-1]
     if prog.startswith(('%h/', '@HOME@/', '~/')) or '/.local/bin/' in prog or '/' not in prog and name in scripts:
         return 'script', None, None, None if name in scripts else f'{prog}: script que o repositório não instala'
@@ -349,18 +355,19 @@ def rpm_owner(path):
 def cmd_verificar(m, sistema):
     scripts = managed_scripts()
     refs, forms = {}, {}
+    problems, warnings, rows = [], [], []
     for prog, where in commands_used().items():
+        problem = classify(prog, m, scripts)[3]
+        if problem and problem not in problems:
+            problems.append(problem)
         name = prog.rsplit('/', 1)[-1]
         refs.setdefault(name, set()).update(where)
         # Um caminho para ~/.local/bin decide; senão fica a primeira forma vista.
         if name not in forms or '/.local/bin/' in prog or prog.startswith(('%h/', '@HOME@/')):
             forms[name] = prog
-    problems, warnings, rows = [], [], []
     for name in sorted(refs):
         prog = forms[name]
-        kind, pkg, group, prob = classify(prog, m, scripts)
-        if prob:
-            problems.append(prob)
+        kind, pkg, group, _ = classify(prog, m, scripts)
         state = ''
         if sistema and kind == 'pacote' and pkg:
             path = shutil.which(name) or (prog if prog.startswith('/') and Path(prog).exists() else None)
@@ -376,7 +383,9 @@ def cmd_verificar(m, sistema):
                 else:
                     state = '✓'
         where = ', '.join(sorted(refs[name]))
-        rows.append(f'{state:1} {name:24} {"script do repositório" if kind == "script" else f"{pkg} ({group})":34} {where}')
+        provider = ('script do repositório' if kind == 'script' else
+                    f'externo ({group}; não instalado/verificado aqui)' if kind == 'externo' else f'{pkg} ({group})')
+        rows.append(f'{state:1} {name:24} {provider:34} {where}')
     unused = sorted(set(m['comandos']) - set(refs))
     print('\n'.join(rows))
     if unused:

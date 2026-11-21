@@ -28,14 +28,16 @@ def owned_socket(_path):
 
 class EnvironmentTests(unittest.TestCase):
     def test_exact_native_endpoint_only(self):
-        self.assertEqual(module.parse_socket(payload(), 1000, owned_socket), SOCKET)
+        for socket in [SOCKET, "/run/user/1000/dms-42.sock"]:
+            self.assertEqual(module.parse_socket(payload(socket), 1000, owned_socket), socket)
         invalid = [b"[]", b"null", b"x" * 4097,
                    b'{"schemaVersion":true,"dmsSocket":"' + SOCKET.encode() + b'"}',
                    b'{"schemaVersion":1,"schemaVersion":1,"dmsSocket":"' + SOCKET.encode() + b'"}',
                    b'{"schemaVersion":1,"dmsSocket":["' + SOCKET.encode() + b'"]}',
                    b'{"schemaVersion":1,"dmsSocket":"' + SOCKET.encode() + b'","token":"never"}']
         invalid += [payload(x) for x in ["", "../../other.sock", "/tmp/danklinux-42.sock",
-                                        "/run/user/1001/danklinux-42.sock", SOCKET + "\n",
+                                        "/run/user/1001/danklinux-42.sock", "/run/user/1001/dms-42.sock",
+                                        "/run/user/1000/dms-other.sock", SOCKET + "\n",
                                         "/run/user/1000/danklinux-１２.sock"]]
         for value in invalid:
             with self.subTest(value=value):

@@ -3,6 +3,8 @@ Description=Proton VPN (Hyprland session, patched launcher)
 PartOf=graphical-session.target
 Requisite=graphical-session.target
 After=graphical-session.target dms.service
+StartLimitIntervalSec=120
+StartLimitBurst=3
 # Opcional (grupo "rede" em packages.json): sem o pacote a unidade é saltada, sem tentativas
 ConditionPathExists=/usr/bin/protonvpn-app
 ConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland
@@ -12,6 +14,8 @@ Type=exec
 ExecStart=%h/.local/bin/protonvpn-app-session --start-minimized
 Restart=on-failure
 RestartSec=5
+# A native memory fault needs diagnosis, not repeated GUI activation/core dumps.
+RestartPreventExitStatus=SIGSEGV SIGABRT
 TimeoutStopSec=5
 
 [Install]

@@ -2,7 +2,7 @@
 Type=Application
 Name=Coucou
 Comment=Agent activity and local chat
-Exec=/usr/bin/coucou
+Exec=/bin/sh -c "exec ~/.local/bin/coucou"
 Icon=coucou
 StartupWMClass=coucou
 Categories=Development;

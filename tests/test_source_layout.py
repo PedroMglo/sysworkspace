@@ -17,6 +17,16 @@ from workstation_core.sources import home_source, home_sources
 
 
 class SourceLayoutTests(unittest.TestCase):
+    def reviewed_content_sha(self, root, target, sha):
+        changes = json.loads((root / 'tests/fixtures/reviewed-home-content-changes.json').read_text())
+        self.assertEqual(changes['schema'], 1)
+        reviewed = changes['changes'].get(target)
+        if reviewed:
+            self.assertTrue(reviewed['reason'])
+            self.assertEqual(sha, reviewed['after_sha256'])
+            return reviewed['before_sha256']
+        return sha
+
     def test_migrated_home_payloads_and_profiles_preserve_the_reviewed_contract(self):
         root = manage.ROOT
         before = json.loads((root / 'tests/fixtures/source-layout-before.json').read_text())
@@ -37,6 +47,7 @@ class SourceLayoutTests(unittest.TestCase):
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
                 contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
                 sha = hashlib.sha256(source.read_bytes()).hexdigest()
+                sha = self.reviewed_content_sha(root, entry['target'], sha)
                 migration = migrated.get(entry['target'])
                 if migration:
                     self.assertTrue(migrations['reason'])
@@ -89,10 +100,11 @@ class SourceLayoutTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(json.dumps(links, sort_keys=True).encode()).hexdigest(), before['links'])
         for record in before['system_contract']:
             entry = next(e for e in system.MANIFEST['files'] if e['path'] == record['path'])
+            reviewed = functional['changes'].get(entry['path'])
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
+                             reviewed['after'] if reviewed and 'after' in reviewed else
                              {k: v for k, v in record.items() if k != 'sha256'})
             sha = hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest()
-            reviewed = functional['changes'].get(entry['path'])
             if reviewed:
                 self.assertTrue(reviewed['reason'])
                 self.assertEqual(sha, reviewed['after_sha256'])
@@ -110,6 +122,7 @@ class SourceLayoutTests(unittest.TestCase):
             entry = entries[migration['after']['target'] if migration else target]
             contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
             sha = hashlib.sha256(home_source(manage.ROOT, entry).read_bytes()).hexdigest()
+            sha = self.reviewed_content_sha(manage.ROOT, target, sha)
             if migration:
                 self.assertEqual(contract, migration['after'])
                 self.assertEqual(sha, migration['after_sha256'])

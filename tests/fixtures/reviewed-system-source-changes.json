@@ -5,6 +5,38 @@
       "before_sha256": "4291855c24831f7f92d6256b87d2612272fbb0fbe1eb1f99b4c2bea64d290175",
       "after_sha256": "63bef86305041979d197b908cabfe805e82ffa2acdc3a085a46a2ab97256abfc",
       "reason": "Remove the duplicate vm.swappiness assignment; 99-swappiness.conf remains its only desired source. Destinations, metadata and desired scalar values stay unchanged."
+    },
+    "/etc/authselect/custom/vfoc-yubikey/password-auth": {
+      "before_sha256": "1044205c067bc94c9dd7b394ed59678b8528711a51dc4a9c54af826be26158fc",
+      "after_sha256": "a8c33e03fd26ac83f49e4d9f85246bbe060e109b404695809d6e5d28056760df",
+      "after": {
+        "path": "/etc/authselect/custom/vfoc-yubikey/password-auth",
+        "mode": "0o644",
+        "group": "yubikey",
+        "validation": "pam-alternative",
+        "capture": false
+      },
+      "reason": "P0 #29: independent U2F/password policy; preserve the working sudo relying-party origin pam://fedora and prevent transient hostname changes from selecting another enrollment identity."
+    },
+    "/etc/pam.d/sudo-yubikey": {
+      "before_sha256": "47721d5933e61ede141e4f069a4f0c442b01915c3263084294ab3d7eee1e95d1",
+      "after_sha256": "29b14c5bd6dc74705ace82f9835de5b7056d048f14e04cfc979f1a23ae952dd8",
+      "after": {
+        "path": "/etc/pam.d/sudo-yubikey",
+        "mode": "0o644",
+        "group": "yubikey"
+      },
+      "reason": "P0 #29: independent U2F/password policy; preserve the working sudo relying-party origin pam://fedora and prevent transient hostname changes from selecting another enrollment identity."
+    },
+    "/usr/local/sbin/netmap-dump": {
+      "before_sha256": "88aab72797dd2d28b8af6663b72cbdcedd9617c221eba6495942bb3d5cf65158",
+      "after_sha256": "b68db862b3cda9dd475b316e451e8a946913edb00d72ab936a92cd54208f4c10",
+      "reason": "Issues #37/#41: restrict raw diagnostic exports to the reviewed reader group and propagate firewalld subquery failures; no network policy change."
+    },
+    "/etc/systemd/system/netmap-dump.service": {
+      "before_sha256": "0161138914370691ad565d75cb3f2822bfc7c15adaf03aa8e4023332ab8ebfca",
+      "after_sha256": "f7f658a348e65fe67f9464cebb79bdffd425fad2e56aa812762f2ab489bf61ea",
+      "reason": "Issues #37/#41: restrict raw diagnostic exports to the reviewed reader group and propagate firewalld subquery failures; no network policy change."
     }
   }
 }

@@ -97,10 +97,10 @@ def exercise(run_id):
         _invoke(run_id, ['/usr/sbin/chpasswd', '--crypt-method', 'YESCRYPT'], USER + ':' + password + '\n')
         # The declared Unix-only service is the positive/negative harness control.
         # No fixture PAM service or replacement conversation implementation is used.
-        for service in ('sudo-password', 'password-auth'):
+        for service in ('sudo-password', 'password-auth', 'system-auth'):
             authenticate(run_id, service, password, accepted=True)
             authenticate(run_id, service, wrong, accepted=False)
-        for service in ('sudo-yubikey', 'system-auth'):
+        for service in ('sudo-yubikey',):
             authenticate(run_id, service, password, accepted=False)
     finally:
         current = identity()
@@ -116,6 +116,6 @@ def exercise(run_id):
                 unix_password_positive_and_negative_controls=True,
                 password_auth_password_fallback_accepted=True, password_auth_wrong_password_rejected=True,
                 sudo_yubikey_without_enrollment_rejected=True,
-                system_auth_requires_u2f_despite_correct_password=True,
+                system_auth_password_fallback_accepted=True,
                 fixture_identity_removed=True, active_account_tables_restored=True,
                 real_identity_or_token_used=False, sessions_or_full_login_tested=False)

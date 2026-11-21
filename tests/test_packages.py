@@ -87,6 +87,29 @@ class PackagesTests(unittest.TestCase):
         self.assertEqual(c("/usr/bin/quickshell", self.m, scripts)[1:3], ("quickshell", "desktop-base"))
         self.assertEqual(c("journalctl", self.m, scripts)[2], "sistema")
 
+    def test_project_interpreter_is_an_exact_external_reference_not_a_global_package(self):
+        command = '%h/_projects/personal-document-knowledge-platform/.venv/bin/python'
+        self.assertEqual(self.mod.classify(command, self.m, set()),
+                         ('externo', None, 'project:personal-document-knowledge-platform', None))
+        self.assertIsNotNone(self.mod.classify('%h/_projects/other/.venv/bin/python', self.m, set())[3])
+        manifest = json.loads(json.dumps(self.m))
+        manifest['external_commands'][command] = {'owner': 'unknown'}
+        self.assertIn('incompleta', self.mod.classify(command, manifest, set())[3])
+        with patch.object(self.mod, 'commands_used', return_value={command: {'synthetic.service'}}), \
+                patch.object(self.mod, 'rpm_owner', side_effect=AssertionError('must not inspect project')), \
+                patch.object(self.mod.shutil, 'which', side_effect=AssertionError('must not resolve project')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.mod.cmd_verificar(self.m, sistema=True), 0)
+        self.assertIn('não instalado/verificado aqui', output.getvalue())
+
+    def test_external_command_does_not_hide_another_interpreter_with_the_same_name(self):
+        known = '%h/_projects/personal-document-knowledge-platform/.venv/bin/python'
+        unknown = '%h/_projects/other/.venv/bin/python'
+        with patch.object(self.mod, 'commands_used', return_value={known: {'known'}, unknown: {'unknown'}}), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.mod.cmd_verificar(self.m, sistema=False), 1)
+        self.assertIn(unknown + ': script que o repositório não instala', output.getvalue())
+
     def test_rpm_name(self):
         self.assertEqual(self.mod.rpm_name("vendor/rpms/wf-recorder-0.6.0-2.fc44.x86_64.rpm"), "wf-recorder")
         self.assertEqual(self.mod.rpm_name("openlogi-v0.8.3-linux-amd64.rpm"), "openlogi")

@@ -48,7 +48,7 @@ def fixture():
             raise state['failure']
         if state['failure'] == 'baseline':
             state['hashes'] = {'table': 'independent edit'}
-        accepted = argv[1] in ('sudo-password', 'password-auth') and kwargs['input'] == password + '\n'
+        accepted = argv[1] in ('sudo-password', 'password-auth', 'system-auth') and kwargs['input'] == password + '\n'
         return SimpleNamespace(returncode=17 if state['failure'] == 'result' else 0 if accepted else 1)
 
     with patch.object(guest, 'guard') as guard, patch.object(guest, 'execute', side_effect=execute), \
@@ -82,11 +82,11 @@ class PAMBehaviorTests(unittest.TestCase):
             self.assertTrue(result['sudo_yubikey_without_enrollment_rejected'])
             self.assertFalse(result['sessions_or_full_login_tested'])
             self.assertIsNone(state['identity'])
-            self.assertEqual(len(calls), 7)
+            self.assertEqual(len(calls), 8)
             self.assertEqual([c[0][1] for c in calls[1:]],
                              ['sudo-password', 'sudo-password', 'password-auth', 'password-auth',
-                              'sudo-yubikey', 'system-auth'])
-            self.assertEqual(sum('acct_mgmt' in c[0] for c in calls), 2)
+                              'system-auth', 'system-auth', 'sudo-yubikey'])
+            self.assertEqual(sum('acct_mgmt' in c[0] for c in calls), 3)
             self.assertFalse(any('open_session' in c[0] or 'chauthtok' in c[0] for c in calls))
             self.assertIn('--no-create-home', commands[0])
             self.assertIn('--system', commands[0])  # System accounts do not create mail spools.

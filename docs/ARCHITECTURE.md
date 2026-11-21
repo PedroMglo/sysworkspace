@@ -289,6 +289,19 @@ Custo controlado (medido com `scripts/bench-spatial.py`):
 - **Proton VPN**: `protonvpn-app-session` arranca a app no tray só após rede e
   portal; o kill switch avançado convive com Tailscale via
   `proton-tailscale-routing` (regras `ip rule` antes da tabela da Proton).
+  No autostart, aguarda até 120 segundos por uplink físico e confirmação NTP.
+  A espera usa relógio monotónico, não é afetada por acertos da hora e não escreve
+  configuração de rede/tempo. Ao atingir o limite, abre a app para permitir o
+  bootstrap VPN caso o kill switch esteja a impedir o NTP; regista a ausência de
+  confirmação em `startup` no estado local. A abertura manual e `--check` não
+  aguardam. Isto evita a corrida observada no arranque, mas não prova retenção do
+  RTC entre desligamentos ou corrige hardware que perde a hora.
+  O launcher consulta primeiro o owner D-Bus da aplicação GTK, sem importar o
+  controller Proton. Se já existe, o autostart termina sem ativar a janela;
+  abertura explícita encaminha Activate ao nome único observado, sem auto-start.
+  Repete a consulta depois da espera, cobrindo uma abertura manual nesse intervalo.
+  A unidade limita tentativas a três por 120 segundos e não reinicia após SIGSEGV
+  ou SIGABRT; esses erros continuam visíveis no journal/FUMonitor para diagnóstico.
   - Corrige em memória (sem tocar no pacote) cinco problemas da app; cada
     correção verifica primeiro que o alvo existe e tem a forma esperada:
 

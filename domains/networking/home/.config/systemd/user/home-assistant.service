@@ -1,0 +1,21 @@
+[Unit]
+Description=Home Assistant production on Fedora (rootless, private project data)
+Documentation=https://github.com/PedroMglo/home-infrastructure
+After=network-online.target protonvpn-app.service
+ConditionPathExists=%h/home-infrastructure/home.json
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/home-infrastructure
+ExecStartPre=/usr/bin/python3 %h/home-infrastructure/home.py validate
+ExecStart=/usr/bin/python3 %h/home-infrastructure/home.py supervise --execute
+ExecStop=/usr/bin/python3 %h/home-infrastructure/home.py stop --execute
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=900
+TimeoutStopSec=100
+UMask=0077
+
+[Install]
+WantedBy=default.target

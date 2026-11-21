@@ -503,3 +503,28 @@ Recuperar cada ficheiro declarado pelo seu journal; para recursos externos,
 usar o responsável e backup/procedimento privado do projeto/aplicação. A política
 não executa daemon-reload, geradores, enable, start ou alteração de sessão.
 Restaurar fontes não recupera automaticamente processos ou configurações runtime.
+
+## Saúde pontual de serviços e evidência de backups (#34/#35/#39)
+
+`sysworkspace health --json` consulta os escopos user/system sem autenticação,
+sem iniciar/reiniciar serviços e sem notificações. Auto-restart e Result de falha
+são atenção; NRestarts histórico é informativo. Inactive/dead de oneshot não é
+falha nem prova de backup. Uma fonte indisponível permanece desconhecida.
+Os prefixos PIF, Knowledge e PostgreSQL identificam o proprietário do runtime;
+a correção de workers, asserções e produtores não pertence ao sysworkspace.
+
+O comando pode receber `--backup-summary CAMINHO` com uma lista JSON sanitizada
+fornecida/revista pelo projeto, por exemplo:
+
+```json
+[{"id":"example","local_verified":true,"offsite_verified":false,"restore_verified":true,"overdue":false}]
+```
+
+Os booleanos são alegações do produtor segundo os seus recibos/limites de idade,
+não uma validação independente pelo comando. Sem resumo, backup_evidence é
+not-provided. Offsite ausente não apaga o sucesso local; timer ativo não prova
+captura. Uma falha da pré-condição continua a bloquear backup. A deduplicação é
+por scope/unit na saída pontual; não há alertas recorrentes novos. O código de
+saída é não zero para atenção/fonte indisponível. O diagnóstico não substitui
+RPO, verificação de recibos ou restauro. Integrar recibos nativos reais e ensaiar
+reconexão do SSD/recuperação permanece trabalho dos produtores (#34/#35).

@@ -15,8 +15,8 @@ local workspaces = {{id=2, windows=2, monitor=active}}
 if monitors[2] then workspaces[#workspaces+1] = {id=6, windows=1, monitor=monitors[2]} end
 local events, timers, rules, actions = {}, {}, {}, {}
 local dirty = false
-local function emit(name)
-    for _,callback in ipairs(events[name] or {}) do callback() end
+local function emit(name, ...)
+    for _,callback in ipairs(events[name] or {}) do callback(...) end
 end
 local function workspace(id)
     for _,ws in ipairs(workspaces) do if ws.id == id then return ws end end
@@ -28,7 +28,7 @@ local function add(id, windows, mon)
 end
 local function empty_count()
     local n = 0
-    for _,ws in ipairs(workspaces) do if ws.id>0 and ws.windows==0 then n=n+1 end end
+    for _,ws in ipairs(workspaces) do if ws.id and ws.id>0 and ws.windows==0 then n=n+1 end end
     return n
 end
 local function flush()
@@ -41,11 +41,11 @@ local function flush()
                 if rule.enabled and spec.persistent and id and not workspace(id) then
                     local mon
                     for _,m in ipairs(monitors) do if m.name==spec.monitor then mon=m end end
-                    if mon then add(id,0,mon); emit("workspace.created") end
+                    if mon then local ws=add(id,0,mon); emit("workspace.created",ws) end
                 end
             end
             for _,ws in ipairs(workspaces) do
-                if ws.id>0 then
+                if ws.id and ws.id>0 then
                     ws.persistent = false
                     for _,rule in ipairs(rules) do
                         if rule.enabled and tonumber(rule.spec.workspace)==ws.id and rule.spec.persistent~=nil then
@@ -62,7 +62,7 @@ local function flush()
             local ws=workspaces[i]
             local visible=false
             for _,mon in ipairs(monitors) do if mon.active_workspace.id==ws.id then visible=true end end
-            if ws.id>0 and ws.windows==0 and not ws.persistent and not visible then
+            if ws.id and ws.id>0 and ws.windows==0 and not ws.persistent and not visible then
                 table.remove(workspaces,i); emit("workspace.removed")
             end
         end
@@ -73,6 +73,7 @@ local function flush()
     error("workspace policy did not settle")
 end
 hl = {
+    exec_cmd=function(cmd, spec) actions[#actions+1]={kind="exec",cmd=cmd,spec=spec} end,
     get_workspaces=function() return workspaces end,
     get_workspace=workspace,
     get_active_monitor=function() return active end,
@@ -134,6 +135,34 @@ class Workspaces(unittest.TestCase):
             input=SETUP + '\n' + body, text=True, capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_scratch_terminal_spawns_only_for_its_new_empty_workspace(self):
+        self.run_lua('''
+            flush(); assert(#actions==0)
+            emit("workspace.created", {addressable_name="special:minimized",is_empty=true})
+            emit("workspace.created", {addressable_name="special:terminal",is_empty=false})
+            emit("config.reloaded"); flush(); assert(#actions==0)
+            emit("workspace.created", {addressable_name="special:terminal",is_empty=true})
+            assert(#actions==1 and actions[1].kind=="exec")
+            assert(actions[1].cmd=="uwsm app -- wezterm start --class hypr-scratch")
+            assert(actions[1].spec.workspace=="special:terminal silent")
+            for _,rule in ipairs(rules) do assert(rule.spec.on_created_empty==nil) end
+        ''')
+
+    def test_special_and_named_workspaces_without_numeric_ids(self):
+        self.run_lua('''
+            local special={name="special:minimized",special=true,windows=1,monitor=active}
+            local named={name="named",special=false,windows=1,monitor=active}
+            workspaces[#workspaces+1]=special
+            workspaces[#workspaces+1]=named
+            flush()
+            assert(empty_count()==1 and #actions==0)
+            assert(spatial.add()>0)
+            for _,callback in ipairs(ecras.ao_mudar) do callback() end
+            flush()
+            assert(empty_count()==1 and #actions==0)
+            assert(special.windows==1 and named.windows==1)
+        ''', dual=True)
 
     def test_startup_keeps_all_windows_and_one_spare(self):
         self.run_lua('''

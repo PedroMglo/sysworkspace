@@ -32,7 +32,7 @@ def parse_socket(data, uid, stat_fn=os.lstat):
             return None
         socket = value["dmsSocket"]
         if (type(socket) is not str
-                or not re.fullmatch(rf"/run/user/{uid}/danklinux-[0-9]+\.sock", socket)):
+                or not re.fullmatch(rf"/run/user/{uid}/(?:dms|danklinux)-[0-9]+\.sock", socket)):
             return None
         info = stat_fn(socket)
         return socket if stat.S_ISSOCK(info.st_mode) and info.st_uid == uid else None

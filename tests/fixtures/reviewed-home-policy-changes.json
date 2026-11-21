@@ -139,8 +139,8 @@
         "capture": true
       },
       "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
-      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
-      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+      "after_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "reason": "Preserve the reviewed station/project boundary and pet-desktop instructions; include the PIF consumer policy already committed in 4254588, 97278d9 and e2e2559. Approved connections/processors remain usable within project authority; new connections and platform changes go to owner issues. Shared source for Codex, Copilot and Gemini; no native deployment or private state captured."
     },
     ".copilot/copilot-instructions.md": {
       "before": {
@@ -154,8 +154,8 @@
         "capture": false
       },
       "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
-      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
-      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+      "after_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "reason": "Preserve the reviewed station/project boundary and pet-desktop instructions; include the PIF consumer policy already committed in 4254588, 97278d9 and e2e2559. Approved connections/processors remain usable within project authority; new connections and platform changes go to owner issues. Shared source for Codex, Copilot and Gemini; no native deployment or private state captured."
     },
     ".gemini/GEMINI.md": {
       "before": {
@@ -169,8 +169,8 @@
         "capture": false
       },
       "before_sha256": "77002f8a1bbec27bf7263ca1adbb79d5464377dc04a3cc254673c18a10e4aee6",
-      "after_sha256": "4c6e3b12116fbab318a36dd433c17ff7cd7f3c3d50e7f6c0d66499d141f9d34d",
-      "reason": "Selected versioned global interface from 642d74b; preserve destination and HOME transaction contract. No authenticated state, GUI action or native deployment."
+      "after_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "reason": "Preserve the reviewed station/project boundary and pet-desktop instructions; include the PIF consumer policy already committed in 4254588, 97278d9 and e2e2559. Approved connections/processors remain usable within project authority; new connections and platform changes go to owner issues. Shared source for Codex, Copilot and Gemini; no native deployment or private state captured."
     },
     ".config/kitty/dank-tabs.conf": {
       "before": {
@@ -530,6 +530,96 @@
       "before_sha256": "77a4e8733c705b4e19161251daf81c549e7ed2ae55d9bb0f7d2d7bc0e7943bef",
       "after_sha256": "6e94dcfd08c5dcd4b9547b880f0db365eb00e5c944b4490bef9f15176e894a11",
       "reason": "Preserve d47b66f already-installed automatic autonomy preference and immediate reduced-motion opening, while explicit preference wins; three behavioral regressions tested without active desktop deployment or DMS namespace migration."
+    },
+    ".local/share/applications/fr.louisraille.coucou.desktop": {
+      "before": {
+        "target": ".local/share/applications/fr.louisraille.coucou.desktop",
+        "mode": "0o644",
+        "capture": false
+      },
+      "after": {
+        "target": ".local/share/applications/fr.louisraille.coucou.desktop",
+        "mode": "0o644",
+        "capture": false
+      },
+      "before_sha256": "bce1f0b7c831e9da0b7d3d916ce02b9c03d9999a2c91f2ed1f71091ade7aafe0",
+      "after_sha256": "cb31340b7b1d234451e435af30b5538d8250e110c1c75fd8f8fd1a0eb18b060c",
+      "reason": "Review the desktop launcher delegation already committed in 11c2e90: route through the versioned per-user Coucou launcher, preserving the application identity and entry contract. No new activation or private settings captured."
+    },
+    ".config/systemd/user/pdkp-backup.service": {
+      "before": {
+        "target": ".config/systemd/user/pdkp-backup.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/systemd/user/pdkp-backup.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "cac8e6e81f0531d2340199b339539ad5f42bcd331ed76c6b1f2aa480262d848c",
+      "after_sha256": "3b849407d665b66be39ade8e6bf9e65155ec115d7c7b6342302130fc2a7d77ef",
+      "reason": "Review f4fa87c: allow the existing backup worker up to seven hours and let an interrupted long workload drain without a stop timeout. The selected unit, command, isolation and HOME contract are unchanged; no service activation or project data captured."
+    },
+    ".config/hypr/conf/look.lua": {
+      "before": {
+        "target": ".config/hypr/conf/look.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/look.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "a3d8c90235cc3c9ef236e671fa2d1e3c4f5fa0be199579cff4985827fda4adc3",
+      "after_sha256": "80512327736caf032922052fabbd1dba648edd148601ee2fbcfbf00e897b2685",
+      "reason": "Hyprland 0.57: remove the deprecated dwindle special_scale_factor; explicit 48-pixel workspace gaps remain the supported special-workspace policy. No animation, monitor, keyboard, blur or layout preference changes."
+    },
+    ".config/hypr/conf/workspaces.lua": {
+      "before": {
+        "target": ".config/hypr/conf/workspaces.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/workspaces.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "db4328cb4eb79fc18dae287a414ff3f2d4f101a169236ed068de0f1d4b36f161",
+      "after_sha256": "2ae0a4e7f771100162bbd9ba7d6fd650f8443bf4932840e4e6658b976464c556",
+      "reason": "Hyprland 0.57: replace deprecated on_created_empty with the native workspace.created callback, launching the same scratch terminal only for its exact newly created empty special workspace. Existing workspace cleanup, monitor placement and gaps are preserved; behavioral Lua tests cover ordinary, occupied and empty special workspaces. Hyprland 0.57 gives special and named workspaces no numeric Lua ID. Guard numeric workspace cleanup, monitor restoration and navigation; regression covers nil IDs without moving their windows. See docs/reviews/2026-11-09-lua-workspace-runtime.md."
+    },
+    ".local/bin/protonvpn-app-session": {
+      "before": {
+        "target": ".local/bin/protonvpn-app-session",
+        "mode": "0o755",
+        "capture": true
+      },
+      "after": {
+        "target": ".local/bin/protonvpn-app-session",
+        "mode": "0o755",
+        "capture": true
+      },
+      "before_sha256": "0a166896d5f042b32dd31dbe73487906c4ccccb7b97e726a79b32b9fe99d1ba8",
+      "after_sha256": "a3646fc4c942a80ae0f180685fb666fb49deba92c0e2f0d9b7bbbe52e402f703",
+      "reason": "After RTC loss and delayed dock enumeration, give NTP a bounded window after the first physical uplink. A flapping link cannot extend it repeatedly; absent NTP still permits VPN bootstrap. Existing kill switch, native certificate verification, providers, credentials and running VPN are unchanged."
+    },
+    ".config/hypr/conf/binds.lua": {
+      "before": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "cf95a17d688620665b665ea917c5af4ad1b4c7ca173b85d1808428feec39727e",
+      "after_sha256": "e95f35432b99550296f179df0827892db32a75e54908b1d405c8c9c3fb91c841",
+      "reason": "Hyprland 0.57 gives special and named workspaces no numeric Lua ID. Guard numeric workspace cleanup, monitor restoration and navigation; regression covers nil IDs without moving their windows. See docs/reviews/2026-11-09-lua-workspace-runtime.md."
     }
   },
   "additions": {
@@ -557,8 +647,8 @@
         "mode": "0o755",
         "capture": false
       },
-      "sha256": "319673d3b00e13f45c14d19b2ff2e19b960cd22402dd0b0bbca95fbf7742a5c0",
-      "reason": "Reviewed Coucou global integration from the dedicated worktree; source matches native bytes. Artifact/receipt payload verified separately. No native activation or private settings captured; app source commit remains explicitly pending."
+      "sha256": "88c2e8f783abdfddec7a7342d656f891ae32a59f416a5e85813943f896879a81",
+      "reason": "Review the socket-name compatibility already committed in 11c2e90: accept dms and danklinux session sockets while preserving the UID, socket type, payload and timeout checks. Existing native integration is unchanged; no application data or new deployment."
     },
     ".local/bin/coucou": {
       "entry": {
@@ -566,8 +656,8 @@
         "mode": "0o755",
         "capture": false
       },
-      "sha256": "e2bb3a9a1c3adfcb8d9be44da15fb3e730381c40c954c95ab6fb7a984c64070c",
-      "reason": "Reviewed Coucou global integration from the dedicated worktree; source matches native bytes. Artifact/receipt payload verified separately. No native activation or private settings captured; app source commit remains explicitly pending."
+      "sha256": "213c28c7bcfa82912bb63a31a7bd709c117ab82068faedcfcfc72aa30b8c19d6",
+      "reason": "Review the mochi.35 version selection already committed in aa66ef3, preserving the DMS helper and argument forwarding. Existing activation and rollback limits are documented in domains/desktop/COUCOU.md; no new native deployment or private state captured. Reconcile the reviewed fixture with committed Source35 selection in 16d53be; no new Coucou deployment or source edit."
     },
     ".config/gtk-4.0/dank-colors.css": {
       "entry": {
@@ -591,6 +681,24 @@
         ]
       },
       "sha256": "a842e2bf36ff88906304e5d1318175f466689acfc797d3eacc86af598d3a4c6c"
+    },
+    ".config/systemd/user/home-assistant.service": {
+      "reason": "User selected the Fedora workstation as the first production Home Assistant host. Explicitly selected user unit supervises only the rootless project; no network policy, sleep or VPN changes.",
+      "entry": {
+        "target": ".config/systemd/user/home-assistant.service",
+        "mode": "0o644",
+        "capture": false
+      },
+      "sha256": "4785ff051f9a89d1af47989da4ab28bc52d1bc1fabc4753b55bbed0ae8994033"
+    },
+    ".codex/context/pif.md": {
+      "entry": {
+        "target": ".codex/context/pif.md",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "8890401a507860dc5970212d68b7cfaededf37b0ff1c0a1a990a0c01539336f6",
+      "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured. Reconcile the reviewed fixture with committed operational PIF context in 5bc6066; preserve consumer/platform boundaries and capture no private context."
     }
   },
   "retired": {

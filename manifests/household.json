@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "production": {
-    "strategy": "home-assistant-os",
-    "host": "unassigned",
-    "initial_topology": "shared-lan",
+    "strategy": "home-assistant-container-fedora",
+    "host": "fedora-workstation",
+    "initial_topology": "rootless-bridge",
     "remote_access": "tailscale",
     "automatic_activation": false
   },
@@ -66,7 +66,7 @@
     "dhcp_reservations": "unknown",
     "managed_switch": "absent-user-confirmed",
     "vlan_access_points": "unknown",
-    "production_host": "unassigned",
+    "production_host": "fedora-workstation",
     "thread_border_router": "unknown",
     "zigbee_coordinator": "unknown"
   },
