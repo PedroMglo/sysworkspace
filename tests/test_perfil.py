@@ -315,13 +315,15 @@ raise SystemExit(1 if Path(sys.argv[0]).name=='powerprofilesctl' else 0)
         self.assertIn('dms.service', after)
         self.assertIn('TimeoutStartSec=90', unit)
 
-    def test_dms_automatic_profile_switches_are_explicitly_disabled_in_the_managed_selection(self):
+    def test_dms_owns_power_source_transitions_and_low_battery_saving(self):
         manifest = json.loads((ROOT / 'manifests/files.json').read_text())
         entry = next(e for e in manifest['files'] if e['target'] == '.config/dms/settings.json')
         source = json.loads((ROOT / entry['source']).read_text())
-        for key in ('acProfileName', 'batteryProfileName'):
+        expected = {'acProfileName': '2', 'batteryProfileName': '1',
+                    'batteryAutoPowerSaver': True, 'batteryLowThreshold': 20}
+        for key, value in expected.items():
             self.assertIn(key, entry['json_keys'])
-            self.assertEqual(source[key], '')
+            self.assertEqual(source[key], value)
 
     def test_catalog_separates_user_ordering_system_client_and_deployment_scope(self):
         sys.path.insert(0, str(ROOT / 'scripts'))

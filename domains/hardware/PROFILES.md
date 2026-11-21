@@ -10,8 +10,8 @@ e ordenação systemd. As relações são declaradas, não prova de execução a
 | Recurso | Autoridade e gestor | Limites |
 | --- | --- | --- |
 | .local/bin/perfil e perfil-sessao.service | Fontes HOME deste domínio; manage | Instalar o helper não o executa. A unidade é user, ligada à sessão gráfica. |
-| DMS acProfileName/batteryProfileName | Folhas vazias selecionadas em settings.json; manage | Exclui troca automática AC/bateria pelo DMS, sem capturar o restante estado. |
-| DMS batteryAutoPowerSaver/batteryLowThreshold | Preferências selecionadas em settings.json; manage | Poupança automática aos 20% em descarga; limite ajustável no DMS. A transição ASUS para Balanced tem procedimento próprio em [BATTERY-PROFILE.md](BATTERY-PROFILE.md). |
+| DMS acProfileName/batteryProfileName | Performance (2) na corrente e Balanced (1) em bateria; manage | DMS pede o perfil ao PowerProfiles; as trocas automáticas ASUS ficam desativadas pela API nativa. |
+| DMS batteryAutoPowerSaver/batteryLowThreshold | Preferências selecionadas em settings.json; manage | Poupança automática aos 20% em descarga; limite ajustável no DMS. Política e procedimento ASUS em [BATTERY-PROFILE.md](BATTERY-PROFILE.md). |
 | Aparência e plugin Perfis | Fontes Hyprland/DMS revistas; manage | Consomem .local/state/hypr/perfil, ou XDG_STATE_HOME equivalente. |
 | Estado atual/anterior | Helper e UI local; dinâmico | Não é configuração desejada nem deve ser capturado. |
 | power-profiles-daemon | Pacote/backend de sistema; powerprofilesctl é cliente | Outros clientes/holds podem alterar energia runtime. O helper não é dono exclusivo do daemon. |
@@ -29,9 +29,11 @@ documenta perfis e holds. Não confundir relação de cliente com After= entre g
 ## Alterar e validar
 
 Alterar as fontes que paths indica e rever o plano HOME dos targets exatos.
-As duas folhas DMS vazias tornam explícita uma intenção antes apenas documentada;
-defaults vazios da aplicação não garantem que uma preferência local existente
-esteja vazia. Não se adotaram valores observados como requisitos.
+A escolha de 21-11-2026 substitui as antigas folhas DMS vazias: DMS passa a gerir
+as transições através de PowerProfiles. Mudar apenas o perfil de firmware ASUS
+deixou o daemon em performance durante uma retirada real do carregador.
+A configuração anterior ainda referida no cabeçalho histórico do helper já não
+define a política automática; seguir [BATTERY-PROFILE.md](BATTERY-PROFILE.md).
 
 `perfil arrancar` reaplica energia e sai de Apresentação. Tenta limpar DND e
 inibição independentemente, mesmo se a energia falhar. Retorna 1 se uma operação

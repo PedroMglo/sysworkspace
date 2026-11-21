@@ -1,81 +1,104 @@
 # Perfil de energia em bateria
 
-Escolha do utilizador em 21-11-2026: retirar o carregador deve selecionar
-Balanced; a poupança automática deve começar apenas aos 20% de carga, inclusive.
+Escolha do utilizador em 21-11-2026: ao retirar o carregador selecionar Balanced;
+a poupança automática começa aos 20% de carga, inclusive. Na corrente mantém-se
+Performance. O DMS gere os três estados através de PowerProfiles.
+
 O limite pode ser alterado nas definições DMS, em Bateria → Alerts → Low threshold.
-Em Power profiles, manter Auto power saver ativo. O limite usa a carga real da
-bateria, independentemente de uma eventual escala visual pelo limite de carga.
+Em Power profiles, manter Auto power saver ativo, Profile on battery=Balanced e
+Profile on AC=Performance. O limite usa a carga real da bateria, independentemente
+de uma eventual escala visual pelo limite de carga.
 
-## Causa e autoridades
+## Causa confirmada e correção
 
-O asusd 6.5.0 tinha `platform_profile_on_battery: Quiet` e
-`change_platform_profile_on_battery: true` em `/etc/asusd/asusd.ron`.
-O perfil Quiet corresponde a power-saver no backend instalado. O DMS tinha
-os perfis automáticos AC/bateria vazios e Auto power saver desativado.
+O asusd 6.5.0 tinha `platform_profile_on_battery: Quiet` e a troca automática
+ativa em `/etc/asusd/asusd.ron`. A primeira correção mudou esse perfil para
+Balanced e ativou a poupança DMS aos 20%, mantendo os perfis automáticos DMS vazios.
+Essa correção foi insuficiente: na retirada real do carregador às 20:14:14,
+os registos ASUS confirmaram Balanced no firmware, mas o daemon PowerProfiles
+continuou em performance, sem holds. A leitura simultânea confirmou firmware
+balanced, governor powersave e EPP balance_power, com ActiveProfile=performance.
 
-O asusd continua responsável pela transição AC/bateria, agora para Balanced.
-O DMS faz a passagem para power-saver quando a carga em descarga atinge o limite.
-Não configurar também batteryProfileName no DMS: isso duplicaria a decisão da
-transição e poderia competir com a política ASUS. A escolha ASUS na corrente
-é preservada.
+O firmware e ActiveProfile são estados distintos. A configuração atual delega
+as transições no DMS, que escreve no daemon PowerProfiles, e desativa as duas
+trocas automáticas ASUS. As preferências ASUS Balanced/Performance ficam guardadas,
+sem serem executadas nas transições. Não alterar governors, EPP, ventoinhas,
+limites de carga ou afinações GPU como parte desta correção.
 
 ## Reproduzir e rever
 
-As preferências DMS revistas estão na fonte `settings.json` de desktop e nas
-`json_keys` do manifesto HOME: `batteryAutoPowerSaver=true` e
-`batteryLowThreshold=20`. Antes de aplicar essa fonte completa, rever:
+As preferências revistas estão na fonte `settings.json` de desktop e nas
+`json_keys` do manifesto HOME:
+
+| Preferência DMS | Valor | Efeito |
+| --- | --- | --- |
+| acProfileName | "2" | Performance na corrente |
+| batteryProfileName | "1" | Balanced ao retirar o carregador |
+| batteryAutoPowerSaver | true | Poupança automática em descarga |
+| batteryLowThreshold | 20 | Limite de carga real para a poupança |
+
+Rever `python3 scripts/manage.py plan --target .config/dms/settings.json` antes
+de aplicar a fonte. Se houver outras diferenças locais, aplicar apenas estas
+quatro preferências pela API nativa, preservando o restante ficheiro:
 
 ```sh
-python3 scripts/manage.py plan --target .config/dms/settings.json
-```
-
-Se houver outras diferenças locais nesse ficheiro, aplicar apenas estas duas
-preferências através da API nativa, em vez de repor todas as preferências DMS:
-
-```sh
+dms ipc call settings get acProfileName
+dms ipc call settings get batteryProfileName
 dms ipc call settings get batteryLowThreshold
 dms ipc call settings get batteryAutoPowerSaver
+dms ipc call settings set acProfileName 2
+dms ipc call settings set batteryProfileName 1
 dms ipc call settings set batteryLowThreshold 20
 dms ipc call settings set batteryAutoPowerSaver true
 ```
 
-Registar os dois valores anteriores para recuperação. Para o hardware ASUS,
-consultar primeiro a API e usar o setter nativo, que persiste apenas a preferência
-selecionada sem substituir o ficheiro RON completo:
+Registar antes os valores anteriores. Para desativar apenas as trocas concorrentes
+ASUS, usar os setters nativos, que persistem a preferência sem substituir o RON:
 
 ```sh
-busctl --system get-property xyz.ljones.Asusd /xyz/ljones xyz.ljones.Platform PlatformProfileOnBattery
-asusctl profile set --battery balanced
+busctl --system get-property xyz.ljones.Asusd /xyz/ljones xyz.ljones.Platform ChangePlatformProfileOnBattery
+busctl --system get-property xyz.ljones.Asusd /xyz/ljones xyz.ljones.Platform ChangePlatformProfileOnAc
+busctl --system set-property xyz.ljones.Asusd /xyz/ljones xyz.ljones.Platform ChangePlatformProfileOnBattery b false
+busctl --system set-property xyz.ljones.Asusd /xyz/ljones xyz.ljones.Platform ChangePlatformProfileOnAc b false
 ```
 
-Verificar `PlatformProfileOnBattery` (Balanced=0 nesta versão),
-`ChangePlatformProfileOnBattery=true` e a linha correspondente no RON.
+Confirmar false nas duas propriedades e nos campos RON correspondentes.
 Não capturar o RON completo: inclui comandos locais e afinações de hardware
-que não fazem parte desta escolha. A API nativa conserva esses campos e dispensa
-restart do daemon. Este procedimento é a fonte revista dessa parte da alteração.
+fora deste pedido. A API conserva esses campos e dispensa restart do daemon;
+este procedimento é a fonte revista dessa parte da alteração.
 
-Se a máquina já estiver em descarga acima dos 20% e continuar em poupança,
-aplicar uma vez `powerprofilesctl set balanced`. Aos 20% ou menos, manter
-power-saver. Consultar sempre a carga antes de decidir essa correção runtime.
+Se a máquina já estiver em descarga acima dos 20%, aplicar uma vez
+`powerprofilesctl set balanced`. Aos 20% ou menos, manter power-saver.
+Consultar sempre a carga antes de decidir essa correção runtime. Mudar uma
+preferência DMS não substitui a observação de uma transição de alimentação.
 
 ## Recuperação
 
-Nesta intervenção, o perfil ASUS anterior era Quiet e Auto power saver era false.
-Para os repor explicitamente, usar `asusctl profile set --battery quiet` e
-`dms ipc call settings set batteryAutoPowerSaver false`; o limite anterior já
-era 20 por omissão. Repor o perfil ativo é uma decisão separada, através de
-`powerprofilesctl set power-saver`, se esse for o estado pretendido.
-Reverter fontes Git não executa estas ações runtime.
+Antes desta segunda correção, os dois perfis DMS eram vazios, Auto power saver
+estava ativo e o limite era 20. As duas trocas ASUS estavam ativas, com Balanced
+em bateria e Performance na corrente. Para repor esse estado, definir os dois
+perfis DMS para a string vazia pela API e repor true nos dois setters ASUS.
+Para o estado original anterior à primeira correção, repor também
+`asusctl profile set --battery quiet` e desativar batteryAutoPowerSaver.
+
+Repor o perfil ativo é uma decisão separada, através de `powerprofilesctl set`.
+Reverter fontes Git não executa essas ações runtime. As alterações não exigem
+restart do DMS/ASUS nem reinstalação de pacotes.
 
 ## Verificação
 
-Aplicado pelas APIs nativas, sem restart: ASUS confirmou
-`PlatformProfileOnBattery=0` (Balanced) e a troca em bateria ativa; o ficheiro
-RON persistiu Balanced. `PlatformProfileOnAc=1` (Performance) foi preservado.
-DMS confirmou `batteryLowThreshold=20` e `batteryAutoPowerSaver=true`; o seu
-serializador guarda o booleano e omite o limite por coincidir com o default 20.
-O perfil ativo confirmou balanced, em descarga acima dos 20%.
+Na aplicação corretiva, o DMS confirmou AC="2", bateria="1", poupança automática
+ativa e limite 20. ASUS confirmou as duas trocas automáticas desativadas e
+persistidas. O perfil corrente foi explicitamente reposto para balanced enquanto
+a bateria descarregava acima dos 20%. Depois da correção, o utilizador confirmou
+ter ligado/retirado o carregador e que passou a Balanced. A monitorização do
+agente não captou esse ciclo; esta validação física é o relato explícito do
+utilizador, complementado pela leitura final do daemon. A descarga até aos 20%
+ainda não foi observada. Não escrever percentagens sysfs nem substituir
+ficheiros de hardware para simular esses eventos.
 
-Não se retirou/religou fisicamente o carregador nem se aguardou a descarga até
-aos 20%. Esses dois eventos continuam por observar; não se escreveram percentagens
-sysfs nem se substituíram ficheiros de hardware para os simular.
+As verificações estruturais (`scripts/check.py`), os 26 testes de perfis,
+os cinco testes de namespace DMS, os dez testes de restauro e Ruff sobre o
+teste alterado passaram. Estes ensaios isolados não provam o ciclo físico.
+A suite completa da primeira correção tinha falhas de ambiente/sandbox e uma
+divergência anterior de hashes Coucou; não se alteraram esses componentes.
