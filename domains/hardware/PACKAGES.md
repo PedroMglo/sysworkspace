@@ -96,3 +96,9 @@ e manual akmods(1) 0.6.2 distribuído pelo RPM instalado. Os guias são referên
 de procedimento, sem prova de disponibilidade futura ou compatibilidade da
 combinação exata instalada. Relatório privado em
 local/hardware-package-responsibility-current.json.
+
+## CUDA em Podman rootless no PX13
+
+Nesta estação foi adotado o módulo SELinux `px13_cuda` a prioridade 400. Cada contentor que precise da RTX seleciona explicitamente `--device nvidia.com/gpu=0` e `--security-opt label=type:px13_cuda.process`. A invocação validada usa `podman --cdi-spec-dir /run/cdi run` com a imagem do respetivo workload. A configuração normal de Podman conserva o domínio habitual. O descritor estático antigo em `/etc/cdi` ainda aponta para bibliotecas ausentes.
+
+Com a estação em corrente, validar a política instalada através de `python3 -IB scripts/benchmarks/cuda-container-check/run.py --opt-in`. A fonte CIL e o supervisor de instalação com verificação de identidade estão no repositório. Antes de remover, confirmar nome, prioridade e checksum do módulo conforme o procedimento. [Transação e rollback](../../scripts/benchmarks/cuda-container-check/TRANSACTION.md) · [Prova física e controlos](../../docs/reports/2026-11-21-fedora/cuda-containers.md)
