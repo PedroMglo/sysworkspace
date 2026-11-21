@@ -1,0 +1,103 @@
+{
+  "status": "temporary local trial installed, RPM-verified and loaded in a normal new session; controlled hotplug acceptance pending; commits suspended",
+  "sources": {
+    "hyprland": {
+      "url": "https://raw.githubusercontent.com/hyprwm/Hyprland/efb50993780079460b0cbed1363e2166a2de1d9f/src/desktop/Workspace.cpp",
+      "sha256": "e6c8e44d9f8211a8f56b65b433b5f5e4c3e6565479ecb2d749bc02cf4e926ca9",
+      "path": "src/desktop/Workspace.cpp",
+      "version": "0.56.2",
+      "patch": "0001-workspace-null-active.patch",
+      "patch_sha256": "0c3c280413ebdc5896f5636fc0baa0d2ad32af277c2bd5c0fa1c801384c7706e",
+      "provenance": "Local minimal guard; not a backport of the full workspace refactor",
+      "license_url": "https://raw.githubusercontent.com/hyprwm/Hyprland/efb50993780079460b0cbed1363e2166a2de1d9f/LICENSE",
+      "fixture_sha256": "0993d01f5263b267038dee6589892b8fe6c543f03995c496b337ed66b31ae64b",
+      "srpm": {
+        "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/10966333-hyprland/hyprland-0.56.2-3.fc44.src.rpm",
+        "sha256": "1c176f5eb159dcefb1f17dede89a5257ee769bb1f2ece411161a7d8932c44460",
+        "size": 55371075,
+        "filename": "hyprland-0.56.2-3.fc44.src.rpm",
+        "signing_fingerprint": "97e23476c89635135407c7d5e9ba41342c4b2995"
+      },
+      "candidate_release": "3.sysworkspace1"
+    },
+    "aquamarine": {
+      "url": "https://raw.githubusercontent.com/hyprwm/aquamarine/v0.15.1/src/backend/drm/DRM.cpp",
+      "sha256": "ff9b19d823a0f2f8b365ba7efd4b09bf9515fcfcdb10f3b1ae505abd6d1977b3",
+      "path": "src/backend/drm/DRM.cpp",
+      "version": "0.15.1",
+      "patch": "0002-aquamarine-null-connector.patch",
+      "patch_sha256": "c642700640e0f221d06e72cafbed033c9a99dc497e36807eddb8cdf19eadc105",
+      "provenance": "Same one-line guard as upstream fc77bd58a2c9ef6d0760a7c9c3b7b6670f956f28",
+      "license_url": "https://raw.githubusercontent.com/hyprwm/aquamarine/v0.15.1/LICENSE",
+      "fixture_sha256": "1907bb892341d23808d371ac9fc00137a08789a5fb0f50ab39c3516e2da938f9",
+      "srpm": {
+        "url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-44-x86_64/10994850-aquamarine/aquamarine-0.15.1-1.fc44.src.rpm",
+        "sha256": "b6604ed81932daa9da5a84a3fceba66501c32e76704da1855e7df8bdfa68a7b1",
+        "size": 136731,
+        "filename": "aquamarine-0.15.1-1.fc44.src.rpm",
+        "signing_fingerprint": "97e23476c89635135407c7d5e9ba41342c4b2995"
+      },
+      "candidate_release": "1.sysworkspace1"
+    }
+  },
+  "scope": "Two null-pointer guards only; no USB reset, firmware, kernel, driver or session configuration change. Function-level isolated tests do not certify full compositor/ABI/hardware integration.",
+  "build": {
+    "base_image": "registry.fedoraproject.org/fedora@sha256:a58bfac2282d9d234f130f1231ae464017bd13d207ed37abfd6f30e1aa07ed9c",
+    "key_url": "https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/pubkey.gpg",
+    "repository_source": "domains/packages/repos/_copr:copr.fedorainfracloud.org:lionheartp:Hyprland.repo",
+    "limits": "2 CPUs, 6 GiB; dependency stage may use network, compilation stage network=none",
+    "repository_sha256": "cee240b002c34c4be0b5560520ccc3b24255b0e4ce6c8b9e7da52e5690a3e2b9",
+    "public_certificate_sha256": "9f47c74eec4fea0f5a8cee1c6532bbeb33eee8134f762314bf16815a720dc047"
+  },
+  "local_trial": {
+    "authorized_at": "2026-10-25T20:07:49.006145+00:00",
+    "signing_fingerprint": "16245a962588c4fa26dac1b437d30cce5dd4273f",
+    "public_certificate": "signing-public.asc",
+    "public_certificate_sha256": "2a141eec38335d6d307ebe1a88ea60ebd19589a5a15f77f2c492572085eb144d",
+    "private_material": "Local only; never captured by this recipe or Git",
+    "policy": "Temporary experimental packages; no unattended session restart or permanent version lock",
+    "signed_rpms": [
+      {
+        "name": "aquamarine",
+        "unsigned_sha256": "40994b97614bc569666c6571f1e618b773178f45d6fda0c90616c9a28960bd06",
+        "nevra": "aquamarine-0.15.1-1.sysworkspace1.fc44.x86_64",
+        "signed_sha256": "3cc8a1e7d0ae87a94a7864aec1a4150801d78d5c96f9ce9425672825579fef9b"
+      },
+      {
+        "name": "aquamarine-devel",
+        "unsigned_sha256": "b92e15702d24be05ea6d1013297cb6055d43dfd72c09978c1bfee71897163aca",
+        "nevra": "aquamarine-devel-0.15.1-1.sysworkspace1.fc44.x86_64",
+        "signed_sha256": "769e11db7c82e8b3ca4aff61b7da26e7201a878d01d524565851272aa33a6be8"
+      },
+      {
+        "name": "hyprland",
+        "unsigned_sha256": "7f49708000c9e9895268f16aa7057c219724ec01bf698e2d562c4167483d3951",
+        "nevra": "hyprland-0.56.2-3.sysworkspace1.fc44.x86_64",
+        "signed_sha256": "d79ef1842caa16cc7837b12c8246cce2df15f368ecd4e8cff99732c40ad6a006"
+      },
+      {
+        "name": "hyprland-devel",
+        "unsigned_sha256": "c4635b27412216b267d53cd6ec1eef2a4a684746dd0141c40d67b2da6723b035",
+        "nevra": "hyprland-devel-0.56.2-3.sysworkspace1.fc44.x86_64",
+        "signed_sha256": "ba8d31085640c84f716fe1794eac8b40a4e88f4fbc99b4f0f89c91c4e17f53db"
+      },
+      {
+        "name": "hyprland-uwsm",
+        "unsigned_sha256": "68c0679d411a5dfc623fa64c70409ad02c646aa17f94728e28be5be987757c9b",
+        "nevra": "hyprland-uwsm-0.56.2-3.sysworkspace1.fc44.x86_64",
+        "signed_sha256": "a39c387102051cb78888b79c1c10bba6e498b3df9be8cde94886ad23be46deb7"
+      }
+    ],
+    "installation": {
+      "operation_id": "5d7ed7bdd21f4bb38ac31e0d131a37d5",
+      "journal": "/var/lib/fedora-hyprland/package-operations/5d7ed7bdd21f4bb38ac31e0d131a37d5/journal.json",
+      "intent": "experimental",
+      "package_result": "applied and full RPM inventory verified",
+      "session_restarted": false,
+      "graphical_runtime_acceptance": "Initial normal session verified: new executable and patched Aquamarine loaded, DMS/plugins active, no config errors or visible crashes for current PID",
+      "versioning": "pending by user instruction",
+      "session_restarted_by_user": true,
+      "physical_hotplug_acceptance": "pending; mounted volumes require reviewed preparation"
+    }
+  }
+}

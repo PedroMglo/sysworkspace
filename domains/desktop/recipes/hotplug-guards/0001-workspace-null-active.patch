@@ -1,0 +1,7 @@
+--- a/src/desktop/Workspace.cpp
++++ b/src/desktop/Workspace.cpp
+@@ -425,3 +425,3 @@
+ 
+-    return PMONITOR->m_activeWorkspace->m_id == m_id;
++    return PMONITOR->m_activeWorkspace && PMONITOR->m_activeWorkspace->m_id == m_id;
+ }

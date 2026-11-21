@@ -1,5 +1,10 @@
 # Rede
 
+[Perda de Internet com Proton em 25-10](../../docs/reviews/2026-10-25-dock-session-vpn.md):
+falhas do agente e handshake confirmadas, sem causa atribuída automaticamente
+às regras Tailscale/DNS. Serviço ativo não prova conectividade; ensaio de VPN
+exige janela acordada e preservação das políticas de proteção.
+
 Este domínio reúne as fontes privilegiadas de rede em `files/`. Os caminhos
 abaixo de `files/` correspondem aos destinos Linux; o campo `source` de
 `manifests/system.json` é o mapeamento autoritativo. O gestor é `system.py`.

@@ -1,5 +1,10 @@
 # Desktop e conta
 
+[Incidente dock/sessão/VPN de 25-10](../../docs/reviews/2026-10-25-dock-session-vpn.md):
+crashes e modo seguro confirmados, eventos históricos separados do estado atual,
+guardas propostas e limites dos ensaios. Não aplicar patches à sessão ativa nem
+interpretar serviço ativo como ausência de falhas anteriores.
+
 [Estado local da conta](PRIVATE-ACCOUNT-STATE.md): dconf, contas GNOME,
 teclado/monitores, perfil LibreOffice e clientes privados preservados localmente,
 sem exportar identidades, bases ou dados.

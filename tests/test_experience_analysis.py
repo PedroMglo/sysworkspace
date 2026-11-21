@@ -69,6 +69,10 @@ class ObservedFixture:
         return (self.service.operations(), dict(available=True, operations=[], active=dict(available=True, present=False),
                                               scope='Fixture native history'))
 
+    def events(self, domain):
+        self.calls['events'] += 1
+        return dict(events=[], truncated=False, scope='Selected fixture journal window')
+
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
