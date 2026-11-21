@@ -158,3 +158,19 @@ volumes, disparadas regras, executados helpers ou lidos/migrados dados de projet
 A primeira suite completa expôs uma dependência indevida de snapshot no catálogo;
 a correção usa uma referência convencional de mountpoint, mantendo estado desconhecido
 quando falta observação. [Resultados completos](../../docs/VALIDATION.md#ssd-opcional-e-renderização-ansible--22-10-2026).
+
+## Caches essenciais sem o SSD
+
+`python3 scripts/optional_ssd_cache.py` verifica os caminhos conhecidos de npm,
+pip e uv; `--apply` preserva ligações exatas conhecidas como
+`NOME.external-ssd-link` e cria diretórios locais. Não segue nem altera o alvo,
+não substitui backups existentes e sinaliza links desconhecidos para revisão.
+Caminhos ausentes são deixados para a aplicação criar. Repetir é idempotente.
+Para reverter, depois de parar a ferramenta e preservar a cache local, mover o
+diretório local para outro nome e repor o link guardado. Rever espaço livre.
+
+Modelos e datasets Hugging Face e dados de projetos podem permanecer no SSD;
+a sua disponibilidade offline não é garantida. Não migrar caches volumosas
+ou dados de projetos automaticamente. Fstab e o helper de montagem não criam
+estas ligações; a origem histórica exata dos links observados não está provada.
+Verificar configurações de ambiente e ligações após alterações de armazenamento.
