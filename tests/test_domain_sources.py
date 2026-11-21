@@ -16,6 +16,7 @@ from workstation_core.sources import system_source
 class DomainSourcesTests(unittest.TestCase):
     def test_network_payload_matches_pre_migration_contract(self):
         old = json.loads((Path(__file__).parent / 'fixtures/network-before-migration.json').read_text())
+        reviewed = json.loads((Path(__file__).parent / 'fixtures/reviewed-system-source-changes.json').read_text())['changes']
         self.assertEqual(old['group'], system.MANIFEST['groups']['network'])
         tx = system.transaction(['network'], compile_selinux=False)
         self.assertEqual(len(tx['files']), len(old['files']))
@@ -28,7 +29,14 @@ class DomainSourcesTests(unittest.TestCase):
             self.assertEqual(entry['domain'], domain)
             self.assertEqual({k: v for k, v in entry.items() if k not in ('source', 'domain')},
                              {k: v for k, v in record.items() if k != 'sha256'})
-            self.assertEqual(hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest(), record['sha256'])
+            sha = hashlib.sha256(system.repo_file(entry['path']).read_bytes()).hexdigest()
+            change = reviewed.get(entry['path'])
+            if change:
+                self.assertTrue(change['reason'])
+                self.assertEqual(sha, change['after_sha256'])
+                self.assertEqual(record['sha256'], change['before_sha256'])
+            else:
+                self.assertEqual(sha, record['sha256'])
             deployed = next(f for f in tx['files'] if f['path'] == entry['path'])
             self.assertEqual(base64.b64decode(deployed['content_b64']), system.wanted(entry['path']))
             self.assertNotIn('source', deployed)

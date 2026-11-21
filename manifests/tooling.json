@@ -285,7 +285,7 @@
     },
     {
       "name": "graphifyy",
-      "version": "0.8.44",
+      "version": "0.9.114",
       "registry": "pypi"
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "name": "semgrep",
-      "version": "1.168.0",
+      "version": "1.186.0",
       "registry": "pypi"
     },
     {

@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Exporta para /run/netmap (leitura para utilizadores) o estado de rede que
+# Exporta para /run/netmap (leitura para o grupo autorizado) o estado de rede que
 # exige root: nftables, firewalld completo, WireGuard (sem chaves privadas)
 # e portas à escuta com o processo. Usado pelo comando "rede".
 #
@@ -7,14 +7,15 @@
 # código de saída e a duração de cada uma, para o "rede" nunca confundir
 # uma mensagem de erro com dados nem um ficheiro antigo com o estado atual.
 set -u
-umask 022
+umask 077
 PATH=/usr/sbin:/usr/bin
 
 if [ "${1:-}" = "--firewalld" ]; then
   rc=0
-  fw() { firewall-cmd "$@" || rc=1; }
-  echo "default-zone: $(fw --get-default-zone)"
-  zones=$(fw --get-active-zones)
+  fw() { firewall-cmd "$@" || { rc=1; return 1; }; }
+  default=$(fw --get-default-zone) || rc=1
+  echo "default-zone: $default"
+  zones=$(fw --get-active-zones) || rc=1
   printf '%s\n\n' "$zones"
   for z in $(printf '%s\n' "$zones" | grep -v '^[[:space:]]' | awk '{print $1}'); do
     fw --zone="$z" --list-all; echo
@@ -45,6 +46,11 @@ cap firewalld.txt  "$0" --firewalld
 now=$(date -Is)
 printf '%s\n' "$now" > "$tmp/timestamp"
 printf '{"timestamp":"%s","sources":{%s}}\n' "$now" "$status" > "$tmp/status.json"
-chmod 0755 "$tmp"; chmod 0644 "$tmp"/*
+# No world-readable window: mktemp and umask protect collection and errors.
+# The service supplies the reviewed reader group; standalone runs keep their gid.
+if [ -n "${NETMAP_GROUP:-}" ]; then
+  chgrp -- "$NETMAP_GROUP" "$tmp" "$tmp"/* || exit 1
+fi
+chmod 0750 "$tmp"; chmod 0640 "$tmp"/*
 rm -rf "$out.old"; [ -d "$out" ] && mv "$out" "$out.old"
 mv "$tmp" "$out"; rm -rf "$out.old"

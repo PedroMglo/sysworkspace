@@ -27,6 +27,16 @@
         "group": "yubikey"
       },
       "reason": "P0 #29: independent U2F/password policy; preserve the working sudo relying-party origin pam://fedora and prevent transient hostname changes from selecting another enrollment identity."
+    },
+    "/usr/local/sbin/netmap-dump": {
+      "before_sha256": "88aab72797dd2d28b8af6663b72cbdcedd9617c221eba6495942bb3d5cf65158",
+      "after_sha256": "b68db862b3cda9dd475b316e451e8a946913edb00d72ab936a92cd54208f4c10",
+      "reason": "Issues #37/#41: restrict raw diagnostic exports to the reviewed reader group and propagate firewalld subquery failures; no network policy change."
+    },
+    "/etc/systemd/system/netmap-dump.service": {
+      "before_sha256": "0161138914370691ad565d75cb3f2822bfc7c15adaf03aa8e4023332ab8ebfca",
+      "after_sha256": "f7f658a348e65fe67f9464cebb79bdffd425fad2e56aa812762f2ab489bf61ea",
+      "reason": "Issues #37/#41: restrict raw diagnostic exports to the reviewed reader group and propagate firewalld subquery failures; no network policy change."
     }
   }
 }
