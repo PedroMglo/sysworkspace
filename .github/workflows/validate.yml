@@ -58,3 +58,4 @@ jobs:
           python scripts/security_setup.py
           gpg --version
           .venv/ui/bin/python -I -m unittest discover -s tests -p 'test_experience*.py' -v
+          .venv/ui/bin/python -I -m unittest discover -s tests -p 'test_security*ui.py' -v

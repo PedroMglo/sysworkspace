@@ -15,6 +15,7 @@ import manage
 import packages
 from workstation_core import audit, household, network, queries, service_health
 from workstation_core.experience import cli as experience
+from workstation_core.security_center import cli as security
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ('packages', 'flatpak', 'home', 'system', 'tooling')
@@ -324,6 +325,7 @@ def main(argv=None):
     service_health.add_parser(subs)
     queries.add_parsers(subs)
     experience.add_parsers(subs)
+    security.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
         p = subs.add_parser(command)
         p.add_argument('--profile', choices=('original', 'portable'), default='original',
@@ -364,6 +366,8 @@ def main(argv=None):
         return service_health.handle(args)
     if args.command == 'network':
         return network.handle(args, ROOT)
+    if args.command == 'security':
+        return security.handle(args, ROOT)
     if args.command in experience.COMMANDS:
         return experience.handle(args, ROOT)
     if args.command in queries.COMMANDS:

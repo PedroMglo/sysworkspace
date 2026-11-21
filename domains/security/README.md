@@ -1,5 +1,8 @@
 # Segurança
 
+[Security Center](CENTER.md) integra leitura privada, análise estática dos três
+helpers e planos de rotação na CLI/TUI, preservando os gestores e autenticação.
+
 [KeePassXC e bootstrap privado](KEEPASSXC.md) distingue a criação inicial do
 autostart, a autoridade local das preferências e os fatores/identidades privados.
 A vista `inspect keepassxc-local-helpers` reúne três nomes observados preservados

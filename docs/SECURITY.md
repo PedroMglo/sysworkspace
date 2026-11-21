@@ -1,5 +1,10 @@
 # Segurança do código e da publicação
 
+O [Security Center](../domains/security/CENTER.md) gere a leitura/planeamento de
+identidades na CLI/TUI e mantém inventários privados. Os controlos de publicação
+abaixo também se aplicam aos seus metadados explicitamente aprovados. Não é um
+gestor de segredos nem substitui OpenSSH, GnuPG, KeePassXC ou a autenticação nativa.
+
 ## Ativar num clone
 
 Executar como utilizador normal no repositório. O ambiente é local ao clone e

@@ -26,3 +26,10 @@ explícito e continuar a conservar código e dados no respetivo projeto.
 Esta referência substitui a duplicação de detalhes internos no catálogo do host.
 A informação histórica importada provém da revisão local d5e1da6; a branch original
 continua preservada. Não foram inspecionados ou alterados os workloads nesta migração.
+
+## PIF — acesso privado
+
+O workload Personal Ingestion Framework conserva código, dependências, dados e
+serviço no repositório PedroMglo/PIF. Apenas a exposição via Tailscale Serve do
+anfitrião é descrita em [PIF-TAILNET.md](PIF-TAILNET.md). Não confere acesso ao
+PostgreSQL/Paperless/Windmill nem altera rotas, VPN ou firewall.

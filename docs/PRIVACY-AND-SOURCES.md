@@ -1,5 +1,14 @@
 # Privacidade e proveniência
 
+O [Security Center](../domains/security/CENTER.md) distingue consultas locais de
+publicação: metadados de identidades, relações/destinos e fingerprints observados
+permanecem privados: observações em local/security e registo revisto em
+local/security-center do checkout principal, partilhado pelas worktrees.
+Não lê material privado de chaves ou cofres.
+Os helpers selecionados são dados para análise estática, sem import/execução ou
+exportação do source/literais. Publicar metadados exige aprovação do valor exato
+e scanner; não há publicação automática de inventários, mesmo num Git privado.
+
 O conjunto exportado é uma lista explícita de ficheiros. Não contém `.ssh`,
 `.gnupg`, keyrings, tokens GitHub, cookies/perfis de browsers, redes Wi-Fi,
 credenciais Proton, dados VS Code, notebooks, clipboard, notas DMS ou logs.

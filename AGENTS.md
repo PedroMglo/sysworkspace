@@ -103,6 +103,13 @@ missão com tuning de performance ou autorização para limpeza/reconciliação.
 
 ## Compatibilidade e validação
 
+A continuação Security Center segue `domains/security/CENTER.md` e ADR 0038:
+observações privadas em local/, metadados por aprovação explícita e planos sem
+executor de credenciais. Não executar os três helpers KeePassXC para descoberta,
+abrir cofres, ler chaves privadas, ativar Secret Service ou alterar fatores.
+Enrolment, distribuição, revogação e escritas no hardware exigem revisão e
+autorização próprias. Projetos continuam donos dos seus secrets e workloads.
+
 Preservar os caminhos legados de transações/locks documentados em
 `docs/WORKSTATION.md`; mudar esses caminhos exige uma migração que também
 preserve recuperação e exclusão mútua com as versões antigas.
