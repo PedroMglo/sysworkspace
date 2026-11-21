@@ -442,5 +442,7 @@
   },
   "configVersion": 42,
   "acProfileName": "",
-  "batteryProfileName": ""
+  "batteryProfileName": "",
+  "batteryAutoPowerSaver": true,
+  "batteryLowThreshold": 20
 }

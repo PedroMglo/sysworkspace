@@ -10,6 +10,11 @@
       "before_sha256": "65646cc3bbbe53cf1d44349a6a0cf6284c64d03e22eb070cb4d04a854cdb992b",
       "after_sha256": "c9ae6e49c168cc5888dfbd5a600865874a323b935e78da98cecfeb986e2d826a",
       "reason": "Reuse the exact GTK D-Bus owner before creating a secondary Proton controller; keep autostart silent and bound native-crash retries without modifying VPN, kill switch or credentials."
+    },
+    ".local/bin/coucou": {
+      "before_sha256": "8ae51c3a45554b49a1801bb6a359d9ca349ed4afbb563ed72fac2ecbeb9cddf6",
+      "after_sha256": "a8d8d8b70afe27dae64413d10e2734172f9722fffd479b66f04109c71ea32f99",
+      "reason": "The original addition pinned mochi.35. The reviewed .62 to .63 update changes only the versioned executable and preserves the DMS helper and argument forwarding."
     }
   }
 }

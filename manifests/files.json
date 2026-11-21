@@ -489,7 +489,9 @@
         "dockConfigs",
         "blurBorderSeeded",
         "acProfileName",
-        "batteryProfileName"
+        "batteryProfileName",
+        "batteryAutoPowerSaver",
+        "batteryLowThreshold"
       ],
       "json_initial_keys": [
         "configVersion"

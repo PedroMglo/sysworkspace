@@ -11,6 +11,7 @@ e ordenação systemd. As relações são declaradas, não prova de execução a
 | --- | --- | --- |
 | .local/bin/perfil e perfil-sessao.service | Fontes HOME deste domínio; manage | Instalar o helper não o executa. A unidade é user, ligada à sessão gráfica. |
 | DMS acProfileName/batteryProfileName | Folhas vazias selecionadas em settings.json; manage | Exclui troca automática AC/bateria pelo DMS, sem capturar o restante estado. |
+| DMS batteryAutoPowerSaver/batteryLowThreshold | Preferências selecionadas em settings.json; manage | Poupança automática aos 20% em descarga; limite ajustável no DMS. A transição ASUS para Balanced tem procedimento próprio em [BATTERY-PROFILE.md](BATTERY-PROFILE.md). |
 | Aparência e plugin Perfis | Fontes Hyprland/DMS revistas; manage | Consomem .local/state/hypr/perfil, ou XDG_STATE_HOME equivalente. |
 | Estado atual/anterior | Helper e UI local; dinâmico | Não é configuração desejada nem deve ser capturado. |
 | power-profiles-daemon | Pacote/backend de sistema; powerprofilesctl é cliente | Outros clientes/holds podem alterar energia runtime. O helper não é dono exclusivo do daemon. |
