@@ -1,0 +1,7 @@
+[Unit]
+Description=Notify local operator of PostgreSQL backup failure
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -u critical "PostgreSQL: backup falhou" "Consultar postgresctl backup-status e journalctl --user -u postgres-ops-backup.service"
+NoNewPrivileges=true

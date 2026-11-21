@@ -1,5 +1,9 @@
 # Hardware e armazenamento
 
+[Dock UGREEN em 25-10](../../docs/reviews/2026-10-25-dock-session-vpn.md):
+enumeração USB, desconexão/reconexão e crash gráfico observados separadamente.
+Intermitência ainda aberta; não fazer reset ou retirar armazenamento em uso.
+
 [Memória comprimida e swap zram](ZRAM.md): generator e template nativos,
 fonte Git pública opt-in, aplicação transacional sem ativação, inputs externos,
 consulta de argumentos e limites de recuperação da memória.

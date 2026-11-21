@@ -13,3 +13,6 @@ patches/*.patch -whitespace
 *.jpg binary
 # Preserve upstream mail patch context and signatures.
 domains/hardware/recipes/pipewire-hfp/*.patch -whitespace
+
+# Unified diff artifacts require a single-space blank context line.
+domains/desktop/recipes/hotplug-guards/*.patch whitespace=-blank-at-eol

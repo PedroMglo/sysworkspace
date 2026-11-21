@@ -175,6 +175,8 @@ class Analysis:
                 data = self.observations.flatpak()
             elif method == 'journals':
                 data = self.observations.journals()
+            elif method == 'events':
+                data = self.observations.events(task.argument)
             else:
                 raise Unavailable('Não existe um adaptador de leitura para esta tarefa')
             if len(json.dumps(data, ensure_ascii=True).encode()) > 2 * 1024 * 1024:

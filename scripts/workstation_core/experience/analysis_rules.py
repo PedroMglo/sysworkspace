@@ -135,6 +135,8 @@ class Rules:
             return self.unit(task, observed, all_results)
         if task.kind == 'journals':
             return self.journals(task, observed)
+        if task.kind == 'events':
+            return self.events(task, observed)
         if task.kind == 'probe':
             if self.incomplete(value.get('data')):
                 return [self.finding(task, 'unknown', 'Sonda com resultado parcial',
@@ -293,4 +295,27 @@ class Rules:
                     severity='warning', actions=(action,), evidence=dict(layer=layer, operation=row),
                     consequence='Novas escritas podem ser bloqueadas para preservar recuperação e concorrência.',
                     proposal='Escolher esta operação, rever efeitos/conflitos e usar a recuperação suportada; nunca apagar o lock.'))
+        return findings
+
+    def events(self, task, observed):
+        value, findings = observed['data'], []
+        if value['events']:
+            desktop = task.domain == 'desktop'
+            row = self.finding(task, 'problem',
+                'Crashes recentes do Hyprland registados' if desktop else 'Falhas recentes da VPN registadas',
+                'O journal confirma eventos de falha no boot atual, nas últimas 24 horas. '
+                'São eventos históricos: a aplicação pode já ter recuperado e estar ativa agora.', observed,
+                severity='warning', evidence=value,
+                consequence='Uma sessão ou VPN ativa agora não apaga uma falha anterior; esta leitura não testa a ligação atual.',
+                proposal='Rever horas e tipos dos eventos com o procedimento; não reiniciar, desligar o kill switch ou atribuir a causa automaticamente.',
+                actions=(dict(kind='procedure', path='docs/reviews/2026-10-25-dock-session-vpn.md',
+                              label='Rever diagnóstico e ensaio controlado'),))
+            row['owner'] = 'Hyprland / Aquamarine' if desktop else 'Proton VPN / NetworkManager'
+            row['scope'] = value['scope']
+            row['recovery'] = 'Eventos não são uma transação reversível. Preservar trabalho/sessão e rever o procedimento antes de qualquer alteração.'
+            findings.append(row)
+        if value['truncated']:
+            findings.append(self.finding(task, 'unknown', 'Histórico recente atingiu o limite de leitura',
+                'A consulta reteve no máximo 32 eventos; pode haver mais falhas na janela selecionada.', observed,
+                confidence='unknown', evidence=dict(scope=value['scope'], truncated=True)))
         return findings

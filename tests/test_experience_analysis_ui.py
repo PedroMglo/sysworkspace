@@ -101,6 +101,39 @@ class GuidedAnalysisInteractionTests(unittest.IsolatedAsyncioTestCase):
                 await pilot.press('escape', 'escape')
                 self.assertIn('cache em memória', str(self.app.screen.query_one('#observation').content))
 
+    async def test_recovered_session_crash_is_visible_with_read_only_procedure_and_back(self):
+        from textual.widgets import OptionList
+        from workstation_core.experience.analysis_screens import AnalysisFindingScreen, ProcedureScreen
+        path = self.fixture.root / 'docs/reviews/2026-10-25-dock-session-vpn.md'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('# Fixture: evento histórico\nNão reiniciar automaticamente.\n')
+        before = self.home_case.target.read_bytes()
+
+        def events(domain):
+            return dict(events=[dict(kind='compositor-crash', at='2026-10-25T17:57:41+00:00')]
+                        if domain == 'desktop' else [], truncated=False, scope='Fixture journal window')
+
+        with patch.object(self.fixture.observations, 'events', side_effect=events):
+            async with self.app.run_test(size=(80, 24)) as pilot:
+                await self.open_domain(pilot)
+                await self.wait_for(pilot, lambda: not self.app.screen.collecting)
+                results = self.app.screen
+                self.assertEqual(results.result['counts']['problem'], 1)
+                options = results.query_one('#analysis-groups', OptionList)
+                options.highlighted = 0
+                options.focus()
+                await pilot.press('enter')
+                self.assertIsInstance(self.app.screen, AnalysisFindingScreen)
+                self.assertIn('pode já ter recuperado', str(self.app.screen.query_one('#analysis-decision').content))
+                self.assertTrue(all(a['kind'] == 'procedure' for a in self.app.screen.finding['actions']))
+                self.app.screen.query_one('#finding-action-0').focus()
+                await pilot.press('enter')
+                self.assertIsInstance(self.app.screen, ProcedureScreen)
+                await self.wait_for(pilot, lambda: 'evento histórico' in str(self.app.screen.query_one('#procedure-text').content))
+                await pilot.press('escape', 'escape')
+                self.assertIs(self.app.screen, results)
+                self.assertEqual(self.home_case.target.read_bytes(), before)
+
     async def test_slow_collection_help_cancel_resize_no_late_result_or_extra_probe_on_filter(self):
         from textual.widgets import Select
         from workstation_core.experience.analysis_screens import AnalysisResultsScreen

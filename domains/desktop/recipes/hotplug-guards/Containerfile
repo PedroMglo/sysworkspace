@@ -1,0 +1,12 @@
+FROM registry.fedoraproject.org/fedora@sha256:a58bfac2282d9d234f130f1231ae464017bd13d207ed37abfd6f30e1aa07ed9c AS dependencies
+ARG PACKAGE=aquamarine
+ENV SYSWORKSPACE_RPM_BUILD=isolated-hotplug-guards
+RUN dnf -y install python3 rpm-build redhat-rpm-config dnf5-plugins && dnf clean all
+COPY inputs /inputs
+COPY build-rpms.py /usr/local/libexec/sysworkspace-build-rpms.py
+RUN python3 /usr/local/libexec/sysworkspace-build-rpms.py prepare "$PACKAGE"
+RUN dnf -y builddep /build/SPECS/*.spec && dnf clean all
+
+FROM dependencies AS compiled
+ARG PACKAGE=aquamarine
+RUN python3 /usr/local/libexec/sysworkspace-build-rpms.py compile "$PACKAGE"

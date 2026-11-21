@@ -1546,6 +1546,41 @@
       "mode": "0o644",
       "capture": true,
       "domain": "automation"
+    },
+    {
+      "target": ".config/systemd/user/postgres-ops-backup.service",
+      "source": "domains/services/home/.config/systemd/user/postgres-ops-backup.service",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "services"
+    },
+    {
+      "target": ".config/systemd/user/postgres-ops-backup.timer",
+      "source": "domains/services/home/.config/systemd/user/postgres-ops-backup.timer",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "services"
+    },
+    {
+      "target": ".config/systemd/user/postgres-ops-monitor.service",
+      "source": "domains/services/home/.config/systemd/user/postgres-ops-monitor.service",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "services"
+    },
+    {
+      "target": ".config/systemd/user/postgres-ops-monitor.timer",
+      "source": "domains/services/home/.config/systemd/user/postgres-ops-monitor.timer",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "services"
+    },
+    {
+      "target": ".config/systemd/user/postgres-ops-alert.service",
+      "source": "domains/services/home/.config/systemd/user/postgres-ops-alert.service",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "services"
     }
   ],
   "symlinks": [

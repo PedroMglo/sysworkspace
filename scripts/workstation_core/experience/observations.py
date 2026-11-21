@@ -8,6 +8,7 @@ from .. import audit, drift, effective_units, tool_state, verification
 from ..package_transactions import identity, rpm_records
 from ..paths import safe_path
 from .model import MAX_SELECTED_BYTES
+from . import recent_events
 
 
 class Unavailable(ValueError):
@@ -155,6 +156,10 @@ class Observations:
 
     def journals(self):
         return self.service.operations(), self.service.package_operations()
+
+    def events(self, domain):
+        self.native()
+        return recent_events.read(domain)
 
     def repository(self, resource):
         self.native()

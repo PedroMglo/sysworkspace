@@ -699,6 +699,51 @@
       },
       "sha256": "8890401a507860dc5970212d68b7cfaededf37b0ff1c0a1a990a0c01539336f6",
       "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured. Reconcile the reviewed fixture with committed operational PIF context in 5bc6066; preserve consumer/platform boundaries and capture no private context."
+    },
+    ".config/systemd/user/postgres-ops-backup.service": {
+      "entry": {
+        "target": ".config/systemd/user/postgres-ops-backup.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "b028e97e194c6013d2783a3edb0aed512a29a890982dc406ecfa945fad4b97f3",
+      "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
+    },
+    ".config/systemd/user/postgres-ops-backup.timer": {
+      "entry": {
+        "target": ".config/systemd/user/postgres-ops-backup.timer",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "f5b0b5b964f9507fda8df87a52ffabd5718090611a87c50dd00dd8b716968c21",
+      "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
+    },
+    ".config/systemd/user/postgres-ops-monitor.service": {
+      "entry": {
+        "target": ".config/systemd/user/postgres-ops-monitor.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "31eceb6b9d53abbe7e5ced24167875422f17b214a686a998b5ed389db60f9a2e",
+      "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
+    },
+    ".config/systemd/user/postgres-ops-monitor.timer": {
+      "entry": {
+        "target": ".config/systemd/user/postgres-ops-monitor.timer",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "9e62cceed9331603391f20fd5881d5d81d438bd239ad1614fed757f8db99b2cc",
+      "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
+    },
+    ".config/systemd/user/postgres-ops-alert.service": {
+      "entry": {
+        "target": ".config/systemd/user/postgres-ops-alert.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "2cf8d6f96d15bcdffcca5612211489744ad9e8d3192de953fb672932370b1f4e",
+      "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
     }
   },
   "retired": {

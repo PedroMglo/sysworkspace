@@ -89,8 +89,12 @@ class Plan:
                          for name in probes)
         if self.domain in ('quick', 'services', 'automation', 'packages'):
             tasks.append(Task('operations:pending', 'journals', 'automation'))
+        if not self.component:
+            for domain in ('desktop', 'networking'):
+                if self.domain in ('quick', domain):
+                    tasks.append(Task('events:' + domain, 'events', domain, argument=domain))
         # Cheap, independent work first; four in-flight probes at most.
-        order = {'excluded': 0, 'home': 1, 'system': 2, 'repository': 2, 'rpm': 3, 'units': 0,
+        order = {'excluded': 0, 'events': 0, 'home': 1, 'system': 2, 'repository': 2, 'rpm': 3, 'units': 0,
                  'journals': 3, 'unit-limit': 4, 'verification': 5, 'flatpak': 6, 'tools': 6, 'unit': 7, 'probe': 8}
         return sorted(tasks, key=lambda task: (order[task.kind], task.identifier))
 
