@@ -105,14 +105,16 @@
           "dockConfigs",
           "blurBorderSeeded",
           "acProfileName",
-          "batteryProfileName"
+          "batteryProfileName",
+          "batteryAutoPowerSaver",
+          "batteryLowThreshold"
         ],
         "json_initial_keys": [
           "configVersion"
         ]
       },
       "before_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302",
-      "after_sha256": "8786f5d7fef821f9c2f030ac009b84748e50ebd5a2ada24a04a2e121f7d58fa6",
+      "after_sha256": "c195f7fcc5c5fb6ea073d119ab3b54ff39814811e0d7161f6ff57ed67c456cd9",
       "subsequent_changes": [
         {
           "before_sha256": "563d2112268fbcbb42fda2b154c865e6cbf23b90ad4f8438ed7e0d569b268622",
@@ -213,6 +215,58 @@
             ]
           },
           "reason": "User selected continuous remote access on AC: explicitly manage acSuspendTimeout=0; battery and locking policy preserved."
+        },
+        {
+          "before_sha256": "8786f5d7fef821f9c2f030ac009b84748e50ebd5a2ada24a04a2e121f7d58fa6",
+          "before": {
+            "target": ".config/dms/settings.json",
+            "mode": "0o644",
+            "capture": true,
+            "json_keys": [
+              "currentThemeName",
+              "popupTransparency",
+              "floatingWindowTransparency",
+              "hyprlandResizeOnBorder",
+              "blurEnabled",
+              "foregroundLayerTransparency",
+              "controlCenterWidgets",
+              "appIdSubstitutions",
+              "networkPreference",
+              "cursorSettings",
+              "acLockTimeout",
+              "acSuspendTimeout",
+              "acPostLockMonitorTimeout",
+              "batteryMonitorTimeout",
+              "batteryLockTimeout",
+              "batterySuspendTimeout",
+              "batteryPostLockMonitorTimeout",
+              "lockBeforeSuspend",
+              "launchPrefix",
+              "lockScreenShowProfileImage",
+              "lockScreenShowWeather",
+              "lockPamPath",
+              "lockPamExternallyManaged",
+              "notificationTimeoutLow",
+              "notificationTimeoutNormal",
+              "notificationCompactMode",
+              "osdPowerProfileEnabled",
+              "displayNameMode",
+              "barConfigs",
+              "builtInPluginSettings",
+              "clockFormat",
+              "lockScreenWidgetInstances",
+              "radiusStrength",
+              "blurBorderEnabled",
+              "dockConfigs",
+              "blurBorderSeeded",
+              "acProfileName",
+              "batteryProfileName"
+            ],
+            "json_initial_keys": [
+              "configVersion"
+            ]
+          },
+          "reason": "User selected balanced on battery and automatic power saver only at 20%: manage the native DMS low threshold and automatic saver; ASUS transition policy is documented separately without capturing its full hardware configuration."
         }
       ]
     },
