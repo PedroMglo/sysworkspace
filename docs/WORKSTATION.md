@@ -138,12 +138,19 @@ python3 scripts/workstation.py apply --layer tooling --tool-kind uv
 python3 scripts/workstation.py apply --layer tooling --tool-kind npm
 ```
 
-O manifesto inclui 67 extensões, cinco ferramentas uv, um pacote npm e os
+O manifesto inclui 67 extensões, seis ferramentas uv, um pacote npm e os
 metadados de 225 distribuições Python do utilizador. Não exporta contas, MCP,
 armazenamento de extensões nem URLs privados dos receipts uv. Origens uv não
 revistas ficam manuais. `tooling.py requirements` exporta o ambiente Python
 observado para reconstruir e rever num ambiente virtual separado; não modifica
 o Python do sistema nem usa `--break-system-packages`.
+
+O Fabric CLI oficial está registado como ferramenta uv `ms-fabric-cli`. Nesta
+estação, a instalação isolada usa Python 3.13, que não disponibiliza PyGObject
+para o armazenamento cifrado do MSAL. A configuração selecionada
+`encryption_fallback_enabled=true` permite o fallback de cache local em texto
+simples, com permissões `0600`; o ficheiro de tokens `~/.config/fab/cache.bin`
+e `auth.json` permanecem privados e fora do Git. Autenticar com `fab auth login`.
 
 ## Reproduzir num novo Fedora
 

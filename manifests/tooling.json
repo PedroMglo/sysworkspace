@@ -289,6 +289,11 @@
       "registry": "pypi"
     },
     {
+      "name": "ms-fabric-cli",
+      "version": "1.8.0",
+      "registry": "pypi"
+    },
+    {
       "name": "pip-audit",
       "version": "2.10.1",
       "registry": "pypi"

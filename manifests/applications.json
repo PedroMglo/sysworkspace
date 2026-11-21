@@ -474,6 +474,19 @@
       ]
     },
     {
+      "id": "fabric-cli",
+      "name": "Microsoft Fabric CLI",
+      "packages": [],
+      "targets": [
+        ".config/fab/config.json"
+      ],
+      "manual": [
+        "Instalar ms-fabric-cli como ferramenta uv, usando Python 3.13 disponível na estação.",
+        "No ambiente uv Python 3.13, PyGObject não está disponível para o cache cifrado do MSAL; a opção encryption_fallback_enabled permite o cache de autenticação local em texto simples, protegido por permissões 0600.",
+        "Executar fab auth login para autenticar; auth.json e cache.bin contêm estado privado e nunca são capturados."
+      ]
+    },
+    {
       "id": "personal-automation",
       "name": "n8n e Windmill com PostgreSQL pessoal",
       "packages": [],

@@ -31,12 +31,14 @@ não existir, pode usar-se o diálogo já instalado nesta estação para o coman
 O desbloqueio e o toque FIDO ocorrem localmente; não alterar `commit.gpgsign`,
 desativar hooks ou colocar segredos no terminal/chat para contornar a falha.
 
-Se `~/.cache/pre-commit` apontar para um disco externo desligado, manter o
-symlink e executar o comando com `PRE_COMMIT_HOME="$PWD/.cache/pre-commit"`
-a partir deste clone no disco interno. Esta [opção suportada pelo pre-commit](https://pre-commit.com/#managing-ci-caches)
-muda apenas a cache local, já ignorada pelo Git; os mesmos hooks continuam a
-executar. Não permite assinar sem a YubiKey: nesse caso, conservar o índice e
-as alterações até a chave voltar a estar ligada.
+Se `~/.cache/pre-commit` ou `~/.cache/uv` apontar para um disco externo que já
+não existe, substituir o symlink quebrado por um diretório local com permissões
+privadas (`0700`). São caches geradas e ignoradas pelo Git; não contêm fontes de
+configuração a reproduzir. Se a cache do pre-commit estiver noutro caminho
+temporário, `PRE_COMMIT_HOME` continua disponível conforme a
+[documentação oficial](https://pre-commit.com/#managing-ci-caches). Os hooks
+continuam ativos e não permitem assinar sem a YubiKey; nesse caso, conservar o
+índice e as alterações até ser possível desbloquear a chave.
 
 ## O que bloqueia cada fase
 

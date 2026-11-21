@@ -1216,6 +1216,15 @@
       "source": "home/.config/user-dirs.dirs",
       "mode": "0o600",
       "capture": false
+    },
+    {
+      "target": ".config/fab/config.json",
+      "source": "home/.config/fab/config.json",
+      "mode": "0o600",
+      "capture": true,
+      "json_keys": [
+        "encryption_fallback_enabled"
+      ]
     }
   ],
   "symlinks": [
