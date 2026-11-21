@@ -588,8 +588,8 @@
         "capture": true
       },
       "before_sha256": "db4328cb4eb79fc18dae287a414ff3f2d4f101a169236ed068de0f1d4b36f161",
-      "after_sha256": "6bc4e291c9b63dbffb7b74be54d89727a4ca6fbd761045bc0a929f5e006eee8f",
-      "reason": "Hyprland 0.57: replace deprecated on_created_empty with the native workspace.created callback, launching the same scratch terminal only for its exact newly created empty special workspace. Existing workspace cleanup, monitor placement and gaps are preserved; behavioral Lua tests cover ordinary, occupied and empty special workspaces."
+      "after_sha256": "2ae0a4e7f771100162bbd9ba7d6fd650f8443bf4932840e4e6658b976464c556",
+      "reason": "Hyprland 0.57: replace deprecated on_created_empty with the native workspace.created callback, launching the same scratch terminal only for its exact newly created empty special workspace. Existing workspace cleanup, monitor placement and gaps are preserved; behavioral Lua tests cover ordinary, occupied and empty special workspaces. Hyprland 0.57 gives special and named workspaces no numeric Lua ID. Guard numeric workspace cleanup, monitor restoration and navigation; regression covers nil IDs without moving their windows. See docs/reviews/2026-11-09-lua-workspace-runtime.md."
     },
     ".local/bin/protonvpn-app-session": {
       "before": {
@@ -605,6 +605,21 @@
       "before_sha256": "0a166896d5f042b32dd31dbe73487906c4ccccb7b97e726a79b32b9fe99d1ba8",
       "after_sha256": "a3646fc4c942a80ae0f180685fb666fb49deba92c0e2f0d9b7bbbe52e402f703",
       "reason": "After RTC loss and delayed dock enumeration, give NTP a bounded window after the first physical uplink. A flapping link cannot extend it repeatedly; absent NTP still permits VPN bootstrap. Existing kill switch, native certificate verification, providers, credentials and running VPN are unchanged."
+    },
+    ".config/hypr/conf/binds.lua": {
+      "before": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "after": {
+        "target": ".config/hypr/conf/binds.lua",
+        "mode": "0o644",
+        "capture": true
+      },
+      "before_sha256": "cf95a17d688620665b665ea917c5af4ad1b4c7ca173b85d1808428feec39727e",
+      "after_sha256": "e95f35432b99550296f179df0827892db32a75e54908b1d405c8c9c3fb91c841",
+      "reason": "Hyprland 0.57 gives special and named workspaces no numeric Lua ID. Guard numeric workspace cleanup, monitor restoration and navigation; regression covers nil IDs without moving their windows. See docs/reviews/2026-11-09-lua-workspace-runtime.md."
     }
   },
   "additions": {

@@ -94,6 +94,8 @@
           "notificationTimeoutLow",
           "notificationTimeoutNormal",
           "notificationCompactMode",
+          "notificationRules",
+          "notificationDndAllowCritical",
           "osdPowerProfileEnabled",
           "displayNameMode",
           "barConfigs",
@@ -112,7 +114,7 @@
         ]
       },
       "before_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302",
-      "after_sha256": "8786f5d7fef821f9c2f030ac009b84748e50ebd5a2ada24a04a2e121f7d58fa6",
+      "after_sha256": "f630fc649a692bfbb63dce1526edbfa3878145c14a0438107a170fafa3fedff5",
       "subsequent_changes": [
         {
           "before_sha256": "563d2112268fbcbb42fda2b154c865e6cbf23b90ad4f8438ed7e0d569b268622",

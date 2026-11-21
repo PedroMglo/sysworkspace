@@ -28,7 +28,7 @@ local function add(id, windows, mon)
 end
 local function empty_count()
     local n = 0
-    for _,ws in ipairs(workspaces) do if ws.id>0 and ws.windows==0 then n=n+1 end end
+    for _,ws in ipairs(workspaces) do if ws.id and ws.id>0 and ws.windows==0 then n=n+1 end end
     return n
 end
 local function flush()
@@ -45,7 +45,7 @@ local function flush()
                 end
             end
             for _,ws in ipairs(workspaces) do
-                if ws.id>0 then
+                if ws.id and ws.id>0 then
                     ws.persistent = false
                     for _,rule in ipairs(rules) do
                         if rule.enabled and tonumber(rule.spec.workspace)==ws.id and rule.spec.persistent~=nil then
@@ -62,7 +62,7 @@ local function flush()
             local ws=workspaces[i]
             local visible=false
             for _,mon in ipairs(monitors) do if mon.active_workspace.id==ws.id then visible=true end end
-            if ws.id>0 and ws.windows==0 and not ws.persistent and not visible then
+            if ws.id and ws.id>0 and ws.windows==0 and not ws.persistent and not visible then
                 table.remove(workspaces,i); emit("workspace.removed")
             end
         end
@@ -148,6 +148,21 @@ class Workspaces(unittest.TestCase):
             assert(actions[1].spec.workspace=="special:terminal silent")
             for _,rule in ipairs(rules) do assert(rule.spec.on_created_empty==nil) end
         ''')
+
+    def test_special_and_named_workspaces_without_numeric_ids(self):
+        self.run_lua('''
+            local special={name="special:minimized",special=true,windows=1,monitor=active}
+            local named={name="named",special=false,windows=1,monitor=active}
+            workspaces[#workspaces+1]=special
+            workspaces[#workspaces+1]=named
+            flush()
+            assert(empty_count()==1 and #actions==0)
+            assert(spatial.add()>0)
+            for _,callback in ipairs(ecras.ao_mudar) do callback() end
+            flush()
+            assert(empty_count()==1 and #actions==0)
+            assert(special.windows==1 and named.windows==1)
+        ''', dual=True)
 
     def test_startup_keeps_all_windows_and_one_spare(self):
         self.run_lua('''

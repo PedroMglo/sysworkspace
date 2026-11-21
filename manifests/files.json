@@ -478,6 +478,8 @@
         "notificationTimeoutLow",
         "notificationTimeoutNormal",
         "notificationCompactMode",
+        "notificationRules",
+        "notificationDndAllowCritical",
         "osdPowerProfileEnabled",
         "displayNameMode",
         "barConfigs",
