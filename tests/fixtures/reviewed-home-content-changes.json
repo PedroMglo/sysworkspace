@@ -3,8 +3,8 @@
   "changes": {
     ".local/bin/protonvpn-app-session": {
       "before_sha256": "a3646fc4c942a80ae0f180685fb666fb49deba92c0e2f0d9b7bbbe52e402f703",
-      "after_sha256": "bf076af57c07f5e354696f8894b62648ddfc0446f53bd60bdd781f6dc18c5d49",
-      "reason": "Reuse the exact GTK D-Bus owner before creating a secondary Proton controller; keep autostart silent and bound native-crash retries without modifying VPN, kill switch or credentials."
+      "after_sha256": "5bb85b918813a2c722218b7dd56465061f661e2f2b1cfa615225506bf737bea6",
+      "reason": "Reuse the exact GTK D-Bus owner and allow autostart on a physical uplink after a recent orderly reboot with consistent RTC evidence. Preserve the bounded NTP wait when continuity is uncertain."
     },
     ".config/systemd/user/protonvpn-app.service": {
       "before_sha256": "65646cc3bbbe53cf1d44349a6a0cf6284c64d03e22eb070cb4d04a854cdb992b",
