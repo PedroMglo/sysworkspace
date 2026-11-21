@@ -186,7 +186,8 @@
         "direnv",
         "ripgrep",
         "fd-find",
-        "jq"
+        "jq",
+        "azure-cli"
       ],
       "repos": [
         "vscode.repo"
@@ -2011,6 +2012,11 @@
       "evra": "0:26.1013.40934-1.x86_64",
       "group": "chatgpt",
       "observed_at": "2026-10-24"
+    },
+    {
+      "name": "azure-cli",
+      "evra": "0:2.83.0-3.fc44.noarch",
+      "group": "dev"
     }
   ],
   "build": [],

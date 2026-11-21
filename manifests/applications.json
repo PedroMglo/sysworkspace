@@ -2054,6 +2054,19 @@
         "A fonte da confiança é a chave já configurada nesta máquina; autoridade oficial independente, disponibilidade HTTP e recuperação de perfil não estão certificadas. Consultar domains/development/CHATGPT-DESKTOP.md antes de selecionar/aplicar.",
         "Conta, sessões, conversas, identidades, credenciais e projetos ficam externos; não são criados alvos HOME ou importações nativas de confiança por este registo."
       ]
+    },
+    {
+      "id": "azure-cli",
+      "name": "Azure CLI: Azure e Microsoft Entra",
+      "packages": [
+        "azure-cli"
+      ],
+      "targets": [],
+      "manual": [
+        "Instalar azure-cli dos repositórios assinados Fedora/updates; procedimento e portais em docs/AZURE-FABRIC-TOOLS.md.",
+        "Autenticar interativamente na conta e tenant de destino. Tokens, cache MSAL e credenciais em ~/.azure permanecem locais e não são capturados.",
+        "Usar az ad para utilizadores e grupos Entra; a autorização depende das permissões do tenant. Os portais administrativos são aplicações web."
+      ]
     }
   ]
 }
