@@ -321,6 +321,8 @@ def main(argv=None):
     subs = parser.add_subparsers(dest='command', required=True)
     household.add_parser(subs)
     network.add_parser(subs)
+    power = subs.add_parser('power-status', help='Verificar a política de energia do ASUS PX13')
+    power.add_argument('--json', action='store_true')
     queries.add_parsers(subs)
     experience.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
@@ -359,6 +361,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == 'home':
         return household.handle(args, ROOT)
+    if args.command == 'power-status':
+        from workstation_core import asus_power
+        return asus_power.handle(args, ROOT)
     if args.command == 'network':
         return network.handle(args, ROOT)
     if args.command in experience.COMMANDS:

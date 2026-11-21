@@ -144,3 +144,13 @@ antiga pode recusar essa edição posterior, conforme o seu preflight. Plugins,
 preferências, providers e componentes ativos Coucou/DMS continuam excluídos da
 conciliação. Os consumidores dessa outra branch foram preservados, sem os copiar.
 Não é uma prova nova de energia, aparência, IPC ou concorrência gráfica real.
+
+## Verificação do perfil de energia do PX13
+
+No checkout que contém a política revista, executar `python3 scripts/workstation.py power-status` ou acrescentar `--json`. A função também está acessível como `sysworkspace power-status` quando o launcher aponta para esse checkout. O comando identifica o SKU pelo DMI e consulta os valores carregados nos serviços e na sessão. As consultas D-Bus usam `--auto-start=no` e as consultas DMS pedem apenas quatro preferências de energia.
+
+O campo `status` compara a escolha ASUS documentada para bateria, Balanced com mudança automática ativa, e as quatro definições DMS com a fonte do desktop deste checkout. Isto inclui o limiar de 20% e os seletores de perfil vazios. A resposta da API DMS permite verificar o limiar mesmo quando o serializador omite o valor por omissão. A escolha ASUS em AC aparece como observação. Nesta plataforma o enum 0 representa Balanced e o enum 1 representa Performance. [Política e procedimento de recuperação](BATTERY-PROFILE.md)
+
+`runtime` mostra o PPD, o perfil escolhido na sessão, a correspondência entre ambos, o perfil ACPI, a alimentação e os limites por grupo de políticas CPUFreq. `automatic_saver_condition` indica se os valores observados satisfazem a condição para poupança automática. Uma escolha manual, um hold ou uma transição podem produzir momentaneamente outro perfil. A leitura isolada não atribui autoria. `historical_2ghz_signature` deteta boost local ligado, máximo CPUInfo superior e máximo de política a 2 000 000 kHz.
+
+Os códigos de saída são 0 para política coerente ou SKU fora de âmbito, 1 para desvio comprovado e 2 para dados de configuração insuficientes. `null` indica que uma observação não ficou disponível. Os dados de runtime contextualizam o resultado de configuração. A execução dispensa rollback.
