@@ -11,6 +11,10 @@ udiskie. Os destinos mantêm-se em XDG; `manage.py` aplica as fontes declaradas 
 files.json. Temas KDE/Matugen partilhados pertencem ao desktop e são localizados
 pelo catálogo, sem segunda cópia de configuração.
 
+O [diagnóstico do arranque do Dolphin](../../docs/reviews/2026-11-21-dolphin-startup.md)
+regista a mitigação do ciclo de pastas com o terminal integrado: guardar o painel
+fechado, preservando o restauro de separadores e o acesso ao terminal com `F4`.
+
 Consultar `paths --domain storage`, `inspect ficheiros` e `audit --json`.
 O audit observa blocos/montagens e fstab com campos selecionados, sem guardar
 sources de rede, passwords, credentials=, UUIDs, discos de VMs ou conteúdo de

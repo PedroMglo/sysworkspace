@@ -37,7 +37,7 @@ portátil.
 ## Diagnóstico da NVIDIA em 17/10/2026
 
 Registo incorporado de `diagnostico/nvidia-ausente`, commit assinado
-`267d7ea5f00f2c799022fa1ebf961a447f8ecb35`, sem merge dessa branch.
+`267d7ea5f00f2c799022fa1ebf961a447f8ecb35`, agora também integrado no histórico de main.
 
 A última deteção positiva conservada no journal é de 11/10, com o kernel
 `7.2.9-200.fc44.x86_64`, driver `615.71.09` e a RTX 4060 em
