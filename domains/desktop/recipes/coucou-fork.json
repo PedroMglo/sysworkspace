@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1-mochi.62",
+  "version": "0.5.1-mochi.63",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
@@ -14,21 +14,21 @@
     "commit_deferred_by_user": true,
     "rebuild_status": "Receita Fedora offline, 1376 fontes fixadas e relay original. O snapshot privado identifica a composição de desenvolvimento.",
     "snapshot_manifest": {
-      "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/SOURCE.json",
-      "sha256": "1dc051c37a0456cfa81bfbeaf022fd2aa62a5c9d7b3a40522e2f6728d0226394",
+      "path_in_project": ".build/pet-goal-execution-next-r1/release63-hub-notion-20261121/SOURCE.json",
+      "sha256": "08b900e2d8fc55dc7a87123fb09281f8e544f6e9cbfa0a303675b0eb88038493",
       "source_files": 1376
     },
     "snapshot_archive": {
-      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.62-source-1dc051c37a0456cf.tar.gz",
-      "sha256": "88bd7ac9d6672fbd84b8d2906ebec47f7b7fbe27ea25a3e9bd124ddb1aa01ce8",
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.63-source-08b900e2d8fc55dc.tar.gz",
+      "sha256": "7b95824cd4763cf44b029c88096f9745236121c4c14ea6a1002b58176daeb02a",
       "additional_trusted_binary_inputs": 1
     }
   },
   "artifact": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.62-native-8d3bdd71a3ea83be.rpm",
-    "sha256": "8d3bdd71a3ea83be61cb5b381618626e45a4a07aff8a5e989f26e7ad6d2e41b8",
-    "packaged_binary_sha256": "a4fd2bc26737bc1369701885b8e91ad889284103ce6bc7b959cac37f1675de5f",
-    "native_compiled_binary_sha256": "e2733a44efc8cca844d22a58731661006b47ce72e1080959470b9683dfbab366",
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.63-native-04e9ed608d0c3317.rpm",
+    "sha256": "04e9ed608d0c33173bf7cac86e80b5991a9ca717c9a6377f336986164dd4ce7c",
+    "packaged_binary_sha256": "275faf40d00b7d3f83db3857928c4d8107e05787c827235fb61111604dac38a0",
+    "native_compiled_binary_sha256": "b16bda4055ad3f7efedfee4557a3c2bbcad7a16ccc7ed4bd96bf881c6313de56",
     "packaging_transform": "Exactly one Tauri bundle marker UNK to RPM; all other binary bytes identical"
   },
   "build": {
@@ -42,15 +42,15 @@
       "--offline"
     ],
     "project_environment": {
-      "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/ENVIRONMENT.json",
-      "sha256": "f8f97aafdc5b3fa1f5ff48796ccef94576dea04b35a0c1afe13a68b72c51420a",
+      "path_in_project": ".build/pet-goal-execution-next-r1/release63-hub-notion-20261121/ENVIRONMENT.json",
+      "sha256": "88bebda8952449d3ade83ab927c04dcb5017cc908c4a509e6414be65fafe29af",
       "ownership": "Project dependencies/build environment only; no global dependency installation."
     }
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.62",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.63",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
@@ -58,10 +58,10 @@
   },
   "procedure": "domains/desktop/COUCOU.md",
   "rollback_fork": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.44-native-98149dc1007d0eb7.rpm",
-    "sha256": "98149dc1007d0eb705698ff03430bbfc48499a4b06afc46839945de8861a5027",
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.62-native-8d3bdd71a3ea83be.rpm",
+    "sha256": "8d3bdd71a3ea83be61cb5b381618626e45a4a07aff8a5e989f26e7ad6d2e41b8",
     "source_commit": null,
-    "version": "0.5.1-mochi.44"
+    "version": "0.5.1-mochi.62"
   },
   "system_rpm_fallback": {
     "version": "0.5.1-mochi.6",
@@ -80,6 +80,93 @@
     }
   },
   "previous_active_release": {
+    "version": "0.5.1-mochi.62",
+    "source": {
+      "repository": "https://github.com/PedroMglo/coucou",
+      "branch": "feat/mochi-cli-accounts",
+      "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
+      "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
+      "commit": null,
+      "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
+      "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
+      "prepared_from_commit": "de75abcb3eb87bc4f4f59fbc329ac7dad1e2b53e",
+      "signed_commit_pending": false,
+      "signature_verified": false,
+      "commit_deferred_by_user": true,
+      "rebuild_status": "Receita Fedora offline, 1376 fontes fixadas e relay original. O snapshot privado identifica a composição de desenvolvimento.",
+      "snapshot_manifest": {
+        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/SOURCE.json",
+        "sha256": "1dc051c37a0456cfa81bfbeaf022fd2aa62a5c9d7b3a40522e2f6728d0226394",
+        "source_files": 1376
+      },
+      "snapshot_archive": {
+        "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.62-source-1dc051c37a0456cf.tar.gz",
+        "sha256": "88bd7ac9d6672fbd84b8d2906ebec47f7b7fbe27ea25a3e9bd124ddb1aa01ce8",
+        "additional_trusted_binary_inputs": 1
+      }
+    },
+    "artifact": {
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.62-native-8d3bdd71a3ea83be.rpm",
+      "sha256": "8d3bdd71a3ea83be61cb5b381618626e45a4a07aff8a5e989f26e7ad6d2e41b8",
+      "packaged_binary_sha256": "a4fd2bc26737bc1369701885b8e91ad889284103ce6bc7b959cac37f1675de5f",
+      "native_compiled_binary_sha256": "e2733a44efc8cca844d22a58731661006b47ce72e1080959470b9683dfbab366",
+      "packaging_transform": "Exactly one Tauri bundle marker UNK to RPM; all other binary bytes identical"
+    },
+    "install": {
+      "mode": "versioned-user-prefix",
+      "prefix": ".local/opt/coucou/0.5.1-mochi.62",
+      "installer": "scripts/coucou_user_install.py",
+      "launcher": ".local/bin/coucou",
+      "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
+      "role": "Prepare immutable application files only; HOME manager owns launchers and helpers"
+    },
+    "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
+    "validation": {
+      "date": "2026-11-21",
+      "scope": "RPM 62 exato em perfis de teste. Foco X11 e Hyprland, diff, transporte Cal.com, revisão e restauro 6/7 e cópia da versão 44.",
+      "generated_core_profiles": true,
+      "packaged_normal_id_native_startup": true,
+      "human_or_physical_audio_acceptance": false,
+      "installed": true,
+      "installed_visual_acceptance": false,
+      "host_registration": "focused_signed_commit",
+      "paid_or_real_chat_model_requests_this_delivery_scope": 0,
+      "records": [
+        {
+          "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/DELIVERY-TECHNICAL.json",
+          "sha256": "41c3db33e9fe67951b8eee502f8957d02bef4cdf07b8b7b3d0a80851cc6c98d1"
+        },
+        {
+          "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/LAUNCH-VERIFIED.json",
+          "sha256": "ed1cc7256a5f16a7482d32e02ce662164042a854d0eb329e5f6ca1dc80c0b5f4"
+        },
+        {
+          "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/DATA-COMPARISON.json",
+          "sha256": "f24c97e12002db33dfcc3ca014218ef103e018b403d864d5b99e04c88f346a72"
+        },
+        {
+          "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/NATIVE-WINDOW.json",
+          "sha256": "f16b93d78dfa722fee69dff135f65a530c66e678c0440eebabd3aa6cbe89f1cb"
+        },
+        {
+          "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/NATIVE-BACKUP-VERIFIED.json",
+          "sha256": "e53d5d902693b6ae8bd44937ea83afc4e724c22e11eccd33ec52b33208fe59cc"
+        }
+      ],
+      "source_delta_record_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/PRODUCT-DELTA-FROM-61.json",
+      "source_delta_sha256": "d82922c16bbefa76df0da3d0f5cc0f1ca256afeab06689cad74543c3ac9ca806",
+      "installed_native_settings_and_pets_observed": true,
+      "installed_record_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/DATA-COMPARISON.json",
+      "installed_record_sha256": "f24c97e12002db33dfcc3ca014218ef103e018b403d864d5b99e04c88f346a72"
+    }
+  },
+  "bootstrap_asset": {
+    "path": "coucou-0.5.0-1.x86_64.rpm",
+    "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
+    "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm"
+  },
+  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically.",
+  "previous_registered_release": {
     "version": "0.5.1-mochi.44",
     "source": {
       "repository": "https://github.com/PedroMglo/coucou",
@@ -120,123 +207,32 @@
       "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
       "role": "Prepare immutable application files only; HOME manager owns launchers and helpers"
     },
-    "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-    "validation": {
-      "date": "2026-11-13",
-      "scope": "Installed after owner authorization, native normal Quit43, backup verified by43/35, restricted new44 prefix and launcher-only HOME transaction. Same native owner/binary, actual installed Hub/version/Pets observed;49 existing files,48 unchanged/only log changed, no missing/new files. Whole settings/pets JSON and6 integration baseline paths exact; large model checked by metadata. Current35 own native voice roster target/CID/reply/TTS start/Stop/restart and denial; complete spoken phrase recovered from retained actual output/full resource identity and independent unprompted selected-model ASR, read-only same-profile restart0new model/action. Both original natural observer cases stay failed/qualified; no third voice mutation. Current35 Rule6/7/native3synthetic replies/crash recovery/revoke/restart/13CLI preservation/restored historical refusal. Other original/component proofs retain prior exact source scopes. No whole app/49/human/physical/installed acceptance.",
-      "records": {
-        "voice_roster": {
-          "path_in_project": ".build/upstream-parity-20261111/VOICE-ROSTER-SOURCE35-VERIFIED.json",
-          "sha256": "babe129d247642162643a705f10209c87835c822e5f51c3e2d5ff7db0f849ca9"
-        },
-        "voice_natural": {
-          "path_in_project": ".build/upstream-parity-20261111/VOICE-NATURAL-SOURCE35-VERIFIED.json",
-          "sha256": "632ef3f9698aec05d84154aa19a7828bd973517424ef89552d63edc7d49bab91"
-        },
-        "rule67": {
-          "path_in_project": ".build/upstream-parity-20261111/RULE67-SOURCE35-VERIFIED.json",
-          "sha256": "a07a7dce9507bb01456e6afe74530fc4311b56ff2a91e002cd42524e2d3a7337"
-        },
-        "canonical_code_formats_current35": {
-          "path_in_project": ".build/upstream-parity-20261111/HOOK-FORMATS-SOURCE35-VERIFIED.json",
-          "sha256": "8dc5337094adbd32f52ca07c9069e8945e0133f342185c123137cbc8e2913da4"
-        },
-        "normal_wayland_resources_current35": {
-          "path_in_project": ".build/upstream-parity-20261111/RESOURCES-SOURCE35-VERIFIED.json",
-          "sha256": "024842ec739afb57fabfefedce1fa1f054f4e3bc920ea6a74cb1bdf004bbbd20"
-        }
-      },
-      "source_delta_record_in_project": ".build/upstream-parity-20261111/SOURCE35-DELTA.json",
-      "source_delta_sha256": "c6a8e6dfebf26d5834fb99e6203fb129cf7977e90d3fbb0e2b5ff312d51bf5d7",
-      "prior_source33_components_not_recertified_as35": [
-        "custom manual pet and CLI preservation",
-        "canonical Write/MultiEdit per pet",
-        "service functional/compositor",
-        "five original voice operation variants"
-      ],
-      "packaged_normal_id_native_startup": true,
-      "generated_core_profiles": true,
-      "installed": true,
-      "human_or_physical_audio_acceptance": false,
-      "paid_or_real_chat_model_requests_this_delivery_scope": 0,
-      "host_registration": "Owner authorized focused signed Coucou station commits only. Preparation16d53be2598fa309d47ab81d9de8eb34135df4ac signature verified before installation; this completion registers applied state. Fork commits/pushes/merges remain suspended. Other staged entries preserved.",
-      "installed_record_in_project": ".build/upstream-parity-20261111/installed-source35-delivery/INSTALLED44-TECHNICAL.json",
-      "installed_record_sha256": "ac8250a7a091e8c489e6f3ea36653b49240effaa9256783ceb9a75a432c5ac4a",
-      "installed_visual_acceptance": "Technical actual owned Hub/version/Pets screenshots and accessibility only; no human/physical/all49 acceptance."
-    }
-  },
-  "bootstrap_asset": {
-    "path": "coucou-0.5.0-1.x86_64.rpm",
-    "sha256": "fe5f2b09bc667d92d032caaa5c21610c62f4011b14734c8a1d17c1670c6485de",
-    "upstream": "https://github.com/Louis-CFM/coucou/releases/download/linux-v0.5.0/Coucou-Linux-0.5.0-x86_64.rpm"
-  },
-  "bootstrap_and_rollback": "Preserve the system RPM and all existing prefixes. Prepare the pinned user prefix separately, then use exact-target HOME plan/apply for activation. Recover the selected HOME transaction; never remove an existing prefix automatically.",
-  "previous_registered_release": {
-    "version": "0.5.1-mochi.25",
-    "source": {
-      "repository": "https://github.com/PedroMglo/coucou",
-      "branch": "feat/mochi-cli-accounts",
-      "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
-      "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-      "commit": null,
-      "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
-      "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-      "prepared_from_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
-      "signed_commit_pending": false,
-      "signature_verified": false,
-      "commit_deferred_by_user": true,
-      "rebuild_status": "Exact mochi.25 source commit is pending user-authorized registration in the application repository; prepared_from_commit is not the complete candidate source."
-    },
-    "artifact": {
-      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.25-source25-e7d8c719de21.rpm",
-      "sha256": "e7d8c719de212ffddac0f5f2ae0671927a1f7734bf6a310825386383e4f4c583"
-    },
-    "install": {
-      "mode": "versioned-user-prefix",
-      "prefix": ".local/opt/coucou/0.5.1-mochi.25",
-      "installer": "scripts/coucou_user_install.py",
-      "launcher": ".local/bin/coucou",
-      "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64",
-      "role": "Prepare immutable application files only; HOME manager owns launchers and helpers"
-    },
     "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67"
   },
   "validation": {
     "date": "2026-11-21",
-    "scope": "RPM 62 exato em perfis de teste. Foco X11 e Hyprland, diff, transporte Cal.com, revisão e restauro 6/7 e cópia da versão 44.",
+    "scope": "RPM e identidade nativos em perfis gerados. Hub, companions, seleção e interação, revisão/restauro e falha de ligação ao Notion. O acesso autenticado ao Notion e a aceitação visual no perfil pessoal continuam por verificar.",
     "generated_core_profiles": true,
     "packaged_normal_id_native_startup": true,
     "human_or_physical_audio_acceptance": false,
     "installed": true,
     "installed_visual_acceptance": false,
-    "host_registration": "focused_signed_commit",
+    "host_registration": "parallel_user_prefix_and_home_launcher",
     "paid_or_real_chat_model_requests_this_delivery_scope": 0,
     "records": [
       {
-        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/DELIVERY-TECHNICAL.json",
-        "sha256": "41c3db33e9fe67951b8eee502f8957d02bef4cdf07b8b7b3d0a80851cc6c98d1"
+        "path_in_project": ".build/pet-goal-execution-next-r1/release63-hub-notion-20261121/BUILD.json",
+        "sha256": "5f70632417a94b957061da39206c6a7df6b371acc0553757f0ce4e1c6439198a"
       },
       {
-        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/LAUNCH-VERIFIED.json",
-        "sha256": "ed1cc7256a5f16a7482d32e02ce662164042a854d0eb329e5f6ca1dc80c0b5f4"
-      },
-      {
-        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/DATA-COMPARISON.json",
-        "sha256": "f24c97e12002db33dfcc3ca014218ef103e018b403d864d5b99e04c88f346a72"
-      },
-      {
-        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/NATIVE-WINDOW.json",
-        "sha256": "f16b93d78dfa722fee69dff135f65a530c66e678c0440eebabd3aa6cbe89f1cb"
-      },
-      {
-        "path_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/NATIVE-BACKUP-VERIFIED.json",
-        "sha256": "e53d5d902693b6ae8bd44937ea83afc4e724c22e11eccd33ec52b33208fe59cc"
+        "path_in_project": ".build/pet-goal-execution-next-r1/release63-hub-notion-20261121/VERIFIED.json",
+        "sha256": "75189bfd96a0928d7b42e38fd82754a2a40d2398c227a6e9a2e3d6ee81556b68"
       }
     ],
-    "source_delta_record_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/PRODUCT-DELTA-FROM-61.json",
-    "source_delta_sha256": "d82922c16bbefa76df0da3d0f5cc0f1ca256afeab06689cad74543c3ac9ca806",
-    "installed_native_settings_and_pets_observed": true,
-    "installed_record_in_project": ".build/pet-goal-execution-next-r1/release62-calcom-x11-20261121/installed-delivery/DATA-COMPARISON.json",
-    "installed_record_sha256": "f24c97e12002db33dfcc3ca014218ef103e018b403d864d5b99e04c88f346a72"
+    "source_delta_record_in_project": ".build/pet-goal-execution-next-r1/release63-hub-notion-20261121/PRODUCT-DELTA-FROM-62.json",
+    "source_delta_sha256": "19b879ac78f1eeb6207deed7f999c7d5fd6202bc0b6e629ba4ff325bd1158ccb",
+    "installed_native_settings_and_pets_observed": false,
+    "personal_process_at_selection": "0.5.1-mochi.62",
+    "secondary_launch_verified_in_generated_profile": true
   }
 }

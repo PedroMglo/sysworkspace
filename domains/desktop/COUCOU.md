@@ -1,3 +1,50 @@
+## Coucou .63 selecionado para o próximo arranque da aplicação · 21/11/2026
+
+O instalador pessoal verificou o RPM da receita, os 13 ficheiros permitidos e o relay.
+Publicou o prefixo `.local/opt/coucou/0.5.1-mochi.63`, que voltou a passar a
+verificação integral. O gestor HOME alterou apenas `.local/bin/coucou`.
+O PID e o instante de criação do dono D-Bus pessoal coincidiam antes e depois.
+A instância .62 continua a servir esta sessão. O primeiro arranque normal
+após a sua saída seleciona a .63.
+
+Em Sway com renderização por software e perfil sintético, o Hub visível em repouso
+passou de 3,591 para 1,028 CPU-s/s, medianas de três janelas por versão
+(intervalos 3,529–3,601 e 1,002–1,048). A janela oculta mediu 0,281 e
+0,269 CPU-s/s. O consumo da sessão pessoal e a autonomia na .63 continuam por medir.
+Num ensaio separado com o mesmo launcher e os dois RPM, a chamada à .63
+terminou com código zero. A .62 reabriu o Hub, manteve o dono D-Bus, a WebView
+da ilha e o conteúdo de quatro ficheiros sintéticos. O primeiro ensaio tinha
+expirado antes da segunda chamada à espera de um indicador de pet ocupado.
+
+As três alterações de produto abrangem o desenho do Hub, as miniaturas e a
+leitura do título do Notion. As implementações de persistência e os esquemas
+coincidem nas fontes das duas versões. Quatro restauros em perfis gerados
+confirmaram que ambas leem os arquivos de ambas. O backup nativo da atualização
+.44→.62 foi verificado pelos leitores então instalados e cobre os dados daquele
+momento. Nesta seleção, o gestor guardou a versão anterior do launcher na sua
+transação. Um novo backup autenticado exige fecho normal da aplicação e só
+é necessário para conservar um ponto atual de recuperação dos dados. A seleção
+do executável dispensa abrir ou migrar o perfil pessoal.
+
+Para preparar de novo o prefixo e rever a seleção, executar na raiz do sysworkspace
+com `RPM` a apontar para o ficheiro fixado em `recipes/coucou-fork.json` deste domínio.
+
+```sh
+./sysworkspace prepare coucou --rpm "$RPM" --write
+python3 scripts/manage.py plan --target .local/bin/coucou
+python3 scripts/manage.py apply --target .local/bin/coucou
+```
+
+Para voltar à .62, usar o caminho de backup emitido pelo gestor HOME na
+transação que atualizou o launcher. Confirmar o único alvo no preflight.
+O rollback repõe a seleção para o próximo arranque da aplicação. Ambos os
+prefixos ficam disponíveis. Um restauro de dados requer decisão própria.
+
+```sh
+python3 scripts/manage.py rollback --dry-run --backup "$BACKUP"
+python3 scripts/manage.py rollback --backup "$BACKUP"
+```
+
 ## Entrega Coucou 62 verificada — 21/11/2026
 
 O RPM privado da versão 0.5.1-mochi.62 passou o foco X11 e Hyprland,
