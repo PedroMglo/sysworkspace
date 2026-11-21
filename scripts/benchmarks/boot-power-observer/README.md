@@ -38,7 +38,9 @@ python3 -I -B scripts/benchmarks/boot-power-observer/verify-notify.py
 ruff check --no-cache scripts/benchmarks/boot-power-observer/
 ```
 
-O primeiro teste verifica BTF, nove símbolos, as declarações de dois tracepoints, as três modalidades de prontidão, a comparação temporal e a escrita integral de um comando de tracefs sem posicionamento. No arranque observado com a revisão `f435b16`, os dois tracepoints estáticos funcionaram e seis tentativas de kprobe falharam na abertura em anexação. A regressão de abertura foi reproduzida. A admissão das sondas com a correção continua a exigir um ensaio privilegiado autorizado. O recibo original identifica especificamente a revisão instalada nessa experiência. [Recibo original](../../../local/otimizacao-20261121/boot/verificacao-prontidao.json)
+O primeiro teste verifica BTF, nove símbolos, as declarações de dois tracepoints, as três modalidades de prontidão, a comparação temporal e a escrita integral de um comando de tracefs. No arranque observado com a revisão `f435b16`, os dois tracepoints estáticos funcionaram e seis tentativas de kprobe falharam na abertura em anexação. A regressão foi reproduzida e a correção passou a validação local. [Recibo do arranque original](../../../local/otimizacao-20261121/boot/verificacao-prontidao.json)
+
+O ensaio autorizado na sessão com `verify-live-cpu.py` validou **11 de 11** definições de kprobes e a associação QoS nas políticas 0 e 4. Quatro leituras produziram eventos interpretáveis. O máximo efetivo nas duas políticas coincidiu com sysfs. O ensaio durou 317 ms, registou zero perdas e confirmou que a instância e o grupo temporários foram removidos. A autoria de uma futura mudança do teto exige observar a transição natural. [Procedimento, hashes e comandos](../../../local/otimizacao-20261121/seguimento/trace/LEITURA.md) · [Resultado da sessão](../../../local/otimizacao-20261121/seguimento/trace/validacao-live.json)
 
 ## Armar após autorização expressa
 

@@ -143,6 +143,22 @@ def failure_fixtures():
         assert any(r.get("static")==["cpu_frequency_limits","rpm_status"] for r in records)
         os.close(capture.fd)
 
+    # CPU-only live validation must never enable an unfiltered rpm_status.
+    with tempfile.TemporaryDirectory() as folder, ExitStack() as scope:
+        root = Path(folder)
+        (root / "instances").mkdir()
+        scope.enter_context(patch.object(trace_capture, "TRACE", root))
+        scope.enter_context(patch.object(trace_capture.subprocess, "check_output", return_value="other-build"))
+        capture = trace_capture.Capture(lambda row: None)
+        def expose_pipe(*_):
+            (capture.instance / "trace_pipe").touch()
+        enabled = scope.enter_context(patch.object(capture, "event", side_effect=expose_pipe))
+        capture.start(())
+        try:
+            enabled.assert_called_once_with("power", "cpu_frequency_limits", "cpu_id <= 23")
+        finally:
+            os.close(capture.fd)
+
 
 def control_write_fixture():
     # proc_pid_comm(5), like dynamic_events on this kernel, rejects SEEK_END.
@@ -257,7 +273,7 @@ def main():
         "pci_before_after_and_previous_greeter":"passed",
         "tracefs_command_no_seek_single_write_and_cleanup":"passed",
         "static_trace_survives_denied_kprobes":"passed","sha256":hashes,
-        "live_trace_registration":"requires privileged authorized boot"},indent=2))
+        "live_trace_registration":"separate privileged session test in verify-live-cpu.py"},indent=2))
 
 
 if __name__=="__main__":

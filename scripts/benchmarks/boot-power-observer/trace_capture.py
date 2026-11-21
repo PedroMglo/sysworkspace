@@ -147,10 +147,10 @@ class Capture:
         (self.instance/"tracing_on").write_text("0")
         (self.instance/"trace_clock").write_text("mono")
         (self.instance/"buffer_size_kb").write_text("64")
-        for group,name,condition in (
-            ("power","cpu_frequency_limits",f"cpu_id <= {HOST_CPUS[-1]}"),
-            ("rpm","rpm_status"," || ".join(f'name == "{b}"' for b in bdfs)),
-        ):
+        events = [("power", "cpu_frequency_limits", f"cpu_id <= {HOST_CPUS[-1]}")]
+        if bdfs:
+            events.append(("rpm", "rpm_status", " || ".join(f'name == "{b}"' for b in bdfs)))
+        for group,name,condition in events:
             try:
                 self.event(group,name,condition)
             except OSError as error:
