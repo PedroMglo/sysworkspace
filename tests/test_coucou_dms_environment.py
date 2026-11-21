@@ -26,6 +26,17 @@ def owned_socket(_path):
 
 
 class EnvironmentTests(unittest.TestCase):
+    def test_current_native_socket_name_keeps_owner_and_type_checks(self):
+        current = "/run/user/1000/dms-2096996.sock"
+        self.assertEqual(module.parse_socket(payload(current), 1000, owned_socket), current)
+        for path in ["/tmp/dms-42.sock", "/run/user/1001/dms-42.sock", "/run/user/1000/dms-.sock",
+                     "/run/user/1000/dms-１２.sock", current + "\n", current + ".extra"]:
+            self.assertIsNone(module.parse_socket(payload(path), 1000, owned_socket))
+        self.assertIsNone(module.parse_socket(payload(current), 1000,
+                          lambda _: SimpleNamespace(st_mode=stat.S_IFLNK, st_uid=1000)))
+        self.assertIsNone(module.parse_socket(payload(current), 1000,
+                          lambda _: SimpleNamespace(st_mode=stat.S_IFSOCK, st_uid=1001)))
+
     def test_exact_native_endpoint_only(self):
         self.assertEqual(module.parse_socket(payload(), 1000, owned_socket), SOCKET)
         invalid = [b"[]", b"null", b"x" * 4097,

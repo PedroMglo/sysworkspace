@@ -1,20 +1,21 @@
 {
-  "version": "0.5.1-mochi.24",
+  "version": "0.5.1-mochi.30",
   "source": {
     "repository": "https://github.com/PedroMglo/coucou",
     "branch": "feat/mochi-cli-accounts",
     "base": "841a81ce1d75b65882b30139e6b716d0837dce30",
     "text_account_base": "a6479f01f5712d618f5f4682abec99495267eaf0",
-    "commit": "83184d0dc37032247c3647c9b3449fda1c4973c1",
+    "commit": null,
     "voice_base": "7379283d47717eab187f0efa6c554200aea96f0a",
     "companions_base": "c2211d36d5670096fd08d226cd6a2ef5010be225",
-    "prepared_from_commit": "365589278b4c483badbd7a7116fcc8cf58ae64f1",
+    "prepared_from_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
     "signed_commit_pending": false,
-    "signature_verified": true
+    "signature_verified": false,
+    "commit_deferred_by_user": true
   },
   "artifact": {
-    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.24-source24-04ea788d9da2.rpm",
-    "sha256": "04ea788d9da200308a02d54bed79c6e47c6b844d489edddd4eb702c9d02cc86c"
+    "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.30-source30-94febbfe61d1.rpm",
+    "sha256": "94febbfe61d1a6ce62896178b9dafd78b1a16a0c60f36dccf8e5f169e9ec1712"
   },
   "build": {
     "containerfile": "linux/Containerfile.fedora",
@@ -22,7 +23,7 @@
     "jobs": 2
   },
   "trusted_relay_sha256": "92bf5488ce4ff290d4573ceca24ad3d3e63520d1c16cd30b22073bffe14b8b67",
-  "status": "Permanent mochi.24 active; executable/socket/XDG/DMS verified.1413Rust/10ignored,1010JS,4Python/check/TSC/Vite;571 frozen sources. Ollama73chars automatically recovered in exact CID and close/reopen without typing; other native chat readbacks partial, no proven regression. GitHub pet temporarily retired, all25profiles/history/tasks/other settings preserved;4previous active drafts privately backed up; Gravity restored after user clarification; only GitHub pet retired. No sends/approvals/network/Bluetooth mutations/model/quota tests. All7rightwidgets retained,ownUiComplete=false; native presentation/hotplug acceptance remains partial. Sole owner full goal active; application source signed and verified; focused host registration accompanies this metadata.",
+  "status": "Permanent30 active; executable/socket/XDG/DMS/launcher verified.597 frozen sources,1541Rust/12ignored,1017JS,24ICS+12day+4vocabulary/check/TSC/Vite; full RPM verified. Shared day/range queries and native Ollama voice tools preserve five actions, model and exact native thinking controls. FREE local0.6b synthetic typed voice backend passed twice. Settings/25profiles/journal byte equal; all4 drafts captured before swap. Post-swap Ollama76/Codex0 exact close/reopen; Gravity/Copilot native readback pending after panel collapse and observed pointer movement. Screenshot viewed;0typing/sends/approvals.7rightwidgets retained,Gravity active/GitHub retired,noRF actions. Real cloud/CLI/helper/microphoneTTS and full System/UI acceptance incomplete. Full goal ACTIVE;no commits per user.",
   "bootstrap_and_rollback": "Official Linux 0.5.0 asset remains in manifests/assets.json. Reapply the reviewed fork after a complete apps-extra restoration.",
   "procedure": "docs/COUCOU-VOICE-SESSION.md",
   "rollback_fork": {
@@ -31,10 +32,10 @@
     "path_in_project": "windows/target/release/bundle/rpm/Coucou-0.5.1-mochi.6-1.x86_64.rpm",
     "sha256": "e8aed2fedc84180dd5f7233c4e2d2f269d0ba8c315f23ef12c797c28f7568dfb"
   },
-  "configuration_backup": "repo-20261020-235844-63xo4m8m",
+  "configuration_backup": "repo-20261021-004116-30j67ypj",
   "install": {
     "mode": "versioned-user-prefix",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.24",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.30",
     "installer": "scripts/coucou_user_install.py",
     "launcher": ".local/bin/coucou",
     "system_rpm_preserved": "coucou-0.5.1-mochi.6-1.x86_64"
@@ -116,15 +117,36 @@
     ]
   },
   "active_runtime": {
-    "version": "0.5.1-mochi.24",
-    "pid": 1600842,
-    "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.24/usr/bin/coucou",
-    "rpm_sha256": "04ea788d9da200308a02d54bed79c6e47c6b844d489edddd4eb702c9d02cc86c",
+    "version": "0.5.1-mochi.30",
+    "pid": 4091547,
+    "verified_executable": "/home/pmglo/.local/opt/coucou/0.5.1-mochi.30/usr/bin/coucou",
+    "rpm_sha256": "94febbfe61d1a6ce62896178b9dafd78b1a16a0c60f36dccf8e5f169e9ec1712",
     "native_acceptance": false,
     "draft_restore_pending": true,
-    "ollama_draft_persistence_verified": true,
-    "all_active_draft_readbacks_complete": false,
-    "other_chat_native_readbacks_pending": true
+    "dms_environment_available": true,
+    "stable_autostart_launcher": true,
+    "current_own_chats_verified": 2,
+    "current_own_drafts_exact": false,
+    "other_chat_native_readbacks_pending": true,
+    "settings_profiles_journal_byte_equal": true,
+    "gravity_visible": true,
+    "github_not_offered": true,
+    "reviewed_wifi_protocols": [
+      34,
+      38
+    ],
+    "scoped_native_endpoint_recovery": true,
+    "physical_device_actions_tested": false,
+    "current_own_draft_readbacks_partial": true,
+    "remaining_own_chat_providers": [
+      "antigravity",
+      "copilot"
+    ],
+    "ollama_draft_current_exact_76": true,
+    "current_ollama_screenshot_viewed": true,
+    "own_system_ui_complete": false,
+    "fresh_system_network_ui_read": false,
+    "right_widgets_verified": 7
   },
   "system_center": {
     "status": "Original seven right widgets restored after user clarification. App tray, peripherals and system component indicators must remain. Only control-center/Wi-Fi entry may retire once island offers equivalent complete controls in its own UI; native-panel delegation does not satisfy that condition. Current island control shortcuts remain available.",
@@ -207,27 +229,47 @@
     ]
   },
   "candidate_validation": {
-    "version": "0.5.1-mochi.24",
-    "rust_passed": 1413,
-    "rust_ignored": 10,
-    "javascript_passed": 1010,
+    "version": "0.5.1-mochi.30",
+    "rust_passed": 1541,
+    "rust_failed": 0,
+    "rust_ignored": 12,
+    "javascript_passed": 1017,
     "python_passed": 4,
+    "calendar_python_passed": 24,
+    "calendar_day_python_passed": 12,
     "cargo_check": true,
     "typescript": true,
     "vite": true,
-    "source_files": 571,
-    "source_freeze_sha256": "03b4c61e181421d557d60f2fcfc0afb843301c99db15700434abda2a35164e1f",
-    "source_archive_sha256": "94a375e42d4f2ffc6a1e08028f4eba2343d20bafa71a425d6219903c30b389a0",
+    "source_files": 597,
+    "source_freeze_sha256": "a271c38b299d59ba95b9fd3a97e12436794cd709efccd53e7a227f52e0796f4c",
+    "source_archive_sha256": "5f5fd880accf16cbefc4a80eeb1a720c6a840c42d123125db08bf4f53549dfe1",
     "rpm_payload_files": 13,
     "copilot_runtime_files": 7,
     "trusted_relay_verified": true,
+    "embedded_calendar_verified": true,
+    "typed_voice_pill_ack": true,
+    "scoped_calendar_context": true,
+    "scoped_calendar_queries": true,
+    "calendar_query_real_model_acceptance": true,
+    "calendar_query_voice_acceptance": false,
+    "calendar_query_synthetic_local_model": "qwen3:0.6b",
+    "calendar_query_local_model_runs_passed": 2,
+    "calendar_query_typed_voice_backend_acceptance": true,
+    "calendar_query_microphone_tts_acceptance": false,
+    "scoped_calendar_day_queries": true,
+    "native_named_thinking_controls": true,
+    "remote_api_turn_cancellation": true,
+    "current_and_legacy_dms_names": true,
+    "managed_autostart_preserves_launcher": true,
+    "reviewed_wifi_protocols": [
+      34,
+      38
+    ],
+    "scoped_native_endpoint_recovery": true,
+    "native_metadata_probe_passed": true,
+    "actual_dms_restart_tested": false,
+    "physical_device_actions_tested": false,
     "native_acceptance": false,
-    "bluetooth_read_included": true,
-    "explicit_wifi_disable_included": true,
-    "codex_terminal_turn_identity_included": true,
-    "github_pet_temporarily_retired": true,
-    "all25_pet_preferences_preserved": true,
-    "latency_instrumentation_default": "off",
     "own_system_ui_complete": false
   },
   "native_acceptance22": {
@@ -439,7 +481,7 @@
     "spoty_new_music_or_audio_actions": 0,
     "chat_main_action_ux": "Pending label/navigation improvement: main Conversar may follow active external task; explicit library rows preserve own targets."
   },
-  "production_data_backup_reference": "project .build/sole-owner24/production-before24-20261020-235844",
+  "production_data_backup_reference": "project .build/sole-owner30/production-before30-20261022-032012",
   "native20_acceptance": {
     "actual_executable_socket_xdg_dms_verified": true,
     "messages_preserved": 24,
@@ -515,13 +557,12 @@
     "llm": "Exact nested Codex turn correlation and cross-provider GitHub pet retirement in progress;no quota-consuming GitHub CLI tests."
   },
   "previous_active_release": {
-    "version": "0.5.1-mochi.23",
-    "prefix": ".local/opt/coucou/0.5.1-mochi.23",
+    "version": "0.5.1-mochi.29",
+    "prefix": ".local/opt/coucou/0.5.1-mochi.29",
     "artifact": {
-      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.23-source23-62d2bd67e39c.rpm",
-      "sha256": "62d2bd67e39ca9c807ba8f5bbc7cca9be57fb4460ac59ebcd76a8c455e5cde93"
-    },
-    "configuration_backup": "repo-20261020-231450-35rzuef1"
+      "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.29-source29-b217bec9cded.rpm",
+      "sha256": "b217bec9cdedb015848816e7cdd88655e047d561af74acfebb24bdd191debee7"
+    }
   },
   "execution_owner": {
     "mode": "sole-agent",
@@ -572,5 +613,33 @@
     "github_absent": true,
     "application_documentation_commit": "6f6f7680af6b5d9f71627167ee01d87fcec4bf14",
     "documentation_signature_verified": true
+  },
+  "source_snapshot": {
+    "path_in_project": ".build/sole-owner30/source-freeze30.json",
+    "sha256": "a271c38b299d59ba95b9fd3a97e12436794cd709efccd53e7a227f52e0796f4c",
+    "archive_in_project": ".build/sole-owner30/source30.tar.gz",
+    "archive_sha256": "5f5fd880accf16cbefc4a80eeb1a720c6a840c42d123125db08bf4f53549dfe1",
+    "files": 597,
+    "worktree_changes_uncommitted_by_user_instruction": true
+  },
+  "post_activation_preservation": {
+    "receipt_in_project": ".build/sole-owner25/preservation25.json",
+    "all_active_chat_matrix_complete": false,
+    "ollama_recovered_and_close_reopen_verified": true,
+    "screenshot_viewed": true,
+    "all25profiles_and_journal_byte_equal": true,
+    "model_calls": 0,
+    "quota_tests": 0
+  },
+  "release_preservation": {
+    "proof_in_project": ".build/sole-owner30/preservation30.json",
+    "all_four_captured_before_activation": true,
+    "all_four_native_verified_after_activation": false,
+    "two_exact_native_readbacks": true,
+    "remaining": [
+      "antigravity",
+      "copilot"
+    ],
+    "no_typing_sends_approvals": true
   }
 }

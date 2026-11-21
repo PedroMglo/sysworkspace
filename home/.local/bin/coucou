@@ -6,4 +6,4 @@ if [ -z "${DMS_SOCKET:-}" ]; then
         export DMS_SOCKET="$coucou_dms_socket"
     fi
 fi
-exec "$HOME/.local/opt/coucou/0.5.1-mochi.24/usr/bin/coucou" "$@"
+exec "$HOME/.local/opt/coucou/0.5.1-mochi.30/usr/bin/coucou" "$@"

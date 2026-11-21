@@ -1,34 +1,136 @@
 # Pets companheiros na sessão Fedora
 
 O fork usa as contas CLI nativas, conversa por voz e escrita e ferramentas do
-computador. A revisão ativa, o SHA do RPM, a fonte assinada e os backups estão em
+computador. A revisão ativa, o SHA do RPM, a referência exata de fonte e os backups estão em
 `packages/coucou-fork.json`. O guia funcional e o trabalho ainda em falta estão em
 `~/Projects/coucou-codex/docs/PETS-ARCHITECTURE.md`.
 
-## Estado atual — mochi.24
+## Estado atual — mochi.30
 
-Está ativa permanentemente a **.24**, RPM `04ea788d9da2…`, com 571 fontes
-congeladas, 1413 testes Rust (10 ignorados), cargo check, 1010 JS, TypeScript,
-Vite e quatro Python. Executável, socket, XDG e ambiente DMS reais verificados.
-Conservou 26 mensagens em 8 conversas, tarefas, seleção e os 25 perfis.
-O Ollama recuperou automaticamente os 73 caracteres na CID original e passou
-fechar/reabrir, sem escrita. Codex abriu, mas o seletor de reabertura não foi
-resolvido pela acessibilidade; Copilot e a reabertura Codex ficam em aceitação
-gráfica pendente, sem regressão demonstrada. Zero envios, decisões de aprovação ou alterações de rede/Bluetooth.
-Os quatro rascunhos dos pets anteriormente ativos ficaram guardados privadamente no projeto;
-o GitHub retirado não foi reaberto. A .23 permanece disponível para recuperação.
+Está ativa permanentemente a **.30**, RPM `94febbfe61d1…`, processo `4091547`,
+prefixo `~/.local/opt/coucou/0.5.1-mochi.30`. As nove verificações passaram:
+1541 testes Rust sem falhas/12 ignorados, 1017 JavaScript, 24 ICS, 12 de
+datas/fusos, quatro de vocabulário, cargo check, TypeScript e Vite.
+As 597 fontes ficaram iguais nos checks e nos 337,03 s de construção.
+Copilot (sete ficheiros) e relay iguais à .29; ZIP/worker exatos no executável.
 
-A .24 reúne os incrementos Sistema Bluetooth de leitura/desativação Wi-Fi e a
-correção do `turn.id` terminal Codex. A desativação Wi-Fi é apenas um controlo
-explícito, sem ações automáticas nem ensaio real que desligue a ligação.
-Os sete widgets direitos mantêm-se e `ownUiComplete=false`. Apresentação,
-pedidos nativos, hotplug e qualidade humana de voz continuam com aceitação parcial.
+Integra consulta por dia com cálculo de fuso/DST no backend nos percursos comuns,
+conservando intervalos exatos. A voz Ollama usa funções nativas quando o modelo
+confirma suporte, mantém as cinco ações e os controlos de raciocínio anunciados
+pelo modelo. Dois ensaios gratuitos com `qwen3:0.6b` devolveram o evento sintético
+do dia completo pedido, sem ações ou dados reais. Microfone/TTS e consultas reais
+com CLIs/cloud/helper ainda não têm aceitação deste incremento.
 
-Por pedido explícito do utilizador, a sessão `01a1505c-e9e3-7bd2-87c0-fd9424be0538`
-é o único executor de Sistema, pets LLM, arquitetura, release e anfitrião.
-A sessão integradora anterior parou. O objetivo integral continua ativo;
-não criar agentes. Frontend/UX sem prioridade, salvo bloqueadores de entrega.
-Não consumir quota em ensaios GitHub CLI/Copilot.
+Executável/socket/XDG/DMS/launcher confirmados. Definições, 25 perfis e journal
+(26 mensagens/oito conversas) byte iguais. Capturados os quatro rascunhos antes
+da troca; leitura nativa após fechar/reabrir confirma Ollama 76 e Codex vazio.
+Gravity/Copilot ainda aguardam a leitura nativa: o painel recolheu e houve
+movimentos observados do ponteiro. A captura de recuperação Ollama foi observada.
+Sem escrita, envio ou aprovação; não confundir preservação visual parcial com
+aceitação de todas as conversas. Gravity ativo/GitHub retirado. Sem ações de rádio,
+reinício DMS, commits ou novos agentes. PostgreSQL continua sem integração.
+
+Mapa de 597 fontes: `a271c38b299d59ba95b9fd3a97e12436794cd709efccd53e7a227f52e0796f4c`.
+Arquivo: `5f5fd880accf16cbefc4a80eeb1a720c6a840c42d123125db08bf4f53549dfe1`.
+Referências em `packages/coucou-fork.json` e `.build/sole-owner30/` no projeto;
+backup de launcher `repo-20261022-032012-5u4c7stv`. A .29 fica para recuperação.
+Fontes persistentes, IMAP/RSS, proatividade e restantes requisitos da arquitetura
+mantêm o objetivo completo ativo. Frontend/UX continua sem prioridade.
+
+### Histórico — mochi.29
+
+Está ativa permanentemente a **.29**, RPM `b217bec9cded…`, processo `3794810`,
+prefixo `~/.local/opt/coucou/0.5.1-mochi.29`. Passaram 1512 testes Rust
+(0 falhas, 11 ignorados), 1017 JavaScript, 24 calendário, quatro vocabulário,
+cargo check, TypeScript e Vite; 595 fontes iguais durante os checks e a construção
+(289,84 s). O pacote conserva os sete ficheiros Copilot e o relay da .28; ZIP e
+worker de calendário correspondem ao executável. A entrada do helper com endpoint
+inexistente terminou antes de criar GUI/estado. A .28 fica para recuperação.
+
+A consulta de ICS por intervalo foi integrada nos percursos de chat: até 128
+eventos, oito consultas, 24 KiB/resposta e 128 KiB/turno. Usa a revisão e a
+autorização do anexo original, pet/CID/turno, sem descoberta de contas ou ações.
+Codex usa ferramenta dinâmica; Gravity/Copilot mantêm execução/aprovações nativas
+para o helper temporário. Os clientes API/local preservam o modelo e o caminho
+Ask continua a exigir aprovação dos comandos. Voz normal Ollama, chamada real
+com modelo/helper, fontes persistentes e proatividade ainda estão pendentes.
+
+Executável/socket/XDG/DMS e launcher confirmados; `NeedDaemonReload=no` verificado.
+Definições, 25 perfis e journal (26 mensagens/oito conversas) ficaram byte iguais.
+As quatro conversas próprias passaram fechar/reabrir. O Ollama tem 76 caracteres:
+os 73 originais estão intactos como prefixo, com três acrescentados sem atribuição
+comprovada; a divergência da primeira leitura está registada. Não houve reposição,
+reescrita ou envio pelo agente. A captura de recuperação foi observada. Gravity
+ativo/GitHub retirado, sete widgets mantidos. A nova captura visual de rede ficou
+inconclusiva com o painel a recolher; a evidência .28 continua identificada como
+histórica. Não houve modelos, quota, ações de rádio/dispositivos ou reinício DMS.
+
+Mapa de 595 fontes: `f687900d5b929d18909f37961e2461a0e0f07a27dafa1cc772aa4df3b3b0b9dc`.
+Arquivo: `0a813c05da44c695a33c63d191c628114107467c654c02652cc4f29f8be2cf1a`.
+Referências em `packages/coucou-fork.json` e no projeto `.build/sole-owner29/`;
+backup de launcher `repo-20261022-010649-9mk27348`. Sem commits por instrução
+expressa, mantendo hooks e assinatura. O objetivo integral continua ativo na
+sessão única, sem novos agentes. PostgreSQL continua sem integração.
+
+### Histórico — mochi.28
+
+Ficou ativa permanentemente a **.28**, RPM `0da8d8e8da0c…`, processo `3682990`,
+no prefixo `~/.local/opt/coucou/0.5.1-mochi.28`. Passaram 1492 testes Rust
+(zero falhas, 11 ignorados), 1017 JavaScript, 24 de calendário no pacote isolado,
+quatro de vocabulário, cargo check, TypeScript e Vite. As 592 fontes ficaram
+inalteradas nas oito verificações e nos 287,50 s de compilação. Os sete ficheiros
+Copilot e o relay conservaram os bytes da .27; ZIP e worker de calendário foram
+confirmados no executável. A .27 permanece para recuperação; a .26 fica inativa.
+
+A .28 integra a revisão explícita dos contratos Wi-Fi API34/API38 e a recuperação
+de endpoints partilhada por rede e Bluetooth. A falta de `DMS_SOCKET` deixa de
+impedir criar o serviço. Uma leitura com ligação indisponível pode consultar
+uma vez o método nativo fixo; não há enumeração ou adivinhação de PIDs. O processo
+é limitado a um de cada vez, saída de 4 KiB e orçamento nominal de um segundo
+dentro do prazo original da RPC. O cancelamento termina o grupo próprio e
+recolhe o filho; falhas do sistema operativo podem prolongar a limpeza.
+Ações conservam o endpoint da leitura selada, sem descoberta ou repetição;
+a recuperação exige uma nova leitura e novos scopes. O cache guarda um caminho,
+sem representar autoridade, só depois da RPC autenticada e do prazo final.
+
+Executável, peer do socket Coucou, XDG, endpoint nativo DMS e launcher foram
+verificados. O autostart conserva o wrapper; `NeedDaemonReload=no` foi observado.
+A consulta real de metadados passou e a página própria Sistema → Redes da .28
+mostrou uma leitura atual, pesquisa disponível e Wi-Fi de software ativado;
+captura observada. A saudação do peer atual confirmou API38, sem pedidos de
+escrita. Não houve scan, ativação/desativação ou ações de dispositivos. Não se
+reiniciou o DMS real nem se testou um arranque real do PC. A substituição de
+endpoint e o isolamento de autorizações passaram em sockets sintéticos.
+
+Definições, os 25 perfis e o journal com 26 mensagens em oito conversas ficaram
+byte a byte iguais. Os quatro rascunhos atuais foram guardados antes da troca e
+verificados nas conversas próprias, incluindo fechar/reabrir: Codex 0, Gravity 0,
+Copilot CLI 0 e Ollama 73 caracteres. O Ollama recuperou automaticamente o texto
+na CID original e apresentou o estado de recuperação; captura observada.
+A galeria confirmou Codex/Gravity/Copilot/Ollama/Spotify, sem GitHub. Estes
+ensaios não completam a aceitação de todos os providers, voz ou aprovações.
+Zero envios, inferências, testes de quota ou decisões de aprovação.
+
+O código e este registo ficam **sem novos commits**, por instrução expressa do
+utilizador. O mapa de 592 caminhos tem SHA
+`b2924fcdf240a1bab7914f2808a6ea0d374880fe623881defd3bc058917b0918`
+e o arquivo `7dcd49073359d35efa99a8d38c7169b9deea58cf4bc8973e0e9868e43433e417`,
+referenciados em `packages/coucou-fork.json`; não há commit assinado da .28.
+Hooks e assinatura não foram desativados. A troca do launcher tem backup
+`repo-20261022-001214-aoos7mw5`; os backups privados de dados pertencem ao projeto.
+
+Os sete widgets direitos mantêm-se; `ownUiComplete=false`. Restantes ações
+próprias de Sistema, hotplug, sessões, voz e execução ainda exigem trabalho.
+O objetivo integral permanece ativo na sessão única
+`01a1505c-e9e3-7bd2-87c0-fd9424be0538`. Não criar agentes nem consumir quota
+em ensaios GitHub CLI/Copilot. Frontend/UX sem prioridade salvo bloqueadores.
+
+A .28 conserva o contexto ICS .27: export explícito autorizado, até 32 eventos
+nos próximos 14 dias, com intervalo e limites declarados. Catálogo de fontes,
+consulta de outros intervalos, ingestão real com modelo e proatividade faltam.
+A avaliação do AI Local fica em `~/Projects/coucou-codex/docs/AI-LOCAL-REUSE.md`,
+branch `feat/mochi-cli-accounts`, sem commit. Não se iniciou essa infraestrutura
+nem se alteraram os seus repositórios. PostgreSQL continua sem integração.
 
 ### Migração seletiva do pet GitHub
 
@@ -64,7 +166,7 @@ leitura e pesquisa Wi-Fi próprias, atualmente em aceitação. Bluetooth, energi
 ligações e os restantes controlos próprios faltam; atalhos nativos
 continuam transitórios e `ownUiComplete=false`. Não foram acionadas inferências,
 atualizações de contas ou aprovações nos ensaios .18. Backend de rede privado,
-restantes lacunas e commits assinados no fim constam da arquitetura.
+restantes lacunas constam da arquitetura; novos commits estão suspensos por pedido do utilizador.
 
 A .19 corrigiu a persistência do resumo semanal e a corrida de privacidade FE46;
 estas correções estão preservadas na .20. A troca esperou pelo fim dos pedidos nativos,
@@ -844,7 +946,7 @@ São fontes/âmbitos diferentes; não somar nem afirmar execução a partir de T
 A próxima revisão liga census/histórico e remove a duplicação visual. A leitura
 usou metadados e modelos locais, sem usage/account refresh nem inferência.
 
-## Endereço do backend DMS no arranque do Coucou
+## Endereço do backend DMS no arranque do Coucou — histórico .20/.27
 
 A candidata .20 usa o endpoint nativo do DMS para a página própria de redes.
 Foi confirmado que o Coucou iniciado pelo serviço e o user manager não tinham
@@ -863,10 +965,49 @@ O retry de metadados cobre um orçamento nominal de três segundos durante login
 spawn, cleanup e o último intervalo podem acrescentar tempo. Se o DMS estiver
 indisponível, a aplicação arranca com os pets e a rede fica indisponível. Não
 altera o ambiente global do user manager, não procura um socket arbitrário nem
-substitui uma variável herdada não vazia. Uma mudança posterior do daemon DMS
-ainda requer reiniciar o Coucou para receber o endpoint novo; a recuperação
-automática desse caso continua pendente. Cinco ensaios sintéticos e Ruff passaram;
+substitui uma variável herdada não vazia. Até à .27, uma mudança posterior do daemon DMS
+requeria reiniciar o Coucou para receber o endpoint novo. A recuperação do
+transporte de leitura foi integrada na .28; ver o estado atual acima. Cinco ensaios sintéticos e Ruff passaram;
 o bootstrap foi aplicado com backup repo-20261020-192657-ru9k9h_4. O helper
 funcionou com DMS_SOCKET removida, confirmou o endpoint da sessão nativa, e o
 autostart passou a usar o wrapper sem reiniciar a .19. Os widgets direitos
 ficaram iguais. Ainda falta aceitar a rede pela UI .20 e um arranque real do PC.
+
+
+## Recuperação e compatibilidade do DMS — integrada na .27
+
+A ativação .26 foi recusada pela verificação do ambiente DMS. A .25 foi
+reposta; o executável e o peer do socket Coucou foram confirmados e definições,
+os 25 perfis e o journal ficaram byte a byte iguais ao backup. O prefixo .26
+fica inativo. A verificação inicial da recuperação correu antes de o wrapper
+terminar o bootstrap; as próximas ativações aguardam o executável/socket reais.
+
+O endpoint nativo atual usa `dms-PID.sock`; o ficheiro legado continuava a
+existir, mas recusava ligações. O helper só aceitava `danklinux-PID.sock`.
+O helper passa a aceitar os dois nomes exatos sob `/run/user/UID`, mantendo
+tipos, campos JSON, UID e rejeição de symlink. Foram seis testes sintéticos;
+aplicação limitada a `.local/libexec/coucou-dms-environment`, com backup
+`repo-20261021-224743-g_x4kvb3`. A descoberta continua pelo método nativo fixo
+`pets-system backendEnvironment`; não enumera sockets nem altera ambiente global.
+Uma consulta autenticada de leitura confirmou API38, `network.getState` e
+Wi-Fi ativado. Não houve scan, ativação/desativação ou alterações de dispositivos.
+A prova de ações API34 não foi alargada implicitamente à API38.
+
+A .27 também preserva o launcher no autostart de uma instalação
+versionada. O registo upstream da app escrevia o executável diretamente,
+saltando o bootstrap no login seguinte. A implementação mantém a entrada
+revista sem a reescrever quando é idêntica; alterações explícitas conservam
+a ativação/desativação. Fora de uma instalação gerida mantém o comportamento
+nativo. Passaram 1468 testes Rust, 1017 JavaScript, 24 de calendário, quatro
+de vocabulário e check/TSC/Vite em 588 fontes inalteradas. O RPM foi compilado
+e a troca guardada terminou na .27, PID3547769, com executável, socket, XDG,
+endpoint DMS e autostart verificados. Definições/perfis/journal conservaram os
+bytes e os quatro rascunhos atuais passaram fechar/reabrir nas conversas próprias.
+O backup de aplicação do launcher é `repo-20261021-232309-iwruhh2b`; a .25 permanece
+para recuperação. Não se testou um reinício real do PC.
+
+Estes limites de recuperação da .27 foram tratados pela .28 através de uma
+nova leitura autenticada. O teste com reinício real do DMS continua pendente.
+Preservam-se os sete
+widgets, Gravity e todos os dados. Não foram criados commits, por instrução
+expressa do utilizador; as fontes revistas e o procedimento ficam por registar.
