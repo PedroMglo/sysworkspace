@@ -1,0 +1,43 @@
+# An isolated trace array; event names are global to this boot.
+ftrace.instance.px13_rtd3 {
+    trace_clock = mono
+    buffer_size = 32KB
+    event.initcall.initcall_level {
+        filter = 'level == "postcore"'
+        enable
+    }
+    event.module.module_load {
+        filter = 'name == "nvidia"'
+        enable
+    }
+    event.kprobes {
+        px13_pci_probe {
+            probes = "nvidia:nv_pci_probe"
+            enable
+        }
+        px13_pm_init {
+            probes = "nvidia:nv_init_dynamic_power_management"
+            enable
+        }
+        px13_battery {
+            probes = 'nvidia:nv_acpi_is_battery_present%return ok=$retval:u8'
+            enable
+        }
+        px13_pr3 {
+            probes = 'nvidia:nv_acpi_power_resource_method_present%return ok=$retval:u8'
+            enable
+        }
+        px13_available {
+            probes = 'nvidia:nv_dynamic_power_available%return ok=$retval:u8'
+            enable
+        }
+        px13_allow {
+            probes = "nvidia:nv_allow_runtime_suspend"
+            enable
+        }
+        px13_pm_end {
+            probes = "nvidia:nv_init_dynamic_power_management%return"
+            enable
+        }
+    }
+}
