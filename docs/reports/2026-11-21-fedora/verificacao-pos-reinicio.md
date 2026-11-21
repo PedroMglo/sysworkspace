@@ -53,6 +53,12 @@ O backend AMD do power-profiles-daemon 0.30 desliga o boost por política em pow
 
 Na ocorrência histórica em AC/performance, o boost **local estava ligado**, `cpuinfo_max_freq` permitia frequências superiores e `scaling_max_freq` estava a 2 GHz. A explicação deste boot não resolve essa ocorrência. **Conservar CPUFreq e os perfis.** Para atribuir o caso histórico, captar um pedido max/QoS e a alteração do máximo efetivo enquanto o boost local continua ligado. [Comparação e fontes do driver](../../../local/otimizacao-20261121/seguimento/reinicio-6d9f2ae9/cpu/resumo-partilhavel.json)
 
+## Preferência final do proprietário para bateria
+
+Depois do ensaio, o proprietário alterou a configuração para que o portátil use **equilibrado em bateria**. O asusd registou BalancePower aos +589,579 s e a mudança de perfil de plataforma aos +589,635 s. Aos +657,422 s, com AC0 offline, a plataforma já estava em balanced e as 24 políticas estavam com boost local ligado. Esta foi uma alteração de preferência confirmada pelo proprietário.
+
+No ficheiro persistente do asusd, `platform_profile_on_battery: Balanced` e `change_platform_profile_on_battery: true` correspondem à escolha. O power-profiles-daemon guardou `Profile=balanced` e o helper pessoal guardou `perfil equilibrado`. Para uma futura seleção em AC, o asusd está configurado com Performance e mudança automática ativa. A aplicação dessa regra no próximo ciclo físico AC → bateria pode confirmar-se lendo estes estados após desligar o carregador. As configurações do anfitrião foram apenas consultadas nesta verificação. [Preferência persistida](../../../local/otimizacao-20261121/seguimento/reinicio-6d9f2ae9/preferencia-bateria.json) · [Leitura na sessão](../../../local/otimizacao-20261121/seguimento/reinicio-6d9f2ae9/leitura-final.json)
+
 ## Manutenção
 
 A verificação deste arranque observou os componentes sem alterar políticas, serviços ou configuração. O rollback das alterações anteriormente aplicadas ao launcher da Proton, ao seletor do Coucou e ao registo do REA permanece no relatório da intervenção e no respetivo recibo privado. [Relatório da intervenção anterior](seguimento-controlado.md)
