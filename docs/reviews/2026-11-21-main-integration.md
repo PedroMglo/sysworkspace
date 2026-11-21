@@ -23,3 +23,29 @@ A worktree principal e os índices de outras sessões permanecem preservados.
 Este merge de fontes não aplica configurações à sessão, não reinicia serviços e
 não realiza tarefas que dependem do SSD ausente. Evidência histórica e protótipos
 não são promovidos a prova de funcionamento na estação atual.
+
+## Reconciliação dos históricos anteriores à migração
+
+As branches históricas seguintes foram reunidas com resolução explícita a favor
+das fontes atuais, depois de comparar os seus inputs/intenções:
+
+- sistema/gestao-fedora: AudioPrivacy e audio-barra já coincidem com as fontes
+  migradas; conservar o layout e os metadados selecionados atuais.
+- fix/workspace-transicao: a correção de seleção de workspace está representada
+  no Spatial atual; conservar também as otimizações de poupança posteriores.
+- sistema/coucou-super-voz: conservar o fluxo atual de Super e a receita Coucou
+  posterior, sem repor o snapshot antigo da aplicação ou do inventário RPM.
+- preserve/preserved-desktop: o fragmento Fab já coincide com a fonte selecionada;
+  manter fragmento e Python 3.13 de Fabric, em vez de capturar configuração inteira.
+- fix/post-battery e fix/remote-access-power: os contratos atuais passam as guardas
+  de fontes; preservar as folhas e hashes mais recentes em vez dos valores antigos.
+- fix/dms-estabilidade: preservar os três inputs da variante de 22-10 em receita
+  sem deployment. Não substituir o helper atual, que já suporta layouts DMS
+  posteriores, por hooks incompatíveis ou impor uma política de energia antiga.
+- codex/uninstall-ai-local-symbiont: aplicar a remoção dos quatro metadados de
+  ferramentas Python e das duas unidades observadas; não parar serviços nem
+  remover dados como efeito deste merge de fontes.
+
+Azure CLI tem agora grupo dev, registo da aplicação e procedimento próprios.
+O merge de históricos conserva as variantes no Git; não significa que todas as
+variantes experimentais sejam configuração desejada ou tenham sido instaladas.

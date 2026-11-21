@@ -314,18 +314,6 @@
   ],
   "python_user": [
     {
-      "name": "ai-local",
-      "version": "1.0.0"
-    },
-    {
-      "name": "ai-orchestrator",
-      "version": "2.0.0"
-    },
-    {
-      "name": "ai-symbiont",
-      "version": "2.0.0"
-    },
-    {
       "name": "aiohappyeyeballs",
       "version": "2.6.2"
     },
@@ -1056,10 +1044,6 @@
     {
       "name": "sgmllib3k",
       "version": "1.0.0"
-    },
-    {
-      "name": "sharedai",
-      "version": "0.1.0"
     },
     {
       "name": "sniffio",

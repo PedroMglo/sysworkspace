@@ -2,14 +2,6 @@
   "schema": 1,
   "user": [
     {
-      "unit": "ai-local-ollama-unix-bridge.service",
-      "state": "enabled"
-    },
-    {
-      "unit": "ai-local-telemetry-authority.service",
-      "state": "enabled"
-    },
-    {
       "unit": "app-Coucou@autostart.service",
       "state": "generated"
     },
