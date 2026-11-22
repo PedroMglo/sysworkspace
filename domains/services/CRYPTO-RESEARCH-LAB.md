@@ -14,7 +14,7 @@ As fontes revistas das quatro unidades são do projeto, em `systemd/`:
 
 O primeiro ciclo foi concluído: treino/validação e avaliação final reservada, com
 freeze antes do holdout. Ambas as estratégias ficaram rejeitadas na validação.
-Nenhum resultado promove um bot a trading. Só o webserver FreqUI está ativo,
+Nenhum resultado promove um bot a trading. Na instalação inicial só o webserver FreqUI ficou ativo,
 publicado por Docker exclusivamente em `127.0.0.1:8088`. Sem credenciais Binance.
 
 ## Aplicação delimitada e estado observado
@@ -101,3 +101,66 @@ Esta revisão é o registo sanitizado da integração do anfitrião. O projeto c
 as fontes e recibos de execução. Trabalhos alheios no checkout principal não foram
 alterados; a revisão foi preparada num worktree separado. Hooks e assinatura
 YubiKey permanecem ativos. Push/merge não fazem parte deste pedido.
+
+## Extensão autorizada: observação demo e analista
+
+Ainda em 22/11/2026, o proprietário pediu um agente que investigue, analise e
+opere, usando fontes públicas e integrações existentes sem novas despesas. O
+âmbito anterior exclusivamente demo foi preservado. Foi criada uma observação
+prospectiva separada, não uma reclassificação das estratégias históricas rejeitadas.
+
+O workload adicional é do projeto: `compose.forward.yaml`, classe
+`DemoReference2010`, API/FreqUI em `127.0.0.1:8089` e SQLite nativa Freqtrade em
+`forward/trades.dryrun.sqlite`. Sem novas aplicações globais ou credenciais de
+corretora. Docker e o serviço existente não foram reconfigurados. Capital fictício
+EUR1000, alocação nativa EUR900 e reserva EUR100; risco nominal EUR5 por sinal,
+até duas posições Spot BTC/EUR/ETH/EUR 4h. Cooldown, StoplossGuard e MaxDrawdown
+são proteções nativas; não garantem perda monetária máxima. A classe recusa live,
+credenciais de corretora, outros pares e aumento do capital/posições configurados.
+
+Foram ligados `crypto-analyst.service` e `crypto-analyst.timer` do `systemd/` do
+projeto. O mecanismo reproduzível é `scripts/install-analyst.sh`. O timer verifica
+às hh:05/20/35/50 Europe/Lisbon; uma revisão do modelo só ocorre quando há mudança
+na evidência ou na revisão diária. O lock é partilhado com as rotinas anteriores;
+uma execução concorrente é recusada. Limites: rotina 15min, serviço 16min, chamada
+Codex 600s e contentor 1 CPU/2 GiB. O modelo não recebe socket Docker, passwords
+da API, dados finais, nem capacidade de alterar código/ordens. Freqtrade é o único
+executor determinístico. Variantes recorrentes continuam desativadas.
+
+A auditoria derivada dos ZIPs nativos reconciliou 195 trades de desenvolvimento
+(115 referência, 80 variante). Foram aprovados 17 testes e verificações de lint e
+unidades. Saídas do modelo com contagens contraditórias foram recusadas e preservadas;
+contagens estruturadas estão também restringidas ao ledger nativo no schema.
+O último relatório válido é indicado em `reviews/LATEST.md`, sem promover propostas.
+Os recibos sanitizados estão em `reports/forward-runtime-verification.json` e
+`reports/analyst-runtime-verification.json` do projeto. A execução de `crypto-analyst.service` terminou com sucesso às 14:57:50 WET;
+a repetição manual sem mudanças devolveu SKIP. Às 14:58 WET, os próximos disparos
+eram 22/11 15:05:00 WET (analista) e 23/11 06:16:44 WET (testes semanais).
+Os valores atuais devem ser consultados nesses recibos/systemd; a agenda
+semanal continua ativa, sem esperar por amanhã para executar manualmente.
+
+A nova janela Brave foi autenticada localmente na demo e verificada com gráfico,
+saldo e tabelas nativas. No primeiro recibo havia zero posições/trades: aguarda-se
+um sinal fechado, sem fabricar operações. Passwords, perfis, capturas e SQLite
+permanecem locais. Não foram alteradas preferências globais do browser.
+
+O contexto macro/notícias/empresas/discursos ainda exige identidade e refs PIF
+aprovadas. Pedido de provisionamento em `https://github.com/PedroMglo/PIF/issues/20`,
+além da issue 19 para dados nativos. Não foram criados scrapers paralelos, alterado
+o core PIF, reutilizadas identidades de outros projetos ou contratadas fontes pagas.
+A falta de cobertura é declarada explicitamente nos relatórios.
+
+Suspender apenas a extensão:
+
+```sh
+cd /home/pmglo/Projects/tradingview-crypto-lab
+./lab demo-stop
+systemctl --user disable --now crypto-analyst.timer
+systemctl --user stop crypto-analyst.service
+```
+
+Retomar a demo com `./lab demo-start` e ligar novamente o timer com
+`systemctl --user enable --now crypto-analyst.timer`. Para remover a integração,
+confirmar os alvos e remover apenas os dois links crypto-analyst após os parar;
+não apagar as bases/histórico ou links das outras rotinas. Esta documentação é o
+registo da integração de sessão, e não uma captura dos dados/ambientes do projeto.
