@@ -51,6 +51,31 @@ A limitação de permissões da sessão inicial foi resolvida pelo novo contexto
 não era falha do bus ou da YubiKey. O estado anterior continua no histórico Git.
 O horário observado inclui a aleatoriedade do timer e pode mudar se for reiniciado.
 
+## Acesso visual preparado no FreqUI
+
+Em 22/11/2026, o proprietário não conseguia consultar os resultados. Na sessão
+Brave existente, a interface estava sem autenticação e mostrava `No bot selected`.
+Foi ligada a API local com a conta de investigação já configurada, usando a
+password privada do projeto sem a imprimir ou versionar. Não foram instaladas
+aplicações nem alteradas preferências globais do browser.
+
+Foram carregados os resultados nativos de validação base das duas estratégias
+do ficheiro `backtest-result-2026-11-22_14-25-49`. Confirmaram-se visualmente a
+comparação, métricas, curva acumulada, saldo e lista de trades. O browser ficou
+aberto em `http://127.0.0.1:8088/backtest`, na vista `Compare results`.
+
+A autenticação nativa persistiu após refresh; os resultados carregados em memória
+não persistiram nessa versão da UI. Os ZIPs mantêm-se no histórico nativo, e a
+comparação foi restaurada antes da entrega. Perfil autenticado, tokens e capturas
+permanecem privados e não entram no repositório. O recibo textual sanitizado está
+em `reports/frequi-browser-verification.json` do projeto.
+
+Não existe uma espera obrigatória pelo próximo timer: os testes e a proposta já
+foram executados no próprio dia. A repetição de segunda-feira é a agenda semanal
+pedida. Os exemplos da documentação foram separados por ação para evitar executar
+ativação e suspensão consecutivamente. Não foi alterada a agenda nem ativada a
+geração recorrente de propostas nesta preparação visual.
+
 ## Limites e recuperação
 
 Um lock comum no projeto recusa corridas simultâneas. Testes: 2h, contentores
