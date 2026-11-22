@@ -33,17 +33,23 @@ O instalador verifica os recibos do primeiro ciclo, usa `systemctl --user link`,
 recarrega o gestor e ativa apenas o timer de testes. Não habilita lingering, não
 altera Docker/SELinux/rede ou serviços existentes e não instala ferramentas globais.
 
-**Estado desta sessão:** fontes preparadas; aplicação não confirmada. A ferramenta
-de execução rejeitou `systemctl --user link` com `Operation not permitted`, e a
-política granular recusou elevação. A consulta autorizada `systemctl show --user`
-conseguiu ler a versão 259.10-1.fc44 do gestor. Isto é uma limitação de autoridade
-da sessão do agente, não evidência de falha do bus do anfitrião. A seleção do
-utilizador para ajustar permissões não tornou o comando de escrita disponível na
-verificação repetida. Não declarar timer ativo ou próximo disparo efetivo.
+**Aplicação confirmada em 22/11/2026:** o proprietário concluiu `lab update-test`,
+`lab propose` e o instalador no anfitrião. Os exemplos seguintes de ativação e
+suspensão foram executados consecutivamente, deixando os timers desligados.
+Com o acesso da sessão atualizado, foram novamente ligados os quatro ficheiros
+de unidade e ativado **apenas** `crypto-research.timer`. O timer de variantes
+permanece inativo, sem dependência em timers.target e sem `runtime/variants-enabled`.
 
-Agenda prevista, sem ativação confirmada: 23/11/2026 às 06:15 Europe/Lisbon,
-acrescida do atraso aleatório. O próximo disparo real deve vir da propriedade
-`NextElapseUSecRealtime`, depois de a instalação ser executada com acesso adequado.
+As quatro unidades passaram `systemd-analyze --user verify`. O gestor confirmou
+`crypto-research.timer` ativo/enabled, com `NextElapseUSecRealtime` em
+**23/11/2026 06:16:43 WET**. O ciclo pelo serviço concluiu às 14:26:50 WET, com `Result=success` e saída 0,
+no run `20261122T142457803245Z_development`. O recibo efetivo está em
+`reports/systemd-observed.json` do projeto. A rotina não voltou a usar o holdout.
+O utilizador já tinha `Linger=yes`; essa configuração não foi alterada.
+
+A limitação de permissões da sessão inicial foi resolvida pelo novo contexto;
+não era falha do bus ou da YubiKey. O estado anterior continua no histórico Git.
+O horário observado inclui a aleatoriedade do timer e pode mudar se for reiniciado.
 
 ## Limites e recuperação
 
