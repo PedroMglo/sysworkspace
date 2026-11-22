@@ -164,3 +164,62 @@ Retomar a demo com `./lab demo-start` e ligar novamente o timer com
 confirmar os alvos e remover apenas os dois links crypto-analyst após os parar;
 não apagar as bases/histórico ou links das outras rotinas. Esta documentação é o
 registo da integração de sessão, e não uma captura dos dados/ambientes do projeto.
+
+## Implementação do plano aprovado: watchdog conservador
+
+Em22/11/2026, o proprietário aprovou implementar promoção automática apenas em
+demo com gates, investigação15m/1h/4h e risco conservador: EUR2porentrada, EUR5
+agregado, perda diária1% e drawdown5%. Continuam sem corretora/keys reais.
+
+As novas fontes de `systemd/crypto-risk.{service,timer}` são do projeto e foram
+ligadas ao gestor user, verificadas com systemd-analyze e ativadas. Verificação
+a cada minuto, serviço oneshot50s/128MiB/CPU25%, independente do lock/tempo Codex.
+Lê a API nativa local demo; em breach grava latch, pausa entradas, cancela ordens
+de entrada e submete saídas nativas. Não simula fills nem mantém ledger de trades.
+Faltando heartbeat por120s, callbacks recusam novas entradas e preservam stops.
+Retoma só pelo comando explícito do proprietário `lab risk-resume --ack-resume`,
+com carteira flat; nem meia-noite nem recuperação de preço removem o latch.
+
+O workload Compose/estratégia/estado operacional permanece no projeto. A referência
+histórica não foi editada; o perfil novo ConservativeDemo2010 foi aplicado somente
+com carteira demo verificada flat. NativeCLI e SQLite permanecem os oficiais.
+Nenhuma dependência/daemon global foi instalado ou reconfigurado.
+
+Reproduzir: no projeto, systemctl--user link das duas unidades, daemon-reload,
+enable--now crypto-risk.timer e start crypto-risk.service. Suspender o watchdog
+com disable--now crypto-risk.timer deixa entradas bloqueadas quando o heartbeat
+expira; parar a demo é uma ação separada `lab demo-stop`. Não remover histórico
+ou outros serviços. A integração é registada neste worktree, preservando mudanças
+alheias no checkout principal, com hooks e assinatura ativos.
+
+
+## Agenda da campanha prospetiva v2
+
+A implementação aprovada acrescenta `crypto-campaign.service` e
+`crypto-campaign.timer`, com fontes no projeto. O instalador revisto é
+`scripts/install-campaign.sh`: verifica e liga apenas as quatro unidades de risco
+mais campanha e ativa os dois timers. O workflow diário corre às 07:35
+Europe/Lisbon, com atraso até três minutos; oneshot limitado a 2h, CPU100%,
+512MiB, cleanup dos jobs nativos e lock comum da investigação. Não interfere com
+o watchdog por minuto. Sem fontes/calendário PIF aprovados, termina com recibo
+WAITING_APPROVED_DATA_AND_CALENDAR, sem inventar períodos ou executar variantes.
+
+A campanha só fixa os seus 90/30/30 dias depois de validar os datasets frescos
+15m/1h/4h e o calendário. Só a variante selecionada pode abrir a avaliação final.
+Após aprovação requer ainda pelo menos 30 dias e 50 trades em demo shadow
+nativa separada; promoção/reversão usa RPC nativo e carteira flat. Não existem
+novos serviços SQL, simuladores ou dependências globais. A proposta recorrente
+Codex permanece desligada: exige o marcador de projeto
+`runtime/campaign-investigator-enabled`; o instalador não o cria. O antigo timer
+crypto-variants mantém-se desativado. A análise regular Codex continua independente.
+
+Aplicar: `./scripts/install-campaign.sh` no projeto. Correr hoje:
+`systemctl --user start crypto-campaign.service`. Suspender:
+`systemctl --user disable --now crypto-campaign.timer` e
+`systemctl --user stop crypto-campaign.service`. Para suspender geração, remover
+apenas o marcador referido. O risco é uma rotina separada: parar a campanha não
+remove o watchdog nem altera posições; parar o watchdog faz expirar o heartbeat
+e bloqueia entradas. Retoma de uma pausa por risco exige reconhecimento explícito
+do proprietário, nunca é feita por esta agenda. Não alterar lingering ou outros
+serviços. Resultado efetivo e próximo disparo ficam no recibo sanitizado
+`reports/implementation-runtime.json` do projeto.
