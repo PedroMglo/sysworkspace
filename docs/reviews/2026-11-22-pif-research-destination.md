@@ -36,3 +36,13 @@ conexões, pode ficar provisionado sem exposição ao consumidor.
 Fonte reproduzível: scripts/production_research_destination.py e migrations
 versionadas PIF/consumidor, snapshots SHA no plano privado. Não copiar material
 privado para sysworkspace. Testes dirigidos do operador e ledger nativo PASS.
+
+## Correção de transporte do operador
+
+O commit PIF assinado529336be76bec1f42711aa6f7b3b49d229465bad corrige apenas
+a representação da DSN em URI para o Atlas, incluindo encoding seguro. O plano
+8dadc6e9edd064d7873bf08fbd8d9330b303ba2551a0d1893b5b460d1e1e7020 mantém-se
+exato. Primeira execução já criou o destino/roles próprios marcados pelo plano;
+Atlas recusou keywordDSN antes de aplicar DDL. Autorizada continuação pelo mesmo
+journal e material privado, sem recriar/adotar recursos alheios. Teste de
+round-trip URI confirma encoding de espaços e caracteres reservados.
