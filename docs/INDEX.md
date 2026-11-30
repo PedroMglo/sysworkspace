@@ -100,6 +100,7 @@ local e limita a fonte genérica à criação inicial.
 | Semgrep, Poetry, Bruno, Go, Matplotlib, Jadx e Lazydocker: estado local e projetos | [Políticas, paths e recuperação](../domains/development/GLOBAL-TOOL-STATE.md) |
 | Microsoft Fabric CLI global, Python uv e preferência parcial | [Responsabilidades, planos selecionados e recuperação](../domains/development/FABRIC-CLI.md) |
 | Hardware e energia | [Domínio](domains/hardware.md), [diagnóstico](HARDWARE.md) |
+| NVIDIA no Fedora: gaming, candidatos Ada e limites dos drivers experimentais | [Investigação 30-11 e recolha sem aplicação](reports/2026-11-30-nvidia-fedora.md) |
 | Quem controla aparência, energia e saída de Apresentação | [Perfis, clientes e limites de recuperação](../domains/hardware/PROFILES.md) |
 | Fontes de boot, argumentos e recuperação | [Contrato do domínio system](../domains/system/BOOT.md) |
 | Reconstruir e recuperar um initramfs com dracut em VM | [Contrato e limites](../domains/system/BOOT.md#reconstrução-de-initramfs-em-isolamento), [ensaio](../automation/testing/VM.md#cenário-initramfs) |

@@ -1,5 +1,9 @@
 # Hardware e armazenamento
 
+[NVIDIA no Fedora: gaming, Ada experimental e TESY](../../docs/reports/2026-11-30-nvidia-fedora.md):
+identidade 28a0, divergências nvdriver, recolha de diagnóstico sem aplicação e
+plano de benchmarks. A admissão upstream não qualifica a combinação local.
+
 [Dock UGREEN em 25-10](../../docs/reviews/2026-10-25-dock-session-vpn.md):
 enumeração USB, desconexão/reconexão e crash gráfico observados separadamente.
 Intermitência ainda aberta; não fazer reset ou retirar armazenamento em uso.
