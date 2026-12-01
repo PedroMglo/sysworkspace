@@ -8,6 +8,7 @@ zizmor==1.31.1
 # GHSA-6q48-6c7w-9gw2: refreshed CA bundle required by the audit tools.
 certifi>=2026.10.19
 # Patched pre-commit dependency; CVE-2026-113722 affects the previous lock.
-virtualenv>=21.14.11
+# PYSEC-2026-4402: the Bash activator prompt regression is fixed in 21.14.13.
+virtualenv>=21.14.13
 # The strict CI audit reports six filelock 4.2.0 findings, fixed in 4.2.1.
 filelock>=4.2.1
