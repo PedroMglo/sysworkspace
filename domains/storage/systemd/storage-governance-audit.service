@@ -1,0 +1,16 @@
+[Unit]
+Description=Bounded local storage discovery and policy alerts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/sysworkspace/scripts/storage_governance.py audit --save --summary --notify
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+MemoryMax=256M
+TasksMax=32
+TimeoutStartSec=90
+SuccessExitStatus=75
+NoNewPrivileges=true

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "mission": "NOSdrive system-wide storage governance, lineage and lifecycle",
+  "status": "in-progress",
+  "review_date": "2026-12-01",
+  "requirements": [
+    {"id":"1-discovery-lineage","status":"partial","evidence":"Native project/worktree, mount, process/cgroup/FD, service/timer and container collectors; private JSON/SQLite; initial full scan 143 seconds; additional project discovery expanded scope.","remaining":"Complete per-producer destination/retention/configuration reconciliation and short-lived operation coverage; privileges unavailable for selected sources."},
+    {"id":"2-coucou","status":"partial","evidence":"5285 build nodes, 257 Cargo targets, 1421 protected test profiles, 1303 application cache nodes, source/recipe/runtime literal references. 231 reflink scripts, 209 CARGO_TARGET_DIR scripts, 136 common-lock scripts, no sccache scripts in sampled source scope. Source inspection is bounded and not exhaustive.","remaining":"Finish native Coucou cold/warm validation and physical/cache metrics, resolve static/dynamic references, review cleanup candidates; no old data deleted."},
+    {"id":"3-other-projects","status":"partial","evidence":"Configured and discovered projects plus native service/timer/container inventory; native failures surfaced without disabling services.","remaining":"Per-project producer/retention review, Postgres/PIF dependency health, forgotten/retired services and data decisions."},
+    {"id":"4-storage-policy","status":"implemented-initial-policy","evidence":"Configurable T0-T4 policy, internal/offline development invariants, per-project soft limits, no automatic data deletion.","remaining":"Complete resource-level classification and measured growth history; tune limits with evidence."},
+    {"id":"5-external-protection","status":"partial","evidence":"Explicit private UUID, exact mount/type/device validation, private non-propagating mount namespace, internal TESY entrypoint; absent-mount refusal verified in disposable namespace.","remaining":"Integrate remaining external consumers; administrative protection of underlying mountpoint, USB/restart/suspend physical acceptance."},
+    {"id":"6-controlled-remediation","status":"partial","evidence":"VS Code profile copied to internal storage, nested external links materialized, rsync checksum verification and atomic exchange with original/link retained; external trash identified as historical e/pmglo tree. CLI plans never delete.","remaining":"Complete concrete action table, rollback/reference verification and obtain specific destructive approval before reclamation."},
+    {"id":"7-permanent-implementation","status":"partial","evidence":"Modular CLI, policy, bounded private history, two active systemd timers, native metadata lineage, build identities/leases/receipts, namespace guard, orphan/retention review and global agent workflow instructions.","remaining":"Finish health/backup producer contracts, deployment recovery coverage, signed focused commit and complete operational validation."},
+    {"id":"8-validation","status":"partial","evidence":"19 targeted tests; offline Python/pip/uv wheel install/import, Codex/Claude/Node/Code CLI execution and concurrent synthetic Cargo reuse passed with SSD present and namespace-hidden; real parent mount unchanged. Lightweight service succeeded: CPU 1.13s, peak RSS 24 MiB. BTRFS device counters observed zero.","remaining":"Full Coucou benchmarks/concurrency, physical before/after/file count and longer growth, real SSD absence, USB/storage health, actual suspend/resume and reboot. Full suite exposed pre-existing desktop/Coucou fixture discrepancies and a test umask interaction being corrected."}
+  ],
+  "private_evidence": "~/.local/state/storage-governance and sysworkspace/local/storage-governance; not versioned",
+  "destructive_operations": "none",
+  "physical_space_reclaimed": "not claimed; Code offline repair intentionally uses internal space",
+  "completion_rule": "All requirements require current direct evidence before marking the mission complete. Namespace tests are simulations, not physical disconnect/reboot evidence."
+}

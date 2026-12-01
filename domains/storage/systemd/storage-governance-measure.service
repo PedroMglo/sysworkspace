@@ -1,0 +1,16 @@
+[Unit]
+Description=Daily bounded project allocation and container storage inventory
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/sysworkspace/scripts/storage_governance.py audit --measure --containers --save --summary --notify
+UMask=0077
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+MemoryMax=384M
+TasksMax=32
+TimeoutStartSec=15min
+SuccessExitStatus=75
+NoNewPrivileges=true

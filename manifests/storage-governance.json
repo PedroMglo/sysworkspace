@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "owner": "sysworkspace",
+  "policy": "domains/storage/policies/governance.json",
+  "entrypoint": "scripts/storage_governance.py",
+  "deployment": {
+    "manager": "native systemctl --user link/enable; explicit symlink for CLI",
+    "checkout": "@HOME@/sysworkspace",
+    "cli": "@HOME@/.local/bin/storage-governance",
+    "external_entrypoint": {
+      "source": "domains/storage/recipes/tesy-ssd-entrypoint.sh",
+      "target": "@HOME@/.local/bin/tesy-ssd",
+      "precondition": "exact old symlink to the reviewed external TESY script",
+      "rollback": "preserve the local wrapper and restore the old link retained in private state"
+    },
+    "units": [
+      "domains/storage/systemd/storage-governance-audit.service",
+      "domains/storage/systemd/storage-governance-audit.timer",
+      "domains/storage/systemd/storage-governance-measure.service",
+      "domains/storage/systemd/storage-governance-measure.timer"
+    ],
+    "timers": ["storage-governance-audit.timer", "storage-governance-measure.timer"],
+    "procedure": "domains/storage/GOVERNANCE.md",
+    "automatic_data_deletion": false
+  },
+  "private_state": "@HOME@/.local/state/storage-governance",
+  "state_retention": {"history_samples":192,"history_days":14,"sqlite_max_mib":32,"each_latest_report_max_bytes":16000000,"latest_reports":2},
+  "external_identity": "private external.json; explicit UUID required; no copied credentials",
+  "project_boundary": "Build artifacts stay in their project. No environment, code or data is captured into sysworkspace.",
+  "ingestion_boundary": "Native filesystem/process/service telemetry and engineering source inspection only. Content extraction and ingestion use approved PIF connections."
+}

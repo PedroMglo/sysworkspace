@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "project_roots": ["@HOME@/Projects", "@HOME@/_projects", "@HOME@/home-infrastructure", "@HOME@/.config/containers", "@HOME@"],
+  "project_depth": 3,
+  "project_limit": 200,
+  "build_directory_limit": 150000,
+  "build_node_limit": 12000,
+  "sample_seconds": 3,
+  "max_processes": 2048,
+  "max_fds_per_process": 128,
+  "history_samples": 192,
+  "history_days": 14,
+  "internal_free_warning_gib": 150,
+  "critical_paths": ["@HOME@/.cargo", "@HOME@/.rustup", "@HOME@/.cache/pip", "@HOME@/.cache/uv", "@HOME@/.npm", "@HOME@/.local/bin", "@HOME@/.local/share/uv", "@HOME@/.local/share/pipx", "@HOME@/.config", "@HOME@/.codex", "@HOME@/.agents"],
+  "resources": [
+    {"id":"coucou", "path":"@HOME@/Projects/coucou-codex", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":400, "owner":"Coucou", "retention":"Sources, unpublished work and release checkpoints protected; generated artifacts require separate review."},
+    {"id":"projects", "path":"@HOME@/Projects", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":500, "owner":"projects", "retention":"Per-project lifecycle; nested totals overlap."},
+    {"id":"legacy-projects", "path":"@HOME@/_projects", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":90, "owner":"projects", "retention":"Preserve source, venvs and service dependencies."},
+    {"id":"sysworkspace", "path":"@HOME@/sysworkspace", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":15, "owner":"sysworkspace", "retention":"Retain transaction recovery journals and active worktrees."},
+    {"id":"codex", "path":"@HOME@/.codex", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":15, "owner":"Codex", "retention":"Runtime, configuration and unpublished sessions protected."},
+    {"id":"development-cache", "path":"@HOME@/.cache", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":25, "owner":"development", "retention":"Classify children before retirement; Python/npm caches support offline work."},
+    {"id":"downloads", "path":"@HOME@/Downloads", "tier":"T3", "placement":"internal", "offline":false, "soft_gib":15, "owner":"user", "retention":"ISO and downloads require explicit deletion approval."},
+    {"id":"steam-repair", "path":"@HOME@/reparacao-steam-20261016", "tier":"T4", "placement":"internal", "offline":false, "soft_gib":10, "owner":"user", "retention":"Historical repair; verify rollback dependencies and request approval."},
+    {"id":"var-tmp", "path":"/var/tmp", "tier":"T2", "placement":"internal", "offline":false, "soft_gib":10, "owner":"workloads", "retention":"Ownership and active usage required; no broad purge."},
+    {"id":"containerd", "path":"/var/lib/containerd", "tier":"T2", "placement":"internal", "offline":false, "soft_gib":15, "owner":"containerd", "retention":"Native image references and leases; never remove layer files directly."},
+    {"id":"flatpak", "path":"/var/lib/flatpak", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":20, "owner":"Flatpak", "retention":"Native unused-runtime review; installed apps remain available offline."},
+    {"id":"tesy-bulk", "path":"/mnt/sdisk-ssd-ext/Tesy", "tier":"T3", "placement":"external", "offline":false, "soft_gib":400, "owner":"TESY", "retention":"External-only workloads must use UUID-checked private mount namespace."},
+    {"id":"external-ai-local", "path":"/mnt/sdisk-ssd-ext/ai-local", "tier":"T3", "placement":"external", "offline":false, "soft_gib":100, "owner":"AI-Local", "retention":"Bulk models; do not make critical runtimes depend on these."},
+    {"id":"external-pdkp", "path":"/mnt/sdisk-ssd-ext/personal-document-knowledge-platform", "tier":"T3", "placement":"external", "offline":false, "soft_gib":100, "owner":"PDKP", "retention":"Owner backup policy; success is not a restore verification."},
+    {"id":"external-trash", "path":"/mnt/sdisk-ssd-ext/.Trash-1000", "tier":"T4", "placement":"external", "offline":false, "soft_gib":25, "owner":"user", "retention":"Identify original paths/deletion dates privately; explicit approval required."}
+  ]
+}
