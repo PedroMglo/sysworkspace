@@ -1,0 +1,14 @@
+[Unit]
+Description=Temporary sleep inhibitor during the one-boot RTD3 capture
+BindsTo=sysworkspace-nvidia-initfs-passive.service
+Requires=systemd-logind.service
+After=systemd-logind.service sysworkspace-nvidia-initfs-passive.service
+ConditionKernelCommandLine=sysworkspace.nvidia_initfs=1
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/systemd-inhibit --what=sleep --mode=block --why=Sysworkspace-RTD3-capture /usr/bin/sleep 650
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

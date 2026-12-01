@@ -1,0 +1,17 @@
+[Unit]
+Description=One-boot passive RTD3 capture of the init-fs candidate
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Before=sysworkspace-nvidia-initfs-load.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionKernelCommandLine=sysworkspace.nvidia_initfs=1
+ConditionPathExists=/var/lib/sysworkspace-rtd3-experiment/armed
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-rtd3-experiment/capture.py --seconds 600
+TimeoutStartSec=10
+RuntimeMaxSec=630
+TimeoutStopSec=5
+UMask=0077

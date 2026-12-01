@@ -17,11 +17,13 @@ def query(fields):
     ).strip()
 
 
-def run(command, deadline):
+def run(command, deadline, include_power_limit=False):
     gpu = query("uuid")
     fields = ("temperature.gpu,power.draw,clocks.gr,clocks.mem,pcie.link.gen.current,"
               "pcie.link.width.current,pstate,utilization.gpu,utilization.memory,"
               "memory.used,clocks_event_reasons.active")
+    if include_power_limit:
+        fields += ",gpu.power.current_limit"
     initial = query(fields).split(",")
     if float(initial[0]) >= 77 or float(initial[7]) > 30:
         raise SystemExit("GPU busy or too hot to start")
@@ -53,10 +55,12 @@ def run(command, deadline):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--deadline", type=int, choices=range(1, 46), default=45, metavar="1..45")
+    parser.add_argument("--power-limit", action="store_true",
+                        help="also sample the active power limit (requires driver support)")
     parser.add_argument("command", nargs=argparse.REMAINDER, help="compiled CUDA benchmark and arguments")
     args = parser.parse_args()
     if args.command[:1] == ["--"]:
         args.command = args.command[1:]
     if not args.command:
         parser.error("a compiled CUDA benchmark command is required")
-    raise SystemExit(run(args.command, args.deadline))
+    raise SystemExit(run(args.command, args.deadline, args.power_limit))

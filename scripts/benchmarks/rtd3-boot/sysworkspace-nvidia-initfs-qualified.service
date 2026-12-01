@@ -1,0 +1,19 @@
+[Unit]
+Description=Qualified NVIDIA init-fs compatibility correction with stock fallback
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Before=systemd-modules-load.service systemd-udev-trigger.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionKernelCommandLine=!sysworkspace.nvidia_initfs_disable=1
+ConditionKernelCommandLine=!sysworkspace.nvidia_initfs=1
+ConditionPathExists=/var/lib/sysworkspace-rtd3-experiment/qualified.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-nvidia-initfs/load-qualified.py
+TimeoutStartSec=60
+UMask=0077
+
+[Install]
+WantedBy=sysinit.target

@@ -20,6 +20,12 @@ PROBE_SPEC.loader.exec_module(PROBE)
 INIT_SPEC = importlib.util.spec_from_file_location("rtd3_init", ROOT / "scripts/benchmarks/rtd3-boot/trace-init.py")
 INIT = importlib.util.module_from_spec(INIT_SPEC)
 INIT_SPEC.loader.exec_module(INIT)
+LOAD_SPEC = importlib.util.spec_from_file_location("rtd3_load", ROOT / "scripts/benchmarks/rtd3-boot/load-initfs.py")
+LOAD = importlib.util.module_from_spec(LOAD_SPEC)
+LOAD_SPEC.loader.exec_module(LOAD)
+QUAL_SPEC = importlib.util.spec_from_file_location("rtd3_qualified", ROOT / "scripts/benchmarks/rtd3-boot/load-qualified.py")
+QUAL = importlib.util.module_from_spec(QUAL_SPEC)
+QUAL_SPEC.loader.exec_module(QUAL)
 
 
 class RTD3CaptureTests(unittest.TestCase):
@@ -136,6 +142,58 @@ class RTD3CaptureTests(unittest.TestCase):
                                      ("new", "fixture", "nvidia.NVreg_DynamicPowerManagement=0x02")):
             with self.assertRaises(ValueError):
                 INIT.validate_plan(plan, boot, kernel, cmdline)
+
+    def test_candidate_loader_never_overrides_loaded_driver_or_other_boot(self):
+        plan = {"prepared_boot_id": "old", "kernel": "fixture"}
+        LOAD.validate(plan, "new", "fixture", LOAD.ARGUMENT, False)
+        for boot, kernel, cmdline, loaded in (
+                ("old", "fixture", LOAD.ARGUMENT, False),
+                ("new", "other", LOAD.ARGUMENT, False),
+                ("new", "fixture", "", False),
+                ("new", "fixture", LOAD.ARGUMENT + " " + LOAD.ARGUMENT, False),
+                ("new", "fixture", LOAD.ARGUMENT, True),
+                ("new", "fixture", LOAD.ARGUMENT + " nvidia.NVreg_DynamicPowerManagement=0x02", False)):
+            with self.assertRaises(ValueError):
+                LOAD.validate(plan, boot, kernel, cmdline, loaded)
+
+    def test_mode_three_capture_requires_exact_experimental_entry(self):
+        plan = {"prepared_boot_id": "old", "kernel": "fixture", "expected_mode": 3, "driver": "fixture"}
+        with patch.object(CAPTURE, "read", return_value=LOAD.ARGUMENT):
+            CAPTURE.validate_plan(plan, "new", "fixture")
+        self.assertTrue(CAPTURE.qualified({"3"}, {"fixture"}, plan))
+        self.assertFalse(CAPTURE.qualified({"2"}, {"fixture"}, plan))
+        for cmdline in ("", LOAD.ARGUMENT + " " + LOAD.ARGUMENT,
+                        LOAD.ARGUMENT + " nvidia.NVreg_DynamicPowerManagement=3"):
+            with patch.object(CAPTURE, "read", return_value=cmdline), self.assertRaises(ValueError):
+                CAPTURE.validate_plan(plan, "new", "fixture")
+
+    def test_early_loader_rejects_boot_filesystem_dependency_without_reading_it(self):
+        with patch.object(LOAD, "sha") as digest:
+            with self.assertRaisesRegex(ValueError, "preboot"):
+                LOAD.verify_runtime_inputs({"/boot/loader/entries/fixture.conf": "expected"}, digest)
+        digest.assert_not_called()
+
+    def test_early_loader_never_skips_changed_or_unavailable_root_input(self):
+        LOAD.verify_runtime_inputs({"/usr/lib/fixture": "expected"}, lambda p: "expected")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            LOAD.verify_runtime_inputs({"/usr/lib/fixture": "expected"}, lambda p: "different")
+        def absent(path):
+            raise FileNotFoundError(path)
+        with self.assertRaises(FileNotFoundError):
+            LOAD.verify_runtime_inputs({"/usr/lib/fixture": "expected"}, absent)
+
+    def test_persistent_qualification_preserves_recovery_updates_and_loaded_driver(self):
+        plan = {"schema": 1, "qualification": "physical_pass", "kernel": "fixture"}
+        QUAL.eligible(plan, "fixture", "root=PRIVATE ro", False)
+        for kernel, cmdline, loaded in (
+                ("new-kernel", "", False), ("fixture", QUAL.DISABLE, False),
+                ("fixture", LOAD.ARGUMENT, False), ("fixture", "", True),
+                ("fixture", "nvidia.NVreg_DynamicPowerManagement=2", False)):
+            with self.assertRaises(ValueError):
+                QUAL.eligible(plan, kernel, cmdline, loaded)
+        for unqualified in ({}, {**plan, "schema": 2}, {**plan, "qualification": "prepared"}):
+            with self.assertRaises(ValueError):
+                QUAL.eligible(unqualified, "fixture", "", False)
 
 
 if __name__ == "__main__":

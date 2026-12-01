@@ -1,5 +1,10 @@
 # Ensaio RTD3 de um único arranque · PX13
 
+**Seguimento:** o ensaio modo 2 abaixo foi negativo. A investigação posterior
+identificou a regressão nullfs do driver e qualificou uma correção no mesmo
+620.73.04. Ver [mecanismo, resultados, adoção e recuperação init-fs](INITFS-CANARY.md).
+Este documento conserva o protocolo do primeiro ensaio, não a configuração diária.
+
 Autorizado pelo proprietário na conversa de 01-12-2026, após a PR #51. A seleção
 é **apenas para o próximo boot**. Kernel 7.3.6, módulo NVIDIA open 620.73.04,
 PCI 10de:28a0. Não modifica firmware, imagens, driver ou ficheiros modprobe.

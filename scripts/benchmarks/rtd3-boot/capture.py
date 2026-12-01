@@ -30,7 +30,7 @@ def suspend_gap(previous, current):
 
 
 def qualified(modes, versions, plan):
-    return plan is None or (modes == {"2"} and versions == {plan.get("driver")})
+    return plan is None or (modes == {str(plan.get("expected_mode", 2))} and versions == {plan.get("driver")})
 
 
 def snapshot():
@@ -62,10 +62,15 @@ def notify_ready():
 def validate_plan(plan, boot_id, kernel):
     if plan.get("prepared_boot_id") == boot_id:
         raise ValueError("capture is reserved for the next boot")
-    if plan.get("kernel") != kernel or plan.get("expected_mode") != 2:
+    if plan.get("kernel") != kernel or plan.get("expected_mode") not in (2, 3):
         raise ValueError("prepared kernel/mode do not match the capture contract")
-    if "nvidia.NVreg_DynamicPowerManagement=0x02" not in (read("/proc/cmdline") or "").split():
-        raise ValueError("candidate kernel argument is absent")
+    cmdline = (read("/proc/cmdline") or "").split()
+    if plan["expected_mode"] == 2:
+        if "nvidia.NVreg_DynamicPowerManagement=0x02" not in cmdline:
+            raise ValueError("candidate kernel argument is absent")
+    elif (cmdline.count("sysworkspace.nvidia_initfs=1") != 1 or
+          any(arg.startswith("nvidia.NVreg_DynamicPowerManagement=") for arg in cmdline)):
+        raise ValueError("mode 3 capture requires the reviewed init-fs candidate entry")
 
 
 def main():
@@ -109,7 +114,7 @@ def main():
         emit("start", **start, kernel=os.uname().release, boot_id=boot_id,
              source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
              source_commit=plan.get("source_commit") if plan else None,
-             expected_mode=2 if plan else None, seconds=args.seconds,
+             expected_mode=plan["expected_mode"] if plan else None, seconds=args.seconds,
              observation="sysfs only; no NVML or /proc NVIDIA power reads")
         previous = start
         count = 0
@@ -139,7 +144,7 @@ def main():
                 time.sleep(1)
         finally:
             emit("end", **clocks(), samples=count, suspended_samples=suspended_samples,
-                 observed_modes=sorted(modes), expected_mode_observed="2" in modes,
+                 observed_modes=sorted(modes), expected_mode_observed=str(plan["expected_mode"]) in modes if plan else None,
                  observed_versions=sorted(versions),
                  expected_driver_observed=plan is None or versions == {plan.get("driver")},
                  suspend_gaps_s=gaps, interrupted=stopped)

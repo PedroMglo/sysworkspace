@@ -1,0 +1,19 @@
+[Unit]
+Description=One-boot reviewed NVIDIA init-fs compatibility candidate
+DefaultDependencies=no
+Requires=sysworkspace-nvidia-initfs-passive.service
+After=sysworkspace-nvidia-initfs-passive.service systemd-remount-fs.service
+Before=systemd-modules-load.service systemd-udev-trigger.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionKernelCommandLine=sysworkspace.nvidia_initfs=1
+ConditionPathExists=/var/lib/sysworkspace-rtd3-experiment/loader-armed
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-nvidia-initfs/load-initfs.py
+TimeoutStartSec=60
+UMask=0077
+
+[Install]
+WantedBy=sysinit.target
