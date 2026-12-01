@@ -1,3 +1,5 @@
+> **Correção do proprietário, 30-11-2026:** a observação histórica dos 2 GHz ocorreu em poupança de energia e com bateria quase esgotada. Os registos desta auditoria descrevem AC/performance; a discrepância temporal permanece sem reconciliação causal. Não usar os 2 GHz como prova de bloqueio artificial, nem atribuí-los às campanhas TESY. Ver [seguimento medido de 01-12](../2026-12-01-px13.md).
+
 # 07 · O que limita esta estação
 
 **A limitação de cálculo com evidência mais direta está na CPU.** O limite CPUFreq em vigor iguala o clock nominal dos dois grupos de núcleos. O Ryzen tem margem térmica nos ensaios curtos. Repor o comportamento de boost exige descobrir primeiro quando e por que razão o teto muda. Na GPU, os limites identificados dependem da operação executada.

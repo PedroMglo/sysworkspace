@@ -1,0 +1,20 @@
+[Unit]
+Description=One-boot passive RTD3 experiment capture
+DefaultDependencies=no
+After=local-fs.target
+Before=sysworkspace-boot-power-observer.service nvidia-powerd.service asusd.service greetd.service user@1000.service shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/var/lib/sysworkspace-rtd3-experiment/armed
+ConditionKernelCommandLine=nvidia.NVreg_DynamicPowerManagement=0x02
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-rtd3-experiment/capture.py --seconds 600
+UMask=0077
+TimeoutStartSec=8
+RuntimeMaxSec=630
+TimeoutStopSec=5
+
+[Install]
+WantedBy=sysinit.target

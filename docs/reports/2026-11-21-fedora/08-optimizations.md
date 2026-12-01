@@ -1,3 +1,5 @@
+> **Correção do proprietário, 30-11-2026:** a observação histórica dos 2 GHz ocorreu em poupança de energia e com bateria quase esgotada. Os registos desta auditoria descrevem AC/performance; a discrepância temporal permanece sem reconciliação causal. Não usar os 2 GHz como prova de bloqueio artificial, nem atribuí-los às campanhas TESY. Ver [seguimento medido de 01-12](../2026-12-01-px13.md).
+
 # 08 · Intervenções por prioridade
 
 A classe A aplicada foi uma escolha de buffer confinada ao processo de teste. O resultado sugere uma otimização para aplicações com transferências repetidas e buffers de vida longa. Não existe evidência para mudar globalmente o perfil de potência, a paginação, o escalonador de I/O ou o driver de vídeo.
