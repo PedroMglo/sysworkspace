@@ -14,6 +14,12 @@ SPEC.loader.exec_module(CAPTURE)
 ENTRY_SPEC = importlib.util.spec_from_file_location("rtd3_candidate", ROOT / "scripts/benchmarks/rtd3-boot/candidate.py")
 ENTRY = importlib.util.module_from_spec(ENTRY_SPEC)
 ENTRY_SPEC.loader.exec_module(ENTRY)
+PROBE_SPEC = importlib.util.spec_from_file_location("rtd3_probe", ROOT / "scripts/benchmarks/rtd3-boot/probe-config.py")
+PROBE = importlib.util.module_from_spec(PROBE_SPEC)
+PROBE_SPEC.loader.exec_module(PROBE)
+INIT_SPEC = importlib.util.spec_from_file_location("rtd3_init", ROOT / "scripts/benchmarks/rtd3-boot/trace-init.py")
+INIT = importlib.util.module_from_spec(INIT_SPEC)
+INIT_SPEC.loader.exec_module(INIT)
 
 
 class RTD3CaptureTests(unittest.TestCase):
@@ -78,6 +84,58 @@ class RTD3CaptureTests(unittest.TestCase):
         self.assertEqual(set(data["pci"]), set(CAPTURE.BDFS))
         self.assertTrue(all(path.startswith("/sys/") for path in paths))
         self.assertNotIn("nvidia-smi", json.dumps(data))
+
+    def test_first_sample_is_counted_and_included_in_mode_coverage(self):
+        rows = [{"mono_s": i, "boot_s": i, "module_mode": mode, "module_version": "fixture",
+                 "pci": {CAPTURE.BDFS[0]: {"runtime_status": state}}}
+                for i, mode, state in ((1, "3", "suspended"), (2, "2", "active"))]
+        clocks = [{"mono_s": i, "boot_s": i} for i in (0, 1, 2, 11, 12)]
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "capture.jsonl"
+            with patch.object(CAPTURE.os, "getuid", return_value=1000), \
+                    patch.object(CAPTURE, "read", return_value="fixture"), \
+                    patch.object(CAPTURE, "clocks", side_effect=clocks), \
+                    patch.object(CAPTURE, "snapshot", side_effect=rows), \
+                    patch.object(CAPTURE, "notify_ready") as notify, \
+                    patch.object(CAPTURE.os, "umask"), \
+                    patch.object(CAPTURE.time, "sleep"), patch.object(CAPTURE.signal, "signal"), \
+                    patch("sys.argv", ["capture", "--seconds", "10", "--output", str(output)]):
+                self.assertEqual(CAPTURE.main(), 0)
+            data = [json.loads(line) for line in output.read_text().splitlines()]
+        notify.assert_called_once()
+        self.assertEqual(data[-1]["samples"], 2)
+        self.assertEqual(data[-1]["suspended_samples"], 1)
+        self.assertEqual(data[-1]["observed_modes"], ["2", "3"])
+
+    def test_file_layout_comparisons_redact_pointers_and_preserve_faults(self):
+        # Synthetic addresses, never addresses from the machine.
+        line = ('file=0xf000 priv=0xe000 fs="sysfs" sf_file=0xf000 sf_op=0x0 '
+                'of_file=0x0 of_seq=0x0 sf_of_file=0xf000 sf_of_seq=0xe000')
+        result = PROBE.redact_file(line)
+        self.assertTrue(result["seq_private_kernfs_seq_matches"])
+        self.assertTrue(result["private_as_seq_file_matches"])
+        self.assertFalse(result["private_as_kernfs_file_matches"])
+        self.assertNotIn("0x", json.dumps(result))
+        faults = PROBE.redact_file(line.replace("sf_of_seq=0xe000", "sf_of_seq=(fault)"))
+        self.assertIsNone(faults["seq_private_kernfs_seq_matches"])
+        null = PROBE.redact_file('file=0x0 priv=0x0 sf_file=0x0 sf_of_seq=0x0')
+        self.assertIsNone(null["private_as_seq_file_matches"])
+        self.assertIsNone(null["seq_private_kernfs_seq_matches"])
+
+    def test_open_error_pointer_is_errno_not_an_address_or_file(self):
+        self.assertEqual(INIT.redact_open("file=0xfffffffffffffffe", PROBE),
+                         {"result": "error", "errno": 2, "error": "ENOENT"})
+        self.assertEqual(INIT.redact_open("file=(fault)", PROBE), {"result": "unreadable"})
+        self.assertEqual(INIT.redact_open("file=0x0", PROBE), {"result": "unexpected_null"})
+        self.assertEqual(INIT.redact_open('file=0xf000 fs="sysfs"', PROBE)["result"], "file")
+
+    def test_init_capture_requires_next_stock_boot(self):
+        plan = {"prepared_boot_id": "old", "kernel": "fixture"}
+        INIT.validate_plan(plan, "new", "fixture", "root=PRIVATE ro")
+        for boot, kernel, cmdline in (("old", "fixture", ""), ("new", "other", ""),
+                                     ("new", "fixture", "nvidia.NVreg_DynamicPowerManagement=0x02")):
+            with self.assertRaises(ValueError):
+                INIT.validate_plan(plan, boot, kernel, cmdline)
 
 
 if __name__ == "__main__":

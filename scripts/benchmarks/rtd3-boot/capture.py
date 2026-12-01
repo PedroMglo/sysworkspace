@@ -118,9 +118,7 @@ def main():
         modes = set()
         versions = set()
         try:
-            first = snapshot()
-            emit("sample", **first)
-            notify_ready()
+            ready = False
             while not stopped and clocks()["boot_s"] - start["boot_s"] < args.seconds:
                 row = snapshot()
                 gap = suspend_gap(previous, row)
@@ -135,6 +133,9 @@ def main():
                 if row["module_version"] is not None:
                     versions.add(row["module_version"])
                 emit("sample", **row)
+                if not ready:
+                    notify_ready()
+                    ready = True
                 time.sleep(1)
         finally:
             emit("end", **clocks(), samples=count, suspended_samples=suspended_samples,

@@ -116,3 +116,72 @@ backups do observador CPUFreq. Não remover o observador anterior como efeito
 lateral. Esta captura não é configuração global desejada ou auto-tuning.
 
 [Driver NVIDIA 620.73.04 · RTD3](https://download.nvidia.com/XFree86/Linux-x86_64/620.73.04/README/dynamicpowermanagement.html)
+
+## Resultado físico do candidato
+
+Modo carregado 2, mesmo kernel/driver e AC. Os 577 samples nos 600,948 s desde
+o arranque mostram vídeo active, contador suspenso 0; o gate RTD3 falhou. O
+resumo da versão inicial contabilizava 576 porque omitira o primeiro sample;
+a correção posterior inclui essa amostra na contagem e na cobertura de modos.
+O raw não foi reescrito. A diferença BOOTTIME−MONOTONIC mediu 15,138 s suspenso.
+CUDA bloqueante passou antes/depois (8,1342/8,3333 TFLOP/s por trabalho/duração),
+sem Xid nos eventos selecionados; uma passagem por estado, sem ganho causal.
+
+**Não adotado.** BLS/unidade/capture.py próprios foram removidos com hashes
+conferidos; enablement removido, raw e claimed conservados. Nenhuma sonda própria
+ficou na inspeção root. O modo ainda carregado só regressa ao stock num novo
+boot, sem reload/reset. A entrada stock não recebe argumento novo.
+
+## Captura de abertura no próximo stock
+
+Três leituras instrumentadas no callback procfs aberto confirmaram config handle
+ausente, _PR3 reconhecido, pedido 2/estado 0. Uma leitura config atual passou as
+validações seq_file/kernfs do código do driver. Falta distinguir erro filp_open
+de condição estrutural diferente na inicialização; não assumir bug de ABI.
+As duas tentativas de sonda RM recusadas ficaram como cobertura parcial, com
+limpeza, sem usar offsets para contornar a recusa. `probe-config.py` reproduz
+a leitura atual com Build IDs fixos e cópias root-owned em `/run`.
+
+O próximo discriminante usa **o boot stock já existente**, sem nova entrada,
+driver, initramfs ou opção de energia:
+
+1. Conferir kernel Build ID `5e01708db7500dec84d4fd9ba3d1be168095c012`,
+   módulo `e1b9fe1d1c3e29de977718d5f5d9b5a23262758c`, stock selecionado e
+   ausência de next_entry alheio. Não interromper operações de outras sessões.
+2. Instalar cópias root:root, 0644, de `trace-init.py`, `probe-config.py` e
+   `../boot-power-observer/trace_capture.py` em
+   `/usr/local/libexec/sysworkspace-rtd3-init/` (0755). Conferir hashes contra
+   a revisão assinada. Não importar código de um diretório mutável pelo user.
+3. Instalar `sysworkspace-rtd3-init.service`, root:root 0644, em `/etc/systemd/system/`.
+   Validar a unidade/ordenação, daemon-reload e enable, **sem start neste boot**.
+   É Type=notify, antes de modules-load/udev-trigger e depois de tracefs/remount-fs,
+   com 10 s de timeout de prontidão e 135 s de runtime máximo. A falha não pode
+   reter o boot indefinidamente. Não garante preceder probes já feitos no initrd.
+4. No estado root-owned 0700 anterior, criar **sem sobrescrever** `init-armed`
+   0600, JSON com prepared_boot_id, kernel e source_commit. Só outro boot e
+   cmdline sem NVreg_DynamicPowerManagement passam o guarda. O marker é
+   renomeado para `<boot-id>.init-claimed`. Não rearmar o observador CPUFreq por
+   rotina: já foi qualificado e a consulta NVIDIA não ajuda este discriminante.
+5. Reinício normal no stock. A unidade não reinicia/suspende a máquina, não
+   escreve políticas nem consulta GPU. Captura filp_open com filtro do único
+   config PCI, por 120 s/32 eventos, 16 KiB por CPU. Preserva instâncias/eventos
+   alheios. O argumento/retorno são capturados pelo kretprobe; os ponteiros são
+   comparados e redigidos antes do JSONL.
+6. Após login, conferir `/run/sysworkspace-rtd3-init/<boot-id>.jsonl`, modo 3,
+   cmdline stock e módulo. Copiar o recibo privado para o estado durável antes de
+   outro reboot. `module_already_loaded=true` à prontidão significa cobertura
+   tardia. Zero eventos não prova sucesso. Conferir overruns, unparsed, cap,
+   linha parcial, perfil de misses e Build ID efetivo, sem qualificar perdas
+   desconhecidas como zero. A admissão atual não prova execução no próximo boot.
+
+`--verify` só admite/faz filtro/remove a sonda em cópias root-owned `/run`, sem
+habilitar nem provocar filp_open. As estruturas/errno/redação têm fixtures
+isoladas; a operação nativa de filp_open na inicialização ainda exige o boot.
+
+Recuperação/cancelamento: se não arrancou, remover só `init-armed` próprio após
+conferir o conteúdo e desabilitar esta unidade. Não editar GRUB/defaults. Após
+captura, preservar JSONL e init-claimed, desabilitar a unidade e remover apenas
+os três ficheiros/lib e unidade próprios por hashes; daemon-reload. Não remover
+trace_capture.py da instalação CPUFreq anterior. Nunca truncar dynamic_events,
+error_log ou o buffer global. O coletor remove só o seu evento/instância; se
+reportar falha de limpeza, inspecionar exatamente os nomes do recibo antes de agir.

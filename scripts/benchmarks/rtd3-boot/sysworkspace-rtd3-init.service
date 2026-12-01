@@ -1,0 +1,21 @@
+[Unit]
+Description=One-boot finite NVIDIA PCI config open observation
+DefaultDependencies=no
+Wants=sys-kernel-tracing.mount
+After=sys-kernel-tracing.mount systemd-remount-fs.service
+Before=systemd-modules-load.service systemd-udev-trigger.service sysinit.target
+Conflicts=shutdown.target
+Before=shutdown.target
+ConditionPathExists=/var/lib/sysworkspace-rtd3-experiment/init-armed
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-rtd3-init/trace-init.py
+TimeoutStartSec=10
+RuntimeMaxSec=135
+TimeoutStopSec=5
+UMask=0077
+
+[Install]
+WantedBy=sysinit.target
