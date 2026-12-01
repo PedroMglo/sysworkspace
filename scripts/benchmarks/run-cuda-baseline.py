@@ -53,6 +53,10 @@ def run(command, deadline):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--deadline", type=int, choices=range(1, 46), default=45, metavar="1..45")
-    parser.add_argument("command", nargs="+", help="compiled CUDA benchmark and arguments")
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="compiled CUDA benchmark and arguments")
     args = parser.parse_args()
+    if args.command[:1] == ["--"]:
+        args.command = args.command[1:]
+    if not args.command:
+        parser.error("a compiled CUDA benchmark command is required")
     raise SystemExit(run(args.command, args.deadline))

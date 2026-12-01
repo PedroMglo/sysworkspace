@@ -1,3 +1,5 @@
+> **Correção do proprietário, 30-11-2026:** a observação histórica dos 2 GHz ocorreu em poupança de energia e com bateria quase esgotada. Os registos desta auditoria descrevem AC/performance; a discrepância temporal permanece sem reconciliação causal. Não usar os 2 GHz como prova de bloqueio artificial, nem atribuí-los às campanhas TESY. Ver [seguimento medido de 01-12](../2026-12-01-px13.md).
+
 # 05 · Engenharia reversa com REA
 
 O servidor MCP respondeu a chamadas de `inspect_gpu_code_objects` sobre três ficheiros locais. A inspeção foi estática. O executável de teste foi também executado e observado por CUDA e Nsight Systems. Ver [04 · GPU](04-gpu-performance.md).

@@ -2,6 +2,7 @@
 // Use the thermal supervisor in run-cuda-baseline.py.
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <vector>
 #include <cuda_runtime.h>
@@ -27,7 +28,14 @@ static double monotonic_seconds() {
     return now.tv_sec + 1e-9 * now.tv_nsec;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    if (argc > 2 || (argc == 2 && std::strcmp(argv[1], "--blocking-sync") != 0)) {
+        std::fprintf(stderr, "usage: %s [--blocking-sync]\n", argv[0]);
+        return 2;
+    }
+    // Select before context creation. Keep the default as an explicit control.
+    // Blocking waits release the host thread; they may cost launch latency.
+    if (argc == 2) check(cudaSetDeviceFlags(cudaDeviceScheduleBlockingSync));
     constexpr int n = 2048;
     constexpr size_t elements = n * n;
     constexpr size_t bytes = elements * sizeof(float);

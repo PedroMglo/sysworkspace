@@ -1,0 +1,22 @@
+[Unit]
+Description=Single-boot CPUFreq and discrete GPU power observation
+DefaultDependencies=no
+After=local-fs.target sys-kernel-tracing.mount
+Wants=sys-kernel-tracing.mount
+Before=user@1000.service greetd.service display-manager.service nvidia-powerd.service asusd.service power-profiles-daemon.service
+Conflicts=shutdown.target
+Before=shutdown.target
+ConditionPathExists=/var/lib/sysworkspace-boot-power-observer/armed
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-boot-power-observer/observer.py run
+ExecStopPost=/usr/bin/python3 -I -B /usr/local/libexec/sysworkspace-boot-power-observer/observer.py cleanup
+UMask=0077
+TimeoutStartSec=12
+RuntimeMaxSec=500
+TimeoutStopSec=8
+
+[Install]
+WantedBy=sysinit.target
