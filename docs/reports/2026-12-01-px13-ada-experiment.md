@@ -816,3 +816,8 @@ São offsets ET_REL, não endereços carregados. Isto confirma o mecanismo de
 seleção estática e a fronteira opaca, **não o ramo executado no bloqueio**,
 nem uma escrita MMIO causal concreta. Raw e notas estão em
 `local/px13-unlock-20261201/rea-rm-object-ug6sm6i9/`, sem sessão nativa ativa.
+
+A continuação seguinte está em
+[diagnóstico por estágios PM](2026-12-03-px13-suspend-stages.md): captura estática
+privada, teste parcial devices e protocolo para isolar a repetição de ciclos.
+É preparação/validação do instrumento; não ativa o desbloqueio no boot diário.
