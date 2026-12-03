@@ -1,5 +1,13 @@
 # NVIDIA · perfis de retoma de um boot
 
+Estado físico em 03-12-2026: ambos os canários foram retirados, sem adoção diária.
+Nenhum qualificou suspensão com D3hot. No controlo legacy, a VRAM passou mas o
+SSD USB perdeu a ligação: não é sucesso global da plataforma. Ver resultados,
+cobertura e recuperação no
+[relatório experimental](../../../docs/reports/2026-12-01-px13-ada-experiment.md#resultado-dos-controlos-s0ix0-e-procfs-legacy-3-de-dezembro).
+Os comandos abaixo documentam o mecanismo; não reativar estado retirado nem
+interpretar um carregamento correto como qualificação de retoma.
+
 Este controlador reutiliza o mesmo módulo b058/RTD3 fisicamente qualificado para
 preparar duas combinações **não qualificadas**. Não contém Ada, firmware,
 suspensão, reinício, alteração de limites, rebuild de initramfs ou carregamento

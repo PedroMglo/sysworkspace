@@ -5,8 +5,8 @@ a integração da [PR #51](https://github.com/PedroMglo/sysworkspace/pull/51).
 O proprietário retomou explicitamente a investigação experimental. A #47
 permanece concluída: esta hipótese não altera os critérios do observador CPUFreq.
 
-**Resultado físico de 02-12:** o desbloqueio funciona neste ASUS enquanto a GPU
-não passa por runtime suspend: FP16/FP32 aproximadamente 32 → 64 TF/s e cuBLAS
+**Resultado medido:** o desbloqueio funciona neste ASUS enquanto a GPU
+não passa por D3cold: FP16/FP32 aproximadamente 32 → 64 TF/s e cuBLAS
 FP16/BF16 com acumulação FP32 +43,6% a +63,3% nesta comparação. Um ciclo real
 até D3cold perde os seletores e o ganho. A referência temporária foi libertada,
 os módulos de diagnóstico removidos e a política auto conservada. O arranque
@@ -15,8 +15,12 @@ O teste seguinte confirmou retenção dos seletores em D3hot e recuperação fí
 da baseline normal sem auxiliares. A variante D3hot desde o arranque foi depois
 ensaiada: mantém o ganho após repouso, mas a retoma do sistema está bloqueada
 também no controlo sem desbloqueio. As três entradas Ada foram retiradas do menu,
-conservando imagens/provas. A pedido do proprietário, está em preparação um
-ensaio isolado do percurso NVIDIA sem S0ix para procurar uma correção.
+conservando imagens/provas. Em 03-12, os controlos adicionais S0ix=0 e procfs
+legacy também não qualificaram a retoma D3hot; os seus canários foram retirados.
+O controlo legacy preservou a VRAM, mas perdeu o SSD USB e falhou a plataforma.
+A recuperação diária e seis casos CUDA passaram; o TESY foi libertado. O
+coletor passou a detetar perda de dispositivos/erros kernel. Essa versão teve
+regressões simuladas e observação nativa, sem nova suspensão física.
 As secções seguintes conservam a sequência das hipóteses e as suas revisões.
 
 ## Pergunta e mecanismo
