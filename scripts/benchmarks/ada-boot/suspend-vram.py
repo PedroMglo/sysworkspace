@@ -1,4 +1,4 @@
-"""Keep the existing checked 6 GiB fixture across one controlled D3hot s2idle.
+"""Check 6 GiB across a system-PM control or a partial test of device callbacks.
 
 Ordinary owner only; run in a reserved window. Signal/terminate only owned
 children. Raw stays private. Root helper preserves foreign alarms/inhibitors.
@@ -23,8 +23,10 @@ SHA = "8e800530df67e9488cd6a1c4516aca019cc8f5238efbbf5f007acfb24239b14d"
 
 def previous_platform_failure(directory):
     for path in directory.glob("*/receipt.json"):
-        result = json.loads(path.read_text()).get("suspend_result", {})
-        if result.get("platform_health", {}).get("passed") is False:
+        record = json.loads(path.read_text())
+        result = record.get("suspend_result", {})
+        if (result.get("platform_health", {}).get("passed") is False
+                or (result.get("system_suspend_requested") and record.get("status") == "failed")):
             return path.parent.name
     return None
 
@@ -35,7 +37,11 @@ def main():
     controls = parser.add_mutually_exclusive_group()
     controls.add_argument("--normal-d3hot-control", action="store_true")
     controls.add_argument("--normal-s2idle-control", action="store_true")
+    parser.add_argument("--trace-callbacks", action="store_true", help="private trace on a normal control")
+    parser.add_argument("--pm-test-devices", action="store_true", help="partial callback test, not actual s2idle")
     args = parser.parse_args()
+    if (args.pm_test_devices or args.trace_callbacks) and not (args.normal_d3hot_control or args.normal_s2idle_control):
+        parser.error("callback diagnostics require a normal control without Ada")
     if os.getuid() == 0 or not re.fullmatch(r"[a-z0-9-]{1,60}", args.label):
         raise SystemExit("ordinary owner and fresh simple label required")
     options = Path("/proc/cmdline").read_text().split()
@@ -65,6 +71,7 @@ def main():
     dest.parent.mkdir(mode=0o700, exist_ok=True)
     dest.mkdir(mode=0o700)
     record = {"boot_id": boot, "fixture_sha256": SHA, "normal_d3hot_control": args.normal_d3hot_control,
+              "pm_test_devices": args.pm_test_devices, "trace_callbacks": args.trace_callbacks or args.pm_test_devices,
               "normal_s2idle_control": args.normal_s2idle_control,
               "initial_mem_available_bytes": available,
               "nvidia_params": dict(re.findall(
@@ -107,6 +114,10 @@ def main():
                 command.append("--normal-d3hot-control")
             if args.normal_s2idle_control:
                 command.append("--normal-s2idle-control")
+            if args.trace_callbacks:
+                command.append("--trace-callbacks")
+            if args.pm_test_devices:
+                command.append("--pm-test-devices")
             root = subprocess.run(command,
                                   capture_output=True, text=True, timeout=150)
             record.update(suspend_rc=root.returncode, suspend_stdout=root.stdout, suspend_stderr=root.stderr)
