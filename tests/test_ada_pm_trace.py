@@ -247,7 +247,7 @@ class PMTraceTests(unittest.TestCase):
                 self.assertTrue(report["instance_removed"])
 
     def test_raw_trace_cap_and_partial_line_cannot_report_complete(self):
-        self.assertEqual(PM.RAW_LIMIT, 1024 * 1024)
+        self.assertEqual(PM.RAW_LIMIT, 4 * 1024 * 1024)
         for raw in (b"x" * 256 + b"\n", b"complete length but missing newline"):
             with self.subTest(length=len(raw)), patch.object(PM, "RAW_LIMIT", 128):
                 capture = self.capture()

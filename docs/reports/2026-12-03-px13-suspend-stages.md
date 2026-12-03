@@ -217,3 +217,9 @@ captura usa somente eventos estáticos numa instância própria.
 Raw/recibos ficam em `local/px13-unlock-20261201/`, internos,
 privados, T2 com revisão em 14 dias e sem eliminação automática. Fontes do driver,
 firmware e artefactos de recuperação protegidos mantêm-se conservados.
+
+A [ronda seguinte de callbacks e USB](2026-12-03-px13-usb-s2idle.md) qualificou
+ambos os parciais, comparou primeiros ciclos reais com/sem SanDisk e distinguiu
+tempo no laço s2idle de congelamento do relógio. O limite de texto do coletor
+passou a 4 MiB nessa continuação; os resultados acima conservam a revisão e os
+limites efetivamente usados nesta ronda anterior.
