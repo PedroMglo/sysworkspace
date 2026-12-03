@@ -436,11 +436,25 @@ class S0ixCanaryTests(unittest.TestCase):
                 patch.object(C, "command", return_value="disabled\n"), \
                 self.assertRaisesRegex(ValueError, "enabled"):
             C.native_integration()
-        with patch.object(C, "fingerprint", return_value={}), \
-                patch.object(C, "command", side_effect=["enabled\n", native_unit("nvidia-suspend.service")]), \
-                patch.object(Path, "is_symlink", return_value=False), \
-                self.assertRaisesRegex(ValueError, "enablement"):
-            C.native_integration()
+        with tempfile.TemporaryDirectory() as name:
+            fragment = Path(name) / "nvidia-suspend.service"
+            text = native_unit(fragment.name).replace(
+                "# /usr/lib/systemd/system/" + fragment.name, "# " + str(fragment), 1)
+            fragment.write_text(text)
+            real_resolve = Path.resolve
+
+            def fixture_resolve(path, **kwargs):
+                # This regression must also fail if it ever reaches a real
+                # host unit, including on Fedora where that unit exists.
+                self.assertEqual(path, fragment)
+                return real_resolve(path, **kwargs)
+
+            with patch.object(C, "fingerprint", return_value={}), \
+                    patch.object(C, "command", side_effect=["enabled\n", text]), \
+                    patch.object(Path, "is_symlink", return_value=False), \
+                    patch.object(Path, "resolve", fixture_resolve), \
+                    self.assertRaisesRegex(ValueError, "enablement"):
+                C.native_integration()
 
     def test_legacy_runtime_verifies_native_units_before_load_and_procfs_after(self):
         C.configure_profile("legacy")
