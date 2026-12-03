@@ -18,7 +18,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 GUARD_SHA = "f80320c7ac66da6534066e14f55fb1ec6a8dffa31e58be6a59ca9f10827685a1"
-TRACE_SHA = "0b43cd26ddbbefd247c584ec4301fab9ad446cd1420605c48e2ded9099eb0975"
+TRACE_SHA = "22601d07d0c188405a6fbfe29317fed29c9d09ba6d0ab670d74418141d283ced"
 FAIL_COUNTERS = ("fail", "failed_freeze", "failed_prepare", "failed_resume", "failed_resume_early",
                  "failed_resume_noirq", "failed_suspend", "failed_suspend_late", "failed_suspend_noirq")
 

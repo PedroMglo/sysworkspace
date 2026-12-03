@@ -40,7 +40,9 @@ BUFFER_KB = 1024
 # before any PM operation. Keep the exact Build ID and readback guards, not an
 # interval. The attribute does not measure physically allocated KiB.
 BUFFER_READBACK_KB = 1027
-RAW_LIMIT = 1024 * 1024
+# TEST_DEVICES already produced ~639 kB. Real sleep adds late/noirq phases;
+# retain a bounded 4 MiB text budget rather than assume the 1 MiB partial budget.
+RAW_LIMIT = 4 * 1024 * 1024
 CONTROL_LIMIT = 64 * 1024
 STATS_LIMIT = 4096
 KERNEL = "7.3.6-200.fc44.x86_64"
