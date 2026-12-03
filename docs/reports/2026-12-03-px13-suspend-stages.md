@@ -67,6 +67,15 @@ ativa a captura. As guardas exigem baseline diária sem Ada, AC/bateria suficien
 ausência de workloads alheios, sessão autorizada e USB sem filesystems montados.
 As partições NTFS via FUSE também são reconhecidas pelo dispositivo de origem;
 o número virtual major/minor de FUSE não permite contornar essa guarda.
+Na revisão da PR #53, a mesma lacuna foi corrigida para Btrfs: o mountinfo pode
+ter major/minor anónimo e a origem pode nomear apenas um membro interno de um
+filesystem com outro membro USB. A guarda lê os dispositivos de suporte em
+[`/sys/fs/btrfs/UUID/devices`](https://btrfs.readthedocs.io/en/latest/ch-sysfs.html#uuid-devices),
+sem abrir dados do disco. Se encontrar um membro USB num Btrfs montado,
+bloqueia conservadoramente os targets Btrfs visíveis, pois sysfs é global e os
+mounts podem estar noutro namespace. Metadados ausentes/incompletos também
+reprovam a consulta. Não se afirma cobertura genérica de dispositivos compostos
+por device-mapper ou de alterações concorrentes posteriores à observação.
 Um SSD ocupado não é desmontado à força nem se encerram aplicações para obter
 condições. O helper conserva RTC e inibidores alheios, usa logind com
 ROOT_CHECK_INHIBITORS e só repõe os controlos próprios. Se outro agente alterar
@@ -197,8 +206,12 @@ ronda terminou; os restantes reinícios autorizados não são uma reserva perman
 ## Verificação do código e conservação
 
 As fixtures recusam dependências em paths do anfitrião. Ruff e whitespace passaram;
-`scripts/check.py` aprovou 890 ficheiros. A suite completa final passou 2281 testes
-em 129,476 s, com 38 skips. O observador CPUFreq da #47 não foi alterado: esta
+`scripts/check.py` aprovou 890 ficheiros. A suite completa final passou 2283 testes
+em 131,383 s, com 38 skips. Os 11 testes de estágios, incluindo as regressões
+Btrfs acrescentadas na revisão, passaram. Uma consulta
+nativa, somente de metadados, reconheceu os dois mounts USB reais e não rejeitou
+por engano o Btrfs interno isolado. Não houve novo ensaio PM nesta revisão.
+O observador CPUFreq da #47 não foi alterado: esta
 captura usa somente eventos estáticos numa instância própria.
 
 Raw/recibos ficam em `local/px13-unlock-20261201/`, internos,

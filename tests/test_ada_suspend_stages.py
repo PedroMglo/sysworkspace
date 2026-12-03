@@ -81,7 +81,11 @@ class StagesTests(unittest.TestCase):
             mounts = base / "mountinfo"
             mounts.write_text("1 0 259:3 / / rw - btrfs /dev/nvme0n1p3 rw\n"
                               "2 1 8:2 / /mnt/protected rw - ext4 /dev/sda2 rw\n")
-            self.assertEqual(S.mounted_usb_storage(block, mounts), ["/mnt/protected"])
+            btrfs = base / "btrfs"
+            members = btrfs / "11111111-1111-1111-1111-111111111111" / "devices"
+            members.mkdir(parents=True)
+            (members / "nvme0n1p3").symlink_to(block / "nvme0n1p3", target_is_directory=True)
+            self.assertEqual(S.mounted_usb_storage(block, mounts, btrfs=btrfs), ["/mnt/protected"])
 
     def test_fuse_ntfs_on_usb_is_not_hidden_by_its_virtual_mount_device_number(self):
         with tempfile.TemporaryDirectory() as name:
@@ -99,6 +103,42 @@ class StagesTests(unittest.TestCase):
             mounts = base / "mountinfo"
             mounts.write_text(f"2 1 0:42 / /media/gaming rw - fuseblk {alias} rw\n")
             self.assertEqual(S.mounted_usb_storage(block, mounts, devroot), ["/media/gaming"])
+
+    def test_btrfs_anonymous_mount_number_includes_usb_members_beyond_mount_source(self):
+        with tempfile.TemporaryDirectory() as name:
+            base = Path(name)
+            block, btrfs = base / "block", base / "btrfs"
+            block.mkdir()
+            members = btrfs / "11111111-1111-1111-1111-111111111111" / "devices"
+            members.mkdir(parents=True)
+            for dev, relative, number in (("sda1", "devices/usb6/6-1/block/sda/sda1", "8:1"),
+                                          ("nvme0n1p3", "devices/pci/nvme0n1p3", "259:3")):
+                target = base / relative
+                target.mkdir(parents=True)
+                (target / "dev").write_text(number)
+                (block / dev).symlink_to(target, target_is_directory=True)
+                (members / dev).symlink_to(target, target_is_directory=True)
+            mounts = base / "mountinfo"
+            for source in ("/dev/sda1", "/dev/nvme0n1p3"):
+                with self.subTest(source=source):
+                    mounts.write_text(f"2 1 0:42 / /media/btrfs rw - btrfs {source} rw\n")
+                    self.assertEqual(S.mounted_usb_storage(block, mounts, btrfs=btrfs), ["/media/btrfs"])
+
+    def test_btrfs_missing_or_unreadable_backing_metadata_never_passes_the_guard(self):
+        with tempfile.TemporaryDirectory() as name:
+            base = Path(name)
+            block, btrfs = base / "block", base / "btrfs"
+            block.mkdir()
+            btrfs.mkdir()
+            mounts = base / "mountinfo"
+            mounts.write_text("2 1 0:42 / /media/btrfs rw - btrfs /dev/sda1 rw\n")
+            with self.assertRaisesRegex(ValueError, "without backing-device metadata"):
+                S.mounted_usb_storage(block, mounts, btrfs=btrfs)
+            members = btrfs / "11111111-1111-1111-1111-111111111111" / "devices"
+            members.mkdir(parents=True)
+            (members / "missing").symlink_to(base / "absent", target_is_directory=True)
+            with self.assertRaises(OSError):
+                S.mounted_usb_storage(block, mounts, btrfs=btrfs)
 
     def run_main(self, *, mounted=False, setup=True, cleanup=True, foreign_change=False, fail_counter=False,
                  native_complete=True):

@@ -154,16 +154,20 @@ def check_platform_resume(before, cursor):
     return platform_health(before, block_devices(), [row.get("MESSAGE", "") for row in rows])
 
 
-def mounted_usb_storage(block=Path("/sys/class/block"), mountinfo=Path("/proc/self/mountinfo"), devroot=Path("/dev")):
+def mounted_usb_storage(block=Path("/sys/class/block"), mountinfo=Path("/proc/self/mountinfo"),
+                        devroot=Path("/dev"), btrfs=Path("/sys/fs/btrfs")):
     usb = {path.name: (path / "dev").read_text().strip() for path in block.iterdir()
            if re.search(r"/usb\d+/", str(path.resolve()))}
     nodes = {devroot / name for name in usb}
     mounted = []
+    btrfs_mounts = []
     for row in mountinfo.read_text().splitlines():
         fields = row.split()
         separator = fields.index("-")
         if fields[2] in usb.values():
             mounted.append(fields[4])
+        elif fields[separator + 1] == "btrfs":
+            btrfs_mounts.append(fields[4])
         elif fields[separator + 1] == "fuseblk":
             # ntfs-3g has a FUSE major/minor, not the USB partition number.
             # Resolve only its backing-device metadata; never open disk data.
@@ -172,6 +176,24 @@ def mounted_usb_storage(block=Path("/sys/class/block"), mountinfo=Path("/proc/se
                 raise ValueError("unresolved FUSE block source; preserve mounted filesystem")
             if source.resolve(strict=True) in nodes:
                 mounted.append(fields[4])
+    if btrfs_mounts:
+        # Btrfs mountinfo uses an anonymous device number. Its source alone
+        # also misses a USB member when another member supplies the mount name.
+        # sysfs UUID/devices describes all backing devices of mounted Btrfs.
+        groups = []
+        for fs in btrfs.iterdir():
+            if not re.fullmatch(r"[0-9a-fA-F-]{36}", fs.name):
+                continue
+            members = {(member / "dev").read_text().strip() for member in (fs / "devices").iterdir()}
+            if not members or any(not re.fullmatch(r"\d+:\d+", number) for number in members):
+                raise ValueError("incomplete Btrfs backing-device metadata; preserve mounted filesystems")
+            groups.append(members)
+        if not groups:
+            raise ValueError("mounted Btrfs without backing-device metadata; preserve mounted filesystems")
+        if any(members & set(usb.values()) for members in groups):
+            # Conservatively block all Btrfs mount targets: sysfs is global,
+            # and this mount namespace may not expose the particular USB mount.
+            mounted.extend(btrfs_mounts)
     return mounted
 
 
