@@ -360,3 +360,16 @@ SAVEHIST=100000
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_SAVE_NO_DUPS
 setopt SHARE_HISTORY
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '@HOME@/google-cloud-sdk/path.zsh.inc' ]; then . '@HOME@/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '@HOME@/google-cloud-sdk/completion.zsh.inc' ]; then . '@HOME@/google-cloud-sdk/completion.zsh.inc'; fi
+
+# fnm
+FNM_PATH="@HOME@/.local/share/fnm"
+if [ -d "$FNM_PATH" ]; then
+  export PATH="$FNM_PATH:$PATH"
+  eval "$(fnm env --shell zsh)"
+fi

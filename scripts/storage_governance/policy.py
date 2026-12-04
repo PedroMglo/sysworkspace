@@ -31,6 +31,10 @@ def load(path=DEFAULT, home=None):
         row['path'] = str(expand(row['path'], home))
         if not row['path'].startswith('/') or '..' in Path(row['path']).parts:
             raise ValueError('unsafe resource path')
+    for scope in ('home', 'system'):
+        rule = spec['transaction_retention'][scope]
+        if any(type(rule[key]) is not int or rule[key] < 0 for key in ('keep_latest', 'min_age_days')):
+            raise ValueError('invalid transaction retention rule')
     spec['project_roots'] = [str(expand(p, home)) for p in spec['project_roots']]
     spec['critical_paths'] = [str(expand(p, home)) for p in spec['critical_paths']]
     profiles = json.loads((DEFAULT.parent / 'resource-kinds.json').read_text())

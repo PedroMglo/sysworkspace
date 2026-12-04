@@ -34,6 +34,25 @@
           "reason": "Select the stable 120 Hz default for the AOC external display, preserving its position, scale and other monitor profile data; no physical display configuration was changed by this source review."
         }
       }
+    },
+    ".zshrc": {
+      "profiles": {
+        "original": {
+          "before_sha256": "7e4a19aefd300059d29ddfe3c63ca1bc43b867b1469b43a4b6da7afc911e8c6d",
+          "after_sha256": "d79853b8d5e137a47007546564eebde1b5366fdaa2d8e8a8200c77aec5cd971f",
+          "reason": "Capture the guarded Google Cloud SDK and fnm shell integration already active in HOME; lines act only when the tool directory exists. Tools are declared as manual account applications; no credentials or tool state captured."
+        }
+      }
+    },
+    ".config/hypr/conf/coucou-voice.lua": {
+      "before_sha256": "3ea3493ad63c4ce487aeebbe3b789d68a9b710c06a254717fb7ed623dc253627",
+      "after_sha256": "6433e57aa753d8e03ea5525fd366dad94bef224e502451e811ac3d1c6871b48d",
+      "reason": "Launch the voice session through the versioned user-prefix launcher recorded by the Coucou recipe, matching the active HOME; the system RPM stays a fallback."
+    },
+    ".config/autostart/Coucou.desktop": {
+      "before_sha256": "566953d8ae094061c52f31dc5de749805deed47711753119507f5551ce0cf409",
+      "after_sha256": "cae5d924ca7fd58aef3bc602aad7fe3ebd0e4f4b6d81c6e68a27629bee5b8979",
+      "reason": "Autostart through the versioned user-prefix launcher recorded by the Coucou recipe, matching the active HOME; the system RPM stays a fallback."
     }
   }
 }

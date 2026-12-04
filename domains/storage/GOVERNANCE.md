@@ -54,6 +54,30 @@ Alertas são JSON/journal e notificações locais deduplicadas por seis horas;
 falhas e fontes inacessíveis mantêm UNKNOWN.
 Nenhum serviço é parado ou reiniciado por um alerta.
 
+### Backups e journals de transação
+
+```sh
+storage-governance transactions          # resumo por classe
+storage-governance transactions --json   # lista completa
+```
+
+Owners: gestor HOME (`~/.local/state/hyprland-setup/backups`, usado por
+`history/rollback/recover --layer home`) e gestor system
+(`/var/backups/fedora-hyprland`, journal 0644 legível sem sudo). Ambos são T1
+internos em `governance.json`; `transaction_retention` define quantos manter e a
+idade mínima. Classes:
+
+- `required-for-recovery`: operação inacabada ou journal ilegível; `recover` depende dela.
+- `current-rollback`: transação aplicada mais recente para pelo menos um alvo.
+- `unrecognized`: snapshots manuais/legados sem journal; revisão manual.
+- `recent`: dentro das N mais recentes ou da idade mínima.
+- `expirable-candidate`: as restantes; só candidatas.
+
+O relatório não apaga nada nem depende do SSD externo. Uma remoção exige lista
+revista e autorização. Estes backups ficam no NVMe interno: protegem contra
+erros de aplicação, **não** sobrevivem à perda do disco. A reinstalação parte
+das fontes no Git e dos backups externos de dados.
+
 ## Builds e trabalho dos agentes
 
 Antes de criar SDKs/targets, consultar a política e o inventário. T0 é sistema
@@ -157,7 +181,8 @@ ln -s "$HOME/sysworkspace/scripts/storage_governance.py" "$HOME/.local/bin/stora
 systemctl --user link "$HOME/sysworkspace/domains/storage/systemd/"storage-governance-*.service
 systemctl --user link "$HOME/sysworkspace/domains/storage/systemd/"storage-governance-*.timer
 systemctl --user daemon-reload
-systemctl --user enable --now storage-governance-audit.timer storage-governance-measure.timer
+systemctl --user enable --now storage-governance-audit.timer storage-governance-measure.timer \
+  storage-governance-retention.timer
 systemctl --user start storage-governance-audit.service
 ```
 
@@ -166,10 +191,46 @@ idle, CPUWeight/IOWeight baixos, memória/tarefas/tempo limitados. Lock comum re
 auditorias concorrentes com rc75; não acumula trabalhos. systemd-analyze verify
 e execução real devem confirmar compatibilidade. Timers não dependem do SSD.
 
-Rollback: desativar/parar **estes dois timers**, aguardar auditoria em curso,
-remover apenas os quatro links que apontam para estas fontes e o link da CLI;
+Rollback: desativar/parar **estes três timers**, aguardar auditoria em curso,
+remover apenas os seis links que apontam para estas fontes e o link da CLI;
 daemon-reload. Preservar estado privado e dados dos projetos. Desativar a
 monitorização não desfaz a migração Code nem apaga targets/relatórios.
+
+## Retenção por regra (ficheiro ou pasta)
+
+O utilizador escolhe um caminho e um limite; a partir daí o timer
+`storage-governance-retention` (cada 15 min) aplica a regra sozinho:
+
+```sh
+storage-governance retention add tmp-tesy ~/caminho --max-age 48h --every 1h          # pré-visualizar
+storage-governance retention add tmp-tesy ~/caminho --max-age 48h --every 1h --write  # ativar
+storage-governance retention preview tmp-tesy    # o que sairia agora; não apaga
+storage-governance retention run tmp-tesy        # executar já
+storage-governance retention list                # estado, última e próxima execução
+storage-governance retention history tmp-tesy    # recibos
+storage-governance retention pause|resume|remove tmp-tesy --write
+```
+
+As regras ficam em [retention-rules.json](policies/retention-rules.json) (Git,
+com `@HOME@`); commitar a alteração. Ativar uma regra autoriza execuções
+automáticas só para aquele caminho e aquelas condições; recibos e última execução
+ficam em `~/.local/state/storage-governance/retention/<id>/` (200 recibos).
+
+- A idade conta-se desde a última modificação (`mtime`). `--max-age` remove os
+  ficheiros mais antigos que o limite; `--max-size` (bytes alocados) remove depois
+  os ficheiros elegíveis mais antigos até ficar abaixo do limite. Com ambos,
+  aplica-se primeiro a idade e depois o tamanho.
+- Nunca saem: ficheiros modificados há menos de 10 min, abertos por um processo
+  (`/proc/*/fd`; âmbito `partial` quando há processos ilegíveis), com hardlinks,
+  symlinks (nem os seus destinos), outros filesystems e ficheiros de outros donos.
+  Diretórios ficam. Se os protegidos impedirem o limite, o recibo mostra
+  `bytes_over_limit`.
+- `--release-marker NOME`: só ficheiros abaixo de um diretório com esse ficheiro
+  (o produtor declara que terminou). `--verified-copy CAMINHO`: só ficheiros com
+  cópia de igual tamanho e SHA-256 nesse caminho do SSD configurado
+  (`configure-external`, UUID validado); com o SSD ausente tudo é conservado.
+- Recusa raízes que sejam/contenham HOME, `~/.local/state`, o checkout, caminhos
+  críticos ou recursos T0/T1, ou que fiquem dentro de caminhos críticos.
 
 ## Aceitação da missão
 

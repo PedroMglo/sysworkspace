@@ -2067,6 +2067,30 @@
         "Autenticar interativamente na conta e tenant de destino. Tokens, cache MSAL e credenciais em ~/.azure permanecem locais e não são capturados.",
         "Usar az ad para utilizadores e grupos Entra; a autorização depende das permissões do tenant. Os portais administrativos são aplicações web."
       ]
+    },
+    {
+      "id": "google-cloud-sdk",
+      "name": "Google Cloud SDK (gcloud) na conta",
+      "packages": [],
+      "targets": [
+        ".zshrc"
+      ],
+      "manual": [
+        "Instalado pelo instalador oficial em ~/google-cloud-sdk (observado 592.0.0); não há RPM nem fonte no Git. Reinstalar com o arquivo/instalador da Google para Linux x86_64 e responder não à alteração do .zshrc: as linhas de PATH/completion já estão na fonte revista e só atuam se o diretório existir.",
+        "Autenticar com gcloud auth login/application-default login. Credenciais e configuração em ~/.config/gcloud permanecem locais e não são capturadas."
+      ]
+    },
+    {
+      "id": "fnm",
+      "name": "fnm: gestor de versões Node.js da conta",
+      "packages": [],
+      "targets": [
+        ".zshrc"
+      ],
+      "manual": [
+        "Binário em ~/.local/share/fnm (observado fnm 1.39.0), reinstalar pelo script oficial do projeto com --skip-shell; a ativação já está na fonte revista do .zshrc e só atua se o diretório existir.",
+        "As versões Node instaladas pelo fnm e os node_modules dos projetos pertencem aos respetivos projetos; reinstalar com fnm install conforme cada projeto."
+      ]
     }
   ]
 }

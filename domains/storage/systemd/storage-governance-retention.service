@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply enabled user retention rules whose interval elapsed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/sysworkspace/scripts/storage_governance.py retention run-due
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+MemoryMax=256M
+TasksMax=32
+TimeoutStartSec=30min
+NoNewPrivileges=true

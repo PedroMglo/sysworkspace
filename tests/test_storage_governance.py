@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from storage_governance import build_inventory, builds, discovery, history, internalize, mounts, policy, producers, remediation, runtime_trace
+from storage_governance import build_inventory, builds, discovery, history, internalize, mounts, policy, producers, remediation, retention, runtime_trace, transactions
 import storage_mount_guard_admin as mount_admin
 from storage_governance.common import command, lock, private_directory, write_json
 
@@ -67,6 +67,134 @@ class StorageTests(unittest.TestCase):
         config.write_text('<!DOCTYPE c [<!ENTITY x "y">]><configuration>&x;</configuration>')
         with patch.object(producers, 'command', return_value=probe), self.assertRaises(ValueError):
             producers.syncthing(self.root)
+
+    def test_transaction_report_never_proposes_recovery_or_current_rollback(self):
+        home = self.root / 'home'
+        backups = home / '.local/state/hyprland-setup/backups'
+        backups.mkdir(parents=True, mode=0o700)
+        for path in (home, home / '.local', home / '.local/state', backups.parent):
+            path.chmod(0o700)
+        state = {'type': 'file', 'sha256': '0' * 64, 'mode': 0o644}
+
+        def journal(name, status, target='.a'):
+            directory = backups / name
+            directory.mkdir(mode=0o700)
+            record = {'target': target, 'before': {'type': 'absent'}, 'after': state}
+            (directory / 'transaction.json').write_text(json.dumps(
+                {'schema': 1, 'home': str(home), 'status': status, 'records': [record]}))
+            (directory / 'transaction.json').chmod(0o600)
+
+        journal('repo-20260101-000000-old', 'applied')
+        journal('repo-20260102-000000-new', 'applied')
+        journal('repo-20260103-000000-int', 'prepared', '.b')
+        (backups / 'manual-snapshot').mkdir(mode=0o700)
+        system = self.root / 'system'
+        for name, status, path in (('20260101-a', 'done', '/etc/x'), ('20260102-b', 'done', '/etc/x'),
+                                   ('20260103-c', 'files', '/etc/y')):
+            (system / name).mkdir(parents=True)
+            (system / name / 'journal.json').write_text(json.dumps(
+                {'status': status, 'files': [{'path': path, 'change': True}], 'actions': []}))
+        (system / '20251001-legacy').mkdir()
+        spec = {'transaction_retention': {'home': {'keep_latest': 0, 'min_age_days': 0},
+                                          'system': {'keep_latest': 0, 'min_age_days': 0}}}
+        result = transactions.report(spec, home=home, system_base=system, now=time.time() + 400 * 86400)
+        classes = {Path(r['path']).name: r['class'] for scope in result['entries'].values() for r in scope}
+        self.assertEqual(classes, {
+            'repo-20260101-000000-old': 'expirable-candidate', 'repo-20260102-000000-new': 'current-rollback',
+            'repo-20260103-000000-int': 'required-for-recovery', 'manual-snapshot': 'unrecognized',
+            '20260101-a': 'expirable-candidate', '20260102-b': 'current-rollback',
+            '20260103-c': 'required-for-recovery', '20251001-legacy': 'unrecognized'})
+        self.assertFalse(result['deletes'])
+        self.assertFalse(result['survives_internal_disk_loss'])
+        strict = {'transaction_retention': {'home': {'keep_latest': 5, 'min_age_days': 0},
+                                            'system': {'keep_latest': 0, 'min_age_days': 1000}}}
+        result = transactions.report(strict, home=home, system_base=system, now=time.time() + 400 * 86400)
+        self.assertEqual(result['summary']['home']['candidates'], [])
+        self.assertEqual(result['summary']['system']['candidates'], [])
+
+    def retention_tree(self):
+        home = self.root / 'home'
+        rootdir = home / 'scratch'
+        rootdir.mkdir(parents=True)
+        spec = {'critical_paths': [str(home / '.cargo')], 'resources': []}
+        old = time.time() - 72 * 3600
+
+        def make(name, data=b'x' * 4096, mtime=old):
+            path = rootdir / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            os.utime(path, (mtime, mtime))
+            return path
+        return home, rootdir, spec, make
+
+    def test_retention_age_rule_keeps_recent_in_use_links_and_hardlinks(self):
+        home, rootdir, spec, make = self.retention_tree()
+        expired = make('a/old.log')
+        fresh = make('new.log', mtime=time.time())
+        held = make('held.log')
+        linked = make('linked.log')
+        os.link(linked, home / 'outside-hardlink')
+        outside = home / 'outside.txt'
+        outside.write_text('keep')
+        os.utime(outside, (0, 0))
+        (rootdir / 'link').symlink_to(outside)
+        rule = {'id': 'scratch', 'path': str(rootdir), 'enabled': True, 'max_age_seconds': 48 * 3600}
+        with open(held, 'rb'):
+            receipt = retention.run(rule, spec, self.root / 'state', home=home)
+        self.assertEqual([r['path'] for r in receipt['removed']], [str(expired)])
+        self.assertTrue(fresh.exists() and held.exists() and linked.exists() and outside.exists())
+        self.assertEqual(receipt['preserved'], {'recent-write': 1, 'in-use': 1, 'hardlink': 1, 'symlink': 1})
+        log = self.root / 'state/retention/scratch/receipts.jsonl'
+        self.assertEqual(len(log.read_text().splitlines()), 1)
+        self.assertFalse(retention.due(rule, self.root / 'state', time.time() + 60))
+        self.assertTrue(retention.due(rule, self.root / 'state', time.time() + 3601))
+        self.assertFalse(retention.due(dict(rule, enabled=False), self.root / 'state', time.time() + 7200))
+
+    def test_retention_size_rule_removes_oldest_and_reports_protected_excess(self):
+        home, rootdir, spec, make = self.retention_tree()
+        first = make('1', mtime=time.time() - 3 * 3600)
+        make('2', mtime=time.time() - 2 * 3600)
+        make('3', mtime=time.time() - 60)
+        rule = {'id': 's', 'path': str(rootdir), 'enabled': True, 'max_bytes': 2 * 4096}
+        plan = retention.evaluate(rule, spec, home=home)
+        self.assertEqual([r['path'] for r in plan['remove']], [str(first)])
+        plan = retention.evaluate(dict(rule, max_bytes=1), spec, home=home)
+        self.assertEqual(len(plan['remove']), 2)
+        self.assertEqual(plan['bytes_over_limit'], 4096 - 1)
+
+    def test_retention_release_and_verified_copy_conditions(self):
+        home, rootdir, spec, make = self.retention_tree()
+        done = make('campaign-a/result.bin', b'payload')
+        make('campaign-a/RELEASED')
+        pending = make('campaign-b/result.bin', b'payload')
+        copy = self.root / 'ssd/copy'
+        (copy / 'campaign-a').mkdir(parents=True)
+        (copy / 'campaign-a/result.bin').write_bytes(b'payload')
+        rule = {'id': 't', 'path': str(rootdir), 'enabled': True, 'max_age_seconds': 3600,
+                'release_marker': 'RELEASED', 'verified_copy': str(copy)}
+        external = {'mountpoint': str(self.root / 'ssd'), 'uuid': 'u', 'fstype': 'ext4'}
+        plan = retention.evaluate(rule, spec, home=home, external=None)
+        self.assertEqual(plan['remove'], [])
+        self.assertEqual(plan['preserved'], {'external-copy-unavailable': 1, 'release-marker': 1, 'not-released': 1})
+        with patch.object(retention.mounts, 'validate'):
+            plan = retention.evaluate(rule, spec, home=home, external=external)
+            self.assertEqual([r['path'] for r in plan['remove']], [str(done)])
+            (copy / 'campaign-a/result.bin').write_bytes(b'different')
+            self.assertEqual(retention.evaluate(rule, spec, home=home, external=external)['remove'], [])
+        self.assertTrue(pending.exists())
+
+    def test_retention_refuses_home_and_protected_roots(self):
+        home, rootdir, spec, make = self.retention_tree()
+        (home / '.cargo/registry').mkdir(parents=True)
+        for path in (home, home / '.cargo/registry', home / '.local/state/x', self.root):
+            path.mkdir(parents=True, exist_ok=True)
+            rule = {'id': 'x', 'path': str(path), 'enabled': True, 'max_age_seconds': 60}
+            with self.assertRaises(ValueError):
+                retention.evaluate(rule, spec, home=home)
+        with self.assertRaises(ValueError):
+            retention.validate_rule({'id': 'x', 'path': '/tmp', 'enabled': True})
+        self.assertEqual(retention.duration('48h'), 48 * 3600)
+        self.assertEqual(retention.size('10G'), 10 * 1024 ** 3)
 
     def test_private_state_refuses_redirected_parent_and_hardlink(self):
         target = self.root / 'private'

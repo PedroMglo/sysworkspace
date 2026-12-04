@@ -10,11 +10,101 @@ import time
 
 # Resolve a global symlink to the versioned checkout, independent of cwd.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from storage_governance import build_inventory, builds, discovery, health, history, internalize, mounts, policy, producers, remediation, runtime_trace, validation
+from storage_governance import build_inventory, builds, discovery, health, history, internalize, mounts, policy, producers, remediation, retention, runtime_trace, transactions, validation
 from storage_governance.common import command, lock, plain_path, private_directory, write_json
 
 CLI = Path(__file__).resolve()
 STATE = Path.home() / '.local/state/storage-governance'
+
+
+def external_config(state):
+    path = Path(state) / 'external.json'
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def show_rule(rule, state):
+    previous = retention.last(rule, state)
+    limits = []
+    if rule.get('max_age_seconds'):
+        limits.append(f"idade > {rule['max_age_seconds'] // 3600}h")
+    if rule.get('max_bytes'):
+        limits.append(f"tamanho > {rule['max_bytes'] / 1024 ** 3:.2f} GiB")
+    extra = [k for k in ('release_marker', 'verified_copy') if rule.get(k)]
+    when = 'nunca executada'
+    if previous:
+        when = f"última {previous['time']}: " + (f"erro {previous['error']}" if 'error' in previous else
+                                                 f"{len(previous['removed'])} removidos, {previous['bytes_removed']} bytes, acima do limite {previous['bytes_over_limit']}")
+        nxt = previous['epoch'] + rule.get('every_seconds', 3600)
+        when += '; próxima ≥ ' + time.strftime('%Y-%m-%d %H:%M', time.localtime(nxt))
+    state_text = 'ativa' if rule['enabled'] else 'pausada'
+    print(f"{rule['id']:16} {state_text:8} {rule['path']}  [{', '.join(limits + extra)}] a cada {rule.get('every_seconds', 3600) // 60} min; {when}")
+
+
+def retention_command(args, spec):
+    data = retention.load()
+    rules = {rule['id']: rule for rule in data['rules']}
+    action = args.retention_action
+    if action == 'list':
+        if not rules:
+            print('Sem regras. Criar: storage-governance retention add ID PATH --max-age 48h [--max-size 10G] --write')
+        for rule in rules.values():
+            show_rule(rule, args.state)
+        return 0
+    if action == 'run-due':
+        now = time.time()
+        results = [retention.run(rule, spec, args.state, external=external_config(args.state), now=now)
+                   for rule in rules.values() if retention.due(rule, args.state, now)]
+        print(json.dumps(results, indent=2) if args.json else f'{len(results)} regra(s) executada(s).')
+        return 1 if any('error' in r for r in results) else 0
+    if action in ('add', 'pause', 'resume', 'remove'):
+        if action == 'add':
+            path = str(Path(args.path).expanduser().absolute()).replace(str(Path.home()), '@HOME@', 1)
+            rule = {'id': args.id, 'path': path, 'enabled': not args.paused,
+                    'max_age_seconds': retention.duration(args.max_age) if args.max_age else None,
+                    'max_bytes': retention.size(args.max_size) if args.max_size else None,
+                    'every_seconds': retention.duration(args.every),
+                    'release_marker': args.release_marker, 'verified_copy': args.verified_copy}
+            rule = {k: v for k, v in rule.items() if v is not None}
+            retention.validate_rule(rule)
+            retention.evaluate(rule, spec, external=external_config(args.state))  # refuse unsafe roots now
+            rules[args.id] = rule
+        elif args.id not in rules:
+            raise SystemExit(f'regra desconhecida: {args.id}')
+        elif action == 'remove':
+            rules.pop(args.id)
+        else:
+            rules[args.id]['enabled'] = action == 'resume'
+        if not args.write:
+            print(json.dumps(rules.get(args.id, {'removed': args.id}), indent=2, ensure_ascii=False))
+            print('Pré-visualização; acrescentar --write. Ativar uma regra autoriza execuções automáticas com estas condições.')
+            return 0
+        data['rules'] = list(rules.values())
+        retention.save(data)
+        print(f'Regra {args.id}: {action} gravada em {retention.RULES}; rever git diff e commitar.')
+        return 0
+    if args.id not in rules:
+        raise SystemExit(f'regra desconhecida: {args.id}')
+    rule = rules[args.id]
+    if action == 'history':
+        log = Path(args.state) / 'retention' / rule['id'] / 'receipts.jsonl'
+        rows = [json.loads(line) for line in log.read_text().splitlines()[-20:]] if log.exists() else []
+        print(json.dumps(rows, indent=2, ensure_ascii=False) if args.json else
+              '\n'.join(f"{r['time']} removidos={len(r['removed'])} " + (r.get('error') or f"bytes={r['bytes_removed']} preservados={r['preserved']}") for r in rows) or 'Sem execuções.')
+        return 0
+    if action == 'preview':
+        plan = retention.evaluate(rule, spec, external=external_config(args.state))
+    else:
+        plan = retention.run(rule, spec, args.state, external=external_config(args.state))
+    if args.json:
+        print(json.dumps(plan, indent=2, ensure_ascii=False))
+    else:
+        items = plan.get('remove', plan.get('removed', []))
+        verb = 'Removeria' if action == 'preview' else 'Removidos'
+        print(f"{verb} {len(items)} ficheiro(s), {sum(r['bytes'] for r in items)} bytes; preservados {plan.get('preserved', {})}; "
+              f"acima do limite {plan.get('bytes_over_limit', 0)} bytes" + (f"; erro: {plan['error']}" if 'error' in plan else ''))
+        for row in items[:20]:
+            print(f"  {row['reason']:4} {row['path']}")
+    return 1 if 'error' in plan else 0
 
 
 def main(argv=None):
@@ -67,6 +157,31 @@ def main(argv=None):
     prune.add_argument('--approved-plan-sha256', required=True)
     trace = sub.add_parser('trace', help='explicit, bounded eBPF open-for-write sample; native authentication required')
     trace.add_argument('--seconds', type=int, default=10)
+    tx = sub.add_parser('transactions', help='read-only retention report of HOME/system transaction backups; never deletes')
+    tx.add_argument('--json', action='store_true')
+    ret = sub.add_parser('retention', help='user retention rules for chosen paths (age/size); receipts per run')
+    rsub = ret.add_subparsers(dest='retention_action', required=True)
+    rsub.add_parser('list', help='rules, state, next and last run')
+    add = rsub.add_parser('add', help='create or replace a rule; preview unless --write')
+    add.add_argument('id')
+    add.add_argument('path')
+    add.add_argument('--max-age', help='e.g. 48h, 7d (counted from last modification)')
+    add.add_argument('--max-size', help='e.g. 10G; oldest eligible files go first')
+    add.add_argument('--every', default='1h', help='automatic frequency, e.g. 30m, 1h, 1d')
+    add.add_argument('--release-marker', help='only files below a directory holding this file are eligible')
+    add.add_argument('--verified-copy', help='only files with identical size+SHA-256 at this path on the configured external mount')
+    add.add_argument('--paused', action='store_true')
+    add.add_argument('--write', action='store_true')
+    for name, text in (('pause', 'stop automatic runs'), ('resume', 'allow automatic runs'), ('remove', 'delete the rule (not data)')):
+        r = rsub.add_parser(name, help=text)
+        r.add_argument('id')
+        r.add_argument('--write', action='store_true')
+    for name, text in (('preview', 'what would be removed now; deletes nothing'), ('run', 'apply one rule now'), ('history', 'recent receipts')):
+        r = rsub.add_parser(name, help=text)
+        r.add_argument('id')
+        r.add_argument('--json', action='store_true')
+    due = rsub.add_parser('run-due', help='timer entry point: run enabled rules whose interval elapsed')
+    due.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
     if args.action == '_external-child':
         mounts.effective_probe({'mountpoint': args.mountpoint, 'uuid': args.uuid, 'fstype': 'ext4'})
@@ -83,6 +198,12 @@ def main(argv=None):
         print(json.dumps(builds.plan(args.project), indent=2))
         return 0
     spec = policy.load(args.policy)
+    if args.action == 'retention':
+        return retention_command(args, spec)
+    if args.action == 'transactions':
+        result = transactions.report(spec)
+        print(json.dumps(result, indent=2) if args.json else transactions.render(result))
+        return 0
     if args.action == 'trace':
         private_directory(args.state)
         result = runtime_trace.sample(args.state, spec, args.seconds)
