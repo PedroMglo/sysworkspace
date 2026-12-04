@@ -9,16 +9,24 @@ PROPERTIES = 'Id,LoadState,ActiveState,SubState,Result,NRestarts'
 
 
 def service(row):
-    reasons = []
-    if row.get('LoadState') not in ('loaded', 'masked'):
+    reasons, state = [], None
+    inactive = row.get('ActiveState') == 'inactive'
+    if row.get('LoadState') == 'not-found' and inactive:
+        # Referenced by another unit but not installed; nothing is running or failing.
+        state = 'not-installed'
+    elif row.get('LoadState') not in ('loaded', 'masked'):
         reasons.append('unavailable')
     if row.get('SubState') == 'auto-restart':
         reasons.append('auto-restart')
-    if row.get('ActiveState') == 'failed' or row.get('Result') not in ('success', ''):
+    if row.get('Result') == 'exec-condition' and inactive:
+        # ExecCondition chose not to start the unit (a deliberate gate), not a failure.
+        state = 'skipped-by-condition'
+    elif row.get('ActiveState') == 'failed' or row.get('Result') not in ('success', ''):
         reasons.append('failed-or-dependency')
     owner = next((owner for prefix, owner in (('pif-', 'PIF'), ('pdkp-', 'Knowledge'),
                  ('postgres-ops-', 'PostgreSQL')) if row['Id'].startswith(prefix)), 'host')
-    return dict(unit=row['Id'], owner=owner, state='attention' if reasons else 'no-current-failure',
+    return dict(unit=row['Id'], owner=owner,
+                state='attention' if reasons else state or 'no-current-failure',
                 reasons=reasons, restarts=int(row.get('NRestarts') or 0),
                 backup_proven=False)
 

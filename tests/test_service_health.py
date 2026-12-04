@@ -17,6 +17,17 @@ class HealthTests(unittest.TestCase):
         self.assertIn('failed-or-dependency', health.service(dict(base, Result='dependency'))['reasons'])
         self.assertEqual(health.service(base)['state'], 'no-current-failure')
 
+    def test_condition_skips_and_uninstalled_references_are_not_failures(self):
+        base = dict(Id='pif-api.service', LoadState='loaded', ActiveState='inactive',
+                    SubState='dead', Result='exec-condition', NRestarts='0')
+        self.assertEqual(health.service(base)['reasons'], [])
+        self.assertEqual(health.service(base)['state'], 'skipped-by-condition')
+        self.assertIn('failed-or-dependency', health.service(dict(base, ActiveState='failed'))['reasons'])
+        missing = dict(base, Id='ypbind.service', LoadState='not-found', Result='success')
+        self.assertEqual(health.service(missing)['state'], 'not-installed')
+        self.assertIn('unavailable', health.service(dict(missing, LoadState='bad-setting'))['reasons'])
+        self.assertIn('unavailable', health.service(dict(missing, ActiveState='active'))['reasons'])
+
     def test_backup_local_without_offsite_and_recovery(self):
         row = dict(id='fixture', local_verified=True, offsite_verified=False, restore_verified=True, overdue=False)
         self.assertEqual(health.backup(row)['reasons'], ['offsite_verified'])
