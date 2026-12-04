@@ -132,8 +132,34 @@ CPUFreq; não se repetiu a sua validação nem se alterou o observador.
 A #50 continua aberta: a causa intermitente USB e o controlo D3hot como primeira
 suspensão de um boot fresco ainda não estão resolvidos. Esse controlo é sem Ada;
 mesmo que passe, não certifica sozinho retenção de permissões Tensor ou estabilidade
-do desbloqueio. Não foi acrescentado a esta ronda: um boot de teste adicional e
-outro de recuperação excederiam os quatro reinícios autorizados.
+do desbloqueio. No final da comparação UAS/BOT/UAS, acrescentar um boot de
+teste e outro de recuperação excederia os quatro reinícios dessa reserva.
+
+## Janela seguinte para D3hot primeiro
+
+O proprietário autorizou uma nova janela de cerca de 20 minutos, com até dois
+reinícios incluindo recuperação e sem contactos com o TESY. A reserva local
+ficou delimitada entre 00h39m37s e 00h59m37s UTC de 4 de dezembro de 2026.
+O primeiro reboot normal foi pedido às 00h42m54s, depois da publicação do commit
+R3. O preflight só foi executado às 01h01m57s e recusou a admissão por prazo
+expirado, antes de configurar tracing, reservar VRAM ou alterar D3cold.
+O controlo D3hot primeiro ficou **NOT_RUN**.
+
+O boot devolvido foi conferido separadamente para concluir a recuperação.
+Kernel, núcleo NVIDIA e parâmetros mantinham a baseline diária revista,
+pm_test=none, auto, D3cold permitido=1, UAS e parâmetros de quirks vazios.
+O journal acessível desse boot não continha entradas de suspensão. AC=1,
+bateria 91% e perfil performance foram observados na conferência.
+As duas partições já estavam montadas com UUID, tipo e opções originais.
+Os seis casos numéricos CUDA FP16/BF16 passaram com failures=0 e max_abs=0.
+O inibidor temporário terminou com a verificação.
+
+Foi utilizado um dos dois reinícios autorizados. A recuperação ficou confirmada
+no boot normal devolvido, sem necessidade do segundo reinício. A reserva foi
+encerrada, com zero mensagens TESY. A captura e os recibos desta conferência
+permanecem no mesmo diretório privado. Esta ronda acrescenta a confirmação de
+recuperação e deixa pendente o ensaio D3hot primeiro, que requer nova janela de
+disponibilidade e confirmação da condição de primeira suspensão.
 
 Os dez testes específicos cobrem seleção de boot, inputs ambíguos, configuração
 alheia, retirada por hash e preservação do default. Suite completa: 2293 testes
