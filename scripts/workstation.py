@@ -315,9 +315,7 @@ def track_package(name, group, description, write):
         print('Pré-visualização; acrescentar --write para guardar no manifesto.')
 
 
-def main(argv=None):
-    if not (sys.argv[1:] if argv is None else argv):
-        return experience.default(ROOT)
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
     household.add_parser(subs)
@@ -359,6 +357,13 @@ def main(argv=None):
     p.add_argument('--group', required=True)
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
+    return parser
+
+
+def main(argv=None):
+    if not (sys.argv[1:] if argv is None else argv):
+        return experience.default(ROOT)
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == 'home':
         return household.handle(args, ROOT)
