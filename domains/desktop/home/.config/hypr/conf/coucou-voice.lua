@@ -30,7 +30,7 @@ local function toggle(code)
     return function()
         if candidate ~= code then return end
         candidate = nil
-        hl.dispatch(hl.dsp.exec_cmd("coucou --voice-session"))
+        hl.dispatch(hl.dsp.exec_cmd("@HOME@/.local/bin/coucou --voice-session"))
     end
 end
 hl.bind("SUPER + SUPER_L", toggle(super_left), { release = true, description = "Coucou: iniciar/parar conversa com os pets" })

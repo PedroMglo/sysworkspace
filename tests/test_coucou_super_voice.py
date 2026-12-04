@@ -32,7 +32,7 @@ end
     def test_both_super_keys_toggle_only_once_per_release(self):
         self.run_lua('''
 key(133, 1); key(133, 1); release(133)
-assert(#sent == 1 and sent[1] == "coucou --voice-session")
+assert(#sent == 1 and sent[1] == "@HOME@/.local/bin/coucou --voice-session")
 release(133); assert(#sent == 1)
 key(134, 1); release(134); assert(#sent == 2)
 assert(binds["SUPER + SUPER_L"].opts.release)
