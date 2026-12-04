@@ -41,6 +41,12 @@ original completo é prova de recuperação, não autorização para sobrescreve
 alterações concorrentes. Rollback do serviço/helpers usa os arquivos e hashes
 do recibo privado. A preferência atual é manter a retirada, sem reativar uploads.
 
+O helper `/usr/local/sbin/sdisk-ssd-ext-attach` é gerado separadamente pela
+[recipe optional-ssd](OPTIONAL-SSD.md) e não era alterado pela retirada:
+continuava a montar `~/MOSAIC-out` e falhava em cada arranque. Depois de retirar
+o MOSAIC, voltar a renderizar o helper sem esse alvo e confirmar
+`systemctl show -p Result sdisk-ssd-ext-attach.service` = success (feito em 04-12-2026).
+
 Validação final: os dois caminhos antigos não existem, `findmnt` não contém o
 alias, a unidade user está not-found, fstab não contém MOSAIC e o SSD principal
 mantém o UUID e mount point. Referências em inventários históricos observados
