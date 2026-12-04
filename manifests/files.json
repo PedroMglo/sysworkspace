@@ -1174,6 +1174,14 @@
       "domain": "development"
     },
     {
+      "target": ".gitconfig",
+      "source": "domains/development/home/.gitconfig",
+      "mode": "0o644",
+      "capture": true,
+      "ini_keys": true,
+      "domain": "development"
+    },
+    {
       "target": ".config/qt5ct/qt5ct.conf",
       "source": "domains/desktop/home/.config/qt5ct/qt5ct.conf",
       "mode": "0o644",

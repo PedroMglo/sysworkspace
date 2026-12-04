@@ -1,0 +1,24 @@
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+[merge]
+	conflictstyle = zdiff3
+[init]
+	defaultBranch = main
+[pull]
+	rebase = false
+[user]
+	signingkey = @HOME@/.ssh/id_ed25519_sk_yubikey_git_signing_touch.pub
+[gpg "ssh"]
+	allowedSignersFile = @HOME@/.config/GitHub/git/allowed_signers
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true

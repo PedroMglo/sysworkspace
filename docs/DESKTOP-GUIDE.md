@@ -52,27 +52,12 @@ na tag `v1-ambiente-antigo`.
 
 ## Reconstruir num Fedora 44 acabado de instalar
 
-Correr como utilizador normal (GNOME ou TTY). Cada passo tem `plan`/pré-visualização.
-
-```sh
-gh repo clone PedroMglo/sysworkspace && cd sysworkspace
-python3 scripts/check.py
-
-python3 scripts/packages.py grupos                  # desktop-base e grupos opcionais
-python3 scripts/packages.py plan  --todos           # rever (ou --grupo rede --grupo dev)
-python3 scripts/packages.py apply --todos           # repos + pacotes
-python3 scripts/packages.py flatpak plan            # opcional: apps Flatpak
-
-python3 scripts/manage.py plan  --profile original  # ou --profile portable
-python3 scripts/manage.py apply --profile original  # HOME, com backup
-scripts/post-install.sh                             # plugins Hyprland, wallpapers
-
-python3 scripts/system.py plan                      # /etc (sem sudo)
-python3 scripts/system.py apply                     # um sudo, transação com rollback
-```
-
-Depois: reiniciar, entrar pelo greeter DMS e fazer os [passos manuais](RESTORE.md#passos-manuais)
-(YubiKey, login Proton, `tailscale up`). Detalhes em [RESTORE](RESTORE.md).
+O percurso suportado está em [RESTORE](RESTORE.md), a começar pela
+[fase 0](RESTORE.md#fase-0-de-um-disco-novo-ao-checkout): acesso ao repositório,
+assinatura Git e hooks. Aplica camadas e grupos selecionados com `sysworkspace
+plan`/`apply --layer ...`; não aplicar `--todos`, o HOME inteiro ou todos os
+grupos system como atalho. Antes de precisar dele, `sysworkspace
+recovery-readiness` mostra o que ainda só existe neste disco.
 
 ## Manter atualizado
 
