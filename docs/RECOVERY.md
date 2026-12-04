@@ -19,6 +19,27 @@ existente, com o respetivo sudo e validações. `--json` devolve apenas o comand
 nunca executa recuperação. `--force` pode sobrescrever alterações posteriores;
 não é recomendado sem revisão. Não executar recuperação na rede ativa como teste.
 
+## Se o disco falhasse hoje
+
+Uma reinstalação só recupera o que está publicado no remoto. Antes de confiar
+nele, perguntar ao checkout ativo o que se perderia:
+
+```sh
+./sysworkspace recovery-readiness              # resumo legível
+./sysworkspace recovery-readiness --check      # 0 publicado, 1 risco, 2 incompleto
+./sysworkspace recovery-readiness --json
+```
+
+O relatório é só de leitura: não aplica, não faz fetch nem cria locks. Compara
+o HOME ativo com as fontes da branch publicada (`origin/HEAD`) e com o checkout
+local, e lista commits, alterações e branches que não estão em nenhuma branch do
+remoto. Estados HOME: `published` (recuperável), `checkout-only` (só neste
+disco: commit e push), `unrecorded` (ninguém o guarda: capturar ou aceitar a
+perda), `mode-only`, `absent`, `external` e `error` (avaliação incompleta).
+Mostra nomes de alvos, nunca conteúdos. Fazer `git fetch` antes para comparar
+com o remoto atual. /etc, pacotes e dados privados continuam em
+[drift](RESTORE.md#validar-e-recuperar) e nos backups próprios.
+
 O sistema guarda journal em `/var/backups/fedora-hyprland` e resumo em
 `/var/lib/fedora-hyprland/last.json`. Interrupções bloqueiam novas aplicações até
 `system.py recover`; rollback repõe ficheiros e ações, conservando alterações
