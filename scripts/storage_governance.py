@@ -22,22 +22,27 @@ def external_config(state):
     return json.loads(path.read_text()) if path.is_file() else None
 
 
+def local_time(epoch):
+    return time.strftime('%Y-%m-%d %H:%M', time.localtime(epoch))
+
+
 def show_rule(rule, state):
     previous = retention.last(rule, state)
+    every = rule.get('every_seconds', 3600)
     limits = []
     if rule.get('max_age_seconds'):
-        limits.append(f"idade > {rule['max_age_seconds'] // 3600}h")
+        limits.append('idade > ' + retention.human_duration(rule['max_age_seconds']))
     if rule.get('max_bytes'):
-        limits.append(f"tamanho > {rule['max_bytes'] / 1024 ** 3:.2f} GiB")
-    extra = [k for k in ('release_marker', 'verified_copy') if rule.get(k)]
+        limits.append('tamanho > ' + retention.human_size(rule['max_bytes']))
+    limits += [k for k in ('release_marker', 'verified_copy') if rule.get(k)]
     when = 'nunca executada'
     if previous:
-        when = f"última {previous['time']}: " + (f"erro {previous['error']}" if 'error' in previous else
-                                                 f"{len(previous['removed'])} removidos, {previous['bytes_removed']} bytes, acima do limite {previous['bytes_over_limit']}")
-        nxt = previous['epoch'] + rule.get('every_seconds', 3600)
-        when += '; próxima ≥ ' + time.strftime('%Y-%m-%d %H:%M', time.localtime(nxt))
+        result = (f"erro: {previous['error']}" if 'error' in previous else
+                  f"{len(previous['removed'])} removidos ({retention.human_size(previous['bytes_removed'])}), "
+                  f"acima do limite {retention.human_size(previous['bytes_over_limit'])}")
+        when = f"última {local_time(previous['epoch'])}: {result}; próxima ≥ {local_time(previous['epoch'] + every)}"
     state_text = 'ativa' if rule['enabled'] else 'pausada'
-    print(f"{rule['id']:16} {state_text:8} {rule['path']}  [{', '.join(limits + extra)}] a cada {rule.get('every_seconds', 3600) // 60} min; {when}")
+    print(f"{rule['id']:16} {state_text:8} {rule['path']}  [{', '.join(limits)}] a cada {retention.human_duration(every)}; {when}")
 
 
 def retention_command(args, spec):
@@ -89,7 +94,7 @@ def retention_command(args, spec):
         log = Path(args.state) / 'retention' / rule['id'] / 'receipts.jsonl'
         rows = [json.loads(line) for line in log.read_text().splitlines()[-20:]] if log.exists() else []
         print(json.dumps(rows, indent=2, ensure_ascii=False) if args.json else
-              '\n'.join(f"{r['time']} removidos={len(r['removed'])} " + (r.get('error') or f"bytes={r['bytes_removed']} preservados={r['preserved']}") for r in rows) or 'Sem execuções.')
+              '\n'.join(f"{r['time']} removidos={len(r['removed'])} " + (r.get('error') or f"{retention.human_size(r['bytes_removed'])} preservados={r['preserved']}") for r in rows) or 'Sem execuções.')
         return 0
     if action == 'preview':
         plan = retention.evaluate(rule, spec, external=external_config(args.state))
@@ -100,8 +105,8 @@ def retention_command(args, spec):
     else:
         items = plan.get('remove', plan.get('removed', []))
         verb = 'Removeria' if action == 'preview' else 'Removidos'
-        print(f"{verb} {len(items)} ficheiro(s), {sum(r['bytes'] for r in items)} bytes; preservados {plan.get('preserved', {})}; "
-              f"acima do limite {plan.get('bytes_over_limit', 0)} bytes" + (f"; erro: {plan['error']}" if 'error' in plan else ''))
+        print(f"{verb} {len(items)} ficheiro(s), {retention.human_size(sum(r['bytes'] for r in items))}; preservados {plan.get('preserved', {})}; "
+              f"acima do limite {retention.human_size(plan.get('bytes_over_limit', 0))}" + (f"; erro: {plan['error']}" if 'error' in plan else ''))
         for row in items[:20]:
             print(f"  {row['reason']:4} {row['path']}")
     return 1 if 'error' in plan else 0
