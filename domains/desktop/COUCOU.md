@@ -1,8 +1,10 @@
-**2026-11-24 — candidata Coucou .107 qualificada para ativação revista.**
-O RPM está fixado na receita. A .63 é a origem observada da troca e a .62
-é a versão anteriormente registada. O instalador mantém todos os prefixos.
-A ativação usa apenas o alvo HOME `.local/bin/coucou` e conserva a cópia
-privada da .63 para recuperação. As provas privadas estão no projeto Coucou.
+**24/11/2026 — Coucou .107 instalada e observada.**
+A .63 saiu normalmente. Ambos os leitores verificaram a cópia Coucou e o
+gestor HOME atualizou apenas `.local/bin/coucou`, com backup transacional.
+A .107 assumiu a instância D-Bus e os 19 ficheiros acompanhados conservaram
+bytes e modos. Estilos, Dicionário e Snippets abriram no Hyprland por
+acessibilidade. O prefixo .63 permanece disponível. O ensaio não gravou
+áudio nem pediu inferência real ou paga. Os recibos ficam no projeto Coucou.
 
 ## Entrega Coucou 62 verificada — 21/11/2026
 

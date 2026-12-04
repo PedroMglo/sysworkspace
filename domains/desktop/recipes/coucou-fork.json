@@ -163,11 +163,11 @@
   },
   "validation": {
     "date": "2026-11-24",
-    "scope": "RPM .107 exato em perfis privados. Flow, decisões e regras 6/7. Troca de instância .63/.107 e leitura do backup sintético.",
+    "scope": "RPM .107 exato em perfis privados. Flow, decisões e regras 6/7. Troca de instância .63/.107 e leitura do backup sintético. Entrega: backup e ficheiros observados preservados. Janela e navegação Flow verificadas no Hyprland por acessibilidade.",
     "generated_core_profiles": true,
     "packaged_normal_id_native_startup": true,
     "human_or_physical_audio_acceptance": false,
-    "installed": false,
+    "installed": true,
     "installed_visual_acceptance": false,
     "paid_or_real_chat_model_requests_this_delivery_scope": 0,
     "records": [
@@ -178,9 +178,33 @@
       {
         "path_in_project": ".build/flow-choice-independent-20261123/PACKAGE-QUALIFIED.json",
         "sha256": "a4fe317ca86af88096c09e2a59b17d66a2401dfeaba8a21723d346b0ed874087"
+      },
+      {
+        "path": ".build/flow-choice-independent-20261123/installed-delivery/NEW-INSTANCE.json",
+        "sha256": "d22f0e8aae66d5fc9e4c09abd03c7c928490ff3e82e220d832f622c7e0f5e5ef"
+      },
+      {
+        "path": ".build/flow-choice-independent-20261123/installed-delivery/NATIVE-BACKUP-VERIFIED.json",
+        "sha256": "e0593c54f5b84b45524888fca4c091eebbabe6cc9a118977afe5a3c711aa4894"
+      },
+      {
+        "path": ".build/flow-choice-independent-20261123/installed-delivery/DATA-COMPARISON.json",
+        "sha256": "367e6e25717faaf0f1d5d453add53b64b117ee3c6c5b003c68c49b74861789b9"
+      },
+      {
+        "path": ".build/flow-choice-independent-20261123/installed-delivery/REAL-NATIVE-NAVIGATION.json",
+        "sha256": "9402069fb48d1ee980bc0df1a1f6096e47087cf45a203232dcc9d8d659d69dea"
+      },
+      {
+        "path": ".build/flow-choice-independent-20261123/installed-delivery/HOME-APPLY.stdout",
+        "sha256": "69c2d010c93f31086a88b06b5d48e2f8e6d0c4ea59fe2f184d3d78e30553347b"
       }
     ],
     "source_delta_record_in_project": ".build/flow-choice-independent-20261123/SOURCE-DELTA.json",
-    "source_delta_sha256": "1699bcba8e7c2ae22fd72dacc8490617c729c65d74c600d1d2fbfa112378a4c0"
+    "source_delta_sha256": "1699bcba8e7c2ae22fd72dacc8490617c729c65d74c600d1d2fbfa112378a4c0",
+    "host_registration": "focused_signed_commit_on_this_record",
+    "installed_record_in_project": ".build/flow-choice-independent-20261123/installed-delivery/INSTALLED-VALIDATION.json",
+    "installed_record_sha256": "aeb076307ddec0d0e31a466d74a4436a77ab7c8a0e8465d36e3a38d0d6699eaa",
+    "installed_native_settings_and_flow_observed": true
   }
 }
