@@ -744,6 +744,16 @@
       },
       "sha256": "2cf8d6f96d15bcdffcca5612211489744ad9e8d3192de953fb672932370b1f4e",
       "reason": "Reviewed PostgreSQL operations integration: project-owned CLI, encrypted backup, monitoring and local alerts; host units only."
+    },
+    ".gitconfig": {
+      "entry": {
+        "target": ".gitconfig",
+        "mode": "0o644",
+        "capture": true,
+        "ini_keys": true
+      },
+      "sha256": "e1058b8639b1ed701506145299753b0f1b59d9065c094d83172755caf16b60a2",
+      "reason": "Reinstall bootstrap: reviewed Git preferences and mandatory SSH signing policy as an ini_keys fragment; identity, credential helpers and sshCommand stay outside Git."
     }
   },
   "retired": {

@@ -124,6 +124,9 @@ def add_parsers(subs):
             parser.add_argument('--backup', type=Path)
         if command in ('recover', 'history'):
             parser.add_argument('--layer', choices=('home', 'system'), default='system')
+        if command == 'history':
+            # Read-only: history always runs; the flag keeps documented commands valid.
+            parser.add_argument('--execute', action='store_true', help='Compatibilidade; history é só leitura e executa sempre')
         if command == 'recover':
             parser.add_argument('--backup', type=Path, help='HOME recovery only; default selects its single pending transaction')
             parser.add_argument('--legacy-owned', nargs='*', default=None,

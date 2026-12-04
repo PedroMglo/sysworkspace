@@ -13,7 +13,7 @@ import sys
 
 import manage
 import packages
-from workstation_core import audit, household, network, queries, service_health
+from workstation_core import audit, household, network, queries, recovery_readiness, service_health
 from workstation_core.experience import cli as experience
 from workstation_core.security_center import cli as security
 
@@ -315,14 +315,13 @@ def track_package(name, group, description, write):
         print('Pré-visualização; acrescentar --write para guardar no manifesto.')
 
 
-def main(argv=None):
-    if not (sys.argv[1:] if argv is None else argv):
-        return experience.default(ROOT)
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
     household.add_parser(subs)
     network.add_parser(subs)
     service_health.add_parser(subs)
+    recovery_readiness.add_parser(subs)
     queries.add_parsers(subs)
     experience.add_parsers(subs)
     security.add_parsers(subs)
@@ -359,11 +358,20 @@ def main(argv=None):
     p.add_argument('--group', required=True)
     p.add_argument('--description')
     p.add_argument('--write', action='store_true')
+    return parser
+
+
+def main(argv=None):
+    if not (sys.argv[1:] if argv is None else argv):
+        return experience.default(ROOT)
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == 'home':
         return household.handle(args, ROOT)
     if args.command == 'health':
         return service_health.handle(args)
+    if args.command == 'recovery-readiness':
+        return recovery_readiness.handle(args, args.checkout or ROOT)
     if args.command == 'network':
         return network.handle(args, ROOT)
     if args.command == 'security':

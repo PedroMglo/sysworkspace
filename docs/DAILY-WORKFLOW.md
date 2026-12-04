@@ -187,9 +187,11 @@ O override acima permite selecionar a worktree sem mudar o registo.
 ./sysworkspace paths --domain networking
 ./sysworkspace dependencies routing --reverse
 ./sysworkspace doctor
+./sysworkspace recovery-readiness
 ```
 
-`inspect` e `paths` distinguem fonte Git, destino Linux, owner, relações e âmbito observado. `dependencies` informa relações conhecidas, não um mapa completo de impactos. Usar `--live` apenas quando for necessária uma observação adicional suportada.
+`recovery-readiness` responde «o que perderia se o disco falhasse hoje?»
+([Recuperação](RECOVERY.md#se-o-disco-falhasse-hoje)). `inspect` e `paths` distinguem fonte Git, destino Linux, owner, relações e âmbito observado. `dependencies` informa relações conhecidas, não um mapa completo de impactos. Usar `--live` apenas quando for necessária uma observação adicional suportada.
 
 ### B. Alterei manualmente uma preferência e quero decidir
 

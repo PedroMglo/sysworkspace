@@ -13,6 +13,72 @@ ou reconstruir versões antigas dessa aplicação. Projetos conservam código,
 ambientes, Compose, imagens, volumes e dados; sysworkspace trata as integrações
 globais do anfitrião.
 
+## Fase 0: de um disco novo ao checkout
+
+Esta fase não usa nada do disco perdido: só o instalador Fedora 44, a conta
+GitHub (palavra-passe e 2FA) e a YubiKey. As chaves SSH, o `~/.gitconfig` e os
+hooks perderam-se com o disco; por isso o primeiro acesso é por HTTPS.
+
+1. **Instalador.** Fedora 44 Workstation x86_64. Escolher a cifragem (LUKS) no
+   particionamento: não se converte depois sem reinstalar
+   ([#31](https://github.com/PedroMglo/sysworkspace/issues/31)). Criar a conta
+   conforme [ACCOUNTS](../domains/system/ACCOUNTS.md).
+2. **Acesso ao repositório privado.** `gh` não vem na instalação base:
+
+   ```sh
+   sudo dnf install git-core gh
+   gh auth login --hostname github.com --git-protocol https --web
+   gh auth setup-git
+   gh repo clone PedroMglo/sysworkspace ~/sysworkspace
+   cd ~/sysworkspace
+   ```
+
+   O token do `gh` é uma credencial local; não o copiar para o repositório.
+3. **Revisão e checks.** Seguir a [secção seguinte](#revisão-corrigida-para-autenticação-p0-29)
+   antes de aplicar autenticação. `python3 scripts/check.py` só exige Python.
+4. **Grupos default de pacotes** (desktop-base, gestao: python3-tomlkit para os
+   fragmentos HOME) com [plan/apply](#pacotes-e-ferramentas-globais). `git-delta`
+   está no grupo shell, `gh`/`git-core` no grupo dev.
+5. **Registar o checkout e o launcher** sem aplicar o resto do HOME:
+
+   ```sh
+   ./sysworkspace plan --layer home --home-target .config/sysworkspace/repository --home-target .local/bin/sysworkspace
+   ./sysworkspace apply --layer home --home-target .config/sysworkspace/repository --home-target .local/bin/sysworkspace
+   ```
+
+6. **Identidade e assinatura Git.** O fragmento `.gitconfig` gerido repõe
+   preferências e a política de assinatura obrigatória; nome e email vêm do
+   histórico do próprio clone, sem os duplicar no repositório:
+
+   ```sh
+   ./sysworkspace plan --layer home --home-target .gitconfig
+   ./sysworkspace apply --layer home --home-target .gitconfig
+   git config --global user.name PedroMglo
+   git config --global user.email "$(git log -1 --no-merges --author=PedroMglo --format=%ae)"
+   mkdir -p ~/.config/GitHub/git
+   gh api users/PedroMglo/ssh_signing_keys --jq '.[].key' \
+     | awk -v e="$(git config --global user.email)" '{print e, $1, $2}' > ~/.config/GitHub/git/allowed_signers
+   chmod 600 ~/.config/GitHub/git/allowed_signers
+   git log -3 --format='%h %G? %s'
+   ```
+
+   `allowed_signers` é regenerado a partir das chaves de assinatura públicas da
+   conta (inclui chaves antigas, para verificar histórico). A chave privada
+   referida por `user.signingkey` é um handle FIDO2: se a credencial for
+   residente, recuperar com `ssh-keygen -K` num diretório privado vazio e
+   comparar a fingerprint com a do GitHub
+   ([SSH-FIDO2](../domains/security/SSH-FIDO2.md#segunda-chave-e-emergência)).
+   Se não for residente, criar uma nova chave de assinatura na YubiKey, registá-la
+   no GitHub como signing key e ajustar `user.signingkey`. Até lá os commits
+   falham por política, não por defeito: não desativar a assinatura.
+7. **Hooks** antes do primeiro commit: [SECURITY](SECURITY.md) (venv
+   `.venv/security`, scanners verificados e `pre-commit install`).
+8. **Prova.** `./sysworkspace recovery-readiness` mostra o que o checkout e o HOME
+   já reproduzem a partir do remoto ([RECOVERY](RECOVERY.md#se-o-disco-falhasse-hoje)).
+
+Para não depender do disco interno, guardar em media independente uma cópia
+deste runbook e, se existir, do handle da chave de assinatura não residente.
+
 ## Revisão corrigida para autenticação (P0 #29)
 
 Antes de reconstruir PAM/YubiKey, confirmar que o checkout contém a correção
@@ -38,7 +104,8 @@ confirmar essa cópia; uma cópia no mesmo NVMe não a substitui.
 
 ## Preparar a instalação de destino
 
-A baseline declarada é Fedora 44 x86_64. É preciso Git/Python, acesso ao repositório,
+A baseline declarada é Fedora 44 x86_64. Git/Python e acesso ao repositório vêm
+da [fase 0](#fase-0-de-um-disco-novo-ao-checkout); é preciso
 rede para os pacotes escolhidos e sudo para as operações privilegiadas. A seleção
 HOME portable omite identificadores de hardware nas suas variantes; **não** adapta
 boot, drivers, PAM, discos ou grupos system. Usar original apenas depois de rever
