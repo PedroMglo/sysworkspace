@@ -10,6 +10,21 @@
       "before_sha256": "65646cc3bbbe53cf1d44349a6a0cf6284c64d03e22eb070cb4d04a854cdb992b",
       "after_sha256": "c9ae6e49c168cc5888dfbd5a600865874a323b935e78da98cecfeb986e2d826a",
       "reason": "Reuse the exact GTK D-Bus owner before creating a secondary Proton controller; keep autostart silent and bound native-crash retries without modifying VPN, kill switch or credentials."
+    },
+    ".codex/AGENTS.md": {
+      "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+    },
+    ".copilot/copilot-instructions.md": {
+      "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+    },
+    ".gemini/GEMINI.md": {
+      "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
+      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
     }
   }
 }

@@ -1,5 +1,23 @@
 # sysworkspace
 
+## Governação de armazenamento
+
+Antes de criar grandes SDKs, targets, worktrees ou outputs, consultar
+`domains/storage/GOVERNANCE.md` e a política `domains/storage/policies/governance.json`.
+Usar `scripts/storage_governance.py audit --summary` e o inventário de builds;
+registar owner, tier, identidade do SDK/toolchain, retenção e rollback. Reutilizar
+targets de confiança com leases/locks quando adequado e manter o protocolo de
+concorrência já usado pelo projeto. Concluir tarefas com recibos e revisão de
+retenção; não multiplicar cópias completas de ambientes por omissão.
+Fontes não publicadas, checkpoints, dados e dependências offline são protegidos.
+Não adotar T2 a partir apenas do nome cache ou .build, nem usar cargo clean global.
+Python/uv/pip, Cargo/Rustup, npm, XDG e agentes ficam no armazenamento interno.
+Workloads exclusivamente externos devem validar UUID/filesystem e executar com
+o guard de namespace privado; não aceitar fallback para o diretório interno do
+mountpoint. Um guard preparado não prova integração dos consumidores antigos.
+Telemetria nativa e inspeção de código não substituem a PIF para ingestão de
+conteúdos. Eliminações exigem revisão concreta e autorização do utilizador.
+
 Este repositório gere o estado reproduzível da estação Fedora. Hyprland e DMS
 são uma das suas camadas. As aplicações continuam a escrever nos caminhos
 normais do sistema; o Git guarda cópias revistas e manifestos explícitos.

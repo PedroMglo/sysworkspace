@@ -1,5 +1,10 @@
 # Armazenamento e ficheiros
 
+A [governação local](GOVERNANCE.md) acrescenta descoberta, lineage de processos,
+políticas T0–T4, tendências limitadas, leases de builds e execução externa
+fail-closed. O manifesto próprio separa esta integração das alterações HOME
+concorrentes. Os relatórios privados não são configurações reproduzíveis.
+
 [A entrada externa tesy-ssd](EXTERNAL-ENTRIES.md) conserva só a referência do link
 local, sob preservação manual; destino, finalidade e dados não são adotados.
 
