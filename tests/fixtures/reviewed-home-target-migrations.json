@@ -583,7 +583,7 @@
         "capture": true
       },
       "before_sha256": "3c1a9855cd87fc10748728d8b48ab3c175c748dad2c00d41df9451e6f7729109",
-      "after_sha256": "3c1a9855cd87fc10748728d8b48ab3c175c748dad2c00d41df9451e6f7729109"
+      "after_sha256": "ea922646d50f4779b99c3588d2e5c7954999dd23a6da7080c29c40397d9b992f"
     },
     ".config/DankMaterialShell/plugins/IAStatus/plugin.json": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/plugins/IAStatus/plugin.json",

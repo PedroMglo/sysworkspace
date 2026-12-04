@@ -39,6 +39,7 @@ PluginComponent {
     }
     readonly property bool muted: microphones.length > 0 && microphones.every(m => !!m.audio?.muted)
     readonly property string selectedInput: AudioService.displayName(AudioService.source) || "Nenhuma entrada disponível"
+    readonly property string selectedOutput: AudioService.displayName(AudioService.sink) || "Nenhuma saída disponível"
     readonly property string usedInputs: {
         const names = [];
         for (const row of recordings) {
@@ -101,18 +102,23 @@ PluginComponent {
     }
     function openAudio(indicator) {
         const widget = indicator || attachments[0]?.widget;
-        if (!widget) return;
-        const screen = widget.parentScreen;
-        const edge = widget.axis?.edge;
-        const position = edge === "left" ? 2 : (edge === "right" ? 3 : (edge === "bottom" ? 1 : 0));
-        const point = widget.visualContent.mapToItem(null, 0, 0);
-        const pos = SettingsData.getPopupTriggerPosition(point, screen, widget.barThickness, widget.visualWidth, widget.barSpacing, position, widget.barConfig);
-        audioPopup.setTriggerPosition(pos.x, pos.y, pos.width, widget.section, screen, position, widget.barThickness, widget.barSpacing, widget.barConfig);
+        if (!widget || !widget.parentScreen) return false;
+        if (widget.positionPopout) {
+            if (!widget.positionPopout(audioPopup)) return false;
+        } else {
+            const screen = widget.parentScreen;
+            const edge = widget.axis?.edge;
+            const position = edge === "left" ? 2 : (edge === "right" ? 3 : (edge === "bottom" ? 1 : 0));
+            const point = widget.visualContent.mapToItem(null, 0, 0);
+            const pos = SettingsData.getPopupTriggerPosition(point, screen, widget.barThickness, widget.visualWidth, widget.barSpacing, position, widget.barConfig);
+            audioPopup.setTriggerPosition(pos.x, pos.y, pos.width, widget.section, screen, position, widget.barThickness, widget.barSpacing, widget.barConfig);
+        }
         message = "";
         audioPopup.toggle();
+        return true;
     }
     function connectIndicator(widget) {
-        if (attachments.some(a => a.widget === widget)) return;
+        if (!widget || attachments.some(a => a.widget === widget)) return;
         const connection = indicatorConnection.createObject(root, {indicator: widget});
         attachments.push({widget: widget, connection: connection});
         attachments = attachments.slice();
@@ -154,6 +160,7 @@ PluginComponent {
         triggeredOnStart: true
         onTriggered: {
             root.attachments = root.attachments.filter(a => !!a.widget);
+            root.micIcons = root.micIcons.filter(icon => !!icon);
             for (const window of KeyboardFocus.barWindows) root.scan(window.contentItem, new Set());
             for (const attachment of root.attachments) root.adjustMicIcons(attachment.widget);
             root.attachInputActions(root.inputPanel);
@@ -173,12 +180,13 @@ PluginComponent {
     }
     IpcHandler {
         target: "audio-privacy"
-        function open(): string { root.openAudio(null); return "ok"; }
+        function open(): string { return root.openAudio(null) ? "ok" : "Indicador de áudio indisponível"; }
         function close(): string { audioPopup.close(); return "ok"; }
         function view(section: string): string { root.tab = section === "output" ? 1 : 0; return "ok"; }
         function select(name: string): string { root.selectInput(name); return "ok"; }
         function status(): string {
             return JSON.stringify({indicators: root.attachments.length, micIcons: root.micIcons.length, selectedInput: root.selectedInput,
+                selectedOutput: root.selectedOutput, view: root.tab === 1 ? "output" : "input",
                 usedInputs: root.usedInputs, muted: root.muted, recordings: root.recordings.length,
                 visible: audioPopup.shouldBeVisible, busy: route.running, inputActions: root.inputActions, message: root.message});
         }
@@ -202,7 +210,7 @@ PluginComponent {
                     }
                     StyledText {
                         width: parent.width
-                        text: "Entrada selecionada: " + root.selectedInput
+                        text: root.tab === 1 ? "Saída selecionada: " + root.selectedOutput : "Entrada selecionada: " + root.selectedInput
                         wrapMode: Text.Wrap
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.surfaceVariantText

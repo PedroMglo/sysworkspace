@@ -17,7 +17,7 @@ O ensaio de offload e os efeitos descritos abaixo mantêm as suas datas própria
 | Elemento | Comportamento (`original`) |
 | --- | --- |
 | Painel do portátil (eDP-1) | 2880×1800@60, escala 2, à esquerda do AOC |
-| AOC AG456UCZD | 3440×1440@240, escala 1, por descrição (não por conector); refresh com `ecras refresh` |
+| AOC AG456UCZD | 3440×1440@120, escala 1, identificado pela descrição EDID. A frequência pode ser escolhida com `ecras refresh`. |
 | Outros monitores | `preferred`, à direita, escala automática |
 | Tampa | fechada → só o externo; aberta → painel volta; `Super+P` alterna |
 | HDMI | ligado à NVIDIA: o Hyprland só usa a AMD (`AQ_DRM_DEVICES`), por isso fica indisponível; usar USB-C/DP |
@@ -33,6 +33,12 @@ Os dados dos ecrãs estão em `conf/ecras.lua`. `portable` usa
 `preferred/auto` para todos os ecrãs, sem monitores conhecidos nem toque, e
 retira números de série do OpenLogi. Workspaces 1–5 ficam no externo, 6–10 no
 portátil.
+
+Em 24/11/2026, os 120 Hz mantiveram imagem estável no AOC durante a reprodução
+no Brave através da dock UGREEN U716. Houve cortes nos testes a 165, 200 e
+240 Hz. A 240 Hz, os cortes afetaram também o áudio DisplayPort e voltaram a
+ocorrer com o DSC limitado a 8 bits por píxel comprimido. Os 240 Hz continuam
+disponíveis para ensaios via `ecras refresh`.
 
 ## Diagnóstico da NVIDIA em 17/10/2026
 

@@ -25,6 +25,15 @@
       "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
       "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
       "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+    },
+    ".config/hypr/conf/ecras.lua": {
+      "profiles": {
+        "original": {
+          "before_sha256": "017f6062ca60a5ff418b4d7392131af1638e1f88da234ab51b77c1b0ef531157",
+          "after_sha256": "5180e9d5a18eebafd25cada22aae0b43ad3a6b7b0e02834c92274811cddeeae0",
+          "reason": "Select the stable 120 Hz default for the AOC external display, preserving its position, scale and other monitor profile data; no physical display configuration was changed by this source review."
+        }
+      }
     }
   }
 }
