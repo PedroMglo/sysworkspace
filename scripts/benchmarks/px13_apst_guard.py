@@ -78,6 +78,57 @@ def verified(budget, expected):
     return entries
 
 
+def power_feature(selection):
+    value = nvme("get-feature", "/dev/nvme0", "-f", "0x02", "-s", str(selection))
+    field = re.search(r"\bvalue:\s*((?:0x)?[0-9a-f]+)\s*$", value, re.I)
+    require(field is not None, "unrecognized power-management response")
+    return int(field[1], 16)
+
+
+def verify_hint(stage, expected):
+    current = power_feature(0)
+    saved = power_feature(2)
+    entries = verified("100000", BASE)
+    require(
+        current == expected and saved == 0x40,
+        f"power feature mismatch: {current}, {saved}",
+    )
+    print(
+        json.dumps(dict(stage=stage, fid2=current, saved=saved, apst=entries)),
+        flush=True,
+    )
+
+
+def hint_trial(original):
+    # Both tested values select PS0. Change the volatile workload hint only.
+    verify_hint("A1", 0x40)
+    for candidate, restored in (("B1", "A2"), ("B2", "A3")):
+        command("candidate", 90, "100000")
+        require(
+            identity() == original and power_feature(0) == 0x40,
+            "controller or hint changed",
+        )
+        try:
+            nvme("set-feature", "/dev/nvme0", "-f", "0x02", "-V", "0")
+            verify_hint(candidate, 0)
+            command("restore", 90, "100000")
+            require(power_feature(0) == 0, "workload hint changed during candidate")
+        finally:
+            require(identity() == original, "cannot restore to a different controller")
+            # A failed readback of our just-issued command must not prevent
+            # writing back the known original value to this same controller.
+            try:
+                current = power_feature(0)
+            except (RuntimeError, subprocess.SubprocessError, OSError):
+                current = None
+            require(current in (None, 0, 0x40), "conflicting power-management setting")
+            if current != 0x40:
+                nvme("set-feature", "/dev/nvme0", "-f", "0x02", "-V", "64")
+            verify_hint(restored, 0x40)
+    command("finish", 90, "100000")
+    verify_hint("final", 0x40)
+
+
 def main():
     require(os.geteuid() == 0 and "PKEXEC_UID" in os.environ, "native pkexec required")
     # EOF and the monotonic deadline remain effective if a terminal closes or
@@ -87,6 +138,9 @@ def main():
     with socket.socket(socket.AF_UNIX) as lock:
         lock.bind("\0sysworkspace.px13.nvme0.apst-trial")
         original = identity()
+        if sys.argv[1:] == ["--workload-hint"]:
+            hint_trial(original)
+            return
         baseline = verified("100000", BASE)
         send("A", 100000, baseline)
         per_file = sys.argv[1:] == ["--per-file"]

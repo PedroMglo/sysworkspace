@@ -160,8 +160,10 @@ def arm(stage, budget, fixture, fd, buf, source, digest):
     )
 
 
-def response(proc, label):
-    require(select.select([proc.stdout], [], [], 90)[0], "no response from supervisor")
+def response(proc, label, timeout=90):
+    require(
+        select.select([proc.stdout], [], [], timeout)[0], "no response from supervisor"
+    )
     data = json.loads(proc.stdout.readline())
     require(data["stage"] == label, "unexpected supervisor response")
     return data

@@ -8,6 +8,36 @@ from scripts.benchmarks import px13_apst_guard as guard
 
 
 class APSTRestoration(unittest.TestCase):
+    def test_feature_header_accepts_zero_and_nonzero(self):
+        for field, expected in (("00000000", 0), ("0", 0), ("0x00000040", 64)):
+            with patch.object(
+                guard, "nvme", return_value=f"get-feature:0x02, Current value:{field}\n"
+            ):
+                self.assertEqual(guard.power_feature(0), expected)
+
+    def test_unparseable_candidate_still_restores_after_verified_baseline(self):
+        writes = []
+
+        def feature(*args):
+            if args[0] == "set-feature":
+                writes.append(args[-1])
+                self.assertNotIn("--save", args)
+                return ""
+            if writes == ["0"] and args[-1] == "0":
+                return "bad readback"
+            return "Current value:0x00000040"
+
+        with (
+            patch.object(guard, "nvme", feature),
+            patch.object(guard, "identity", return_value="fixture"),
+            patch.object(guard, "verified", return_value=guard.BASE),
+            patch.object(guard, "command"),
+            patch("builtins.print"),
+            self.assertRaisesRegex(RuntimeError, "unrecognized"),
+        ):
+            guard.hint_trial("fixture")
+        self.assertEqual(writes, ["0", "64"])
+
     def test_candidate_failures_restore_and_read_back_original_table(self):
         failures = {
             "eof": "parent disconnected or cancelled",

@@ -121,6 +121,10 @@
       "description": "Input público Zram; aplicação isolada sem ativação de swap ou generator",
       "activation": "deferred"
     },
+    "px13-shmem": {
+      "default": false,
+      "description": "PX13 HN7306WV: alocações de 8 KiB na memória partilhada interna do kernel. Aplicação imediata pela regra tmpfiles individual, também lida no arranque."
+    },
     "ollama-startup": {
       "default": false,
       "requires_unit": "ollama.service",
@@ -415,6 +419,15 @@
       "owner": "root:root",
       "capture": false,
       "validation": "zram-input"
+    },
+    {
+      "path": "/etc/tmpfiles.d/85-px13-shmem.conf",
+      "mode": "0o644",
+      "owner": "root:root",
+      "group": "px13-shmem",
+      "domain": "hardware",
+      "capture": false,
+      "source": "domains/hardware/files/etc/tmpfiles.d/85-px13-shmem.conf"
     },
     {
       "path": "/etc/NetworkManager/conf.d/50-prefer-ethernet.conf",
