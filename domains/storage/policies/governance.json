@@ -18,7 +18,7 @@
     "deletion": "Report only; any removal needs a reviewed list and explicit approval through the owning manager.",
     "disk_loss": "Internal NVMe only; these backups do not survive the loss of the internal disk."
   },
-  "critical_paths": ["@HOME@/.cargo", "@HOME@/.rustup", "@HOME@/.cache/pip", "@HOME@/.cache/uv", "@HOME@/.npm", "@HOME@/.local/bin", "@HOME@/.local/share/uv", "@HOME@/.local/share/pipx", "@HOME@/.config", "@HOME@/.codex", "@HOME@/.agents"],
+  "critical_paths": ["@HOME@/.cargo", "@HOME@/.rustup", "@HOME@/.cache/pip", "@HOME@/.cache/uv", "@HOME@/.cache/huggingface", "@HOME@/.npm", "@HOME@/.local/bin", "@HOME@/.local/share/uv", "@HOME@/.local/share/pipx", "@HOME@/.config", "@HOME@/.codex", "@HOME@/.agents"],
   "resources": [
     {"id":"coucou", "path":"@HOME@/Projects/coucou-codex", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":400, "owner":"Coucou", "retention":"Sources, unpublished work and release checkpoints protected; generated artifacts require separate review."},
     {"id":"projects", "path":"@HOME@/Projects", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":500, "owner":"projects", "retention":"Per-project lifecycle; nested totals overlap."},

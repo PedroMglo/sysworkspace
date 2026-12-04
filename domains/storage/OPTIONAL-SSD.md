@@ -159,6 +159,16 @@ A primeira suite completa expôs uma dependência indevida de snapshot no catál
 a correção usa uma referência convencional de mountpoint, mantendo estado desconhecido
 quando falta observação. [Resultados completos](../../docs/VALIDATION.md#ssd-opcional-e-renderização-ansible--22-10-2026).
 
+## Estado instalado nesta estação (04-12-2026)
+
+Helper, unidade e regra coincidem com os templates renderizados com os
+parâmetros privados `local/optional-ssd-parameters.json` (`account_mounts`:
+`.local/share/vfoc`). O helper anterior ainda montava `~/MOSAIC-out`, retirado
+do fstab, e falhava em cada arranque antes do bind seguinte; foi re-renderizado,
+validado com `bash -n` e instalado root:root 0755 (cópia anterior em
+`local/optional-ssd-rendered/`). O serviço termina com sucesso. A origem
+`user-data/vfoc` já não existe no SSD: com `nofail`, esse bind é inócuo.
+
 ## Caches essenciais sem o SSD
 
 `python3 scripts/optional_ssd_cache.py` verifica os caminhos conhecidos de npm,
@@ -169,8 +179,11 @@ Caminhos ausentes são deixados para a aplicação criar. Repetir é idempotente
 Para reverter, depois de parar a ferramenta e preservar a cache local, mover o
 diretório local para outro nome e repor o link guardado. Rever espaço livre.
 
-Modelos e datasets Hugging Face e dados de projetos podem permanecer no SSD;
-a sua disponibilidade offline não é garantida. Não migrar caches volumosas
+`~/.cache/huggingface` contém só token e metadados (<1 MiB) e é interno desde
+04-12-2026: o conteúdo foi copiado (`diff -r` idêntico) antes de trocar o link,
+porque `--apply` cria um diretório vazio. Noutra instalação, repetir
+`hf auth login`. Modelos e datasets Hugging Face e dados de projetos podem
+permanecer no SSD; a sua disponibilidade offline não é garantida. Não migrar caches volumosas
 ou dados de projetos automaticamente. Fstab e o helper de montagem não criam
 estas ligações; a origem histórica exata dos links observados não está provada.
 Verificar configurações de ambiente e ligações após alterações de armazenamento.

@@ -10,6 +10,8 @@ LINKS = {
     '.cache/pip': '/mnt/sdisk-ssd-ext/Tesy/cache/pip',
     '.cache/uv': '/mnt/sdisk-ssd-ext/Tesy/cache/uv',
     '.cache/vscode-cpptools': '/mnt/sdisk-ssd-ext/Tesy/cache/vscode-cpptools',
+    # Token and hub metadata only; models stay in project/AI-Local bulk storage.
+    '.cache/huggingface': '/mnt/sdisk-ssd-ext/Tesy/cache/huggingface',
 }
 
 
