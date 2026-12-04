@@ -24,7 +24,7 @@ class DuxNamespaceTests(unittest.TestCase):
         original = json.loads(manage.MANIFEST.read_text())
         self.entries = [e for e in original['files']
                         if e['target'].startswith(('.config/dms/', '.local/state/dms/'))]
-        self.assertEqual(len(self.entries), 24)
+        self.assertEqual(len(self.entries), 26)
         for entry in self.entries:
             for relative in [entry['source'], *entry.get('profiles', {}).values()]:
                 path = self.repo / relative

@@ -754,6 +754,24 @@
       },
       "sha256": "e1058b8639b1ed701506145299753b0f1b59d9065c094d83172755caf16b60a2",
       "reason": "Reinstall bootstrap: reviewed Git preferences and mandatory SSH signing policy as an ini_keys fragment; identity, credential helpers and sshCommand stay outside Git."
+    },
+    ".config/dms/plugins/PerfilSync/plugin.json": {
+      "entry": {
+        "target": ".config/dms/plugins/PerfilSync/plugin.json",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "534e8f4db7fd56fd80d160a100b2cd89e2c409b81227fbed11d5a330a4a9a04b",
+      "reason": "Owner decision 2026-12-04: adopt the active PerfilSync daemon plugin (from d47b66f), the only event trigger of the versioned `perfil sincronizar`; it follows DMS energy choices without writing to the power daemon. Byte-identical to the installed file; no new deployment."
+    },
+    ".config/dms/plugins/PerfilSync/PerfilSync.qml": {
+      "entry": {
+        "target": ".config/dms/plugins/PerfilSync/PerfilSync.qml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "9386ca3e87befb413601256b2bc20ffd5a0e3d7b304c5873b6ab638b59594ecf",
+      "reason": "Owner decision 2026-12-04: adopt the active PerfilSync daemon plugin (from d47b66f), the only event trigger of the versioned `perfil sincronizar`; it follows DMS energy choices without writing to the power daemon. Byte-identical to the installed file; no new deployment."
     }
   },
   "retired": {

@@ -289,6 +289,7 @@
         "capture": true,
         "json_keys": [
           "udiskieMenu",
+          "perfilSync",
           "perfis",
           "gravacao",
           "projetos",
@@ -300,7 +301,7 @@
         ]
       },
       "before_sha256": "daf8ca353eb62bc563628795ded217dcd0563e94cc6d5d08608d16f6af346c18",
-      "after_sha256": "7803cf506db01448f1e44c13021da4bf59bfa9e85a569841a01282e9cbd61c0c"
+      "after_sha256": "58a7e179bfdfda5b2a9d6ad28d148961df2f264920478fb11ac9dad077dc100d"
     },
     ".config/DankMaterialShell/.firstlaunch": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/.firstlaunch",
