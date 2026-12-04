@@ -9,7 +9,10 @@ HEADER = ('-- DMS Window Rules — managed by DankMaterialShell\n'
           '-- Do not edit manually; changes may be overwritten\n')
 DUX_HEADER = ('-- DMS Window Rules — managed by Dux Shell\n'
               '-- Do not edit manually; changes may be overwritten\n')
-HEADERS = (HEADER, DUX_HEADER)
+# DMS 2.1 also writes this product name on a fresh account's first session.
+DUX_MODULAR_HEADER = ('-- DMS Window Rules — managed by Dux Modular Shell\n'
+                      '-- Do not edit manually; changes may be overwritten\n')
+HEADERS = (HEADER, DUX_HEADER, DUX_MODULAR_HEADER)
 APPLICATION_RULE_IDS = frozenset({'dms-floating-windows'})
 MARKER = re.compile(r'^-- DMS-RULE: id=([^\s,]+), name=[^\r\n]*$', re.MULTILINE)
 CALL = re.compile(r'^hl\.window_rule\(\{.*\}\)$')
