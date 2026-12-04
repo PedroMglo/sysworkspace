@@ -12,10 +12,15 @@ HEADER = geometry.HEADER
 LAYER = re.compile(r'hl\.layer_rule\(\{\n\tmatch = \{ namespace = "\^dms:(\.\*|bar|dankisland|frame)\$" \},\n'
                    r'\txray = true,\n\}\)')
 BAR_OFF = '-- bar-xray off'
+# DMS 2.1 always emits this island rule after the geometry; it is generator output.
+ISLAND_NO_ANIM = ('-- Hand-written or migrated hyprland.lua often lacks this; tweened island lifts misplace the drag pointer.\n'
+                  'hl.layer_rule({ match = { namespace = "^dms:dankisland$" }, no_anim = true })\n')
 
 
 def parse(text):
     prefix = geometry.prefix(text)
+    if text[len(prefix):].startswith('\n' + ISLAND_NO_ANIM):
+        prefix += '\n' + ISLAND_NO_ANIM
     rest, layers, bar_off = text[len(prefix):].strip(), [], False
     while rest:
         rule = LAYER.match(rest)
