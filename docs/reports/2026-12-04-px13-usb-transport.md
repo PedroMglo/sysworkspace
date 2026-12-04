@@ -165,3 +165,49 @@ Os dez testes específicos cobrem seleção de boot, inputs ambíguos, configura
 alheia, retirada por hash e preservação do default. Suite completa: 2293 testes
 em 128,381 s, 38 skips; estrutura, Ruff e diff sem erros. Hooks, assinatura e CI
 são registados na PR associada a este relatório.
+
+## Resultado final do controlo D3hot como primeira suspensão
+
+Em 4 de dezembro o proprietário voltou a disponibilizar a máquina. O journal
+do arranque diário iniciado às 00h43 UTC ainda não continha qualquer entrada
+em suspensão. Foi possível usar esse mesmo arranque. O preflight confirmou AC,
+bateria a 91%, perfil performance, GPU livre, o núcleo NVIDIA b058 e o auxiliar
+Ada ausente. As duas partições SanDisk em UAS foram desmontadas sem forçar
+depois da verificação de utilizadores. O controlador registou em disco a reserva
+de 6 442 450 944 bytes de VRAM antes de pedir a suspensão.
+
+**A primeira retoma falhou e o proprietário teve de forçar o desligamento.**
+O controlador usou a opção `--normal-d3hot-control --trace-callbacks` no
+`suspend-vram.py` deste relatório. Neste percurso, o pedido de suspensão segue
+a preparação da instância privada e a escrita de `0` em `d3cold_allowed`.
+O kernel registou a entrada em s2idle às 01h36m02,842508s UTC e a conclusão
+de sync dos sistemas de ficheiros às 01h36m02,874529s. O journal desse boot
+termina aí. O serviço de arquivo pstore encontrou o diretório vazio no arranque
+seguinte. Faltam o readback do estado PCI durante o ciclo, a conclusão nativa,
+o trace de callbacks e a verificação de VRAM após retoma. A cobertura, a perda
+de eventos e a limpeza da instância nesse boot ficaram por verificar. O tempo
+até ao boot seguinte também inclui a intervenção manual.
+
+A falha ocorreu sem Ada e na primeira suspensão. Portanto, tanto o auxiliar
+como um ciclo de suspensão anterior são dispensáveis para observar este sintoma
+nesta configuração. Os registos disponíveis deixam por localizar a fase do
+bloqueio. A última linha de sync também ocorre em suspensões normais. A causa
+interna e a relação com a desconexão USB observada noutro boot ficam em aberto.
+
+No arranque seguinte, com o mesmo kernel e NVIDIA 620.73.04, a política diária
+voltou a `auto`, `d3cold_allowed=1` e `pm_test=none`. Ada estava ausente.
+O SanDisk voltou a UAS e ambos os volumes recuperaram os UUID, tipos e opções
+originais. A verificação numérica CUDA nesse novo boot passou os seis casos
+FP16/BF16 com `failures=0` e `max_abs=0`. Os dados privados do ensaio,
+incluindo o último journal e o recibo de recuperação, ficaram no diretório local
+indicado acima. Houve um encerramento forçado comunicado pelo proprietário,
+zero reinícios pedidos pelo agente nesta janela e zero contactos com o TESY.
+
+**Decisão de utilização diária.** Rejeita-se manter o veto a D3cold para
+conservar o desbloqueio Tensor neste par kernel/driver. O ganho experimental
+em GEMM continua documentado. Faltam um percurso de retoma fiável e uma medição
+fim a fim de inferência. A correção RTD3 adotada e a recuperação oficial têm
+validação própria. Outro ensaio físico desta falha só acrescentaria evidência
+se pudesse distinguir a fase que o journal e a captura volátil perderam.
+Ver [investigação do anfitrião](2026-12-01-px13.md) e
+[medições Tensor](2026-12-01-px13-ada-experiment.md).
