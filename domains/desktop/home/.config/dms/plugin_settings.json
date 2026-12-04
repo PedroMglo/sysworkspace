@@ -21,9 +21,15 @@
     "enabled": true
   },
   "iaStatus": {
-    "enabled": true
+    "enabled": false
   },
   "mochiSpace": {
-    "enabled": true
+    "enabled": true,
+    "fusionIntentV1": {
+      "version": 1,
+      "barId": "default",
+      "center": true,
+      "system": false
+    }
   }
 }

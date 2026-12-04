@@ -52,6 +52,20 @@ class DmsLayoutProjectionTests(unittest.TestCase):
                 self.assertEqual(dms_layout.parse(captured)['prefix'], dms_layout.parse(REVIEWED)['prefix'])
                 self.assertEqual(dms_layout.parse(captured)['state'], example['state'])
 
+    def test_dms_2_1_island_rule_is_preserved_generator_output(self):
+        island = dms_layout.ISLAND_NO_ANIM
+        prefix = REVIEWED[:REVIEWED.index('\nhl.layer_rule')].replace(
+            '\t\trounding = 10,\n', '\t\trounding = 10,\n\t\tblur = {\n\t\t\tpasses = 2,\n\t\t},\n')
+        content = prefix + '\n' + island + '\nhl.layer_rule({\n\tmatch = { namespace = "^dms:bar$" },\n\txray = true,\n})\n'
+        parsed = dms_layout.parse(content)
+        self.assertEqual(parsed['state'], {'xray': False, 'bar_xray': True})
+        self.assertTrue(parsed['prefix'].endswith(island))
+        self.assertEqual(dms_layout.with_state(parsed, parsed['state']), content)
+        self.assertIn(island, dms_layout.merge(content, layout(bar=False)))
+        self.assertNotIn(island, dms_layout.capture(content, REVIEWED))
+        with self.assertRaises(ValueError):
+            dms_layout.parse(content.replace('no_anim = true', 'no_anim = os.execute("x")'))
+
     def test_extended_geometry_rejects_code_unknown_fields_duplicates_and_inconsistent_tables(self):
         content = DUX_GEOMETRY['cases']['aurora']['content']
         examples = [content + 'os.execute("synthetic")\n',

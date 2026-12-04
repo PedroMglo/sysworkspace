@@ -44,7 +44,7 @@ if not (hl.plugin and hl.plugin.hyprbars) then return end
 
 -- Cores do tema dinâmico do DMS (matugen). O DMS faz reload ao mudar de wallpaper/tema.
 local function dms_colors()
-    local f = io.open(os.getenv("HOME") .. "/.cache/dms/dms-colors.json", "r")
+    local f = io.open(os.getenv("HOME") .. "/.cache/DankMaterialShell/dms-colors.json", "r")
     if not f then return {} end
     local json = f:read("a")
     f:close()

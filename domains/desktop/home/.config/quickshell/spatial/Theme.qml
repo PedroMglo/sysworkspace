@@ -42,23 +42,23 @@ Scope {
 
     FontLoader {
         id: icons
-        source: "file:///usr/share/quickshell/dms/DankCommon/assets/fonts/material-design-icons/variablefont/MaterialSymbolsRounded%5BFILL,GRAD,opsz,wght%5D.ttf"
+        source: "file:///usr/share/quickshell/dms/DCommon/assets/fonts/material-design-icons/variablefont/MaterialSymbolsRounded%5BFILL,GRAD,opsz,wght%5D.ttf"
     }
 
     FileView {
-        path: Quickshell.env("HOME") + "/.cache/dms/dms-colors.json"
+        path: Quickshell.env("HOME") + "/.cache/DankMaterialShell/dms-colors.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: { try { theme.palette = JSON.parse(text()); } catch (e) { console.warn("spatial: palette", e); } }
     }
     FileView {
-        path: Quickshell.env("HOME") + "/.local/state/dms/session.json"
+        path: Quickshell.env("HOME") + "/.local/state/DankMaterialShell/session.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: { try { theme.session = JSON.parse(text()); } catch (e) { console.warn("spatial: session", e); } }
     }
     FileView {
-        path: Quickshell.env("HOME") + "/.config/dms/settings.json"
+        path: Quickshell.env("HOME") + "/.config/DankMaterialShell/settings.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: { try { theme.settings = JSON.parse(text()); } catch (e) { console.warn("spatial: settings", e); } }

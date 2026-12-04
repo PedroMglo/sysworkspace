@@ -114,7 +114,7 @@
         ]
       },
       "before_sha256": "38526f298f22e2d019a644ee4319aad75289f6e50fa59b925dba345cddd05302",
-      "after_sha256": "f630fc649a692bfbb63dce1526edbfa3878145c14a0438107a170fafa3fedff5",
+      "after_sha256": "cb681c18b6405bd4008a25e9c2cf266a565d460fd9b7f170da85de67d32f2b15",
       "subsequent_changes": [
         {
           "before_sha256": "563d2112268fbcbb42fda2b154c865e6cbf23b90ad4f8438ed7e0d569b268622",
@@ -300,7 +300,7 @@
         ]
       },
       "before_sha256": "daf8ca353eb62bc563628795ded217dcd0563e94cc6d5d08608d16f6af346c18",
-      "after_sha256": "daf8ca353eb62bc563628795ded217dcd0563e94cc6d5d08608d16f6af346c18"
+      "after_sha256": "7803cf506db01448f1e44c13021da4bf59bfa9e85a569841a01282e9cbd61c0c"
     },
     ".config/DankMaterialShell/.firstlaunch": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/.firstlaunch",
@@ -334,7 +334,7 @@
         "capture": true
       },
       "before_sha256": "3c89f496452a03bfae9efd966e016ff0ce211d53c1dbade05364550b9624631e",
-      "after_sha256": "3c89f496452a03bfae9efd966e016ff0ce211d53c1dbade05364550b9624631e"
+      "after_sha256": "247788320637f78cdc564afed4d0343358916769e6da01449b608a6298ca75ef"
     },
     ".config/DankMaterialShell/plugins/UdiskieMenu/plugin.json": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/plugins/UdiskieMenu/plugin.json",
@@ -519,7 +519,7 @@
         "capture": true
       },
       "before_sha256": "9b3bd8bc278be49599f281938b53bee7878bf6a76beab5bae937088b35fc12fd",
-      "after_sha256": "9b3bd8bc278be49599f281938b53bee7878bf6a76beab5bae937088b35fc12fd"
+      "after_sha256": "1f62821b8d649226c336c8acf5fd4f685f0fb7f58c9be22eda41df850e93b0fe"
     },
     ".config/DankMaterialShell/plugins/RelogioVisivel/plugin.json": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/plugins/RelogioVisivel/plugin.json",
@@ -567,7 +567,7 @@
         "capture": true
       },
       "before_sha256": "2c6d59b20e0befa5ab7e2ee8b912585be250790fbc79e39df9ae02da3fdf1b9f",
-      "after_sha256": "2c6d59b20e0befa5ab7e2ee8b912585be250790fbc79e39df9ae02da3fdf1b9f"
+      "after_sha256": "c6b9128d94df872a15993c92ba445669c9b6bac26db65f542ed8f97da7f1842a"
     },
     ".config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/plugins/AudioPrivacy/AudioPrivacy.qml",
@@ -631,7 +631,7 @@
         "capture": true
       },
       "before_sha256": "4a3bcbc00ed43a36176d43297ecea92a4313fc992289933c8e616e17b319452a",
-      "after_sha256": "4a3bcbc00ed43a36176d43297ecea92a4313fc992289933c8e616e17b319452a"
+      "after_sha256": "b8bfe96f000dc58b5c56531d28eeb79ea1f4a948cf866d78d644be5f176d4217"
     },
     ".config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml": {
       "source_before": "domains/desktop/home/.config/DankMaterialShell/plugins/MochiSpace/MochiSpace.qml",
@@ -647,7 +647,7 @@
         "capture": true
       },
       "before_sha256": "4ff150f8b047d3a217a163afe52dabdf35b66ac95e7820674c8dcca879754ed7",
-      "after_sha256": "4ff150f8b047d3a217a163afe52dabdf35b66ac95e7820674c8dcca879754ed7"
+      "after_sha256": "aafdb55adc65163668dad67c9b47e7c707869f3a8c4941e404bea04248480ea2"
     }
   }
 }
