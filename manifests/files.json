@@ -1104,6 +1104,46 @@
       "json_keys": [
         "statusLine"
       ]
+    },
+    {
+      "target": ".config/coucou/settings.json",
+      "source": "home/.config/coucou/settings.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "language",
+        "mainPill",
+        "activeIntegrations",
+        "chatProvider",
+        "chatModels",
+        "ollamaUrl",
+        "autostart",
+        "companionMode",
+        "companionMotion",
+        "companionTopClearance",
+        "companionBarMode",
+        "spotifyQuietAds",
+        "autoCloseInterval",
+        "voiceIdleSeconds",
+        "voicePetAliases",
+        "edgeVoicePython",
+        "voiceModels"
+      ]
+    },
+    {
+      "target": ".local/share/coucou/Flow/prefs.json",
+      "source": "home/.local/share/coucou/Flow/prefs.json",
+      "mode": "0o644",
+      "capture": true,
+      "json_keys": [
+        "enabled",
+        "cleanup",
+        "summaryEngine",
+        "mic",
+        "edge",
+        "voice",
+        "voiceOutput"
+      ]
     }
   ],
   "symlinks": [

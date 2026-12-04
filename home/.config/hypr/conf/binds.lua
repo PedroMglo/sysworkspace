@@ -223,6 +223,40 @@ switch_extra = {
 }
 for _, b in ipairs(switch_extra) do b:set_enabled(false) end
 
+-- Coucou: o portal anuncia ações, mas o Hyprland precisa das teclas explícitas.
+-- O dispatcher global encaminha pressão e libertação para o push-to-talk.
+-- A libertação de V pode perder-se no dispatcher Lua de Hyprland 0.56.2
+-- quando Ctrl/Alt são largados antes. O fallback só fica armado pelo atalho;
+-- V normal continua a chegar às aplicações e nunca abre o microfone.
+local coucou_hold = false
+local coucou_release_timer
+local function coucou_dictate()
+    coucou_hold = true
+    hl.dispatch(hl.dsp.global("fr.louisraille.coucou:flowDictate"))
+end
+local function coucou_release()
+    if not coucou_hold then return end
+    coucou_hold = false
+    -- Fora da chamada de bind: não armar releasePending no próprio fallback.
+    coucou_release_timer = hl.timer(function()
+        coucou_release_timer = nil
+        hl.dispatch(hl.dsp.global("fr.louisraille.coucou:flowRelease"))
+    end, { timeout = 1, type = "oneshot" })
+end
+hl.bind("CTRL + ALT + V", coucou_dictate, { description = "Coucou: hold to dictate" })
+hl.bind("V", coucou_release, { release = true, ignore_mods = true, non_consuming = true, transparent = true, description = "Coucou: complete dictation key release" })
+hl.bind("CTRL + ALT + C", hl.dsp.global("fr.louisraille.coucou:voiceTalk"), { description = "Coucou: talk to Mochi" })
+hl.bind("CTRL + ALT + Return", hl.dsp.global("fr.louisraille.coucou:flowFinish"), { description = "Coucou: finish dictation" })
+hl.bind("CTRL + ALT + Escape", hl.dsp.global("fr.louisraille.coucou:flowCancel"), { description = "Coucou: cancel dictation" })
+hl.bind("CTRL + ALT + Space", hl.dsp.global("fr.louisraille.coucou:openChat"), { description = "Coucou: open chat" })
+hl.bind("CTRL + ALT + A", hl.dsp.global("fr.louisraille.coucou:goToAlert"), { description = "Coucou: pending question" })
+hl.bind("CTRL + ALT + T", hl.dsp.global("fr.louisraille.coucou:jumpToTerminal"), { description = "Coucou: agent terminal" })
+hl.bind("CTRL + ALT + Right", hl.dsp.global("fr.louisraille.coucou:nextPill"), { description = "Coucou: next integration" })
+hl.bind("CTRL + ALT + Left", hl.dsp.global("fr.louisraille.coucou:prevPill"), { description = "Coucou: previous integration" })
+hl.bind("CTRL + ALT + S", hl.dsp.global("fr.louisraille.coucou:muteToggle"), { description = "Coucou: mute sounds" })
+hl.bind("CTRL + ALT + D", hl.dsp.global("fr.louisraille.coucou:desktopToggle"), { description = "Coucou: move Mochi" })
+hl.bind("CTRL + ALT + G", hl.dsp.global("fr.louisraille.coucou:wardrobeToggle"), { description = "Coucou: wardrobe" })
+
 -- ── Workspaces ───────────────────────────────────────────────────────────────
 -- · Por número
 -- Teclas físicas da fila de números (code:10..19) para funcionar com PT e US.

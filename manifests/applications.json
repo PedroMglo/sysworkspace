@@ -389,6 +389,26 @@
         "Novas sessões carregam a regra global. Sessões abertas devem ler os ficheiros atualizados ou reiniciar.",
         "Projetos e ambientes conservam código, dependências, lockfiles e workloads na sua própria gestão."
       ]
+    },
+    {
+      "id": "coucou-voice",
+      "name": "Coucou: conversa com pets e voz pt-PT",
+      "packages": [
+        "coucou"
+      ],
+      "manual": [
+        "Construir o RPM identificado em packages/coucou-fork.json no contentor do projeto e instalá-lo após verificar o SHA-256.",
+        "Executar linux/prepare-edge-voice.py no projeto Coucou; este ambiente privado não é uma ferramenta global da conta.",
+        "Raquel é uma voz online do Read Aloud via cliente não oficial; o texto da resposta é enviado à Microsoft, sem chave API configurada.",
+        "Aplicar apenas os quatro alvos revistos e recarregar Hyprland; Super alterna a sessão e preserva as restantes combinações.",
+        "As contas e os tokens Codex/Gravity permanecem nos respetivos CLIs. O treino de nomes guarda apenas transcrições locais."
+      ],
+      "targets": [
+        ".config/coucou/settings.json",
+        ".local/share/coucou/Flow/prefs.json",
+        ".config/hypr/conf/binds.lua",
+        ".config/hypr/conf/coucou-voice.lua"
+      ]
     }
   ]
 }
