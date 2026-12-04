@@ -18,14 +18,17 @@
       "domains/storage/systemd/storage-governance-audit.service",
       "domains/storage/systemd/storage-governance-audit.timer",
       "domains/storage/systemd/storage-governance-measure.service",
-      "domains/storage/systemd/storage-governance-measure.timer"
+      "domains/storage/systemd/storage-governance-measure.timer",
+      "domains/storage/systemd/storage-governance-retention.service",
+      "domains/storage/systemd/storage-governance-retention.timer"
     ],
     "timers": [
       "storage-governance-audit.timer",
-      "storage-governance-measure.timer"
+      "storage-governance-measure.timer",
+      "storage-governance-retention.timer"
     ],
     "procedure": "domains/storage/GOVERNANCE.md",
-    "automatic_data_deletion": false
+    "automatic_data_deletion": "only enabled user rules in domains/storage/policies/retention-rules.json"
   },
   "private_state": "@HOME@/.local/state/storage-governance",
   "state_retention": {

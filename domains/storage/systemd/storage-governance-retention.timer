@@ -1,0 +1,12 @@
+[Unit]
+Description=Check user retention rules
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=15min
+RandomizedDelaySec=2min
+Persistent=true
+Unit=storage-governance-retention.service
+
+[Install]
+WantedBy=timers.target
