@@ -229,6 +229,11 @@ ficam em `~/.local/state/storage-governance/retention/<id>/` (200 recibos).
   (o produtor declara que terminou). `--verified-copy CAMINHO`: só ficheiros com
   cópia de igual tamanho e SHA-256 nesse caminho do SSD configurado
   (`configure-external`, UUID validado); com o SSD ausente tudo é conservado.
+- Perfil `tesy-tmp` (contrato em PedroMglo/Tesy#53): raiz
+  `/var/tmp/tesy-retention/released/<campanha>/`, marcador `.tesy-released-v1`
+  por campanha (um marcador na raiz nunca liberta nada), espelho verificado em
+  `/mnt/sdisk-ssd-ext/Tesy/outputs/retention/<campanha>/`, 48 h, 10 GiB, cada hora.
+  O Tesy cria a cópia e publica o marcador; o sysworkspace só verifica e remove.
 - Recusa raízes que sejam/contenham HOME, `~/.local/state`, o checkout, caminhos
   críticos ou recursos T0/T1, ou que fiquem dentro de caminhos críticos.
 
