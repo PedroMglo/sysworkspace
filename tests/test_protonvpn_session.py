@@ -5,6 +5,7 @@ import importlib.machinery
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import types
@@ -98,6 +99,41 @@ def fake_proton(**broken):
 
 
 class ProtonSessionTests(unittest.TestCase):
+    def test_rtc_evidence_requires_consistent_recent_boot_and_hardware_clock(self):
+        helper = load()
+        source = ("previous", 900., 10.)
+        shutdown = ("previous", 1000., 110.)
+        cases = [
+            ("normal", (source, shutdown), 1050., 1050, "1", True),
+            ("RTC reset", (source, shutdown), 1050., 3, "1", False),
+            ("past wall and RTC", (source, shutdown), 800., 800, "1", False),
+            ("far future or long poweroff", (source, shutdown), 1800., 1800, "1", False),
+            ("unrelated RTC", (source, shutdown), 1050., 1050, "0", False),
+            ("previous wall step", (("previous", 700., 10.), shutdown), 1050., 1050, "1", False),
+            ("another boot", (("other", 900., 10.), shutdown), 1050., 1050, "1", False),
+            ("source after shutdown", (("previous", 900., 120.), shutdown), 1050., 1050, "1", False),
+            ("no journal", PermissionError(), 1050., 1050, "1", False),
+            ("journal timeout", subprocess.TimeoutExpired("journalctl", 1), 1050., 1050, "1", False),
+        ]
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(helper, "RTC", Path(folder)):
+            for label, events, wall, rtc, hctosys, expected in cases:
+                with self.subTest(label=label), mock.patch.object(helper, "previous_clock_event", side_effect=events), \
+                        mock.patch.object(helper.time, "time", return_value=wall), \
+                        mock.patch.object(helper.time, "clock_gettime", return_value=36.):
+                    (helper.RTC / "hctosys").write_text(hctosys)
+                    (helper.RTC / "since_epoch").write_text(str(rtc))
+                    self.assertEqual(helper.recent_rtc_continuity(), expected)
+
+    def test_plausible_rtc_releases_uplink_before_ntp(self):
+        with mock.patch.object(self.s, "recent_rtc_continuity", return_value=True), \
+                mock.patch.object(self.s, "physical_uplink", return_value=True), \
+                mock.patch.object(self.s, "clock_synchronized", return_value=False), \
+                mock.patch.object(self.s.time, "sleep", side_effect=AssertionError("unexpected wait")):
+            result = self.s.wait_for_startup()
+        self.assertEqual(result["clock_basis"], "rtc-continuity")
+        self.assertFalse(result["ntp_synchronized"])
+        self.assertFalse(result["deadline_expired"])
+
     def test_existing_primary_skips_wait_patches_and_controller(self):
         for arguments, autostart in ((['launcher'], False), (['launcher', '--start-minimized'], True)):
             with self.subTest(arguments=arguments), mock.patch.object(sys, 'argv', arguments), \
@@ -228,6 +264,9 @@ class ProtonSessionTests(unittest.TestCase):
     def setUp(self):
         self.s = load()
         self.s._log = lambda _msg: None
+        no_evidence = mock.patch.object(self.s, "recent_rtc_continuity", return_value=False)
+        no_evidence.start()
+        self.addCleanup(no_evidence.stop)
 
     def test_all_patches_apply_on_known_layout(self):
         status, mods = self.run_patches()
