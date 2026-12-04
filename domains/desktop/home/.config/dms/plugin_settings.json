@@ -31,5 +31,8 @@
       "center": true,
       "system": false
     }
+  },
+  "perfilSync": {
+    "enabled": true
   }
 }

@@ -532,6 +532,7 @@
       "capture": true,
       "json_keys": [
         "udiskieMenu",
+        "perfilSync",
         "perfis",
         "gravacao",
         "projetos",
@@ -1255,6 +1256,20 @@
     {
       "target": ".config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
       "source": "domains/desktop/home/.config/dms/plugins/AtalhosLegiveis/AtalhosLegiveis.qml",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/dms/plugins/PerfilSync/plugin.json",
+      "source": "domains/desktop/home/.config/dms/plugins/PerfilSync/plugin.json",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
+      "target": ".config/dms/plugins/PerfilSync/PerfilSync.qml",
+      "source": "domains/desktop/home/.config/dms/plugins/PerfilSync/PerfilSync.qml",
       "mode": "0o644",
       "capture": true,
       "domain": "desktop"

@@ -1,0 +1,12 @@
+{
+  "id": "perfilSync",
+  "name": "Sincronização de perfis",
+  "description": "Segue por eventos a energia escolhida na bateria e sincroniza o aspeto do desktop.",
+  "version": "1.0.0",
+  "author": "Local Hyprland setup",
+  "type": "daemon",
+  "component": "./PerfilSync.qml",
+  "icon": "battery_saver",
+  "requires_dms": ">=2.0.0",
+  "permissions": []
+}
