@@ -1,8 +1,8 @@
 {
   "id": "mochiSpace",
   "name": "Mochi bar space",
-  "description": "Publishes only the free geometry of the top bar for Coucou companions, without moving its controls.",
-  "version": "1.0.0",
+  "description": "Publishes free bar geometry and selected public media, weather and notification counts for the Coucou centre.",
+  "version": "2.1.2",
   "author": "Local Hyprland setup",
   "type": "daemon",
   "component": "./MochiSpace.qml",

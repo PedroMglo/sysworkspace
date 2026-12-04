@@ -24,3 +24,7 @@ if package.searchpath("dms.binds-user", package.path) then
     require("dms.binds-user")
 end
 require("dms.windowrules")
+-- DMS 2 display settings; absent until DMS writes them on a fresh install.
+if package.searchpath("dms.outputs", package.path) then
+    require("dms.outputs")
+end

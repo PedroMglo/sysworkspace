@@ -5,27 +5,39 @@
     "agent_copilot",
     "agent_antigravity",
     "ai_ollama",
-    "integration_github",
     "integration_spotify"
   ],
-  "chatProvider": "ollama",
+  "chatProvider": "codex",
   "chatModels": {
+    "antigravity": "@default",
+    "claude-cli": "@default",
+    "codex": "@default",
+    "copilot": "kimi-k3",
+    "gemini-cli": "@default",
+    "integration_calcom": "@default",
+    "integration_github": "@default",
+    "integration_n8n": "@default",
+    "integration_notion": "@default",
+    "integration_resend": "@default",
+    "integration_spotify": "@default",
+    "integration_stripe": "@default",
+    "integration_vercel": "@default",
     "ollama": "gemma3:4b"
   },
   "ollamaUrl": "http://127.0.0.1:11434",
   "autostart": true,
   "companionMode": true,
   "companionMotion": true,
-  "companionTopClearance": 64,
+  "companionTopClearance": 64.0,
   "companionBarMode": true,
   "spotifyQuietAds": true,
-  "autoCloseInterval": 3,
+  "autoCloseInterval": 3.0,
   "voiceIdleSeconds": 60,
   "voicePetAliases": {},
+  "edgeVoicePython": "~/Projects/coucou-codex/.build/edge-voice-env/bin/python",
   "voiceModels": {
     "codex": "gpt-6-luna"
   },
-  "edgeVoicePython": "~/Projects/coucou/.build/edge-voice-env/bin/python",
-  "voiceAsrPython": "~/Projects/coucou/.build/whisper-env/bin/python",
-  "voiceAsrModel": "~/Projects/coucou/.build/whisper-large-v3-turbo"
+  "voiceAsrPython": "~/Projects/coucou-codex/.build/whisper-env/bin/python",
+  "voiceAsrModel": "~/Projects/coucou-codex/.build/whisper-large-v3-turbo"
 }

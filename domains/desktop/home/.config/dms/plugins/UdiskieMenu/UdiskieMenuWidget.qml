@@ -10,6 +10,7 @@ import qs.Modules.ProcessList
 // The native service still provides the I/O statistics above the list.
 PluginComponent {
     id: root
+    property bool petHosted: false
     readonly property string helper: Quickshell.env("HOME") + "/.local/bin/dispositivos-barra"
     property var inventory: ({storage: []})
     property string error: ""
@@ -157,7 +158,7 @@ PluginComponent {
         onTriggered: root.refresh()
     }
     IpcHandler {
-        target: "dispositivos-barra"
+        target: root.petHosted ? "pets-disks" : "dispositivos-barra"
         function open(): string { root.triggerPopout(); return "ok"; }
         function close(): string { root.closePopout(); return "ok"; }
         function select(path: string): string { root.selectRow(root.mounts.find(r => r.path === path)); return "ok"; }

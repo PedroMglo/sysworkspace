@@ -53,6 +53,36 @@
       "before_sha256": "566953d8ae094061c52f31dc5de749805deed47711753119507f5551ce0cf409",
       "after_sha256": "cae5d924ca7fd58aef3bc602aad7fe3ebd0e4f4b6d81c6e68a27629bee5b8979",
       "reason": "Autostart through the versioned user-prefix launcher recorded by the Coucou recipe, matching the active HOME; the system RPM stays a fallback."
+    },
+    ".config/hypr/dms/windowrules.lua": {
+      "before_sha256": "37665b8f5e81c660bba69b2e347dd074aaf34e05e70f11bfaebbb5312c63b744",
+      "after_sha256": "6d6a285c2f1d60bfb78920fd215e898bf0128bf2f344177f943d76e2b4465519",
+      "reason": "Capture the DMS 2.1 adaptation already active in HOME (owner decision 2026-12-04: keep the station version); no new deployment."
+    },
+    ".config/coucou/settings.json": {
+      "before_sha256": "317bbae387134c832b58318f2296bf58f9c3dcf2d2de99903c8600e291206d82",
+      "after_sha256": "aa10f65024700e4bfca4bf5554d890440a8f0630be57ed4b63769bbeefc1efcc",
+      "reason": "Capture the Coucou preferences active in HOME (owner decision 2026-12-04); credentials and conversations are not part of the managed keys."
+    },
+    ".config/hypr/conf/plugins.lua": {
+      "before_sha256": "f5f4a91ead4ff2f08911956f8aa9c17e88646b9fe8412b0dec40aa67239b69d3",
+      "after_sha256": "b46aca73596b2f09ff0f9742fee87377ac43b4a32cc3a925aaea640eecefedf3",
+      "reason": "Capture the DMS 2.1 adaptation already active in HOME (owner decision 2026-12-04: keep the station version); no new deployment."
+    },
+    ".config/hypr/hyprland.lua": {
+      "before_sha256": "028b23c40f361c9172a04aebde90b449fdebff531bd499c9e812b4e3936815e8",
+      "after_sha256": "81b067af51c84c58cfeeec4324a5514de06b734676f055546763df809e86616c",
+      "reason": "Keep the optional dms.binds-user include and load the DMS 2 display outputs only when DMS has written them, so a fresh install without outputs.lua still starts Hyprland."
+    },
+    ".config/quickshell/spatial/Theme.qml": {
+      "before_sha256": "7890c5b46b8151d2d186ff66be48867fe79e75147f3504e2567b13b974ec32fc",
+      "after_sha256": "78dff6f9754530ca70113c277996e758c689107f446f6af2f02873e78e4a6152",
+      "reason": "Capture the DMS 2.1 adaptation already active in HOME (owner decision 2026-12-04: keep the station version); no new deployment."
+    },
+    ".config/Proton/VPN/settings.json": {
+      "before_sha256": "6f3338f5a7dbad124f511fde318f7f73760d88e66417643a55b68fc8e9a67962",
+      "after_sha256": "d6f322b01d682bc77bd3fb8132072a5514b74786bea5ad67a1a8a410b1a4f302",
+      "reason": "Owner decision 2026-12-04: keep the permanent kill switch and disable telemetry; account state and credentials remain outside Git."
     }
   }
 }
