@@ -127,11 +127,13 @@ def sha256(path):
 
 
 def released(path, root, marker):
+    # Producers release one subtree at a time; a marker at the rule root never releases everything.
     for directory in [path.parent, *path.parent.parents]:
-        if (directory / marker).is_file():
-            return True
         if directory == root:
             break
+        marker_path = directory / marker
+        if marker_path.is_file() and not marker_path.is_symlink():
+            return True
     return False
 
 

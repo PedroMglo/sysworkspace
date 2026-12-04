@@ -1,4 +1,15 @@
 {
   "schema": 1,
-  "rules": []
+  "rules": [
+    {
+      "id": "tesy-tmp",
+      "path": "/var/tmp/tesy-retention/released",
+      "enabled": true,
+      "max_age_seconds": 172800,
+      "max_bytes": 10737418240,
+      "every_seconds": 3600,
+      "release_marker": ".tesy-released-v1",
+      "verified_copy": "/mnt/sdisk-ssd-ext/Tesy/outputs/retention"
+    }
+  ]
 }

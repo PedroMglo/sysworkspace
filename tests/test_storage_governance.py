@@ -182,6 +182,13 @@ class StorageTests(unittest.TestCase):
             (copy / 'campaign-a/result.bin').write_bytes(b'different')
             self.assertEqual(retention.evaluate(rule, spec, home=home, external=external)['remove'], [])
         self.assertTrue(pending.exists())
+        make('RELEASED')
+        make('loose.bin', b'payload')
+        (copy / 'loose.bin').write_bytes(b'payload')
+        with patch.object(retention.mounts, 'validate'):
+            plan = retention.evaluate(rule, spec, home=home, external=external)
+        self.assertNotIn(str(rootdir / 'loose.bin'), [r['path'] for r in plan['remove']])
+        self.assertNotIn(str(pending), [r['path'] for r in plan['remove']])
 
     def test_retention_refuses_home_and_protected_roots(self):
         home, rootdir, spec, make = self.retention_tree()
