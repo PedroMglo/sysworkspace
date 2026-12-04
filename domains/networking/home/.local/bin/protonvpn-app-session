@@ -12,8 +12,8 @@
    they have a close button (Hyprland does not draw titlebars).
 5. The tray icon re-registers whenever the bar's StatusNotifierWatcher
    restarts (upstream registers once and the icon is lost).
-6. Autostart gives the first physical uplink up to 120s for clock synchronisation,
-   bounded to 240s overall. The deadline still permits VPN bootstrap if NTP is blocked.
+6. Autostart accepts a recent orderly reboot with a continuous RTC, or waits for
+   clock synchronisation up to 120s after the first uplink (240s overall).
 7. Reuse an existing GTK application before creating another VPN controller.
    Autostart stays silent; explicit launches activate the exact existing bus owner.
 
@@ -46,6 +46,7 @@ APPLICATION_PATH = "/proton/vpn/app/gtk"
 TESTED = {APP: ("4.18.6",), "proton-vpn-api-core": ("5.8.7",)}
 PROC_NET = Path("/proc/net")
 SYS_NET = Path("/sys/class/net")
+RTC = Path("/sys/class/rtc/rtc0")
 STATUS = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "protonvpn-app-session/status.json"
 
 
@@ -91,10 +92,44 @@ def clock_synchronized():
     return value == "yes" if result.returncode == 0 and value in ("yes", "no") else None
 
 
+def previous_clock_event(*matches):
+    """Read only journal metadata. Time comparisons require both clocks and the boot ID."""
+    result = subprocess.run(
+        ["/usr/bin/journalctl", "-b", "-1", "-q", "--no-pager", "-n", "1",
+         "-o", "json", "--output-fields=_COMM", *matches],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1, check=True)
+    event = json.loads(result.stdout)
+    return event["_BOOT_ID"], int(event["__REALTIME_TIMESTAMP"]) / 1e6, int(event["__MONOTONIC_TIMESTAMP"]) / 1e6
+
+
+def recent_rtc_continuity():
+    """Conservative fast path for recent reboots. A positive result is not NTP synchronisation."""
+    try:
+        if (RTC / "hctosys").read_text().strip() != "1":
+            return False
+        if abs(int((RTC / "since_epoch").read_text()) - time.time()) > 5:
+            return False
+        source_boot, source_wall, source_mono = previous_clock_event(
+            "_SYSTEMD_UNIT=chronyd.service", "_COMM=chronyd", "-g", "^Selected source")
+        end_boot, end_wall, end_mono = previous_clock_event(
+            "_PID=1", "UNIT=shutdown.target", "MESSAGE_ID=39f53479d3a045ac8e11786248231fbf")
+        # A backwards date, a large wall-clock step or an intervening suspend
+        # makes the previous source-to-shutdown interval unusable as a reference.
+        interval = end_mono - source_mono
+        if source_boot != end_boot or interval <= 0 or abs(end_wall - source_wall - interval) > 5:
+            return False
+        boot_epoch = time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+        return 0 <= boot_epoch - end_wall <= 120
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return False
+
+
 def wait_for_startup(timeout=120):
     """Bounded observation only; never change the clock, firewall or VPN state."""
-    deadline = time.monotonic() + timeout
+    started = time.monotonic()
+    deadline = started + timeout
     uplink_seen = False
+    rtc_continuous = None
     while True:
         uplink, synchronized = physical_uplink(), clock_synchronized()
         # A USB dock may appear late. Give NTP its window after that first uplink,
@@ -102,10 +137,15 @@ def wait_for_startup(timeout=120):
         if uplink and not uplink_seen:
             uplink_seen = True
             deadline = time.monotonic() + timeout
-        ready = uplink and synchronized is True
+        if uplink and synchronized is not True and rtc_continuous is None:
+            rtc_continuous = recent_rtc_continuity()
+        ready = uplink and (synchronized is True or rtc_continuous is True)
         if ready or time.monotonic() >= deadline:
+            basis = "ntp" if ready and synchronized is True else "rtc-continuity" if ready else "deadline"
+            elapsed = round(time.monotonic() - started, 3)
+            _log(f"Autostart readiness: basis={basis} physical_uplink={uplink} wait_s={elapsed}")
             return {"physical_uplink": uplink, "ntp_synchronized": synchronized,
-                    "deadline_expired": not ready}
+                    "deadline_expired": not ready, "clock_basis": basis, "wait_s": elapsed}
         time.sleep(min(2, max(0, deadline - time.monotonic())))
 
 
