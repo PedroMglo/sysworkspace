@@ -56,6 +56,18 @@ class StorageTests(unittest.TestCase):
         notices = history.alerts(report, {'internal_free_warning_gib': 0})
         self.assertEqual({row['id'] for row in notices}, {'backup:postgres-ops', 'backup-copy:postgres-ops'})
 
+    def test_syncthing_metadata_refuses_entities_and_keeps_folders(self):
+        config = self.root / 'config.xml'
+        probe = {'ok': True, 'stdout': f'Configuration file:\n\t{config}\n'}
+        config.write_text('<configuration><folder path="/data/a" type="sendreceive" paused="false"/>'
+                          '<device id="SECRET"/></configuration>')
+        with patch.object(producers, 'command', return_value=probe):
+            result = producers.syncthing(self.root)
+        self.assertEqual(result['folders'], [{'path': '/data/a', 'paused': 'false', 'type': 'sendreceive'}])
+        config.write_text('<!DOCTYPE c [<!ENTITY x "y">]><configuration>&x;</configuration>')
+        with patch.object(producers, 'command', return_value=probe), self.assertRaises(ValueError):
+            producers.syncthing(self.root)
+
     def test_private_state_refuses_redirected_parent_and_hardlink(self):
         target = self.root / 'private'
         private_directory(target)

@@ -6,6 +6,7 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 from .common import command, plain_path
 
@@ -67,6 +68,24 @@ def pdkp(home):
             'limits': 'retained receipt is not a new restore test; stale PASS remains stale'}
 
 
+def bounded_xml(data):
+    """Parse a native config without DTD/entity expansion."""
+    def reject(*args):
+        raise ValueError('DTD/entity declarations are not allowed in producer metadata')
+    parser, builder = expat.ParserCreate(), ET.TreeBuilder()
+    parser.StartElementHandler = builder.start
+    parser.EndElementHandler = builder.end
+    parser.StartDoctypeDeclHandler = reject
+    parser.EntityDeclHandler = reject
+    parser.ExternalEntityRefHandler = reject
+    parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+    try:
+        parser.Parse(data, True)
+    except expat.ExpatError as error:
+        raise ValueError('invalid producer XML') from error
+    return builder.close()
+
+
 def syncthing(home):
     probe = command(['syncthing', 'paths'], timeout=5)
     if not probe['ok']:
@@ -77,7 +96,7 @@ def syncthing(home):
     path = plain_path(match[1].strip())
     if path.stat().st_size > 1_000_000:
         raise ValueError('Syncthing configuration exceeds metadata bound')
-    root = ET.fromstring(path.read_bytes())
+    root = bounded_xml(path.read_bytes())
     folders = [{'path': row.get('path'), 'paused': row.get('paused'), 'type': row.get('type')}
                for row in root.findall('{*}folder')]
     # No device IDs, API keys, certificates, passwords or remote addresses.
