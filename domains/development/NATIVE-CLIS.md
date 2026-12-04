@@ -61,14 +61,19 @@ para ~/.codex/packages/standalone/current/bin/codex. Não se percorreu current o
 o restante .codex; destino final, versão e bytes permanecem não verificados.
 Esse layout observado não prova qual instalador criou o link.
 
-O npm @openai/codex já declarado tem associação observada em /usr/local/bin,
-um local diferente. O requisito tooling e o procedimento standalone não são dois
-writers declarados para o mesmo destino. Não escolher automaticamente qual deve
-preceder em PATH nem remover uma instalação pela presença da outra. A consulta
-binary separa locais/providers; a sessão pode ter escolhas adicionais não observadas.
+**Método escolhido (04-12-2026): standalone.** É o que o PATH da estação usa
+(`~/.codex/packages/standalone/…/bin/codex`) e o único que uma conta sem sudo
+reinstala. O ensaio de reinstalação em VM mostrou que `npm install --global
+@openai/codex` falha como utilizador (EACCES em `/usr/local`); por isso o pacote saiu
+de `manifests/tooling.json`. Reinstalar com o instalador oficial e iniciar sessão:
 
-Uma alteração futura deve selecionar um método global e rever origem, efeitos,
-backup e recuperação antes de substituir o lançador ou programa. Manter as fontes
+```sh
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+codex --version
+```
+
+O npm antigo em `/usr/local/lib/node_modules/@openai/codex` (instalado como root)
+continua no PC, sem precedência no PATH; removê-lo exige autorização explícita. Manter as fontes
 de preferências já declaradas nos seus gestores; retirar esta decisão não as apaga.
 Não copiar .codex recursivamente: credenciais, memória privada, histórico e
 identidades ficam locais. Este procedimento não certifica rollback de versões

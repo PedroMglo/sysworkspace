@@ -1101,3 +1101,28 @@ estado; troca de variante entre boots é recusada. Não altera os paths de journ
 ou as guardas de identidade. O cenário base package-repositories mantém a sua
 seleção e contrato de fontes legadas. O teste desta variante não cobre todos os
 grupos que --grupo acrescenta ao plano CLI normal.
+
+## Ensaio de reinstalação limpa (percurso completo)
+
+```sh
+python3 automation/testing/reinstall_trial.py --fetch          # nova VM, fica ligada
+python3 automation/testing/reinstall_trial.py --resume --graphics   # mesmo disco, VGA 2D + VNC local
+```
+
+Ao contrário dos cenários acima, a VM tem rede aberta (DNF, Flathub) e fica ligada
+para seguir [RESTORE](../../docs/RESTORE.md) passo a passo por SSH, como numa
+máquina nova. Imagem fixada e verificada; overlay de 80 GiB, 6 GiB RAM, 4 vCPU em
+`local/vm-rebuild/runs/<id>`. O anfitrião não muda. O repositório entra por
+`git bundle` de `origin/main`; o `gh auth login` e a YubiKey não são ensaiados.
+
+Resultado de 2026-12-04 (Fedora 44 Cloud, `main` c14da12 + correções desta revisão):
+fase 0, pacotes `--todos` (2274, ~30 min), Flatpak (15), tooling (VS Code, uv),
+HOME completo (202 alvos), sistema por omissão + performance, network-link-priority,
+clock-recovery e remote-access-power. Após reboot com gráficos: `running`, 0 unidades
+falhadas, greeter DMS, login PAM real pelo IPC do greetd até à sessão Hyprland/DMS
+sem erros de configuração, chrony sincronizado. `plan --layer home` = 0 alterações
+depois do login; `drift --todos`: 616 ok, 0 deriva, 9 desconhecidos (leitura root,
+firewalld, NVIDIA sem GPU) e 9 excluídos (Coucou opt-in).
+
+Fora da prova: instalador Workstation e LUKS, autenticação GitHub e YubiKey,
+hardware PX13/NVIDIA/periféricos, Ollama, dados pessoais e backups externos.

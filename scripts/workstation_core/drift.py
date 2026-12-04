@@ -72,8 +72,10 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
         for group in wanted_groups:
             for name in manifest['grupos'][group]['pacotes']:
                 manual = name in manifest.get('manual_packages', [])
+                # A missing manual package is an opt-in step (its recipe), not drift.
                 add('package:' + name, 'unknown' if not installed['available'] else
-                    'ok' if name in names else 'drift', 'installed manually' if manual else 'installed',
+                    'ok' if name in names else 'excluded' if manual else 'drift',
+                    'installed manually' if manual else 'installed',
                     'installed' if name in names else None, installed.get('error') or (
                         'Manual prerequisite; presence does not verify build provenance; never installed by package apply'
                         if manual else None))

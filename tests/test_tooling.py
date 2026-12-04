@@ -24,6 +24,15 @@ class ToolingTests(unittest.TestCase):
         self.assertEqual(commands, [['code', '--install-extension', 'publisher.extension@1.2.3'],
             ['uv', 'tool', 'install', 'ruff==1.0.0'], ['npm', 'install', '--global', '@scope/tool@1.0.0']])
 
+    def test_pinned_tool_python_is_installed_once_before_the_tools(self):
+        data = self.data()
+        data['uv_tools'] += [{'name': 'fabric', 'version': '1.0.0', 'registry': 'pypi', 'python': '3.13'},
+                             {'name': 'other', 'version': '1.0.0', 'registry': 'pypi', 'python': '3.13'}]
+        commands = tooling.plan(data, ['uv'])
+        self.assertEqual(commands[0], ['uv', 'python', 'install', '3.13'])
+        self.assertEqual(sum(c[:2] == ['uv', 'python'] for c in commands), 1)
+        self.assertIn(['uv', 'tool', 'install', '--python', '3.13', 'fabric'], commands)
+
     def test_manifest_cannot_turn_package_ids_into_options_or_urls(self):
         data = self.data()
         data['uv_tools'][0]['name'] = '--python=/tmp/untrusted'

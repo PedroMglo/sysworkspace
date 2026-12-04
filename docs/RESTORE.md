@@ -26,7 +26,8 @@ hooks perderam-se com o disco; por isso o primeiro acesso é por HTTPS.
 2. **Acesso ao repositório privado.** `gh` não vem na instalação base:
 
    ```sh
-   sudo dnf install git-core gh
+   sudo dnf upgrade --refresh
+   sudo dnf install git-core gh python3-tomlkit
    gh auth login --hostname github.com --git-protocol https --web
    gh auth setup-git
    gh repo clone PedroMglo/sysworkspace ~/sysworkspace
@@ -35,7 +36,8 @@ hooks perderam-se com o disco; por isso o primeiro acesso é por HTTPS.
 
    O token do `gh` é uma credencial local; não o copiar para o repositório.
 3. **Revisão e checks.** Seguir a [secção seguinte](#revisão-corrigida-para-autenticação-p0-29)
-   antes de aplicar autenticação. `python3 scripts/check.py` só exige Python.
+   antes de aplicar autenticação. `python3 scripts/check.py` exige Python e
+   `python3-tomlkit` (instalado no passo 2).
 4. **Grupos default de pacotes** (desktop-base, gestao: python3-tomlkit para os
    fragmentos HOME) com [plan/apply](#pacotes-e-ferramentas-globais). `git-delta`
    está no grupo shell, `gh`/`git-core` no grupo dev.
@@ -192,6 +194,11 @@ aplicar os mesmos alvos explicitamente:
   --home-target .config/hyprland-mimeapps.list \
   --home-target .config/mimeapps.list
 ```
+
+Integrações marcadas `opt_in` no manifesto (hoje, as 8 do Coucou, ainda em
+desenvolvimento) nunca são criadas por uma seleção HOME completa: o plan mostra-as
+como `OPT-IN … not created`. Só são geridas se já existirem ou se forem pedidas com
+`--home-target`, depois de instalar a aplicação pela respetiva receita.
 
 O gestor guarda preimages e metadados nos journals HOME. Fragmentos INI/JSON/TOML
 preservam os campos não selecionados; seeds só criam ficheiros ausentes e deixam

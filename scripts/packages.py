@@ -252,13 +252,17 @@ def cmd_plan(m, a, apply):
         print(f'# MANUAL {name}: preservado; origem/receita em `sysworkspace inspect {name}`; '
               + ('exigir ' + versions.get(name, 'versão não capturada') if a.locked else 'pré-requisito instalado'))
     if apply and manual:
-        # Check before downloads, repository writes or DNF; never substitute a
-        # generic upstream release for a manually built/reviewed package.
+        # Check before downloads, repository writes or DNF. DNF always excludes
+        # manual packages, so a generic release never replaces a reviewed build.
         have = installed_versions(manual)
         for name in manual:
-            if name not in have or a.locked and (name not in versions or have[name] != versions[name]):
+            if a.locked and (name not in have or name not in versions or have[name] != versions[name]):
                 raise SystemExit(f'MANUAL {name}: restaurar/validar a receita antes de aplicar o grupo; '
                                  'nenhum comando de instalação executado')
+            if name not in have:
+                # A clean reinstall restores the rest first; the recipe is a separate step.
+                print(f'MANUAL {name}: pendente; instalar pela receita (`sysworkspace inspect {name}`) '
+                      'depois desta transação')
     # Preserve plan()'s Python command API, while routing all privileged file IO
     # through the same lock/journal/recovery engine as system.py.
     repositories = [cmd for cmd in commands if cmd[1] == 'install']

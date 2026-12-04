@@ -94,6 +94,13 @@ def plan(data, kinds, locked=False, only=()):
                 spec = identifier + ('@' + entry['version'] if locked else '')
                 commands.append(['code', '--install-extension', spec])
         elif kind == 'uv':
+            # Pinned interpreters first: uv is configured for manual Python downloads.
+            pythons = sorted({requests.get(e['name'].lower().replace('_', '-')) for e in data['uv_tools']
+                              if e['registry'] == 'pypi'} - {None})
+            for python in pythons:
+                if not re.fullmatch(r'3\.[0-9]{1,2}', python):
+                    raise ValueError('Invalid uv tool Python version')
+                commands.append(['uv', 'python', 'install', python])
             for entry in data['uv_tools']:
                 if entry['registry'] != 'pypi':
                     continue
