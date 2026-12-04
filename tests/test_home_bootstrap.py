@@ -202,3 +202,32 @@ class HomeBootstrapTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OptInIntegrationTests(unittest.TestCase):
+    def test_whole_home_never_creates_absent_opt_in_targets_but_manages_present_ones(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, home = Path(temp) / 'repository', Path(temp) / 'account'
+            home.mkdir()
+            entries = [dict(target='.config/base', source='domains/desktop/home/base', mode='0o644', capture=True),
+                       dict(target='.local/bin/tool', source='domains/desktop/home/tool', mode='0o755',
+                            capture=False, opt_in='tool')]
+            for entry in entries:
+                (root / entry['source']).parent.mkdir(parents=True, exist_ok=True)
+                (root / entry['source']).write_text('reviewed\n')
+            (root / 'manifests').mkdir()
+            (root / 'manifests/files.json').write_text(json.dumps(dict(schema=1, files=entries, symlinks=[])))
+            output = io.StringIO()
+            with patch.object(manage, 'ROOT', root), patch.object(manage, 'MANIFEST', root / 'manifests/files.json'), \
+                    contextlib.redirect_stdout(output):
+                self.assertEqual([item[0] for item in manage.items(home, 'original')], ['.config/base'])
+                manage.plan(home, 'original')
+                self.assertIn('OPT-IN .local/bin/tool (tool; absent, not created', output.getvalue())
+                self.assertEqual([item[0] for item in manage.items(home, 'original', ['.local/bin/tool'])],
+                                 ['.local/bin/tool'])
+                (home / '.local/bin').mkdir(parents=True)
+                (home / '.local/bin/tool').write_text('installed\n')
+                self.assertEqual([item[0] for item in manage.items(home, 'original')], ['.config/base', '.local/bin/tool'])
+            bad = dict(entries[1], opt_in='Bad Name')
+            with self.assertRaisesRegex(ValueError, 'opt-in'):
+                manage.selected_entries(dict(files=[bad], symlinks=[]))

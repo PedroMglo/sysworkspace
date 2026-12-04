@@ -1381,6 +1381,7 @@
       "source": "domains/desktop/home/.config/hypr/conf/coucou-voice.lua",
       "mode": "0o644",
       "capture": true,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1437,6 +1438,7 @@
         "voiceAsrPython",
         "voiceAsrModel"
       ],
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1444,6 +1446,7 @@
       "source": "domains/desktop/home/.local/share/applications/fr.louisraille.coucou.desktop",
       "mode": "0o644",
       "capture": false,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1460,6 +1463,7 @@
         "voice",
         "voiceOutput"
       ],
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1467,6 +1471,7 @@
       "source": "domains/desktop/home/.config/autostart/Coucou.desktop",
       "mode": "0o644",
       "capture": false,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1502,6 +1507,7 @@
       "source": "domains/desktop/home/.local/bin/coucou-spotify-background",
       "mode": "0o755",
       "capture": true,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1516,6 +1522,7 @@
       "source": "domains/desktop/home/.local/libexec/coucou-dms-environment",
       "mode": "0o755",
       "capture": false,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {
@@ -1523,6 +1530,7 @@
       "source": "domains/desktop/home/.local/bin/coucou",
       "mode": "0o755",
       "capture": false,
+      "opt_in": "coucou",
       "domain": "desktop"
     },
     {

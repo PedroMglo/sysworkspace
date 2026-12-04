@@ -50,10 +50,16 @@ release.callback()
 assert(#events == 2 and #timers == 1)
 '''
         result = subprocess.run(
-            [LUA, "-"], input=harness + section + checks,
+            [LUA, "-"], input="coucou_installed = true\n" + harness + section + checks,
             text=True, capture_output=True, timeout=5,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+        # Opt-in: without the Coucou voice module no Coucou keys are reserved.
+        absent = subprocess.run(
+            [LUA, "-"], input="coucou_installed = false\n" + harness + section + "assert(next(binds) == nil)\n",
+            text=True, capture_output=True, timeout=5,
+        )
+        self.assertEqual(absent.returncode, 0, absent.stderr)
 
 
 if __name__ == "__main__":
