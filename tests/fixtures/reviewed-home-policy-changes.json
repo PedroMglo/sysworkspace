@@ -656,8 +656,8 @@
         "mode": "0o755",
         "capture": false
       },
-      "sha256": "213c28c7bcfa82912bb63a31a7bd709c117ab82068faedcfcfc72aa30b8c19d6",
-      "reason": "Review the mochi.35 version selection already committed in aa66ef3, preserving the DMS helper and argument forwarding. Existing activation and rollback limits are documented in domains/desktop/COUCOU.md; no new native deployment or private state captured. Reconcile the reviewed fixture with committed Source35 selection in 16d53be; no new Coucou deployment or source edit."
+      "sha256": "2baacbaceab558fcf0cffca6ec94e29d43d3f56550f823c01ffd9683f13f6225",
+      "reason": "Review the mochi.107 launcher selection against the active HOME launcher; both hashes match, and the installed versioned executable matches the recipe's packaged-binary hash. Preserve the existing DMS helper, system RPM and rollback prefixes; this fixture does not assert physical acceptance or perform installation."
     },
     ".config/gtk-4.0/dank-colors.css": {
       "entry": {

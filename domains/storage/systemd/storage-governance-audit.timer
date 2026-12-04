@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic local storage and dependency checks
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+RandomizedDelaySec=3min
+Unit=storage-governance-audit.service
+
+[Install]
+WantedBy=timers.target

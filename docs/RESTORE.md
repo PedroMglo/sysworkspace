@@ -244,6 +244,17 @@ Ollama e regras USB libvirt também são opt-in. Preparar fontes não autoriza a
 esses grupos em lote na máquina ativa. Consultar [SYSTEM](SYSTEM.md), os domínios
 e [as responsabilidades dos gestores](OPERATIONS.md).
 
+## Governação de armazenamento
+
+A CLI `storage-governance` e os timers de auditoria/medição são links para o
+checkout canónico (`~/sysworkspace`) declarados em
+[manifests/storage-governance.json](../manifests/storage-governance.json). Não
+são criados pelos layers HOME/system: depois de o checkout estar em `main`,
+seguir a [instalação](../domains/storage/GOVERNANCE.md) e confirmar com
+`systemctl --user list-timers 'storage-governance-*'` e
+`storage-governance audit --summary`. O estado privado em
+`~/.local/state/storage-governance` é regenerado; não há eliminação automática.
+
 ## Estado privado e recursos externos
 
 | Recurso | Procedimento/limite |

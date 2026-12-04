@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily allocation trends with bounded history
+
+[Timer]
+OnCalendar=*-*-* 12:45:00
+RandomizedDelaySec=20min
+Persistent=true
+Unit=storage-governance-measure.service
+
+[Install]
+WantedBy=timers.target

@@ -1,3 +1,25 @@
+**2026-11-24 — candidata Coucou .107 qualificada para ativação revista.**
+O RPM está fixado na receita. A .63 é a origem observada da troca e a .62
+é a versão anteriormente registada. O instalador mantém todos os prefixos.
+A ativação usa apenas o alvo HOME `.local/bin/coucou` e conserva a cópia
+privada da .63 para recuperação. As provas privadas estão no projeto Coucou.
+
+## Entrega Coucou 62 verificada — 21/11/2026
+
+O RPM privado da versão 0.5.1-mochi.62 passou o foco X11 e Hyprland,
+o percurso do diff ao editor, o aviso de transporte Cal.com e o ciclo
+6/7 em perfis gerados. Uma cópia sintética da 44 restaurou onze ficheiros
+na 62. O leitor 44 restaurou a mesma cópia num perfil separado.
+
+A atualização autorizada encerrou normalmente a .44 e fez uma cópia
+Coucou específica, verificada nos leitores .44 e .62. O instalador
+restrito publicou a .62, conservou o prefixo .44 e o gestor HOME
+alterou só o launcher. A .62 assumiu o nome D-Bus com o executável
+exato e abriu a página Pets pelo controlo nativo. Os 21 ficheiros de
+dados e preferências acompanhados conservaram o conteúdo e o modo.
+Os recibos da aplicação permanecem no projeto em `installed-delivery`.
+A aceitação física e os restantes critérios do projeto continuam abertos.
+
 ## Composição44/Source35 entregue —13/11/2026
 
 Instalada a compilação normal nova da Source35/1323 inputs, RPM98149dc1… e

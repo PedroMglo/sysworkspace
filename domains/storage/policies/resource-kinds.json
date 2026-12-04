@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "kinds": {
+    "system": {
+      "tier": "T0",
+      "criticality": "critical",
+      "offline": true,
+      "placement": "internal",
+      "latency": "low",
+      "regenerable": false,
+      "regeneration_cost": "recovery operation",
+      "loss_risk": "high",
+      "retention": "preserve current and recovery configuration"
+    },
+    "development-input": {
+      "tier": "T1",
+      "criticality": "high",
+      "offline": true,
+      "placement": "internal",
+      "latency": "low",
+      "regenerable": false,
+      "regeneration_cost": "unpublished source or pinned SDK may be irreplaceable",
+      "loss_risk": "high",
+      "retention": "preserve source, toolchains, venvs, registries, package caches and rollback inputs"
+    },
+    "application-state": {
+      "tier": "T1",
+      "criticality": "high",
+      "offline": true,
+      "placement": "internal",
+      "latency": "low",
+      "regenerable": false,
+      "regeneration_cost": "restore from verified backup",
+      "loss_risk": "high",
+      "retention": "application-owned backup and state lifecycle"
+    },
+    "managed-build-output": {
+      "tier": "T2",
+      "criticality": "medium",
+      "offline": true,
+      "placement": "internal",
+      "latency": "low",
+      "regenerable": true,
+      "regeneration_cost": "minutes to hours; requires pinned source and all offline dependencies",
+      "loss_risk": "low only after input/reference verification",
+      "retention": "14-day soft review, no active lease, no implicit deletion"
+    },
+    "qa-mesa-shaders": {
+      "tier": "T2",
+      "criticality": "low",
+      "offline": true,
+      "placement": "internal",
+      "latency": "startup acceleration",
+      "regenerable": true,
+      "regeneration_cost": "local shader compilation",
+      "loss_risk": "low within the reviewed generated QA cache contract",
+      "retention": "exact approved plan only; preserve all other profile data"
+    },
+    "bulk-data": {
+      "tier": "T3",
+      "criticality": "workload-specific",
+      "offline": false,
+      "placement": "external-guarded",
+      "latency": "measure for the workload",
+      "regenerable": false,
+      "regeneration_cost": "source-specific",
+      "loss_risk": "high",
+      "retention": "project-owned; UUID/type/readiness guard required; no internal fallback"
+    },
+    "backup": {
+      "tier": "T4",
+      "criticality": "recovery-critical",
+      "offline": true,
+      "placement": "independent copies plus internal recovery",
+      "latency": "not interactive",
+      "regenerable": false,
+      "regeneration_cost": "may be impossible after data loss",
+      "loss_risk": "high",
+      "retention": "producer contract, valid current copy and restore proof before retirement"
+    },
+    "historical": {
+      "tier": "T4",
+      "criticality": "unknown until reviewed",
+      "offline": false,
+      "placement": "review",
+      "latency": "not interactive",
+      "regenerable": false,
+      "regeneration_cost": "unknown",
+      "loss_risk": "high",
+      "retention": "owner decision; discontinued or old never means disposable"
+    }
+  },
+  "projects": [
+    {
+      "id": "coucou",
+      "prefixes": [
+        "@HOME@/Projects/coucou",
+        "@HOME@/Projects/coucou-codex",
+        "@HOME@/Projects/coucou-companions"
+      ],
+      "default_kind": "development-input",
+      "frequency": "daily",
+      "rules": [
+        {
+          "relative": ".build/cargo",
+          "kind": "development-input"
+        },
+        {
+          "relative": ".build/release-checkpoints",
+          "kind": "development-input"
+        },
+        {
+          "relative": "native SDKs and sherpa prebuilt libraries, including inputs under target",
+          "kind": "development-input"
+        },
+        {
+          "relative": "new managed build buckets with owns_target=true",
+          "kind": "managed-build-output"
+        }
+      ],
+      "notes": "Old target/cache names remain protected until content, references and regeneration are reviewed."
+    },
+    {
+      "id": "tesy",
+      "prefixes": [
+        "@HOME@/Projects/Tesy"
+      ],
+      "default_kind": "development-input",
+      "frequency": "project-dependent",
+      "rules": [
+        {
+          "relative": ".venv and .deps",
+          "kind": "development-input"
+        },
+        {
+          "relative": "models, campaigns and historical bulk aliases",
+          "kind": "bulk-data"
+        }
+      ],
+      "notes": "Independent internal Git/venv/native sources; original external repository and bulk data preserved."
+    },
+    {
+      "id": "pdkp",
+      "prefixes": [
+        "@HOME@/_projects/personal-document-knowledge-platform"
+      ],
+      "default_kind": "development-input",
+      "frequency": "daily services/backup",
+      "backup_contract": {
+        "local_count": 7,
+        "external_count": 14,
+        "maximum_age_hours": 30
+      },
+      "notes": "Own callback and PIF maintenance protocol; do not prune journals, keys or ambiguous recovery state."
+    },
+    {
+      "id": "pif",
+      "prefixes": [
+        "@HOME@/_projects/personal-ingestion-framework-v0.2",
+        "@HOME@/_projects/PIF-develop"
+      ],
+      "default_kind": "development-input",
+      "frequency": "continuous and timers",
+      "consumer_may_modify_platform": false,
+      "notes": "Platform owner controls deployment, SDK/core/connectors/registry and scratch retention. Report failures through PIF issues."
+    },
+    {
+      "id": "ai-local",
+      "prefixes": [
+        "@HOME@/_projects/ai-local"
+      ],
+      "default_kind": "development-input",
+      "frequency": "project-dependent",
+      "notes": "Native tools and project environments internal; model data can use the guarded external ai-local tier. Clean-home directories require provenance review."
+    },
+    {
+      "id": "tradingagent",
+      "prefixes": [
+        "@HOME@/Projects/TradingAgent"
+      ],
+      "default_kind": "development-input",
+      "frequency": "active worktrees",
+      "notes": "Preserve all branches, unpublished changes and prospective/holdout evidence. Remote tracking refs alone do not prove publication."
+    },
+    {
+      "id": "crypto-lab",
+      "prefixes": [
+        "@HOME@/Projects/tradingview-crypto-lab"
+      ],
+      "default_kind": "development-input",
+      "frequency": "minute/daily/weekly timers",
+      "notes": "Source, private program state and immutable research evidence remain under project authority; no dataset or holdout purge."
+    },
+    {
+      "id": "postgres-ops",
+      "prefixes": [
+        "@HOME@/.config/containers/Postgres/postgres-ops",
+        "@HOME@/.local/state/postgres-ops"
+      ],
+      "default_kind": "application-state",
+      "frequency": "continuous, backup daily, monitor 15m",
+      "backup_contract": {
+        "external_count": 14,
+        "maximum_age_hours": 30
+      },
+      "notes": "Read-only backup-status is authoritative for age/copy metadata. Native retention is not a restore verification."
+    },
+    {
+      "id": "home-assistant",
+      "prefixes": [
+        "@HOME@/home-infrastructure"
+      ],
+      "default_kind": "application-state",
+      "frequency": "continuous",
+      "notes": "Podman bind .state/config contains recorder/database/configuration. Retention belongs to the recorder; container running is not a full health proof."
+    },
+    {
+      "id": "openlogi",
+      "prefixes": [
+        "@HOME@/.config/openlogi",
+        "@HOME@/.local/share/openlogi"
+      ],
+      "default_kind": "application-state",
+      "frequency": "session",
+      "notes": "Hardware controls and profile remain internal; logs use native bounded journal policy."
+    },
+    {
+      "id": "syncthing",
+      "prefixes": [
+        "@HOME@/.local/state/syncthing"
+      ],
+      "default_kind": "application-state",
+      "frequency": "continuous",
+      "notes": "Use current native paths, preserve database/keys/markers. New folder paths need explicit tier/availability review."
+    },
+    {
+      "id": "beszel",
+      "prefixes": [
+        "@HOME@/.local/state/beszel",
+        "/mnt/sdisk-ssd-ext/.beszel"
+      ],
+      "default_kind": "application-state",
+      "frequency": "docked condition",
+      "notes": "Keep the dock/owner condition; external data requires identity guard. Do not disable from inactivity."
+    },
+    {
+      "id": "rede-vigiar",
+      "prefixes": [
+        "@HOME@/.local/state/rede"
+      ],
+      "default_kind": "application-state",
+      "frequency": "10m",
+      "notes": "Network observations and logs follow the existing producer; no firewall/VPN changes from storage alerts."
+    },
+    {
+      "id": "codex",
+      "prefixes": [
+        "@HOME@/.codex",
+        "@HOME@/.agents"
+      ],
+      "default_kind": "development-input",
+      "frequency": "continuous",
+      "notes": "Runtime, configuration, credentials and unpublished sessions protected; never recursively export state."
+    },
+    {
+      "id": "docker",
+      "prefixes": [
+        "/var/lib/docker",
+        "/var/lib/containerd"
+      ],
+      "default_kind": "development-input",
+      "frequency": "project-dependent",
+      "notes": "Pinned images/layers can be offline dependencies; native build-cache reclaimability needs owner/retention review. Never remove layer files directly."
+    },
+    {
+      "id": "podman",
+      "prefixes": [
+        "@HOME@/.local/share/containers"
+      ],
+      "default_kind": "development-input",
+      "frequency": "continuous Home Assistant and projects",
+      "notes": "Preserve active volumes and pinned offline images; rootless and rootful stores are separate scopes."
+    },
+    {
+      "id": "flatpak",
+      "prefixes": [
+        "/var/lib/flatpak",
+        "@HOME@/.local/share/flatpak"
+      ],
+      "default_kind": "development-input",
+      "frequency": "daily applications",
+      "notes": "Installed runtimes/SDKs support offline use. Native unused does not prove a development SDK is dispensable."
+    },
+    {
+      "id": "stremio",
+      "prefixes": [
+        "@HOME@/.stremio-server",
+        "@HOME@/.cache/stremio"
+      ],
+      "default_kind": "application-state",
+      "frequency": "on demand",
+      "notes": "Measure allocated/physical bytes; the known apparent sparse size is not reclaimable storage."
+    },
+    {
+      "id": "retired-mosaic",
+      "prefixes": [
+        "@HOME@/.local/share/retired-workloads",
+        "/mnt/sdisk-ssd-ext/.retired-mosaic-"
+      ],
+      "default_kind": "historical",
+      "frequency": "retired",
+      "notes": "Owner requested complete removal of legacy aliases and service; data preserved in identified retired archives, no deletion authorized."
+    },
+    {
+      "id": "vfoc",
+      "prefixes": [
+        "@HOME@/VFOC"
+      ],
+      "default_kind": "historical",
+      "frequency": "unknown",
+      "notes": "Missing configured destination does not authorize deletion."
+    }
+  ]
+}

@@ -17,11 +17,15 @@ from workstation_core.sources import home_source, home_sources
 
 
 class SourceLayoutTests(unittest.TestCase):
-    def reviewed_content_sha(self, root, target, sha):
+    def reviewed_content_sha(self, root, target, sha, profile='original'):
         changes = json.loads((root / 'tests/fixtures/reviewed-home-content-changes.json').read_text())
         self.assertEqual(changes['schema'], 1)
         reviewed = changes['changes'].get(target)
         if reviewed:
+            if 'profiles' in reviewed:
+                reviewed = reviewed['profiles'].get(profile)
+                if reviewed is None:
+                    return sha
             self.assertTrue(reviewed['reason'])
             self.assertEqual(sha, reviewed['after_sha256'])
             return reviewed['before_sha256']
@@ -47,7 +51,7 @@ class SourceLayoutTests(unittest.TestCase):
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
                 contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
                 sha = hashlib.sha256(source.read_bytes()).hexdigest()
-                sha = self.reviewed_content_sha(root, entry['target'], sha)
+                sha = self.reviewed_content_sha(root, entry['target'], sha, profile)
                 migration = migrated.get(entry['target'])
                 if migration:
                     self.assertTrue(migrations['reason'])

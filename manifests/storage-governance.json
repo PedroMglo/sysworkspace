@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "owner": "sysworkspace",
+  "policy": "domains/storage/policies/governance.json",
+  "entrypoint": "scripts/storage_governance.py",
+  "deployment": {
+    "manager": "native systemctl --user link/enable; explicit symlink for CLI",
+    "checkout": "@HOME@/sysworkspace",
+    "cli": "@HOME@/.local/bin/storage-governance",
+    "external_entrypoint": {
+      "source": "domains/storage/recipes/tesy-ssd-entrypoint.sh",
+      "target": "@HOME@/.local/bin/tesy-ssd",
+      "precondition": "exact old symlink to the reviewed external TESY script",
+      "rollback": "preserve the local wrapper and restore the old link retained in private state",
+      "environment": "pip, uv, npm, Python bytecode and XDG paths internal; original model/bulk locations preserved"
+    },
+    "units": [
+      "domains/storage/systemd/storage-governance-audit.service",
+      "domains/storage/systemd/storage-governance-audit.timer",
+      "domains/storage/systemd/storage-governance-measure.service",
+      "domains/storage/systemd/storage-governance-measure.timer"
+    ],
+    "timers": [
+      "storage-governance-audit.timer",
+      "storage-governance-measure.timer"
+    ],
+    "procedure": "domains/storage/GOVERNANCE.md",
+    "automatic_data_deletion": false
+  },
+  "private_state": "@HOME@/.local/state/storage-governance",
+  "state_retention": {
+    "history_samples": 192,
+    "history_days": 14,
+    "sqlite_max_mib": 32,
+    "each_latest_report_max_bytes": 16000000,
+    "latest_reports": 2
+  },
+  "external_identity": "private external.json; explicit UUID required; no copied credentials",
+  "underlay_guard": {
+    "source": "scripts/storage_mount_guard_admin.py",
+    "manager": "native pkexec authentication; private mount namespace; plan/apply/rollback",
+    "target": "/mnt/sdisk-ssd-ext underlying internal directory only",
+    "desired_owner": "root:root",
+    "desired_mode": "0000",
+    "private_journal": "/var/lib/sysworkspace-storage-governance/underlay.json",
+    "limitations": "Does not modify the mounted EXT4 root, partitions, fstab or mount state of other processes. Root workloads still require their own guard.",
+    "identity": "BTRFS UUID + FSROOT + inode + ownership/mode; transient st_dev excluded from reboot recovery"
+  },
+  "project_boundary": "Build artifacts stay in their project. No environment, code or data is captured into sysworkspace.",
+  "ingestion_boundary": "Native filesystem/process/service telemetry and engineering source inspection only. Content extraction and ingestion use approved PIF connections.",
+  "resource_facets": "domains/storage/policies/resource-kinds.json",
+  "project_integrations": {
+    "tesy": {
+      "canonical": "@HOME@/Projects/Tesy",
+      "ownership": "independent project Git, venv and .deps internal; external original and bulk aliases preserved",
+      "project_decision": "docs/architecture/0005-local-code-optional-bulk-storage.md",
+      "rollback": "private tesy-publication.json identifies the retained old symlink; preserve new work and recreate venv after path changes"
+    },
+    "coucou": {
+      "ownership": "project AGENTS.md + STORAGE.md; project-owned targets and receipts, no source/SDK capture",
+      "concurrency": "existing compatibility lock plus target-wide lease across identities"
+    }
+  },
+  "producer_health": [
+    "native Postgres Ops backup-status",
+    "PDKP selected maintenance receipt",
+    "Syncthing native folders",
+    "Home Assistant local HTTP/database file metadata"
+  ],
+  "runtime_trace": {
+    "mode": "explicit native BCC open-for-write sample",
+    "seconds_max": 30,
+    "output_max_mib": 8,
+    "events_max": 10000,
+    "persistent_daemon": false,
+    "payloads": false
+  },
+  "retired_workloads": {
+    "mosaic": {
+      "source": "scripts/storage_retire_mosaic_admin.py",
+      "requested": "2026-12-01 owner explicitly requested complete disappearance of the legacy path",
+      "actions": [
+        "retire disabled cloud-upload-mosaic.service",
+        "remove exact MOSAIC bind line from fstab",
+        "normal unmount of the obsolete alias only",
+        "rename internal and external data to identified retired archives",
+        "remove MOSAIC defaults/examples from generic upload tools"
+      ],
+      "user_rollback": "private mosaic-user-retirement.json and ~/.local/share/retired-workloads",
+      "root_rollback": "root-only /var/lib/sysworkspace-storage-governance/mosaic-retirement-*/receipt.json and fstab.before",
+      "data_deleted": false,
+      "procedure": "domains/storage/MOSAIC-RETIREMENT.md"
+    }
+  },
+  "storage_health": "native BTRFS/EXT4 sysfs counters on each audit, no root prompt; unknown is not healthy"
+}

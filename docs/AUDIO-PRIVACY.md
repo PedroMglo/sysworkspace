@@ -11,6 +11,21 @@ fonte que cada aplicação realmente está a captar, através dos links PipeWire
 Isto é relevante quando um browser continua a usar um headset explicitamente
 escolhido, apesar de o sistema ter outra entrada predefinida.
 
+O separador **Saída de som** mostra a saída predefinida e usa a lista nativa do
+DMS. Em DMS 2.1.2, o plugin encontra o indicador mesmo quando o lançador local
+recorre ao DMS empacotado e usa o posicionamento do próprio widget para abrir
+o painel. Confirmar a ligação e a saída com `dms ipc call audio-privacy status`.
+
+O WirePlumber pode guardar para uma aplicação uma saída diferente da
+predefinida. Se o painel mostrar a saída correta mas uma aplicação continuar
+noutro dispositivo, confirmar o encaminhamento e o `object.id` do fluxo
+em `pactl --format=json list sink-inputs`. Depois de confirmar a preferência
+específica em `pw-metadata -n default`, repor o destino desse fluxo com
+`pw-metadata -n default -- ID target.object -1 Spa:Id`. O ID é o `object.id`
+atual do fluxo de reprodução. Isto volta a fazer a aplicação seguir a saída
+predefinida. Verificar o novo `sink` do mesmo fluxo sem alterar os volumes ou
+os destinos das restantes aplicações.
+
 Silenciar atua nos microfones realmente ligados às aplicações de gravação;
 sem gravações, atua na entrada selecionada. O botão direito no indicador faz a
 mesma alternância, e o ícone reflete o estado desses microfones. Os seletores,

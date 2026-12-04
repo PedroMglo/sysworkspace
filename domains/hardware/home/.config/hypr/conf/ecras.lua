@@ -7,7 +7,7 @@ return {
     -- Monitores externos conhecidos, pela descrição EDID ("hyprctl monitors").
     -- O primeiro ligado faz de "externo" (workspaces 1–5); os outros usam o modo preferido.
     conhecidos = {
-        { desc = "AOC AG456UCZD ATYR49A000058", nome = "AOC 34\"", mode = "3440x1440@240", position = "1440x0", scale = 1 },
+        { desc = "AOC AG456UCZD ATYR49A000058", nome = "AOC 34\"", mode = "3440x1440@120", position = "1440x0", scale = 1 },
     },
 
     -- Ecrã tátil e caneta: seguem o painel interno e desligam-se quando ele está desligado.

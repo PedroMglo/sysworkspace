@@ -28,6 +28,18 @@ exemplo driver, daemon ou configuração global), versionar apenas essa parte em
 sysworkspace. Ferramentas globais da conta/máquina pertencem a sysworkspace quando
 forem instaladas com essa intenção. Diagnóstico sem alterações não exige commit.
 
+## Governação de armazenamento e builds
+
+Antes de criar SDKs, targets, worktrees ou outputs volumosos, consultar
+`@HOME@/sysworkspace/domains/storage/GOVERNANCE.md` e a política T0–T4.
+Identificar owner, dependências, retenção e rollback; reutilizar artefactos de
+confiança com locks/leases e registar conclusão das tarefas. Manter Python/uv/pip,
+Cargo/Rustup, npm, XDG e runtimes dos agentes no armazenamento interno para uso
+offline. Não presumir que .build/cache é eliminável nem que du mede espaço
+recuperável. Workloads exclusivamente externos exigem validação de identidade e
+execução protegida; não aceitar fallback sob mountpoints ausentes. Eliminações
+exigem lista concreta e autorização. Ambientes/dados continuam sob o seu projeto.
+
 ## Dados privados e coordenação
 
 Versionar preferências revistas, mecanismos e referências sem segredos. Cofres,
