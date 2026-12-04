@@ -54,6 +54,30 @@ Alertas são JSON/journal e notificações locais deduplicadas por seis horas;
 falhas e fontes inacessíveis mantêm UNKNOWN.
 Nenhum serviço é parado ou reiniciado por um alerta.
 
+### Backups e journals de transação
+
+```sh
+storage-governance transactions          # resumo por classe
+storage-governance transactions --json   # lista completa
+```
+
+Owners: gestor HOME (`~/.local/state/hyprland-setup/backups`, usado por
+`history/rollback/recover --layer home`) e gestor system
+(`/var/backups/fedora-hyprland`, journal 0644 legível sem sudo). Ambos são T1
+internos em `governance.json`; `transaction_retention` define quantos manter e a
+idade mínima. Classes:
+
+- `required-for-recovery`: operação inacabada ou journal ilegível; `recover` depende dela.
+- `current-rollback`: transação aplicada mais recente para pelo menos um alvo.
+- `unrecognized`: snapshots manuais/legados sem journal; revisão manual.
+- `recent`: dentro das N mais recentes ou da idade mínima.
+- `expirable-candidate`: as restantes; só candidatas.
+
+O relatório não apaga nada nem depende do SSD externo. Uma remoção exige lista
+revista e autorização. Estes backups ficam no NVMe interno: protegem contra
+erros de aplicação, **não** sobrevivem à perda do disco. A reinstalação parte
+das fontes no Git e dos backups externos de dados.
+
 ## Builds e trabalho dos agentes
 
 Antes de criar SDKs/targets, consultar a política e o inventário. T0 é sistema

@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from storage_governance import build_inventory, builds, discovery, history, internalize, mounts, policy, producers, remediation, runtime_trace
+from storage_governance import build_inventory, builds, discovery, history, internalize, mounts, policy, producers, remediation, runtime_trace, transactions
 import storage_mount_guard_admin as mount_admin
 from storage_governance.common import command, lock, private_directory, write_json
 
@@ -67,6 +67,50 @@ class StorageTests(unittest.TestCase):
         config.write_text('<!DOCTYPE c [<!ENTITY x "y">]><configuration>&x;</configuration>')
         with patch.object(producers, 'command', return_value=probe), self.assertRaises(ValueError):
             producers.syncthing(self.root)
+
+    def test_transaction_report_never_proposes_recovery_or_current_rollback(self):
+        home = self.root / 'home'
+        backups = home / '.local/state/hyprland-setup/backups'
+        backups.mkdir(parents=True, mode=0o700)
+        for path in (home, home / '.local', home / '.local/state', backups.parent):
+            path.chmod(0o700)
+        state = {'type': 'file', 'sha256': '0' * 64, 'mode': 0o644}
+
+        def journal(name, status, target='.a'):
+            directory = backups / name
+            directory.mkdir(mode=0o700)
+            record = {'target': target, 'before': {'type': 'absent'}, 'after': state}
+            (directory / 'transaction.json').write_text(json.dumps(
+                {'schema': 1, 'home': str(home), 'status': status, 'records': [record]}))
+            (directory / 'transaction.json').chmod(0o600)
+
+        journal('repo-20260101-000000-old', 'applied')
+        journal('repo-20260102-000000-new', 'applied')
+        journal('repo-20260103-000000-int', 'prepared', '.b')
+        (backups / 'manual-snapshot').mkdir(mode=0o700)
+        system = self.root / 'system'
+        for name, status, path in (('20260101-a', 'done', '/etc/x'), ('20260102-b', 'done', '/etc/x'),
+                                   ('20260103-c', 'files', '/etc/y')):
+            (system / name).mkdir(parents=True)
+            (system / name / 'journal.json').write_text(json.dumps(
+                {'status': status, 'files': [{'path': path, 'change': True}], 'actions': []}))
+        (system / '20251001-legacy').mkdir()
+        spec = {'transaction_retention': {'home': {'keep_latest': 0, 'min_age_days': 0},
+                                          'system': {'keep_latest': 0, 'min_age_days': 0}}}
+        result = transactions.report(spec, home=home, system_base=system, now=time.time() + 400 * 86400)
+        classes = {Path(r['path']).name: r['class'] for scope in result['entries'].values() for r in scope}
+        self.assertEqual(classes, {
+            'repo-20260101-000000-old': 'expirable-candidate', 'repo-20260102-000000-new': 'current-rollback',
+            'repo-20260103-000000-int': 'required-for-recovery', 'manual-snapshot': 'unrecognized',
+            '20260101-a': 'expirable-candidate', '20260102-b': 'current-rollback',
+            '20260103-c': 'required-for-recovery', '20251001-legacy': 'unrecognized'})
+        self.assertFalse(result['deletes'])
+        self.assertFalse(result['survives_internal_disk_loss'])
+        strict = {'transaction_retention': {'home': {'keep_latest': 5, 'min_age_days': 0},
+                                            'system': {'keep_latest': 0, 'min_age_days': 1000}}}
+        result = transactions.report(strict, home=home, system_base=system, now=time.time() + 400 * 86400)
+        self.assertEqual(result['summary']['home']['candidates'], [])
+        self.assertEqual(result['summary']['system']['candidates'], [])
 
     def test_private_state_refuses_redirected_parent_and_hardlink(self):
         target = self.root / 'private'

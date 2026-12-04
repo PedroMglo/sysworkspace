@@ -11,6 +11,13 @@
   "history_samples": 192,
   "history_days": 14,
   "internal_free_warning_gib": 150,
+  "transaction_retention": {
+    "home": {"path": "@HOME@/.local/state/hyprland-setup/backups", "keep_latest": 30, "min_age_days": 90},
+    "system": {"path": "/var/backups/fedora-hyprland", "keep_latest": 10, "min_age_days": 180},
+    "protected": "Unfinished/unreadable transactions, the newest rollback per target and legacy snapshots are never candidates.",
+    "deletion": "Report only; any removal needs a reviewed list and explicit approval through the owning manager.",
+    "disk_loss": "Internal NVMe only; these backups do not survive the loss of the internal disk."
+  },
   "critical_paths": ["@HOME@/.cargo", "@HOME@/.rustup", "@HOME@/.cache/pip", "@HOME@/.cache/uv", "@HOME@/.npm", "@HOME@/.local/bin", "@HOME@/.local/share/uv", "@HOME@/.local/share/pipx", "@HOME@/.config", "@HOME@/.codex", "@HOME@/.agents"],
   "resources": [
     {"id":"coucou", "path":"@HOME@/Projects/coucou-codex", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":400, "owner":"Coucou", "retention":"Sources, unpublished work and release checkpoints protected; generated artifacts require separate review."},
@@ -21,6 +28,8 @@
     {"id":"development-cache", "path":"@HOME@/.cache", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":25, "owner":"development", "retention":"Classify children before retirement; Python/npm caches support offline work."},
     {"id":"downloads", "path":"@HOME@/Downloads", "tier":"T3", "placement":"internal", "offline":false, "soft_gib":15, "owner":"user", "retention":"ISO and downloads require explicit deletion approval."},
     {"id":"steam-repair", "path":"@HOME@/reparacao-steam-20261016", "tier":"T4", "placement":"internal", "offline":false, "soft_gib":10, "owner":"user", "retention":"Historical repair; verify rollback dependencies and request approval."},
+    {"id":"home-transactions", "path":"@HOME@/.local/state/hyprland-setup/backups", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":1, "owner":"sysworkspace HOME manager", "retention":"Rollback/recover backups; see transaction_retention. Lost with the internal disk."},
+    {"id":"system-transactions", "path":"/var/backups/fedora-hyprland", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":1, "owner":"sysworkspace system manager", "retention":"Rollback/recover journals and file copies; see transaction_retention. Lost with the internal disk."},
     {"id":"var-tmp", "path":"/var/tmp", "tier":"T2", "placement":"internal", "offline":false, "soft_gib":10, "owner":"workloads", "retention":"Ownership and active usage required; no broad purge."},
     {"id":"containerd", "path":"/var/lib/containerd", "tier":"T2", "placement":"internal", "offline":false, "soft_gib":15, "owner":"containerd", "retention":"Native image references and leases; never remove layer files directly."},
     {"id":"flatpak", "path":"/var/lib/flatpak", "tier":"T1", "placement":"internal", "offline":true, "soft_gib":20, "owner":"Flatpak", "retention":"Native unused-runtime review; installed apps remain available offline."},

@@ -10,7 +10,7 @@ import time
 
 # Resolve a global symlink to the versioned checkout, independent of cwd.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from storage_governance import build_inventory, builds, discovery, health, history, internalize, mounts, policy, producers, remediation, runtime_trace, validation
+from storage_governance import build_inventory, builds, discovery, health, history, internalize, mounts, policy, producers, remediation, runtime_trace, transactions, validation
 from storage_governance.common import command, lock, plain_path, private_directory, write_json
 
 CLI = Path(__file__).resolve()
@@ -67,6 +67,8 @@ def main(argv=None):
     prune.add_argument('--approved-plan-sha256', required=True)
     trace = sub.add_parser('trace', help='explicit, bounded eBPF open-for-write sample; native authentication required')
     trace.add_argument('--seconds', type=int, default=10)
+    tx = sub.add_parser('transactions', help='read-only retention report of HOME/system transaction backups; never deletes')
+    tx.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
     if args.action == '_external-child':
         mounts.effective_probe({'mountpoint': args.mountpoint, 'uuid': args.uuid, 'fstype': 'ext4'})
@@ -83,6 +85,10 @@ def main(argv=None):
         print(json.dumps(builds.plan(args.project), indent=2))
         return 0
     spec = policy.load(args.policy)
+    if args.action == 'transactions':
+        result = transactions.report(spec)
+        print(json.dumps(result, indent=2) if args.json else transactions.render(result))
+        return 0
     if args.action == 'trace':
         private_directory(args.state)
         result = runtime_trace.sample(args.state, spec, args.seconds)
