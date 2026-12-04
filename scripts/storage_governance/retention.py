@@ -33,6 +33,20 @@ def size(text):
     return int(match[1]) * SIZES[match[2]]
 
 
+def human_duration(seconds):
+    for suffix, unit in (('d', 86400), ('h', 3600), ('m', 60)):
+        if seconds % unit == 0:
+            return f'{seconds // unit}{suffix}'
+    return f'{seconds}s'
+
+
+def human_size(value):
+    for suffix in ('T', 'G', 'M', 'K'):
+        if value >= SIZES[suffix]:
+            return f'{value / SIZES[suffix]:.4g} {suffix}iB'
+    return f'{value} B'
+
+
 def load(path=RULES):
     data = json.loads(plain_path(path).read_text())
     if data.get('schema') != 1 or not isinstance(data.get('rules'), list):

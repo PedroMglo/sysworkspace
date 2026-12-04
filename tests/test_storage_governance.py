@@ -195,6 +195,8 @@ class StorageTests(unittest.TestCase):
             retention.validate_rule({'id': 'x', 'path': '/tmp', 'enabled': True})
         self.assertEqual(retention.duration('48h'), 48 * 3600)
         self.assertEqual(retention.size('10G'), 10 * 1024 ** 3)
+        self.assertEqual(retention.human_size(retention.size('2M')), '2 MiB')
+        self.assertEqual(retention.human_duration(retention.duration('48h')), '2d')
 
     def test_private_state_refuses_redirected_parent_and_hardlink(self):
         target = self.root / 'private'
