@@ -517,7 +517,8 @@
         "package:dms",
         "package:dms-cli",
         "package:matugen",
-        "service:user:dms.service"
+        "service:user:dms.service",
+        "home:.config/dsearch/config.toml"
       ],
       "notes": [
         "MANAGED describes this declared subset, not the entire DMS directory.",

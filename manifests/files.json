@@ -355,6 +355,13 @@
       "domain": "desktop"
     },
     {
+      "target": ".config/dsearch/config.toml",
+      "source": "domains/desktop/home/.config/dsearch/config.toml",
+      "mode": "0o644",
+      "capture": true,
+      "domain": "desktop"
+    },
+    {
       "target": ".config/systemd/user/dsearch.service.d/10-hyprland-session.conf",
       "source": "domains/desktop/home/.config/systemd/user/dsearch.service.d/10-hyprland-session.conf",
       "mode": "0o644",
