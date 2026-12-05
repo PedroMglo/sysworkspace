@@ -1118,11 +1118,6 @@
       "reason": "shell"
     },
     {
-      "name": "steam",
-      "kind": "managed",
-      "reason": "jogos"
-    },
-    {
       "name": "swappy",
       "kind": "managed",
       "reason": "desktop-base"

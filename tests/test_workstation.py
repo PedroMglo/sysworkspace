@@ -263,3 +263,22 @@ class WorkstationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CommandLineHelpTests(unittest.TestCase):
+    def test_every_command_is_described_in_main_help(self):
+        parser = ws.build_parser()
+        subs = next(a for a in parser._actions if isinstance(a, __import__('argparse')._SubParsersAction))
+        described = {action.dest for action in subs._choices_actions if action.help}
+        self.assertEqual(sorted(set(subs.choices) - described), [])
+
+    def test_drift_summary_is_readable_and_hides_excluded_rows(self):
+        from workstation_core import queries
+        data = dict(scope=dict(profile='original', package_groups=['base'], system_groups=['session'], component=None),
+                    summary=dict(ok=2, drift=1, unknown=0, excluded=1),
+                    resources=[dict(resource='home:a', status='drift', reason='content', current=None),
+                               dict(resource='tool:x', status='excluded', reason='Manual origin', current=None)])
+        text = queries.render_drift(data)
+        self.assertNotIn('{', text)
+        self.assertIn('DIFERENTE home:a', text)
+        self.assertNotIn('tool:x', text)

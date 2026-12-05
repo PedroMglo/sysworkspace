@@ -203,3 +203,22 @@ coincidem, dois têm esta exceção vendor e vscode.repo continua ausente no con
 consultado; pertence ao grupo dev opcional, sem adoção. Não se afirma que o
 bootstrap seria uma operação sem mudanças neste anfitrião.
 [Revisão e limites](../../docs/reviews/2026-10-24-final-configuration-review.md).
+
+## Chave Microsoft do VS Code — 05-12-2026
+
+`dnf5-automatic` falhou com «Signature verification failed … Canceled by the user»
+quando chegou `code` 1.149: a chave da Microsoft nunca tinha sido importada na base
+RPM e o modo automático não confirma importações. A transação inteira (curl, uv,
+uwsm, tailscale e outros 30 pacotes) ficou por aplicar.
+
+A chave pública passou a fonte Git (`keys/RPM-GPG-KEY-microsoft`, fingerprint
+`BC528686B50D79E339D3721CEB3E94ADBE1229CF`, sha256 em `manifests/assets.json`) e
+`vscode.repo` aponta para `file:///etc/pki/rpm-gpg/RPM-GPG-KEY-microsoft`. O bootstrap
+instala-a com as restantes chaves; a primeira instalação interativa confirma a
+importação. Num anfitrião já instalado: `sudo rpm --import
+/etc/pki/rpm-gpg/RPM-GPG-KEY-microsoft`. Verificação: `sysworkspace health` sem
+`dnf5-automatic.service` em falha e `rpm -qa 'gpg-pubkey*' | grep -i bc528686`.
+
+Os restantes repositórios com `gpgkey` remota (COPR, Brave, Docker, Proton,
+Tailscale) têm a chave já importada; se `health` voltar a mostrar
+`dnf5-automatic.service`, ver o journal da unidade antes de alterar repositórios.

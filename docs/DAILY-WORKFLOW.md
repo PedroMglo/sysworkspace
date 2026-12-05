@@ -193,6 +193,8 @@ O override acima permite selecionar a worktree sem mudar o registo.
 `recovery-readiness` responde «o que perderia se o disco falhasse hoje?»
 ([Recuperação](RECOVERY.md#se-o-disco-falhasse-hoje)). `inspect` e `paths` distinguem fonte Git, destino Linux, owner, relações e âmbito observado. `dependencies` informa relações conhecidas, não um mapa completo de impactos. Usar `--live` apenas quando for necessária uma observação adicional suportada.
 
+Todos os comandos de consulta (`health`, `doctor`, `inspect`, `paths`, `dependencies`, `drift`, `coverage`) mostram por omissão um resumo legível com a ação seguinte; `--json` devolve os dados completos para scripts. `sysworkspace --help` lista todos os comandos com uma linha de descrição e o percurso diário.
+
 ### B. Alterei manualmente uma preferência e quero decidir
 
 ```sh

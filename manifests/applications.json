@@ -963,11 +963,11 @@
         },
         {
           "name": "dsearch",
-          "reason": "Preservar a configuração local do Dux Search e os seus índices fora da gestão de preferências HOME. Não adotar caminhos de indexação, bind/API, defaults ou overrides -c por observação do namespace. Esta decisão não declara serviço instalado ou em execução.",
+          "reason": "O config.toml revisto (caminhos, exclusões, workers e bind local) conserva o gestor HOME por component:dms. Preservar o índice e o metastore em ~/.cache/danksearch como dados regeneráveis da aplicação; não capturar resultados de pesquisa nem overrides -c.",
           "references": [
             "https://duxlabs.dev/docs/dsearch/configuration"
           ],
-          "reviewed_at": "2026-10-21"
+          "reviewed_at": "2026-12-05"
         },
         {
           "name": "dgop",

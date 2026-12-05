@@ -125,6 +125,19 @@ mapeamentos HOME. O prefixo manual é preparado separadamente; o RPM permanece
 fallback e a revisão exata da fonte mochi.25 ainda está pendente. A conciliação
 verificou os bytes selecionados, sem aplicar preferências nem reiniciar a app.
 
+## Pesquisa de ficheiros (Dux Search)
+
+`home/.config/dsearch/config.toml` é a configuração revista do `dsearch.service`
+usado pelo launcher DMS. Indexa o HOME até profundidade 6, com 4 workers, e
+exclui resultados de experiências, SDKs vendorizados, workspaces ignorados e o
+alias legado do repositório (`results`, `google-cloud-sdk`, `local`, `worktrees`,
+`graphify-out`, `artifacts`, `models`, `fedora-hyprland`). Medição de 05-12-2026
+numa reindexação completa: 144 413 → 37 015 ficheiros, 3 min → 50 s, ~463 s →
+~133 s de CPU, pico de memória 3,8 → 1,5 GB e índice 1,5 GB → 454 MB. O índice
+em `~/.cache/danksearch` é regenerável e não é capturado. Após alterar a fonte:
+`sysworkspace apply --layer home`, `systemctl --user restart dsearch` e
+`dsearch index generate`; confirmar com `dsearch index status`.
+
 ## Restante estado Hyprland, Quickshell e Matugen
 
 app:desktop-session-state reúne três decisões administrativas de preservação,

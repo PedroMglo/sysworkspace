@@ -218,6 +218,8 @@ def print_status(data):
         print(f'{layer}: {len(value["data"])} caminhos; {len(changed)} a rever')
         for row in changed:
             print(' ', row['status'], row.get('target', row.get('path')))
+        if any(row['status'] == 'ROOT?' for row in changed):
+            print('  ROOT? = sem permissão para ler; rever com sysworkspace audit-privileged ou plan --layer system')
     fp = data['flatpak']
     print(f'Flatpak: {len(fp["missing"])} em falta' if fp['available'] else
           'Flatpak: INDISPONÍVEL: ' + fp['error'])
@@ -315,9 +317,34 @@ def track_package(name, group, description, write):
         print('Pré-visualização; acrescentar --write para guardar no manifesto.')
 
 
+LAYER_HELP = {
+    'inventory': 'Inventário completo do anfitrião (JSON)',
+    'snapshot': 'Guardar o inventário num ficheiro para comparar com diff',
+    'status': 'Resumo do que difere do declarado: pacotes, HOME, sistema e Flatpak',
+    'discover': 'Pacotes, Flatpaks e unidades presentes mas não declarados',
+    'plan': 'Pré-visualizar a aplicação de uma camada; não altera nada',
+    'apply': 'Aplicar uma camada declarada (--layer), com backup e journal',
+    'capture': 'Trazer para o repositório o estado ativo de uma camada',
+}
+DAILY = '''Uso diário:
+  sysworkspace                       resumo do checkout e da máquina
+  sysworkspace ui                    interface de terminal
+  sysworkspace status                o que difere do declarado
+  sysworkspace health                serviços em falha ou em reinício
+  sysworkspace search TEXTO          encontrar o componente certo
+  sysworkspace component NOME        onde alterar, relações e recuperação
+  sysworkspace drift                 diferenças por recurso
+  sysworkspace plan --layer home --home-target CAMINHO   pré-visualizar
+  sysworkspace apply --layer home --home-target CAMINHO  aplicar com backup
+  sysworkspace recovery-readiness    o que se perderia com o disco
+  desktop-doctor                     saúde do desktop Hyprland/DMS
+
+Os comandos aceitam --json para scripts; o output normal é para pessoas.'''
+
+
 def build_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
-    subs = parser.add_subparsers(dest='command', required=True)
+    parser = argparse.ArgumentParser(description=__doc__, epilog=DAILY, formatter_class=argparse.RawDescriptionHelpFormatter)
+    subs = parser.add_subparsers(dest='command', required=True, metavar='COMANDO')
     household.add_parser(subs)
     network.add_parser(subs)
     service_health.add_parser(subs)
@@ -326,7 +353,7 @@ def build_parser():
     experience.add_parsers(subs)
     security.add_parsers(subs)
     for command in ('inventory', 'snapshot', 'status', 'discover', 'plan', 'apply', 'capture'):
-        p = subs.add_parser(command)
+        p = subs.add_parser(command, help=LAYER_HELP[command])
         p.add_argument('--profile', choices=('original', 'portable'), default='original',
                        help='Perfil HOME; não seleciona hardware ou grupos do sistema')
         p.add_argument('--target-home', type=Path, default=Path.home(),
@@ -347,13 +374,13 @@ def build_parser():
             p.add_argument('--component', help='Catalog resource/component; requires only --layer home')
         if command == 'snapshot':
             p.add_argument('--output', type=Path)
-    p = subs.add_parser('diff')
+    p = subs.add_parser('diff', help='Comparar dois snapshots JSON do inventário')
     p.add_argument('before', type=Path)
     p.add_argument('after', type=Path)
     p.add_argument('--json', action='store_true')
-    p = subs.add_parser('apps')
+    p = subs.add_parser('apps', help='Aplicações declaradas e passos manuais')
     p.add_argument('id', nargs='?')
-    p = subs.add_parser('track-package')
+    p = subs.add_parser('track-package', help='Declarar um pacote RPM num grupo do manifesto')
     p.add_argument('name')
     p.add_argument('--group', required=True)
     p.add_argument('--description')
