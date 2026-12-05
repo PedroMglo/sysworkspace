@@ -189,7 +189,7 @@ class PackagesTests(unittest.TestCase):
 
     def test_manual_prerequisite_fails_before_any_install_or_download(self):
         versions = {e['name']: e['evra'] for e in self.m['installed']}
-        for have, locked in [({}, False), ({'coucou': '0:0.5.0-1.x86_64'}, True)]:
+        for have, locked in [({}, True), ({'coucou': '0:0.5.0-1.x86_64'}, True)]:
             with self.subTest(have=have, locked=locked), \
                     patch.object(self.mod.platform, 'freedesktop_os_release', return_value={'ID': 'fedora', 'VERSION_ID': str(self.m['fedora'])}), \
                     patch.object(self.mod.platform, 'machine', return_value=self.m['architecture']), \
@@ -202,6 +202,21 @@ class PackagesTests(unittest.TestCase):
                 fetch.assert_not_called()
                 run.assert_not_called()
         self.assertIn('coucou', versions)
+
+    def test_missing_manual_package_does_not_block_a_clean_unlocked_reinstall(self):
+        output = io.StringIO()
+        with patch.object(self.mod.platform, 'freedesktop_os_release', return_value={'ID': 'fedora', 'VERSION_ID': str(self.m['fedora'])}), \
+                patch.object(self.mod.platform, 'machine', return_value=self.m['architecture']), \
+                patch.object(self.mod, 'installed_versions', return_value={}), \
+                patch.object(self.mod, 'fetch'), \
+                patch.object(self.mod.repository_bootstrap, 'apply'), \
+                patch.object(self.mod.subprocess, 'run') as run, \
+                contextlib.redirect_stdout(output):
+            self.mod.cmd_plan(self.m, Args(grupo=['apps-extra'], locked=False), apply=True)
+        self.assertIn('MANUAL coucou: pendente', output.getvalue())
+        dnf = [call.args[0] for call in run.call_args_list if 'dnf' in call.args[0] and 'install' in call.args[0]]
+        self.assertTrue(dnf)
+        self.assertTrue(all('--exclude=coucou' in argv and 'coucou' not in argv for argv in dnf))
 
     def test_satisfied_manual_prerequisite_is_preserved_in_locked_apply(self):
         have = {e['name']: e['evra'] for e in self.m['installed']}

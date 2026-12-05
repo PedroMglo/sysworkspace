@@ -46,6 +46,9 @@ class DmsRuleProjectionTests(unittest.TestCase):
                     self.assertEqual(dms_rules.capture(merged), current_header + '\n' + USER + '\n')
                     self.assertEqual(dms_rules.merge(merged, desired), merged)
                     self.assertEqual(dms_rules.merge(None, desired), desired)
+        fresh = dms_rules.DUX_MODULAR_HEADER + '\n' + USER + '\n'
+        self.assertEqual(dms_rules.capture(fresh), fresh)
+        self.assertEqual(dms_rules.header(fresh), dms_rules.DUX_MODULAR_HEADER)
         foreign = dms_rules.DUX_HEADER.replace('Dux Shell', 'Unreviewed Publisher')
         with self.assertRaises(ValueError):
             dms_rules.capture(foreign + '\n' + USER + '\n')

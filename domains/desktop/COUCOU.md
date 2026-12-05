@@ -1,3 +1,11 @@
+## Reinstalação: integração opt-in
+
+O Coucou está em desenvolvimento e não faz parte da reinstalação por omissão. O DNF
+exclui sempre o pacote e o HOME completo não cria os 8 alvos marcados
+`opt_in: coucou` (launcher, autostart, atalho de voz, preferências e helpers).
+Instalar o build pela receita e só depois aplicar esses alvos com `--home-target`.
+Na estação atual, onde já existem, continuam geridos.
+
 **24/11/2026 — Coucou .107 instalada e observada.**
 A .63 saiu normalmente. Ambos os leitores verificaram a cópia Coucou e o
 gestor HOME atualizou apenas `.local/bin/coucou`, com backup transacional.

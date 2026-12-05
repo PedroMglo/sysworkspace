@@ -49,6 +49,7 @@ class UVPythonTests(unittest.TestCase):
             self.assertEqual(
                 commands,
                 [
+                    ["uv", "python", "install", "3.13"],
                     [
                         "uv",
                         "tool",

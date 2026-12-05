@@ -306,12 +306,7 @@
       "observed_at": "2026-10-22"
     }
   ],
-  "npm_packages": [
-    {
-      "name": "@openai/codex",
-      "version": "0.157.0"
-    }
-  ],
+  "npm_packages": [],
   "python_user": [
     {
       "name": "aiohappyeyeballs",

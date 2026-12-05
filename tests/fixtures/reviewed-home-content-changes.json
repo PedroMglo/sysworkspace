@@ -83,6 +83,11 @@
       "before_sha256": "6f3338f5a7dbad124f511fde318f7f73760d88e66417643a55b68fc8e9a67962",
       "after_sha256": "d6f322b01d682bc77bd3fb8132072a5514b74786bea5ad67a1a8a410b1a4f302",
       "reason": "Owner decision 2026-12-04: keep the permanent kill switch and disable telemetry; account state and credentials remain outside Git."
+    },
+    ".config/hypr/conf/binds.lua": {
+      "before_sha256": "e95f35432b99550296f179df0827892db32a75e54908b1d405c8c9c3fb91c841",
+      "after_sha256": "a352a06541d11ee28aa84a6797f9b5866f5f7f69ae81fd02cd2b120b23f91e70",
+      "reason": "Clean-install VM trial 2026-12-04: Coucou is opt-in; reserve its keys and load its voice module only when conf/coucou-voice.lua exists. Station behaviour unchanged where it is installed."
     }
   }
 }

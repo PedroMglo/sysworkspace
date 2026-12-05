@@ -190,6 +190,8 @@ def selected_entries(manifest, targets=None):
     if any(e.get('repository_template') and e.get('capture') for e in entries):
         raise ValueError('Repository pointer must be non-capturable')
     for entry in entries:
+        if 'opt_in' in entry and not re.fullmatch(r'[a-z][a-z0-9-]{0,40}', str(entry['opt_in'])):
+            raise ValueError('Invalid HOME opt-in component: ' + entry['target'])
         if pulse_auth_cookie(entry['target']):
             raise ValueError('PulseAudio authentication cookie must remain local: ' + entry['target'])
         home_install_policy(entry)
@@ -217,6 +219,9 @@ def items(home, profile, targets=None, *, only=None, source_root=None):
         seen.add(relative)
         try:
             path = safe_path(home, relative)
+            if entry.get('opt_in') and not targets and not os.path.lexists(path):
+                # Opt-in integrations are never created by a whole-HOME selection.
+                continue
         except ValueError as error:
             if entry.get('preserve_external') and str(error).startswith('Refusing symlink parent:'):
                 # A reviewed application may keep its data on another volume.
@@ -285,6 +290,12 @@ def plan(home, profile, targets=None, *, only=None, source_root=None):
                 raise ValueError('Create-only refuses an existing non-regular target: ' + relative)
             if current['type'] == 'file':
                 print(f'PRESERVE {relative} (application-owned; seed used only when absent)')
+    if not targets:
+        manifest_path = MANIFEST if source_root is None else source_root / 'manifests/files.json'
+        listed = {item[0] for item in all_items}
+        for entry in json.loads(manifest_path.read_text())['files']:
+            if entry.get('opt_in') and entry['target'] not in listed:
+                print(f'OPT-IN {entry["target"]} ({entry["opt_in"]}; absent, not created; select with --home-target)')
     changes = [item for item in all_items if not matches(item[2], item[3])]
     # Read-only inode metadata preflight before creating a transaction or writing.
     # Values stay private; plan shows only the policy, never opaque xattr data.

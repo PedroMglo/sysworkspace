@@ -17,6 +17,16 @@ from workstation_core.sources import home_source, home_sources
 
 
 class SourceLayoutTests(unittest.TestCase):
+    def test_opt_in_selection_is_reviewed(self):
+        # opt_in decides when a target is created, not its content; review membership here.
+        entries = json.loads(manage.MANIFEST.read_text())['files']
+        selected = {e['target']: e['opt_in'] for e in entries if 'opt_in' in e}
+        self.assertEqual(selected, dict.fromkeys([
+            '.config/hypr/conf/coucou-voice.lua', '.config/coucou/settings.json',
+            '.local/share/applications/fr.louisraille.coucou.desktop', '.local/share/coucou/Flow/prefs.json',
+            '.config/autostart/Coucou.desktop', '.local/bin/coucou-spotify-background',
+            '.local/libexec/coucou-dms-environment', '.local/bin/coucou'], 'coucou'))
+
     def reviewed_content_sha(self, root, target, sha, profile='original'):
         changes = json.loads((root / 'tests/fixtures/reviewed-home-content-changes.json').read_text())
         self.assertEqual(changes['schema'], 1)
@@ -49,7 +59,7 @@ class SourceLayoutTests(unittest.TestCase):
             for entry in manifest['files']:
                 source = home_source(root, entry, profile)
                 self.assertTrue(str(source.relative_to(root)).startswith('domains/'))
-                contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
+                contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles', 'opt_in')}
                 sha = hashlib.sha256(source.read_bytes()).hexdigest()
                 sha = self.reviewed_content_sha(root, entry['target'], sha, profile)
                 migration = migrated.get(entry['target'])
@@ -124,7 +134,7 @@ class SourceLayoutTests(unittest.TestCase):
         def historical(target):
             migration = migrations.get(target)
             entry = entries[migration['after']['target'] if migration else target]
-            contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles')}
+            contract = {k: v for k, v in entry.items() if k not in ('source', 'domain', 'profiles', 'opt_in')}
             sha = hashlib.sha256(home_source(manage.ROOT, entry).read_bytes()).hexdigest()
             sha = self.reviewed_content_sha(manage.ROOT, target, sha)
             if migration:

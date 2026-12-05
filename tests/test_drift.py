@@ -177,7 +177,7 @@ class DriftTests(unittest.TestCase):
         self.rpm.assert_not_called()
 
     def test_manual_prerequisite_reports_presence_without_claiming_installation_provenance(self):
-        for have, status in [([], 'drift'), ([{'name': 'coucou'}], 'ok')]:
+        for have, status in [([], 'excluded'), ([{'name': 'coucou'}], 'ok')]:
             self.rpm.return_value = have
             data = self.collect(groups=['apps-extra'], component='package:coucou')
             row = data['resources'][0]
