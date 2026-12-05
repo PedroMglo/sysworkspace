@@ -71,10 +71,13 @@ def build(root=ROOT):
             is_key = kind == 'keys'
             identifier = ('rpm-key:' if is_key else 'repository:') + path.name
             groups = [g for g, spec in pk['grupos'].items() if path.name in spec.get('repos', [])]
+            content = path.read_bytes()
             add(identifier, 'public-key' if is_key else 'repository', path.name, 'packages', 'packages',
                 origin='manifests/packages.json', source=source,
                 target=('/etc/pki/rpm-gpg/' if is_key else '/etc/yum.repos.d/') + path.name,
-                desired={'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': 0o644, 'uid': 0, 'gid': 0},
+                desired={'sha256': (hashlib.sha256(content).hexdigest() if is_key
+                                    else repository_bootstrap.repository_content_hash(content)),
+                         'mode': 0o644, 'uid': 0, 'gid': 0},
                 install_policy=repository_bootstrap.POLICY, transaction_manager='system',
                 management_scope='bootstrap-and-verification; existing differences require review, not replacement',
                 groups=groups, selection='group' if kind == 'optional_repositories' else 'always')
