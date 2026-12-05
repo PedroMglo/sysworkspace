@@ -1,5 +1,9 @@
 # Hardware e armazenamento
 
+No ProArt PX13, o grupo `px13-shmem` permite páginas de 8 KiB para memória
+partilhada. A primeira entrega de 330 MB lidos do Micron passou de cerca de 112
+para 101 ms com um buffer novo. [Medições, aplicação e rollback](../../docs/reports/2026-12-04-px13-shmem.md).
+
 [Dock UGREEN em 25-10](../../docs/reviews/2026-10-25-dock-session-vpn.md):
 enumeração USB, desconexão/reconexão e crash gráfico observados separadamente.
 Intermitência ainda aberta; não fazer reset ou retirar armazenamento em uso.
