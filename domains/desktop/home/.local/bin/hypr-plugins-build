@@ -5,14 +5,15 @@
 #                   para o commit exato do Hyprland instalado.
 # Corre antes de cada sessão (drop-in do UWSM). Só recompila quando o Hyprland, os headers
 # ou as fontes mudam (stamp); senão termina logo. Uso: hypr-plugins-build [--force]
-# Se um build falhar, o .so antigo é apagado: nunca se carrega um plugin de outra versão.
+# Se um build falhar, o .so antigo é apagado (nunca se carrega um plugin de outra versão) e o
+# código de saída é 1; o drop-in ignora-o, o desktop-doctor mostra "Plugins por compilar".
 set -uo pipefail
 
 OUT="$HOME/.local/lib/hyprland"
 SRC_DESKTOP="$HOME/.local/src/hypr-desktop/main.cpp"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-plugins/hyprland-plugins"
 UPSTREAM="https://github.com/hyprwm/hyprland-plugins"
-FORCE=0; [[ "${1:-}" == "--force" ]] && FORCE=1
+FAILED=0; FORCE=0; [[ "${1:-}" == "--force" ]] && FORCE=1
 mkdir -p "$OUT"
 
 log() { echo "hypr-plugins-build: $*" >&2; }
@@ -37,7 +38,7 @@ if [[ $FORCE == 1 || "$(cat "$OUT/libhypr-desktop.so.stamp" 2>/dev/null)" != "$s
     if g++ "${CXXFLAGS[@]}" $(pkg-config --cflags $PKGS) "$SRC_DESKTOP" -o "$OUT/libhypr-desktop.so.new"; then
         mv -f "$OUT/libhypr-desktop.so.new" "$OUT/libhypr-desktop.so"; echo "$stamp" > "$OUT/libhypr-desktop.so.stamp"
     else
-        log "falhou hypr-desktop"; rm -f "$OUT/libhypr-desktop.so"*
+        log "falhou hypr-desktop"; FAILED=1; rm -f "$OUT/libhypr-desktop.so"*
     fi
 fi
 
@@ -66,8 +67,8 @@ if [[ $FORCE == 1 || -z "$PIN" || "$(cat "$OUT/hyprbars.so.stamp" 2>/dev/null)" 
         if (cd "$tmp/hyprbars" && g++ "${CXXFLAGS[@]}" -w $(pkg-config --cflags $PKGS) main.cpp barDeco.cpp BarPassElement.cpp -o "$OUT/hyprbars.so.new"); then
             mv -f "$OUT/hyprbars.so.new" "$OUT/hyprbars.so"; echo "$stamp_bars" > "$OUT/hyprbars.so.stamp"
         else
-            log "falhou hyprbars"; rm -f "$OUT/hyprbars.so"*
+            log "falhou hyprbars"; FAILED=1; rm -f "$OUT/hyprbars.so"*
         fi
     fi
 fi
-exit 0
+exit "$FAILED"

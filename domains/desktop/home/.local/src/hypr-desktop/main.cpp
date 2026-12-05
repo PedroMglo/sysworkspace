@@ -1,4 +1,4 @@
-// hypr-desktop: comportamento de "desktop" que falta ao Hyprland 0.56.
+// hypr-desktop: comportamento de "desktop" que falta ao Hyprland (API 0.57).
 //
 // 1. Minimizar: o Hyprland ignora o botão "minimizar" das apps (xdg_toplevel.set_minimized
 //    e _NET_WM_STATE_HIDDEN / WM_CHANGE_STATE no XWayland). Estas janelas vão para
@@ -12,8 +12,10 @@
 //    xdg-decoration/KDE-decoration, ou que pediu explicitamente CLIENT_SIDE.
 #define WLR_USE_UNSTABLE
 #include <hyprland/src/plugins/PluginAPI.hpp>
-#include <hyprland/src/desktop/view/Window.hpp>
-#include <hyprland/src/desktop/Workspace.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#include <hyprland/src/desktop/view/window/WindowBackend.hpp>
+#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+#include <hyprland/src/workspace/HLWorkspace.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
 #include <hyprland/src/desktop/rule/windowRule/WindowRuleApplicator.hpp>
@@ -44,41 +46,36 @@ static bool g_outsideClick = false;
 
 // ---------------------------------------------------------------- minimizar
 
+static bool isMinimizedWorkspace(const PHLWORKSPACE& ws) {
+    if (!ws || ws->type() != Workspace::eWorkspaceType::SPECIAL)
+        return false;
+    const auto& name = ws->addressableName();
+    return name == MINIMIZED || name == MINIMIZED + 8;
+}
+
 static bool isMinimized(PHLWINDOW w) {
-    return w->m_workspace && w->m_workspace->m_name == MINIMIZED;
+    return isMinimizedWorkspace(w->m_workspace);
 }
 
 static void minimizedAction(PHLWINDOW w, const char* action) {
     HyprlandAPI::invokeHyprctlCommand("eval", std::format(R"(minimized.{}("0x{:x}"))", action, rc<uintptr_t>(w.get())));
 }
 
-static void onStateChanged(PHLWINDOWREF ref) {
-    const auto W = ref.lock();
-    if (!W || !W->m_isMapped)
-        return;
-
-    bool wants = false;
-    if (W->m_xdgSurface && W->m_xdgSurface->m_toplevel)
-        wants = W->m_xdgSurface->m_toplevel->m_state.requestsMinimize.value_or(false);
-    else if (W->m_xwaylandSurface) {
-        wants = W->m_xwaylandSurface->m_state.requestsMinimize.value_or(false);
-        // No X11 o pedido não é limpo pelo Hyprland; limpar para não repetir noutras mudanças de estado.
-        W->m_xwaylandSurface->m_state.requestsMinimize.reset();
-    }
-
-    if (!wants)
+// A API 0.57 entrega os pedidos Wayland e X11 pelo mesmo sinal do backend.
+static void onStateRequest(PHLWINDOWREF ref, const Desktop::View::SBackendStateRequest& request) {
+    if (!request.minimized.value_or(false))
         return;
 
     g_pEventLoopManager->doLater([ref] {
         const auto W = ref.lock();
-        if (!W || !W->m_isMapped)
+        if (!W || !W->mapped())
             return;
         minimizedAction(W, "send");
     });
 }
 
 static void onUrgent(PHLWINDOW w) {
-    if (!w || !w->m_isMapped || !isMinimized(w))
+    if (!w || !w->mapped() || !isMinimized(w))
         return;
     const auto MON = Desktop::focusState()->monitor();
     if (!MON || !MON->m_activeWorkspace)
@@ -89,18 +86,23 @@ static void onUrgent(PHLWINDOW w) {
 // ---------------------------------------------------------------- barras (csd)
 
 static bool drawsOwnTitlebar(PHLWINDOW w) {
-    if (w->m_isX11 || !w->m_xdgSurface || !w->m_xdgSurface->m_toplevel)
-        return false; // X11: o hyprbars já decide (m_X11DoesntWantBorders)
+    if (w->backend().isX11())
+        return false; // X11: o hyprbars já decide pelos traits do backend
+
+    const auto SURF = w->backend().surface();
+    if (!SURF)
+        return false;
 
     if (PROTO::xdgDecoration) {
-        const auto TOPLEVEL = w->m_xdgSurface->m_toplevel.lock();
-        for (const auto& [res, deco] : PROTO::xdgDecoration->m_decorations)
-            if (deco && CXDGToplevelResource::fromResource(res) == TOPLEVEL)
+        for (const auto& [res, deco] : PROTO::xdgDecoration->m_decorations) {
+            const auto TOPLEVEL = deco ? CXDGToplevelResource::fromResource(res) : nullptr;
+            const auto OWNER    = TOPLEVEL ? TOPLEVEL->m_owner.lock() : nullptr;
+            if (OWNER && OWNER->m_surface.lock() == SURF)
                 return deco->mostRecentlyRequested == ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
+        }
     }
 
     if (PROTO::serverDecorationKDE) {
-        const auto SURF = w->m_xdgSurface->m_surface.lock();
         for (const auto& d : PROTO::serverDecorationKDE->m_decos)
             if (d && SURF && d->m_surf == SURF)
                 return d->m_mostRecentlyRequested == ORG_KDE_KWIN_SERVER_DECORATION_MODE_CLIENT;
@@ -110,11 +112,12 @@ static bool drawsOwnTitlebar(PHLWINDOW w) {
 }
 
 static void refreshCsdTag(PHLWINDOW w) {
-    if (!w || !w->m_isMapped || !w->m_ruleApplicator)
+    if (!w || !w->mapped() || !w->m_ruleApplicator)
         return;
-    if (w->m_ruleApplicator->m_tagKeeper.applyTag(drawsOwnTitlebar(w) ? "+csd" : "-csd")) {
+    // Tag dinâmica: na 0.57 a reavaliação das regras no map limpa as tags estáticas.
+    if (w->m_ruleApplicator->m_tagKeeper.applyTag(drawsOwnTitlebar(w) ? "+csd" : "-csd", true)) {
         w->m_ruleApplicator->propertiesChanged(Desktop::Rule::RULE_PROP_TAG);
-        w->updateDecorationValues();
+        w->presentation().updateDecorations();
     }
 }
 
@@ -129,15 +132,8 @@ static void watch(PHLWINDOW w) {
     if (std::ranges::any_of(g_watched, [&](const auto& e) { return e.window.lock() == w; }))
         return;
 
-    PHLWINDOWREF        ref = w;
-    CHyprSignalListener l;
-    if (w->m_xdgSurface && w->m_xdgSurface->m_toplevel)
-        l = w->m_xdgSurface->m_toplevel->m_events.stateChanged.listen([ref] { onStateChanged(ref); });
-    else if (w->m_xwaylandSurface)
-        l = w->m_xwaylandSurface->m_events.stateChanged.listen([ref] { onStateChanged(ref); });
-    else
-        return;
-
+    PHLWINDOWREF ref = w;
+    auto         l   = w->backend().m_events.stateRequest.listen([ref](const Desktop::View::SBackendStateRequest& r) { onStateRequest(ref, r); });
     g_watched.push_back({ref, l});
 }
 
@@ -155,6 +151,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     }
 
     static auto P1 = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { watch(w); });
+    static auto P5 = Event::bus()->m_events.window.openLate.listen([](PHLWINDOW w) { refreshCsdTag(w); });
     static auto P2 = Event::bus()->m_events.window.urgent.listen([](PHLWINDOW w) { onUrgent(w); });
     // Consumir o clique de saída: não o reenviar à janela que estava por baixo,
     // pois a ativação dessa janela pode recuperá-la imediatamente da área.
@@ -167,7 +164,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
             return;
         }
         const auto MON = Desktop::focusState()->monitor();
-        if (!MON || !MON->m_activeSpecialWorkspace || MON->m_activeSpecialWorkspace->m_name != MINIMIZED)
+        if (!MON || !isMinimizedWorkspace(MON->m_activeSpecialWorkspace))
             return;
         const auto result = HyprlandAPI::invokeHyprctlCommand("repl", "return minimized.hide_outside()");
         if (result.starts_with("true")) {
@@ -187,10 +184,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     });
 
     for (const auto& w : Desktop::windowState()->windows())
-        if (w->m_isMapped)
+        if (w->mapped())
             watch(w);
 
-    return {"hypr-desktop", "Minimizar pelo botão das apps e tag csd para o hyprbars", "pmglo", "1.2"};
+    return {"hypr-desktop", "Minimizar pelo botão das apps e tag csd para o hyprbars", "pmglo", "1.3"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {

@@ -1,4 +1,4 @@
--- Hyprland 0.56 (Lua) · Fedora 44 · sessão uwsm · frontend DankMaterialShell
+-- Hyprland 0.57 (Lua) · Fedora 44 · sessão uwsm · frontend DankMaterialShell
 --
 --   conf/  configuração própria (editar aqui; conf/plugins.lua carrega hypr-desktop e hyprbars)
 --   dms/   gerado pelo DMS (cores, gaps, cursor, atalhos e regras feitos na UI)
