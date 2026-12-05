@@ -22,7 +22,10 @@
       "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.107-source-29e85afc9258643f.tar.gz",
       "sha256": "9b1542847a9c323c14f074c8e309d317cf1c29b24b9edf2a72c8cd52c14185c6",
       "additional_trusted_binary_inputs": 1
-    }
+    },
+    "reference_commit": "07b3607f2211fba8ca5aa597a0b8de21022fc004",
+    "reference_tag": "mochi-0.5.1.107-reference",
+    "reference_note": "Closest git commit (1834/2243 shared files identical to the snapshot manifest); snapshot_archive remains authoritative. Not an exact source commit."
   },
   "artifact": {
     "path_in_project": ".build/release-checkpoints/Coucou-0.5.1-mochi.107-native-9a413e94e5e3cd3a.rpm",
