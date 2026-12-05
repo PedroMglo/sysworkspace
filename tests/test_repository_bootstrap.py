@@ -1,6 +1,7 @@
 """Repository bootstrap shares root journals without claiming vendor updates."""
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -218,6 +219,25 @@ class RepositoryBootstrapTests(unittest.TestCase):
         self.assertEqual(actual['link'], 'PUBLIC-CANONICAL')
         self.assertEqual(actual['key_target']['sha256'], payload['files'][0]['sha256'])
         self.assertTrue(alias.is_symlink())
+
+    def test_repository_comparison_ignores_only_trailing_blank_lines(self):
+        self.target.write_bytes(self.data + b'\n\n')
+        self.target.chmod(0o644)
+        with patch.object(drift, 'safe_path', return_value=self.target):
+            current = drift.repository_state(self.path)
+        desired = dict(type='file', sha256=bootstrap.repository_content_hash(self.data),
+                       mode=0o644, uid=current['uid'], gid=current['gid'])
+        self.assertEqual(drift.file_difference(current, desired), [])
+
+        self.target.write_bytes(self.data.replace(b'gpgcheck=1', b'gpgcheck=0') + b'\n\n')
+        with patch.object(drift, 'safe_path', return_value=self.target):
+            changed = drift.repository_state(self.path)
+        self.assertEqual(drift.file_difference(changed, desired), ['content'])
+
+        self.target.write_bytes(self.data + b'\n\n')
+        with patch.object(drift, 'safe_path', return_value=self.target):
+            non_repo = drift.repository_state('/etc/example.conf')
+        self.assertEqual(non_repo['sha256'], hashlib.sha256(self.data + b'\n\n').hexdigest())
 
     def test_drift_preserves_alias_type_and_compares_canonical_content_without_false_type_drift(self):
         name = 'rpm-key:RPM-GPG-KEY-rpmfusion-free-fedora-44'

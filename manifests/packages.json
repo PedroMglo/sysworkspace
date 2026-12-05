@@ -397,10 +397,9 @@
       ]
     },
     "jogos": {
-      "descricao": "Steam e utilitários de jogos",
+      "descricao": "Utilitários de jogos (gamescope, MangoHud); a Steam foi removida em 2026-11-28",
       "omissao": false,
       "pacotes": [
-        "steam",
         "gamescope",
         "mangohud"
       ],
@@ -1883,11 +1882,6 @@
       "name": "texlive-tools",
       "evra": "12:svn76708-4.fc44.noarch",
       "group": "tex"
-    },
-    {
-      "name": "steam",
-      "evra": "0:1.0.0.87-5.fc44.x86_64",
-      "group": "jogos"
     },
     {
       "name": "gamescope",

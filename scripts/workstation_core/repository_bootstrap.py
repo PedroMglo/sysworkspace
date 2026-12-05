@@ -26,6 +26,12 @@ def validate_key_links(links):
     return dict(links)
 
 
+def repository_content_hash(content):
+    """Hash repo configuration while ignoring extra blank lines at EOF."""
+    normalized = content.rstrip(b'\r\n')
+    return hashlib.sha256(normalized + (b'\n' if normalized else b'')).hexdigest()
+
+
 def key_links(root, manifest):
     links = validate_key_links(manifest.get('repository_key_links', {}))
     if links:

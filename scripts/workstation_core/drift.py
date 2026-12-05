@@ -5,7 +5,7 @@ from pathlib import Path
 import manage
 from .paths import safe_path
 
-from . import catalog, tool_state, verification
+from . import catalog, repository_bootstrap, tool_state, verification
 
 
 def repository_state(target, existing_key_link=None):
@@ -20,6 +20,8 @@ def repository_state(target, existing_key_link=None):
     path = safe_path(Path('/'), target.lstrip('/'))
     state = manage.state(path)
     if state['type'] == 'file':
+        if target.startswith('/etc/yum.repos.d/') and target.endswith('.repo'):
+            state['sha256'] = repository_bootstrap.repository_content_hash(path.read_bytes())
         info = path.stat()
         state.update(uid=info.st_uid, gid=info.st_gid)
     return state

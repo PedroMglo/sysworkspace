@@ -706,9 +706,8 @@
     },
     {
       "id": "jogos",
-      "name": "Steam e utilitários de jogos",
+      "name": "Utilitários de jogos",
       "packages": [
-        "steam",
         "gamescope",
         "mangohud"
       ],
