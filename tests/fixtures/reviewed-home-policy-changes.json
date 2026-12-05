@@ -772,6 +772,15 @@
       },
       "sha256": "9386ca3e87befb413601256b2bc20ffd5a0e3d7b304c5873b6ab638b59594ecf",
       "reason": "Owner decision 2026-12-04: adopt the active PerfilSync daemon plugin (from d47b66f), the only event trigger of the versioned `perfil sincronizar`; it follows DMS energy choices without writing to the power daemon. Byte-identical to the installed file; no new deployment."
+    },
+    ".config/dsearch/config.toml": {
+      "entry": {
+        "target": ".config/dsearch/config.toml",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "806f62a14ef083fe8261e3fb995ce1d0c4934942bdc64e9e085790063e7923c6",
+      "reason": "2026-12-05: manage the Dux Search indexer config. Upstream defaults with @HOME@, 4 workers and exclusions for regenerable trees (results, local, worktrees, graphify-out, google-cloud-sdk, models, artifacts) and the legacy fedora-hyprland alias; measured full reindex 3m01s/3.8 GB peak -> 50s/1.5 GB. The index stays regenerable local data."
     }
   },
   "retired": {

@@ -6,6 +6,12 @@
 -- Variáveis de ambiente da sessão: ~/.config/uwsm/env-hyprland
 -- Atalhos: SUPER + F1
 
+-- Ecrãs do DMS 2 (opcional; ausente numa instalação nova) antes de conf.monitors:
+-- o Hyprland usa a última regra que coincide, e conf/monitors.lua + conf/ecras.lua
+-- são o dono dos ecrãs (modos, tampa, refresh revisto). O DMS só cobre o resto.
+if package.searchpath("dms.outputs", package.path) then
+    require("dms.outputs")
+end
 require("conf.monitors")
 require("conf.input")
 require("conf.look")
@@ -24,7 +30,3 @@ if package.searchpath("dms.binds-user", package.path) then
     require("dms.binds-user")
 end
 require("dms.windowrules")
--- DMS 2 display settings; absent until DMS writes them on a fresh install.
-if package.searchpath("dms.outputs", package.path) then
-    require("dms.outputs")
-end

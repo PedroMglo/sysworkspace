@@ -71,8 +71,8 @@
     },
     ".config/hypr/hyprland.lua": {
       "before_sha256": "028b23c40f361c9172a04aebde90b449fdebff531bd499c9e812b4e3936815e8",
-      "after_sha256": "81b067af51c84c58cfeeec4324a5514de06b734676f055546763df809e86616c",
-      "reason": "Keep the optional dms.binds-user include and load the DMS 2 display outputs only when DMS has written them, so a fresh install without outputs.lua still starts Hyprland."
+      "after_sha256": "a9dd56df6a388df402109ee85d30ef78eb4b6bd8592f16dfb40d648071f7309b",
+      "reason": "Keep the optional dms.binds-user include and load the DMS 2 display outputs only when DMS has written them, so a fresh install without outputs.lua still starts Hyprland. Since 2026-12-05 the optional DMS outputs load before conf.monitors, because Hyprland applies the last matching rule and conf/monitors.lua with conf/ecras.lua own the displays (reviewed AOC 120 Hz default); the header names Hyprland 0.57."
     },
     ".config/quickshell/spatial/Theme.qml": {
       "before_sha256": "7890c5b46b8151d2d186ff66be48867fe79e75147f3504e2567b13b974ec32fc",
@@ -88,6 +88,16 @@
       "before_sha256": "e95f35432b99550296f179df0827892db32a75e54908b1d405c8c9c3fb91c841",
       "after_sha256": "a352a06541d11ee28aa84a6797f9b5866f5f7f69ae81fd02cd2b120b23f91e70",
       "reason": "Clean-install VM trial 2026-12-04: Coucou is opt-in; reserve its keys and load its voice module only when conf/coucou-voice.lua exists. Station behaviour unchanged where it is installed."
+    },
+    ".local/src/hypr-desktop/main.cpp": {
+      "before_sha256": "5ef4ab8774146d4c96e8799f08b8eb06b3655f8adc81a4a2191c259b3fef1ed7",
+      "after_sha256": "83ef7af893638be26b17105fb3130f5a6d8484ff70e450952918c07a80f7035b",
+      "reason": "2026-12-05: port the hypr-desktop plugin to the Hyprland 0.57.2 API (backend(), stateRequest, dynamic csd tag, presentation().updateDecorations(), openLate); version 1.3. The 0.56 build failed at every login. Validated in a nested Hyprland."
+    },
+    ".local/bin/hypr-plugins-build": {
+      "before_sha256": "ba65803fa42c4589f9ecf8cb7f0e8317403241c13a94989adab9e24695664f06",
+      "after_sha256": "47eb6051cfc382fd781b8399d5a82f5dbf1a5e1acbecd6123ae1fb81b8041afb",
+      "reason": "2026-12-05: exit 1 when any plugin build fails, so desktop-doctor and the session unit surface a failed hypr-desktop build instead of reporting success."
     }
   }
 }
