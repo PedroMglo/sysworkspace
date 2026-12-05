@@ -13,9 +13,113 @@ from . import repository_policy
 from . import ownership_observations
 
 COMMANDS = ('list', 'inspect', 'dependencies', 'docs', 'doctor', 'audit', 'audit-privileged', 'drift', 'rollback', 'recover', 'history', 'paths', 'coverage', 'owners', 'test', 'binary', 'boot', 'generated', 'prepare', 'repositories')
+HELP = {
+    'list': 'Listar recursos do catálogo por categoria ou domínio',
+    'inspect': 'Detalhe de um recurso: membros, relações e procedimentos',
+    'dependencies': 'Relações documentadas de um recurso (--reverse, --live)',
+    'docs': 'Gerar a tabela Markdown do catálogo',
+    'doctor': 'Validar o catálogo e procurar operações interrompidas',
+    'audit': 'Recolha de diagnóstico do anfitrião, só leitura',
+    'audit-privileged': 'Diagnóstico com sudo fixo e só leitura',
+    'drift': 'Comparar o declarado com o anfitrião, recurso a recurso',
+    'rollback': 'Reverter a última transação do gestor system',
+    'recover': 'Recuperar uma transação system interrompida',
+    'history': 'Histórico das transações system',
+    'paths': 'Fontes e destinos declarados de um recurso ou domínio',
+    'coverage': 'O que está instalado e ainda não é declarado',
+    'owners': 'Proveniência RPM das unidades systemd',
+    'test': 'Ensaios isolados (container, VM, sandbox DMS)',
+    'binary': 'Que pacote fornece um executável global',
+    'boot': 'Metadados de arranque (kernel, bootloader), só leitura',
+    'generated': 'Unidades systemd geradas e os seus geradores',
+    'prepare': 'Preparar ficheiros de uma aplicação a partir de um artefacto local',
+    'repositories': 'Opções configuradas dos repositórios DNF',
+}
 TEST_SCENARIOS = {'vm': ('ollama-startup', 'chatgpt-repository', 'ssh-generator', 'zram', 'journald', 'performance', 'power', 'unit-states', 'nvidia-cdi', 'peripheral-rules', 'libvirt-usb-access', 'docker-daemon', 'home-recovery', 'home-metadata', 'network', 'network-routing', 'network-dns', 'firewall-zones', 'storage-mounts', 'boot-arguments', 'initramfs', 'uefi-boot', 'bootloader-recovery', 'authentication', 'accounts', 'package-repositories', 'ollama-service', 'graphics-probe', 'session-bootstrap', 'session'),
                   'dms-outputs': ('colors', 'bindings', 'rules', 'layout'), 'dms-preferences': (), 'container': ('ollama-bundle',), 'docker-config': (),
                   'ansible-render': ('optional-ssd',)}
+
+
+def render_drift(data):
+    scope, summary = data['scope'], data['summary']
+    lines = ['Âmbito: perfil ' + scope['profile'] + '; pacotes ' + ', '.join(scope['package_groups'])
+             + '; sistema ' + ', '.join(scope['system_groups']) + ('; componente ' + scope['component'] if scope.get('component') else ''),
+             f"Recursos: {summary['ok']} iguais, {summary['drift']} diferentes, {summary['unknown']} por observar, {summary['excluded']} excluídos"]
+    for row in data['resources']:
+        if row['status'] in ('drift', 'unknown'):
+            lines.append(('DIFERENTE ' if row['status'] == 'drift' else 'POR OBSERVAR ') + row['resource']
+                         + (' (' + row['comparison_scope'] + ')' if row.get('comparison_scope') else '')
+                         + ': ' + str(row['reason'] or row['current']))
+    if summary['excluded']:
+        lines.append(f"{summary['excluded']} excluídos por decisão de âmbito (origem manual/preservada); lista com --json")
+    return '\n'.join(lines)
+
+
+def _doctor(data):
+    home = data['home_recovery']
+    pending = home['pending'] or []
+    lines = [f"Catálogo: válido ({data['resources']} recursos, {data['relations']} relações)",
+             'Última transação system: ' + str(data['transaction_status']),
+             'HOME: ' + ('histórico indisponível: ' + str(home['error']) if not home['available']
+                         else f'{len(pending)} operação(ões) interrompida(s)' if pending else 'sem operações interrompidas'),
+             'Recuperação necessária: ' + ('SIM — sysworkspace recover-operation / recover' if data['recovery_required'] else 'não')]
+    lines += ['Aviso: ' + str(w) for w in data['recovery_warnings']]
+    lines.append('Validação offline; para observar o anfitrião usar sysworkspace audit.')
+    return '\n'.join(lines)
+
+
+def _inspect(data):
+    item = data['resource']
+    lines = [item['id'] + ' — ' + item['name'], item['purpose'],
+             f"Domínio {item['domain']}; gestor {item['manager']}; classificação {item['classification']}",
+             'Documentação: ' + item['documentation']]
+    procedures = data.get('procedures') or {}
+    if isinstance(procedures, dict) and procedures:
+        lines.append('Procedimentos: ' + '; '.join(f'{k} {v}' for k, v in procedures.items()))
+    if item.get('guided_write_hold'):
+        lines.append('Escritas guiadas suspensas: ' + item['guided_write_hold']['reason'])
+    members = [r for r in data['resources'] if r['id'] != item['id']]
+    if members:
+        lines.append(f'Membros ({len(members)}):')
+        lines += [f"  {r['classification']:9} {r['id']}" for r in members]
+    lines.append(f"Relações: {len(data['relations'])} (sysworkspace dependencies {item['id']}); detalhe completo: --json")
+    return '\n'.join(lines)
+
+
+def _paths(data):
+    rows = data['resources']
+    lines = [f'{len(rows)} destino(s) declarado(s); fonte → destino']
+    for row in rows:
+        policy = ' [' + row['installation_policy'] + ']' if row.get('installation_policy') else ''
+        lines.append(f"  {row['source']} → {row['target']}{policy}")
+    lines.append('Caminhos absolutos e fontes de reconstrução: --json')
+    return '\n'.join(lines)
+
+
+def _dependencies(data):
+    relations = data['relations']
+    direction = 'inversas' if data.get('reverse') else 'diretas'
+    lines = [f"{data['resource']}: {len(relations)} relação(ões) {direction} em {len(data['resources'])} recursos"]
+    lines += [f"  {r['source']} —{r['relation']}→ {r['target']}" + ('' if r['confidence'] == 'confirmed' else f" ({r['confidence']})")
+              for r in relations]
+    lines.append('Estado systemd efetivo: --live; diagrama: --mermaid')
+    return '\n'.join(lines)
+
+
+def _coverage(data):
+    pending = data['pending']
+    lines = ['Cobertura: ' + ('completa' if data['complete'] else 'incompleta') + f" — {data['sources']} fontes em {len(data['domains'])} domínios",
+             f"Por rever pelo dono: {pending['owner_review']}; fontes não referenciadas: {pending['unreferenced_sources']};"
+             f" relações por resolver: {pending['unresolved_relationships']}"]
+    for row in data['review_resources'][:10]:
+        lines.append(f"  {row['resource']}: {row['reason']}")
+    if len(data['review_resources']) > 10:
+        lines.append(f"  … mais {len(data['review_resources']) - 10}")
+    lines.append(f"Exclusões de âmbito: {len(data['scope_exclusions'])}; detalhe: --json")
+    return '\n'.join(lines)
+
+
+HUMAN = {'doctor': _doctor, 'inspect': _inspect, 'paths': _paths, 'dependencies': _dependencies, 'coverage': _coverage}
 
 
 def home_plan_selection(root, resource, requested=()):
@@ -35,7 +139,7 @@ def home_plan_selection(root, resource, requested=()):
 
 def add_parsers(subs):
     for command in COMMANDS:
-        parser = subs.add_parser(command)
+        parser = subs.add_parser(command, help=HELP[command])
         parser.add_argument('--json', action='store_true')
         if command == 'prepare':
             parser.add_argument('application', help='Application with a reviewed preparation or artifact review recipe')
@@ -465,13 +569,9 @@ def handle(args, adapter):
         for row in data['resources']:
             print(f'| {row["id"]} | {row["classification"]} | {row["manager"]} | {row["origin"]} | {row["documentation"]} |')
     elif name == 'drift':
-        print('Scope:', json.dumps(data['scope'], ensure_ascii=False))
-        print('Summary:', json.dumps(data['summary']))
-        for row in data['resources']:
-            if row['status'] != 'ok':
-                print(row['status'].upper(), row['resource'],
-                      '(' + row['comparison_scope'] + ')' if row.get('comparison_scope') else '',
-                      row['reason'] or row['current'])
+        print(render_drift(data))
+    elif name in HUMAN:
+        print(HUMAN[name](data))
     elif name in ('audit', 'audit-privileged'):
         for key, value in data['sections'].items():
             state = 'UNAVAILABLE' if not value['available'] else 'PARTIAL' if value.get('complete_in_supported_scope') is False else 'available'

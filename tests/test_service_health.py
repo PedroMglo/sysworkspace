@@ -1,3 +1,7 @@
+import argparse
+import contextlib
+import io
+import json
 import sys
 from pathlib import Path
 import unittest
@@ -45,3 +49,20 @@ class HealthTests(unittest.TestCase):
             self.assertIn('--no-ask-password', run.call_args.args[0])
         with patch.object(health, 'command', side_effect=['[{"unit":"fixture.service"}]', '']):
             self.assertFalse(health.collect('user')['available'])
+
+    def test_default_output_is_readable_and_json_is_opt_in(self):
+        failed = health.service(dict(Id='fixture.service', LoadState='loaded', ActiveState='failed',
+                                     SubState='failed', Result='exit-code', NRestarts='0'))
+        sources = [dict(scope='user', available=True, services=[failed]), dict(scope='system', available=False, services=None)]
+        for as_json in (False, True):
+            out = io.StringIO()
+            args = argparse.Namespace(scope='both', backup_summary=None, json=as_json)
+            with patch.object(health, 'collect', side_effect=sources), contextlib.redirect_stdout(out):
+                self.assertEqual(health.handle(args), 1)
+            if as_json:
+                self.assertEqual(json.loads(out.getvalue())['sources'], sources)
+            else:
+                self.assertNotIn('{', out.getvalue())
+                self.assertIn('fixture.service', out.getvalue())
+                self.assertIn('systemctl --user status fixture.service', out.getvalue())
+                self.assertIn('Sistema: INDISPONÍVEL', out.getvalue())

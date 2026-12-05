@@ -71,6 +71,37 @@ def collect(scope):
         return dict(scope=scope, available=False, services=None)
 
 
+REASONS = {'failed-or-dependency': 'falhou ou dependência falhou', 'auto-restart': 'em ciclo de reinício',
+           'unavailable': 'unidade não carregada', 'overdue': 'atrasado', 'local_verified': 'cópia local por verificar',
+           'offsite_verified': 'cópia externa por verificar', 'restore_verified': 'restauro por verificar'}
+
+
+def render(result):
+    lines = []
+    for source in result['sources']:
+        label = 'Utilizador' if source['scope'] == 'user' else 'Sistema'
+        if not source['available']:
+            lines.append(f'{label}: INDISPONÍVEL (systemctl não respondeu)')
+            continue
+        rows = source['services']
+        bad = [r for r in rows if r['reasons']]
+        lines.append(f'{label}: {len(rows)} serviços; ' + (f'{len(bad)} com atenção' if bad else 'nenhuma falha atual'))
+        flag = ' --user' if source['scope'] == 'user' else ''
+        for row in bad:
+            owner = '' if row['owner'] == 'host' else f' [{row["owner"]}]'
+            restarts = f'; {row["restarts"]} reinícios' if row['restarts'] else ''
+            lines.append(f'  ✗ {row["unit"]}{owner}: ' + ', '.join(REASONS.get(r, r) for r in row['reasons']) + restarts)
+        if bad:
+            lines.append(f'  → systemctl{flag} status {bad[0]["unit"]}')
+    for row in result['backups'] or []:
+        state = 'verificado' if row['state'] == 'verified' else ', '.join(REASONS.get(r, r) for r in row['reasons'])
+        lines.append(f'Backup {row["id"]}: {state}')
+    if result['backup_evidence'] == 'unavailable':
+        lines.append('Backups: resumo fornecido inválido ou ilegível')
+    lines.append('Só leitura; nada foi iniciado ou reiniciado. Desktop: desktop-doctor. Detalhe: --json')
+    return '\n'.join(lines)
+
+
 def add_parser(subs):
     parser = subs.add_parser('health', help='Saúde pontual de serviços; não inicia nem reinicia unidades')
     parser.add_argument('--scope', choices=('user', 'system', 'both'), default='both')
@@ -96,7 +127,10 @@ def handle(args):
             result['backup_evidence'] = 'provided-by-project'
         except (OSError, ValueError, TypeError, KeyError):
             result.update(backups=None, backup_evidence='unavailable')
-    print(json.dumps(result, indent=2))
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(render(result))
     return int(any(not s['available'] or any(r['reasons'] for r in s['services'] or [])
                    for s in result['sources']) or result['backup_evidence'] == 'unavailable'
                or any(r['reasons'] for r in result['backups'] or []))
