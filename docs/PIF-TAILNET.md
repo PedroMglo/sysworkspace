@@ -3,6 +3,49 @@
 Procedimento do anfitrião; o workload continua a ser gerido no projeto PIF.
 A autorização do utilizador é para a PIF na sua tailnet, sem Funnel público.
 
+## Promoção revista 0.15.0 — 12-12-2026
+
+O procedimento de produção atual usa os operadores da PIF, imagem por digest e
+cinco serviços conjuntos: API, batch worker, stream worker e os dois controllers.
+Os exemplos históricos abaixo não substituem este fluxo. O checkpoint, o runtime,
+os Quadlets e as credenciais continuam privados no projeto PIF.
+
+A revisão em `docs/reviews/2026-12-12-pif-prod-0150.md` vincula o plano exato.
+Confirmar CI oficial de develop, bundle e wheels imutáveis, tag anotada v0.15.0,
+handoff e imagem; preparar o plano com `promote_verified_candidate.py`. Apenas
+nesta release o proprietário autorizou tag e commits sem assinatura, identificados
+por `pif0150-20261212`; hooks e configuração global de assinatura permanecem ativos.
+
+O perfil Tapo injeta exclusivamente no API a credencial de leitura das janelas
+e o mount readonly `/run/pif-casa-tapo/reader`. O batch worker recebe a escrita raw
+e `/run/pif-casa-tapo/writer`. A credencial Tapo autorizada fica no secret root
+existente do worker, sem substituir a credencial Drive. Os outros três serviços
+não recebem estes acessos. Manter a rede host já existente, HTTPS privado e todos
+os limites; não alterar VPN, Serve, firewall, roles ou schemas dos destinos.
+
+Após a revisão Git, executar `production_maintenance.py quiesce --adopt-inactive`
+apenas quando os cinco serviços estiverem inativos, o conector tailnet ativo e
+não houver runs/SQL pendentes. O operador valida a origem das unidades e a imagem
+de rollback antes de fechar a admissão. Se os serviços estiverem ativos, usar o
+drain normal. Capturar um único checkpoint novo, cifrá-lo com o mecanismo OpenPGP
+AES256-OCB existente da PIF e verificar a decifragem/restauro em estado isolado.
+Copiar apenas o ciphertext através de `storage-governance external-run`; a identidade
+do SSD e os hashes devem coincidir. A chave permanece privada no mecanismo PIF.
+
+Aplicar o plano com o commit desta revisão e o ACK cifrado/offsite. Retomar pelos
+hooks oficiais, conferir cinco imagens, prontidão HTTPS, autenticação e abertura
+da admissão. Registar depois as onze conexões autorizadas, ativá-las explicitamente
+e emitir dois perfis com rotação: SQL reader só para a view de janelas e runner
+só para nove origens Tapo e receção raw. O consumidor valida e ativa o seu caller.
+
+Rollback: manter a imagem 0.13.3 por digest e os ficheiros `before-promotion` do
+plano. Fechar admissão, drenar, verificar ausência de trabalho e repor apenas as
+unidades/configuração PIF anteriores; daemon-reload e retoma verificada. Preservar
+checkpoints, raw e ledger; nunca restaurar automaticamente sobre o controlo nem
+apagar volumes. Novos runs 0.15.0 exigem revisão antes de executar num core antigo.
+Nenhuma evidência desta promoção equivale a uma garantia de recuperação integral
+fora da retenção dos equipamentos ou a um ensaio real de desligar a VM.
+
 Antes de aplicar: confirmar estado/branch Git, preservar alterações concorrentes,
 ler tailscale status e serve status, validar porta HTTPS 8443 livre e backend
 PIF apenas em 127.0.0.1:8765 com --tailscale-only e login permitido explícito.
