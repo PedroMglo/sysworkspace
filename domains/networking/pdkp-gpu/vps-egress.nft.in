@@ -1,0 +1,22 @@
+destroy table inet pedrolabs_pdkp_gpu_out
+table inet pedrolabs_pdkp_gpu_out {
+    comment "sysworkspace: PDKP GPU VPS egress"
+
+    chain input {
+        type filter hook input priority -10; policy accept;
+        iifname "br-pdkp-gpu-out" counter drop
+    }
+
+    chain output {
+        type filter hook output priority -10; policy accept;
+        oifname "br-pdkp-gpu-out" counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname "br-pdkp-gpu-out" oifname "tailscale0" ip saddr @VPS_EGRESS_SUBNET@ ip daddr @FEDORA_TAIL_IPV4@ tcp dport 8447 ct direction original ct state { new, established } counter accept
+        iifname "tailscale0" oifname "br-pdkp-gpu-out" ip saddr @FEDORA_TAIL_IPV4@ ip daddr @VPS_EGRESS_SUBNET@ tcp sport 8447 ct direction reply ct state established ct original ip saddr @VPS_EGRESS_SUBNET@ ct original ip daddr @FEDORA_TAIL_IPV4@ ct original proto-dst 8447 counter accept
+        iifname "br-pdkp-gpu-out" counter drop
+        oifname "br-pdkp-gpu-out" counter drop
+    }
+}

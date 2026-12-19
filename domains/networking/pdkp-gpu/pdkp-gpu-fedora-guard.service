@@ -1,0 +1,14 @@
+[Unit]
+Description=Knowledge PRD GPU ingress guard
+Requires=firewalld.service
+After=firewalld.service
+PartOf=firewalld.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft --file /etc/nftables.d/pdkp-gpu-ingress.nft
+ExecReload=/usr/sbin/nft --file /etc/nftables.d/pdkp-gpu-ingress.nft
+
+[Install]
+WantedBy=multi-user.target
