@@ -59,6 +59,63 @@ Consultas técnicas existentes:
 Para chamar `sysworkspace` de qualquer diretório, usar o
 [registo seletivo da CLI](docs/OPERATIONS.md#registar-a-cli-na-conta).
 
+## Acesso à VPS Contabo (produção)
+
+Referência operacional provisória para a VPS `pedrolabs-prd`. A configuração
+da VPS pertence ao projeto `contabo-vps-base`; o sysworkspace documenta apenas
+o acesso a partir do Fedora. Não guardar passwords, PINs, chaves ou tokens aqui.
+
+### SSH normal (Tailscale + YubiKey)
+
+Em qualquer terminal do Fedora, com o Tailscale ligado:
+
+```sh
+ssh -F ~/Projects/contabo-vps-base/private/ssh_config pedrolabs-prd
+```
+
+Confirmar o PIN e o toque na YubiKey quando solicitados. O perfil SSH utiliza
+a rede privada Tailscale; não substituir o destino pelo IP público.
+Diagnóstico, se necessário:
+
+```sh
+tailscale status
+ssh -v -F ~/Projects/contabo-vps-base/private/ssh_config pedrolabs-prd
+```
+
+### Consola VNC de emergência (independente do SSH/Tailscale)
+
+1. No [painel Contabo](https://my.contabo.com/), abrir **Compute → VPS**,
+   selecionar a VPS e consultar **VNC Control** no menu de três pontos.
+2. Confirmar que o VNC está ativo e consultar o endereço/porta e a password VNC
+   atuais. Não partilhar nem guardar a password no Git.
+3. Se o TigerVNC ainda não estiver instalado no Fedora, instalar com
+   `sudo dnf install tigervnc` (rever a intenção de pacote no sysworkspace).
+4. Abrir o cliente:
+
+   ```sh
+   vncviewer
+   ```
+
+   Introduzir `ENDERECO::PORTA` com os valores atuais do painel (dois pontos
+   duplos para indicar uma porta TCP explícita). Em alternativa:
+
+   ```sh
+   vncviewer 'ENDERECO::PORTA'
+   ```
+
+5. Verificar os avisos de segurança do cliente antes de introduzir a password VNC.
+   Na consola Linux, premir Enter; se necessário, mudar de consola virtual
+   com Alt+F2. Iniciar sessão com o utilizador local e a sua password própria
+   (distinta da password VNC). Confirmar com `whoami`; para recuperação
+   administrativa, confirmar também `sudo -v` quando autorizado.
+6. Antes de alterações críticas de rede/firewall, manter a consola VNC aberta
+   e validar uma nova sessão SSH após a alteração. Não reiniciar a VPS apenas
+   para consultar uma consola já ativa. Terminar a sessão VNC quando não for
+   necessária.
+
+Os dados VNC podem mudar; consultar sempre o painel em vez de assumir um
+endpoint fixo. O VNC é uma via de recuperação, não um substituto do SSH privado.
+
 | Responsabilidade | Fonte autoritativa | Gestor |
 | --- | --- | --- |
 | Rede privilegiada | `domains/networking/files/`, mapeada por `manifests/system.json` | `system.py` / `system_root.py` |
