@@ -1,0 +1,24 @@
+destroy table inet pdkp_gpu_ingress
+table inet pdkp_gpu_ingress {
+    comment "sysworkspace: PDKP GPU Fedora ingress"
+
+    chain input {
+        type filter hook input priority -10; policy accept;
+        iifname "br-pdkp-gpu-in" counter drop
+        tcp dport 8447 counter drop
+    }
+
+    chain output {
+        type filter hook output priority -10; policy accept;
+        oifname "br-pdkp-gpu-in" counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname "tailscale0" oifname "br-pdkp-gpu-in" ip saddr @VPS_TAIL_IPV4@ ip daddr @INGRESS_IPV4@ tcp dport 8443 ct direction original ct status dnat ct state { new, established } ct original ip saddr @VPS_TAIL_IPV4@ ct original ip daddr @FEDORA_TAIL_IPV4@ ct original proto-dst 8447 counter accept
+        iifname "br-pdkp-gpu-in" oifname "tailscale0" ip saddr @INGRESS_IPV4@ ip daddr @VPS_TAIL_IPV4@ tcp sport 8443 ct direction reply ct status dnat ct state established ct original ip saddr @VPS_TAIL_IPV4@ ct original ip daddr @FEDORA_TAIL_IPV4@ ct original proto-dst 8447 counter accept
+        ip protocol tcp ct direction original ct status dnat ct original ip daddr @FEDORA_TAIL_IPV4@ ct original proto-dst 8447 counter drop
+        iifname "br-pdkp-gpu-in" counter drop
+        oifname "br-pdkp-gpu-in" counter drop
+    }
+}

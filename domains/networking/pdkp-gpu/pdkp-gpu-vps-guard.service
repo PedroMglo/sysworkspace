@@ -1,0 +1,14 @@
+[Unit]
+Description=Knowledge PRD GPU egress guard
+Requires=nftables.service
+After=nftables.service
+PartOf=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft --file /etc/nftables.d/pdkp-gpu-egress.nft
+ExecReload=/usr/sbin/nft --file /etc/nftables.d/pdkp-gpu-egress.nft
+
+[Install]
+WantedBy=multi-user.target
