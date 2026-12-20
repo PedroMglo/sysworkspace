@@ -1,0 +1,14 @@
+[Unit]
+Description=PDKP PRD GPU socket adapter
+BindsTo=docker.service pdkp-gpu-vps-guard.service
+After=docker.service pdkp-gpu-vps-guard.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+TimeoutStartSec=3min
+TimeoutStopSec=2min
+ExecStartPre=/usr/sbin/nft list table inet pedrolabs_pdkp_gpu_out
+ExecStart=/usr/bin/docker --host=unix:///var/run/docker.sock compose --project-name pdkp-inference-prd-adapter --env-file /etc/pdkp-gpu/vps-adapter.env --profile gpu-managed -f /opt/pdkp/reviewed/deploy/gpu-managed/compose.vps.candidate.yaml -f /opt/pdkp/reviewed/deploy/gpu-managed/compose.adapter.managed.yaml up --detach --wait --wait-timeout 90 --no-deps --no-build --pull never adapter
+ExecStop=/usr/bin/docker --host=unix:///var/run/docker.sock compose --project-name pdkp-inference-prd-adapter --env-file /etc/pdkp-gpu/vps-adapter.env --profile gpu-managed -f /opt/pdkp/reviewed/deploy/gpu-managed/compose.vps.candidate.yaml -f /opt/pdkp/reviewed/deploy/gpu-managed/compose.adapter.managed.yaml stop --timeout 45 adapter

@@ -1,0 +1,19 @@
+[Unit]
+Description=Selected PDKP GPU backend
+BindsTo=docker.service
+PartOf=docker.service
+After=docker.service pdkp-gpu-fedora-guard.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+StateDirectory=pdkp-gpu-backend
+StateDirectoryMode=0700
+TimeoutStartSec=10min
+TimeoutStopSec=5min
+ExecStart=/usr/bin/python3 -I /opt/pdkp/reviewed/deploy/gpu-managed/backend.py --config /etc/pdkp-gpu/backend.json --state-dir /var/lib/pdkp-gpu-backend boot
+ExecStop=/usr/bin/python3 -I /opt/pdkp/reviewed/deploy/gpu-managed/backend.py --config /etc/pdkp-gpu/backend.json --state-dir /var/lib/pdkp-gpu-backend stop
+
+[Install]
+WantedBy=docker.service

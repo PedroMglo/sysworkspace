@@ -1,0 +1,35 @@
+{
+  "dev": {
+    "env_file": "/etc/pdkp-gpu/fedora-dev.env",
+    "files": [
+      "/var/lib/pdkp-gpu-backend/legacy-dev/compose.reviewed.json",
+      "/var/lib/pdkp-gpu-backend/legacy-dev/compose.startup.override.json",
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.dev.managed.yaml"
+    ]
+  },
+  "prd": {
+    "env_file": "/etc/pdkp-gpu/fedora-prd.env",
+    "files": [
+      "/opt/pdkp/reviewed/deploy/compose.inference.yaml",
+      "/opt/pdkp/reviewed/deploy/compose.inference-airflow.yaml",
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.fedora.runtime.candidate.yaml",
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.prd.managed.yaml"
+    ]
+  },
+  "ingress": {
+    "env_file": "/etc/pdkp-gpu/fedora-prd.env",
+    "files": [
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.fedora.candidate.yaml",
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.fedora.fixed-address.review.yaml",
+      "/opt/pdkp/reviewed/deploy/gpu-managed/compose.ingress.managed.yaml"
+    ]
+  },
+  "legacy_dev": {
+    "env_file": "/etc/pdkp-gpu/fedora-dev.env",
+    "files": [
+      "/var/lib/pdkp-gpu-backend/legacy-dev/compose.reviewed.json",
+      "/var/lib/pdkp-gpu-backend/legacy-dev/compose.startup.override.json"
+    ]
+  },
+  "runtime_reference": "/etc/pdkp-gpu/backend-runtime.private.json"
+}
