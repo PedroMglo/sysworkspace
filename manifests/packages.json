@@ -2034,11 +2034,5 @@
       }
     }
   },
-  "external_commands": {
-    "%h/_projects/personal-document-knowledge-platform/.venv/bin/python": {
-      "owner": "project:personal-document-knowledge-platform",
-      "purpose": "Interpretador do coordenador de backup e recuperação do projeto; não instalar nem gerir o seu ambiente pelo anfitrião.",
-      "documentation": "docs/reviews/2026-11-04-pdkp-backups.md"
-    }
-  }
+  "external_commands": {}
 }

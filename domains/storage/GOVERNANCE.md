@@ -27,11 +27,10 @@ perfis autenticados nem logs de aplicações. A inspeção AST dos scripts de bu
 dinâmicas permanecem por resolver. Nenhum dado privado entra em Git.
 
 Os coletores nativos são telemetria da estação, não uma pipeline documental.
-Extração/ingestão/indexação de conteúdos segue a PIF e conexões autorizadas;
-não criar parsers ou conectores paralelos. O inventário de identidades PIF
-observado não contém principal Sysworkspace: uma futura ingestão dos relatórios
-pela PIF exige pedir a conexão/capacidade ao proprietário, sem reutilizar as
-identidades Archive, Knowledge ou Trading.
+Extração/ingestão/indexação de conteúdos segue os consumidores PedroMglo-Labs
+e gestores autorizados. PIF e Knowledge Base pessoal foram descontinuados
+(24-12-2026); não os reativar, não criar conectores paralelos nem reutilizar
+identidades de outros domínios. Preservar dados e backups históricos até decisão de retenção.
 
 `du` fornece alocação referenciada, repetindo extents reflink. Totais sobrepostos
 não são somáveis. `recoverable_bytes=null` significa desconhecido. Compsize mede
@@ -258,7 +257,7 @@ O original externo, modelos, campanhas e builds históricos ficam preservados;
 o recibo privado `tesy-publication.json` identifica o link de rollback.
 `tesy-ssd` mantém pip/uv/npm/bytecode e XDG internos, valida a identidade EXT4
 e fixa os mounts no namespace antes de chamar o helper de dados do projeto.
-Não alterar pesos, quantização, controlos científicos ou a plataforma PIF.
+Não alterar pesos, quantização, controlos científicos nem reativar os runtimes descontinuados.
 
 Coucou: `AGENTS.md` e `STORAGE.md` do projeto orientam os próximos agentes.
 SDKs e fontes dentro de targets antigos são inputs protegidos. `build-run`

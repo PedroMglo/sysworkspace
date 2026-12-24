@@ -15,8 +15,9 @@ Python/uv/pip, Cargo/Rustup, npm, XDG e agentes ficam no armazenamento interno.
 Workloads exclusivamente externos devem validar UUID/filesystem e executar com
 o guard de namespace privado; não aceitar fallback para o diretório interno do
 mountpoint. Um guard preparado não prova integração dos consumidores antigos.
-Telemetria nativa e inspeção de código não substituem a PIF para ingestão de
-conteúdos. Eliminações exigem revisão concreta e autorização do utilizador.
+PIF e Knowledge Base pessoal foram descontinuados; ingestão pertence aos
+consumidores atuais e respetivos gestores. Eliminações exigem revisão concreta
+e autorização do utilizador.
 
 Este repositório gere o estado reproduzível da estação Fedora. Hyprland e DMS
 são uma das suas camadas. As aplicações continuam a escrever nos caminhos
