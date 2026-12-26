@@ -8,7 +8,31 @@ import subprocess
 PROPERTIES = 'Id,LoadState,ActiveState,SubState,Result,NRestarts'
 
 
-def service(row):
+PROJECT_HINTS = (('pif-', 'PIF (legacy)'), ('pdkp-', 'Knowledge (verify repository)'),
+                 ('postgres-ops-', 'PostgreSQL'))
+
+
+def declared_fragments(scope):
+    # A direct fragment declaration is evidence of a host writer, not a live
+    # installation, application owner, or authorization to mutate a workload.
+    root = Path(__file__).resolve().parents[2]
+    try:
+        if scope == 'user':
+            entries = json.loads((root / 'manifests/files.json').read_text())['files']
+            paths = [entry['target'] for entry in entries]
+            prefix = '.config/systemd/user/'
+        else:
+            entries = json.loads((root / 'manifests/system.json').read_text())['files']
+            paths = [entry['path'] for entry in entries]
+            prefix = '/etc/systemd/system/'
+        return {name for path in paths if path.startswith(prefix)
+                for name in [path[len(prefix):]]
+                if re.fullmatch(r'[A-Za-z0-9_@.\\:-]+\.service', name)}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
+def service(row, declared=()):
     reasons, state = [], None
     inactive = row.get('ActiveState') == 'inactive'
     if row.get('LoadState') == 'not-found' and inactive:
@@ -23,9 +47,15 @@ def service(row):
         state = 'skipped-by-condition'
     elif row.get('ActiveState') == 'failed' or row.get('Result') not in ('success', ''):
         reasons.append('failed-or-dependency')
-    owner = next((owner for prefix, owner in (('pif-', 'PIF'), ('pdkp-', 'Knowledge'),
-                 ('postgres-ops-', 'PostgreSQL')) if row['Id'].startswith(prefix)), 'host')
-    return dict(unit=row['Id'], owner=owner,
+    hint = next((owner for prefix, owner in PROJECT_HINTS if row['Id'].startswith(prefix)), None)
+    if hint:
+        owner, ownership = hint, 'project-name-hint'
+    elif row['Id'] in declared:
+        owner, ownership = 'host', 'host-declared-fragment'
+    else:
+        owner, ownership = 'unknown', 'unknown'
+    return dict(unit=row['Id'], owner=owner, ownership=ownership,
+                management='observe-only', application_health='not-assessed',
                 state='attention' if reasons else state or 'no-current-failure',
                 reasons=reasons, restarts=int(row.get('NRestarts') or 0),
                 backup_proven=False)
@@ -57,13 +87,14 @@ def collect(scope):
         if len(names) > 2048 or any(not re.fullmatch(r'[A-Za-z0-9_@.\\:-]+\.service', n) for n in names):
             raise ValueError('Unsupported unit inventory')
         rows = []
+        declared = declared_fragments(scope)
         for i in range(0, len(names), 100):
             text = command(prefix + ['show', '--property=' + PROPERTIES, '--', *names[i:i + 100]])
             for block in text.strip().split('\n\n'):
                 row = dict(line.split('=', 1) for line in block.splitlines() if '=' in line)
                 if row.get('Id') not in names or set(row) != set(PROPERTIES.split(',')):
                     raise ValueError('Incomplete service properties')
-                rows.append(service(row))
+                rows.append(service(row, declared))
         if len(rows) != len(names):
             raise ValueError('Incomplete service inventory')
         return dict(scope=scope, available=True, services=rows)
@@ -88,7 +119,7 @@ def render(result):
         lines.append(f'{label}: {len(rows)} serviços; ' + (f'{len(bad)} com atenção' if bad else 'nenhuma falha atual'))
         flag = ' --user' if source['scope'] == 'user' else ''
         for row in bad:
-            owner = '' if row['owner'] == 'host' else f' [{row["owner"]}]'
+            owner = f' [{row["owner"]}; {row["ownership"]}]'
             restarts = f'; {row["restarts"]} reinícios' if row['restarts'] else ''
             lines.append(f'  ✗ {row["unit"]}{owner}: ' + ', '.join(REASONS.get(r, r) for r in row['reasons']) + restarts)
         if bad:
@@ -98,7 +129,7 @@ def render(result):
         lines.append(f'Backup {row["id"]}: {state}')
     if result['backup_evidence'] == 'unavailable':
         lines.append('Backups: resumo fornecido inválido ou ilegível')
-    lines.append('Só leitura; nada foi iniciado ou reiniciado. Desktop: desktop-doctor. Detalhe: --json')
+    lines.append('Estado de unidades, não saúde das aplicações. Só leitura; nada foi iniciado ou reiniciado. Desktop: desktop-doctor. Detalhe: --json')
     return '\n'.join(lines)
 
 

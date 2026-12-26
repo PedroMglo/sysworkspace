@@ -1,9 +1,7 @@
 """Selected native producer metadata; no backup jobs, credentials or database SQL."""
-import datetime as dt
 import json
 from pathlib import Path
 import re
-import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
@@ -42,30 +40,6 @@ def postgres(home):
     attempt = value.get('last_attempt', {})
     result['last_attempt_status'] = attempt.get('status') if attempt.get('status') in ('PASS', 'FAILED') else 'UNKNOWN'
     return result
-
-
-def pdkp(home):
-    base = home / '_projects/personal-document-knowledge-platform/local/production/daily-backups'
-    pointer = small_json(base / 'latest.private.json')
-    operation = plain_path(pointer['directory'])
-    if operation.parent != base:
-        raise ValueError('producer pointer escaped the approved backup directory')
-    receipt = small_json(operation / 'maintenance.private.json')
-    status = receipt.get('status', 'UNKNOWN')
-    if status not in ('PASS', 'FAILED', 'RECOVERY_REQUIRED', 'DEGRADED_OFFSITE_UNAVAILABLE', 'FAILED_BEFORE_CAPTURE', 'RUNNING'):
-        status = 'UNKNOWN'
-    archive = receipt.get('archive', '')
-    match = re.fullmatch(r'pdkp-(\d{8}T\d{12}Z)\.enc', archive)
-    age = None
-    if match:
-        when = dt.datetime.strptime(match[1], '%Y%m%dT%H%M%S%fZ').replace(tzinfo=dt.timezone.utc)
-        age = (time.time() - when.timestamp()) / 3600
-    return {'ok': True, 'status': status, 'age_hours': age,
-            'offsite_verified': receipt.get('offsite_verified') is True,
-            'restart_required': receipt.get('restart_required') is True,
-            'source': str(operation / 'maintenance.private.json'),
-            'local_retention_count': 7, 'external_retention_count': 14,
-            'limits': 'retained receipt is not a new restore test; stale PASS remains stale'}
 
 
 def bounded_xml(data):
@@ -128,7 +102,7 @@ def home_assistant(home):
 def collect(home=None):
     home = home or Path.home()
     result = {}
-    for name, reader in [('postgres-ops', postgres), ('pdkp', pdkp), ('syncthing', syncthing), ('home-assistant', home_assistant)]:
+    for name, reader in [('postgres-ops', postgres), ('syncthing', syncthing), ('home-assistant', home_assistant)]:
         try:
             result[name] = reader(home)
         except (OSError, ValueError, KeyError, ET.ParseError):

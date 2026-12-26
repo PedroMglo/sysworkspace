@@ -697,8 +697,8 @@
         "mode": "0o644",
         "capture": true
       },
-      "sha256": "8890401a507860dc5970212d68b7cfaededf37b0ff1c0a1a990a0c01539336f6",
-      "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured. Reconcile the reviewed fixture with committed operational PIF context in 5bc6066; preserve consumer/platform boundaries and capture no private context."
+      "sha256": "a67125fbe7629fa0ff111593588d2e93f3d8b6db32f3c352bcfd57fa910d206c",
+      "reason": "Reviewed PIF consumer context introduced in 4254588 and clarified in 97278d9/e2e2559. Explicit selected HOME source only; approved connection/processors and platform/project boundaries are preserved. No private context, credentials or native deployment captured. Reconcile the reviewed fixture with committed operational PIF context in 5bc6066; preserve consumer/platform boundaries and capture no private context. 24-12-2026: aviso de retirada substitui instruções operacionais; não reativar."
     },
     ".config/systemd/user/postgres-ops-backup.service": {
       "entry": {
@@ -804,6 +804,48 @@
         "link": "/usr/lib/systemd/user/openlogi-agent.service"
       },
       "reason": "OpenLogi0.8.3 reconciles its user unit and enablement from launch_at_login;remove the duplicate HOME writer;preserve native resources and historical recovery"
+    }
+  },
+  "retired_additions": {
+    ".config/systemd/user/pdkp-backup.service": {
+      "source_before": "domains/services/home/.config/systemd/user/pdkp-backup.service",
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "3b849407d665b66be39ade8e6bf9e65155ec115d7c7b6342302130fc2a7d77ef",
+      "reason": "Owner confirmed personal Knowledge Base retired on 2026-12-24; remove this source from desired state, not native data. #82/#78."
+    },
+    ".config/systemd/user/pdkp-backup.timer": {
+      "source_before": "domains/services/home/.config/systemd/user/pdkp-backup.timer",
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup.timer",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "dd704d57a97942bfef4ae75fd4cfa3b83e0df5d0901359d841ade290238838c3",
+      "reason": "Owner confirmed personal Knowledge Base retired on 2026-12-24; remove this source from desired state, not native data. #82/#78."
+    },
+    ".config/systemd/user/pdkp-recovery.service": {
+      "source_before": "domains/services/home/.config/systemd/user/pdkp-recovery.service",
+      "entry": {
+        "target": ".config/systemd/user/pdkp-recovery.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "56fc7c8f38cfc6471ca12e0bb114beb8ce1d28e6d22513595f4fdde9ed4cadf2",
+      "reason": "Owner confirmed personal Knowledge Base retired on 2026-12-24; remove this source from desired state, not native data. #82/#78."
+    },
+    ".config/systemd/user/pdkp-backup-alert.service": {
+      "source_before": "domains/services/home/.config/systemd/user/pdkp-backup-alert.service",
+      "entry": {
+        "target": ".config/systemd/user/pdkp-backup-alert.service",
+        "mode": "0o644",
+        "capture": true
+      },
+      "sha256": "f38576bf472f6f9e02d988534dedf04c70c4b3001a6ad012d242308f0bb3013b",
+      "reason": "Owner confirmed personal Knowledge Base retired on 2026-12-24; remove this source from desired state, not native data. #82/#78."
     }
   }
 }

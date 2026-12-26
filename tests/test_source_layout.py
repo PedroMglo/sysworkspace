@@ -146,7 +146,19 @@ class SourceLayoutTests(unittest.TestCase):
             contract, sha = historical(target)
             self.assertEqual(contract, record['entry'])
             self.assertEqual(sha, record['sha256'])
+        retired = additions.get('retired_additions', {})
+        self.assertTrue(set(retired) <= set(proof['added_contracts']))
+        for target, record in retired.items():
+            previous = proof['added_contracts'][target]
+            reviewed = additions['changes'].get(target)
+            self.assertNotIn(target, entries)
+            self.assertTrue(record['reason'])
+            self.assertFalse((manage.ROOT / record['source_before']).exists())
+            self.assertEqual(record['entry'], reviewed['after'] if reviewed else previous['entry'])
+            self.assertEqual(record['sha256'], reviewed['after_sha256'] if reviewed else previous['sha256'])
         for target, record in proof['added_contracts'].items():
+            if target in retired:
+                continue
             contract, sha = historical(target)
             reviewed = additions['changes'].get(target)
             if reviewed:
