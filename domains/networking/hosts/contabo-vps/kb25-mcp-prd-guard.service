@@ -1,0 +1,14 @@
+[Unit]
+Description=Knowledge Base PRD Model Pool gateway firewall
+Requires=nftables.service
+After=nftables.service
+PartOf=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft --file /etc/nftables.d/kb25-mcp-prd.nft
+ExecReload=/usr/sbin/nft --file /etc/nftables.d/kb25-mcp-prd.nft
+
+[Install]
+WantedBy=multi-user.target

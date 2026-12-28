@@ -1,0 +1,2 @@
+destroy table inet kb25_mcp_prd
+include "/etc/nftables.d/kb25-mcp-prd-rules.nft"
