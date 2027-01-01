@@ -545,7 +545,9 @@ const foldedSearch = buildTree(sessions, providers, 3, 'needle', {codex:false}, 
 const cycle = buildTree([{id:'a',provider:'codex',parent:'b',state:'idle'}, {id:'b',provider:'codex',parent:'a',state:'idle'}],providers,0,'',{}, {'codex:a':true,'codex:b':true});
 console.log(JSON.stringify({count:all.length, search:search.filter(x=>x.row).map(x=>x.row.id), folded:folded.length, cycle:cycle.length, foldedSearch:foldedSearch.filter(x=>x.row).map(x=>x.row.id)}));
 '''
-        result = self.mod.run(['node', '-e', script])
+        # This fixture tests QML interactions, independently of the live CLI's
+        # deadline for querying local services. Allow for Node startup on CI.
+        result = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=30, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         value = json.loads(result.stdout)
         self.assertEqual(value, {'count': 201, 'search': ['150', 'child'], 'folded': 1, 'cycle': 3, 'foldedSearch': ['150', 'child']})
