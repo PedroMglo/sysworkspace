@@ -97,11 +97,14 @@ def git_data(root, *args, owner):
 
 def offline_state(root=Path('/')):
     try:
-        try:
-            safe_path(root, 'system-update').lstat()
+        marker = False
+        for path in ('system-update', 'etc/system-update'):
+            try:
+                safe_path(root, path).lstat()
+            except FileNotFoundError:
+                continue
             marker = True
-        except FileNotFoundError:
-            marker = False
+            break
         path = safe_path(root, OFFLINE_STATE)
         try:
             path.lstat()
