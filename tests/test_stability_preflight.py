@@ -104,6 +104,23 @@ class BootRecoveryTests(unittest.TestCase):
         self.assertEqual(report['verdict'], 'incomplete')
         self.assertEqual(report['findings'], [])
 
+    def test_tuned_initrd_suffix_keeps_literal_image_evidence(self):
+        self.efi()
+        self.write(self.boot, 'vmlinuz')
+        self.write(self.boot, 'loader/entries/tuned.conf',
+                   b'linux /vmlinuz\ninitrd /initramfs.img $tuned_initrd\n')
+
+        report = boot_policy.collect_recovery(self.boot, self.esp)
+        self.assertEqual(report['boot']['entries'][0]['initrd'], ['missing', 'unknown'])
+        self.assertEqual(report['verdict'], 'attention')
+        self.assertFalse(report['complete_in_supported_scope'])
+
+        self.write(self.boot, 'initramfs.img')
+        report = boot_policy.collect_recovery(self.boot, self.esp)
+        self.assertEqual(report['boot']['entries'][0]['initrd'], ['present', 'unknown'])
+        self.assertEqual(report['boot']['distinct_complete_kernels'], 0)
+        self.assertEqual(report['verdict'], 'incomplete')
+
     def test_omitted_esp_unknown_even_if_kernel_files_present(self):
         self.generation('old')
         self.generation('new')

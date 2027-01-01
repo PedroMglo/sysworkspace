@@ -206,7 +206,15 @@ def recovery_entries(root):
                 rows.append(dict(state='unknown', kernel='unknown', initrd=[]))
                 continue
             kernel = image_presence(root, linux[0])
-            images = [image_presence(root, value) for value in initrd]
+            images = []
+            for value in initrd:
+                parts = value.rsplit(maxsplit=1)
+                if len(parts) == 2 and parts[1] == '$tuned_initrd':
+                    # Fedora's TuneD kernel-install hook appends a GRUB variable.
+                    # Keep the literal image evidence and leave the variable unresolved.
+                    images.extend((image_presence(root, parts[0]), 'unknown'))
+                else:
+                    images.append(image_presence(root, value))
             states = [kernel, *images]
             state = ('unknown' if 'unknown' in states else 'attention'
                      if any(value != 'present' for value in states) else 'files-present')
