@@ -31,6 +31,11 @@ nem autoriza controlar workload; `application_health=not-assessed`.
 `backups` sem evidência não é backup verificado. Os campos anteriores permanecem;
 a alteração semântica de `owner` corrige a classificação implícita de host.
 
+Em `boot --recovery`, a lista `boot.entries[].initrd` pode incluir um
+resultado para a imagem literal e outro, `unknown`, para o sufixo
+`$tuned_initrd` do TuneD. A observação da imagem literal permanece válida
+quando a expansão do GRUB fica por verificar.
+
 Para `recovery-readiness`, `worktrees[].dirty` inclui ficheiros não seguidos
 que o Git não ignora. `worktrees[].unpublished_detached_commits` mede commits de
 um HEAD detached fora das refs remotas em cache. Com `--no-worktree-status`,
