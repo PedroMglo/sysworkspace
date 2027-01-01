@@ -4,6 +4,24 @@ Gestão declarativa e conhecimento da estação pessoal Fedora: fontes revistas,
 inventário, catálogo, relações, planos e recuperação. Estado observado nunca é
 adotado automaticamente como configuração desejada.
 
+**Missão: estabilidade first.** Fedora continua o alvo primário; o perfil VPS é
+opcional. O [roadmap #97](https://github.com/PedroMglo/sysworkspace/issues/97) e
+[STABILITY.md](docs/STABILITY.md) definem a arquitetura, a redução de redundâncias
+que se pretende realizar e os limites de recuperação. Não implementar outro DNF,
+backup manager, monitorização ou gestor de workloads. CLI quotidiana, sem GUI:
+
+```sh
+./sysworkspace status --maintenance
+./sysworkspace recovery-readiness --check
+./sysworkspace boot --json
+```
+
+O preflight observa apenas a estação e não autoriza uma atualização. Para
+recuperar boot a partir de uma sessão Live, consultar STABILITY.md, com /boot e
+ESP explicitamente identificados. A qualificação e recuperação integral continuam
+por demonstrar no hardware. O [contrato máquina](docs/MACHINE-CONTRACT.md)
+distingue ausência de findings e prova de saúde.
+
 A experiência diária está disponível no checkout canónico: `sysworkspace` abre
 a interface de qualquer diretório. No repositório, `./sysworkspace` faz o mesmo e apresenta
 um resumo sem bloquear quando a entrada não é interativa. Preparar a dependência
@@ -86,7 +104,7 @@ Projetos, workloads, dados, credenciais, cofres, perfis autenticados e identidad
 permanecem sob a sua gestão. Não é uma imagem de disco nem um restauro automático
 de autenticação, boot ou dados. Ver [privacidade](docs/PRIVACY-AND-SOURCES.md).
 
-Após concluir a missão principal, realizar a [revisão final obrigatória da coerência do Fedora gerido](docs/FINAL-CONFIGURATION-REVIEW.md): symlinks, fontes/serviços duplicados, configurações sobrepostas e arranques incorretos, **não tuning genérico de performance**. Seguir a ordem de [DELIVERY](docs/DELIVERY.md), com alterações críticas só mediante autorização.
+A [revisão de coerência histórica](docs/FINAL-CONFIGURATION-REVIEW.md) e [DELIVERY](docs/DELIVERY.md) preservam evidência; a sequência atual é #97 / STABILITY.md. Alterações críticas só mediante revisão, recuperação e autorização.
 
 Validar: `python3 scripts/check.py`, `python3 -m unittest discover -s tests` e os
 [scanners e hooks](docs/SECURITY.md). Não aplicar mudanças críticas sem revisão e

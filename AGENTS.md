@@ -15,8 +15,9 @@ Python/uv/pip, Cargo/Rustup, npm, XDG e agentes ficam no armazenamento interno.
 Workloads exclusivamente externos devem validar UUID/filesystem e executar com
 o guard de namespace privado; não aceitar fallback para o diretório interno do
 mountpoint. Um guard preparado não prova integração dos consumidores antigos.
-Telemetria nativa e inspeção de código não substituem a PIF para ingestão de
-conteúdos. Eliminações exigem revisão concreta e autorização do utilizador.
+PIF e Knowledge Base pessoal foram descontinuados; ingestão pertence aos
+consumidores atuais e respetivos gestores. Eliminações exigem revisão concreta
+e autorização do utilizador.
 
 Este repositório gere o estado reproduzível da estação Fedora. Hyprland e DMS
 são uma das suas camadas. As aplicações continuam a escrever nos caminhos
@@ -81,43 +82,25 @@ SSH/GPG ou estado autenticado de VPN/sincronização. A seleção e os segredos 
 YubiKey ficam locais. Um restauro de preferências não deve mudar fatores de
 autenticação nem programar a chave.
 
-## Missão atual: utilização diária simples
+## Missão atual: estabilidade e recuperação primeiro
 
-Por instrução posterior de 24-10-2026, a usabilidade deixou de ser P3 adiada e é
-agora a missão principal. Implementar uma interface de terminal real, pesquisa,
-componentes legíveis e percursos completos de alteração/recuperação, reutilizando
-os gestores. Seguir [docs/UX-DELIVERY.md](docs/UX-DELIVERY.md); não voltar a adiar
-a interface com base na ordem histórica abaixo. A PR #18 já foi integrada; esta
-continuação preserva a migração local validada e o trabalho concorrente.
+O roadmap autoritativo é [#97](https://github.com/PedroMglo/sysworkspace/issues/97),
+com desenho em `docs/STABILITY.md` e contrato de leitura em `docs/MACHINE-CONTRACT.md`. Priorizar descobrir o estado real, provar
+recuperação, avaliar candidatos e validar o arranque/sessão; só depois integração
+UX e otimização. Fedora é o alvo primário; Contabo é opcional. A CLI/TUI atual
+continua suportada, mas não justifica duplicar gestores nem criar serviços novos.
 
-Em 25-10-2026, o utilizador retomou a entrega final junto da YubiKey: commits
-focados/assinados, publicação da continuação e adoção do código no checkout
-canónico estão autorizados. Manter hooks/assinatura; não fazer merge automático
-nem aplicar grupos/configurações do Fedora como parte dessa adoção. Testes Git
-sintéticos em diretórios temporários conservam o seu âmbito isolado.
+As decisões de execução da ADR 0036/0037 mantêm-se: leitura não é autorização,
+planos usam seleção exata, tokens e journals; não inferir saúde ou corrigir por
+associação. `--after-installation` preserva a prova privada e
+`--related-operation` requer nova intenção revista. Não alterar autenticação,
+boot, firewall, retenção ou estado nativo por adoção do checkout. Para recuperação
+sem desktop usar `docs/RECOVERY.md`, `docs/RESTORE.md` e `docs/STABILITY.md`.
 
-Análise guiada: `experience/analysis*` e `observations.py`; CLI/TUI partilham o
-modelo da ADR 0036. Não transformar inventário/cache em intenção desejada ou
-autorização de escrita. Sondas automáticas não pedem autenticação; não reintroduzir
-firewalld/sshd efetivo nesses workers sem um contrato seguro revisto. As ações
-encaminham para gestores existentes e seleção exata; nunca corrigir um grupo
-apenas porque os sintomas aparecem juntos.
-
-Intenção pós-instalação: `--after-installation` mantém a prova privada original;
-`--related-operation` inicia uma decisão nova ligada ao journal aplicado, com RPM
-atual e campos novamente escolhidos (ADR 0037). Não ler arquivos root com sudo
-num worker de consulta nem inventar a intenção perdida. A adoção global tem plano
-em `docs/UX-ADOPTION.md`; consultar aí a execução e a validação efetivas.
-
-## Experiência do utilizador e revisão histórica de qualidade da PR #18
-
-O utilizador continua livre para trabalhar e experimentar localmente sem Git; as regras de commit para **intervenções persistentes executadas por agentes** não impõem versionamento a pastas ou dados pessoais. A experiência simples pretendida, a distinção entre comandos atuais e futuros e os limites da recuperação estão em [docs/DAILY-WORKFLOW.md](docs/DAILY-WORKFLOW.md).
-
-A ordem P1/P2/P3 em [docs/DELIVERY.md](docs/DELIVERY.md) regista a entrega anterior.
-A [auditoria final](docs/FINAL-CONFIGURATION-REVIEW.md) continua a ser referência
-para deltas, segurança e evidência; não repetir todos os ensaios históricos antes
-de entregar a UI. Manter exclusões, transações e recuperação. Não confundir esta
-missão com tuning de performance ou autorização para limpeza/reconciliação.
+Histórico de UX: `docs/UX-DELIVERY.md`, `docs/UX-ADOPTION.md`, `docs/DELIVERY.md`
+e `docs/FINAL-CONFIGURATION-REVIEW.md` conservam evidências e restrições, não são
+novos roadmaps. O utilizador continua livre de trabalhar sem Git; não capturar
+projetos pessoais. Preservar compatibilidade e assinatura/hook local YubiKey.
 
 ## Compatibilidade e validação
 

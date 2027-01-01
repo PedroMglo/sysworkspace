@@ -8,6 +8,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -23,7 +24,7 @@ LIMITATIONS = (
     'Pacotes, Flatpaks e ferramentas da conta: comparar com `sysworkspace drift`.',
     'Dados pessoais, credenciais, chaves e cofres nunca estão no repositório; dependem de backup fora deste disco.',
     'Backups de transações HOME e journals de sistema ficam no disco interno e perdem-se com ele.',
-    'Estar publicado prova disponibilidade, não que a reinstalação limpa foi ensaiada.',
+    'A comparação usa refs remotas em cache; nem disponibilidade atual do GitHub nem ensaio de restauro são comprovados.',
 )
 # Ordered by how much would be lost with the disk.
 HOME_RISK = {'unrecorded': 'lost', 'checkout-only': 'lost', 'mode-only': 'lost-metadata', 'error': 'unknown'}
@@ -31,7 +32,7 @@ HOME_RISK = {'unrecorded': 'lost', 'checkout-only': 'lost', 'mode-only': 'lost-m
 
 def git(root, *args, check=True):
     env = dict(os.environ, GIT_OPTIONAL_LOCKS='0', LC_ALL='C', GIT_TERMINAL_PROMPT='0')
-    result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, env=env, check=False)
+    result = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-C', str(root), *args], capture_output=True, env=env, stdin=subprocess.DEVNULL, timeout=30, check=False)
     if check and result.returncode:
         raise ValueError(f'git {args[0]} failed: ' + result.stderr.decode(errors='replace').strip()[:200])
     return result.stdout.decode(errors='replace').strip() if result.returncode == 0 else None
@@ -49,11 +50,11 @@ def published_ref(root, remote, ref):
     return head or f'{remote}/main'
 
 
-def checkout(root, remote, ref, now):
+def checkout(root, remote, ref, now, commit=None):
     common = Path(git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir'))
     fetch_head = common / 'FETCH_HEAD'
     status = git(root, 'status', '--porcelain=v1', '--untracked-files=normal').splitlines()
-    behind_ahead = git(root, 'rev-list', '--left-right', '--count', f'{ref}...HEAD', check=False)
+    behind_ahead = git(root, 'rev-list', '--left-right', '--count', f'{commit or ref}...HEAD', check=False)
     behind, ahead = (int(v) for v in behind_ahead.split()) if behind_ahead else (None, None)
     return dict(path=str(root), branch=git(root, 'branch', '--show-current') or None,
                 head=git(root, 'rev-parse', '--short', 'HEAD'),
@@ -105,7 +106,7 @@ def published_sources(root, ref, destination):
         raise ValueError('Published ref has no manifests: ' + ref)
     env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
     data = subprocess.run(['git', '-C', str(root), 'archive', '--format=tar', ref, '--', *trees],
-                          capture_output=True, env=env, check=True).stdout
+                          capture_output=True, env=env, stdin=subprocess.DEVNULL, timeout=60, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         archive.extractall(destination, filter='data')
     return destination
@@ -160,16 +161,27 @@ def home_targets(home, profile, root, published_root):
 def collect(root, home, profile='original', remote='origin', ref=None, worktree_status=True):
     started, now = time.monotonic(), time.time()
     root = Path(git(root, 'rev-parse', '--show-toplevel'))
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]*', remote) or '..' in remote:
+        raise ValueError('Invalid remote name')
     ref = published_ref(root, remote, ref)
-    if git(root, 'rev-parse', '--verify', '--quiet', ref + '^{commit}', check=False) is None:
+    commit = git(root, 'rev-parse', '--verify', '--quiet', '--end-of-options', ref + '^{commit}', check=False)
+    if commit is None:
         raise ValueError('Published ref not found locally; run `git fetch` first: ' + ref)
+    # A local ref/branch/commit cannot be labelled published unless a cached
+    # remote-tracking ref contains it. No network refresh is performed here.
+    refs = git(root, 'for-each-ref', '--format=%(refname)', '--contains=' + commit,
+               f'refs/remotes/{remote}/', check=False)
+    if not refs:
+        raise ValueError('Ref not proven published by cached remote branches; review or fetch separately')
     with tempfile.TemporaryDirectory(prefix='sysworkspace-readiness-') as temp:
-        published_root = published_sources(root, ref, Path(temp))
+        published_root = published_sources(root, commit, Path(temp))
         home_rows = home_targets(home, profile, root, published_root)
     trees = worktrees(root, worktree_status)
     report = dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
-                  question='What would a clean reinstall from the published branch recover?',
-                  checkout=checkout(root, remote, ref, now), unpublished_branches=branches(root, remote),
+                  question='What would the locally cached published configuration recover?',
+                  publication_evidence='local-remote-tracking-refs-only',
+                  compared_commit=commit, full_recovery='not-assessed',
+                  checkout=checkout(root, remote, ref, now, commit), unpublished_branches=branches(root, remote),
                   worktrees=trees, home=home_rows, limitations=list(LIMITATIONS))
     states = {}
     for row in home_rows:
@@ -191,7 +203,9 @@ def collect(root, home, profile='original', remote='origin', ref=None, worktree_
                          ('mode-only', 'alvos HOME ativos só diferem da fonte publicada nas permissões')):
         if states.get(state):
             risks.append(f'{states[state]} {label}')
-    incomplete = bool(states.get('error')) or (worktree_status and any(w['dirty'] is None and not w['prunable'] for w in trees))
+    incomplete = (bool(states.get('error')) or info['unpublished_commits'] is None or
+                  info['behind_published'] is None or info['ahead_of_published'] is None or
+                  (worktree_status and any(w['dirty'] is None and not w['prunable'] for w in trees)))
     report['summary'] = dict(home=states, prunable_worktrees=sum(w['prunable'] for w in trees), risks=risks,
                              complete=not incomplete,
                              verdict='at-risk' if risks else ('incomplete' if incomplete else 'published'),
@@ -216,7 +230,7 @@ def handle(args, root):
     try:
         report = collect(root, args.target_home.absolute(), args.profile, args.remote, args.ref,
                          not args.no_worktree_status)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         print('recovery-readiness: ' + str(error), file=sys.stderr)
         return 2
     if args.json:
@@ -233,7 +247,7 @@ def render(report):
     print(f"Checkout ativo: {info['path']} ({info['branch'] or 'detached'} @ {info['head']})")
     print(f"Comparado com {info['published_ref']}: {info['behind_published']} atrás, {info['ahead_of_published']} à frente;"
           f" último fetch há {info['last_fetch_age_hours']} h")
-    print('Veredito:', {'published': 'recuperável a partir do remoto (HOME e repositório)',
+    print('Veredito:', {'published': 'HOME e repositório coincidem no âmbito das refs remotas em cache (restauro integral não avaliado)',
                         'at-risk': 'há estado que se perderia com o disco',
                         'incomplete': 'avaliação incompleta'}[summary['verdict']]
           + ('' if summary['complete'] else ' (avaliação incompleta)'))

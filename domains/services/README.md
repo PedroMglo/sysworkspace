@@ -510,8 +510,21 @@ Restaurar fontes não recupera automaticamente processos ou configurações runt
 sem iniciar/reiniciar serviços e sem notificações. Auto-restart e Result de falha
 são atenção; NRestarts histórico é informativo. Inactive/dead de oneshot não é
 falha nem prova de backup. Uma fonte indisponível permanece desconhecida.
-Os prefixos PIF, Knowledge e PostgreSQL identificam o proprietário do runtime;
-a correção de workers, asserções e produtores não pertence ao sysworkspace.
+#78 — decisão de fronteira: sysworkspace administra apenas a integração de
+anfitrião explicitamente declarada; unidades e workloads de projeto são
+observados, nunca adotados ou iniciados por uma falha. A aplicação conserva
+código, ambientes, dados, credenciais, lifecycle, backups e recuperação no
+respetivo projeto. O estado atual de uma unidade systemd não prova saúde da aplicação.
+A saída health mantém os resultados unitários e distingue `ownership`:
+`host-declared-fragment` para um fragmento direto declarado no âmbito da consulta,
+`project-name-hint` para os prefixos conhecidos (PIF histórica, Knowledge cujo
+repositório deve ser confirmado, PostgreSQL), e `unknown` quando falta evidência.
+Prefixo não confirma ownership. `management=observe-only` e
+`application_health=not-assessed` são explícitos, mesmo em estado healthy.
+Usar inspect para confirmar as autoridades do catálogo; não inferir ownership,
+nem autorizar enable/start/restart por diagnóstico. Recuperar apenas entradas
+de anfitrião pelo journal do respetivo gestor; para recursos de projeto usar
+o procedimento do owner e os seus recibos, nunca começar por reiniciar.
 
 O comando pode receber `--backup-summary CAMINHO` com uma lista JSON sanitizada
 fornecida/revista pelo projeto, por exemplo:

@@ -1551,34 +1551,6 @@
       "domain": "development"
     },
     {
-      "target": ".config/systemd/user/pdkp-backup.service",
-      "source": "domains/services/home/.config/systemd/user/pdkp-backup.service",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "services"
-    },
-    {
-      "target": ".config/systemd/user/pdkp-backup.timer",
-      "source": "domains/services/home/.config/systemd/user/pdkp-backup.timer",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "services"
-    },
-    {
-      "target": ".config/systemd/user/pdkp-recovery.service",
-      "source": "domains/services/home/.config/systemd/user/pdkp-recovery.service",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "services"
-    },
-    {
-      "target": ".config/systemd/user/pdkp-backup-alert.service",
-      "source": "domains/services/home/.config/systemd/user/pdkp-backup-alert.service",
-      "mode": "0o644",
-      "capture": true,
-      "domain": "services"
-    },
-    {
       "target": ".codex/context/pif.md",
       "source": "domains/automation/home/.codex/context/pif.md",
       "mode": "0o644",

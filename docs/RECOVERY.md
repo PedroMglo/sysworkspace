@@ -1,5 +1,7 @@
 # Recuperação
 
+Para diagnóstico de boot a partir de uma sessão Live, consultar [STABILITY](STABILITY.md).
+
 A organização por domínios conserva o histórico de backups/locks; migrações de
 targets de aplicações têm contratos próprios, como o caso Dux descrito abaixo.
 Os procedimentos completos continuam em [SYSTEM](SYSTEM.md),

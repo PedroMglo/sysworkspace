@@ -13,7 +13,7 @@ import sys
 
 import manage
 import packages
-from workstation_core import audit, household, network, queries, recovery_readiness, service_health
+from workstation_core import audit, household, maintenance, network, queries, recovery_readiness, service_health
 from workstation_core.experience import cli as experience
 from workstation_core.security_center import cli as security
 
@@ -179,7 +179,8 @@ def status(home, profile):
     installed_flatpak = {(row['scope'], row['id'], row['branch']) for row in flatpak['data'] or []}
     missing_flatpak = [row for row in expected_flatpak
                        if (row['instalacao'], row['id'], row['branch']) not in installed_flatpak]
-    result = {'packages': {'available': rpm['available'], 'error': rpm.get('error'),
+    result = {'schema': 1, 'captured_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+              'profile': profile, 'packages': {'available': rpm['available'], 'error': rpm.get('error'),
               'declared': len(declared),
               'missing': sorted(name for name in declared if name not in versions) if rpm['available'] else None,
               'version_changed': sorted(name for name in declared if name in versions and name in captured
@@ -330,6 +331,7 @@ DAILY = '''Uso diário:
   sysworkspace                       resumo do checkout e da máquina
   sysworkspace ui                    interface de terminal
   sysworkspace status                o que difere do declarado
+  sysworkspace status --maintenance  preflight de leitura antes de atualizar (não qualifica)
   sysworkspace health                serviços em falha ou em reinício
   sysworkspace search TEXTO          encontrar o componente certo
   sysworkspace component NOME        onde alterar, relações e recuperação
@@ -360,6 +362,8 @@ def build_parser():
                        help='HOME observado/gerido; não isola pacotes ou sistema da máquina ativa')
         p.add_argument('--json', action='store_true', help=(
             'Commands-only preview; executes nothing' if command in ('plan', 'apply', 'capture') else 'Output JSON'))
+        if command == 'status':
+            p.add_argument('--maintenance', action='store_true', help='Read-only pre-update observations; no authorization, candidate or backup proof')
         if command in ('plan', 'apply', 'capture'):
             p.add_argument('--layer', action='append', choices=LAYERS)
             p.add_argument('--grupo', action='append', default=[], help='Grupo de pacotes, além dos grupos por omissão')
@@ -477,7 +481,16 @@ def main(argv=None):
             if args.command != 'capture' or args.write:
                 subprocess.run(command, check=True)
     elif args.command == 'status':
+        if args.maintenance and (args.target_home.absolute() != Path.home().absolute() or args.profile != 'original'):
+            parser.error('--maintenance observes the current host and HOME only')
         data = status(args.target_home.absolute(), args.profile)
+        if args.maintenance:
+            report = maintenance.collect(sys.modules[__name__], data, args.target_home.absolute(), args.profile)
+            if args.json:
+                print(json.dumps(report, indent=2, ensure_ascii=False))
+            else:
+                maintenance.render(report)
+            return maintenance.exit_code(report)
         if args.json:
             print(json.dumps(data, indent=2, ensure_ascii=False))
         else:

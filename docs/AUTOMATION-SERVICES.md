@@ -27,9 +27,10 @@ Esta referência substitui a duplicação de detalhes internos no catálogo do h
 A informação histórica importada provém da revisão local d5e1da6; a branch original
 continua preservada. Não foram inspecionados ou alterados os workloads nesta migração.
 
-## PIF — acesso privado
+## PIF e Knowledge Base pessoal — retirados
 
-O workload Personal Ingestion Framework conserva código, dependências, dados e
-serviço no repositório PedroMglo/PIF. Apenas a exposição via Tailscale Serve do
-anfitrião é descrita em [PIF-TAILNET.md](PIF-TAILNET.md). Não confere acesso ao
-PostgreSQL/Paperless/Windmill nem altera rotas, VPN ou firewall.
+Decisão do proprietário em 24-12-2026: serviços legados descontinuados.
+Não utilizar as receitas anteriores; o [aviso PIF](PIF-TAILNET.md) remete para
+histórico Git. As novas integrações pertencem aos consumidores PedroMglo-Labs
+e gestores existentes. O sysworkspace observa as unidades de projeto e
+preserva apenas a integração de anfitrião revista (ver #78).

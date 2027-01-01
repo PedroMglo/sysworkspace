@@ -151,7 +151,7 @@
         "external_count": 14,
         "maximum_age_hours": 30
       },
-      "notes": "Own callback and PIF maintenance protocol; do not prune journals, keys or ambiguous recovery state."
+      "notes": "Retired personal Knowledge; protect residual data, journals, keys and ambiguous recovery state; no activation."
     },
     {
       "id": "pif",
@@ -162,7 +162,7 @@
       "default_kind": "development-input",
       "frequency": "continuous and timers",
       "consumer_may_modify_platform": false,
-      "notes": "Platform owner controls deployment, SDK/core/connectors/registry and scratch retention. Report failures through PIF issues."
+      "notes": "Retired PIF; classify residual files for protection only. No deployment, SDK use or cleanup without owner review."
     },
     {
       "id": "ai-local",

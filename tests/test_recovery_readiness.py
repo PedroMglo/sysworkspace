@@ -81,6 +81,14 @@ class RecoveryReadinessTests(unittest.TestCase):
         self.assertEqual(git(self.repo, 'status', '--porcelain', '--ignored'), before)
         self.assertFalse((self.home / '.config/absent').exists())
 
+    def test_local_unpublished_commit_cannot_be_called_published(self):
+        with self.assertRaisesRegex(ValueError, 'not proven published'):
+            recovery_readiness.collect(self.repo, self.home, ref='HEAD')
+        git(self.repo, 'push', '-q', 'origin', 'main')
+        report = recovery_readiness.collect(self.repo, self.home, ref='HEAD')
+        self.assertEqual(report['publication_evidence'], 'local-remote-tracking-refs-only')
+        self.assertEqual(report['full_recovery'], 'not-assessed')
+
     def test_missing_published_ref_is_reported_not_guessed(self):
         with self.assertRaisesRegex(ValueError, 'git fetch'):
             recovery_readiness.collect(self.repo, self.home, ref='origin/missing')
