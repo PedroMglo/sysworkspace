@@ -7,6 +7,9 @@ Operações explicitamente selecionadas de output/cache são privadas. A duraç�
 varia com o host, estado do systemd, volume Git e timeouts; medir no PX13 antes
 de estabelecer budgets. Não usar ausência de resposta como ausência de recurso.
 
+A consulta Flatpak chama a listagem de utilizador apenas com um repositório
+já inicializado. A consulta npm usa modo offline e uma cache temporária.
+
 | Comando | Campos principais | Código de saída |
 |---|---|---|
 | `status --json` | `schema`, `captured_at`, `profile`, `packages`, `home`, `system`, `flatpak`, `applications` | 0 = relatório emitido, consultar `available` |

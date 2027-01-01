@@ -64,9 +64,24 @@ def collect_requested():
                   key=lambda row: (row['name'], row['arch']))
 
 
+def flatpak_scopes():
+    data_home = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    user_dir = Path(os.environ.get('FLATPAK_USER_DIR') or data_home / 'flatpak')
+    try:
+        (user_dir / 'repo/config').stat()
+    except FileNotFoundError:
+        try:
+            (user_dir / 'app').lstat()
+        except FileNotFoundError:
+            # Flatpak initializes a user repository even for "list".
+            return ('system',)
+        raise ValueError('Aplicações Flatpak presentes sem metadados do repositório') from None
+    return ('user', 'system')
+
+
 def collect_flatpak():
     result = []
-    for scope in ('user', 'system'):
+    for scope in flatpak_scopes():
         text = query(['flatpak', 'list', '--app', '--' + scope,
                       '--columns=application,origin,branch,arch'])
         for line in text.splitlines():
