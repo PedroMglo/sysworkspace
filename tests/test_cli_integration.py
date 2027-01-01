@@ -24,6 +24,29 @@ TARGETS = ['.local/bin/sysworkspace', '.config/sysworkspace/repository']
 
 
 class CliIntegrationTests(unittest.TestCase):
+    def test_flatpak_observation_does_not_initialize_missing_user_repo(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(
+                os.environ, {'FLATPAK_USER_DIR': temp + '/custom-flatpak'}):
+            user_dir = Path(temp) / 'custom-flatpak'
+            system = 'example.System\tflathub\tstable\tx86_64\n'
+            user = 'example.User\tflathub\tstable\tx86_64\n'
+            with patch.object(workstation, 'query', return_value=system) as query:
+                self.assertEqual([app['scope'] for app in workstation.collect_flatpak()], ['system'])
+                self.assertEqual(query.call_count, 1)
+                self.assertIn('--system', query.call_args.args[0])
+            self.assertFalse(user_dir.exists())
+
+            (user_dir / 'app').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'sem metadados'):
+                workstation.collect_flatpak()
+
+            (user_dir / 'repo').mkdir()
+            (user_dir / 'repo/config').touch()
+            with patch.object(workstation, 'query', side_effect=[user, system]):
+                matches = workstation.collect_flatpak()
+            self.assertEqual({app['scope']: app['id'] for app in matches},
+                             {'user': 'example.User', 'system': 'example.System'})
+
     def test_status_preserves_other_home_results_on_unsupported_dms_layout(self):
         layout = '.config/hypr/dms/layout.lua'
         source = source_for(manage.ROOT, layout)

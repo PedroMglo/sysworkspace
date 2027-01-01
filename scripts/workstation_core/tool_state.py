@@ -3,6 +3,7 @@ import json
 import os
 import re
 import stat
+import tempfile
 import tomllib
 
 import tooling
@@ -105,8 +106,10 @@ def uv(home):
 
 
 def npm(home, query):
-    # npm list does not run package hooks; only dependency names and versions are retained.
-    rows = json.loads(query(['npm', 'list', '--global', '--depth=0', '--json']))
+    # npm can initialize its cache even for "list".
+    with tempfile.TemporaryDirectory(prefix='sysworkspace-npm-') as cache:
+        rows = json.loads(query(['npm', 'list', '--global', '--depth=0', '--json',
+                                 '--offline', '--no-update-notifier', '--logs-max=0', '--cache', cache]))
     result = {}
     for name, row in rows.get('dependencies', {}).items():
         version = row.get('version', '')

@@ -75,9 +75,19 @@ class ToolMetadataTests(unittest.TestCase):
             self.assertNotIn('PRIVATE', json.dumps(data))
 
     def test_npm_omits_paths_and_authentication_fields(self):
+        caches = []
+
         def query(argv):
+            self.assertIn('--offline', argv)
+            self.assertIn('--logs-max=0', argv)
+            self.assertIn('--no-update-notifier', argv)
+            cache = Path(argv[argv.index('--cache') + 1])
+            self.assertTrue(cache.is_dir())
+            caches.append(cache)
             return json.dumps({'dependencies': {'example': {'version': '1.0', 'path': 'PRIVATE_VALUE'}}})
+
         self.assertEqual(tool_state.npm(Path('/unused'), query), {'example': {'version': '1.0'}})
+        self.assertFalse(caches[0].exists())
 
 
 class ExtendedHostTests(unittest.TestCase):
