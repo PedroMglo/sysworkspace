@@ -14,9 +14,11 @@ Estado: proposta para revisão em #107, com base em #97, #98 e #99.
 | Dados e backups | Cada produtor é autoridade do seu backup, restauração e credenciais. O SysWorkspace pode consumir um recibo revisto com a idade, âmbito e prova de restore. |
 | Outros gestores e consumidores | Coucou, SentinelX e gestores do Mesh mantêm os seus próprios contratos. CLI, TUI e consumidores leem as mesmas observações. Contabo só pode acrescentar um perfil e capacidades próprias numa entrega separada. |
 
-O caminho atual combina as sondas e gestores locais. O desenho acrescenta decisões
-de manutenção e referências às evidências produzidas por esses gestores.
-O operador consegue começar por TTY, sem rede e sem uma sessão gráfica.
+Hoje, a CLI coordena sondas e apresenta um preflight. Os gestores já executam
+operações delimitadas e produzem journals próprios. O desenho usa essas mesmas
+interfaces para rever um plano, obter autorização para a seleção exata, executar
+pelo gestor responsável, verificar o resultado e recuperar pelo journal da
+camada afetada. O operador consegue começar por TTY, sem rede e sem uma sessão gráfica.
 Recuperação após perda do disco depende de material independente previamente
 ensaiado. Elementos que pertencem a outra camada são encaminhados ao owner.
 
@@ -32,14 +34,24 @@ ensaiado. Elementos que pertencem a outra camada são encaminhados ao owner.
   ambiente Fedora isolado e hardware quando o risco o exige, além de uma via
   de retorno provada para o âmbito afetado. A autorização nativa do operador vem
   antes da aplicação.
-- **Ativo.** Saída dos gestores nativos após a tentativa de execução, com resultado
-  e identidade da seleção ligada aos journals. A geração mantém este estado até
-  à verificação relevante, incluindo reboot quando o plano o requer.
+- **Ativo.** A observação pós-aplicação confirma que a seleção revista está
+  efetivamente em uso no âmbito afetado. Ligar a observação aos journals e,
+  quando o plano o requer, ao boot em que a seleção ficou ativa. Um gestor pode
+  concluir a instalação de um kernel enquanto continua em execução o kernel
+  anterior. As provas de funcionamento vêm a seguir.
 - **Last-known-good.** A geração ativa passou nas verificações aplicáveis
   de arranque, login e funcionamento, com recibos recuperáveis e confirmação
   explícita. Conservar a referência anterior durante aplicação, validação,
   falha ou recuperação incompleta. Promoção só após a associação de todas
   as provas à geração que está efetivamente em uso.
+
+O resultado da operação fica no journal do gestor. Se a operação falhar ou
+for interrompida, conservar a seleção pretendida e registar o que se conseguiu
+observar de cada camada. Perante efeitos parciais ou dados insuficientes, o
+estado ativo fica desconhecido no âmbito afetado. Registar retorno concluído
+apenas quando a observação confirmar o conjunto anterior e as verificações
+exigidas para a recuperação. Em todos estes casos, a referência last-known-good
+continua disponível para revisão e recuperação.
 
 O recibo local de uma geração referencia commit, perfil, identidade do plano,
 estado observado por gestor, boot/versões, testes e os meios de retorno aplicáveis.
@@ -59,10 +71,23 @@ lifecycle #103 introduzir persistência nova.
 | Dados, credenciais e recuperação Git | Material guardado fora do disco a recuperar, acesso autorizado, prova de restauro de uma amostra isolada e teste do procedimento com rede indisponível. RPO e RTO medidos por classe e revistos pelo operador. |
 
 Os cenários `home-recovery` e `bootloader-recovery` existentes verificam
-partes dessas provas em VM. O ensaio físico de login de emergência, uma cópia
-independente do PX13 e dois ciclos reais autorizados continuam critérios do
-roadmap. O desenho só avança para execução real quando o âmbito e os respetivos
-critérios de recuperação estiverem satisfeitos.
+partes dessas provas em VM (#102). #99 regista o âmbito de cada cópia
+independente, incluindo o restauro isolado de uma amostra de boot/EFI. Ainda
+é necessário demonstrar o acesso físico de emergência, o retorno ao conjunto
+anterior e os ciclos reais autorizados previstos no #97.
+
+## Referências normativas
+
+| Assunto | Referência |
+|---|---|
+| Missão e sequência de entrega | [STABILITY](../STABILITY.md) e #97 |
+| Escopo do repositório, segurança e contribuições | [AGENTS](../../AGENTS.md), com orientação de entrada no [README](../../README.md) |
+| Saída JSON e compatibilidade de consumidores | [MACHINE-CONTRACT](../MACHINE-CONTRACT.md) e #80 |
+| Procedimentos atuais de manutenção, retorno e recuperação | [MAINTENANCE](../MAINTENANCE.md), [RECOVERY](../RECOVERY.md), [RESTORE](../RESTORE.md) e [BOOT](../../domains/system/BOOT.md) |
+
+As avaliações datadas e os antigos planos de entrega documentam decisões e
+provas do seu âmbito original. A consolidação do percurso operacional e dos
+links de entrada é feita em #104 após a qualificação.
 
 ## Implementação mínima
 
