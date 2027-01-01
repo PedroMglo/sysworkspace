@@ -25,6 +25,9 @@ não é recomendado sem revisão. Não executar recuperação na rede ativa como
 
 ### Recuperar sem acesso ao disco interno
 
+Para executar ou entregar o ensaio a outro agente, seguir o
+[roteiro completo em Fedora Live](LIVE-RECOVERY.md).
+
 Preparar um meio Live e material de recuperação que se consiga abrir sem rede,
 sem sessão gráfica e sem o disco interno. Guardar o guia, a cópia assinada das
 fontes, a referência de confiança do assinante, o runtime necessário e as cópias
