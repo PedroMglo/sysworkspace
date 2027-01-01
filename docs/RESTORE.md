@@ -15,6 +15,11 @@ globais do anfitrião.
 
 ## Fase 0: de um disco novo ao checkout
 
+Para diagnóstico ou recuperação numa sessão Live, começar pelo
+[percurso offline](RECOVERY.md#recuperar-sem-acesso-ao-disco-interno).
+Os passos seguintes destinam-se a reconstruir a instalação de destino
+com acesso ao GitHub.
+
 Esta fase não usa nada do disco perdido: só o instalador Fedora 44, a conta
 GitHub (palavra-passe e 2FA) e a YubiKey. As chaves SSH, o `~/.gitconfig` e os
 hooks perderam-se com o disco; por isso o primeiro acesso é por HTTPS.

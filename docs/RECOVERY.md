@@ -23,8 +23,34 @@ não é recomendado sem revisão. Não executar recuperação na rede ativa como
 
 ## Se o disco falhasse hoje
 
-Uma reinstalação só recupera o que está publicado no remoto. Antes de confiar
-nele, perguntar ao checkout ativo o que se perderia:
+### Recuperar sem acesso ao disco interno
+
+Preparar um meio Live e material de recuperação que se consiga abrir sem rede,
+sem sessão gráfica e sem o disco interno. Guardar o guia, a cópia assinada das
+fontes, a referência de confiança do assinante, o runtime necessário e as cópias
+cifradas indispensáveis. Ensaiar a abertura do meio e da credencial em conjunto,
+incluindo a alternativa ao SSD usado no dia a dia.
+
+1. **Arrancar e identificar.** Usar o meio Live para identificar as partições
+   antes de montar. Se os discos estiverem legíveis, observar boot e EFI em modo
+   read-only conforme [STABILITY](STABILITY.md#recuperação-de-boot-sem-sessão-gráfica-ventoylive-linux).
+2. **Validar a cópia.** Conferir os hashes pelo guia guardado, restaurar as fontes
+   para um destino separado e verificar o commit assinado com a referência de
+   confiança. Verificar os dados cifrados e restaurar um canário num destino
+   descartável com espaço suficiente. Comparar a soma do resultado antes de o
+   usar. Perante falta de espaço, preservar o backup e repetir noutro destino
+   depois de verificar a capacidade.
+3. **Recuperar a camada necessária.** O bundle restaura fontes e configuração
+   declarada. As cópias de boot/EFI guardam ficheiros dessas partições. Os
+   journals locais e os dados privados requerem cópias próprias. Escolher o
+   procedimento da camada em [RESTORE](RESTORE.md) ou [BOOT](../domains/system/BOOT.md)
+   depois de confirmar os alvos. Medir a idade da cópia e o tempo até recuperar
+   a função necessária para avaliar RPO e RTO.
+
+### Avaliar a recuperação a partir da publicação Git
+
+Antes de depender do remoto para reinstalar, perguntar ao checkout ativo quais
+as configurações e alterações que uma cópia da branch publicada recuperaria:
 
 ```sh
 ./sysworkspace recovery-readiness              # resumo legível
