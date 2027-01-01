@@ -253,6 +253,16 @@ class PackageExecutionTests(unittest.TestCase):
         with patch.object(Path, 'lstat', restricted):
             self.assertEqual(reviews.offline_state(self.target), dict(pending=True, status='unavailable'))
 
+    def test_offline_state_with_unsupported_types_still_blocks_native_execution(self):
+        path = self.target / reviews.OFFLINE_STATE
+        path.parent.mkdir(parents=True)
+        for data in ('offline-transaction-state = "ready"\n',
+                     '[offline-transaction-state]\nstatus = ["ready"]\n'):
+            with self.subTest(data=data):
+                path.write_text(data)
+                self.assertEqual(reviews.offline_state(self.target), dict(pending=True, status='unknown'))
+                self.assertFalse(self.review()['ready'])
+
     def test_another_staged_manifest_version_is_not_replaced_or_applied(self):
         plan = self.review()
         path = self.root / reviews.AUTHORITIES[0]

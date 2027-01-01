@@ -1,5 +1,6 @@
 """Report measurable coverage instead of claiming that an inventory is full adoption."""
 from collections import Counter
+import datetime as dt
 from pathlib import Path
 
 from . import audit, binary_observations, catalog, executable_catalog, generated_input_policy, package_policy, privileged_audit, service_contracts
@@ -322,7 +323,8 @@ def report(root, live=False, home=None, privileged=False):
                    generated_metadata_unverified=generation_summary['metadata_unverified'],
                    generated_metadata_stale=generation_summary['metadata_stale'],
                    live_observations_unverified=live_complete is not True)
-    return dict(schema=1, complete=not any(pending.values()), scope='Declared and explicitly audited resources',
+    return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+        complete=not any(pending.values()), scope='Declared and explicitly audited resources',
         pending=pending, supported_sources_in_domains=not legacy, legacy_sources=legacy,
         unreferenced_sources=orphans,
         sources=len(mapping['resources']), unique_sources=len({r['source'] for r in mapping['resources']}), domains=rows,

@@ -13,18 +13,18 @@
     },
     ".codex/AGENTS.md": {
       "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
-      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
-      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+      "after_sha256": "8f2c3c3bf9290c238e01529f39df318ebca1f1656e500bb802de6a0ce2784e2c",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions. Retirada total da PIF e da antiga Knowledge Base; consultar a fonte versionada da arquitetura de dados."
     },
     ".copilot/copilot-instructions.md": {
       "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
-      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
-      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+      "after_sha256": "8f2c3c3bf9290c238e01529f39df318ebca1f1656e500bb802de6a0ce2784e2c",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions. Retirada total da PIF e da antiga Knowledge Base; consultar a fonte versionada da arquitetura de dados."
     },
     ".gemini/GEMINI.md": {
       "before_sha256": "f7daea3dec0f076e874aec527fc055f6a1a36e2bac4e2860ab6d9a70e4766d05",
-      "after_sha256": "519b8c0c8804bdfedcaedf9acef164210da9c5acd97b9b42624346326d1bf93b",
-      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions."
+      "after_sha256": "8f2c3c3bf9290c238e01529f39df318ebca1f1656e500bb802de6a0ce2784e2c",
+      "reason": "Storage governance requested by owner: internal offline development dependencies, reviewed build reuse/leases/retention and fail-closed external workloads. No data or credentials in instructions. Retirada total da PIF e da antiga Knowledge Base; consultar a fonte versionada da arquitetura de dados."
     },
     ".config/hypr/conf/ecras.lua": {
       "profiles": {

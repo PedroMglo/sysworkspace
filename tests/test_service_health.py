@@ -32,6 +32,23 @@ class HealthTests(unittest.TestCase):
         self.assertIn('unavailable', health.service(dict(missing, LoadState='bad-setting'))['reasons'])
         self.assertIn('unavailable', health.service(dict(missing, ActiveState='active'))['reasons'])
 
+    def test_owner_is_evidence_not_application_status_or_management_authority(self):
+        base = dict(Id='fixture.service', LoadState='loaded', ActiveState='failed',
+                    SubState='failed', Result='exit-code', NRestarts='0')
+        unknown = health.service(base)
+        self.assertEqual((unknown['owner'], unknown['ownership']), ('unknown', 'unknown'))
+        host = health.service(base, {'fixture.service'})
+        self.assertEqual(host['ownership'], 'host-declared-fragment')
+        project_unit = dict(base, Id='pdkp-fixture.service')
+        project = health.service(project_unit)
+        self.assertEqual(project['ownership'], 'project-name-hint')
+        integration = health.service(project_unit, {'pdkp-fixture.service'})
+        self.assertEqual(integration['ownership'], 'host-declared-fragment')
+        for row in (unknown, host, project):
+            self.assertEqual(row['state'], 'attention')
+            self.assertEqual(row['management'], 'observe-only')
+            self.assertEqual(row['application_health'], 'not-assessed')
+
     def test_backup_local_without_offsite_and_recovery(self):
         row = dict(id='fixture', local_verified=True, offsite_verified=False, restore_verified=True, overdue=False)
         self.assertEqual(health.backup(row)['reasons'], ['offsite_verified'])

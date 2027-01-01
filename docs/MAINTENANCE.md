@@ -35,17 +35,30 @@ Os commits são assinados com a chave SSH da YubiKey (toque + frase-passe).
 
 ## Pacotes
 
-Depois de um `dnf upgrade`:
+Antes de qualquer atualização, consultar o [percurso de estabilidade](STABILITY.md):
 
 ```sh
-python3 scripts/packages.py compat --guardar   # stack Hyprland/DMS/Quickshell: capturado vs instalado
-                                               # + configerrors, versão em execução, doctor, atalhos, Proton
-python3 scripts/packages.py capture            # se estiver tudo OK: grava versões e origens
-git diff manifests/                            # rever e fazer commit
+sysworkspace status --maintenance
+sysworkspace recovery-readiness --check
+sysworkspace boot --json
 ```
 
-O relatório do `compat` fica em `~/.local/state/hyprland-setup/compat/` (um por
-dia), para comparar com o último upgrade que correu bem.
+Isto não prepara uma transação DNF nem autoriza a atualização. Confirmar
+recuperação de boot e backup independente, versões/artefactos anteriores,
+coortes de kernel/NVIDIA/Hyprland e janela de manutenção. O lifecycle completo
+continua no roadmap #97; não usar um upgrade indiscriminado como teste.
+
+Após uma atualização **deliberadamente revista**, com sessão funcional:
+
+```sh
+python3 scripts/packages.py compat --guardar
+```
+
+Findings, warnings, checks não executados ou removals anteriormente declarados
+exigem revisão. `capture` só regista versões/origens observadas após revisão;
+não constitui promoção de uma geração saudável. Não capturar cegamente para
+ocultar regressões. O relatório privado de compat fica em
+`~/.local/state/hyprland-setup/compat/`.
 
 Pacote novo: acrescentá-lo ao grupo certo em `manifests/packages.json` (`grupos`).
 Comando novo num atalho, lançador, wrapper ou unidade: acrescentar
@@ -82,8 +95,11 @@ Depois de atualizar o Quickshell ou o Hyprland, `scripts/bench-spatial.py --abri
 confirma que a vista não voltou a recriar previews nem a repetir capturas
 (ver `docs/VALIDATION.md`).
 
-## Voltar a uma versão anterior
+## Voltar a uma versão anterior da configuração (não do SO)
 
-`git log`, `git switch --detach <commit>`, `manage.py plan` / `system.py plan`,
-e só depois `apply`. Tags: `v1-ambiente-antigo` (antes da reconstrução),
+Inspecionar `git log` e criar um checkout revisto separado da fonte canónica,
+sem interromper transações nem perder journals. Rever a compatibilidade das
+fontes antigas com o estado vivo usando `manage.py plan` / `system.py plan`.
+Aplicar só alvos explicitamente aprovados, após provar a recuperação.
+Isto não reverte kernel, DNF, firmware nem dados pessoais. Tags: `v1-ambiente-antigo` (antes da reconstrução),
 `v2-reconstrucao` (estado de 11-10-2026).

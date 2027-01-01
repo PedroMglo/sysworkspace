@@ -1,5 +1,7 @@
 # Índice da estação
 
+**Ponto de partida atual:** [estabilidade e recuperação](STABILITY.md) e [contrato de observação](MACHINE-CONTRACT.md).
+
 Continuação atual: [experiência diária](DAILY-WORKFLOW.md),
 [estado UX](UX-DELIVERY.md) e [ADR da interface](adr/0030-task-oriented-terminal.md).
 [Análise guiada por domínio, evidência e ações exatas](adr/0036-guided-domain-analysis.md).

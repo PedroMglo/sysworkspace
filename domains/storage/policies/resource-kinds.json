@@ -151,7 +151,7 @@
         "external_count": 14,
         "maximum_age_hours": 30
       },
-      "notes": "Own callback and PIF maintenance protocol; do not prune journals, keys or ambiguous recovery state."
+      "notes": "Retired personal Knowledge; protect residual data, journals, keys and ambiguous recovery state; no activation."
     },
     {
       "id": "pif",
@@ -162,7 +162,7 @@
       "default_kind": "development-input",
       "frequency": "continuous and timers",
       "consumer_may_modify_platform": false,
-      "notes": "Platform owner controls deployment, SDK/core/connectors/registry and scratch retention. Report failures through PIF issues."
+      "notes": "Retired PIF; classify residual files for protection only. No deployment, SDK use or cleanup without owner review."
     },
     {
       "id": "ai-local",
@@ -190,20 +190,6 @@
       "default_kind": "development-input",
       "frequency": "minute/daily/weekly timers",
       "notes": "Source, private program state and immutable research evidence remain under project authority; no dataset or holdout purge."
-    },
-    {
-      "id": "postgres-ops",
-      "prefixes": [
-        "@HOME@/.config/containers/Postgres/postgres-ops",
-        "@HOME@/.local/state/postgres-ops"
-      ],
-      "default_kind": "application-state",
-      "frequency": "continuous, backup daily, monitor 15m",
-      "backup_contract": {
-        "external_count": 14,
-        "maximum_age_hours": 30
-      },
-      "notes": "Read-only backup-status is authoritative for age/copy metadata. Native retention is not a restore verification."
     },
     {
       "id": "home-assistant",

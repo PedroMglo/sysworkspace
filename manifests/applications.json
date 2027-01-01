@@ -885,12 +885,12 @@
     },
     {
       "id": "personal-automation",
-      "name": "n8n e Windmill com PostgreSQL pessoal",
+      "name": "n8n e Windmill",
       "packages": [],
       "targets": [],
       "manual": [
         "Ambiente próprio em /home/pmglo/_projects/automation-stack; Compose, imagens e dados são geridos nesse projeto, sem promoção a pacotes globais.",
-        "Reutilizar pmglo-postgresql com databases, roles e certificados próprios; operação e recuperação em docs/AUTOMATION-SERVICES.md.",
+        "Para PostgreSQL, consultar o contrato do gestor da instância na VM Contabo. O projeto é dono da integração; ver docs/AUTOMATION-SERVICES.md.",
         "Usar as entradas n8n e Windmill existentes no KeePassXC; não gerar nem guardar cópias das passwords web no ambiente. Secrets técnicos dos containers permanecem privados no projeto."
       ]
     },

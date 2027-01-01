@@ -146,7 +146,19 @@ class SourceLayoutTests(unittest.TestCase):
             contract, sha = historical(target)
             self.assertEqual(contract, record['entry'])
             self.assertEqual(sha, record['sha256'])
+        retired = additions.get('retired_additions', {})
+        self.assertTrue(set(retired) <= set(proof['added_contracts']))
+        for target, record in retired.items():
+            previous = proof['added_contracts'][target]
+            reviewed = additions['changes'].get(target)
+            self.assertNotIn(target, entries)
+            self.assertTrue(record['reason'])
+            self.assertFalse((manage.ROOT / record['source_before']).exists())
+            self.assertEqual(record['entry'], reviewed['after'] if reviewed else previous['entry'])
+            self.assertEqual(record['sha256'], reviewed['after_sha256'] if reviewed else previous['sha256'])
         for target, record in proof['added_contracts'].items():
+            if target in retired:
+                continue
             contract, sha = historical(target)
             reviewed = additions['changes'].get(target)
             if reviewed:
@@ -185,6 +197,13 @@ class SourceLayoutTests(unittest.TestCase):
         self.assertTrue(paths)
         self.assertTrue(all('domains' in path.relative_to(manage.ROOT).parts for path in paths.values()))
         self.assertNotEqual(paths['.local/bin/rede'].parents[2], paths['.local/bin/ficheiros'].parents[2])
+
+    def test_fedora_home_plan_excludes_postgresql_units(self):
+        manifest = json.loads(manage.MANIFEST.read_text())
+        self.assertFalse(any(Path(entry['target']).name.startswith('postgres-ops-')
+                             for entry in manifest['files'] + manifest['symlinks']))
+        units = manage.ROOT / 'domains/services/home/.config/systemd/user'
+        self.assertEqual(list(units.glob('postgres-ops-*')), [])
 
     def test_only_legacy_manifests_discover_legacy_profile_overrides(self):
         with tempfile.TemporaryDirectory() as temp:

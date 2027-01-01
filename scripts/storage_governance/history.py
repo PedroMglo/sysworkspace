@@ -28,14 +28,6 @@ def alerts(report, spec):
     for name, producer in report.get('producers', {}).items():
         if not producer['ok']:
             result.append({'id': 'producer:' + name, 'severity': 'unknown', 'reason': 'producer metadata unavailable'})
-        elif name in ('pdkp', 'postgres-ops'):
-            age = producer.get('age_hours')
-            if producer.get('status') in ('STALE', 'MISSING', 'FAILED', 'RECOVERY_REQUIRED') or (age is not None and age > 30):
-                result.append({'id': 'backup:' + name, 'severity': 'warning',
-                               'reason': 'backup missing, stale or failed; timer state is not backup proof'})
-            if name == 'postgres-ops' and producer.get('independent_copy') != 'VERIFIED':
-                result.append({'id': 'backup-copy:' + name, 'severity': 'warning',
-                               'reason': 'native producer has no matching verified independent copy'})
     for row in report.get('storage_health', []):
         if row.get('errors_detected'):
             result.append({'id': 'filesystem:' + row['uuid'], 'severity': 'critical',

@@ -70,21 +70,15 @@ não as versionar. Ferramentas gráficas exigem a sessão desbloqueada e suporte
 aplicação/compositor. Se faltarem, explicar a limitação e continuar pela via CLI
 quando possível. Mantêm-se as permissões e decisões nativas do agente.
 
-## PIF é a framework de extração e ingestão
+## Engenharia de dados e retirada do legacy
 
-Preferência permanente do proprietário: usar a PIF para tarefas de extração de
-conteúdos/dados, ingestão, transformação e indexação. Antes dessas tarefas, ler
-`@HOME@/.codex/context/pif.md` e consultar o inventário autorizado. Reutilizar
-pipelines genéricas com conexões/processors aprovados; criar específicas apenas
-quando o contrato ou a política do caso o exige, evitando poluição do catálogo.
+A PIF e a antiga Knowledge Base pessoal foram totalmente descontinuadas pelo
+proprietário. A retirada abrange serviços, SDKs, conectores, dependências e
+qualquer fallback. O contexto `@HOME@/.codex/context/pif.md` serve apenas
+para coordenar a retirada e preservar a evidência.
 
-Os agentes podem criar, versionar e executar pipelines e preparar processors do
-seu projeto quando autorizados, usando conexões/capacidades já aprovadas. Novas
-connections/conexões ou conectores devem ser pedidos por issue ao proprietário.
-Os agentes consumidores não podem desenvolver, corrigir ou alterar a própria
-PIF. Perante falha, melhoria ou capacidade em falta, devem abrir uma issue em
-`PedroMglo/PIF`, com o máximo de detalhe técnico e evidência sanitizada, para o
-proprietário decidir e desenvolver a solução. Não modificar código do core/SDK/conectores/registry,
-limites ou deployment da plataforma, nem criar forks/extratores paralelos como contorno.
-A utilização não alarga permissões, acesso a dados, publicação Git ou autorização
-de deploy; preservar a separação dev/produção e as fronteiras de cada projeto.
+Para processos de dados, consultar `@HOME@/.codex/context/data-engineering.md`
+e o contrato vigente de Airflow-Management. Airflow 3 é o único orquestrador.
+Usar dlt OSS, dbt, PostgreSQL, OpenLineage e Marquez conforme o processo.
+Os projetos são donos do código, ambientes, dados e backups. Operações pontuais
+de ficheiros e engenharia de software usam diretamente as ferramentas adequadas.

@@ -173,18 +173,15 @@ class FedoraVMTests(unittest.TestCase):
 
     def test_manual_prefix_fixture_prepares_and_recovers_only_temporary_literal_files(self):
         import manage
-        from workstation_core.sources import source_for
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp) / 'account'
             launcher = home / '.local/bin/coucou'
-            launcher.parent.mkdir(parents=True)
-            original = source_for(ws.ROOT, '.local/bin/coucou').read_bytes()
-            launcher.write_bytes(original)
-            launcher.chmod(0o755)
+            home.mkdir()
             with patch.object(vm_guest, 'guard'), patch.object(vm_guest, 'ROOT', ws.ROOT), \
                     patch.object(vm_guest, 'execute', side_effect=AssertionError('No native command')):
                 result = vm_guest.manual_prefix_check('a' * 32, home)
-            self.assertEqual(launcher.read_bytes(), original)
+            self.assertFalse(launcher.exists())
+            self.assertTrue(result['portable_restore_required_explicit_coucou_opt_in'])
             self.assertEqual(result['application_and_hook_executions'], 0)
             self.assertTrue(result['exact_target_home_activation_and_rollback'])
             self.assertFalse(any(row['incomplete'] for row in manage.history(home)))
