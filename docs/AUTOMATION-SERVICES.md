@@ -2,9 +2,10 @@
 
 n8n, Windmill e as respetivas dependências pertencem ao projeto
 `~/_projects/automation-stack`. Compose, imagens, ambientes, databases, roles,
-certificados, secrets, volumes e dados têm essa autoridade. O PostgreSQL pessoal
-partilhado também conserva o seu gestor externo. O sysworkspace não assume esses
-recursos nem executa os seus procedimentos durante inventário/restauro do anfitrião.
+certificados, secrets, volumes e dados têm essa autoridade. A instância
+PostgreSQL usada está na VM Contabo e pertence ao seu gestor. As fontes Fedora
+do SysWorkspace excluem a instalação, as unidades e as sondas do PostgreSQL
+local. Inventário e restauro do Fedora funcionam sem consultar a VM.
 
 | Responsabilidade | Autoridade |
 | --- | --- |
@@ -27,9 +28,10 @@ Esta referência substitui a duplicação de detalhes internos no catálogo do h
 A informação histórica importada provém da revisão local d5e1da6; a branch original
 continua preservada. Não foram inspecionados ou alterados os workloads nesta migração.
 
-## PIF — acesso privado
+## PIF e Knowledge Base pessoal — retirados
 
-O workload Personal Ingestion Framework conserva código, dependências, dados e
-serviço no repositório PedroMglo/PIF. Apenas a exposição via Tailscale Serve do
-anfitrião é descrita em [PIF-TAILNET.md](PIF-TAILNET.md). Não confere acesso ao
-PostgreSQL/Paperless/Windmill nem altera rotas, VPN ou firewall.
+Decisão do proprietário em 24-12-2026: serviços legados descontinuados.
+Não utilizar as receitas anteriores; o [aviso PIF](PIF-TAILNET.md) remete para
+histórico Git. As novas integrações pertencem aos consumidores PedroMglo-Labs
+e gestores existentes. O sysworkspace observa as unidades de projeto e
+preserva apenas a integração de anfitrião revista (ver #78).

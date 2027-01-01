@@ -1,71 +1,11 @@
 """Selected native producer metadata; no backup jobs, credentials or database SQL."""
-import datetime as dt
-import json
 from pathlib import Path
 import re
-import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
 
 from .common import command, plain_path
-
-
-def small_json(path):
-    path = plain_path(path)
-    if path.stat().st_size > 1_000_000 or not path.is_file():
-        raise ValueError('producer metadata size/type unavailable')
-    value = json.loads(path.read_text())
-    if not isinstance(value, dict):
-        raise ValueError('producer metadata is not an object')
-    return value
-
-
-def postgres(home):
-    path = plain_path(home / '.config/containers/Postgres/postgres-ops/scripts/postgresctl.py')
-    if not path.is_file():
-        return {'ok': False, 'reason': 'native-reader-not-installed'}
-    probe = command(['/usr/bin/python3', str(path), 'backup-status', '--json'], timeout=20)
-    # Native rc=2 denotes an unhealthy backup with a valid status document.
-    if probe.get('returncode') not in (0, 2) or probe.get('error'):
-        return {'ok': False, 'reason': 'native-backup-status-failed'}
-    value = json.loads(probe['stdout'])
-    status = value.get('status')
-    if status not in ('OK', 'STALE', 'MISSING'):
-        raise ValueError('unknown native backup-status contract')
-    result = {'ok': True, 'status': status, 'source': str(path), 'returncode': probe['returncode'],
-              'contract': 'native read-only backup-status'}
-    for key in ('age_hours', 'count', 'bytes'):
-        if isinstance(value.get(key), (int, float)):
-            result[key] = value[key]
-    result['independent_copy'] = value.get('independent_copy') if value.get('independent_copy') in ('VERIFIED', 'MISSING') else 'UNKNOWN'
-    attempt = value.get('last_attempt', {})
-    result['last_attempt_status'] = attempt.get('status') if attempt.get('status') in ('PASS', 'FAILED') else 'UNKNOWN'
-    return result
-
-
-def pdkp(home):
-    base = home / '_projects/personal-document-knowledge-platform/local/production/daily-backups'
-    pointer = small_json(base / 'latest.private.json')
-    operation = plain_path(pointer['directory'])
-    if operation.parent != base:
-        raise ValueError('producer pointer escaped the approved backup directory')
-    receipt = small_json(operation / 'maintenance.private.json')
-    status = receipt.get('status', 'UNKNOWN')
-    if status not in ('PASS', 'FAILED', 'RECOVERY_REQUIRED', 'DEGRADED_OFFSITE_UNAVAILABLE', 'FAILED_BEFORE_CAPTURE', 'RUNNING'):
-        status = 'UNKNOWN'
-    archive = receipt.get('archive', '')
-    match = re.fullmatch(r'pdkp-(\d{8}T\d{12}Z)\.enc', archive)
-    age = None
-    if match:
-        when = dt.datetime.strptime(match[1], '%Y%m%dT%H%M%S%fZ').replace(tzinfo=dt.timezone.utc)
-        age = (time.time() - when.timestamp()) / 3600
-    return {'ok': True, 'status': status, 'age_hours': age,
-            'offsite_verified': receipt.get('offsite_verified') is True,
-            'restart_required': receipt.get('restart_required') is True,
-            'source': str(operation / 'maintenance.private.json'),
-            'local_retention_count': 7, 'external_retention_count': 14,
-            'limits': 'retained receipt is not a new restore test; stale PASS remains stale'}
 
 
 def bounded_xml(data):
@@ -128,7 +68,7 @@ def home_assistant(home):
 def collect(home=None):
     home = home or Path.home()
     result = {}
-    for name, reader in [('postgres-ops', postgres), ('pdkp', pdkp), ('syncthing', syncthing), ('home-assistant', home_assistant)]:
+    for name, reader in [('syncthing', syncthing), ('home-assistant', home_assistant)]:
         try:
             result[name] = reader(home)
         except (OSError, ValueError, KeyError, ET.ParseError):

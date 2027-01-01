@@ -109,9 +109,9 @@ def offline_state(root=Path('/')):
             return dict(pending=marker, status='scheduled' if marker else 'absent')
         raw = regular_bytes(root, OFFLINE_STATE, limit=65536)
         value = tomllib.loads(raw.decode()).get('offline-transaction-state', {})
-        status = value.get('status')
+        status = value.get('status') if isinstance(value, dict) else None
         known = {'download-incomplete', 'download-complete', 'ready', 'transaction-incomplete'}
-        return dict(pending=True, status=status if status in known else 'unknown')
+        return dict(pending=True, status=status if isinstance(status, str) and status in known else 'unknown')
     except (OSError, ValueError, UnicodeError):
         return dict(pending=True, status='unavailable')
 

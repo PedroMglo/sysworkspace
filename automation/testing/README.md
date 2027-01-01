@@ -17,7 +17,9 @@ python3 automation/testing/fedora_rebuild.py --run --build
 
 `commit` acima é o nome do validador: não cria um commit nem pede assinatura.
 A imagem base oficial é fixada por digest em environment.json. Python/PyYAML/TOML Kit/Lua/Zsh/Git
-são instalados apenas na imagem de teste. `--pull=never` requer a base já disponível;
+são instalados apenas na imagem de teste. OpenSSL gera certificados sintéticos
+para os testes de observação e rsync exercita a recuperação de perfis sintéticos.
+`--pull=never` requer a base já disponível;
 não usa credenciais de registry nem exporta proxies do anfitrião para o build.
 O runtime também desativa a passagem automática de variáveis de proxy pelo Podman.
 Os pacotes de teste são resolvidos pelos repositórios Fedora na construção; isso

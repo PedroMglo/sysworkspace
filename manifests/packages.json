@@ -235,7 +235,6 @@
         "gcc15",
         "gcc15-c++",
         "java-25-openjdk-devel",
-        "postgresql",
         "graphviz",
         "ruff",
         "git-filter-repo",
@@ -1414,11 +1413,6 @@
       "group": "dev-extra"
     },
     {
-      "name": "postgresql",
-      "evra": "0:18.6-1.fc44.x86_64",
-      "group": "dev-extra"
-    },
-    {
       "name": "graphviz",
       "evra": "0:14.1.4-2.fc44.x86_64",
       "group": "dev-extra"
@@ -2034,11 +2028,5 @@
       }
     }
   },
-  "external_commands": {
-    "%h/_projects/personal-document-knowledge-platform/.venv/bin/python": {
-      "owner": "project:personal-document-knowledge-platform",
-      "purpose": "Interpretador do coordenador de backup e recuperação do projeto; não instalar nem gerir o seu ambiente pelo anfitrião.",
-      "documentation": "docs/reviews/2026-11-04-pdkp-backups.md"
-    }
-  }
+  "external_commands": {}
 }

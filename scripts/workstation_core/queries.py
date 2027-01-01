@@ -1,4 +1,5 @@
 """CLI for catalog, diagnostics and recovery delegation; no deployment logic."""
+import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -55,6 +56,29 @@ def render_drift(data):
     return '\n'.join(lines)
 
 
+def doctor_report(adapter, data=None):
+    """One authority for catalogue and readable HOME/system transaction findings."""
+    if data is None:
+        data = catalog.build(adapter.ROOT)
+    import system
+    transaction = system.last_transaction()
+    warnings = transaction.get('recovery_warnings', []) if transaction else []
+    home = adapter.section(adapter.manage.history, Path.home())
+    home_pending = [row for row in home['data'] or [] if row['incomplete']]
+    home_known = home['available'] and all(row['status'] not in ('unknown', 'external-or-missing-uninspected')
+                                          for row in home['data'] or [])
+    return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+                catalog='valid', resources=len(data['resources']), relations=len(data['relations']),
+                transaction_status=transaction.get('status') if transaction else 'unknown',
+                recovery_required=bool(home_pending or (transaction and transaction.get('status') in system.INTERRUPTED)),
+                home_recovery=dict(available=home['available'], pending=home_pending if home['available'] else None,
+                                   error=home.get('error')),
+                recovery_status_complete=bool(home_known and transaction and
+                    transaction.get('status') in (*system.INTERRUPTED, 'done', 'rolled_back', 'recovered', 'preflight_failed', 'undone')),
+                recovery_warnings=warnings, runtime_review_required=bool(warnings),
+                note='Offline catalog validation and readable transaction summary only; run audit for host probes.')
+
+
 def _doctor(data):
     home = data['home_recovery']
     pending = home['pending'] or []
@@ -62,7 +86,7 @@ def _doctor(data):
              'Última transação system: ' + str(data['transaction_status']),
              'HOME: ' + ('histórico indisponível: ' + str(home['error']) if not home['available']
                          else f'{len(pending)} operação(ões) interrompida(s)' if pending else 'sem operações interrompidas'),
-             'Recuperação necessária: ' + ('SIM — sysworkspace recover-operation / recover' if data['recovery_required'] else 'não')]
+             'Recuperação necessária: ' + ('SIM — sysworkspace recover-operation / recover' if data['recovery_required'] else 'não' if data['recovery_status_complete'] else 'POR VERIFICAR')]
     lines += ['Aviso: ' + str(w) for w in data['recovery_warnings']]
     lines.append('Validação offline; para observar o anfitrião usar sysworkspace audit.')
     return '\n'.join(lines)
@@ -174,7 +198,10 @@ def add_parsers(subs):
             parser.add_argument('--profile', choices=('original', 'portable'), default='original')
         if command == 'boot':
             parser.add_argument('--output', type=Path, help='Private selected boot metadata report (0600)')
-            parser.add_argument('--check', action='store_true', help='Exit 2 if supported metadata could not be read completely')
+            parser.add_argument('--check', action='store_true', help='Exit 2 if supported metadata could not be read completely; recovery findings exit 1')
+            parser.add_argument('--recovery', action='store_true', help='Inspect files on explicitly supplied mounted boot/ESP paths; never repairs')
+            parser.add_argument('--boot-root', type=Path, help='Actual mounted /boot directory; required for --recovery')
+            parser.add_argument('--esp-root', type=Path, help='Actual mounted EFI system partition; optional, unknown if absent')
         if command == 'repositories':
             parser.add_argument('--id', action='append', default=[], help='Exact repository ID; no glob or URL')
             parser.add_argument('--output', type=Path, help='Private selected configured options (0600)')
@@ -427,7 +454,14 @@ def handle(args, adapter):
         if args.write:
             adapter.write_json(adapter.ROOT / generated_units.RELATIVE, generated_units.publishable(data))
     elif name == 'boot':
-        data = boot_policy.collect()
+        if args.recovery:
+            if args.boot_root is None:
+                raise ValueError('--recovery requires explicit --boot-root; optional --esp-root')
+            data = boot_policy.collect_recovery(args.boot_root, args.esp_root)
+        else:
+            if args.boot_root is not None or args.esp_root is not None:
+                raise ValueError('--boot-root/--esp-root require --recovery')
+            data = boot_policy.collect()
         if args.output:
             adapter.write_json(args.output, data)
     elif name == 'binary':
@@ -455,7 +489,7 @@ def handle(args, adapter):
     elif name == 'coverage':
         data = coverage.report(adapter.ROOT, args.live or args.privileged, privileged=args.privileged)
         if args.pending:
-            data = dict(schema=data['schema'], scope=data['scope'], pending=data['pending'],
+            data = dict(schema=data['schema'], captured_at=data['captured_at'], scope=data['scope'], pending=data['pending'],
                         resources=data['review_resources'],
                         scope_exclusions=data['scope_exclusions'],
                         package_responsibility_reviews=data['package_responsibility_reviews'])
@@ -508,22 +542,7 @@ def handle(args, adapter):
                  (args.category not in ('packages', 'components', 'services', 'binaries') and r['domain'] == category)) and
                 (args.classification is None or r['classification'] == args.classification)])
         elif name == 'doctor':
-            import system
-            transaction = system.last_transaction()
-            warnings = transaction.get('recovery_warnings', []) if transaction else []
-            home = adapter.section(adapter.manage.history, Path.home())
-            home_pending = [row for row in home['data'] or [] if row['incomplete']]
-            home_known = home['available'] and all(row['status'] not in ('unknown', 'external-or-missing-uninspected')
-                                                  for row in home['data'] or [])
-            data = dict(catalog='valid', resources=len(data['resources']), relations=len(data['relations']),
-                        transaction_status=transaction.get('status') if transaction else 'unknown',
-                        recovery_required=bool(home_pending or (transaction and transaction.get('status') in system.INTERRUPTED)),
-                        home_recovery=dict(available=home['available'], pending=home_pending if home['available'] else None,
-                                           error=home.get('error')),
-                        recovery_status_complete=bool(home_known and transaction and
-                            transaction.get('status') in (*system.INTERRUPTED, 'done', 'rolled_back', 'recovered', 'preflight_failed', 'undone')),
-                        recovery_warnings=warnings, runtime_review_required=bool(warnings),
-                        note='Offline catalog validation and readable transaction summary only; run audit for host probes.')
+            data = doctor_report(adapter, data)
     if args.json:
         print(json.dumps(data, indent=2, ensure_ascii=False))
     elif name == 'repositories':
@@ -541,6 +560,14 @@ def handle(args, adapter):
         for row in data['units']:
             print(row['scope'], row['unit'], row['input']['kind'],
                   ','.join(g['name'] for g in row['documented_generators']) or 'generator not documented')
+        for limit in data['limitations']:
+            print(limit)
+    elif name == 'boot' and args.recovery:
+        print('Boot recovery:', data['verdict'], '; bootability:', data['bootability'])
+        print('BLS:', data['boot']['state'], '; distinct kernel sets:', data['boot']['distinct_complete_kernels'])
+        print('ESP:', data['esp']['state'], '; shim:', data['esp']['shim'], '; grub:', data['esp']['grub'], '; fallback:', data['esp']['fallback'])
+        for finding in data['findings']:
+            print('ATTENTION:', finding)
         for limit in data['limitations']:
             print(limit)
     elif name == 'boot':
@@ -612,6 +639,8 @@ def handle(args, adapter):
     if name == 'generated' and args.check:
         return 0 if data['complete_in_supported_scope'] and data['fresh'] else 2
     if name == 'boot' and args.check:
+        if args.recovery and data['findings']:
+            return 1
         return 0 if data['complete_in_supported_scope'] else 2
     if name == 'drift' and args.check:
         return 2 if data['summary']['unknown'] else 1 if data['summary']['drift'] else 0

@@ -50,7 +50,7 @@
     "identity": "BTRFS UUID + FSROOT + inode + ownership/mode; transient st_dev excluded from reboot recovery"
   },
   "project_boundary": "Build artifacts stay in their project. No environment, code or data is captured into sysworkspace.",
-  "ingestion_boundary": "Native filesystem/process/service telemetry and engineering source inspection only. Content extraction and ingestion use approved PIF connections.",
+  "ingestion_boundary": "Native telemetry and engineering inspection only. Data pipelines belong to the owning projects under the Airflow-Management contract. PIF and the personal Knowledge Base are retired.",
   "resource_facets": "domains/storage/policies/resource-kinds.json",
   "project_integrations": {
     "tesy": {
@@ -65,8 +65,6 @@
     }
   },
   "producer_health": [
-    "native Postgres Ops backup-status",
-    "PDKP selected maintenance receipt",
     "Syncthing native folders",
     "Home Assistant local HTTP/database file metadata"
   ],

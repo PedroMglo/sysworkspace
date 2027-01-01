@@ -166,8 +166,10 @@ e poweroff final:
    .pth de teste não é carregado pelo launcher. Não instala pacotes de terceiros.
    Uma fixture de prefixo Coucou usa exclusivamente dois ficheiros literais nunca
    executados: prova plano sem escrita, publicação Linux sem substituição e
-   idempotência. Aplica e recupera apenas o launcher HOME, verificando os seus
-   metadados e conservando o prefixo após rollback. Não instala o RPM real, não
+   idempotência. Confirma que o restauro portable por omissão omite Coucou e
+   seleciona explicitamente só o launcher HOME. Exercita a recuperação de uma
+   edição, verifica os metadados e volta a remover o launcher pelo journal da
+   ativação, conservando o prefixo. Não instala o RPM real, não
    executa hooks/IPC/app nem prova a sessão gráfica ou compatibilidade de dados.
    Consulta ainda vm.swappiness por /proc/sys e confirma o âmbito de runtime,
    sem instalar o grupo performance nem escrever parâmetros do kernel.

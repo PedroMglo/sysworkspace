@@ -145,3 +145,112 @@ def collect(root=Path('/')):
             'Runtime, kernel-install inputs, GRUB defaults and BLS entries have separate consumers; no precedence or selected entry inferred.',
             'EFI presence does not establish Secure Boot, bootloader identity or firmware boot order.',
             'No boot tools, sudo, image reads, private identifiers, desired adoption or host changes. Type 2 UKIs and embedded arguments not inspected.'])
+
+# Fedora x86_64 Type 1 BLS / ESP file presence for emergency triage. This is
+# deliberately narrower than a bootloader validator: no root, mounts, firmware
+# queries, image contents, chroot or repairs. Explicitly selected mounted roots
+# are required; even an apparently valid file set is not proof of bootability.
+EFI_FILES = ('EFI/fedora/shimx64.efi', 'EFI/fedora/grubx64.efi', 'EFI/BOOT/BOOTX64.EFI')
+ABSENT_IMAGES = {'missing', 'empty'}
+
+
+def recovery_directory(root):
+    root = Path(root).absolute()
+    if root == Path('/'):
+        raise ValueError('Select the actual /boot or ESP directory, not /')
+    directory = safe_path(root, 'boundary').parent
+    if not stat.S_ISDIR(directory.lstat().st_mode):
+        raise ValueError('Not a directory')
+    return directory
+
+
+def image_presence(root, relative):
+    # A BLS linux/initrd path is relative to the boot filesystem, even if it
+    # begins with '/'. Reject expressions, traversal and links, never open it.
+    if not re.fullmatch(r'/?[A-Za-z0-9._+/-]+', relative) or relative.startswith('//'):
+        return 'unknown'
+    try:
+        target = safe_path(root, relative.removeprefix('/'))
+        info = target.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return 'unknown'
+        return 'present' if info.st_size else 'empty'
+    except FileNotFoundError:
+        return 'missing'
+    except (OSError, ValueError):
+        return 'unknown'
+
+
+def recovery_entries(root):
+    try:
+        directory = safe_path(root, 'loader/entries/boundary').parent
+        paths = []
+        for path in directory.iterdir():
+            if len(paths) >= MAX_ENTRIES:
+                raise ValueError('BLS directory limit exceeded')
+            paths.append(path)
+    except FileNotFoundError:
+        return dict(state='missing', entries=[], distinct_complete_kernels=0)
+    except (OSError, ValueError):
+        return dict(state='unknown', entries=[], distinct_complete_kernels=None)
+    rows, kernels = [], set()
+    for path in sorted(p for p in paths if p.suffix == '.conf'):
+        try:
+            text = read(path)
+            linux, initrd = [], []
+            for line in text.splitlines():
+                fields = line.strip().split(maxsplit=1)
+                if len(fields) == 2 and fields[0] in ('linux', 'initrd'):
+                    (linux if fields[0] == 'linux' else initrd).append(fields[1])
+            if len(linux) != 1 or not initrd:
+                rows.append(dict(state='unknown', kernel='unknown', initrd=[]))
+                continue
+            kernel = image_presence(root, linux[0])
+            images = [image_presence(root, value) for value in initrd]
+            states = [kernel, *images]
+            state = ('unknown' if 'unknown' in states else 'attention'
+                     if any(value != 'present' for value in states) else 'files-present')
+            if state == 'files-present':
+                kernels.add(Path(linux[0].removeprefix('/')).as_posix())
+            rows.append(dict(state=state, kernel=kernel, initrd=images))
+        except (OSError, ValueError):
+            rows.append(dict(state='unknown', kernel='unknown', initrd=[]))
+    state = ('missing' if not rows else 'unknown' if any(r['state'] == 'unknown' for r in rows)
+             else 'attention' if any(r['state'] == 'attention' for r in rows) else 'files-present')
+    return dict(state=state, entries=rows, distinct_complete_kernels=len(kernels))
+
+
+def collect_recovery(boot_root, esp_root=None):
+    try:
+        boot = recovery_entries(recovery_directory(boot_root))
+    except (OSError, ValueError):
+        boot = dict(state='unknown', entries=[], distinct_complete_kernels=None)
+    efi = dict(state='unknown', shim='unknown', grub='unknown', fallback='unknown')
+    if esp_root is not None:
+        try:
+            root = recovery_directory(esp_root)
+            shim, grub, fallback = [image_presence(root, name) for name in EFI_FILES]
+            state = ('unknown' if 'unknown' in (shim, grub) else 'attention'
+                     if (shim, grub) != ('present', 'present') else 'files-present')
+            efi = dict(state=state, shim=shim, grub=grub, fallback=fallback)
+        except (OSError, ValueError):
+            pass
+    findings = []
+    if boot['state'] == 'missing' or any(
+        ABSENT_IMAGES.intersection([row['kernel'], *row['initrd']]) for row in boot['entries']
+    ):
+        findings.append('BLS/kernel/initrd missing or empty at supplied boot path')
+    if boot['state'] != 'unknown' and boot['distinct_complete_kernels'] < 2:
+        findings.append('Fewer than two distinct kernel file sets observed; previous boot not established')
+    if ABSENT_IMAGES.intersection((efi['shim'], efi['grub'])):
+        findings.append('Expected Fedora x86_64 EFI files missing or empty at supplied ESP path')
+    unknown = boot['state'] == 'unknown' or 'unknown' in (efi['state'], efi['fallback'])
+    verdict = 'attention' if findings else 'incomplete' if unknown else 'files-present'
+    return dict(schema=1, captured_at=dt.datetime.now(dt.timezone.utc).isoformat(),
+                classification='OBSERVED', scope='Fedora x86_64, Type 1 BLS and selected ESP paths',
+                boot=boot, esp=efi, findings=findings, complete_in_supported_scope=not unknown,
+                verdict=verdict, bootability='not-assessed',
+                limitations=['Verify the correct filesystems are mounted read-only before interpreting missing files.',
+                             'No firmware boot order, Secure Boot trust, image integrity, root filesystem, UKI or executable validation.',
+                             'Presence is not a last-known-good kernel, independent backup or proof of recovery.',
+                             'No mounts, sudo, writes, chroot or repair; never run destructive boot tools from this report alone.'])
