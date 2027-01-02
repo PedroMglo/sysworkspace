@@ -329,3 +329,8 @@ não existe ainda recuperação automática desses ficheiros externos.
 - [Podman e configurações/overrides](https://docs.podman.io/en/latest/markdown/podman.1.html).
 - [Daemons libvirt, modos e sockets](https://libvirt.org/daemons.html).
 - [Configuração NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+## Agentes de desenvolvimento (#33)
+
+Ver [separação do Docker rootful e preflight do piloto](AGENT-ISOLATION.md).
+Não confundir leitura de metadados com prova de isolamento da identidade real.
