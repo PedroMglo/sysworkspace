@@ -253,6 +253,21 @@ class PackageExecutionTests(unittest.TestCase):
         with patch.object(Path, 'lstat', restricted):
             self.assertEqual(reviews.offline_state(self.target), dict(pending=True, status='unavailable'))
 
+    def test_native_etc_offline_marker_blocks_work_without_dnf_state(self):
+        packages = self.target / 'staged'
+        packages.mkdir()
+        marker = self.target / 'etc/system-update'
+        marker.parent.mkdir(exist_ok=True)
+        marker.symlink_to(packages, target_is_directory=True)
+
+        plan = self.review()
+        self.assertEqual(plan['offline'], dict(pending=True, status='scheduled'))
+        self.assertFalse(plan['ready'])
+        with self.assertRaisesRegex(ValueError, 'offline'):
+            self.execute(plan)
+        self.assertEqual(marker.readlink(), packages)
+        self.assertTrue(all(cmd[0] == '/usr/bin/rpm' and '-qa' in cmd for cmd in self.calls))
+
     def test_offline_state_with_unsupported_types_still_blocks_native_execution(self):
         path = self.target / reviews.OFFLINE_STATE
         path.parent.mkdir(parents=True)
