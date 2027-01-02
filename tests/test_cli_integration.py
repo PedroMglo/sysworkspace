@@ -1,5 +1,6 @@
 """Selective deployment must leave unrelated live preferences alone."""
 import contextlib
+from datetime import datetime
 import io
 import json
 import os
@@ -14,14 +15,101 @@ from importlib.util import module_from_spec, spec_from_loader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import manage
+import system
 import workstation
 from workstation_core.sources import source_for
-from workstation_core import drift
+from workstation_core import drift, service_health
 
 TARGETS = ['.local/bin/sysworkspace', '.config/sysworkspace/repository']
 
 
 class CliIntegrationTests(unittest.TestCase):
+    def test_flatpak_observation_does_not_initialize_missing_user_repo(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(
+                os.environ, {'FLATPAK_USER_DIR': temp + '/custom-flatpak'}):
+            user_dir = Path(temp) / 'custom-flatpak'
+            system = 'example.System\tflathub\tstable\tx86_64\n'
+            user = 'example.User\tflathub\tstable\tx86_64\n'
+            with patch.object(workstation, 'query', return_value=system) as query:
+                self.assertEqual([app['scope'] for app in workstation.collect_flatpak()], ['system'])
+                self.assertEqual(query.call_count, 1)
+                self.assertIn('--system', query.call_args.args[0])
+            self.assertFalse(user_dir.exists())
+
+            (user_dir / 'app').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'sem metadados'):
+                workstation.collect_flatpak()
+
+            (user_dir / 'repo').mkdir()
+            (user_dir / 'repo/config').touch()
+            with patch.object(workstation, 'query', side_effect=[user, system]):
+                matches = workstation.collect_flatpak()
+            self.assertEqual({app['scope']: app['id'] for app in matches},
+                             {'user': 'example.User', 'system': 'example.System'})
+
+    def test_status_preserves_other_home_results_on_unsupported_dms_layout(self):
+        layout = '.config/hypr/dms/layout.lua'
+        source = source_for(manage.ROOT, layout)
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            path = home / layout
+            path.parent.mkdir(parents=True)
+            contents = source.read_text() + '\nunsupported_fixture()\n'
+            path.write_text(contents)
+            with (patch.object(workstation, 'collect_rpm', return_value=[]),
+                  patch.object(workstation, 'collect_flatpak', return_value=[]),
+                  patch.object(system, 'diff', return_value=[]),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                workstation.main(['status', '--target-home', temp, '--json'])
+            observed = json.loads(out.getvalue())['home']
+            self.assertTrue(observed['available'])
+            self.assertFalse(observed['complete'])
+            rows = {row['target']: row for row in observed['data']}
+            self.assertEqual(rows[layout]['status'], 'unknown')
+            self.assertEqual(rows['.zshrc']['status'], 'missing')
+            self.assertEqual(path.read_text(), contents)
+            self.assertFalse((home / '.local').exists())
+
+    def test_machine_observation_contract_keeps_top_level_types(self):
+        with tempfile.TemporaryDirectory() as temp:
+            commands = {
+                ('status', '--target-home', temp): {
+                    'profile': str, 'packages': dict, 'home': dict, 'system': dict,
+                    'flatpak': dict, 'applications': list,
+                },
+                ('doctor',): {
+                    'catalog': str, 'recovery_required': bool, 'recovery_status_complete': bool,
+                    'runtime_review_required': bool, 'home_recovery': dict,
+                },
+                ('health',): {
+                    'sources': list, 'backups': type(None), 'backup_evidence': str,
+                },
+                ('coverage',): {
+                    'complete': bool, 'pending': dict, 'domains': list, 'live_audit_complete': type(None),
+                },
+                ('drift', '--target-home', temp, '--component', 'sysworkspace'): {
+                    'scope': dict, 'summary': dict, 'resources': list, 'limitations': list,
+                },
+            }
+            with (patch.object(workstation, 'collect_rpm', return_value=[]),
+                  patch.object(workstation, 'collect_flatpak', return_value=[]),
+                  patch.object(system, 'diff', return_value=[]),
+                  patch.object(system, 'last_transaction', return_value=None),
+                  patch.object(manage, 'history', return_value=[]),
+                  patch.object(service_health, 'collect', side_effect=lambda scope: {
+                      'scope': scope, 'available': False, 'services': None,
+                  })):
+                for args, fields in commands.items():
+                    with self.subTest(command=args[0]), contextlib.redirect_stdout(io.StringIO()) as out:
+                        code = workstation.main([*args, '--json'])
+                        self.assertEqual(code or 0, 1 if args[0] == 'health' else 0)
+                    report = json.loads(out.getvalue())
+                    self.assertIs(type(report['schema']), int)
+                    self.assertEqual(report['schema'], 1)
+                    self.assertIsNotNone(datetime.fromisoformat(report['captured_at']).utcoffset())
+                    for field, expected in fields.items():
+                        self.assertIs(type(report[field]), expected, field)
+
     def test_global_entry_runs_outside_checkout_and_rolls_back_only_selected_targets(self):
         with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
             home = Path(temp) / 'account'

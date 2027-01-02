@@ -1,3 +1,6 @@
+import contextlib
+from datetime import datetime
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from workstation_core import recovery_readiness  # noqa: E402
+import workstation  # noqa: E402
 
 ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.invalid', GIT_COMMITTER_NAME='t',
            GIT_COMMITTER_EMAIL='t@example.invalid', GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
@@ -81,9 +85,49 @@ class RecoveryReadinessTests(unittest.TestCase):
         self.assertEqual(git(self.repo, 'status', '--porcelain', '--ignored'), before)
         self.assertFalse((self.home / '.config/absent').exists())
 
+    def test_local_unpublished_commit_cannot_be_called_published(self):
+        with self.assertRaisesRegex(ValueError, 'not proven published'):
+            recovery_readiness.collect(self.repo, self.home, ref='HEAD')
+        git(self.repo, 'push', '-q', 'origin', 'main')
+        report = recovery_readiness.collect(self.repo, self.home, ref='HEAD')
+        self.assertEqual(report['publication_evidence'], 'local-remote-tracking-refs-only')
+        self.assertEqual(report['full_recovery'], 'not-assessed')
+
     def test_missing_published_ref_is_reported_not_guessed(self):
         with self.assertRaisesRegex(ValueError, 'git fetch'):
             recovery_readiness.collect(self.repo, self.home, ref='origin/missing')
+
+    def test_machine_observation_contract_through_cli(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(workstation.main(['recovery-readiness', '--checkout', str(self.repo),
+                                               '--target-home', str(self.home), '--check', '--json']), 1)
+        report = json.loads(out.getvalue())
+        self.assertIs(type(report['schema']), int)
+        self.assertEqual(report['schema'], 1)
+        self.assertIsNotNone(datetime.fromisoformat(report['captured_at']).utcoffset())
+        for field, expected in {'summary': dict, 'checkout': dict, 'home': list,
+                                'publication_evidence': str, 'compared_commit': str,
+                                'full_recovery': str}.items():
+            self.assertIs(type(report[field]), expected, field)
+
+    def test_detached_worktree_and_its_untracked_files_are_reported(self):
+        git(self.repo, 'push', '-q', 'origin', 'main')
+        detached = self.repo.parent / 'detached\nworktree'
+        git(self.repo, 'worktree', 'add', '-q', '--detach', str(detached))
+        git(detached, 'commit', '-q', '--allow-empty', '--no-gpg-sign', '-m', 'detached only')
+        (detached / 'private-untracked').write_text('private')
+
+        report = recovery_readiness.collect(self.repo, self.home)
+        row = next(w for w in report['worktrees'] if w['branch'] == '(detached)')
+        self.assertEqual(row['path'], str(detached))
+        self.assertTrue(row['dirty'])
+        self.assertEqual(row['unpublished_detached_commits'], 1)
+        self.assertEqual(report['summary']['verdict'], 'at-risk')
+        self.assertNotIn('private-untracked', json.dumps(report))
+
+        partial = recovery_readiness.collect(self.repo, self.home, worktree_status=False)
+        self.assertFalse(partial['summary']['complete'])
+        self.assertIn('HEAD detached', ' '.join(partial['summary']['risks']))
 
 
 if __name__ == '__main__':

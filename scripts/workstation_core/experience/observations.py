@@ -89,8 +89,9 @@ class Observations:
 
     def flatpak(self):
         self.native()
+        import workstation
         rows = []
-        for scope in ('user', 'system'):
+        for scope in workstation.flatpak_scopes():
             text = audit.command(['flatpak', 'list', '--app', '--' + scope,
                                   '--columns=application,origin,branch,arch'])
             for line in text.splitlines():

@@ -425,37 +425,55 @@ def compat_rows(m):
 
 
 def session_checks():
-    """Verificações rápidas da sessão atual (só se o Hyprland estiver a correr)."""
+    """Desktop observations after an update; an unavailable required check is not PASS."""
     out = []
     bin_ = Path.home() / '.local/bin'
     if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and shutil.which('hyprctl'):
         r = run(['hyprctl', 'configerrors'])
         errs = [x for x in r.stdout.splitlines() if x.strip()]
-        out.append(('Configuração do Hyprland', not errs, '; '.join(errs[:3]) or 'sem erros'))
+        ok = r.returncode == 0 and not errs
+        out.append(('Configuração do Hyprland', ok, '; '.join(errs[:3]) or
+                    ('sem erros' if ok else 'consulta indisponível')))
         r = run(['hyprctl', 'version', '-j'])
         try:
-            running = json.loads(r.stdout).get('tag', '').lstrip('v').split('-')[0]
-        except ValueError:
+            running = json.loads(r.stdout).get('tag', '').lstrip('v').split('-')[0] if r.returncode == 0 else ''
+        except (ValueError, AttributeError, TypeError):
             running = ''
         rpmv = installed_versions(['hyprland']).get('hyprland', '').split(':')[-1].split('-')[0]
-        out.append(('Hyprland em execução = instalado', not rpmv or running == rpmv,
-                    f'a correr {running or "?"}, instalado {rpmv or "?"}' + ('' if running == rpmv else ' → terminar a sessão e voltar a entrar')))
+        ok = bool(running and rpmv and running == rpmv)
+        out.append(('Hyprland em execução = instalado', ok,
+                    f'a correr {running or "?"}, instalado {rpmv or "?"}' +
+                    ('' if ok else ' → verificar versão e sessão')))
+    else:
+        out.append(('Sessão Hyprland', False, 'NOT_RUN: sem sessão/cliente disponível; validar localmente após login'))
     if (bin_ / 'desktop-doctor').exists():
         r = run([str(bin_ / 'desktop-doctor'), '--json'], timeout=120)
         try:
-            checks = json.loads(r.stdout).get('checks', [])
-            bad = [c['title'] for c in checks if c.get('level') == 'bad']
-            warn = [c['title'] for c in checks if c.get('level') == 'warn']
-            out.append(('desktop-doctor', not bad, '; '.join(bad + warn) or 'tudo OK'))
-        except ValueError:
-            out.append(('desktop-doctor', False, (r.stderr or r.stdout).strip()[-200:] or 'sem saída'))
+            report = json.loads(r.stdout)
+            checks = report.get('checks')
+            if (report.get('schema') != 1 or not isinstance(checks, list) or not checks or
+                    any(not isinstance(c, dict) or c.get('level') not in ('ok', 'warn', 'bad', 'unknown', 'info') or
+                        not isinstance(c.get('title'), str) for c in checks)):
+                raise ValueError('incomplete desktop-doctor result')
+            attention = [c['title'] for c in checks if c['level'] in ('bad', 'warn', 'unknown')]
+            ok = r.returncode == 0 and not attention
+            out.append(('desktop-doctor', ok, '; '.join(attention) or ('sem findings' if ok else 'consulta falhou')))
+        except (ValueError, AttributeError, TypeError):
+            out.append(('desktop-doctor', False, 'NOT_RUN: saída inválida ou incompleta'))
+    else:
+        out.append(('desktop-doctor', False, 'NOT_RUN: helper não disponível'))
     if (bin_ / 'atalhos').exists():
         r = run([str(bin_ / 'atalhos'), '--verificar'])
         out.append(('Atalhos (atalhos --verificar)', r.returncode == 0, (r.stdout or r.stderr).strip().splitlines()[-1:][0] if (r.stdout or r.stderr).strip() else ''))
-    if (bin_ / 'protonvpn-app-session').exists() and installed_versions(['proton-vpn-gtk-app']):
-        r = run([str(bin_ / 'protonvpn-app-session'), '--check'], timeout=60)
-        out.append(('Correções do Proton VPN (--check)', r.returncode == 0,
-                    {0: 'aplicadas e versão testada', 1: 'alguma correção falhou', 2: 'versão não testada'}.get(r.returncode, (r.stderr or r.stdout).strip()[-200:])))
+    else:
+        out.append(('Atalhos', False, 'NOT_RUN: helper não disponível'))
+    if installed_versions(['proton-vpn-gtk-app']):
+        if (bin_ / 'protonvpn-app-session').exists():
+            r = run([str(bin_ / 'protonvpn-app-session'), '--check'], timeout=60)
+            out.append(('Correções do Proton VPN (--check)', r.returncode == 0,
+                        {0: 'aplicadas e versão testada', 1: 'alguma correção falhou', 2: 'versão não testada'}.get(r.returncode, 'consulta indisponível')))
+        else:
+            out.append(('Correções do Proton VPN', False, 'NOT_RUN: helper não disponível'))
     return out
 
 
@@ -470,13 +488,15 @@ def cmd_compat(m, guardar):
         lines += ['', '## Sessão', '']
         lines += [f'- {"✅" if ok else "❌"} **{t}** — {d}' for t, ok, d in checks]
     changed = [r for r in rows if r[4] != '=']
+    attention = not checks or any(not ok for _, ok, _ in checks) or any(row[4] == 'em falta' for row in rows)
     lines += ['', '## Próximo passo', '']
-    if any(not ok for _, ok, _ in checks):
-        lines.append('Corrigir o que falhou acima (docs/MAINTENANCE.md) antes de capturar.')
+    if attention:
+        lines.append('Verificar findings, pacotes em falta e checks NOT_RUN antes de considerar a sessão qualificada.')
     elif changed:
-        lines.append('Tudo OK: `python3 scripts/packages.py capture` e commit dos manifests.')
+        lines.append('Sem findings nos checks executados. Captura RPM é apenas inventário revisto, não promoção de uma geração saudável.')
     else:
-        lines.append('Nada mudou desde a captura.')
+        lines.append('Sem diferenças capturadas; isto não certifica a recuperação do sistema.')
+    lines.append('Verificar boot, backup independente e recuperação separadamente (docs/STABILITY.md).')
     text = '\n'.join(lines) + '\n'
     print(text, end='')
     if guardar:
@@ -485,7 +505,7 @@ def cmd_compat(m, guardar):
         f = d / f'{datetime.datetime.now():%Y%m%d-%H%M%S}.md'
         f.write_text(text)
         print(f'\nGuardado em {f}')
-    return 1 if any(not ok for _, ok, _ in checks) else 0
+    return 1 if attention else 0
 
 
 def cmd_capture(m):

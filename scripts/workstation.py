@@ -13,7 +13,7 @@ import sys
 
 import manage
 import packages
-from workstation_core import audit, household, network, queries, recovery_readiness, service_health
+from workstation_core import audit, household, maintenance, network, queries, recovery_readiness, service_health
 from workstation_core.experience import cli as experience
 from workstation_core.security_center import cli as security
 
@@ -64,9 +64,24 @@ def collect_requested():
                   key=lambda row: (row['name'], row['arch']))
 
 
+def flatpak_scopes():
+    data_home = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    user_dir = Path(os.environ.get('FLATPAK_USER_DIR') or data_home / 'flatpak')
+    try:
+        (user_dir / 'repo/config').stat()
+    except FileNotFoundError:
+        try:
+            (user_dir / 'app').lstat()
+        except FileNotFoundError:
+            # Flatpak initializes a user repository even for "list".
+            return ('system',)
+        raise ValueError('Aplicações Flatpak presentes sem metadados do repositório') from None
+    return ('user', 'system')
+
+
 def collect_flatpak():
     result = []
-    for scope in ('user', 'system'):
+    for scope in flatpak_scopes():
         text = query(['flatpak', 'list', '--app', '--' + scope,
                       '--columns=application,origin,branch,arch'])
         for line in text.splitlines():
@@ -110,6 +125,26 @@ def section(function, *args):
         return {'available': True, 'data': function(*args)}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {'available': False, 'error': str(error), 'data': None}
+
+
+def observe_managed(home, profile, targets=None):
+    observed = section(collect_managed, home, profile, targets) if targets else section(collect_managed, home, profile)
+    if observed['available']:
+        return dict(observed, complete=True)
+    selected = section(lambda: manage.selected_entries(read_json(manage.MANIFEST), targets))
+    if not selected['available']:
+        return dict(observed, complete=False)
+    rows = []
+    for entry in selected['data']:
+        target = entry['target']
+        single = section(collect_managed, home, profile, [target])
+        matching = [row for row in single['data'] or [] if row['target'] == target]
+        if len(matching) != 1:
+            rows.append(dict(target=target, status='unknown', current=None, desired=None,
+                             error=single.get('error') or 'Incomplete HOME comparison for selected target'))
+        elif targets or not entry.get('opt_in') or matching[0]['current']['type'] != 'absent':
+            rows.append(matching[0])
+    return dict(available=True, complete=all(row['status'] != 'unknown' for row in rows), data=rows)
 
 
 def inventory(home, profile):
@@ -173,13 +208,14 @@ def status(home, profile):
         versions.setdefault(row['name'], set()).add(row['evra'])
     captured = {row['name']: row['evra'] for row in manifest['installed']}
     declared = packages.owners(manifest)
-    managed = section(collect_managed, home, profile)
+    managed = observe_managed(home, profile)
     flatpak = section(collect_flatpak)
     expected_flatpak = read_json(packages.FLATPAK).get('apps', []) if packages.FLATPAK.exists() else []
     installed_flatpak = {(row['scope'], row['id'], row['branch']) for row in flatpak['data'] or []}
     missing_flatpak = [row for row in expected_flatpak
                        if (row['instalacao'], row['id'], row['branch']) not in installed_flatpak]
-    result = {'packages': {'available': rpm['available'], 'error': rpm.get('error'),
+    result = {'schema': 1, 'captured_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+              'profile': profile, 'packages': {'available': rpm['available'], 'error': rpm.get('error'),
               'declared': len(declared),
               'missing': sorted(name for name in declared if name not in versions) if rpm['available'] else None,
               'version_changed': sorted(name for name in declared if name in versions and name in captured
@@ -330,6 +366,7 @@ DAILY = '''Uso diário:
   sysworkspace                       resumo do checkout e da máquina
   sysworkspace ui                    interface de terminal
   sysworkspace status                o que difere do declarado
+  sysworkspace status --maintenance  preflight de leitura antes de atualizar (não qualifica)
   sysworkspace health                serviços em falha ou em reinício
   sysworkspace search TEXTO          encontrar o componente certo
   sysworkspace component NOME        onde alterar, relações e recuperação
@@ -360,6 +397,8 @@ def build_parser():
                        help='HOME observado/gerido; não isola pacotes ou sistema da máquina ativa')
         p.add_argument('--json', action='store_true', help=(
             'Commands-only preview; executes nothing' if command in ('plan', 'apply', 'capture') else 'Output JSON'))
+        if command == 'status':
+            p.add_argument('--maintenance', action='store_true', help='Read-only pre-update observations; no authorization, candidate or backup proof')
         if command in ('plan', 'apply', 'capture'):
             p.add_argument('--layer', action='append', choices=LAYERS)
             p.add_argument('--grupo', action='append', default=[], help='Grupo de pacotes, além dos grupos por omissão')
@@ -477,7 +516,16 @@ def main(argv=None):
             if args.command != 'capture' or args.write:
                 subprocess.run(command, check=True)
     elif args.command == 'status':
+        if args.maintenance and (args.target_home.absolute() != Path.home().absolute() or args.profile != 'original'):
+            parser.error('--maintenance observes the current host and HOME only')
         data = status(args.target_home.absolute(), args.profile)
+        if args.maintenance:
+            report = maintenance.collect(sys.modules[__name__], data, args.target_home.absolute(), args.profile)
+            if args.json:
+                print(json.dumps(report, indent=2, ensure_ascii=False))
+            else:
+                maintenance.render(report)
+            return maintenance.exit_code(report)
         if args.json:
             print(json.dumps(data, indent=2, ensure_ascii=False))
         else:

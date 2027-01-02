@@ -41,20 +41,14 @@ class StorageTests(unittest.TestCase):
         args.adopt_underlay_uuid = identity['uuid']
         mount_admin.verify_journal(prior, Path('/mnt/ssd'), args, identity)
 
-    def test_native_unhealthy_backup_is_valid_metadata_and_alerts(self):
+    def test_producer_audit_does_not_run_postgresql_client_on_fedora(self):
         path = self.root / '.config/containers/Postgres/postgres-ops/scripts/postgresctl.py'
         path.parent.mkdir(parents=True)
         path.touch()
-        probe = {'ok': False, 'returncode': 2, 'error': None,
-                 'stdout': json.dumps({'status': 'STALE', 'age_hours': 180, 'independent_copy': 'MISSING'})}
-        with patch.object(producers, 'command', return_value=probe):
-            result = producers.postgres(self.root)
-        self.assertTrue(result['ok'])
-        self.assertEqual(result['status'], 'STALE')
-        report = {'internal': {'free_bytes': 100}, 'resources': [], 'critical_paths': [], 'services': {},
-                  'producers': {'postgres-ops': result}}
-        notices = history.alerts(report, {'internal_free_warning_gib': 0})
-        self.assertEqual({row['id'] for row in notices}, {'backup:postgres-ops', 'backup-copy:postgres-ops'})
+        with (patch.object(producers, 'syncthing', return_value={'ok': True}),
+              patch.object(producers, 'home_assistant', return_value={'ok': True}),
+              patch.object(producers, 'command', side_effect=AssertionError('No PostgreSQL probe'))):
+            self.assertEqual(set(producers.collect(self.root)), {'syncthing', 'home-assistant'})
 
     def test_syncthing_metadata_refuses_entities_and_keeps_folders(self):
         config = self.root / 'config.xml'

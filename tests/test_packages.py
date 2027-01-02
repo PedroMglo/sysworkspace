@@ -88,26 +88,30 @@ class PackagesTests(unittest.TestCase):
         self.assertEqual(c("journalctl", self.m, scripts)[2], "sistema")
 
     def test_project_interpreter_is_an_exact_external_reference_not_a_global_package(self):
-        command = '%h/_projects/personal-document-knowledge-platform/.venv/bin/python'
-        self.assertEqual(self.mod.classify(command, self.m, set()),
-                         ('externo', None, 'project:personal-document-knowledge-platform', None))
-        self.assertIsNotNone(self.mod.classify('%h/_projects/other/.venv/bin/python', self.m, set())[3])
+        command = '%h/_projects/example-project/.venv/bin/python'
         manifest = json.loads(json.dumps(self.m))
-        manifest['external_commands'][command] = {'owner': 'unknown'}
-        self.assertIn('incompleta', self.mod.classify(command, manifest, set())[3])
+        manifest['external_commands'][command] = {'owner': 'project:example-project', 'purpose': 'Fixture project interpreter', 'documentation': 'docs/ARCHITECTURE.md'}
+        self.assertEqual(self.mod.classify(command, manifest, set()),
+                         ('externo', None, 'project:example-project', None))
+        self.assertIsNotNone(self.mod.classify('%h/_projects/other/.venv/bin/python', manifest, set())[3])
+        invalid = json.loads(json.dumps(manifest))
+        invalid['external_commands'][command] = {'owner': 'unknown'}
+        self.assertIn('incompleta', self.mod.classify(command, invalid, set())[3])
         with patch.object(self.mod, 'commands_used', return_value={command: {'synthetic.service'}}), \
                 patch.object(self.mod, 'rpm_owner', side_effect=AssertionError('must not inspect project')), \
                 patch.object(self.mod.shutil, 'which', side_effect=AssertionError('must not resolve project')), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
-            self.assertEqual(self.mod.cmd_verificar(self.m, sistema=True), 0)
+            self.assertEqual(self.mod.cmd_verificar(manifest, sistema=True), 0)
         self.assertIn('não instalado/verificado aqui', output.getvalue())
 
     def test_external_command_does_not_hide_another_interpreter_with_the_same_name(self):
-        known = '%h/_projects/personal-document-knowledge-platform/.venv/bin/python'
+        known = '%h/_projects/example-project/.venv/bin/python'
         unknown = '%h/_projects/other/.venv/bin/python'
+        manifest = json.loads(json.dumps(self.m))
+        manifest['external_commands'][known] = {'owner': 'project:example-project', 'purpose': 'Fixture project interpreter', 'documentation': 'docs/ARCHITECTURE.md'}
         with patch.object(self.mod, 'commands_used', return_value={known: {'known'}, unknown: {'unknown'}}), \
                 contextlib.redirect_stdout(io.StringIO()) as output:
-            self.assertEqual(self.mod.cmd_verificar(self.m, sistema=False), 1)
+            self.assertEqual(self.mod.cmd_verificar(manifest, sistema=False), 1)
         self.assertIn(unknown + ': script que o repositório não instala', output.getvalue())
 
     def test_rpm_name(self):
@@ -295,6 +299,23 @@ class PackagesTests(unittest.TestCase):
         self.assertEqual(rows["tailscale"][4], "em falta")
         self.assertEqual(rows["dms"][4], "=")
         self.assertNotIn("zsh", rows)
+
+    def test_compat_refuses_unavailable_desktop_and_empty_checks(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.mod.Path, 'home', return_value=Path(tmp)), \
+             patch.dict(self.mod.os.environ, {'HYPRLAND_INSTANCE_SIGNATURE': ''}), \
+             patch.object(self.mod, 'installed_versions', return_value={}):
+            checks = self.mod.session_checks()
+            self.assertTrue(checks)
+            self.assertTrue(all(not row[1] for row in checks))
+        with patch.object(self.mod, 'compat_rows', return_value=[]), \
+             patch.object(self.mod, 'session_checks', return_value=[]), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.cmd_compat(self.m, False), 1)
+            self.assertNotIn('Tudo OK', out.getvalue())
+
+    def test_compat_refuses_missing_previous_rpm_even_if_session_checks_pass(self):
+        with patch.object(self.mod, 'compat_rows', return_value=[('hyprland', 'desktop-base', '1', '—', 'em falta')]), \
+             patch.object(self.mod, 'session_checks', return_value=[('desktop', True, 'ok')]), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.cmd_compat(self.m, False), 1)
 
     # ── flatpak ──
 

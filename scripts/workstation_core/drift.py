@@ -95,22 +95,17 @@ def collect(adapter, home, profile, groups=(), todos=False, system_groups=(), co
                 'installed' if key in keys else None, installed.get('error'))
     if relevant('home:'):
         targets = [r['target'] for r in data['resources'] if r['kind'] == 'home' and r['id'] in selected] if selected is not None else None
-        home_rows = adapter.section(adapter.collect_managed, home, profile, targets) if targets else adapter.section(adapter.collect_managed, home, profile)
+        home_rows = adapter.observe_managed(home, profile, targets)
         if not home_rows['available']:
-            isolated = []
             for resource in data['resources']:
-                if resource['kind'] != 'home' or (selected is not None and resource['id'] not in selected):
-                    continue
-                single = adapter.section(adapter.collect_managed, home, profile, [resource['target']])
-                matching = [row for row in single['data'] or [] if row['target'] == resource['target']] if single['available'] else []
-                if len(matching) == 1:
-                    isolated.extend(matching)
-                else:
-                    add(resource['id'], 'unknown', reason=single.get('error') or 'Incomplete HOME comparison for selected target')
-            home_rows = dict(data=isolated)
+                if resource['kind'] == 'home':
+                    add(resource['id'], 'unknown', reason=home_rows['error'])
         fragments = {r['target']: r['comparison_scope'] for r in data['resources']
                      if r.get('comparison_scope') in ('dms-user-window-rules', 'dms-layout-state', 'toml-keys')}
-        for row in home_rows['data']:
+        for row in home_rows['data'] or []:
+            if row['status'] == 'unknown':
+                add('home:' + row['target'], 'unknown', reason=row['error'])
+                continue
             state = {'ok': 'ok', 'external': 'excluded'}.get(row['status'], 'drift')
             bootstrap = row['desired'].get('install_policy') == 'create-only'
             fragment = fragments.get(row['target'])

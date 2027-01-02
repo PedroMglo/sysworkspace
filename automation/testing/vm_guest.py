@@ -314,21 +314,30 @@ def manual_prefix_check(run_id, home):
     assert installer.install(files, prefix, metadata) == 'prepared (no writes)' and not prefix.exists()
     assert installer.install(files, prefix, metadata, True) == 'installed'
     assert installer.install(files, prefix, metadata, True) == 'already verified'
-    launcher = home / '.local/bin/coucou'
+    target = '.local/bin/coucou'
+    launcher = home / target
+    assert not os.path.lexists(launcher), 'The default portable restore must leave Coucou opt-in'
+    with contextlib.redirect_stdout(io.StringIO()):
+        activation = manage.apply(home, 'portable', only=[target])
+    assert activation and launcher.is_file()
     original, attributes = launcher.read_bytes(), home_metadata.snapshot(launcher)
     previous = b'Previous literal launcher fixture; must never execute\n'
     try:
         launcher.write_bytes(previous)
         with contextlib.redirect_stdout(io.StringIO()):
-            backup = manage.apply(home, 'portable', only=['.local/bin/coucou'])
+            backup = manage.apply(home, 'portable', only=[target])
             assert backup and launcher.read_bytes() == original
             manage.rollback(home, backup)
         assert launcher.read_bytes() == previous
     finally:
         launcher.write_bytes(original)
     assert home_metadata.snapshot(launcher) == attributes
+    with contextlib.redirect_stdout(io.StringIO()):
+        manage.rollback(home, activation)
+    assert not os.path.lexists(launcher)
     assert installer.install(files, prefix, metadata) == 'already verified'
     return dict(immutable_prefix_plan_no_writes=True, immutable_prefix_prepared_idempotently=True,
+                portable_restore_required_explicit_coucou_opt_in=True,
                 exact_target_home_activation_and_rollback=True, launcher_metadata_preserved=True,
                 application_and_hook_executions=0, prefixes_retained_after_config_rollback=True)
 

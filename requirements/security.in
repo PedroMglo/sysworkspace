@@ -10,5 +10,5 @@ certifi>=2026.10.19
 # Patched pre-commit dependency; CVE-2026-113722 affects the previous lock.
 # PYSEC-2026-4402: the Bash activator prompt regression is fixed in 21.14.13.
 virtualenv>=21.14.13
-# The strict CI audit reports six filelock 4.2.0 findings, fixed in 4.2.1.
-filelock>=4.2.1
+# The strict CI audit flags filelock 4.2.1; the reported fixes require 4.3.0.
+filelock>=4.3.0
