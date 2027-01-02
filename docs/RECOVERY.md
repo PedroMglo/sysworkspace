@@ -23,8 +23,72 @@ não é recomendado sem revisão. Não executar recuperação na rede ativa como
 
 ## Se o disco falhasse hoje
 
-Uma reinstalação só recupera o que está publicado no remoto. Antes de confiar
-nele, perguntar ao checkout ativo o que se perderia:
+### Recuperar sem acesso ao disco interno
+
+Para executar ou entregar o ensaio a outro agente, seguir o
+[roteiro completo em Fedora Live](LIVE-RECOVERY.md).
+
+Preparar um meio Live e material de recuperação que se consiga abrir sem rede,
+sem sessão gráfica e sem o disco interno. Guardar o guia, a cópia assinada das
+fontes, a referência de confiança do assinante, o runtime necessário e as cópias
+cifradas indispensáveis. Ensaiar a abertura do meio e da credencial em conjunto,
+incluindo a alternativa ao SSD usado no dia a dia.
+
+#### Preparar a pen Live
+
+A pen fornece um sistema de arranque separado do Fedora instalado e do SSD de
+backups. Assim, é possível identificar os discos e abrir a cópia de recuperação
+mesmo perante uma falha de arranque ou do disco interno.
+
+A pen contém a ISO Fedora Live oficial. O SSD guarda o kit SysWorkspace, o
+executável Restic e a cópia cifrada. No ensaio, confirmar primeiro o arranque
+pela pen e só depois recorrer ao SSD para verificar o kit e restaurar uma
+amostra num destino descartável. Conservar as partições internas em leitura.
+A sessão Live pode usar a CLI do kit sem instalar o Codex ou ligar a rede.
+
+- Com uma pen [Ventoy](https://www.ventoy.net/en/doc_start.html) já preparada,
+  verificar primeiro a ISO Fedora Live já presente. Se for necessário
+  acrescentar uma imagem, copiar a ISO oficial para a partição de dados,
+  preservar as imagens existentes e conferir o SHA-256 da cópia com o
+  checksum assinado do Fedora.
+- Para uma pen dedicada, usar o [Fedora Media Writer](https://www.fedoraproject.org/workstation/download/)
+  com a ISO verificada. Identificar a pen e autorizar a sua sobrescrita antes
+  de gravar. O SSD que guarda os backups fica reservado à recuperação.
+- No [menu temporário de arranque](https://www.asus.com/support/faq/1013017/) do
+  PX13, escolher a pen e abrir a sessão Live. Manter as opções UEFI e Secure Boot.
+  Se houver um pedido de inscrição de chave, parar o ensaio e rever o meio.
+
+A imagem Fedora 44 Live verificada arrancou em VM UEFI com Secure Boot, sem
+interface de rede nem discos físicos. Na consola de texto da VM foi possível
+abrir o kit, verificar o commit assinado e executar o Restic e a CLI. O ensaio
+físico permanece pendente da disponibilidade de uma pen separada e de uma janela
+de arranque autorizada.
+
+#### Executar o ensaio de recuperação
+
+1. **Arrancar e identificar.** Usar o meio Live para identificar as partições
+   antes de montar. Se os discos estiverem legíveis, observar boot e EFI em modo
+   read-only conforme [STABILITY](STABILITY.md#recuperação-de-boot-sem-sessão-gráfica-ventoylive-linux).
+   Para ext4, usar `ro,noload` para impedir a repetição do journal. Se a
+   montagem sem replay falhar, preservar o disco e rever o diagnóstico.
+   [Opções de montagem ext4](https://docs.kernel.org/admin-guide/ext4.html)
+2. **Validar a cópia.** Conferir os hashes pelo guia guardado, restaurar as fontes
+   para um destino separado e verificar o commit assinado com a referência de
+   confiança. Verificar os dados cifrados e restaurar um canário num destino
+   descartável com espaço suficiente. Comparar a soma do resultado antes de o
+   usar. Perante falta de espaço, preservar o backup e repetir noutro destino
+   depois de verificar a capacidade.
+3. **Recuperar a camada necessária.** O bundle restaura fontes e configuração
+   declarada. As cópias de boot/EFI guardam ficheiros dessas partições. Os
+   journals locais e os dados privados requerem cópias próprias. Escolher o
+   procedimento da camada em [RESTORE](RESTORE.md) ou [BOOT](../domains/system/BOOT.md)
+   depois de confirmar os alvos. Medir a idade da cópia e o tempo até recuperar
+   a função necessária para avaliar RPO e RTO.
+
+### Avaliar a recuperação a partir da publicação Git
+
+Antes de depender do remoto para reinstalar, perguntar ao checkout ativo quais
+as configurações e alterações que uma cópia da branch publicada recuperaria:
 
 ```sh
 ./sysworkspace recovery-readiness              # resumo legível

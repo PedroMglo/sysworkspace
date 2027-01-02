@@ -127,6 +127,12 @@ As três consultas conservam o âmbito de observação.
 
 Em VM Fedora descartável, `home-recovery` passou após três arranques e dois cortes
 simulados. `bootloader-recovery` passou em quatro arranques com os artefactos
-fixados pelo harness, incluindo recuperação após interrupção. Estas provas são
-do guest e não qualificam a estação nem uma atualização sua. O backup
-independente e a recuperação de emergência do PX13 continuam por verificar.
+fixados pelo harness, incluindo recuperação após interrupção. `initramfs`
+confirmou o arranque com a imagem original após recuperar uma publicação
+interrompida. `storage-mounts` confirmou a recuperação seletiva de fstab e
+preservou os dados sintéticos após reboot.
+
+O #99 regista a verificação de uma cópia independente e cifrada de boot/EFI,
+o restauro de uma amostra isolada e um ensaio sintético de falta de espaço.
+O acesso físico de emergência, o retorno do conjunto completo e a medição do
+tempo de recuperação integral continuam necessários para qualificar a estação.
